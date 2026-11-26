@@ -17,4 +17,6 @@ import BQTF.Localization
 import BQTF.Score
 import BQTF.Shells
 import BQTF.Main
+import BQTF.Scale.Posterior
+import BQTF.Scale.Data
 import BQTF.Reduction
