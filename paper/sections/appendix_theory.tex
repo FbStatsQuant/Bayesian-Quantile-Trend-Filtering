@@ -80,7 +80,7 @@ in particular $\nu\{\|\delta\|_2\le\varrho\}\le V_r\varrho^r$ for every constant
 
 \begin{proof}
 (a) $D$ is the $r$-th forward difference. Applying \eqref{pf:eq:pascal} $r$ times to $i\mapsto b_{r-1}(i-j-1)$ gives $\ind(i=j)$, so $DS=I_m$ and $\operatorname{rank}D=m$. $D$ annihilates $\cP$ and $\dim\cP=r=n-m$, so $\ker D=\cP$.
-(b) If $Nc+Su=0$, applying $D$ gives $u=0$, then $c=0$; so the map is bijective, with constant Jacobian, and $e^{-\lambda\|u\|_1}du=(2/\lambda)^md\Ql(u)$. Substitute in \eqref{pf:eq:post} and divide both integrals by $\exp\{-\sum_i\rho_\tau(Z_i)\}$. For finiteness: $\rho_\tau(x)\ge\min\{\tau,1-\tau\}|x|$ and $\|y-Nc-Su\|_1\ge\|c-N^\top(y-Su)\|_2$, so the $c$-integral is finite and free of $u$.
+(b) If $Nc+Su=0$, applying $D$ gives $u=0$, then $c=0$; so the map is bijective, with constant Jacobian, and $e^{-\lambda\|u\|_1}du=(2/\lambda)^md\Ql(u)$. Substitute in \eqref{pf:eq:post} and divide both integrals by $\exp\{-\sum_i\rho_\tau(Z_i)\}$. For finiteness: $\rho_\tau(x)\ge a|x|$ with $a=\min\{\tau,1-\tau\}$, and $\|y-Nc-Su\|_1\ge\|c-N^\top(y-Su)\|_2$, so for each $u$ the integral of $\exp\{-\sum_i\rho_\tau(y_i-\theta_i)\}$ over $c$ is at most $\int\exp\{-a\|c-N^\top(y-Su)\|_2\}dc=\int\exp\{-a\|c\|_2\}dc<\infty$, a bound that does not depend on $u$. Integrating it against the probability measure $\Ql$ and multiplying by $\exp\{\sum_i\rho_\tau(Z_i)\}$ gives $N(\R^n)<\infty$; positivity of the integrand gives $N(\R^n)>0$.
 (c) $\thetas-Su^{*}\in\ker D=\cP$, so $\thetas=Nc^{*}+Su^{*}$, $P\delta=N\{c-\bar c(u)\}$ and $\Pp\delta=\Pp S(u-u^{*})$; \eqref{pf:eq:pyth} is Pythagoras and \eqref{pf:eq:vol} is Fubini.
 \end{proof}
 
@@ -102,7 +102,7 @@ Under Assumptions~\ref{ass:A} and~\ref{ass:B}, for every $i$ and all real $t,t'$
 (a), (c). $\rho_\tau$ is convex and $1$-Lipschitz. For $t>0$ the cases $Z_i<0$, $0\le Z_i<t$, $Z_i\ge t$ give $\ell_i(t)=(1-\tau)t$, $(1-\tau)t-Z_i$, $-\tau t$ and $\zeta_i=\tau-1,\tau,\tau$, so $\ell_i(t)+t\zeta_i=0,\ t-Z_i,\ 0$, and $\ell_i(t)\in[-\tau t,(1-\tau)t]$; $t<0$ is symmetric \citep{knight1998limiting}.
 (b) By B, $F_i$ is continuous at $0$; since $\thetas_i$ is a $\tau$-quantile, $F_i(0)\ge\tau\ge F_i(0-)$, so $F_i(0)=\tau$ and $\pr(\zeta_i=\tau-1)=\tau$ for all $i$.
 (d) $\E\zeta_i=0$, so $m_i=\E R_i$; for $t>0$, $R_i(t)=\int_0^t\ind(0\le Z_i<s)ds$ gives the integral \citep{belloni2011l1}, and similarly for $t<0$. Under A and B, $\fl|s|\le|F_i(s)-\tau|\le\fu|s|$ for $|s|\le L$, with the sign of $s$. For $|t|>L$, (a) gives $m_i(t)\le|t|\le t^2/L$.
-(e) $R_i(t)^2=\int_0^t2(t-s)\ind(0\le Z_i<s)ds$ gives $\E R_i^2\le\fu\int_0^t2(t-s)s\,ds=\fu t^3/3$. With $e^{-x}\le1-x+x^2/2$ ($x\ge0$),
+(e) For $t>0$, $R_i(t)^2=\int_0^t2(t-s)\ind(0\le Z_i<s)ds$ gives $\E R_i^2\le\fu\int_0^t2(t-s)s\,ds=\fu t^3/3$; for $t<0$, $R_i(t)^2=\int_t^0 2(s-t)\ind(s<Z_i<0)ds$ and $\tau-F_i(s)\le\fu|s|$ give the same bound $\fu|t|^3/3$. With $e^{-x}\le1-x+x^2/2$ ($x\ge0$),
 $\E e^{-2R_i}\le1-2m_i+\tfrac23\fu|t|^3\le1-m_i\le e^{-m_i}$, using $\tfrac23\fu|t|^3\le\tfrac12\fl t^2\le m_i$.
 \end{proof}
 
@@ -232,7 +232,7 @@ $\E G_K\le4\E\sup_K\langle\xi,\delta\rangle$ and $\mathrm{Var}(G_K)\le\sup_K\|\d
 \end{lemma}
 
 \begin{proof}
-Symmetrization for independent processes, in absolute-value form \citep[Lemma~2.3.6]{vandervaart1996weak}, gives $\E G_K\le2\E\sup_K|\sum_i\xi_i\ell_i(\delta_i)|$; the $\ell_i$ are contractions vanishing at $0$, so the contraction principle in absolute-value form \citep[Theorem~4.12]{ledoux1991probability} and the symmetry of $K$ give the factor $4$. For the variance, replacing $Z_i$ by an independent copy changes $G_K$ by at most $|\hat\delta_i|$, with $\hat\delta$ a maximizer (Lemma~\ref{pf:lem:check}(a)); the Efron--Stein inequality \citep{efron1981jackknife}; \citealp[Theorem~3.1]{boucheron2013concentration} gives $\mathrm{Var}(G_K)\le\|\hat\delta\|_2^2$.
+Symmetrization for independent processes, in absolute-value form \citep[Lemma~2.3.6]{vandervaart1996weak}, gives $\E G_K\le2\E\sup_K|\sum_i\xi_i\ell_i(\delta_i)|$; the $\ell_i$ are contractions vanishing at $0$, so the contraction principle in absolute-value form \citep[Theorem~4.12]{ledoux1991probability} and the symmetry of $K$ give the factor $4$. For the variance, let $G_K^{(i)}$ be the value of $G_K$ when $Z_i$ is replaced by an independent copy, and let $\hat\delta\in K$ attain the supremum defining $G_K$. Since $\ell_i(\hat\delta_i)$ takes values in an interval of length $|\hat\delta_i|$ (Lemma~\ref{pf:lem:check}(a)), $(G_K-G_K^{(i)})_+\le|\hat\delta_i|$, and the Efron--Stein inequality \citep{efron1981jackknife} in its one-sided form \citep[Theorem~3.1]{boucheron2013concentration} gives $\mathrm{Var}(G_K)\le\sum_i\E(G_K-G_K^{(i)})_+^2\le\sup_K\|\delta\|_2^2$.
 \end{proof}
 
 Let
