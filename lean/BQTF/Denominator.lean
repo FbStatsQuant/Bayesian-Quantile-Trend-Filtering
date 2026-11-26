@@ -75,7 +75,7 @@ private theorem evidence_set_data {k n : ℕ} (hn : k + 1 < n) {lam : ℝ} (hlam
   have heps : 0 < epsSq r n := Real.rpow_pos_of_pos hn' _
   have hε : 0 ≤ ε := Real.sqrt_nonneg _
   have hR : 0 ≤ R := by dsimp [R]; positivity
-  have hB : MeasurableSet B := measurableSet_le ((continuous_l2norm r).measurable.comp
+  have hB : MeasurableSet B := measurableSet_le ((continuous_l2norm (n := r)).measurable.comp
     ((continuous_NT r n).measurable.comp (measurable_id.sub_const _))) measurable_const
   have hScont : Continuous (Smul r n) := by
     apply continuous_pi
@@ -90,7 +90,7 @@ private theorem evidence_set_data {k n : ℕ} (hn : k + 1 < n) {lam : ℝ} (hlam
     have hm := ((Pperp r n).continuous_of_finiteDimensional.comp hScont).comp hsub
     have hAsb : Continuous (fun u : Fin (n-r) → ℝ => Asb r n (u - u₀)) :=
       hm.const_smul ((n : ℝ) ^ (-(1 / 2 : ℝ)))
-    exact (continuous_l2norm n).measurable.comp hAsb.measurable
+    exact (continuous_l2norm (n := n)).measurable.comp hAsb.measurable
   have hS : MeasurableSet S := hB.inter (hU.preimage (continuous_diffOp r n).measurable)
   have hSmass : nu r n lam S = Vr r * ENNReal.ofReal (R ^ r) * Qlam (n-r) lam U := by
     let H : (Fin (n-r) → ℝ) → ℝ≥0∞ := U.indicator (fun _ => 1)

@@ -1,6 +1,7 @@
 import BQTF.Coord
 import BQTF.Asym.Laplace
 import BQTF.Asym.Vector
+import BQTF.Shift.SliceBounds
 
 /-! Radial integrals and the exponential moment of the Laplace total variation. -/
 
@@ -21,9 +22,6 @@ theorem continuous_NT (r n : ℕ) : Continuous (NT r n) := by
   intro i
   unfold NT dot
   fun_prop
-
-theorem continuous_l2norm (n : ℕ) : Continuous (l2norm (n := n)) :=
-  (continuous_l2sq n).sqrt
 
 private theorem radial_exp_integral (r : ℕ) (hr : 0 < r) (κ : ℝ) (hκ : 0 < κ) :
     (∫⁻ v : EuclideanSpace ℝ (Fin r), ENNReal.ofReal (Real.exp (-(κ * ‖v‖)))) =
@@ -76,7 +74,8 @@ theorem nu_lintegral_exp_NT (r n : ℕ) (hr : 0 < r) (hn : r < n)
   have : IsProbabilityMeasure (Qlam (n - r) lam) := by unfold Qlam; infer_instance
   let f (v : Fin r → ℝ) := ENNReal.ofReal (Real.exp (-(κ * l2norm v)))
   have hf : Measurable f :=
-    (Real.measurable_exp.comp ((measurable_const.mul (continuous_l2norm r).measurable).neg)).ennreal_ofReal
+    (Real.measurable_exp.comp
+      ((measurable_const.mul (continuous_l2norm (n := r)).measurable).neg)).ennreal_ofReal
   have hNT : Measurable (fun θ : Fin n → ℝ => NT r n (θ - θs)) :=
     (continuous_NT r n).measurable.comp (measurable_id.sub_const _)
   change (∫⁻ θ, f (NT r n (θ - θs)) ∂nu r n lam) = _
