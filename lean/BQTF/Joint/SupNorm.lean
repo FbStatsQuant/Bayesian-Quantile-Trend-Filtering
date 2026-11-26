@@ -69,7 +69,12 @@ every `τ ∈ (0,1)` and every law and target satisfying `DataHyp`, some event `
 `Ω_E ∩ Ω_G`) satisfies
 * `Π_λ(θ : ‖θ − θ*‖_∞ > s_n ∣ y) ≤ η_n` for every `y ∈ Ω`, and
 * `P(Ωᶜ) ≤ (5/4 + 64/f̲²) n^{−1/(2r)}`.
-`‖·‖_∞ > s` is written coordinatewise as `∃ i, s < |θ_i − θ*_i|`. -/
+`‖·‖_∞ > s` is written coordinatewise as `∃ i, s < |θ_i − θ*_i|`.
+
+This is the existential consequence of Lemma `pf:lem:sup`. The proof can exhibit
+`Ω_E ∩ Ω_G`. Callers receive an existential witness. (So neither the bound on the paper's
+particular event nor the identity of `C_I` with a separately chosen `interp` witness can be
+recovered from this statement alone; J5–J7 need only the existential version.) -/
 theorem supNorm_concentration (k : ℕ) (hk : 1 ≤ k) :
     ∃ CI : ℝ, 0 < CI ∧ ∀ (c L fl fu Vb : ℝ), 0 < c → 0 < L → 0 < fl →
       ∃ n₂ : ℕ, k + 1 < n₂ ∧ ∀ n, n₂ ≤ n → ∀ τ : ℝ, 0 < τ → τ < 1 →

@@ -76,8 +76,9 @@ theorem eventually_levels (k : ℕ) (hk : 1 ≤ k) {J : ℕ} (CI : ℝ) (σ₀ c
 
 /-- Assembly at one `n` (proof of `thm:joint`, last display; "General scales"). Given
 * the single-level conclusions `MainConclusion` at a common `M` with constants `C_j ≥ 0`;
-* per-level radii `s_l ≤ g₀/2` and masses `η_l ≥ 0` with `Σ_l η_l ≤ 1/2` (nonnegativity is
-  needed: `Σ_l ofReal η_l` is the bound actually obtained);
+* per-level radii `s_l ≤ g₀/2` and masses `η_l ≥ 0` with `Σ_l η_l ≤ 1/2` (nonnegativity
+  permits the real sum bound to be transferred to the sum of the positive parts, i.e. to
+  `Σ_l ofReal η_l`, which is the bound the union step yields; it keeps the proof short);
 * per-level events `Ω_l` on which `Π_l(‖θ − θ*_l‖_∞ > s_l ∣ y) ≤ η_l`, with
   `P(Ω_lᶜ) ≤ p_l n^{−1/(2r)}`, `p_l ≥ 0`,
 
