@@ -1,5 +1,5 @@
 import BQTF.SplineApprox
-import BQTF.Lin.EckartYoungStub
+import BQTF.Lin.EckartYoung
 import BQTF.Lin.LaplaceMixture
 import BQTF.Lin.GaussianSmallBall
 
