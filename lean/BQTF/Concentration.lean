@@ -2,6 +2,7 @@ import BQTF.Basic
 import BQTF.CheckLoss
 import BQTF.Prob.Symmetrization
 import BQTF.Prob.Contraction
+import BQTF.Prob.EfronStein
 
 /-!
 # Concentration of the empirical check-loss process (appendix, Lemma `pf:lem:conc`)
@@ -592,18 +593,6 @@ theorem concentration_expectation_of_contraction {n : ℕ} (τ : ℝ) (hτ : 0 <
       exact tendsto_finset_sup'_sSup hK hne hTne hTK hTmono hdense hcont
   exact le_of_tendsto_of_tendsto htend_lhs htend_rhs (Filter.Eventually.of_forall hfin)
 
-/-! ### Staging placeholder for `BQTF/Prob/EfronStein.lean` (CP-Opus1) -/
-
-/-- STAGING: exact frozen signature of `BQTF.Prob.efronStein_oneSided` (owned by CP-Opus1 in
-`BQTF/Prob/EfronStein.lean`). Replace with `import BQTF.Prob.EfronStein` once landed. -/
-private lemma efronStein_oneSided_staging {n : ℕ} (μ : Fin n → Measure ℝ)
-    [∀ i, IsProbabilityMeasure (μ i)] {f : (Fin n → ℝ) → ℝ}
-    (hfm : Measurable f) (hf : MemLp f 2 (Measure.pi μ)) :
-    evariance f (Measure.pi μ) ≤
-      ∑ i, ∫⁻ y, ∫⁻ z, ENNReal.ofReal ((max (f y - f (Function.update y i z)) 0) ^ 2)
-        ∂(μ i) ∂(Measure.pi μ) := by
-  sorry
-
 /-! ### Main concentration theorem (Lemma `pf:lem:conc`) -/
 
 /-- Lemma `pf:lem:conc`: for `K` compact and symmetric (and nonempty), `G_K` is integrable,
@@ -628,6 +617,6 @@ theorem concentration {n : ℕ} (τ : ℝ) (hτ : 0 < τ ∧ τ < 1) (μ : Fin n
     concentration_expectation_of_contraction τ hτ μ θs K hK hsymm hne R hR_nn hK_R
       (fun T hT hs φ h0 hL => BQTF.Prob.contraction_abs T hT hs φ h0 hL),
     concentration_variance_of_efronStein τ hτ μ hμ θs K hK hsymm hne
-      (fun hfm hf => efronStein_oneSided_staging μ hfm hf)⟩
+      (fun hfm hf => BQTF.Prob.efronStein_oneSided μ hfm hf)⟩
 
 end BQTF
