@@ -1,5 +1,6 @@
 % !TeX root = ../main.tex
 \providecommand{\tbc}[1]{\textcolor{red}{[TBC: #1]}}
+\FloatBarrier
 \section{Additional real-data figures}
 \label{app:data_plots}
 
@@ -31,29 +32,29 @@ Figure~\ref{fig:spod_admm} shows the ADMM benchmark fits \citep{brantley2020base
 \subsection{Growth centiles}
 \label{app:growth}
 
-Figure~\ref{fig:growth_appendix} collects the growth-chart fits omitted from Section~\ref{sec:app:growth}: the Bayesian-PMALA curves for Dutch girls and the LMS centiles \citep{cole1992smoothing} for both sexes, all fitted with the settings of Section~\ref{sec:app:growth}. Across both sexes, the two methods agree through childhood and adolescence and diverge near the boundaries of the age range.
-
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 	\centering
-	\begin{subfigure}{0.52\textwidth}
+	\begin{subfigure}[b]{0.31\textwidth}
 		\centering
 		\includegraphics[width=\textwidth]{figures/growth_pmala_girls}
-		\caption{Bayesian-PMALA, girls ($5{,}190$).}
+		\caption{Bayesian-PMALA, girls.}
 		\label{fig:growth_girls}
 	\end{subfigure}
-	\par\medskip
-	\begin{subfigure}{0.48\textwidth}
+	\hfill
+	\begin{subfigure}[b]{0.31\textwidth}
 		\centering
 		\includegraphics[width=\textwidth]{figures/growth_lms_boys}
-		\caption{LMS centiles, boys ($4{,}817$).}
+		\caption{LMS centiles, boys.}
 	\end{subfigure}
 	\hfill
-	\begin{subfigure}{0.48\textwidth}
+	\begin{subfigure}[b]{0.31\textwidth}
 		\centering
 		\includegraphics[width=\textwidth]{figures/growth_lms_girls}
-		\caption{LMS centiles, girls ($5{,}190$).}
+		\caption{LMS centiles, girls.}
 		\label{fig:growth_lms_girls}
 	\end{subfigure}
-	\caption{Additional growth-chart fits for the Fifth Dutch Growth Study \citep{schonbeck2013tallest} at $\tau \in \{0.1, 0.3, 0.5, 0.7, 0.9\}$. Curves are posterior means for Bayesian-PMALA and fitted Box--Cox Cole--Green centiles for LMS; gray circles are individual measurements.}
+	\caption{Additional growth-chart fits for the $5{,}190$ girls and $4{,}817$ boys of the Fifth Dutch Growth Study \citep{schonbeck2013tallest} at $\tau \in \{0.1, 0.3, 0.5, 0.7, 0.9\}$. Curves are Bayesian-PMALA posterior means and fitted LMS centiles; gray circles are measurements.}
 	\label{fig:growth_appendix}
 \end{figure}
+
+Figure~\ref{fig:growth_appendix} adds the Bayesian-PMALA fit for girls to Section~\ref{sec:app:growth}, with the same settings, and the LMS centiles \citep{cole1992smoothing}. For both sexes the two methods agree through childhood and adolescence and diverge near the ends of the age range.
