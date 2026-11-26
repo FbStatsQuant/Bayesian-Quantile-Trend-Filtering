@@ -8,6 +8,8 @@ import BQTF.Gram
 import BQTF.Smooth
 import BQTF.SmallBall
 import BQTF.QuadShift
+import BQTF.Prior.Geometry
+import BQTF.Prior.Window
 import BQTF.PriorMass
 import BQTF.Denominator
 import BQTF.Width
