@@ -8,3 +8,9 @@
 - The positive-variation case uses the floored smoothing window from the appendix. The nonpositive case takes zero. Two applications of the small-ball bound give the central mass and control the shift coefficient uniformly in the sample size.
 - The frozen interfaces suffice. All newly proved Lean files contain zero local placeholders.
 - The aggregate `lake build BQTF` passed through the Owls wrapper after both changes. Its placeholder warnings came from upstream skeletons.
+
+## Shift and width
+
+- Stopped on `quad_shift` after isolating the specialized Prékopa–Leindler comparison in `sol_w2_questions.md`. The quadratic-shift declaration remains the frozen skeleton.
+- Proved `width` using the frozen coordinate and spline lemmas. The concentration bound uses width as an input. The Rademacher second moment and log-sum-exp bound add no placeholders.
+- The Owls build passed for `BQTF.Width` and the existing `BQTF.QuadShift` skeleton. The axiom audit reports `[propext, sorryAx, Classical.choice, Quot.sound]` for both declarations. For `width`, the placeholder axiom comes from the frozen coordinate and spline lemmas.
