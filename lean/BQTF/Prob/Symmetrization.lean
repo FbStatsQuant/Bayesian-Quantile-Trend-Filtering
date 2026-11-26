@@ -29,20 +29,6 @@ instance isProbabilityMeasure_rademacher (n : ℕ) : IsProbabilityMeasure (radem
   unfold rademacher
   infer_instance
 
-lemma integral_rademacher1 (f : ℝ → ℝ) :
-    ∫ x, f x ∂rademacher1 = (f (-1) + f 1) / 2 := by
-  unfold rademacher1
-  rw [integral_smul_measure,
-    integral_add_measure (integrable_dirac (by simp)) (integrable_dirac (by simp)),
-    integral_dirac, integral_dirac, ENNReal.toReal_div, ENNReal.toReal_one, ENNReal.toReal_ofNat,
-    smul_eq_mul]
-  ring
-
-lemma integrable_rademacher1 (f : ℝ → ℝ) : Integrable f rademacher1 := by
-  unfold rademacher1
-  refine ((integrable_dirac (by simp)).add_measure (integrable_dirac (by simp))).smul_measure ?_
-  simp
-
 lemma ae_rademacher1_eq_neg_one_or_one :
     ∀ᵐ x ∂rademacher1, x = -1 ∨ x = 1 := by
   rw [ae_iff]
@@ -56,19 +42,6 @@ lemma ae_rademacher_eq_neg_one_or_one (n : ℕ) :
   have hmp : MeasurePreserving (Function.eval i) (rademacher n) rademacher1 :=
     measurePreserving_eval (fun _ : Fin n => rademacher1) i
   exact hmp.quasiMeasurePreserving.ae ae_rademacher1_eq_neg_one_or_one
-
-lemma measurePreserving_rademacher1_neg :
-    MeasurePreserving (fun x : ℝ => -x) rademacher1 rademacher1 := by
-  refine ⟨measurable_neg, ?_⟩
-  unfold rademacher1
-  rw [Measure.map_smul, Measure.map_add _ _ measurable_neg,
-    Measure.map_dirac' measurable_neg (-1), Measure.map_dirac' measurable_neg 1, neg_neg, add_comm]
-  exact measurable_neg.aemeasurable
-
-lemma measurePreserving_rademacher_neg (n : ℕ) :
-    MeasurePreserving (fun ξ : Fin n → ℝ => -ξ) (rademacher n) (rademacher n) :=
-  measurePreserving_pi (fun _ : Fin n => rademacher1) (fun _ : Fin n => rademacher1)
-    (fun _ => measurePreserving_rademacher1_neg)
 
 /-! ### Coordinatewise swap invariance on `(Measure.pi μ).prod (Measure.pi μ)` -/
 
