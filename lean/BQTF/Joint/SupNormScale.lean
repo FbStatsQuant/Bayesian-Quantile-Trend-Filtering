@@ -46,6 +46,44 @@ theorem supNorm_concentration_scale (k : ℕ) (hk : 1 ≤ k) :
                   ≤ ENNReal.ofReal (etaSeq k (σ₀ * fl) n)) ∧
             Measure.pi μ Ωᶜ
               ≤ ENNReal.ofReal ((5 / 4 + 64 / (σ₀ * fl) ^ 2) * massRate k n) := by
-  sorry
+  obtain ⟨CI, hCI, hunit⟩ := supNorm_concentration k hk
+  refine ⟨CI, hCI, ?_⟩
+  intro σ₀ c L fl fu Vb hσ hc hL hfl
+  obtain ⟨n₂, hn₂, hconc⟩ :=
+    hunit (σ₀ * c) (L / σ₀) (σ₀ * fl) (σ₀ * fu) (Vb / σ₀)
+      (mul_pos hσ hc) (div_pos hL hσ) (mul_pos hσ hfl)
+  refine ⟨n₂, hn₂, ?_⟩
+  intro n hn τ hτ₀ hτ₁ μ θs hdata
+  let e : (Fin n → ℝ) ≃ᵐ (Fin n → ℝ) :=
+    (Homeomorph.smul (isUnit_iff_ne_zero.mpr (inv_ne_zero hσ.ne')).unit).toMeasurableEquiv
+  obtain ⟨Ω', hpost, hprob⟩ :=
+    hconc n hn τ hτ₀ hτ₁ (scaleData σ₀ μ) (σ₀⁻¹ • θs) (hdata.scale hσ)
+  let s := supRad CI k (σ₀ * c) n
+  have htail :
+      e ⁻¹' {θ | ∃ i, s < |θ i - (σ₀⁻¹ • θs) i|} =
+        {θ | ∃ i, σ₀ * s < |θ i - θs i|} := by
+    ext θ
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq]
+    apply exists_congr
+    intro i
+    change s < |σ₀⁻¹ * θ i - σ₀⁻¹ * θs i| ↔ σ₀ * s < |θ i - θs i|
+    rw [← mul_sub, abs_mul, abs_of_pos (inv_pos.mpr hσ), ← div_eq_inv_mul,
+      lt_div_iff₀ hσ, mul_comm s σ₀]
+  refine ⟨e ⁻¹' Ω', ?_, ?_⟩
+  · intro y hy
+    have hpen : σ₀ * lamSeq c k n = lamSeq (σ₀ * c) k n := by
+      simp only [lamSeq, mul_assoc]
+    have hmap : (posterior τ σ₀ (lamSeq c k n) k n y).map e =
+        posterior τ 1 (lamSeq (σ₀ * c) k n) k n (σ₀⁻¹ • y) := by
+      rw [← hpen]
+      exact posterior_map_inv_smul τ (lamSeq c k n) hσ k n y
+    change posterior τ σ₀ (lamSeq c k n) k n y {θ | ∃ i, σ₀ * s < |θ i - θs i|} ≤ _
+    rw [← htail, ← e.map_apply, hmap]
+    exact hpost (e y) hy
+  · have hmap : (Measure.pi μ).map e = Measure.pi (scaleData σ₀ μ) :=
+      pi_scaleData σ₀ hdata.prob
+    change Measure.pi μ (e ⁻¹' Ω'ᶜ) ≤ _
+    rw [← e.map_apply, hmap]
+    exact hprob
 
 end BQTF
