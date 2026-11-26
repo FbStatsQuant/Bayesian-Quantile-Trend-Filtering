@@ -15,5 +15,5 @@ Last updated: 2026-11-26
 
 | Module | Sorries left | Builds | Notes |
 |---|---|---|---|
-| `BQTF/Joint/Gap.lean` (J3) | 0 | Yes (0 warnings) | Proved `fl_le_fu_of_dataHyp`, `quantile_gap` (via private `distFn_eq_of_assB1` handling arbitrary `fu : ℝ`), and `level_gap`. Full `lake build` (8978 jobs) passed; `#print axioms` on `gapConst_pos`, `fl_le_fu_of_dataHyp`, `quantile_gap`, `level_gap` shows only `[propext, Classical.choice, Quot.sound]`. |
-| `BQTF/Joint/SupNorm.lean` (J4) | — | Waiting for go-ahead | Do not edit until Lean head gives go-ahead (CP-Opus5 editing docstring). |
+| `BQTF/Joint/Gap.lean` (J3) | 0 | Yes (0 warnings) | Proved `fl_le_fu_of_dataHyp`, `quantile_gap`, and `level_gap` (`885015f`). `#print axioms` on all 4 theorems shows only `[propext, Classical.choice, Quot.sound]`. |
+| `BQTF/Joint/SupNorm.lean` (J4) | 0 | Yes (0 warnings) | Proved `supRad_tendsto`, `etaSeq_tendsto`, `eventually_supRad_le`, `eventually_etaSeq_le`, and `supNorm_concentration` against frozen `interp`/`denominator`/`localization`. Full `lake build` (8978 jobs) passed; `#print axioms` shows only the 3 standard axioms on the first 4 theorems, and only inherited `sorryAx` (from unmerged `interp`/`denominator`/`localization` on `main`) on `supNorm_concentration`. |
