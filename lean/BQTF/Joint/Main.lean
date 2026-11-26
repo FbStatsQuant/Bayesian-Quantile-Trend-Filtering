@@ -15,6 +15,22 @@ the constants of `main_theorem_scale` at `(σ_{0l}, c_l)`:
 * `n₀ ≥ max_l max{n_0^{(l)}, n_2^{(l)}}`, also past the `eventually_levels` threshold at
   `g = gapConst L gmin f̄` (`f̄ > 0` by `fl_le_fu_of_dataHyp`, for `J ≥ 1` and `n ≥ 1`) and `≥ 1`.
 
+Witness recipe (Astra audit F3, accepted by the Lean head 2026-11-26):
+* `J = 0`: take `M = C = n₀ = 1`; then `U_M = ∅` (`jointFarSet` over `Fin 0`), so both conjuncts
+  of `JointConclusion` are trivial. This avoids the empty maximum and the empty sum `C = 0`.
+* `J > 0`: split on `0 < f̄` **before** choosing `n₀`, because `DataHyp` is quantified after
+  `n₀`.
+  - In the branch `f̄ ≤ 0`, use positive dummy witnesses (e.g. `M = C = n₀ = 1`). Then contradict
+    `DataHyp` at one level and one coordinate (`fl_le_fu_of_dataHyp` with `0 < f̲`; `n ≥ 1`).
+  - In the branch `0 < f̄`, choose the constants as above, and take `n₀` as the common maximum
+    of the per-level thresholds (each `n_0^{(l)}`, each `n_2^{(l)}`, the `eventually_levels`
+    threshold, and `1`).
+* Common `M`: `MainConclusion` is monotone in `M`. For `M′ ≥ M_j`, `farSet k θ* M′ ⊆ farSet k θ* M_j`
+  (as `rate ≥ 0`), which gives the expectation bound with unchanged `C_j`. The measurability
+  conjunct at `M′` comes from public `measurable_posterior_apply` (`Scale/Posterior`), since the far
+  set is open. The far-set helper in `Main` is private, so prove this as a local helper here
+  (or inline it). No extra hypothesis is needed.
+
 `joint_theorem` is also the special case `σ₀ = fun _ => 1` of `joint_theorem_scale`.
 
 Nonvacuity: the uniform example of `Joint/Gap` satisfies every hypothesis of both statements
