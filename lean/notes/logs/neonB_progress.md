@@ -6,13 +6,13 @@ Last updated: 2026-11-26
 
 | Module | Sorries left | Builds | Notes |
 |---|---|---|---|
-| `BQTF/CheckLoss.lean` | 0 | Yes (0 warnings) | Passed review; untouched (merging to main). |
-| `BQTF/Score.lean` | 0 | Yes (0 warnings) | Passed review; untouched (merging to main). |
-| `BQTF/Prob/Symmetrization.lean` | 0 | Yes (0 warnings) | Proved Rademacher measure basics, coordinatewise swap invariance on `(Measure.pi μ).prod (Measure.pi μ)`, and absolute-value finite symmetrization `BQTF.Prob.symmetrization_finset` (vdV–W Lemma 2.3.6). |
-| `BQTF/Concentration.lean` | 2 (staging only) | Yes (0 other warnings) | All Neon-B glue and assembly proved sorry-free: compact-to-finite dense symmetric exhaustion, `Integrable (GK ...)`, `concentration_expectation_of_contraction` (using `BQTF.Prob.symmetrization_finset` + DCT), and `concentration_variance_of_efronStein` (`evariance` → `variance` via `MemLp` + maximizer oscillation bound). Only two local staging `sorry` lemmas remain with exact frozen signatures for CP-OPUS2's `BQTF.Prob.contraction_abs` and CP-OPUS1's `BQTF.Prob.efronStein_oneSided`. |
+| `BQTF/CheckLoss.lean` | 0 | Yes (0 warnings) | Merged on `main` (`5f8ba95`); untouched. |
+| `BQTF/Score.lean` | 0 | Yes (0 warnings) | Merged on `main` (`5f8ba95`); untouched. |
+| `BQTF/Prob/Symmetrization.lean` | 0 | Yes (0 warnings) | Proved Rademacher probability/a.e. lemmas, coordinatewise swap invariance on `(Measure.pi μ).prod (Measure.pi μ)`, and absolute-value finite symmetrization `BQTF.Prob.symmetrization_finset` (vdV–W Lemma 2.3.6). Audited against `BQTF/Prob/Contraction/Cube.lean` (no clashes or duplicates). |
+| `BQTF/Concentration.lean` | 1 (staging only) | Yes (0 other warnings) | Wired to `main`'s `BQTF.Prob.contraction_abs` (CP-Opus2) and `BQTF.Prob.symmetrization_finset` (Neon-B). Parts 1 (`Integrable`) and 2 (`E G_K ≤ 4 E sup_K ⟨ξ, δ⟩`) are 100% sorry-free; Part 3 (`variance (GK ...) ≤ sSup (l2sq '' K)`) is proved sorry-free in `concentration_variance_of_efronStein`, with only the single staging `sorry` (`efronStein_oneSided_staging`) awaiting CP-Opus1's `BQTF/Prob/EfronStein.lean`. |
 
-## Reassigned / external modules (untouched at branch tip)
-- Moved to Sol-W1: `BQTF/Shells.lean`, `BQTF/Localization.lean`, `BQTF/Denominator.lean` (never edited).
-- Moved to Sol-W2: `BQTF/QuadShift.lean`, `BQTF/Width.lean` (never edited).
-- Owned by CP-OPUS1: `BQTF/Prob/EfronStein.lean` (never created or edited).
-- Owned by CP-OPUS2: `BQTF/Prob/Contraction.lean` (removed from branch tip after ownership assignment to avoid merge conflict; earlier completed proof remains in commit `537bbdd`).
+## Reassigned / external modules (untouched, matching `main`)
+- Moved to Sol-W1: `BQTF/Shells.lean`, `BQTF/Localization.lean`, `BQTF/Denominator.lean`.
+- Moved to Sol-W2: `BQTF/QuadShift.lean`, `BQTF/Width.lean`.
+- Owned by CP-Opus1: `BQTF/Prob/EfronStein.lean` (not created or edited).
+- Owned by CP-Opus2: `BQTF/Prob/Contraction.lean`, `BQTF/Prob/Contraction/Cube.lean`, `BQTF/Prob/Contraction/Compare.lean` (merged on `main` at `b9dd763`; untouched).
