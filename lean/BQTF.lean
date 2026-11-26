@@ -7,6 +7,9 @@ import BQTF.SplineApprox
 import BQTF.Gram
 import BQTF.Smooth
 import BQTF.SmallBall
+import BQTF.Shift.LaplaceMeasure
+import BQTF.Shift.ScalarBounds
+import BQTF.Shift.SliceBounds
 import BQTF.QuadShift
 import BQTF.Prior.Geometry
 import BQTF.Prior.Window
@@ -26,3 +29,5 @@ import BQTF.Reduction
 import BQTF.Prob.Contraction
 import BQTF.Prob.EfronStein
 import BQTF.Lin.EckartYoung
+import BQTF.Prob.Symmetrization
+import BQTF.Shift.PrekopaLaplace
