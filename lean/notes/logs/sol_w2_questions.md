@@ -43,3 +43,78 @@ the proposed minimal interface is the specialized H inequality above
 log-concavity). The frozen theorem and its dependencies are untouched.
 The appendix's numerical constant follows from the stated integral once
 K ≥ 0. I found no paper correction to propose for this lemma.
+
+### Exact inputs at the call site
+
+Write `B` for the matrix with column `j` deleted and identify the remaining
+coordinates with `Fin d`. For `B : Matrix (Fin p) (Fin d) ℝ`,
+`b : Fin p → ℝ`, and real `lam, s`, write
+
+```lean
+shiftSlice B lam b s := Qlam d lam {x | l2norm (B *ᵥ x + b) ≤ s}
+```
+
+The following are the two statements needed, for every `p d B lam` with
+`0 < lam`. These are proposed interfaces.
+
+```lean
+∀ (b : Fin p → ℝ) (s : ℝ), 0 < s →
+  shiftSlice B lam b s ≤ shiftSlice B lam 0 s
+
+ConcaveOn ℝ (Set.Ioi (0 : ℝ))
+  (fun s => Real.log (shiftSlice B lam 0 s).toReal)
+```
+
+The first at `s = ϱ` bounds the slice defining `f_j(t)`. Multiplication
+by the one-coordinate Laplace density gives `f_j(t) ≤ f_j(0)`, which
+suffices for the Jensen step. At `s = ϱ / 4`, the same input bounds every
+slice by the centered one. Integrating the slice bound over the deleted
+coordinate gives `Qlam m lam (BA A (ϱ / 4)) ≤ shiftSlice B lam 0 (ϱ / 4)`.
+
+For the second, the only required consequence is the following inequality,
+where `Λ s = Real.log (shiftSlice B lam 0 s).toReal`.
+
+```lean
+∀ (ϱ a : ℝ), 0 < ϱ → 0 ≤ a → a ≤ ϱ / 2 →
+  Λ ϱ - Λ (ϱ - a) ≤ 4 * (-Λ (ϱ / 4)) * a / ϱ
+```
+
+Indeed, `ϱ - a` is the convex combination of `ϱ / 4` and `ϱ` with
+weight `a / (3 * ϱ / 4)` on the lower endpoint. Concavity and
+`Λ ϱ ≤ 0` imply even the factor `4 / 3` in place of `4`.
+The centered slice at every positive radius has positive mass by continuity
+of the linear map at zero and positivity of the Laplace density.
+
+I found no elementary route to the requested dimension-free bound on
+`f_j(0)`. Translating the neighboring coordinate gives the factor
+`exp (-lam * |t|)` and loses radius `|t| * deltaA A`. The remaining
+task is precisely the relative mass loss under that shrinkage. Scaling
+all remaining coordinates and comparing Laplace densities directly gives
+the lower bound `((ϱ - a) / ϱ)^d` on the mass ratio. Its logarithmic cost
+involves `d`, whereas the lemma needs the cost in terms of
+`-Λ (ϱ / 4)`. The Gaussian scale-mixture identity could yield the first
+input independently by diagonalizing the conditional Gaussian covariance
+and centering one coordinate interval at a time. That argument alone gives
+no concavity in radius after mixing.
+
+I checked the pinned Mathlib source at
+`065356127b1dc0016f66b7283ce0ce2c4055aa55`. The nearest pieces are
+`convexOn_norm`, `Convex.add`, `Convex.smul`,
+`Measure.addHaar_smul`, `MeasureTheory.lintegral_prod`,
+`ConvexOn.map_integral_le`, and Hölder via
+`MeasureTheory.integral_mul_le_Lp_mul_Lq_of_nonneg` or
+`ENNReal.lintegral_mul_le_Lp_mul_Lq`. The convexity and Haar lemmas give
+the geometry of Minkowski combinations and the measure of a dilation.
+Hölder gives an upper bound on the integral of a pointwise geometric
+mean. The desired comparison needs a lower bound after evaluating at
+weighted combinations of two different points. The Brunn–Minkowski
+reference in `Analysis/Convex/Intrinsic.lean` is bibliographic. I found
+no Prékopa–Leindler declaration or general Brunn–Minkowski volume inequality
+in that source tree.
+
+Working estimate for a dedicated worker is 4–7 focused days for the
+specialized joint slice comparison and 1–2 days to assemble `quad_shift`.
+That estimate assumes a one-dimensional monotone transport proof and
+product induction. The main uncertainty is the transport and change-of-variable
+glue for nonnegative sections that may vanish. A general-purpose Mathlib
+contribution would be a larger task.
