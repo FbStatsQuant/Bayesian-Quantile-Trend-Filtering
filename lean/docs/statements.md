@@ -106,13 +106,13 @@ Then there are constants M > 0, C > 0 and n₀ > 0 such that the following holds
 
 Let the joint posterior have σ_j = 1 and λ_j = c_j n^{(2k+1)/2}. Then:
 1. y ↦ Π_𝒞(U_M | y) is measurable (D8);
-2. E_{θ*} Π_𝒞(Θ : max_j Δ²_n(θ_j − θ*_j) > M n^{−(2k+1)/(2k+2)} | y) ≤ C n^{−1/(2k+2)}.
+2. E_{θ*} Π_𝒞(U_M | y) ≤ C n^{−1/(2k+2)}, where U_M = {Θ : ∃ j, Δ²_n(θ_j − θ*_j) > M n^{−(2k+1)/(2k+2)}}. For J ≥ 1 this is E_{θ*} Π_𝒞(Θ : max_j Δ²_n(θ_j − θ*_j) > M n^{−(2k+1)/(2k+2)} | y) ≤ C n^{−1/(2k+2)}, the paper's display (D9).
 
 **`JointStatementScale`** is the same statement with any fixed scales σ_j = σ_{0j} > 0. The scales σ₀ : Fin J → ℝ are chosen together with c, before the constants, so the constants may also depend on σ_{00}, …, σ_{0,J−1}. This is the last sentence of the theorem.
 
 **How it reads the paper:**
 - **"Constants depending only on c_1, …, c_J, k, L, f̲, f̄, V̄, J and the smallest spacing."** M, C and n₀ are chosen after these constants and gmin, and before everything else.
-- **τ** is chosen after the constants (Theory, 2026-11-25, PLAN §5.5 item 4). τ enters only through the spacing, and only through n₀.
+- **τ** is chosen after the constants (Theory, 2026-11-25, PLAN §5.5 item 4). τ enters only through the spacing. The proof can choose M and C independently of the spacing, so that it enters only n₀. The propositions allow all three witnesses to depend on gmin.
 - **"Uniform over all laws."** M, C and n₀ are chosen before n, the law and θ*.
 - **f̄ and V̄** range over all reals, as in Theorem 1.
 

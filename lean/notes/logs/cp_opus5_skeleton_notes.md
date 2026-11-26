@@ -84,7 +84,7 @@ The import order follows J0 → {J1→J2, J3, J4→J5} → J6 → J7:
    - the bounds are `ENNReal.ofReal (real expression)`;
    - the ratio in `jointPosterior_eq_cond` and `jointPosterior_level_le` is ENNReal division. When Π^⊗(𝒞) = 0 both sides are 0, so the equality holds unconditionally. Lemma `cond` then rules that case out.
 
-   Where a sum of `ofReal`s appears, I added nonnegativity hypotheses (`hCl`, `hp`, `hη0` in `joint_assembly`) so that Σ ofReal = ofReal Σ. **Without `hη0` the assembly statement would be false**: with η = (1, −1), Σ η ≤ 1/2 holds but Σ ofReal η = 1.
+   Where a sum of `ofReal`s appears, I added nonnegativity hypotheses (`hCl`, `hp`, `hη0` in `joint_assembly`) so that Σ ofReal = ofReal Σ. For `hη0`, nonnegativity permits the real sum bound to be transferred to the sum of the positive parts. The example η = (1, −1) has Σ η ≤ 1/2 but Σ ofReal η = 1, so it disproves only that arithmetic step, not the assembly theorem. *(Corrected after the Astra audit, F1: the earlier claim here, that the statement is false without `hη0`, was wrong. Astra shows that a negative η_l forces Ω_l = ∅, hence 1 ≤ p_l·massRate, so the assertion holds even without `hη0`. `hη0` is kept for the short proof.)*
 8. **Measurability (D8).**
    - The conclusion includes `Measurable (fun y => jointPosterior … y (jointFarSet …))`.
    - `measurable_jointPosterior_apply` has no level hypotheses, because the definition is a ratio of two Tonelli-measurable ℝ≥0∞ functions. That makes it stronger than Theory's "positive for n > r" wording.
@@ -119,7 +119,7 @@ The import order follows J0 → {J1→J2, J3, J4→J5} → J6 → J7:
 
 ## 3. Points in the paper that look wrong or ambiguous (not fixed)
 
-1. **J ≥ 2 is not stated.** `thm:joint` never says J ≥ 2. For J = 1, `min_{j<J}(τ_{j+1} − τ_j)` is an empty minimum, which is undefined, or +∞ by convention (g₀ = L). The Lean statement covers all J (D7), so nothing depends on this.
+1. **J ≥ 2 is not stated.** `thm:joint` never says J ≥ 2. For J = 1, `min_{j<J}(τ_{j+1} − τ_j)` is an empty minimum, which is undefined, or +∞ by convention (g₀ = L). The Lean statement covers all J (D7), so nothing depends on this. *(Astra audit disposition: the subsection sets J ≥ 2 before the theorem, theory.tex:87, so this is exposition only.)*
 2. **Lemma `pf:lem:gap` assumes `0 < f̄ < ∞` explicitly.** The theorem inherits f̄ only through Assumption B, which does not assert f̄ > 0. It is implied by A + B with L > 0 and n ≥ 1, but the paper does not say so. Lean derives it (`fl_le_fu_of_dataHyp`).
 3. **Lemma `pf:lem:cond` assumes n > r, but n ≥ 1 suffices.** Properness holds for every n ≥ 1, as Theory's D4 discussion and `posterior_isProbability` show. The n > r comes from citing Lemma `pf:lem:coord`(b). This is harmless, since the theorem has n ≥ n₀ > r. The text after eq. `joint-fixed` ("For n > k+1 the denominator is positive") is correct but not sharp.
 4. **Measurability is not stated.** E_{θ*} Π_𝒞(U | y) is used without stating that y ↦ Π_𝒞(U | y) is measurable. This is the same gap as C-02, and Theory proposes folding it into the C-02 text (D8).
