@@ -97,7 +97,7 @@ private theorem BA_mass_le_center {p d : ℕ} {lam : ℝ} (hlam : 0 < lam)
       lintegral_mono fun t => mul_le_mul' le_rfl (laplaceSlice_le_center _ hlam _ hϱ)
     _ = _ := by
       rw [lintegral_mul_const _ (continuous_laplacePDF lam).measurable.ennreal_ofReal]
-      have hp := (laplace_probability hlam).measure_univ
+      have hp := (laplace_isProbabilityMeasure lam hlam).measure_univ
       rw [laplace, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ] at hp
       rw [hp, one_mul]
 
@@ -119,7 +119,7 @@ private theorem Qlam_translate_lower {d : ℕ} {lam : ℝ} (hlam : 0 < lam)
     (h : Fin d → ℝ) {S : Set (Fin d → ℝ)} (hS : MeasurableSet S) :
     ENNReal.ofReal (Real.exp (-(lam * l1norm h))) * Qlam d lam S ≤
       Qlam d lam {x | x - h ∈ S} := by
-  rw [Qlam_translate hlam h hS, Qlam_eq_withDensity d hlam, withDensity_apply _ hS,
+  rw [Qlam_translate hlam h hS, Qlam_eq_withDensity d lam hlam, withDensity_apply _ hS,
     ← lintegral_const_mul _ (continuous_laplaceWeight lam).measurable.ennreal_ofReal]
   apply lintegral_mono
   intro x
@@ -222,7 +222,7 @@ private theorem shiftDen_pos : 0 < 1 - Real.exp (-2) := by
 
 private theorem smallBallCost_nonneg {p m : ℕ} (A : Matrix (Fin p) (Fin m) ℝ)
     {lam : ℝ} (hlam : 0 < lam) (ϱ : ℝ) : 0 ≤ smallBallCost A lam ϱ := by
-  let : IsProbabilityMeasure (Qlam m lam) := Qlam_probability m hlam
+  let : IsProbabilityMeasure (Qlam m lam) := Qlam_isProbabilityMeasure m lam hlam
   exact neg_nonneg.mpr (Real.log_nonpos ENNReal.toReal_nonneg
     (by simpa using ENNReal.toReal_mono ENNReal.one_ne_top (prob_le_one (μ := Qlam m lam) (s := BA A (ϱ / 4)))))
 
@@ -240,8 +240,8 @@ private theorem BA_mass_ge_center_fraction {p d : ℕ} (hd : 2 ≤ d + 1)
   let φ := smallBallCost A lam ϱ
   let K := shiftSlope A lam ϱ
   let W := Icc (-lam⁻¹) lam⁻¹
-  let : IsProbabilityMeasure (Qlam d lam) := Qlam_probability d hlam
-  let : IsProbabilityMeasure (Qlam (d + 1) lam) := Qlam_probability _ hlam
+  let : IsProbabilityMeasure (Qlam d lam) := Qlam_isProbabilityMeasure d lam hlam
+  let : IsProbabilityMeasure (Qlam (d + 1) lam) := Qlam_isProbabilityMeasure _ lam hlam
   obtain ⟨k, hk⟩ := exists_nearbyColumn hd A j
   have hδ₀ : 0 ≤ δ := (Real.sqrt_nonneg _).trans hk
   have hφ : 0 ≤ φ := smallBallCost_nonneg A hlam ϱ
@@ -431,7 +431,7 @@ private theorem symmetric_translate_lower {p m : ℕ} (A : Matrix (Fin p) (Fin m
   have hw : Measurable (fun x => ENNReal.ofReal (laplaceWeight (d := m) lam x)) :=
     (continuous_laplaceWeight lam).measurable.ennreal_ofReal
   conv_lhs =>
-    rw [Qlam_eq_withDensity m hlam,
+    rw [Qlam_eq_withDensity m lam hlam,
       setLIntegral_withDensity_eq_lintegral_mul₀ hw.aemeasurable hg.aemeasurable hB]
   change (∫⁻ x in B, ENNReal.ofReal (laplaceWeight lam x) *
     ENNReal.ofReal (Real.exp (-(lam * vectorExcess h x)))) ≤ Qlam m lam T
@@ -479,7 +479,7 @@ theorem quad_shift {p m : ℕ} (hm : 2 ≤ m) (A : Matrix (Fin p) (Fin m) ℝ) (
     let K := shiftSlope A lam ϱ
     let cK := shiftConstant K
     change Z * ENNReal.ofReal (Real.exp (-(cK * lam ^ 2 * l2sq h))) ≤ Q {u | u - h ∈ B}
-    let : IsProbabilityMeasure Q := Qlam_probability _ hlam
+    let : IsProbabilityMeasure Q := Qlam_isProbabilityMeasure _ lam hlam
     have hZ₀ : Z ≠ 0 := (hpos.trans_le (measure_mono (fun x hx =>
       show l2norm (A *ᵥ x) ≤ ϱ from (show l2norm (A *ᵥ x) ≤ ϱ / 4 from hx).trans
         (by linarith)))).ne'

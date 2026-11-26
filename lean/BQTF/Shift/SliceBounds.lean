@@ -67,7 +67,7 @@ theorem laplaceSlice_center_log_loss {p d : ℕ} (A : (Fin d → ℝ) →ₗ[ℝ
         Real.log (laplaceSlice A lam 0 (ϱ - a)).toReal ≤
       4 * (-Real.log (laplaceSlice A lam 0 (ϱ / 4)).toReal) * a / ϱ := by
   let H := laplaceSlice A lam 0
-  let : IsProbabilityMeasure (Qlam d lam) := Qlam_probability d hlam
+  let : IsProbabilityMeasure (Qlam d lam) := Qlam_isProbabilityMeasure d lam hlam
   have hb (s : ℝ) : H s ≤ 1 := prob_le_one
   have ht (s : ℝ) : H s ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top (hb s)
   have hsmall : 0 < (H (ϱ / 4)).toReal := ENNReal.toReal_pos hpos.ne' (ht _)
