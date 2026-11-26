@@ -19,3 +19,10 @@
 - `owls_run -j 3 -- lake build BQTF.Shells` passed. The frozen theorem header and statement agree with the branch base. No interface gap or paper correction was needed for this proof.
 - Lean reported `[propext, sorryAx, Classical.choice, Quot.sound]` for `BQTF.shells`. The proof and its new helpers have no local proof holes.
 - Recorded a one-sided Efron–Stein correction to the concentration proof in `sol_w1_questions.md`. It does not require a change to the frozen concentration lemma.
+
+## Localization
+
+- Instantiated the width bound at `J = ceil(n^(2/(2r+1)))`. This choice gives the two width terms the same order and leaves the frozen probability and posterior constants intact.
+- Used the two ray cases from the appendix. The empirical-norm case integrates a radial exponential in the polynomial coordinates. The variation case uses the exponential moment of the sum of independent scaled absolute Laplace variables.
+- `owls_run -j 3 -- lake build BQTF.Localization` passed. No frozen interface change was needed. Localization only uses the evidence event definition, so it could be proved before Denominator as assigned.
+- Axiom check for `BQTF.localization`: `[propext, sorryAx, Classical.choice, Quot.sound]`. The local proof and its new helpers contain no proof holes.
