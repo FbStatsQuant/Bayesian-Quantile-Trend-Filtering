@@ -26,3 +26,10 @@
 - Used the two ray cases from the appendix. The empirical-norm case integrates a radial exponential in the polynomial coordinates. The variation case uses the exponential moment of the sum of independent scaled absolute Laplace variables.
 - `owls_run -j 3 -- lake build BQTF.Localization` passed. No frozen interface change was needed. Localization only uses the evidence event definition, so it could be proved before Denominator as assigned.
 - Axiom check for `BQTF.localization`: `[propext, sorryAx, Classical.choice, Quot.sound]`. The local proof and its new helpers contain no proof holes.
+
+## Denominator
+
+- Used the shifted prior-mass set and the polynomial-coordinate ball. Pythagoras bounds its squared error by `(5/4) n ε²`.
+- Applied Jensen under the normalized prior restricted to that set. Fubini controls the mean of the averaged check loss. For variance, the coordinate averages are independent and Popoviciu's inequality bounds each variance by the squared mean absolute displacement. Jensen bounds that square by the mean squared displacement.
+- `owls_run -j 3 -- lake build BQTF.Denominator` passed. The frozen interfaces were sufficient and the concentration estimate uses no moment assumption on the observations.
+- Axiom check for `BQTF.denominator`: `[propext, sorryAx, Classical.choice, Quot.sound]`. The local proof contains no proof holes.
