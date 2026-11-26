@@ -1,7 +1,6 @@
 import BQTF.Basic
 import BQTF.CheckLoss
 import BQTF.Prob.Symmetrization
-import BQTF.Prob.Contraction
 
 /-!
 # Concentration of the empirical check-loss process (appendix, Lemma `pf:lem:conc`)
@@ -293,7 +292,7 @@ private lemma gk_measurable_and_bounded {n : ℕ} (τ : ℝ) (hτ : 0 < τ ∧ �
 /-! ### Variance bound via one-sided Efron–Stein -/
 
 /-- Variance bound in Lemma `pf:lem:conc`, parameterized by the one-sided Efron–Stein inequality
-(owned by Opus-W1 in `BQTF/Prob/EfronStein.lean`). -/
+(owned by CP-OPUS1 in `BQTF/Prob/EfronStein.lean`). -/
 theorem concentration_variance_of_efronStein {n : ℕ} (τ : ℝ) (hτ : 0 < τ ∧ τ < 1)
     (μ : Fin n → Measure ℝ) (hμ : ∀ i, IsProbabilityMeasure (μ i))
     (θs : Fin n → ℝ) (K : Set (Fin n → ℝ))
@@ -472,14 +471,18 @@ private lemma sup'_abs_nonneg {α : Type*} (T : Finset α) (hT : T.Nonempty) (g 
 
 private lemma concentration_contract_finset {n : ℕ} (τ : ℝ) (hτ : 0 < τ ∧ τ < 1)
     (μ : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)] (θs : Fin n → ℝ)
-    (T : Finset (Fin n → ℝ)) (hTne : T.Nonempty) (hTsymm : ∀ δ ∈ T, -δ ∈ T) :
+    (T : Finset (Fin n → ℝ)) (hTne : T.Nonempty)
+    (hContr : ∀ (φ : Fin n → ℝ → ℝ), (∀ i, φ i 0 = 0) →
+      (∀ i u v, |φ i u - φ i v| ≤ |u - v|) →
+      ∫ ξ, T.sup' hTne (fun δ => |∑ i, ξ i * φ i (δ i)|) ∂(rademacher n) ≤
+        2 * ∫ ξ, T.sup' hTne (fun δ => dot ξ δ) ∂(rademacher n)) :
     ∫ y, (∫ ξ, (T.sup' hTne fun δ => |∑ i, ξ i * ell τ (δ i) (y i - θs i)|) ∂(rademacher n))
         ∂(Measure.pi μ) ≤
       2 * ∫ ξ, (T.sup' hTne fun δ => dot ξ δ) ∂(rademacher n) := by
   have hgRad_le : ∀ y : Fin n → ℝ,
       (∫ ξ, (T.sup' hTne fun δ => |∑ i, ξ i * ell τ (δ i) (y i - θs i)|) ∂(rademacher n)) ≤
         2 * ∫ ξ, (T.sup' hTne fun δ => dot ξ δ) ∂(rademacher n) := fun y =>
-    BQTF.Prob.rademacher_contraction_abs T hTne hTsymm
+    hContr
       (fun i t => ell τ t (y i - θs i))
       (fun i => (ell_props τ (y i - θs i) hτ).2.1)
       (fun i u v => (ell_props τ (y i - θs i) hτ).2.2.1 u v)
@@ -505,17 +508,28 @@ private lemma concentration_expectation_finset {n : ℕ} (τ : ℝ) (hτ : 0 < �
     (μ : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)] (θs : Fin n → ℝ)
     (K : Set (Fin n → ℝ)) (R : ℝ) (hR_nn : 0 ≤ R) (hK_R : ∀ δ ∈ K, ‖δ‖ ≤ R)
     (T : Finset (Fin n → ℝ)) (hTne : T.Nonempty)
-    (hTK : (T : Set (Fin n → ℝ)) ⊆ K) (hTsymm : ∀ δ ∈ T, -δ ∈ T) :
+    (hTK : (T : Set (Fin n → ℝ)) ⊆ K)
+    (hContr : ∀ (φ : Fin n → ℝ → ℝ), (∀ i, φ i 0 = 0) →
+      (∀ i u v, |φ i u - φ i v| ≤ |u - v|) →
+      ∫ ξ, T.sup' hTne (fun δ => |∑ i, ξ i * φ i (δ i)|) ∂(rademacher n) ≤
+        2 * ∫ ξ, T.sup' hTne (fun δ => dot ξ δ) ∂(rademacher n)) :
     ∫ y, (T.sup' hTne fun δ => empProc τ μ θs y δ) ∂(Measure.pi μ) ≤
       4 * ∫ ξ, (T.sup' hTne fun δ => dot ξ δ) ∂(rademacher n) := by
   have h1 := concentration_symmetrize_finset τ hτ μ θs K R hR_nn hK_R T hTne hTK
-  have h2 := concentration_contract_finset τ hτ μ θs T hTne hTsymm
+  have h2 := concentration_contract_finset τ hτ μ θs T hTne hContr
   linarith
 
-private lemma concentration_expectation {n : ℕ} (τ : ℝ) (hτ : 0 < τ ∧ τ < 1)
+/-- Expectation bound in Lemma `pf:lem:conc`, parameterized by the Ledoux–Talagrand
+contraction inequality (owned by CP-OPUS2 in `BQTF/Prob/Contraction.lean`). -/
+theorem concentration_expectation_of_contraction {n : ℕ} (τ : ℝ) (hτ : 0 < τ ∧ τ < 1)
     (μ : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)] (θs : Fin n → ℝ)
     (K : Set (Fin n → ℝ)) (hK : IsCompact K) (hsymm : ∀ δ ∈ K, -δ ∈ K) (hne : K.Nonempty)
-    (R : ℝ) (hR_nn : 0 ≤ R) (hK_R : ∀ δ ∈ K, ‖δ‖ ≤ R) :
+    (R : ℝ) (hR_nn : 0 ≤ R) (hK_R : ∀ δ ∈ K, ‖δ‖ ≤ R)
+    (hContr : ∀ (T : Finset (Fin n → ℝ)) (hT : T.Nonempty),
+      (∀ δ ∈ T, -δ ∈ T) → ∀ (φ : Fin n → ℝ → ℝ), (∀ i, φ i 0 = 0) →
+      (∀ i u v, |φ i u - φ i v| ≤ |u - v|) →
+      ∫ ξ, T.sup' hT (fun δ => |∑ i, ξ i * φ i (δ i)|) ∂(rademacher n) ≤
+        2 * ∫ ξ, T.sup' hT (fun δ => dot ξ δ) ∂(rademacher n)) :
     ∫ y, GK τ μ θs K y ∂(Measure.pi μ) ≤
       4 * ∫ ξ, sSup ((fun δ => dot ξ δ) '' K) ∂(rademacher n) := by
   let P := Measure.pi μ
@@ -524,7 +538,8 @@ private lemma concentration_expectation {n : ℕ} (τ : ℝ) (hτ : 0 < τ ∧ �
   have hfin : ∀ m : ℕ,
       ∫ y, ((T m).sup' (hTne m) fun δ => empProc τ μ θs y δ) ∂P ≤
         4 * ∫ ξ, ((T m).sup' (hTne m) fun δ => dot ξ δ) ∂ Rrad := fun m =>
-    concentration_expectation_finset τ hτ μ θs K R hR_nn hK_R (T m) (hTne m) (hTK m) (hTsymm m)
+    concentration_expectation_finset τ hτ μ θs K R hR_nn hK_R (T m) (hTne m) (hTK m)
+      (hContr (T m) (hTne m) (hTsymm m))
   have htend_lhs : Filter.Tendsto
       (fun m => ∫ y, ((T m).sup' (hTne m) fun δ => empProc τ μ θs y δ) ∂P)
       Filter.atTop (nhds (∫ y, GK τ μ θs K y ∂P)) := by
@@ -576,6 +591,27 @@ private lemma concentration_expectation {n : ℕ} (τ : ℝ) (hτ : 0 < τ ∧ �
       exact tendsto_finset_sup'_sSup hK hne hTne hTK hTmono hdense hcont
   exact le_of_tendsto_of_tendsto htend_lhs htend_rhs (Filter.Eventually.of_forall hfin)
 
+/-! ### Staging placeholders for parallel `BQTF/Prob/` modules (CP-OPUS2 and CP-OPUS1) -/
+
+/-- STAGING: exact frozen signature of `BQTF.Prob.contraction_abs` (owned by CP-OPUS2 in
+`BQTF/Prob/Contraction.lean`). Replace with `import BQTF.Prob.Contraction` once landed. -/
+private lemma contraction_abs_staging {n : ℕ} (T : Finset (Fin n → ℝ)) (hT : T.Nonempty)
+    (hsymm : ∀ δ ∈ T, -δ ∈ T) (φ : Fin n → ℝ → ℝ) (hφ0 : ∀ i, φ i 0 = 0)
+    (hφL : ∀ i u v, |φ i u - φ i v| ≤ |u - v|) :
+    ∫ ξ, T.sup' hT (fun δ => |∑ i, ξ i * φ i (δ i)|) ∂(rademacher n) ≤
+      2 * ∫ ξ, T.sup' hT (fun δ => dot ξ δ) ∂(rademacher n) := by
+  sorry
+
+/-- STAGING: exact frozen signature of `BQTF.Prob.efronStein_oneSided` (owned by CP-OPUS1 in
+`BQTF/Prob/EfronStein.lean`). Replace with `import BQTF.Prob.EfronStein` once landed. -/
+private lemma efronStein_oneSided_staging {n : ℕ} (μ : Fin n → Measure ℝ)
+    [∀ i, IsProbabilityMeasure (μ i)] {f : (Fin n → ℝ) → ℝ}
+    (hfm : Measurable f) (hf : MemLp f 2 (Measure.pi μ)) :
+    evariance f (Measure.pi μ) ≤
+      ∑ i, ∫⁻ y, ∫⁻ z, ENNReal.ofReal ((max (f y - f (Function.update y i z)) 0) ^ 2)
+        ∂(μ i) ∂(Measure.pi μ) := by
+  sorry
+
 /-! ### Main concentration theorem (Lemma `pf:lem:conc`) -/
 
 /-- Lemma `pf:lem:conc`: for `K` compact and symmetric (and nonempty), `G_K` is integrable,
@@ -596,9 +632,10 @@ theorem concentration {n : ℕ} (τ : ℝ) (hτ : 0 < τ ∧ τ < 1) (μ : Fin n
       (Filter.Eventually.of_forall fun y => by
         rw [Real.norm_eq_abs, abs_of_nonneg (hGK_bound y).1]
         exact (hGK_bound y).2)
-  refine ⟨hGK_int, concentration_expectation τ hτ μ θs K hK hsymm hne R hR_nn hK_R, ?_⟩
-  exact concentration_variance_of_efronStein τ hτ μ hμ θs K hK hsymm hne
-    -- STAGING: awaiting Opus-W1's `BQTF.Prob.efronStein_oneSided` in `BQTF/Prob/EfronStein.lean`
-    sorry
+  refine ⟨hGK_int,
+    concentration_expectation_of_contraction τ hτ μ θs K hK hsymm hne R hR_nn hK_R
+      (fun T hT hs φ h0 hL => contraction_abs_staging T hT hs φ h0 hL),
+    concentration_variance_of_efronStein τ hτ μ hμ θs K hK hsymm hne
+      (fun hfm hf => efronStein_oneSided_staging μ hfm hf)⟩
 
 end BQTF
