@@ -14,7 +14,6 @@ import BQTF.PriorMass
 import BQTF.Denominator
 import BQTF.Width
 import BQTF.Interp
-import BQTF.Prob.Symmetrization
 import BQTF.Concentration
 import BQTF.Localization
 import BQTF.Score
@@ -26,3 +25,6 @@ import BQTF.Scale.Data
 import BQTF.Reduction
 import BQTF.Prob.Contraction
 import BQTF.Prob.EfronStein
+import BQTF.Lin.EckartYoung
+import BQTF.Prob.Symmetrization
+import BQTF.Shift.PrekopaLaplace
