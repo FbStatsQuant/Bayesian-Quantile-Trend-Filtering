@@ -11,3 +11,11 @@
 - `owls_run -j 3 -- lake build BQTF.Main` passed. The proof and its rate helpers contain no local proof holes.
 - No frozen interface gap was found. Joint measurability of the posterior weight is established from `postWeight`, and all sample-size thresholds are chosen before the data and quantile level.
 - Lean confirmed the theorem has type `MainStatement` and printed `[propext, sorryAx, Classical.choice, Quot.sound]`. The `sorryAx` dependency comes from the frozen lemmas.
+
+## Shells, localization and denominator
+
+- Branch `t3/sol-w1-assembly` starts from the Main proof commit. Shells goes first because it uses the definitions in Localization but does not require the localization or denominator proofs. Its Laplace moment helper can also serve Localization.
+- Shells uses Cauchy–Schwarz on the product of the restricted data and prior measures. Tonelli handles the score and remainder in opposite integration orders. The score bound uses the finite-product Laplace moment formula and the frozen coordinate volume formula.
+- `owls_run -j 3 -- lake build BQTF.Shells` passed. The frozen theorem header and statement agree with the branch base. No interface gap or paper correction was needed for this proof.
+- Lean reported `[propext, sorryAx, Classical.choice, Quot.sound]` for `BQTF.shells`. The proof and its new helpers have no local proof holes.
+- Recorded a one-sided Efron–Stein correction to the concentration proof in `sol_w1_questions.md`. It does not require a change to the frozen concentration lemma.
