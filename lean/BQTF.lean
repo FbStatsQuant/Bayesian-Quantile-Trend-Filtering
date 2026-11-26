@@ -31,3 +31,7 @@ import BQTF.Joint.SupNorm
 import BQTF.Joint.SupNormScale
 import BQTF.Joint.Transfer
 import BQTF.Joint.Main
+import BQTF.Prob.EfronStein
+import BQTF.Lin.EckartYoung
+import BQTF.Prob.Symmetrization
+import BQTF.Shift.PrekopaLaplace
