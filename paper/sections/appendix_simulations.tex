@@ -3,7 +3,7 @@
 \section{Additional simulation results}
 \label{app:simulation_results}
 
-This appendix supplements Section~\ref{sec:simulations} ($n=500$, $k=2$): Appendix~\ref{app:sim:individual} gives interior-quantile MAD and MCIW for Section~\ref{sec:sim:individual}, and Appendix~\ref{app:sim:joint_extreme} gives extreme-quantile crossing counts for Section~\ref{sec:sim:extreme}. All entries are averages over valid replications. Mean absolute deviation (MAD) and mean $95\%$ pointwise credible-interval width (MCIW) are reported to four decimal places, and crossing counts to one decimal place.
+This appendix supplements Section~\ref{sec:simulations} ($n=500$, $k=2$): Appendix~\ref{app:sim:individual} reports interior-quantile mean absolute deviation (MAD) and mean $95\%$ pointwise credible-interval width (MCIW) for Section~\ref{sec:sim:individual}, and Appendix~\ref{app:sim:joint_extreme} reports extreme-quantile crossing counts for Section~\ref{sec:sim:extreme}. All entries are averages over valid replications.
 
 \subsection{Interior quantiles}
 \label{app:sim:individual}
@@ -14,9 +14,9 @@ For the VS signal (Table~\ref{tab:vs_int_mad_mciw}), the MAD ranking agrees with
 
 \begin{table}[htbp]
 \centering
-\footnotesize
-\renewcommand{\arraystretch}{0.88}
-\setlength{\tabcolsep}{3.5pt}
+\scriptsize
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{2.4pt}
 \caption{Interior-quantile MAD and MCIW for the VS signal (ADMM unavailable, --).}
 \label{tab:vs_int_mad_mciw}
 \begin{tabular}{@{}lrrrrrrrrrr@{}}
@@ -26,31 +26,31 @@ For the VS signal (Table~\ref{tab:vs_int_mad_mciw}), the MAD ranking agrees with
 Method & $0.05$ & $0.25$ & $0.50$ & $0.75$ & $0.95$ & $0.05$ & $0.25$ & $0.50$ & $0.75$ & $0.95$ \\
 \midrule
 \multicolumn{11}{@{}l}{\textit{Beta}} \\
-Onizuka (Laplace) & 0.0127 & 0.0205 & 0.0306 & 0.0406 & 0.0665 & 0.0722 & 0.1008 & 0.1325 & 0.1586 & 0.1687 \\
-Onizuka (Horseshoe) & 0.0113 & 0.0188 & 0.0288 & 0.0384 & 0.0623 & 0.0675 & 0.1003 & 0.1343 & 0.1613 & 0.1661 \\
-Bayesian-PMALA & 0.0127 & 0.0207 & 0.0306 & 0.0407 & 0.0693 & 0.0631 & 0.0973 & 0.1289 & 0.1543 & 0.1595 \\
-ADMM & 0.0273 & 0.0293 & 0.0442 & 0.0528 & 0.0768 & -- & -- & -- & -- & -- \\
+Onizuka (Laplace) & 0.012702 & 0.020517 & 0.030557 & 0.040591 & 0.066465 & 0.072159 & 0.100837 & 0.132473 & 0.158571 & 0.168685 \\
+Onizuka (Horseshoe) & 0.011300 & 0.018849 & 0.028763 & 0.038443 & 0.062328 & 0.067523 & 0.100344 & 0.134284 & 0.161300 & 0.166118 \\
+Bayesian-PMALA & 0.012705 & 0.020700 & 0.030584 & 0.040697 & 0.069261 & 0.063096 & 0.097263 & 0.128918 & 0.154285 & 0.159541 \\
+ADMM & 0.027314 & 0.029267 & 0.044214 & 0.052848 & 0.076817 & -- & -- & -- & -- & -- \\
 \addlinespace[3pt]
 \multicolumn{11}{@{}l}{\textit{Mixed normal}} \\
-Onizuka (Laplace) & 0.2156 & 0.1400 & 0.1288 & 0.1389 & 0.2157 & 0.5572 & 0.5643 & 0.5695 & 0.5652 & 0.5596 \\
-Onizuka (Horseshoe) & 0.2124 & 0.1403 & 0.1296 & 0.1415 & 0.2187 & 0.5782 & 0.6139 & 0.6209 & 0.6245 & 0.5999 \\
-Bayesian-PMALA & 0.2169 & 0.1391 & 0.1264 & 0.1374 & 0.2094 & 0.5335 & 0.5154 & 0.5114 & 0.5165 & 0.5277 \\
-ADMM & 0.2185 & 0.1839 & 0.1691 & 0.1579 & 0.2016 & -- & -- & -- & -- & -- \\
+Onizuka (Laplace) & 0.215556 & 0.139979 & 0.128822 & 0.138850 & 0.215747 & 0.557248 & 0.564334 & 0.569489 & 0.565218 & 0.559566 \\
+Onizuka (Horseshoe) & 0.212371 & 0.140284 & 0.129614 & 0.141514 & 0.218726 & 0.578243 & 0.613924 & 0.620905 & 0.624492 & 0.599896 \\
+Bayesian-PMALA & 0.216900 & 0.139086 & 0.126371 & 0.137381 & 0.209422 & 0.533499 & 0.515367 & 0.511419 & 0.516501 & 0.527685 \\
+ADMM & 0.218535 & 0.183889 & 0.169139 & 0.157936 & 0.201602 & -- & -- & -- & -- & -- \\
 \addlinespace[3pt]
 \multicolumn{11}{@{}l}{\textit{Gaussian}} \\
-Onizuka (Laplace) & 0.1100 & 0.0702 & 0.0639 & 0.0672 & 0.1030 & 0.2895 & 0.2866 & 0.2856 & 0.2849 & 0.2802 \\
-Onizuka (Horseshoe) & 0.1064 & 0.0682 & 0.0620 & 0.0657 & 0.1010 & 0.2961 & 0.3018 & 0.3017 & 0.3020 & 0.2901 \\
-Bayesian-PMALA & 0.1067 & 0.0693 & 0.0635 & 0.0670 & 0.1044 & 0.2718 & 0.2734 & 0.2734 & 0.2752 & 0.2688 \\
-ADMM & 0.1416 & 0.0878 & 0.0856 & 0.0815 & 0.1072 & -- & -- & -- & -- & -- \\
+Onizuka (Laplace) & 0.109980 & 0.070160 & 0.063856 & 0.067192 & 0.103017 & 0.289501 & 0.286599 & 0.285566 & 0.284948 & 0.280193 \\
+Onizuka (Horseshoe) & 0.106356 & 0.068189 & 0.061950 & 0.065668 & 0.101007 & 0.296111 & 0.301798 & 0.301683 & 0.301976 & 0.290053 \\
+Bayesian-PMALA & 0.106680 & 0.069284 & 0.063495 & 0.067010 & 0.104355 & 0.271823 & 0.273381 & 0.273393 & 0.275158 & 0.268848 \\
+ADMM & 0.141630 & 0.087809 & 0.085612 & 0.081531 & 0.107235 & -- & -- & -- & -- & -- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[htbp]
 \centering
-\footnotesize
-\renewcommand{\arraystretch}{0.88}
-\setlength{\tabcolsep}{3.5pt}
+\scriptsize
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{2.4pt}
 \caption{Interior-quantile MAD and MCIW for the S signal (ADMM unavailable, --).}
 \label{tab:s_int_mad_mciw}
 \begin{tabular}{@{}lrrrrrrrrrr@{}}
@@ -60,22 +60,22 @@ ADMM & 0.1416 & 0.0878 & 0.0856 & 0.0815 & 0.1072 & -- & -- & -- & -- & -- \\
 Method & $0.05$ & $0.25$ & $0.50$ & $0.75$ & $0.95$ & $0.05$ & $0.25$ & $0.50$ & $0.75$ & $0.95$ \\
 \midrule
 \multicolumn{11}{@{}l}{\textit{Beta}} \\
-Onizuka (Laplace) & 0.0090 & 0.0176 & 0.0272 & 0.0353 & 0.0562 & 0.0516 & 0.0866 & 0.1181 & 0.1408 & 0.1443 \\
-Onizuka (Horseshoe) & 0.0092 & 0.0169 & 0.0262 & 0.0343 & 0.0564 & 0.0557 & 0.0877 & 0.1191 & 0.1446 & 0.1524 \\
-Bayesian-PMALA & 0.0081 & 0.0148 & 0.0225 & 0.0288 & 0.0542 & 0.0357 & 0.0651 & 0.0895 & 0.1090 & 0.1242 \\
-ADMM & 0.0074 & 0.0131 & 0.0193 & 0.0242 & 0.0393 & -- & -- & -- & -- & -- \\
+Onizuka (Laplace) & 0.009000 & 0.017595 & 0.027191 & 0.035333 & 0.056189 & 0.051618 & 0.086614 & 0.118115 & 0.140828 & 0.144257 \\
+Onizuka (Horseshoe) & 0.009166 & 0.016903 & 0.026235 & 0.034349 & 0.056422 & 0.055748 & 0.087738 & 0.119125 & 0.144581 & 0.152374 \\
+Bayesian-PMALA & 0.008059 & 0.014843 & 0.022516 & 0.028817 & 0.054178 & 0.035714 & 0.065104 & 0.089491 & 0.108993 & 0.124185 \\
+ADMM & 0.007408 & 0.013056 & 0.019253 & 0.024246 & 0.039323 & -- & -- & -- & -- & -- \\
 \addlinespace[3pt]
 \multicolumn{11}{@{}l}{\textit{Mixed normal}} \\
-Onizuka (Laplace) & 0.2092 & 0.1286 & 0.1175 & 0.1299 & 0.2007 & 0.5310 & 0.5411 & 0.5470 & 0.5420 & 0.5282 \\
-Onizuka (Horseshoe) & 0.2130 & 0.1288 & 0.1168 & 0.1303 & 0.2082 & 0.5724 & 0.5816 & 0.5767 & 0.5820 & 0.5731 \\
-Bayesian-PMALA & 0.1753 & 0.1014 & 0.0874 & 0.0996 & 0.1653 & 0.4369 & 0.4055 & 0.4006 & 0.4039 & 0.4292 \\
-ADMM & 0.1345 & 0.0824 & 0.0720 & 0.0815 & 0.1189 & -- & -- & -- & -- & -- \\
+Onizuka (Laplace) & 0.209230 & 0.128588 & 0.117542 & 0.129947 & 0.200719 & 0.530973 & 0.541054 & 0.546983 & 0.542001 & 0.528167 \\
+Onizuka (Horseshoe) & 0.212951 & 0.128772 & 0.116773 & 0.130281 & 0.208177 & 0.572392 & 0.581571 & 0.576684 & 0.582025 & 0.573076 \\
+Bayesian-PMALA & 0.175310 & 0.101395 & 0.087401 & 0.099587 & 0.165263 & 0.436860 & 0.405506 & 0.400563 & 0.403851 & 0.429195 \\
+ADMM & 0.134511 & 0.082435 & 0.071963 & 0.081493 & 0.118870 & -- & -- & -- & -- & -- \\
 \addlinespace[3pt]
 \multicolumn{11}{@{}l}{\textit{Gaussian}} \\
-Onizuka (Laplace) & 0.0935 & 0.0621 & 0.0574 & 0.0603 & 0.0917 & 0.2506 & 0.2624 & 0.2659 & 0.2627 & 0.2487 \\
-Onizuka (Horseshoe) & 0.0965 & 0.0610 & 0.0557 & 0.0590 & 0.0922 & 0.2750 & 0.2766 & 0.2746 & 0.2738 & 0.2692 \\
-Bayesian-PMALA & 0.0829 & 0.0497 & 0.0450 & 0.0483 & 0.0804 & 0.2147 & 0.1999 & 0.1990 & 0.1989 & 0.2104 \\
-ADMM & 0.0609 & 0.0427 & 0.0375 & 0.0406 & 0.0576 & -- & -- & -- & -- & -- \\
+Onizuka (Laplace) & 0.093516 & 0.062130 & 0.057391 & 0.060291 & 0.091704 & 0.250570 & 0.262358 & 0.265880 & 0.262720 & 0.248729 \\
+Onizuka (Horseshoe) & 0.096546 & 0.061044 & 0.055676 & 0.059026 & 0.092177 & 0.274999 & 0.276615 & 0.274603 & 0.273819 & 0.269150 \\
+Bayesian-PMALA & 0.082926 & 0.049742 & 0.045036 & 0.048328 & 0.080376 & 0.214741 & 0.199880 & 0.198983 & 0.198874 & 0.210358 \\
+ADMM & 0.060896 & 0.042695 & 0.037518 & 0.040551 & 0.057551 & -- & -- & -- & -- & -- \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -88,8 +88,8 @@ Tables~\ref{tab:vs_ext_upper_cross} and~\ref{tab:s_ext_upper_cross} count crossi
 \begin{table}[htbp]
 \centering
 \footnotesize
-\renewcommand{\arraystretch}{0.88}
-\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{0.90}
+\setlength{\tabcolsep}{4pt}
 \caption{Average crossing counts at extreme upper quantiles for the VS signal. The joint sampler has zero crossings in every cell.}
 \label{tab:vs_ext_upper_cross}
 \begin{tabular}{@{}lrrrrrrrr@{}}
@@ -99,22 +99,22 @@ Tables~\ref{tab:vs_ext_upper_cross} and~\ref{tab:s_ext_upper_cross} count crossi
 Method & $0.96$ & $0.97$ & $0.98$ & $0.99$ & $0.96$ & $0.97$ & $0.98$ & $0.99$ \\
 \midrule
 \multicolumn{9}{@{}l}{\textit{Beta}} \\
-Onizuka (Laplace) & 20.8 & 28.5 & 19.2 & 11.5 & 25.3 & 33.5 & 22.5 & 17.7 \\
-Onizuka (Horseshoe) & 10.5 & 13.7 & 9.1 & 5.9 & 11.9 & 15.3 & 10.2 & 7.8 \\
-Bayesian-PMALA & 115.0 & 248.8 & 157.5 & 23.8 & 182.4 & 262.4 & 219.4 & 43.0 \\
-ADMM & 134.1 & 266.2 & 296.3 & 164.2 & 292.8 & 375.1 & 378.3 & 349.8 \\
+Onizuka (Laplace) & 20.76 & 28.53 & 19.23 & 11.46 & 25.25 & 33.47 & 22.47 & 17.65 \\
+Onizuka (Horseshoe) & 10.48 & 13.67 & 9.12 & 5.93 & 11.86 & 15.25 & 10.18 & 7.83 \\
+Bayesian-PMALA & 115.04 & 248.75 & 157.53 & 23.82 & 182.35 & 262.43 & 219.35 & 42.99 \\
+ADMM & 134.10 & 266.22 & 296.32 & 164.20 & 292.81 & 375.09 & 378.28 & 349.82 \\
 \addlinespace[3pt]
 \multicolumn{9}{@{}l}{\textit{Mixed normal}} \\
-Onizuka (Laplace) & 86.1 & 147.6 & 77.5 & 16.0 & 198.7 & 166.3 & 154.6 & 70.2 \\
-Onizuka (Horseshoe) & 28.1 & 39.5 & 19.4 & 8.0 & 46.1 & 41.6 & 33.7 & 13.7 \\
-Bayesian-PMALA & 110.9 & 226.8 & 213.1 & 97.2 & 203.5 & 267.4 & 285.8 & 157.7 \\
-ADMM & 151.5 & 371.2 & 463.5 & 243.8 & 509.0 & 586.5 & 642.0 & 638.0 \\
+Onizuka (Laplace) & 86.07 & 147.57 & 77.52 & 16.02 & 198.68 & 166.28 & 154.62 & 70.24 \\
+Onizuka (Horseshoe) & 28.14 & 39.46 & 19.36 & 8.04 & 46.11 & 41.55 & 33.72 & 13.74 \\
+Bayesian-PMALA & 110.92 & 226.84 & 213.13 & 97.21 & 203.46 & 267.44 & 285.81 & 157.67 \\
+ADMM & 151.47 & 371.21 & 463.51 & 243.77 & 508.96 & 586.47 & 642.04 & 637.99 \\
 \addlinespace[3pt]
 \multicolumn{9}{@{}l}{\textit{Gaussian}} \\
-Onizuka (Laplace) & 50.3 & 62.5 & 21.3 & 9.1 & 76.1 & 65.0 & 44.3 & 14.4 \\
-Onizuka (Horseshoe) & 16.4 & 22.4 & 11.2 & 5.1 & 22.4 & 23.9 & 16.2 & 7.6 \\
-Bayesian-PMALA & 106.3 & 225.4 & 185.7 & 66.6 & 180.5 & 255.3 & 245.5 & 110.9 \\
-ADMM & 127.1 & 265.5 & 326.8 & 188.4 & 297.9 & 392.3 & 406.4 & 406.5 \\
+Onizuka (Laplace) & 50.27 & 62.49 & 21.30 & 9.08 & 76.09 & 64.99 & 44.34 & 14.36 \\
+Onizuka (Horseshoe) & 16.36 & 22.42 & 11.16 & 5.10 & 22.40 & 23.89 & 16.21 & 7.56 \\
+Bayesian-PMALA & 106.34 & 225.40 & 185.66 & 66.60 & 180.54 & 255.33 & 245.47 & 110.92 \\
+ADMM & 127.07 & 265.46 & 326.80 & 188.41 & 297.93 & 392.29 & 406.37 & 406.53 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -122,8 +122,8 @@ ADMM & 127.1 & 265.5 & 326.8 & 188.4 & 297.9 & 392.3 & 406.4 & 406.5 \\
 \begin{table}[htbp]
 \centering
 \footnotesize
-\renewcommand{\arraystretch}{0.88}
-\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{0.90}
+\setlength{\tabcolsep}{4pt}
 \caption{Average crossing counts at extreme upper quantiles for the S signal. The joint sampler has zero crossings in every cell.}
 \label{tab:s_ext_upper_cross}
 \begin{tabular}{@{}lrrrrrrrr@{}}
@@ -133,22 +133,22 @@ ADMM & 127.1 & 265.5 & 326.8 & 188.4 & 297.9 & 392.3 & 406.4 & 406.5 \\
 Method & $0.96$ & $0.97$ & $0.98$ & $0.99$ & $0.96$ & $0.97$ & $0.98$ & $0.99$ \\
 \midrule
 \multicolumn{9}{@{}l}{\textit{Beta}} \\
-Onizuka (Laplace) & 56.9 & 87.5 & 48.1 & 17.4 & 92.1 & 93.1 & 79.3 & 27.0 \\
-Onizuka (Horseshoe) & 17.6 & 21.5 & 11.0 & 7.1 & 24.4 & 23.1 & 17.0 & 9.6 \\
-Bayesian-PMALA & 108.7 & 225.5 & 144.8 & 28.0 & 182.0 & 239.5 & 210.6 & 49.5 \\
-ADMM & 83.8 & 155.4 & 144.7 & 73.1 & 130.7 & 187.3 & 174.1 & 122.5 \\
+Onizuka (Laplace) & 56.87 & 87.51 & 48.06 & 17.42 & 92.11 & 93.11 & 79.28 & 27.04 \\
+Onizuka (Horseshoe) & 17.55 & 21.48 & 11.04 & 7.11 & 24.38 & 23.05 & 16.95 & 9.60 \\
+Bayesian-PMALA & 108.74 & 225.52 & 144.82 & 28.04 & 182.01 & 239.47 & 210.57 & 49.51 \\
+ADMM & 83.81 & 155.36 & 144.65 & 73.10 & 130.66 & 187.29 & 174.08 & 122.45 \\
 \addlinespace[3pt]
 \multicolumn{9}{@{}l}{\textit{Mixed normal}} \\
-Onizuka (Laplace) & 94.9 & 170.3 & 91.8 & 16.4 & 235.3 & 194.9 & 182.8 & 90.3 \\
-Onizuka (Horseshoe) & 29.4 & 52.2 & 29.0 & 6.2 & 57.7 & 55.4 & 50.6 & 15.9 \\
-Bayesian-PMALA & 111.0 & 219.3 & 205.7 & 97.4 & 199.2 & 262.2 & 274.9 & 159.3 \\
-ADMM & 108.2 & 327.5 & 477.5 & 258.2 & 504.7 & 564.7 & 667.4 & 701.9 \\
+Onizuka (Laplace) & 94.90 & 170.30 & 91.76 & 16.36 & 235.26 & 194.94 & 182.79 & 90.33 \\
+Onizuka (Horseshoe) & 29.44 & 52.22 & 28.96 & 6.18 & 57.68 & 55.35 & 50.61 & 15.90 \\
+Bayesian-PMALA & 110.95 & 219.25 & 205.68 & 97.38 & 199.20 & 262.16 & 274.88 & 159.34 \\
+ADMM & 108.21 & 327.51 & 477.46 & 258.16 & 504.69 & 564.72 & 667.38 & 701.93 \\
 \addlinespace[3pt]
 \multicolumn{9}{@{}l}{\textit{Gaussian}} \\
-Onizuka (Laplace) & 69.7 & 123.2 & 67.5 & 14.0 & 147.2 & 132.8 & 128.4 & 40.2 \\
-Onizuka (Horseshoe) & 23.1 & 34.9 & 17.5 & 5.6 & 40.4 & 36.9 & 31.4 & 11.2 \\
-Bayesian-PMALA & 101.3 & 214.0 & 180.4 & 67.7 & 185.1 & 243.6 & 248.2 & 113.3 \\
-ADMM & 71.9 & 138.3 & 158.4 & 92.0 & 135.4 & 189.8 & 188.0 & 177.2 \\
+Onizuka (Laplace) & 69.74 & 123.19 & 67.47 & 14.02 & 147.21 & 132.76 & 128.35 & 40.18 \\
+Onizuka (Horseshoe) & 23.05 & 34.90 & 17.49 & 5.64 & 40.42 & 36.94 & 31.39 & 11.15 \\
+Bayesian-PMALA & 101.28 & 214.01 & 180.43 & 67.70 & 185.09 & 243.63 & 248.22 & 113.34 \\
+ADMM & 71.90 & 138.34 & 158.39 & 91.95 & 135.39 & 189.78 & 188.03 & 177.24 \\
 \bottomrule
 \end{tabular}
 \end{table}
