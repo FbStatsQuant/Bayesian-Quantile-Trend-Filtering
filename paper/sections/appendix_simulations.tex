@@ -3,14 +3,14 @@
 \section{Additional simulation results}
 \label{app:simulation_results}
 
-This appendix supplements Section~\ref{sec:simulations} ($n=500$, $k=2$): Appendix~\ref{app:sim:individual} reports interior-quantile mean absolute deviation (MAD) and mean $95\%$ pointwise credible-interval width (MCIW) for Section~\ref{sec:sim:individual}, and Appendix~\ref{app:sim:joint_extreme} reports extreme-quantile crossing counts for Section~\ref{sec:sim:extreme}. All entries are averages over valid replications.
+This appendix supplements Section~\ref{sec:simulations} ($n=500$, $k=2$): Appendix~\ref{app:sim:individual} reports interior-quantile MAD and MCIW for Section~\ref{sec:sim:individual}, and Appendix~\ref{app:sim:joint_extreme} reports extreme-quantile crossing counts for Section~\ref{sec:sim:extreme}. All entries are averages over valid replications.
 
 \subsection{Interior quantiles}
 \label{app:sim:individual}
 \label{app:sim:individual:vs}
 \label{app:sim:individual:smooth}
 
-For the VS signal (Table~\ref{tab:vs_int_mad_mciw}), the MAD ranking agrees with the MSE comparison of Table~\ref{tab:vs_int_mse}, and Bayesian-PMALA produces narrower $95\%$ intervals than both samplers of \citet{onizuka2024fast} in every configuration. For the S signal (Table~\ref{tab:s_int_mad_mciw}), the MAD ranking likewise agrees with the MSE comparison of Table~\ref{tab:s_int_mse}: Bayesian-PMALA has smaller MAD and narrower intervals than both samplers of \citet{onizuka2024fast} in every configuration.
+For the VS signal (Table~\ref{tab:vs_int_mad_mciw}), Bayesian-PMALA produces narrower $95\%$ intervals than both samplers of \citet{onizuka2024fast} in every configuration; the MAD ranking of the four methods differs from the MSE ranking of Table~\ref{tab:vs_int_mse} in four of the $15$ configurations. For the S signal (Table~\ref{tab:s_int_mad_mciw}), Bayesian-PMALA has smaller MAD and narrower intervals than both samplers of \citet{onizuka2024fast} in every configuration.
 
 \begin{table}[htbp]
 \centering
@@ -85,7 +85,7 @@ ADMM & 0.060896 & 0.042695 & 0.037518 & 0.040551 & 0.057551 & -- & -- & -- & -- 
 
 Tables~\ref{tab:vs_ext_upper_cross} and~\ref{tab:s_ext_upper_cross} count crossings among the four upper levels $\{0.96, 0.97, 0.98, 0.99\}$ of Section~\ref{sec:sim:extreme}, excluding $0.90$ and $0.93$. For reported levels $\tau_a < \tau_b$, a crossing is an index $i$ with $\widehat{\theta}_{\tau_a,i} > \widehat{\theta}_{\tau_b,i}$. Each level's neighboring count sums crossings with its adjacent reported levels, while its all-other count sums crossings with the remaining three reported levels; because each pair can contribute up to $n$ crossings, counts can exceed $n$. Every retained draw of the joint sampler is ordered at every index, so its posterior means have zero crossings in every cell.
 
-\begin{table}[htbp]
+\begin{table}[tbp]
 \centering
 \footnotesize
 \renewcommand{\arraystretch}{0.90}
@@ -117,13 +117,8 @@ Bayesian-PMALA & 106.34 & 225.40 & 185.66 & 66.60 & 180.54 & 255.33 & 245.47 & 1
 ADMM & 127.07 & 265.46 & 326.80 & 188.41 & 297.93 & 392.29 & 406.37 & 406.53 \\
 \bottomrule
 \end{tabular}
-\end{table}
 
-\begin{table}[htbp]
-\centering
-\footnotesize
-\renewcommand{\arraystretch}{0.90}
-\setlength{\tabcolsep}{4pt}
+\bigskip
 \caption{Average crossing counts at extreme upper quantiles for the S signal. The joint sampler has zero crossings in every cell.}
 \label{tab:s_ext_upper_cross}
 \begin{tabular}{@{}lrrrrrrrr@{}}
