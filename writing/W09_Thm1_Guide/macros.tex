@@ -1,0 +1,67 @@
+% ======================================================================
+% W-09  Reading guide to the proof of Theorem 1: macros used by content.tex
+% ======================================================================
+% Every macro below is copied from the paper:
+%   paper/main.tex                       (\R, \E, \norm, \by)
+%   paper/sections/theory.tex            (\TV, \lamtv, \thetas, \fl, \fu, \Vb)
+%   paper/sections/appendix_theory.tex   (all the others)
+% They are given with \providecommand, so this file can be \input anywhere
+% in the preamble without clashing with an existing definition.
+%
+% ----------------------------------------------------------------------
+% NOTES FOR THE TRANSCRIBER (nothing in this block is executed)
+% ----------------------------------------------------------------------
+% 1. Packages content.tex needs:
+%      amsmath, amssymb, amsthm, bm (for \by), booktabs, xcolor, tikz,
+%      \usetikzlibrary{positioning,arrows.meta}
+%
+% 2. NUMBERING CONTRACT.  content.tex cites the paper's results in plain
+%    text with the paper's own numbers: Theorem 1, Assumptions A and B,
+%    Lemmas 1-11, Propositions 1-3, equations (29) and (33)-(38), and
+%    Sections A.1-A.9 of the paper.  The statements appear in content.tex
+%    in the paper's order, so the guide prints the same numbers if the
+%    environments are declared as in paper/main.tex, each with its own
+%    counter and not numbered within sections:
+%
+%      \newtheorem{proposition}{Proposition}
+%      \newtheorem{theorem}{Theorem}
+%      \newtheorem{lemma}{Lemma}
+%      \theoremstyle{definition}
+%      \newtheorem{assumption}{Assumption}
+%      \theoremstyle{remark}
+%      \newtheorem{remark}{Remark}
+%      \renewcommand{\theassumption}{\Alph{assumption}}   % Assumptions A, B
+%
+%    Displayed equations copied from the paper carry \tag{..} with the
+%    paper's number, so they do not depend on the equation counter.
+%
+% 3. Each copied statement is preceded by a comment  % src: <paper label>
+%    and carries a guide label  g:<...>  (never used by \ref in content.tex;
+%    they are there if hyperlinks are wanted).
+% ----------------------------------------------------------------------
+
+% --- from paper/main.tex ----------------------------------------------
+\providecommand{\R}{\mathbb{R}}
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\norm}[1]{\left\lVert#1\right\rVert}
+\providecommand{\by}{\bm{y}}
+
+% --- from paper/sections/theory.tex and appendix_theory.tex -----------
+\providecommand{\pr}{\mathrm{pr}}
+\providecommand{\TV}{\mathrm{TV}}
+\providecommand{\Dr}{D^{(r)}}
+\providecommand{\lamtv}{\lambda_{\TV}}
+\providecommand{\thetas}{\theta^{*}}
+\providecommand{\en}{\varepsilon_n}
+\providecommand{\Lh}{\widehat{\mathcal L}}
+\providecommand{\Lm}{\mathcal L}
+\providecommand{\Rh}{\widehat{\mathcal R}}
+\providecommand{\Ql}{Q_\lambda}
+\providecommand{\Pp}{P^{\perp}}
+\providecommand{\cP}{\mathcal P}
+\providecommand{\fl}{\underline f}
+\providecommand{\fu}{\bar f}
+\providecommand{\Vb}{\bar V}
+\providecommand{\nn}[1]{\|#1\|_n}
+\providecommand{\ind}{\mathbf 1}
+\providecommand{\op}{\mathrm{op}}

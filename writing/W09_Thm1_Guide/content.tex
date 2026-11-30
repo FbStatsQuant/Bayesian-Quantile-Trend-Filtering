@@ -1,0 +1,770 @@
+% ======================================================================
+% W-09  Reading guide to the proof of Theorem 1 (thm:main): CONTENT
+% ======================================================================
+% Body text only (no preamble).  Macros: macros.tex in this folder.
+% Sources: paper/sections/theory.tex, paper/sections/appendix_theory.tex,
+%          paper/sections/appendix_assumptions.tex (current working tree).
+%
+% Conventions of this file
+%  * Every theorem, lemma, proposition, assumption and displayed definition
+%    is copied verbatim from the paper.  The only changes are: \ref to an
+%    assumption replaced by plain text ("Assumptions A and B"), paper labels
+%    replaced by guide labels g:..., and \tag{..} added so that copied
+%    equations keep the paper's numbers.  Each copy is marked  % src: <label>.
+%  * Results are cited in plain text with the paper's numbers
+%    (Theorem 1, Assumptions A-B, Lemmas 1-11, Propositions 1-3,
+%    equations (29), (33)-(38), Sections A.1-A.9).  See the numbering
+%    contract in macros.tex.
+%  * Paragraphs headed "Intuition." and "Why it matters." are commentary,
+%    not statements of the paper.  Anything heuristic is flagged as such.
+% ======================================================================
+
+\section{What the theorem says}\label{g:sec:statement}
+
+This guide follows the proof of Theorem~1 of the paper, the posterior contraction result for a single quantile level. Numbers of theorems, lemmas, propositions, equations and sections are those of the paper. All statements are copied from the paper without change; the paragraphs headed \emph{Intuition} and \emph{Why it matters} are commentary.
+
+\subsection{Setting}
+
+The paper fixes the setting as follows (Section~3.1).
+\begin{quote}
+Fix a quantile level $\tau\in(0,1)$ and an order $k\ge1$. We observe independent $y_1,\dots,y_n$ with distribution functions $F_{y_1},\dots,F_{y_n}$, and $\thetas_i$ denotes the $\tau$-quantile of $y_i$; the vector $\thetas=(\thetas_1,\dots,\thetas_n)$ is the target.
+\end{quote}
+Here $D=D^{(k+1)}\in\R^{m\times n}$ is the difference operator of order $k+1$, with $m=n-k-1$ rows. For $\theta,v\in\R^n$, let
+% src: theory.tex, Section 3.1, first display
+\[
+\TV(\theta)=n^{k}\norm{D\theta}_1,\qquad V^{*}=\TV(\thetas),\qquad
+\Delta_n^2(v)=\frac1n\sum_{i=1}^n\min\{|v_i|,v_i^2\}.
+\]
+The penalty $\lambda$ is a deterministic sequence and $\sigma=1$. The posterior of $\theta$ is, for every Borel set $B\subset\R^n$,
+% src: eq:post-fixed
+\begin{equation}\tag{29}\label{g:eq:post-fixed}
+\Pi_\lambda(B\mid \by)=\frac{\int_B\exp\{-\sum_{i=1}^n\rho_\tau(y_i-\theta_i)-\lambda\norm{D\theta}_1\}\,d\theta}
+{\int_{\R^n}\exp\{-\sum_{i=1}^n\rho_\tau(y_i-\theta_i)-\lambda\norm{D\theta}_1\}\,d\theta}.
+\end{equation}
+The paper writes $\lamtv=\lambda/n^{k}$ for the penalty on the scale of $\TV$, so that $\lambda\norm{D\theta}_1=\lamtv\TV(\theta)$.
+
+\subsection{The assumptions}
+
+% src: ass:A
+\begin{assumption}[Lower bound near the quantile]\label{g:ass:A}
+There exist constants $L>0$ and $\fl>0$ such that for any $n$, any $\delta\in\R^n$ with $\|\delta\|_\infty\le L$ and all $i$,
+\[
+\bigl|F_{y_i}(\thetas_i+\delta_i)-F_{y_i}(\thetas_i)\bigr|\ge\fl\,|\delta_i|.
+\]
+\end{assumption}
+
+% src: ass:B
+\begin{assumption}[Upper bound near the quantile]\label{g:ass:B}
+There exists a constant $\fu<\infty$ such that, for the same $L$, any $n$, any $\delta\in\R^n$ with $\|\delta\|_\infty\le L$ and all $i$,
+\[
+\bigl|F_{y_i}(\thetas_i+\delta_i)-F_{y_i}(\thetas_i)\bigr|\le\fu\,|\delta_i|.
+\]
+\end{assumption}
+
+The third requirement is stated in the text of Section~3.1, not as a numbered assumption:
+\begin{quote}
+The contraction results also require a bound on the signal: there is a constant $\Vb$ such that $V^{*}\le\Vb$ for all $n$.
+\end{quote}
+
+\subsection{The theorem}
+
+% src: thm:main
+\begin{theorem}\label{g:thm:main}
+Let $y_1,\dots,y_n$ be independent and satisfy Assumptions~A and~B, and let $V^{*}\le\Vb$ for all $n$. Let $\sigma=1$ and
+\[
+\lambda=c\,n^{(2k+1)/2},\qquad\text{equivalently}\qquad\lamtv=c\,n^{1/2},
+\]
+with a constant $c>0$. Then there exist constants $M$, $C>0$ and $n_0$, depending only on $c$, $k$, $L$, $\fl$, $\fu$, and $\Vb$, such that for all $n\ge n_0$
+\[
+\E_{\thetas}\,\Pi_\lambda\bigl(\theta:\ \Delta_n^2(\theta-\thetas)>M\,n^{-(2k+1)/(2k+2)}\bigm|\by\bigr)\le C\,n^{-1/(2k+2)}.
+\]
+The bound is uniform over all laws of $\by$ that satisfy Assumptions~A and~B with the given constants and $V^{*}\le\Vb$. The same holds for any fixed $\sigma=\sigma_0>0$, with constants depending also on $\sigma_0$.
+\end{theorem}
+
+\paragraph{The general scale.} The version for a fixed scale $\sigma_0$ is the last sentence of the theorem. At scale $\sigma_0$ the check-loss sum in \eqref{g:eq:post-fixed} is divided by $\sigma_0$. The paper proves this version in Section~A.2 by a change of units (reproduced in Section~\ref{g:sec:reduction} below), and Section~3.4 of the paper explains which $\sigma_0$ is relevant in practice: the limit of the average check loss at the truth, when that limit exists.
+
+\subsection{Reading the statement}
+
+\paragraph{The data.} The observations are independent but need not be identically distributed, and no moment is assumed. The asymmetric Laplace density is only a working likelihood: every probability and expectation in the theorem is under the true law of $\by$, which is what $\E_{\thetas}$ denotes. This is possible because the data enter the posterior only through the check loss, whose increments are bounded (Lemma~2(a)).
+
+\paragraph{Assumption A.} Each distribution function rises at least linearly within distance $L$ of its $\tau$-quantile. In the proof this is the curvature of the expected check loss: moving $\theta_i$ away from $\thetas_i$ by $t$ costs at least $\tfrac12\fl t^2$ on average (Lemma~2(d)). Without it the loss could be flat near the truth and no rate would follow. No density is required.
+
+\paragraph{Assumption B.} Each distribution function rises at most linearly near the quantile. It has three consequences. There is no atom at the quantile, so $F_{y_i}(\thetas_i)=\tau$ and the score is centred (Lemma~2(b)). The expected check loss is at most quadratic, $\tfrac12\fu t^2$, so a Euclidean ball around the truth is a neighbourhood in expected loss, which the denominator needs (Lemma~7). And the remainder in Knight's identity has a second moment of smaller order than its mean (Lemma~2(e)), which drives the bound on the numerator (Proposition~3).
+
+\paragraph{The bound $V^{*}\le\Vb$.} The quantity $V^{*}=n^{k}\|D\thetas\|_1$ is the discrete total variation of the $k$th derivative of the true quantile curve; it stays bounded when $\thetas_i=Q(i/n)$ and $Q^{(k)}$ has bounded variation. In the proof it is used once in an essential way, to find a smooth vector close to $\thetas$ that the prior can reach cheaply (Lemma~6 and Proposition~1), and twice in terms of lower order (Propositions~2 and~3).
+
+\paragraph{The order $k\ge1$.} The proof needs $r=k+1\ge2$ in the localization step, where a bound in the empirical $\ell_2$ norm and a bound on the total variation are combined into a bound in the supremum norm (Lemma~9 and Proposition~2(a)). For $k=0$ that combination fails in this argument (the exponent in Proposition~2(a) becomes $+1/2$).
+
+\paragraph{Fixed $\sigma$ and deterministic $\lambda$.} The posterior \eqref{g:eq:post-fixed} is the conditional posterior of $\theta$ given $(\lambda,\sigma)$. The theorem does not cover the posterior in which $\lambda$ and $\sigma$ are random; the paper says so in Section~3.4.
+
+\paragraph{The size of $\lambda$.} Under the prior, the entries of $D\theta$ are independent Laplace variables with scale $1/\lambda$ (Lemma~1). With $\lambda=c\,n^{k+1/2}$, the prior mean of $\TV(\theta)=n^k\|D\theta\|_1$ is $n^km/\lambda\approx\sqrt n/c$. A typical draw from the prior therefore has total variation of order $\sqrt n$, far above the bounded $V^{*}$ of the truth: the prior does not live on a total-variation ball of fixed radius. Heuristically, the non-polynomial part of a prior draw behaves like a $k$-fold summed random walk with values of order $1/c$. This fact is behind both the rate and the shape of the proof.
+
+\paragraph{The conclusion.} Write $\en^2=n^{-(2k+1)/(2k+2)}$. The set $\{\theta:\Delta_n^2(\theta-\thetas)>M\en^2\}$ is the complement of a ball of squared radius $M\en^2$ around the truth, and $\Pi_\lambda(\cdot\mid\by)$ of this set is a random variable, a function of the data. The theorem bounds its expectation under the truth by $C\,n^{-1/(2k+2)}$. Three remarks.
+\begin{itemize}
+\item \emph{The rate is for the squared loss.} ``Contraction at rate $\en$'' means that all but a vanishing fraction of the posterior mass lies within $\Delta_n^2\le M\en^2$ of $\thetas$, with $\en^2=n^{-(2k+1)/(2k+2)}$; for $k=2$ this is $n^{-5/6}$.
+\item \emph{The right-hand side.} Since $n\en^2=n^{1/(2k+2)}$, the bound is $C/(n\en^2)$. It is the probability of three ``bad'' events for the data, each controlled by a second-moment (Chebyshev) bound, apart from a Hoeffding term of order $1/n$; outside these events the posterior mass of the far set is exponentially small. By Markov's inequality, the posterior mass of the far set exceeds any fixed $\eta>0$ with probability at most $C\,n^{-1/(2k+2)}/\eta$.
+\item \emph{The loss $\Delta_n^2$.} The summand $\min\{|v|,v^2\}$ is $v^2$ for $|v|\le1$ and $|v|$ beyond. This is the shape of the expected excess check loss, which is quadratic near the quantile and grows only linearly far from it; Appendix~B of the paper records the bound $\Lm(\delta)\ge\tfrac12\fl\min\{1,L\}\,n\,\Delta_n^2(\delta)$. In the proof the distinction disappears early: after localization every coordinate of $\theta-\thetas$ is at most $1$ in absolute value, and then $\Delta_n^2(\theta-\thetas)=n^{-1}\|\theta-\thetas\|_2^2$.
+\end{itemize}
+The constants $M$, $C$ and $n_0$ depend only on $(c,k,L,\fl,\fu,\Vb)$, not on the particular distributions or on the signal.
+
+\paragraph{What is not claimed.} The theorem is an upper bound. The paper's remark after the theorem compares the rate with that of the quantile trend filtering estimator, $n^{-(2k+2)/(2k+3)}$ up to a logarithmic factor (Madrid Padilla and Chatterjee, 2022): the rate of Theorem~1 is slower, and its exponent is that of the lower bound for linear estimators over this class. The theorem says nothing about the frequentist coverage of credible sets.
+
+%======================================================================
+\section{The big picture}\label{g:sec:picture}
+
+The appendix of the paper writes $r=k+1$, so that $D=\Dr$ and $\lambda=c\,n^{r-1/2}$, and fixes the following notation.
+% src: appendix_theory.tex, opening paragraph
+\begin{quote}
+We write $\thetas_i$ for the $\tau$-quantile of $y_i$, $\TV^{(r)}(\theta)=n^{r-1}\|\Dr\theta\|_1$, $V^{*}=\TV^{(r)}(\thetas)$, $\Delta_n^2(v)=n^{-1}\sum_{i=1}^n\min\{|v_i|,v_i^2\}$ and $\rho_\tau(u)=u\{\tau-\ind(u<0)\}$.
+\end{quote}
+% src: appendix_theory.tex, "Outline of the proof", first display
+\begin{quote}
+Write $\delta=\theta-\thetas$, $Z_i=y_i-\thetas_i$, $\nn{v}=n^{-1/2}\|v\|_2$, and
+\[
+\Lh(\delta)=\sum_{i=1}^n\{\rho_\tau(Z_i-\delta_i)-\rho_\tau(Z_i)\},\qquad \Lm(\delta)=\E_{\thetas}\Lh(\delta),\qquad \en^2=n^{-(2r-1)/(2r)}.
+\]
+\end{quote}
+So $\delta$ is the error, $Z_i$ the noise at the target level, $\Lh$ the excess check loss of $\theta$ over the truth, and $\Lm$ its mean. Two identities are used all the time: $n\en^2=n^{1/(2r)}$ and $(n\en^2)^{2r}=n$. Equation~(33) of the paper is the posterior \eqref{g:eq:post-fixed} in this notation.
+
+\paragraph{The ratio.} Dividing the numerator and the denominator of \eqref{g:eq:post-fixed} by $\exp\{-\sum_i\rho_\tau(Z_i)\}$ gives
+\[
+\Pi_\lambda(B\mid y)=\frac{N(B)}{N(\R^n)},\qquad N(B)=\int_Be^{-\Lh(\theta-\thetas)}\,d\nu(\theta),
+\]
+where $\nu$ is the prior, an infinite measure because it is flat on polynomials (Lemma~1). The bad set is $B=\{\theta:\Delta_n^2(\delta)>M\en^2\}$. The proof bounds the denominator from below and the numerator from above. The unit of account is $n\en^2$: the exponents that decide the rate are all multiples of it.
+
+\paragraph{The denominator: prior mass near a smoothed truth.} For $\theta$ within $\en$ of $\thetas$ in the norm $\nn{\cdot}$, the expected excess loss is at most of order $n\en^2$, by Assumption~B. So $N(\R^n)$ is at least $e^{-Cn\en^2}$ times the prior mass of such a ball, and the question is how much mass the prior puts there. The prior on the differences $u=D\theta$ is a product of Laplace laws centred at zero, while the truth has differences $u^{*}=D\thetas\neq0$. Three lemmas answer the question: the mass of a ball centred at zero (Lemma~4, of the right order, that of integrated Brownian motion, without a logarithm); the price of moving the centre from zero to a vector $h$, which is quadratic, $\lambda^2\|h\|_2^2$ (Lemma~5); and a smoothed version of $u^{*}$ that is close to $u^{*}$ in the relevant norm but has a small $\ell_2$ norm (Lemma~6). Together they give prior mass $e^{-Cn\en^2}$ (Proposition~1) and the lower bound on the denominator (Lemma~7).
+
+\paragraph{The numerator, first part: localization.} Assumptions~A and~B are local: they say something only about errors with $|\delta_i|\le L$. Before they can be used on the numerator, the posterior must be confined to a set on which $\|\delta\|_\infty$ is small. This is Proposition~2. Outside a set $K_n$, defined by a crude $\ell_2$ radius $\rho_n$ larger than $\en$ and a total-variation radius $T_n\asymp\sqrt n$, the posterior mass is exponentially small; and on $K_n$ the supremum norm of $\delta$ tends to zero, by an interpolation inequality that requires $r\ge2$ (Lemma~9).
+
+\paragraph{The numerator, second part: dyadic shells.} Inside $K_n$, the bad set is cut into shells $E_a=\{a\,n\en^2<\|\delta\|_2^2\le2a\,n\en^2\}$, $a=M,2M,4M,\dots$. Knight's identity writes the excess loss as $\Lh(\delta)=-\langle\zeta,\delta\rangle+\Rh(\delta)$: a linear term in the score $\zeta_i=\tau-\ind(Z_i<0)$ plus a nonnegative remainder. The remainder is averaged over the data and yields the gain $e^{-(\fl/2)a\,n\en^2}$. The score is not averaged over the data. It is split by a projector $P_J$ onto discrete splines with $J\asymp Mn\en^2$ knots. The coarse part $P_J\zeta$ lives in a space of dimension about $J$, has norm about $\sqrt J$, and is handled by the Cauchy--Schwarz inequality. The fine part $(I-P_J)\zeta$ does not see polynomials, so it pairs only with the differences $u$, and its effect is computed exactly by integrating against the Laplace prior. The result is Proposition~3: the numerator on $E_a$ is at most a volume factor times $e^{-(\fl/8)a\,n\en^2}$.
+
+\paragraph{Assembly.} Let $\Omega_E$, $\Omega_G$ and $\Omega_\zeta$ be the events on which the denominator bound, the localization and the score bounds hold. The expected posterior mass of the bad set is at most the sum of three things: the probabilities of the three complements, each of order $1/(n\en^2)$ or smaller; the expected posterior mass outside $K_n$ on the good events, which is exponentially small; and the sum over the shells of their expected posterior mass on the good events, also exponentially small. The display is in Section~\ref{g:sec:assembly}. The flat prior on polynomials contributes a volume factor of order $(\sqrt n\,\en)^r$ to the denominator and $(a\,n\en^2)^{r/2}$ to the numerator on $E_a$; their ratio $(8a)^{r/2}$ does not depend on $n$. A large $M$ makes the gain beat all the costs, the shells sum geometrically, and what remains is the probability of the bad events, of order $1/(n\en^2)=n^{-1/(2r)}$.
+
+\paragraph{Compared with the usual route.} The standard proof of a contraction rate (Ghosal, Ghosh and van der Vaart, 2000) combines a prior-mass condition with tests built from covering numbers. The denominator here follows that route; the paper adapts Lemma~8.1 of that reference. The numerator does not: there are no tests and no covering numbers. Their place is taken by the convexity argument of the localization and by the projector and the exact Laplace integral of the shells.
+
+%======================================================================
+\section{Roadmap}\label{g:sec:roadmap}
+
+Figure~\ref{g:fig:roadmap} shows which result feeds which. An arrow from $X$ to $Y$ means that the proof of $Y$ in the paper cites $X$ (or one of the equations of $X$). Table~\ref{g:tab:roadmap} lists the steps in proof order.
+
+\begin{figure}[!tb]
+\centering
+\begin{tikzpicture}[yscale=0.84,
+  >={Stealth[length=2mm]},
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize,
+              text width=2.25cm, minimum height=0.95cm, inner sep=2pt, fill=white},
+  found/.style={box, fill=black!8},
+  prop/.style={box, very thick},
+  thm/.style={box, very thick, fill=black!12, text width=12.3cm, align=flush center},
+  dep/.style={->, semithick},
+  one/.style={->, thin, blue!70!black},
+  two/.style={->, thin, orange!85!black, densely dashed},
+]
+% ---- nodes -----------------------------------------------------------
+\node[found] (L1)  at (1.30,  0.0) {\textbf{Lemma 1}\\coordinates};
+\node[found] (L3)  at (9.25,  0.0) {\textbf{Lemma 3}\\spline approx.};
+\node[found] (L2)  at (12.60, 0.0) {\textbf{Lemma 2}\\check loss};
+
+\node[box]   (L6)  at (1.30, -1.9) {\textbf{Lemma 6}\\smoothed truth};
+\node[box]   (L5)  at (3.95, -1.9) {\textbf{Lemma 5}\\quadratic shift};
+\node[box]   (L4)  at (6.60, -1.9) {\textbf{Lemma 4}\\small ball};
+\node[box]   (L8)  at (9.25, -1.9) {\textbf{Lemma 8}\\width};
+\node[box]   (L11) at (12.60,-1.9) {\textbf{Lemma 11}\\score events};
+
+\node[prop]  (P1)  at (3.95, -3.7) {\textbf{Proposition~1}\\prior mass};
+\node[box]   (L7)  at (3.95, -5.4) {\textbf{Lemma 7}\\denominator};
+
+\node[box]   (L9)  at (1.30, -7.1) {\textbf{Lemma 9}\\interpolation};
+\node[box]   (L10) at (9.20, -7.1) {\textbf{Lemma 10}\\concentration};
+
+\node[prop]  (P2)  at (6.60, -8.8) {\textbf{Proposition~2}\\localization};
+\node[prop]  (P3)  at (8.60,-10.5) {\textbf{Proposition~3}\\shells};
+
+\node[thm]   (T1)  at (7.10,-12.3) {\textbf{Theorem~1} at $\sigma=1$: assembly, Section~A.9\\
+      (any fixed $\sigma_0$ follows by the change of units of Section~A.2)};
+
+% ---- dependencies other than Lemmas 1 and 2 (black) --------------------
+\draw[dep] (L3.south west) -- (L4.north);
+\draw[dep] (L3.south)      -- (L8.north);
+\draw[dep] (L3.south east) -- (L11.north);
+\draw[dep] (L6.south)      -- (P1.north west);
+\draw[dep] (L5.south)      -- (P1.north);
+\draw[dep] (L4.south)      -- (P1.north east);
+\draw[dep] (P1.south)      -- (L7.north);
+\draw[dep] (L7.south east) -- (P2.north west);
+\draw[dep] (L8.south)      -- (P2.north);
+\draw[dep] (L9.east)       -- ([yshift=2.5mm]P2.west);
+\draw[dep] (L10.south west)-- (P2.north east);
+\draw[dep] ([xshift=-8mm]L7.south) -- ([xshift=-8mm]L7.south |- T1.north);
+\draw[dep] (P2.south)      -- (P2.south |- T1.north);
+\draw[dep] (P3.south)      -- (P3.south |- T1.north);
+\draw[dep] (L11.south)     -- (L11.south |- T1.north);
+
+% ---- uses of Lemma 1 (blue, solid): bus on the left ---------------------
+\draw[one,-] (L1.west) -- (-0.30,0.0) -- (-0.30,-12.3);
+\draw[one] (-0.30,-5.4)  -- (L7.west);
+\draw[one] (-0.30,-7.1)  -- (L9.west);
+\draw[one] (-0.30,-9.05) -- ([yshift=-2.5mm]P2.west);
+\draw[one] (-0.30,-10.5) -- (P3.west);
+\draw[one] (-0.30,-12.3) -- (T1.west);
+
+% ---- uses of Lemma 2 (orange, dashed): bus between the columns ----------
+\draw[two,-] (L2.west) -- (10.90,0.0) -- (10.90,-10.5);
+\draw[two] (10.90,-5.4)  -- (L7.east);
+\draw[two] (10.90,-7.1)  -- (L10.east);
+\draw[two] (10.90,-8.8)  -- (P2.east);
+\draw[two] (10.90,-10.5) -- (P3.east);
+\end{tikzpicture}
+\caption{Roadmap of the proof of Theorem~1. An arrow from $X$ to $Y$ means that the proof of $Y$ cites $X$. Black arrows: all dependencies except those on Lemmas~1 and~2. Blue solid lines: uses of Lemma~1 (coordinates). Orange dashed lines: uses of Lemma~2 (check loss). Shaded boxes at the top are the three foundations; thick frames mark the propositions and the theorem.}
+\label{g:fig:roadmap}
+\end{figure}
+
+\begin{table}[!tb]
+\centering
+\small
+\caption{The steps of the proof, in order. ``Where used'' lists the results whose proofs cite the step.}
+\label{g:tab:roadmap}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+Step & Lemma(s) & Where used & What it buys\\
+\midrule
+Reduction to $\sigma=1$ & Section~A.2 (no lemma) & last sentence of Theorem~1 &
+Any fixed $\sigma_0$ is the case $\sigma=1$ in other units, with $c$ replaced by $\sigma_0c$.\\[3pt]
+Coordinates & Lemma~1 & Lemmas~7, 9; Propositions~2, 3; Theorem~1 &
+$\theta=Nc+Su$: the prior is flat in $c$ and independent Laplace in $u$. The posterior is the ratio $N(B)/N(\R^n)$ and is proper. The volume formula (37).\\[3pt]
+Check loss & Lemma~2 & Lemmas~7, 10; Propositions~2, 3 &
+Knight's identity $\ell_i(t)=-t\zeta_i+R_i(t)$; curvature $\tfrac12\fl t^2\le m_i(t)\le\tfrac12\fu t^2$; the bound $\E e^{-2R_i(t)}\le e^{-m_i(t)}$.\\[3pt]
+Spline approximation & Lemma~3 & Lemmas~4, 8, 11 &
+After projecting out $J+r$ dimensions, every column of $S$ has norm at most $c_F(2n/J)^{r-1/2}$.\\[3pt]
+Prior mass & Lemmas~4, 5, 6; Proposition~1 & Lemma~7 &
+A ball of radius $\en/2$ around a smoothed truth has prior probability at least $e^{-C_{\rm pr}n\en^2}$.\\[3pt]
+Denominator & Lemma~7 & Proposition~2; Theorem~1 &
+$N(\R^n)\ge V_r(\sqrt n\,\en/2)^re^{-C_En\en^2}$ outside an event of probability $\tfrac54(n\en^2)^{-1}$.\\[3pt]
+Localization & Lemmas~8, 9, 10; Proposition~2 & Theorem~1 (and Theorem~2, through Lemma~14) &
+$\|\delta\|_\infty\le s_0$ on $K_n$, and posterior mass outside $K_n$ exponentially small. Makes Assumptions~A and~B usable and turns $\Delta_n^2$ into $\nn{\cdot}^2$.\\[3pt]
+Shells & Lemma~11; Proposition~3 & Theorem~1 &
+$\E[N(E_a)\ind_{\Omega_\zeta}]\le{}$volume${}\times\exp\{-(\fl/8)a\,n\en^2+O(n\en^2)\}$.\\[3pt]
+Assembly & Section~A.9 & --- &
+Choice of $M$; the volume factors cancel; geometric sum over shells; bad events of probability $O(n^{-1/(2r)})$.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Uses that the arrows do not show.} The figure is built from the citations inside the proofs. A few facts are used without a citation: the proof of Proposition~3 uses $(I-P_J)N=0$ and $h\le2n/J$ from Lemma~3 and works on the event of Lemma~11; the proof of Lemma~11 uses the properties of the score from Lemma~2(b); and the proofs of Lemmas~6 and~8 use the coordinates of Lemma~1; the proof of Lemma~6 also uses the polynomials $p_i$ of the proof of Lemma~3, and that of Lemma~9 the constant $g_r$ defined before Lemma~6.
+
+\paragraph{Notation that changes meaning.} A few symbols are used twice in the appendix of the paper.
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+Symbol & First meaning & Second meaning\\
+\midrule
+$c$ & the constant in $\lambda=c\,n^{r-1/2}$ & the vector $c\in\R^r$ of polynomial coordinates in $\theta=Nc+Su$\\
+$N$ & the matrix whose columns are an orthonormal basis of the polynomials & $N(B)$, the numerator integral\\
+$h$ & the knot spacing $\lceil m/J\rceil$ (Lemma~3 onwards) & the shift vector $h\in\R^m$ (Lemma~5 only)\\
+$K$ & the sets $K(\rho,T)$ and $K_n$ & a constant in Lemma~5; an integer in the proof of Lemma~4\\
+$J$ & the number of knots & the number of quantile levels (Theorem~2 only)\\
+$k$ & the order of the trend, $k=r-1$ & the shell index in $a_k=2^kM$ (Section~A.9)\\
+$\rho$, $\varrho$ & $\rho_\tau$ is the check loss & $\rho$, $\rho_n$ and $\varrho$ are radii\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section{The ingredients}\label{g:sec:ingredients}
+
+The subsections follow the order of the appendix of the paper. Each result is stated exactly as in the paper, without proof, together with the definitions it needs.
+
+%----------------------------------------------------------------------
+\subsection{Reduction to \texorpdfstring{$\sigma=1$}{sigma = 1}}\label{g:sec:reduction}
+
+This step has no lemma; Section~A.2 of the paper is the following paragraph.
+% src: pf:sec:reduction
+\begin{quote}
+For $\sigma_0>0$, the substitution $\theta=\sigma_0\theta'$ and positive homogeneity of $\rho_\tau$ show that the law of $\theta/\sigma_0$ under the $\sigma_0$-posterior is the $\sigma=1$ posterior based on $y/\sigma_0$ with $c$ replaced by $\sigma_0c$. The data $y/\sigma_0$ satisfy A and B with $(L/\sigma_0,\sigma_0\fl,\sigma_0\fu)$ at the target $\thetas/\sigma_0$, whose total variation is $\TV^{(r)}(\thetas/\sigma_0)=V^{*}/\sigma_0\le\Vb/\sigma_0$. Since $\Delta_n^2(\sigma_0v)\le\max\{\sigma_0,\sigma_0^2\}\Delta_n^2(v)$, the theorem for $\sigma_0$ follows from the case $\sigma=1$ applied to the rescaled problem, with its $M$ multiplied by $\max\{\sigma_0,\sigma_0^2\}$. From now on $\sigma=1$ and $\lambda=c\,n^{r-1/2}$.
+\end{quote}
+
+\paragraph{Intuition.} Dividing the data and the trend by $\sigma_0$ is a change of units. The check loss is positively homogeneous, so $\rho_\tau(y_i-\theta_i)/\sigma_0=\rho_\tau(y_i/\sigma_0-\theta_i/\sigma_0)$, and the penalty $\lambda\|D\theta\|_1$ becomes $\sigma_0\lambda\|D(\theta/\sigma_0)\|_1$. A scale $\sigma_0$ is therefore the same as scale $1$ with the penalty multiplied by $\sigma_0$.
+
+\paragraph{Why it matters.} It gives the last sentence of Theorem~1 at no cost and shows how the constants move with $\sigma_0$: $c$, the three constants of the assumptions and $\Vb$ are rescaled, and the order of $\lambda$ required by the theorem does not change.
+
+%----------------------------------------------------------------------
+\subsection{Coordinates and the check loss}
+
+\paragraph{Definitions.}
+% src: appendix_theory.tex, text before pf:lem:coord, including pf:eq:pascal
+For integers $t$ and $p\ge0$ let $b_p(t)=\binom tp\ind(t\ge0)$, with $\binom tp=t(t-1)\cdots(t-p+1)/p!$. Pascal's rule gives
+\begin{equation}\tag{34}\label{g:eq:pascal}
+b_p(t+1)-b_p(t)=b_{p-1}(t)\quad(p\ge1),\qquad b_0(t+1)-b_0(t)=\ind(t=-1).
+\end{equation}
+Let $S\in\R^{n\times m}$ have columns $s_j(i)=b_{r-1}(i-j-1)$ (so $s_j(i)=0$ for $i<j+r$ and $0\le s_j(i)\le n^{r-1}/(r-1)!$). Let $\cP\subset\R^n$ be the vectors $(p(i))_{i\le n}$ with $p$ a polynomial of degree at most $r-1$, $N\in\R^{n\times r}$ an orthonormal basis of $\cP$, $P=NN^\top$, $\Pp=I-P$. Let $\Ql$ be the law on $\R^m$ of $m$ independent Laplace variables with density $(\lambda/2)e^{-\lambda|x|}$, and $V_r$ the volume of the unit ball of $\R^r$.
+
+% src: pf:lem:coord
+\begin{lemma}[coordinates]\label{g:lem:coord}
+Let $n>r$ and $D=\Dr$.
+\begin{enumerate}
+\renewcommand{\labelenumi}{(\alph{enumi})}
+\item $DS=I_m$ and $\ker D=\cP$.
+\item $(c,u)\mapsto Nc+Su$ is a linear bijection $\R^r\times\R^m\to\R^n$, with $u=D\theta$. Let $\nu$ be the image of $\mathrm{Leb}_r\otimes\Ql$. Then
+\begin{equation}\tag{35}\label{g:eq:ratio}
+\Pi_\lambda(B\mid y)=\frac{N(B)}{N(\R^n)},\qquad N(B)=\int_Be^{-\Lh(\theta-\thetas)}\,d\nu(\theta),\qquad 0<N(\R^n)<\infty .
+\end{equation}
+\item Let $u^{*}=D\thetas$ and $c^{*}=N^\top(\thetas-Su^{*})$. For $\theta=Nc+Su$ and $\delta=\theta-\thetas$,
+\begin{equation}\tag{36}\label{g:eq:pyth}
+\|\delta\|_2^2=\|c-\bar c(u)\|_2^2+\|\Pp S(u-u^{*})\|_2^2,\qquad \bar c(u)=c^{*}-N^\top S(u-u^{*}),
+\end{equation}
+and for measurable $H\ge0$ and $\varrho\ge0$ on $\R^m$,
+\begin{equation}\tag{37}\label{g:eq:vol}
+\int\ind\{\|c-\bar c(u)\|_2\le\varrho(u)\}H(u)\,d\nu=V_r\int\varrho(u)^rH(u)\,d\Ql(u);
+\end{equation}
+in particular $\nu\{\|\delta\|_2\le\varrho\}\le V_r\varrho^r$ for every constant $\varrho\ge0$.
+\end{enumerate}
+\end{lemma}
+
+\paragraph{Intuition.} The column $s_j$ is a truncated polynomial of degree $r-1$ that starts just after index $j$, the discrete version of $(x-x_j)_+^{r-1}/(r-1)!$. Multiplying by $S$ sums a sequence $r$ times, and $D$ takes $r$ differences, so $DS=I$. Every trend is therefore a polynomial plus an $r$-fold sum of its own differences, $\theta=Nc+Su$ with $u=D\theta$. In these coordinates the prior $e^{-\lambda\|D\theta\|_1}d\theta$ is a product: Lebesgue measure on the polynomial coordinates $c$, and independent Laplace laws with scale $1/\lambda$ on the differences $u_j$. Part~(b) says that the posterior is proper although $\nu$ has infinite mass; the reason is that the check loss grows linearly in $c$. Part~(c) is geometry. For a fixed $u$, changing $c$ moves the error $\delta$ inside a copy of the polynomial space. Its squared length splits into a polynomial part $\|c-\bar c(u)\|_2^2$ and a part $\|\Pp S(u-u^{*})\|_2^2$ that does not depend on $c$. Integrating over the $c$ in a ball of radius $\varrho$ gives the volume $V_r\varrho^r$; this is \eqref{g:eq:vol}.
+
+\paragraph{Why it matters.} Everything else is written in these coordinates. The ratio \eqref{g:eq:ratio} is the starting point of the proof. The identity \eqref{g:eq:pyth} and the formula \eqref{g:eq:vol} are how the proof deals with the improper part of the prior: there is no prior probability of a ball, only a volume in $c$ times a probability in $u$. The same volume appears in the denominator (Lemma~7, radius $\sqrt n\,\en/2$) and in the numerator (Proposition~3, radius $(2a\,n\en^2)^{1/2}$), and the two cancel up to the factor $(8a)^{r/2}$. Without \eqref{g:eq:vol} the two sides could not be compared. The independence of the $u_j$ under $\Ql$ is what later allows an exact moment generating function (Proposition~3).
+
+\paragraph{Definitions.}
+% src: appendix_theory.tex, text before pf:lem:check
+Let $F_i(t)=\pr(Z_i\le t)$, $\ell_i(t)=\rho_\tau(Z_i-t)-\rho_\tau(Z_i)$, $m_i(t)=\E\ell_i(t)$, $\zeta_i=\tau-\ind(Z_i<0)$, so $\Lh(\delta)=\sum_i\ell_i(\delta_i)$, $\Lm(\delta)=\sum_im_i(\delta_i)$. Put $C_1=\max\{\fu/2,1/L\}$.
+
+% src: pf:lem:check
+\begin{lemma}[check loss]\label{g:lem:check}
+Under Assumptions~A and~B, for every $i$ and all real $t,t'$:
+\begin{enumerate}
+\renewcommand{\labelenumi}{(\alph{enumi})}
+\item $\ell_i$ is convex, $\ell_i(0)=0$, $|\ell_i(t)-\ell_i(t')|\le|t-t'|$, and $\ell_i(t)$ takes values in a fixed interval of length $|t|$.
+\item $F_i(0)=\tau$; the $\zeta_i$ are i.i.d., with values in $\{\tau-1,\tau\}$, mean $0$ and variance $\tau(1-\tau)\le1/4$.
+\item (Knight's identity) $\ell_i(t)=-t\zeta_i+R_i(t)$, where $R_i(t)=(t-Z_i)\ind(0\le Z_i<t)$ for $t>0$, $R_i(t)=(Z_i-t)\ind(t<Z_i<0)$ for $t<0$, $R_i(0)=0$; so $0\le R_i(t)\le|t|$.
+\item $m_i(t)=\E R_i(t)=\int_0^t\{F_i(s)-\tau\}ds\ge0$, with $\tfrac12\fl t^2\le m_i(t)\le\tfrac12\fu t^2$ for $|t|\le L$ and $m_i(t)\le C_1t^2$ for all $t$.
+\item $\E R_i(t)^2\le\fu|t|^3/3$ for $|t|\le L$, and $\E e^{-2R_i(t)}\le e^{-m_i(t)}$ for $|t|\le\min\{L,3\fl/(4\fu)\}$.
+\end{enumerate}
+\end{lemma}
+
+\paragraph{Intuition.} The function $\ell_i(t)$ is the change in check loss at observation $i$ when the fitted quantile is moved from the truth by $t$. Knight's identity splits it into a linear term, $-t\zeta_i$, and a remainder $R_i(t)\ge0$ that is nonzero only when the noise $Z_i$ falls between $0$ and $t$. The score $\zeta_i$ only records on which side of the true quantile the observation lies; it is bounded and, by Assumption~B, centred. The mean of the remainder is the curvature $m_i(t)=\int_0^t\{F_i(s)-\tau\}ds$, which Assumptions~A and~B squeeze between $\tfrac12\fl t^2$ and $\tfrac12\fu t^2$. Part~(e) says that the remainder is nearly deterministic for small $t$: its second moment is of order $|t|^3$, smaller than its mean of order $t^2$, so $\E e^{-2R_i}\le1-2m_i+\tfrac23\fu|t|^3\le e^{-m_i}$ once $|t|\le3\fl/(4\fu)$.
+
+\paragraph{Why it matters.} This lemma is the only place where Assumptions~A and~B are used directly, and each part has its own customer. Boundedness of the increments, part~(a), gives variance bounds with no moment condition (Lemmas~7 and~10); this is why heavy-tailed noise is allowed. Convexity, also part~(a), reduces the localization to the boundary of $K_n$ (Proposition~2). The upper bound $m_i(t)\le C_1t^2$ of part~(d) holds for all $t$ and bounds the expected loss on the small ball in the denominator (Lemma~7). The lower bound $m_i(t)\ge\tfrac12\fl t^2$ is the gain in the numerator (Propositions~2 and~3). Parts~(c) and~(e) are the mechanism of the shell bound: the remainder is averaged over the data and returns $e^{-\Lm(\delta)}$. The two-sided bound of~(d) and the bound of~(e) hold only for small $|t|$, which is why the proof needs the supremum norm; the threshold $s_0=\min\{1,L,3\fl/(4\fu)\}$ defined before Proposition~2 collects the restrictions.
+
+%----------------------------------------------------------------------
+\subsection{Spline approximation}
+
+\paragraph{Definitions.}
+% src: appendix_theory.tex, text before pf:lem:F
+For an integer $1\le J\le m$ let $h=\lceil m/J\rceil$, $J'=\lfloor m/h\rfloor$, $V_J=\cP+\mathrm{span}\{s_{lh}:l=1,\dots,J'\}$ (discrete splines with $J'$ equally spaced knots), and $P_J$ the orthogonal projector onto $V_J$. Then $h\le2n/J$ and $\dim V_J\le J+r$.
+
+% src: pf:lem:F
+\begin{lemma}[spline approximation]\label{g:lem:F}
+Let $1\le J\le m$. For every $j$ there is $e_j$ with $s_j-e_j\in V_J$, supported on at most $rh$ consecutive indices in $[j-rh,j+rh]$, with $\|e_j\|_\infty\le c_\infty h^{r-1}$, $c_\infty=(1+2^{r-1})(2r)^{r-1}/(r-1)!$. Consequently $(I-P_J)N=0$ and, with $c_F=\sqrt r\,c_\infty$, $c_{\op}=\sqrt3\,r\,c_\infty$,
+\begin{equation}\tag{38}\label{g:eq:F}
+\max_{j}\|(I-P_J)s_j\|_2\le c_F\,h^{r-1/2},\qquad \|(I-P_J)S\|_{\op}\le c_{\op}\,h^{r}.
+\end{equation}
+\end{lemma}
+
+\paragraph{Intuition.} The space $V_J$ contains the polynomials and the truncated polynomials with knots on a grid of spacing $h\approx n/J$. A truncated polynomial $s_j$ with its knot off the grid is almost in $V_J$: in the main case, a combination of $r$ grid-knot columns near $j$, with Lagrange interpolation weights, agrees with $s_j$ everywhere except on a window of about $rh$ indices around $j$. On that window the difference $e_j$ is at most of order $h^{r-1}$, the size of a polynomial of degree $r-1$ over a stretch of length $h$. Hence $\|(I-P_J)s_j\|_2\le\|e_j\|_2\lesssim\sqrt h\,h^{r-1}=h^{r-1/2}$. For comparison, $\|s_j\|_2$ itself can be of order $n^{r-1/2}$. Projecting out $J+r$ dimensions shrinks every column of $S$ by the factor $J^{-(r-1/2)}$.
+
+\paragraph{Why it matters.} This is the only approximation-theoretic fact in the proof, and it is used three times, each time with a different $J$: for the eigenvalue decay behind the small-ball bound (Lemma~4), for the width of $K(\rho,T)$ in the localization (Lemma~8), and for the fine part of the score in the shells (Lemma~11 and Proposition~3). The exponent $r-1/2$ of $h$ is the source of the exponent $2r-1$ in the rate. The identity $(I-P_J)N=0$ says that the fine part of any vector is blind to polynomials: for $\delta=N(c-c^{*})+S(u-u^{*})$ one has $\langle(I-P_J)\zeta,\delta\rangle=\langle S^\top(I-P_J)\zeta,u-u^{*}\rangle$, a function of the differences alone.
+
+%----------------------------------------------------------------------
+\subsection{Prior mass}
+
+\paragraph{Definitions.}
+% src: appendix_theory.tex, text before pf:lem:sb
+Let $A=n^{-1/2}\Pp S$, $B_\varrho=\{u\in\R^m:\|Au\|_2\le\varrho\}$ and $\varphi(\varrho)=-\log\Ql(B_\varrho)$.
+
+Since $\|Au\|_2=\nn{\Pp Su}$, the set $B_\varrho$ collects the difference vectors whose trend $Su$ has a non-polynomial part of size at most $\varrho$.
+
+% src: pf:lem:sb
+\begin{lemma}[small ball]\label{g:lem:sb}
+There is $C_{\rm sb}$ depending only on $r$ such that for all $n>r$, $\lambda>0$, $\varrho>0$,
+$\varphi(\varrho)\le C_{\rm sb}\{1+(n^{r-1/2}/(\lambda\varrho))^{2/(2r-1)}\}$.
+\end{lemma}
+
+\paragraph{Intuition.} The quantity $n^{r-1/2}/\lambda$ is the typical size of $Su$ under the prior: an $r$-fold sum of $n$ independent increments of size $1/\lambda$. With $\lambda=c\,n^{r-1/2}$ it equals $1/c$, and the lemma reads $\varphi(\varrho)\lesssim1+(c\varrho)^{-2/(2r-1)}$. This is the small-ball exponent of an $(r-1)$-fold integrated Brownian motion in $L_2$, and the proof follows the Gaussian computation. A Laplace variable is a Gaussian with a random variance, so given the variances $\|Au\|_2^2=\sum_q\mu_q\gamma_q^2$ with independent standard normal $\gamma_q$. Lemma~3 and the Eckart--Young theorem give $\mu_q\le b\,q^{-2r}$ with $b\asymp n^{2r-1}/\lambda^2$. The sum is below $\varrho^2$ once the first $K\asymp(b/\varrho^2)^{1/(2r-1)}$ coordinates are small, and with thresholds proportional to $(q/K)^r$ this has probability at least $e^{-\beta_rK}$, with no logarithm (Section~\ref{g:sec:rate}).
+
+\paragraph{Why it matters.} It is the first of the two costs in the prior mass (Proposition~1): at $\varrho=\en/2$ it equals a constant times $\en^{-2/(2r-1)}=n\en^2$. A bound with an extra logarithm here would put a logarithm in the rate. The same function $\varphi$ controls the constant $K$ of Lemma~5.
+
+% src: pf:lem:qshift
+\begin{lemma}[quadratic shift]\label{g:lem:qshift}
+Let $m\ge2$, $\lambda>0$ and $\varrho>0$. Let $A$ be any real matrix with columns $a_1,\dots,a_m$, and define $B_\varrho$ and $\varphi$ as above for this $A$. Set $\delta_A=\max_{j<m}\|a_{j+1}-a_j\|_2$. If $\delta_A\le\lambda\varrho/2$, then for every $h\in\R^m$
+\[
+\Ql(h+B_\varrho)\ge\Ql(B_\varrho)\exp\{-c_K\lambda^2\|h\|_2^2\},\qquad c_K=\frac{1+K/2}{1-e^{-2}},\quad K=\frac{4\delta_A\varphi(\varrho/4)}{\lambda\varrho}.
+\]
+\end{lemma}
+
+\paragraph{Intuition.} The lemma prices a shift of the ball from the origin to $h$. For a Gaussian measure the price is quadratic in $h$. For the Laplace product measure the obvious bound comes from the ratio of densities, $e^{-\lambda\|h\|_1}$, and it is linear. The lemma says that the Laplace measure also pays only a quadratic price, $\lambda^2\|h\|_2^2$ up to the constant $c_K$, provided the ball is not too thin. The mechanism: averaging the shifts by $+h$ and $-h$ replaces $|w_j+h_j|-|w_j|$ by $(|h_j|-|w_j|)_+$, which vanishes unless $|w_j|<|h_j|$. Given the ball, that event has probability of order $\lambda|h_j|$, so the cost per coordinate is $\lambda\cdot\lambda|h_j|\cdot|h_j|$. The condition $\delta_A\le\lambda\varrho/2$ ensures that conditioning on the ball does not pile up the mass of $w_j$ near zero: neighbouring columns of $A$ are almost equal, so a change of $w_j$ of size $1/\lambda$ can be compensated at the next coordinate at the price of a small change of the radius.
+
+\paragraph{Why it matters.} With the linear price, centring the ball at the truth would cost $\lambda\|u^{*}\|_1=cV^{*}\sqrt n$, far above the budget $n\en^2=n^{1/(2r)}$; the outline of the paper points this out. The quadratic price is what makes the prior mass large enough, once the centre is chosen with a small $\ell_2$ norm (Lemma~6). In Proposition~1 the lemma is applied with $A=n^{-1/2}\Pp S$ and $\varrho=\en/2$, where $\delta_A\le n^{r-2}$, $K\to0$ and $c_K\le2$.
+
+\paragraph{Definitions.}
+% src: appendix_theory.tex, text before pf:lem:smooth
+For $w\ge r$ let
+\[
+G_w=\frac1w\sum_{k=0}^{w-1}\mathbf b(k/w)\mathbf b(k/w)^\top,\qquad \mathbf b(x)=(1,x,\dots,x^{r-1})^\top,\qquad g_r=\inf_{w\ge r}\lambda_{\min}(G_w),
+\]
+and $C_s=1+r/g_r$. The constant $g_r$ depends only on $r$ and lies in $(0,1]$.
+
+% src: pf:lem:smooth
+\begin{lemma}[smoothed truth]\label{g:lem:smooth}
+For every integer $r\le w\le m$ there is $u_w\in\R^m$ with $\|u_w\|_2\le C_sV^{*}/(n^{r-1}\sqrt w)$ and $\nn{S(u^{*}-u_w)}\le C_sV^{*}(w/n)^{r-1/2}$.
+\end{lemma}
+
+\paragraph{Intuition.} The true differences $u^{*}=D\thetas$ satisfy $\|u^{*}\|_1=V^{*}/n^{r-1}$ but can be concentrated on a few indices (kinks of the $k$th derivative), and then $\|u^{*}\|_2$ is as large as $\|u^{*}\|_1$. The vector $u_w$ spreads each entry $u^{*}_j$ over a window of $w$ neighbours with a kernel that reproduces polynomials of degree $r-1$. Spreading a spike over $w$ entries divides its $\ell_2$ norm by $\sqrt w$: this is the first bound. Because the kernel reproduces polynomials, the trend $S(u^{*}-u_w)$ changes only inside the windows, by at most $w^{r-1}$ per unit of $u^{*}_j$ on $w$ indices, hence the second bound. A wide window makes $u_w$ cheap for the prior and a poor approximation; a narrow one does the opposite.
+
+\paragraph{Why it matters.} It supplies the centre of the ball in Proposition~1. Lemma~5 charges $\lambda^2\|h\|_2^2$ for a centre $h$; at $h=u^{*}$ this can be as large as $\lambda^2\|u^{*}\|_1^2=c^2V^{*2}n$, again far above $n\en^2$. At $h=u_w$ the charge is at most $c^2C_s^2V^{*2}n/w$, and $w$ can be taken as large as the approximation error $\en/2$ allows. This is the only essential use of $V^{*}\le\Vb$.
+
+% src: pf:prop:prior
+\begin{proposition}[prior mass]\label{g:prop:prior}
+Let $V^{*}\le\Vb$. There is $n_1$ depending only on $(c,\Vb,r)$ such that for $n\ge n_1$ there is $u^\circ$ with
+$\nn{\Pp S(u^{*}-u^\circ)}\le\en/2$ and $-\log\Ql(u^\circ+B_{\en/2})\le C_{\rm pr}\,n\en^2$, where
+$C_{\rm pr}=C_{\rm sb}\{1+(2/c)^{2/(2r-1)}\}+4c^2C_s^2\Vb^2(2C_s\Vb)^{2/(2r-1)}$.
+\end{proposition}
+
+\paragraph{Intuition.} There is a centre $u^\circ$, a smoothed version of $u^{*}$, such that the set of difference vectors within $\en/2$ of $u^\circ$ has prior probability at least $e^{-C_{\rm pr}n\en^2}$, and every such vector is within $\en$ of $u^{*}$. The constant has two terms, one per cost. The first is the centred small ball, Lemma~4 at $\varrho=\en/2$. The second is the shift, Lemma~5 at $h=u^\circ=u_w$ with the window $w=\lfloor n(\en/(2C_s\Vb))^{2/(2r-1)}\rfloor$ of Lemma~6, the widest window whose approximation error is at most $\en/2$; then $\lambda^2\|u^\circ\|_2^2\lesssim c^2\Vb^2n/w\asymp n\en^2$. Both costs are of order $\en^{-2/(2r-1)}$, and $\en^{-2/(2r-1)}=n\en^2$ exactly for $\en^2=n^{-(2r-1)/(2r)}$.
+
+\paragraph{Why it matters.} This is the prior-mass condition, the only property of the prior that the denominator needs. It is one of the two places where the rate is determined (Section~\ref{g:sec:rate}).
+
+%----------------------------------------------------------------------
+\subsection{Denominator}
+
+% src: pf:lem:evid
+\begin{lemma}[denominator]\label{g:lem:evid}
+Let $n\ge n_1$ and $C_E=\tfrac54C_1+1+C_{\rm pr}$. There is an event $\Omega_E$ with $\pr(\Omega_E^c)\le\tfrac54(n\en^2)^{-1}$ on which $N(\R^n)\ge V_r(\sqrt n\,\en/2)^re^{-C_En\en^2}$.
+\end{lemma}
+
+\paragraph{Intuition.} Restrict the integral $N(\R^n)$ to the set $\mathcal G$ of trends whose differences lie in $u^\circ+B_{\en/2}$ and whose polynomial coordinates lie within $\sqrt n\,\en/2$ of $\bar c(u)$. By \eqref{g:eq:pyth}, $\nn{\delta}^2\le\tfrac54\en^2$ on $\mathcal G$, and by \eqref{g:eq:vol} and Proposition~1 its prior measure is at least $V_r(\sqrt n\,\en/2)^re^{-C_{\rm pr}n\en^2}$. Jensen's inequality bounds the integral of $e^{-\Lh}$ over $\mathcal G$ below by this measure times $e^{-\bar{\mathcal L}}$, with $\bar{\mathcal L}$ the average of $\Lh$ over $\mathcal G$. That average has mean at most $\tfrac54C_1n\en^2$ (Lemma~2(d), Assumption~B) and variance at most $\tfrac54n\en^2$ (Lemma~2(a)), so by Chebyshev's inequality it exceeds $(\tfrac54C_1+1)n\en^2$ with probability at most $\tfrac54(n\en^2)^{-1}$. The three terms of $C_E$ are the mean of the loss, the allowed deviation, and the prior mass.
+
+\paragraph{Why it matters.} It is the lower bound on the denominator, used twice: inside the localization (Proposition~2(b)) and in the assembly. The factor $V_r(\sqrt n\,\en/2)^r$ is the volume that cancels against the numerator. The probability $\tfrac54(n\en^2)^{-1}$ is the first of the two leading terms of the final bound: the theorem's right-hand side is polynomial, and not exponential, because this event is controlled by a second moment only.
+
+%----------------------------------------------------------------------
+\subsection{Localization}
+
+\paragraph{Definition.}
+% src: appendix_theory.tex, text before pf:lem:width
+For $\rho,T>0$ let $K(\rho,T)=\{\delta:\ \nn{\delta}\le\rho,\ \TV^{(r)}(\delta)\le T\}$, a compact convex symmetric set.
+
+% src: pf:lem:width
+\begin{lemma}[width]\label{g:lem:width}
+For independent Rademacher signs $\xi_i$, all $\rho,T>0$ and $1\le J\le m$,
+\[
+\E\sup_{K(\rho,T)}\langle\xi,\delta\rangle\le\sqrt n\{\rho\sqrt{J+r}+2^rc_F\sqrt{\log(2n)}\,T\,J^{-(r-1/2)}\}.
+\]
+\end{lemma}
+
+\paragraph{Intuition.} The left side measures how well a vector of random signs can be matched by an error vector that is small in $\ell_2$ and has bounded total variation. Split the signs with the projector $P_J$. The coarse part $P_J\xi$ has norm about $\sqrt{J+r}$, and the Cauchy--Schwarz inequality with $\|\delta\|_2\le\sqrt n\rho$ gives the first term. The fine part pairs with the differences only: it is at most $\max_j|\langle(I-P_J)s_j,\xi\rangle|\cdot\|u\|_1$, with $\|u\|_1\le T/n^{r-1}$; each inner product is sub-Gaussian with scale $c_Fh^{r-1/2}$ by Lemma~3, and the maximum over $m$ of them costs $\sqrt{\log(2n)}$. The integer $J$ is free and trades the two terms off.
+
+\paragraph{Why it matters.} Together with Lemma~10 it bounds the fluctuation of the empirical loss over $K_n$ in Proposition~2 and thereby fixes the radius $\rho_n$. The logarithm of the union bound ends up in $\rho_n$, which is only an intermediate radius, and not in the rate.
+
+% src: pf:lem:interp
+\begin{lemma}[interpolation]\label{g:lem:interp}
+There is $C_I$ depending only on $r$ such that for $n>r$ and $\delta\in\R^n$,
+$\|\delta\|_\infty\le C_I\{\nn{\delta}+\nn{\delta}^{(2r-2)/(2r-1)}\TV^{(r)}(\delta)^{1/(2r-1)}\}$.
+\end{lemma}
+
+\paragraph{Intuition.} A vector that is small on average can still have a tall narrow bump, but a bump is rough. A bump of height $s$ and width $w$ has $\nn{\delta}\approx s\sqrt{w/n}$ and $\TV^{(r)}(\delta)\approx s\,(n/w)^{r-1}$. Eliminating $w$ gives $s\approx\nn{\delta}^{(2r-2)/(2r-1)}\TV^{(r)}(\delta)^{1/(2r-1)}$, the second term of the lemma. For $r=1$ the exponent of $\nn{\delta}$ is zero: a single spike has bounded total variation and negligible $\ell_2$ norm, and the $\ell_2$ norm gives no control of the height.
+
+\paragraph{Why it matters.} It converts membership in $K_n$ into a bound in the supremum norm (Proposition~2(a)). The total-variation radius of $K_n$ is $T_n\asymp\sqrt n$, which grows, so the conversion works only if the power of $\rho_n$ wins; this requires $r\ge2$, and it is the substantive use of $k\ge1$ in the theorem. The same lemma gives the supremum-norm concentration used for Theorem~2 (Lemma~14 of the paper).
+
+% src: pf:lem:conc
+\begin{lemma}[concentration]\label{g:lem:conc}
+Let $K\subset\R^n$ be compact and symmetric, and let
+\[
+G_K=\sup_{\delta\in K}|\Lh(\delta)-\Lm(\delta)|.
+\]
+Then
+$\E G_K\le4\E\sup_K\langle\xi,\delta\rangle$ and $\mathrm{Var}(G_K)\le\sup_K\|\delta\|_2^2$.
+\end{lemma}
+
+\paragraph{Intuition.} $G_K$ is the largest gap between the empirical excess loss and its mean over the set $K$. Because each $\ell_i$ is $1$-Lipschitz and vanishes at zero, symmetrization and the contraction principle replace the loss by the linear process $\langle\xi,\delta\rangle$: the mean of $G_K$ is at most four times the width of $K$. Because replacing one observation can lower $G_K$ by at most $|\hat\delta_i|$, with $\hat\delta$ a maximizer, the one-sided Efron--Stein inequality bounds the variance by the largest squared $\ell_2$ norm in $K$.
+
+\paragraph{Why it matters.} It turns Lemma~8 into a statement about the loss, and it defines the event $\Omega_G$ of Proposition~2 through Chebyshev's inequality. Only the Lipschitz property of the check loss is used, so no moment of the data is needed.
+
+\paragraph{Definitions.}
+% src: appendix_theory.tex, text before pf:prop:local
+Let
+\[
+\rho_n^2=n^{-(2r-1)/(2r+1)}\log n,\qquad T_n=\frac{4n^r}{\lambda}=\frac4c\sqrt n,\qquad K_n=K(\rho_n,T_n),\qquad \alpha_n=\frac{\fl}4n\rho_n^2,
+\]
+and $s_0=\min\{1,L,3\fl/(4\fu)\}$.
+
+% src: pf:prop:local
+\begin{proposition}[localization]\label{g:prop:local}
+There is $n_2\ge n_1$, depending only on $(c,r,L,\fl,\fu,\Vb)$, and for $n\ge n_2$ an event $\Omega_G$ with $\pr(\Omega_G^c)\le64/(\fl^2n\rho_n^2)$, such that
+\begin{enumerate}
+\renewcommand{\labelenumi}{(\alph{enumi})}
+\item $\sup_{\delta\in K_n}\|\delta\|_\infty\le s_0$; in particular $\Delta_n^2(\delta)=\nn{\delta}^2$ on $K_n$;
+\item on $\Omega_G\cap\Omega_E$, $\Pi_\lambda(\theta-\thetas\notin K_n\mid y)\le r!\{e^{-\fl n\rho_n^2/16}+e^{-n/8}\}$.
+\end{enumerate}
+\end{proposition}
+
+\paragraph{Intuition.} The set $K_n$ has two radii with two different origins. The total-variation radius $T_n=4n^r/\lambda$ is four times the typical total variation of a draw from the prior: under $\Ql$, $\lambda\|u\|_1$ has a Gamma$(m,1)$ law, so $\TV^{(r)}(\theta)\approx n^r/\lambda$. The $\ell_2$ radius $\rho_n$ is chosen so that the curvature $(\fl/2)n\rho_n^2$ of the expected loss dominates the fluctuation of the empirical loss over $K(\rho_n,T_n)$, as given by Lemmas~8 and~10; it is larger than $\en$, and it carries the logarithm of Lemma~8.
+
+Part~(a) is deterministic: Lemma~9 with the two radii gives $\|\delta\|_\infty\le C_I\{\rho_n+(\rho_n^{2r-2}T_n)^{1/(2r-1)}\}$, and
+\[
+\rho_n^{2r-2}T_n=\frac4c\,n^{-(4r^2-8r+1)/(2(2r+1))}(\log n)^{r-1}\to0\quad\text{for }r\ge2 .
+\]
+At $r=1$ the exponent of $n$ is $+1/2$.
+
+Part~(b) rests on convexity. For $\delta\notin K_n$, let $\hat\delta$ be the point where the ray from $0$ to $\delta$ leaves $K_n$; then $\Lh(\delta)\ge t\,\Lh(\hat\delta)$ with $t\ge1$ the dilation factor. On $\Omega_G$ the empirical loss on $K_n$ is within $\alpha_n$ of its mean. If the ray leaves through the $\ell_2$ boundary, the mean there is at least $2\alpha_n$, so the loss at $\delta$ grows linearly with $\nn{\delta}$ and the numerator over such $\delta$ is at most a volume times $e^{-\alpha_n/2}$. If the ray leaves through the total-variation boundary, the loss is only bounded below by $-\alpha_nt$, but the prior takes over: such $\theta$ have $\lambda\|u\|_1>2n$, more than twice the mean of the Gamma$(m,1)$ law, an event of prior probability exponentially small in $n$. Dividing by the lower bound of Lemma~7 costs $e^{C_En\en^2}$, which is negligible because $n\en^2=o(n\rho_n^2)$.
+
+\paragraph{Why it matters.} Without part~(a), Assumptions~A and~B could not be applied to every coordinate, Lemma~2(e) would not be available, and $\Delta_n^2$ could not be replaced by $\nn{\cdot}^2$; the shell argument would have no starting point. Part~(b) shows that the price of the restriction to $K_n$ is exponentially small. The localization is deliberately crude: it yields the radius $\rho_n$, slower than $\en$ and with a logarithm, and leaves the sharp rate to the shells.
+
+%----------------------------------------------------------------------
+\subsection{Shells}
+
+\paragraph{Definitions.}
+% src: appendix_theory.tex, text before pf:lem:score
+For $1\le J\le m$ let $t=S^\top(I-P_J)\zeta$, i.e.\ $t_j=\langle(I-P_J)s_j,\zeta\rangle$, and
+\[
+\Omega_\zeta(J)=\Bigl\{\|P_J\zeta\|_2^2\le J+r,\ \ \|t\|_\infty\le c_Fh^{r-1/2}\sqrt{\log(2n)},\ \ \|t\|_2^2\le c_F^2mh^{2r-1}\Bigr\}.
+\]
+
+% src: pf:lem:score
+\begin{lemma}[score events]\label{g:lem:score}
+For every $1\le J\le m$, $\pr(\Omega_\zeta(J)^c)\le\frac4{9(J+r)}+\frac1{2n}+\frac{8r}{3J}$.
+\end{lemma}
+
+\paragraph{Intuition.} The event collects three properties of the score vector $\zeta$, which has independent, centred, bounded entries. The coarse part $P_J\zeta$ is the projection of noise onto a space of dimension at most $J+r$, so its squared norm has mean at most $(J+r)/4$. The fine part enters through $t=S^\top(I-P_J)\zeta$; each $t_j$ is a sum of independent terms with weights $(I-P_J)s_j$, of size $c_Fh^{r-1/2}$ by Lemma~3. The bound on $\|t\|_\infty$ is Hoeffding's inequality and a union bound, with a $\sqrt{\log(2n)}$. The bound on $\|t\|_2^2$ is Chebyshev's inequality for a quadratic form, with no logarithm.
+
+\paragraph{Why it matters.} Proposition~3 holds on this event. Its probability is the second leading term of the final bound: with $J\ge(\fl^2/256)Mn\en^2$ the lemma gives $\pr(\Omega_\zeta^c)\le768r/(\fl^2Mn\en^2)+1/(2n)$.
+
+\paragraph{Definition.}
+% src: appendix_theory.tex, text before pf:prop:shell
+For $a>0$ let $E_a=\{\theta:\ \|\delta\|_\infty\le s_0,\ an\en^2<\|\delta\|_2^2\le2an\en^2\}$.
+
+% src: pf:prop:shell
+\begin{proposition}[shells]\label{g:prop:shell}
+Let $M>0$,
+\[
+J=\lfloor(\fl^2/128)Mn\en^2\rfloor-r\qquad\text{and}\qquad C_{\rm fine}=2^{2r+1}c_F^2(256/\fl^2)^{2r-1}.
+\]
+There is $n_3$, depending only on $(M,c,r,\fl,\Vb)$, such that for $n\ge n_3$: $1\le J\le m$, $J\ge(\fl^2/256)Mn\en^2$, and for every $a\ge M$
+\[
+\E\bigl[N(E_a)\ind_{\Omega_\zeta(J)}\bigr]\le V_r(2an\en^2)^{r/2}\exp\Bigl\{-\frac{\fl}8an\en^2+\Bigl(1+\frac{C_{\rm fine}}{c^2M^{2r-1}}\Bigr)n\en^2\Bigr\}.
+\]
+\end{proposition}
+
+\paragraph{Intuition.} By Knight's identity the integrand of $N(E_a)$ is $e^{\langle\zeta,\delta\rangle}e^{-\Rh(\delta)}$ with $\Rh=\sum_iR_i(\delta_i)$, and the Cauchy--Schwarz inequality in $\theta$ separates the two factors: $N(E_a)\le I_1^{1/2}I_2^{1/2}$.
+\begin{itemize}
+\item \emph{The remainder, $I_2=\int_{E_a}e^{-2\Rh}d\nu$, is averaged over the data.} On $E_a$ the supremum norm is at most $s_0$, so Lemma~2(e) and~(d) give $\E e^{-2\Rh(\delta)}\le e^{-\Lm(\delta)}\le e^{-(\fl/2)a\,n\en^2}$. After the square root this is the gain $e^{-(\fl/4)a\,n\en^2}$.
+\item \emph{The coarse score costs half of the gain.} On $\Omega_\zeta$, $|\langle P_J\zeta,\delta\rangle|\le\sqrt{J+r}\,(2a\,n\en^2)^{1/2}$. The number of knots $J$ is chosen as large as possible subject to this being at most $(\fl/8)a\,n\en^2$ for all $a\ge M$, which is $J+r\le(\fl^2/128)Mn\en^2$. After the square root in $I_1^{1/2}$ the cost is $e^{(\fl/8)a\,n\en^2}$, and $-\fl/4+\fl/8=-\fl/8$.
+\item \emph{The fine score is integrated against the prior.} Since $(I-P_J)N=0$, the fine part of $\langle\zeta,\delta\rangle$ is $\langle t,u-u^{*}\rangle$. Under $\Ql$ the $u_j$ are independent Laplace variables, and $\int e^{2t_ju_j}d\Ql=(1-4t_j^2/\lambda^2)^{-1}\le e^{8t_j^2/\lambda^2}$. The total cost is $8\|t\|_2^2/\lambda^2\lesssim n/(c^2J^{2r-1})$, which with $J\asymp Mn\en^2$ and $(n\en^2)^{2r}=n$ is the term $C_{\rm fine}c^{-2}M^{-(2r-1)}n\en^2$. The cross term $2\langle t,u^{*}\rangle$ is at most $2\|t\|_\infty\|u^{*}\|_1$, of order $\sqrt{\log(2n)\,n\en^2}$, and is absorbed in the ``$1$''.
+\item \emph{The volume.} When the fine score is integrated, the constraint that $u$ lies in the shell is dropped altogether; only the constraint $\|c-\bar c(u)\|_2\le(2a\,n\en^2)^{1/2}$ on the polynomial coordinates is kept, and \eqref{g:eq:vol} turns it into the factor $V_r(2a\,n\en^2)^{r/2}$.
+\end{itemize}
+
+\paragraph{Why it matters.} This is the upper bound on the numerator, and the second place where the rate is determined: the number of knots must be large enough for the fine score to be affordable and small enough for the coarse score to be affordable, and both are possible only if $n\en^2\gtrsim n^{1/(2r)}$ (Section~\ref{g:sec:rate}). Two features of the argument are worth noticing. First, no supremum over the shell is taken and no covering of the shell is needed; the prior on $u$ does the work of an entropy bound. Second, the paper remarks after the proof: ``The score is never averaged over the data: only the nonnegative remainder is. This is why no lower bound on $\sigma_0$ is needed.'' Heuristically, averaging $e^{2\langle\zeta,\delta\rangle}$ over the data would cost a multiple of $\|\delta\|_2^2$ with a constant that does not involve $\fl$, and this would have to be beaten by the gain $(\fl/2)\|\delta\|_2^2$; that is a condition on the constants, hence on the scale. Treating the score on a fixed event avoids it.
+
+%----------------------------------------------------------------------
+\subsection{Assembly: the proof of Theorem~1}\label{g:sec:assembly}
+
+Section~A.9 of the paper puts the pieces together. It first notes that $y\mapsto\Pi_\lambda(B\mid y)$ is measurable, by Tonelli, with Lemma~1(b) for the positive, finite denominator. The constants are
+% src: appendix_theory.tex, proof of thm:main, first display
+\[
+M=\frac{32}{\fl}\bigl(C_E+1\bigr)+\Bigl(\frac{32C_{\rm fine}}{\fl c^2}\Bigr)^{1/(2r)},\qquad C=2+\frac{768r}{\fl^2M},
+\]
+with $J$ as in Proposition~3, $n\ge n_0:=\max\{n_2,n_3\}$ and $a_k=2^kM$.
+
+\paragraph{Step 1: the decomposition.} If $\delta\in K_n$ and $\Delta_n^2(\delta)>M\en^2$, then by Proposition~2(a) $\nn{\delta}^2>M\en^2$ and $\|\delta\|_\infty\le s_0$, so $\theta$ lies in one of the shells $E_{a_k}$, $k\ge0$. Hence, with $\Omega_\zeta=\Omega_\zeta(J)$,
+% src: appendix_theory.tex, proof of thm:main, second display
+\begin{align*}
+\E\,\Pi_\lambda(\Delta_n^2>M\en^2\mid y)\le{}&\pr(\Omega_E^c)+\pr(\Omega_G^c)+\pr(\Omega_\zeta^c)\\
+&+\E[\Pi_\lambda(K_n^c\mid y)\ind_{\Omega_E\cap\Omega_G}]+\sum_{k\ge0}\E[\Pi_\lambda(E_{a_k}\mid y)\ind_{\Omega_E\cap\Omega_\zeta}].
+\end{align*}
+
+\paragraph{Step 2: one shell.} On $\Omega_E$ the denominator is at least the deterministic bound of Lemma~7, so it can be taken out of the expectation, and Proposition~3 bounds what is left. The volume factors leave $(2an\en^2)^{r/2}(\sqrt n\en/2)^{-r}=(8a)^{r/2}$, and
+% src: appendix_theory.tex, proof of thm:main, third display
+\[
+\E[\Pi_\lambda(E_a\mid y)\ind_{\Omega_E\cap\Omega_\zeta}]\le(8a)^{r/2}\exp\Bigl\{-\frac{\fl}8an\en^2+\Bigl(C_E+1+\frac{C_{\rm fine}}{c^2M^{2r-1}}\Bigr)n\en^2\Bigr\}.
+\]
+
+\paragraph{Step 3: the choice of $M$.} The two terms of $M$ pay for the two costs. The first gives $(\fl/32)M\ge C_E+1$: it covers the denominator and the cross term. The second gives $(\fl/32)M^{2r}\ge C_{\rm fine}/c^2$: it covers the fine score. The bracket is then at most $(\fl/16)M\le(\fl/16)a$, and half of the gain survives: the posterior mass of $E_a$ is at most $(8a)^{r/2}e^{-(\fl/16)a\,n\en^2}$ in expectation on the good events. Over $a_k=2^kM$ these terms decay at least geometrically, and their sum is at most $2(8M)^{r/2}e^{-x_n}$ with $x_n=(\fl/16)Mn\en^2$.
+
+\paragraph{Step 4: the count.} Lemma~7, Proposition~2 and Lemma~11 bound the right side of the decomposition by
+% src: appendix_theory.tex, proof of thm:main, last display
+\[
+\frac5{4n\en^2}+\frac{64}{\fl^2n\rho_n^2}+\frac{768r}{\fl^2Mn\en^2}+\frac1{2n}+r!\{e^{-\fl n\rho_n^2/16}+e^{-n/8}\}+2(8M)^{r/2}e^{-x_n}\le C\,n^{-1/(2r)},
+\]
+since $n\en^2=n^{1/(2r)}$ and every term other than the first and third is $o(1/(n\en^2))$. The first term is the denominator event $\Omega_E^c$ and the third is the score event $\Omega_\zeta^c$; both come from Chebyshev's inequality. All the posterior mass that is bounded on the good events is exponentially small.
+
+%======================================================================
+\section{Where the rate comes from}\label{g:sec:rate}
+
+The outline of the paper states it in two sentences: the prior mass of an $\en$-ball must be at least $e^{-Cn\en^2}$, and the cost of the fine score in the exponent must be at most of order $Mn\en^2$,
+\[
+\underbrace{\exp\{-C(c\en)^{-2/(2r-1)}\}\ \ge\ e^{-Cn\en^2}}_{\text{prior mass}}
+\qquad\text{and}\qquad
+\underbrace{\frac{n}{c^2(Mn\en^2)^{2r-1}}\ \lesssim\ Mn\en^2}_{\text{fine score}},
+\]
+and both hold, up to constants, exactly at $\en^2=n^{-(2r-1)/(2r)}$. This section spells out the computation for a general radius $\varepsilon$ and, heuristically, for a general penalty. Throughout, the budget is $n\varepsilon^2$: the gain of the numerator on the shell at distance $\varepsilon$ is of order $e^{-n\varepsilon^2}$, and every cost must be of the same order or smaller.
+
+\paragraph{Constraint 1: the prior must reach the truth (denominator).} By Lemma~4 with $\lambda=c\,n^{r-1/2}$, a centred ball of radius $\varepsilon$ has prior probability at least $\exp\{-C(c\varepsilon)^{-2/(2r-1)}\}$. Moving the centre to the smoothed truth of Lemma~6 with window $w\asymp n(\varepsilon/\Vb)^{2/(2r-1)}$ costs, by Lemma~5, $\lambda^2\|u_w\|_2^2\lesssim c^2\Vb^2n/w\asymp c^2\Vb^{4r/(2r-1)}\varepsilon^{-2/(2r-1)}$. Both costs are multiples of $\varepsilon^{-2/(2r-1)}$, so the prior mass near the truth is
+\[
+\exp\bigl\{-C\,\varepsilon^{-2/(2r-1)}\bigr\},\qquad\text{and}\qquad \varepsilon^{-2/(2r-1)}\lesssim n\varepsilon^2\iff\varepsilon^{4r/(2r-1)}\gtrsim n^{-1}\iff\varepsilon^2\gtrsim n^{-(2r-1)/(2r)} .
+\]
+
+\paragraph{Constraint 2: the score must be affordable (numerator).} With $J$ knots, the coarse score costs $\sqrt J\cdot\sqrt{n\varepsilon^2}$ on the shell at distance $\varepsilon$, which is within budget if and only if $J\lesssim n\varepsilon^2$. The fine score costs $8\|t\|_2^2/\lambda^2\lesssim m\,h^{2r-1}/\lambda^2\asymp n/(c^2J^{2r-1})$, by Lemma~3 with $h\le2n/J$ and $\lambda^2=c^2n^{2r-1}$. This decreases in $J$, so take $J$ as large as the coarse part allows, $J\asymp Mn\varepsilon^2$:
+\[
+\frac{n}{c^2(Mn\varepsilon^2)^{2r-1}}\lesssim Mn\varepsilon^2\iff(n\varepsilon^2)^{2r}\gtrsim\frac{n}{c^2M^{2r}}\iff\varepsilon^2\gtrsim n^{-(2r-1)/(2r)}\quad\text{for }M\gtrsim c^{-1/r}.
+\]
+The two constraints are the same. Heuristically, both measure the complexity of the prior at resolution $\varepsilon$, once as the probability of a small ball and once as the number of spline coefficients that the prior leaves free. With $r=k+1$ the common solution is $\en^2=n^{-(2k+1)/(2k+2)}$.
+
+\paragraph{Why $\lambda\asymp n^{(2k+1)/2}$ (heuristic).} Theorem~1 is proved only for $\lambda=c\,n^{r-1/2}$. The following computation is not in the paper's proof; it reads the same lemmas with a general $\lambda$ to show why this order is the balanced one. Let $x=n^{r-1/2}/\lambda$, the typical size of a prior draw (Lemma~4), so that $x=1/c$ in the theorem. Lemma~4 holds for every $\lambda$ and gives the centred small-ball cost $(x/\varepsilon)^{2/(2r-1)}$; the shift cost of Lemmas~5 and~6 becomes $x^{-2}\Vb^{4r/(2r-1)}\varepsilon^{-2/(2r-1)}$; and the fine-score cost becomes $x^2n/J^{2r-1}$. Requiring each to be at most of order $n\varepsilon^2$ gives
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Cost & Condition on $\varepsilon^2$ & In terms of $\lambda$\\
+\midrule
+centred small ball; fine score & $\varepsilon^2\gtrsim x^{1/r}\,n^{-(2r-1)/(2r)}$ & $\varepsilon^2\gtrsim\lambda^{-1/(k+1)}$\\
+shift to the smoothed truth & $\varepsilon^2\gtrsim\Vb^2x^{-(2r-1)/r}\,n^{-(2r-1)/(2r)}$ & $\varepsilon^2\gtrsim\Vb^2\lambda^{(2k+1)/(k+1)}n^{-(2k+1)}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first condition is weaker when the penalty is larger, the second when it is smaller. They are exactly the two terms of the paper's remark after Theorem~1: the spread of the posterior, of order $\lambda^{-1/(k+1)}$, and its smoothing bias, of order $V^{*2}\lambda^{(2k+1)/(k+1)}n^{-(2k+1)}$. Only the two rate-determining costs are tracked; for $\lambda$ of another order other steps change as well (the threshold $T_n=4n^r/\lambda$ in the localization, the condition $4\|t\|_\infty^2/\lambda^2\le\tfrac12$), so this is not a theorem for general $\lambda$. The two costs balance at $x\asymp1$, that is,
+\[
+\lambda\asymp n^{(2k+1)/2},\qquad\text{equivalently}\qquad\lamtv=\lambda/n^k\asymp n^{1/2},\qquad\text{with}\qquad\en^2=n^{-(2k+1)/(2k+2)} .
+\]
+
+\paragraph{Why there is no logarithm.} The rate $\en^2$ has no logarithmic factor because the two computations that determine it are free of one.
+\begin{itemize}
+\item \emph{Prior mass.} The centred small-ball bound of Lemma~4 is of order $\varepsilon^{-2/(2r-1)}$. The step that would normally cost a logarithm is the bound on the probability that the first $K$ Gaussian coordinates are small: a common threshold gives $e^{-CK\log K}$, the graded thresholds of the paper's proof give $e^{-\beta_rK}$. The shift is quadratic (Lemma~5) and is paid at a smoothed centre (Lemma~6), so it is of the same order and also free of logarithms.
+\item \emph{Numerator.} The step that would normally cost a logarithm is a bound on the supremum of the empirical process over a shell, by covering numbers or by a union bound over coordinates. Lemma~8 does exactly this for the set $K_n$: the fine part is bounded by $\max_j|\langle(I-P_J)s_j,\xi\rangle|\cdot\|u\|_1$, and the maximum of $m$ sub-Gaussian variables costs $\sqrt{\log(2n)}$, which is why $\rho_n^2=n^{-(2r-1)/(2r+1)}\log n$ carries a logarithm. Proposition~3 takes no supremum. The coarse score is a single Cauchy--Schwarz bound in a space of dimension $J+r$, where the dimension plays the part of the entropy. The fine score is integrated against the Laplace prior, which replaces the product $\|t\|_\infty\|u\|_1$ by $\|t\|_2^2/\lambda^2$, and $\|t\|_2^2$ is controlled by Chebyshev's inequality, without a union bound.
+\item \emph{Shells.} The shells are not combined by a union bound over events. All shells use the same two events $\Omega_E$ and $\Omega_\zeta$, and their expected posterior masses are summed; the sum converges geometrically.
+\end{itemize}
+Logarithms do appear in the proof, in three places of lower order: in the localization radius $\rho_n$; in the condition $4\|t\|_\infty^2/\lambda^2\le\tfrac12$ under which the Laplace integral is finite, which reads $\log(2n)/J^{2r-1}\lesssim1$; and in the cross term $2|\langle t,u^{*}\rangle|\lesssim\sqrt{\log(2n)\,n\en^2}=o(n\en^2)$. None of them reaches the exponent of the rate.
+
+\paragraph{What the method pays instead.} The good events are controlled by second moments: Chebyshev's inequality in Lemmas~7 and~11 and for the event $\Omega_G$. This is why the bound of Theorem~1 on the expected posterior mass is of order $1/(n\en^2)=n^{-1/(2k+2)}$, polynomial in $n$.
+
+%======================================================================
+\section{Lean map}\label{g:sec:lean}
+
+Theorem~1 is formalized in Lean~4 with Mathlib in the folder \texttt{lean/} of the repository. Table~\ref{g:tab:lean} gives, for each result of this guide, the Lean statement named in \texttt{lean/README.md}, the theorem that proves it, and the file of \texttt{lean/BQTF/} that contains it. A dash in the column ``Lean statement'' means that the README does not name a statement for that result; the theorem in the column ``Proved by'' and the file are then taken from the Lean sources. A dash in ``Proved by'' means that no single declaration is named for that entry (the collected statements and the classical results). The last block lists the classical results that the README reports as proved in the development: the Efron--Stein inequality, the contraction principle and symmetrization serve Lemma~10, the Eckart--Young bound serves Lemma~4, and the Pr\'ekopa--Leindler inequality serves Lemma~5.
+
+\begin{table}[!htb]
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Paper results and their place in the Lean development. The statement names are those given in \texttt{lean/README.md}; the declaration names in the column ``Proved by'' are taken from the Lean sources (\texttt{lean/BQTF/}), where all the files are.}
+\label{g:tab:lean}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+Paper result & Lean statement & Proved by & File\\
+\midrule
+Theorem~1, $\sigma=1$ & \texttt{MainStatement} & \texttt{main\_theorem} & \texttt{Main.lean}\\
+Theorem~1, fixed $\sigma_0$ & \texttt{MainStatementScale} & \texttt{main\_theorem\_scale} & \texttt{Reduction.lean}\\
+Both statements, collected & --- & --- & \texttt{Spec.lean}\\
+\midrule
+Lemma~1 (coordinates) & --- & \texttt{posterior\_eq\_ratio}, \texttt{posterior\_isProbability} & \texttt{Coord.lean}\\
+Lemma~2 (check loss) & --- & one per part (a)--(e) & \texttt{CheckLoss.lean}\\
+Lemma~3 (spline approximation) & --- & \texttt{spline\_approx} & \texttt{SplineApprox.lean}\\
+Lemma~4 (small ball) & --- & \texttt{small\_ball} & \texttt{SmallBall.lean}\\
+Lemma~5 (quadratic shift) & --- & \texttt{quad\_shift} & \texttt{QuadShift.lean}\\
+Lemma~6 (smoothed truth) & --- & \texttt{smoothed\_truth} & \texttt{Smooth.lean}\\
+Proposition~1 (prior mass) & --- & \texttt{prior\_mass} & \texttt{PriorMass.lean}\\
+Lemma~7 (denominator) & --- & \texttt{denominator} & \texttt{Denominator.lean}\\
+Lemma~8 (width) & --- & \texttt{width} & \texttt{Width.lean}\\
+Lemma~9 (interpolation) & --- & \texttt{interp} & \texttt{Interp.lean}\\
+Lemma~10 (concentration) & --- & \texttt{concentration} & \texttt{Concentration.lean}\\
+Proposition~2 (localization) & --- & \texttt{localization} & \texttt{Localization.lean}\\
+Lemma~11 (score events) & --- & \texttt{score\_events} & \texttt{Score.lean}\\
+Proposition~3 (shells) & --- & \texttt{shells} & \texttt{Shells.lean}\\
+\midrule
+Efron--Stein inequality, one-sided & --- & --- & \texttt{Prob/EfronStein.lean}\\
+Rademacher contraction principle & --- & --- & \texttt{Prob/Contraction.lean}\\
+Symmetrization & --- & --- & \texttt{Prob/Symmetrization.lean}\\
+Eckart--Young tail bound & --- & --- & \texttt{Lin/EckartYoung.lean}\\
+Pr\'ekopa--Leindler inequality & --- & --- & \texttt{Shift/PrekopaLaplace.lean}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two remarks from the README bear on the comparison with the paper. The Lean theorems have the paper's hypotheses and conclusions, and in addition prove the measurability of $y\mapsto\Pi_\lambda(B\mid y)$ as part of the conclusion. In the intermediate results, the constants $C_E$ of Lemma~7 and $C_{\rm pr}$ of Proposition~1 are existential in Lean, and the coefficient of the quadratic shift in Lemma~5 is a different explicit constant; this does not affect Theorem~1, whose constants are existential in the paper as well.
+
+% ======================================================================
+% LEAN NAMES NOT IN THE README (for the transcriber / HQ; not typeset).
+% The brief restricts the table above to names given in lean/README.md.
+% The declarations below were read directly from the Lean sources: each is
+% the theorem that follows the docstring citing the paper label in the
+% file shown.  They can replace the dashes in the table if wanted.
+%   Lemma 1  pf:lem:coord   posterior_eq_ratio (eq. 35), posterior_isProbability   BQTF/Coord.lean
+%   Lemma 3  pf:lem:F       spline_approx       BQTF/SplineApprox.lean
+%   Lemma 4  pf:lem:sb      small_ball          BQTF/SmallBall.lean
+%   Lemma 5  pf:lem:qshift  quad_shift          BQTF/QuadShift.lean
+%   Lemma 6  pf:lem:smooth  smoothed_truth      BQTF/Smooth.lean
+%   Prop. 1  pf:prop:prior  prior_mass          BQTF/PriorMass.lean
+%   Lemma 7  pf:lem:evid    denominator         BQTF/Denominator.lean
+%   Lemma 8  pf:lem:width   width               BQTF/Width.lean
+%   Lemma 9  pf:lem:interp  interp              BQTF/Interp.lean
+%   Lemma 10 pf:lem:conc    concentration       BQTF/Concentration.lean
+%   Prop. 2  pf:prop:local  localization        BQTF/Localization.lean
+%   Lemma 11 pf:lem:score   score_events        BQTF/Score.lean
+%   Prop. 3  pf:prop:shell  shells              BQTF/Shells.lean
+%   Lemma 2  pf:lem:check   several declarations, one per part (a)-(e)   BQTF/CheckLoss.lean
+% ======================================================================
+
+% ======================================================================
+% DEPENDENCY GRAPH (mechanical check)
+% Built by listing every \ref{...} and \eqref{...} inside each proof
+% environment of paper/sections/appendix_theory.tex (for thm:main: the text
+% of the subsection "Proof of Theorem thm:main" up to \qed).
+% Equation labels belong to:  pf:eq:post = appendix opening paragraph;
+%   pf:eq:pascal = text before pf:lem:coord (a definition, not a lemma);
+%   pf:eq:ratio, pf:eq:pyth, pf:eq:vol = statement of pf:lem:coord;
+%   pf:eq:F = statement of pf:lem:F.
+%
+% Raw lists (labels exactly as cited, in order of first appearance):
+% DEPENDENCIES: pf:lem:coord uses pf:eq:pascal, pf:eq:post, pf:eq:pyth, pf:eq:vol
+% DEPENDENCIES: pf:lem:check uses (none)
+% DEPENDENCIES: pf:lem:F uses (none)
+% DEPENDENCIES: pf:lem:sb uses pf:eq:F
+% DEPENDENCIES: pf:lem:qshift uses (none)
+% DEPENDENCIES: pf:lem:smooth uses (none)
+% DEPENDENCIES: pf:prop:prior uses pf:lem:sb, pf:lem:smooth, pf:lem:qshift, pf:eq:pascal
+% DEPENDENCIES: pf:lem:evid uses pf:eq:pyth, pf:eq:vol, pf:lem:check, pf:prop:prior
+% DEPENDENCIES: pf:lem:width uses pf:eq:F
+% DEPENDENCIES: pf:lem:interp uses pf:lem:coord
+% DEPENDENCIES: pf:lem:conc uses pf:lem:check
+% DEPENDENCIES: pf:prop:local uses pf:lem:interp, pf:lem:F, pf:prop:prior, pf:lem:width, pf:lem:conc, pf:lem:check, pf:eq:vol, pf:lem:evid
+% DEPENDENCIES: pf:lem:score uses pf:eq:F
+% DEPENDENCIES: pf:prop:shell uses pf:lem:check, pf:eq:vol
+% DEPENDENCIES: thm:main uses pf:lem:coord, pf:prop:shell, pf:prop:local, pf:lem:evid, pf:lem:score
+%
+% Resolved to lemma level (equation labels replaced by their owner; this is
+% the arrow list of the roadmap figure):
+% ARROWS: pf:lem:F     -> pf:lem:sb, pf:lem:width, pf:lem:score
+% ARROWS: pf:lem:sb    -> pf:prop:prior
+% ARROWS: pf:lem:qshift-> pf:prop:prior
+% ARROWS: pf:lem:smooth-> pf:prop:prior
+% ARROWS: pf:prop:prior-> pf:lem:evid
+% ARROWS: pf:lem:evid  -> pf:prop:local, thm:main
+% ARROWS: pf:lem:width -> pf:prop:local
+% ARROWS: pf:lem:interp-> pf:prop:local
+% ARROWS: pf:lem:conc  -> pf:prop:local
+% ARROWS: pf:prop:local-> thm:main
+% ARROWS: pf:lem:score -> thm:main
+% ARROWS: pf:prop:shell-> thm:main
+% ARROWS (blue, Lemma 1):   pf:lem:coord -> pf:lem:evid, pf:lem:interp, pf:prop:local, pf:prop:shell, thm:main
+% ARROWS (orange, Lemma 2): pf:lem:check -> pf:lem:evid, pf:lem:conc, pf:prop:local, pf:prop:shell
+%
+% Citations NOT drawn as arrows, and why:
+%  * pf:prop:local cites pf:lem:F and pf:prop:prior only in a parenthetical
+%    remark about where r >= 2 is used ("Case I of Lemma F and the bound
+%    delta_A <= n^{r-2} in Proposition prior also use r >= 2"); neither is
+%    used as a step of that proof.
+%  * pf:eq:pascal (cited by pf:lem:coord and pf:prop:prior) and pf:eq:post
+%    (cited by pf:lem:coord) are displayed definitions, not lemmas.
+%  * pf:sec:reduction is not cited in the proof of thm:main; the reduction
+%    paragraph itself states that the sigma_0 case follows from sigma = 1.
+%    It appears inside the Theorem 1 box of the figure, not as an arrow.
+%
+% Uses WITHOUT a \ref in the paper (not drawn; listed in the text under
+% "Uses that the arrows do not show"):
+%  * proof of pf:prop:shell uses (I-P_J)N = 0 and h <= 2n/J (pf:lem:F) and
+%    works on the event Omega_zeta(J) (defined before pf:lem:score);
+%  * proof of pf:lem:score uses the properties of zeta_i of pf:lem:check(b);
+%  * proof of pf:lem:smooth uses u* (pf:lem:coord(c)) and the polynomial p_i
+%    introduced in the proof of pf:lem:F; proof of pf:lem:width uses the
+%    coordinates delta = Nc + Su of pf:lem:coord;
+%  * proof of pf:lem:interp uses the constant g_r defined before pf:lem:smooth.
+%
+% The Theorem 2 lemmas (pf:lem:cond, pf:lem:gap, pf:lem:sup) are not used by
+% the proof of thm:main and are not included.
+% ======================================================================
