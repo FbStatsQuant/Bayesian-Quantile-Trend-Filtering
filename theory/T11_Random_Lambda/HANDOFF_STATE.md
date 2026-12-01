@@ -62,7 +62,7 @@ In one line: extend Theorem 1 to a **prior on λ** (Felipe's option (b), the mai
 | Role | Model and account | Thread id | Status |
 |---|---|---|---|
 | Adviser 1 | Fable 5.2, `claudeAgent_personal` (CP), effort max (launched before the high-only order; HQ asking Felipe; set high before any later send) | `thread:delegated-task:command%3Amcp%3A4bc0639b-cb48-448e-a5d3-aea90b4a4f26%3Adelegate-task%3A7d12a02a-9628-4d15-a6bf-8242a46450de` | Phase 1 DONE (d76c4c3). Thread reconfigured to effort **high** 12-01. **RUNNING the Phase 2 merge** into `WRITEUP.tex` (sent ~23:00Z). |
-| Adviser 2 | Astra 6.2, `codex` `gpt-6.2-astra`, reasoningEffort xhigh, reconfigured to **high** on 12-01 | `thread:delegated-task:command%3Amcp%3A4bc0639b-cb48-448e-a5d3-aea90b4a4f26%3Adelegate-task%3Ab7915803-39ca-4897-948b-e91f73ca479d` | **RUNNING Phase 2b** (sent ~23:50Z 12-01, high): σ learned under A/B with a floor, frequentist corollaries; output `drafts/A2b_astra.tex`. Earlier: Phase 1 draft `drafts/A2_astra.tex/.pdf` (15 pp), `drafts/A2_feasibility.md`, `drafts/A2_lambda_conditions.md`. A `t3_thread_send` to this thread starts a fresh task with its context. |
+| Adviser 2 | Astra 6.2, `codex` `gpt-6.2-astra`, reasoningEffort xhigh, reconfigured to **high** on 12-01 | `thread:delegated-task:command%3Amcp%3A4bc0639b-cb48-448e-a5d3-aea90b4a4f26%3Adelegate-task%3Ab7915803-39ca-4897-948b-e91f73ca479d` | **RUNNING Phase 2c** (sent ~23:50Z 12-01, high): learned σ under A/B plus a finite moment plus a floor; output `drafts/A2c_astra.tex`; then audits WRITEUP. Phase 2b DONE (32679b2). Earlier: Phase 1 draft `drafts/A2_astra.tex/.pdf` (15 pp), `drafts/A2_feasibility.md`, `drafts/A2_lambda_conditions.md`. A `t3_thread_send` to this thread starts a fresh task with its context. |
 | Reviewer 1 | Fable 5.2, CP | not yet spawned | Fresh each round via `delegate_task`, brief `REVIEWER_BRIEF.md`, output `rounds/R<n>/review_fable.md`. |
 | Reviewer 2 | Gemini 4 Neon, `antigravity` `gemini-4-neon` | not yet spawned | Same; output `rounds/R<n>/review_neon.md`. |
 | Reviewer 3 | Astra 6.2, `codex` `gpt-6.2-astra` | not yet spawned | Same; output `rounds/R<n>/review_astra.md`. |
@@ -162,3 +162,9 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
   - The quote went to Fable (steered) and to Astra (new task 2b: σ learned under A/B with a floor, plus frequentist corollaries).
   - The head answered HQ point by point and gave ETAs: merge 03:00–05:00Z on 12-02; Astra 2b around 06:00Z; round 1 on the afternoon of 12-02 CT.
   - Next: verify each landing. Fable cross-audits A2b. Astra audits the merge (send its brief after 2b). Then round 1.
+- **2026-12-01 23:45Z, A2b landed.**
+  - 6 pp. The head checked B1–B5 line by line and committed it at 32679b2.
+  - Results: B1, learned IG σ under A/B fails even with a floor (heavy-tail counterexample at every τ), FALSE. B2, scale identification, CONDITIONAL; L4b is never met by the self-consistent scale. B3, the half-mass ball center inherits all rates oracle-free, PROVED. B4 and B5, marginal MAP counterexamples. B6, full-BV Padilla rate: FALSE for window-thick posteriors, OPEN for the center.
+  - Fable was steered to fold A2b into the merge and cross-audit it.
+  - Astra is on 2c: does a finite first moment restore learned σ?
+  - HQ has the report.
