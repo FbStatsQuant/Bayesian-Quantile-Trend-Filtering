@@ -44,6 +44,7 @@ In one line: extend Theorem 1 to a **prior on λ** (Felipe's option (b), the mai
   - blockers and usage-limit pauses.
 
   Never stay silent for more than a few hours while work is running. Never overclaim; label everything PRE-REVIEW until a round comes back clean.
+- **Reasoning effort (Felipe standing order, 12-01): every Theory agent runs at high, nothing above it.** This applies to every new spawn and continuation: merge, audit, reviewers, judge, any Astra or Fable task. Astra's thread is already reconfigured to high. Fable A1 is still running at max and must not be touched while HQ asks Felipe whether to let it finish or restart it at high. Before any later send to Fable, set high with `t3_thread_configure`. The manager session stays at high. See ADVISER_BRIEF §7.
 - **Interruptions.** HQ asked me **not to interrupt Fable** while it drafts. Since then I have sent no steers to Fable.
 - **Usual rules:**
   - No paper edits; results go to HQ, which routes them to Writing.
@@ -60,8 +61,8 @@ In one line: extend Theorem 1 to a **prior on λ** (Felipe's option (b), the mai
 
 | Role | Model and account | Thread id | Status |
 |---|---|---|---|
-| Adviser 1 | Fable 5.2, `claudeAgent_personal` (CP), effort max | `thread:delegated-task:command%3Amcp%3A4bc0639b-cb48-448e-a5d3-aea90b4a4f26%3Adelegate-task%3A7d12a02a-9628-4d15-a6bf-8242a46450de` | **RUNNING**, writing its full Phase 1 draft `drafts/A1_fable.tex`. Feasibility note `drafts/A1_feasibility.md` done (15:21). Do not interrupt. |
-| Adviser 2 | Astra 6.2, `codex` `gpt-6.2-astra`, reasoningEffort xhigh | `thread:delegated-task:command%3Amcp%3A4bc0639b-cb48-448e-a5d3-aea90b4a4f26%3Adelegate-task%3Ab7915803-39ca-4897-948b-e91f73ca479d` | **IDLE (done).** Phase 1 draft `drafts/A2_astra.tex/.pdf` (15 pp), `drafts/A2_feasibility.md`, `drafts/A2_lambda_conditions.md`. A `t3_thread_send` to this thread starts a fresh task with its context. |
+| Adviser 1 | Fable 5.2, `claudeAgent_personal` (CP), effort max (launched before the high-only order; HQ asking Felipe; set high before any later send) | `thread:delegated-task:command%3Amcp%3A4bc0639b-cb48-448e-a5d3-aea90b4a4f26%3Adelegate-task%3A7d12a02a-9628-4d15-a6bf-8242a46450de` | **RUNNING**, writing its full Phase 1 draft `drafts/A1_fable.tex`. Feasibility note `drafts/A1_feasibility.md` done (15:21). Do not interrupt. |
+| Adviser 2 | Astra 6.2, `codex` `gpt-6.2-astra`, reasoningEffort xhigh, reconfigured to **high** on 12-01 | `thread:delegated-task:command%3Amcp%3A4bc0639b-cb48-448e-a5d3-aea90b4a4f26%3Adelegate-task%3Ab7915803-39ca-4897-948b-e91f73ca479d` | **IDLE (done).** Phase 1 draft `drafts/A2_astra.tex/.pdf` (15 pp), `drafts/A2_feasibility.md`, `drafts/A2_lambda_conditions.md`. A `t3_thread_send` to this thread starts a fresh task with its context. |
 | Reviewer 1 | Fable 5.2, CP | not yet spawned | Fresh each round via `delegate_task`, brief `REVIEWER_BRIEF.md`, output `rounds/R<n>/review_fable.md`. |
 | Reviewer 2 | Gemini 4 Neon, `antigravity` `gemini-4-neon` | not yet spawned | Same; output `rounds/R<n>/review_neon.md`. |
 | Reviewer 3 | Astra 6.2, `codex` `gpt-6.2-astra` | not yet spawned | Same; output `rounds/R<n>/review_astra.md`. |
@@ -137,3 +138,8 @@ If Fable's completion does not wake the new session, check whether `drafts/A1_fa
 | this file | see `git log -- theory/T11_Random_Lambda/HANDOFF_STATE.md` |
 
 Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and the pre-existing T09 aux files.
+
+## 7. Post-handoff notes
+
+- **2026-12-01, the account had not switched yet.** At HQ's post-handoff check, this session was still Claude Work (`claudeAgent`), and I reported that to HQ. The CP session should confirm its own account with `t3_thread_configure` (no arguments) and answer HQ's 5-line check.
+- **Fable's status at that check.** At 21:51Z Fable A1 was still running, re-checking its lemmas and the ASIS step before writing `A1_fable.tex`.

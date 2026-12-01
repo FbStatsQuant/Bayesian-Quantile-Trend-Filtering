@@ -103,3 +103,12 @@ Felipe: "I wanna know what conditions on lambda do we need and whether the beta-
    - the floor prior (λ ≥ c₀n^{(2k+1)/2}, any law above it);
    - Gamma(n, b0), the air application.
 3. **Necessity.** Say which conditions are proved necessary (for example via Claims 5 and 6) and which are only sufficient.
+
+## 7. Reasoning effort (owner standing order, 2026-12-01)
+
+Felipe: "all agents in Theory at high reasoning, nothing above it."
+
+- **New spawns and continuations.** Every new spawn and every continuation runs at effort (Claude) or reasoningEffort (Codex) **high**, never xhigh, max or ultrathink. This covers the Phase 2 merge (Fable), Astra's audit and any new Astra task, all reviewers (Fable CP, Neon at thought_level high, Astra), and the judge.
+- **Astra A2's thread.** Reconfigured to reasoningEffort high on 2026-12-01 with `t3_thread_configure`, so continuations sent to it inherit high.
+- **Fable A1.** Launched at max before this order. It is left running untouched while HQ asks Felipe whether to let it finish or restart it at high. Before any later task is sent to Fable's thread, set its effort to high with `t3_thread_configure`, or spawn a new task at high.
+- **The Theory manager session** stays at high.
