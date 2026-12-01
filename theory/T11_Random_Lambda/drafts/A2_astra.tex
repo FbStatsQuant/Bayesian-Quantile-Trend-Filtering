@@ -1,0 +1,429 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,tabularx,array,microtype,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black}
+\newcommand{\R}{\mathbb R}\newcommand{\E}{\mathbb E}\newcommand{\Prb}{\mathbb P}
+\newcommand{\TV}{\mathrm{TV}}\newcommand{\Gam}{\mathrm{Gamma}}\newcommand{\IG}{\mathrm{IG}}
+\newcommand{\norm}[1]{\lVert #1\rVert}\newcommand{\enorm}[1]{\norm{#1}_n}
+\newcommand{\ts}{\theta^*}\newcommand{\dd}{\,\mathrm d}\newcommand{\one}{\mathbf 1}
+\newcommand{\Lh}{\widehat{\mathcal L}}\newcommand{\bV}{\bar V}
+\newcommand{\status}[1]{\textsf{\textbf{#1}}}
+\newcommand{\result}[3]{\subsection*{#1\enspace #2\hfill{\small\status{#3}}}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{.4em}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{center}\small T-11 \enspace$\cdot$\enspace Independent adviser draft \enspace$\cdot$\enspace PRE-REVIEW\\[5pt]
+{\Large\bfseries What can learning the trend-filtering penalty recover?}\\[4pt]
+Adviser 2 (Astra) \enspace$\cdot$\enspace 1 December 2026
+\end{center}
+
+\textbf{Verdict: partly true.} A Gamma hyperprior on the penalty's rate adapts to unknown smoothness up to the working order without knowing the variation radius. Under correctly specified asymmetric Laplace (ALD) errors this holds with \emph{both $\lambda$ and $\sigma$ learned} and requires one extra conjugate draw per sweep. Under general A/B the same fit can be inconsistent. The interior sampler's original fixed Gamma rate is too restrictive even under exact ALD.
+
+The loss is $\Delta_n^2$, $r=k+1$ is the working difference order, and $s-1$ is the true derivative order of bounded variation. The working $r$ is chosen once. Write $d_r=n^{1/(2r)}$.\par
+{\small\renewcommand{\arraystretch}{1.19}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule & Status & Claim\\\midrule
+7b & \status{PROVED} & Correct ALD, known or IG scale. A Gamma prior on the Gamma rate gives the Theorem~1 rate $n^{-(2s-1)/(2s)}$ simultaneously for $1\le s\le r$, and $n^{-2r/(2r+1)}$ on $W^{r,2}$.\\
+7 & \status{CONDITIONAL} & Under misspecification the same adaptive rates hold with a sufficiently large fixed scale and uniformly exponentially tailed errors satisfying A/B.\\
+1 & \status{PROVED} & Q1. Any fixed $c>0$ works. Knowing $V^*$ is unnecessary for tuning; asserting a rate uses a class indexed by the chosen $k$.\\
+2 & \status{PROVED} & Q2. A lower working order retains its class guarantee on smoother functions. One knot can invalidate every higher-order variation bound.\\
+3 & \status{PROVED} & Under A/B alone, a prior above $c_-n^{k+1/2}$ with enough mass near that scale preserves the log-free Theorem~1 bound at fixed $\sigma$.\\
+4 & \status{FALSE} & Under the fixed Gamma defaults, raw penalties can track $c n^{5/2}$ asymptotically at $k=2$. The conditional Gamma law gives a finite-sample ceiling.\\
+5 & \status{FALSE} & Under A/B alone, the original Gamma or the two-level Gamma guarantees consistency. Counterexamples apply at fixed scale and with IG scale.\\
+6 & \status{FALSE} & Correct ALD rescues the original Gamma's rate. For fixed $(a_0,b_0)$ the exact squared order on the bounded working class is $(b_0/n)^{1/(r+1)}$, with either scale treatment.\\
+8 & \status{PROVED} & The faster working rate is impossible uniformly on rougher classes. A bounded penalty multiplier cannot exploit unlimited smoothness even at zero.\\
+8b & \status{FALSE} & These adaptive priors attain Padilla's estimator rate on the full BV class. A single knot gives a matching lower bound at the Theorem~1 rate.\\
+9 & \status{OPEN} & Joint adaptation on the paper's particular non-ALD designs and extension of the lower bound to all global penalty priors.\\
+\bottomrule
+\end{tabularx}}
+
+At $k=2$, correctly specified ALD yields squared rates $n^{-5/6}$ for bounded second-derivative variation, $n^{-6/7}$ for a square-integrable third derivative, and $n^{-1/4}$ for the original fixed Gamma. A bounded-variation second derivative can have jumps, so the first two promises apply to different classes. All labels are pre-review.
+\newpage
+\section{What is fixed and what is learned}
+
+\paragraph{Main adaptive theorem (Claims 7 and 7b).}
+\status{PROVED under correct ALD.} Give the rate $b$ of $\lambda\mid b\sim\Gam(a,b)$ a $\Gam(\alpha,\beta)$ prior with fixed positive constants. Fit one working order $r=k+1$. For a true trend whose $(s-1)$st derivative has bounded variation, $1\le s\le r$, put $e^2=n^{-(2s-1)/(2s)}$; for a square-integrable $r$th derivative put $e^2=n^{-2r/(2r+1)}$. If the data have independent ALD errors at the fitted quantile with common unknown scale $\sigma_*$, an independent inverse-Gamma scale prior gives, for large $n$,
+\[
+ \E_{\ts,\sigma_*}\Pi\{\Delta_n^2(\theta-\ts)>M e^2
+       \ \text{or}\ |\sigma-\sigma_*|>M e\mid y\}
+       \le C/(ne^2).
+\]
+At $s=r$ this includes arbitrary discrete truths with the paper's bounded $V^*$. Bounds on the class radius are used only for uniform constants. The sampler adds one Gamma draw for $b$. Under misspecification the trend conclusion is \status{CONDITIONAL} on the fixed-scale condition in Claim~7. Under A/B alone the unrestricted joint hierarchy can be inconsistent. The proof of Claim~7b uses independent contrasts to test penalties that are too small and a piecewise-polynomial projection to bound trend error at the remaining penalties.
+
+Let $\tau\in(0,1)$, $n>r=k+1$, $k\ge1$, $D=D^{(k+1)}$ the forward-difference matrix, $m=n-r$, and $H(x)=\min(|x|,x^2)$. Set
+\[
+ V^*=\TV_r(\ts)=n^{r-1}\norm{D\ts}_1,\quad
+ \Delta_n^2(v)=n^{-1}\sum_i H(v_i),\quad
+ \enorm{v}=n^{-1/2}\norm{v}_2,\quad Q_y(\theta)=\sum_i\rho_\tau(y_i-\theta_i).
+\]
+The target is the vector of coordinatewise quantiles of independent observations. Assumptions A and B say that for $|z|\le L$ the absolute CDF increment at $\theta_i^*$ lies between $\underline f |z|$ and $\bar f |z|$, uniformly in $i,n$. They imply $F_i(\theta_i^*)=\tau$. Write $\Lh(\delta)=Q_y(\ts+\delta)-Q_y(\ts)$. At fixed scale we write $\sigma_0>0$. Claims~5, 6, 7b and 8b also treat the specified IG prior for an unknown common scale.
+
+For $D S=I_m$ take the integrated-difference matrix with columns
+$s_j(i)=\binom{i-j-1}{r-1}\one_{\{i-j-1\ge0\}}$. Let $N$ have orthonormal columns spanning $\ker D$ and $P=NN^\top$. Write $\theta=Nv+Su$. The prior at fixed $\lambda$ is Lebesgue measure $\dd v$ times the product law $Q_\lambda$ of $m$ independent $\mathrm{Laplace}(0,1/\lambda)$ variables $u=D\theta$. This fixes the same flat-coordinate measure for all $\lambda$. The usual posterior uses $\exp(-Q_y/\sigma_0)$ times this measure and the probability law of $\lambda$. Integrating over $v$ is finite, uniformly in $u,\lambda$, since $Q_y(\theta)\ge \min(\tau,1-\tau)\norm{N^\top(y-Su)-v}_2$. This also proves propriety for any probability hyperprior; the normalized ALD likelihood with a proper IG scale has a finite integral by the same bound and the IG's finite negative moments (for $n>r$). All the integrals defining posterior masses are measurable by Tonelli.
+
+\result{1}{Q1. Information required by the fixed rule}{PROVED}
+Choose any working $k\ge1$ and fixed $c>0$. With $\lambda=c n^{k+1/2}$, or $\lambda_{\TV}=\lambda/n^k=c\sqrt n$, the paper's audited Theorem~1 gives, for every fixed $\sigma_0>0$,
+\begin{equation}\label{eq:main}
+\E_{\ts}\Pi\{\Delta_n^2(\theta-\ts)>M d_r/n\mid y\}\le C/d_r
+\end{equation}
+uniformly under A/B and $V^*\le\bV$. The user needs neither $\bV$ nor the margins to run the rule.
+\begin{proof}
+The quantifiers choose $k,c,L,\underline f,\bar f,\bV,\sigma_0$ first, then $M,C,n_0$, then the data laws and truths satisfying the bounds. Substituting $c=1$ preserves every hypothesis. If a finite radius exists but is unknown, the same bound still holds with its corresponding constants. If the radii diverge, no single $\bV$ verifies the premise. Neither the theorem nor its tuning rule selects the largest admissible $k$. This proves the distinction between running the procedure and certifying a given uniform rate. The two assertions also follow literally from \texttt{MainStatementScale} in \texttt{lean/BQTF/Spec.lean}.
+\end{proof}
+
+\result{2}{Q2. A natural notion of true smoothness}{PROVED}
+For signals sampled from a fixed function on $[0,1]$ use integer BV smoothness $s$ when its distributional derivative of order $s$ is a finite measure. For $s\ge2$ use the continuous representative
+\begin{equation}\label{eq:bv}
+ f(x)=p_{s-1}(x)+\int_{[0,1]}\frac{(x-t)_+^{s-1}}{(s-1)!}\dd\mu(t),
+\end{equation}
+where $p_{s-1}$ has degree at most $s-1$. At $s=1$ use a right-continuous step kernel $\one_{\{x\ge t\}}$. An exact finite order is the largest such integer. Polynomials can have infinite order. In comparing with $k$, the matching order is $k=s-1$. For arbitrary triangular arrays the operative assumption remains the stated discrete $V^*$.
+
+If $r\le s$, a fixed $f$ of this form has $\sup_n\TV_r(f(i/n))<\infty$. Uniformity for $r<s$ needs a bound also on the lower polynomial derivatives. If $r>s$, some fixed order-$s$ curves have $\TV_r(f(i/n))\asymp n^{r-s}$ along even $n$. The fixed rule and the learned rule of Claim~3 therefore give the working rate for $r\le s$. Their bounded-variation hypotheses can fail for $r>s$.
+\begin{proof}
+At $r=s$ a normalized truncated-power kernel has nonzero $s$th differences only in at most $s+1$ stencils touching its knot: away from it the signal is polynomial. Each such difference is $O_s(n^{1-s})$ by the binomial formula. The polynomial is annihilated, and integrating against $|\mu|$ proves the bound. For $r<s$, $f^{(r)}$ is bounded a.e.\ by a constant depending on the polynomial and $\norm{\mu}_{\rm TV}$, so iterating the fundamental theorem of calculus gives $|D^{(r)}f(i/n)|\le n^{-r}\norm{f^{(r)}}_\infty$. The polynomial coefficients matter: multiplying $x^r$ by an arbitrary constant leaves its derivative of order $s>r$ zero.
+
+Take $f(x)=(x-1/2)_+^{s-1}$ for $s\ge2$ and the unit step for $s=1$. Its $s$th derivative is a multiple of a point mass and its next derivative is not a finite measure (apply it to smooth test functions bounded by one with unbounded derivative at the knot). For even $n$ each nonzero $r$th difference when $r>s$ is $n^{1-s}$ times a fixed stencil constant, on at most $r+1$ stencils. At least one is nonzero: take the stencil whose last point is the first nonzero sample, so only its last coefficient contributes. This gives both orders. When $\theta_i^*$ is a quantile of signal plus nonstationary noise, the smoothness here belongs to the whole quantile curve including the noise quantile.
+\end{proof}
+
+\paragraph{The estimator benchmark.}
+Madrid Padilla and Chatterjee (2022, Theorem~3) state an upper bound for a minimizer, with $\lambda_{\TV}$ of order $(n\log n)^{1/(2r+1)}$, $V^*=\Theta(1)$, and an accuracy- and radius-dependent lower threshold on the multiplier. Their squared radius is $n^{-2r/(2r+1)}(\log n)^{1/(2r+1)}$. In Appendix C the optimizing inequality holds along the segment from the truth to the minimizer. The proof localizes that segment, controls the polynomial score and the variation on its boundary, and compares a localized stochastic fluctuation and the penalty at the truth with $n$ times the squared radius. The powers match since $\lambda_{\TV}V^*$ has that order. A posterior draw need not satisfy the optimizing inequality. Below the corresponding ingredients are a lower bound on the integrated likelihood and an upper bound on the integrated mass outside the ball. No result here assumes a lemma from that paper. At fixed $\sigma_0$ the conditional mode uses the effective TV penalty $\sigma_0\lambda_{\TV}$, by multiplying its negative log density by $\sigma_0$.
+\section{A random penalty under the assumptions of Theorem 1}
+
+\result{3}{Learning the penalty above the Theorem 1 scale}{PROVED}
+Let $L_n=n^{r-1/2}$ and use a probability prior $G_n$ on $\lambda$ such that, for fixed $0<c_-<c_+<\infty$, $B<\infty$,
+\[
+ G_n([c_-L_n,\infty))=1,\qquad
+ G_n([c_-L_n,c_+L_n])\ge e^{-B d_r}.
+\]
+Under A/B and $V^*\le\bV$, the marginal posterior of the trend satisfies \eqref{eq:main}, uniformly, with constants also depending on $c_\pm,B$. For example, give $\lambda/L_n$ a fixed Gamma law conditioned to exceed $c_-$, or any fixed distribution on a positive compact interval. The former permits arbitrarily large penalties. This changes the prior used by the interior sampler.
+
+\begin{proof}
+At unit scale write $\varepsilon^2=d_r/n$, $d=d_r$, and
+$Z(A)=\int_A e^{-\Lh(\theta-\ts)}\dd v\,Q_\lambda(\dd u)G_n(\dd\lambda)$.
+We use the established small-ball, smoothed-truth, width, interpolation, empirical concentration and score bounds in the paper's Appendix A. We detail their use under the mixture because mixing fixed-penalty expected posterior probabilities with a data-dependent law would be invalid.
+
+\emph{Denominator.} Put $A=n^{-1/2}(I-P)S$ and $B_\eta=\{u:\norm{Au}_2\le\eta\}$. The Appendix A prior-mass proposition gives a common smoothed $u^\circ$ and
+\[
+ \norm{A(D\ts-u^\circ)}_2\le\varepsilon/2,\qquad
+ Q_\lambda(u^\circ+B_{\varepsilon/2})\ge e^{-C_0d}
+\]
+throughout $[c_-L_n,c_+L_n]$. For clarity, its bandwidth depends only on $\varepsilon,\bV,r$ (use $u^\circ=0$ at $\bV=0$). Its centered small-ball cost is bounded with $c_-$, its shift cost with $c_+^2$, and its shift-lemma condition has the lower bound $c_-L_n\varepsilon/2$ on $\lambda\varepsilon/2$. Thus a single threshold in $n$ suffices. Restrict $v$ to a ball of radius $\sqrt n\varepsilon/2$ about $N^\top(\ts-Su)$. The joint measure of this restricted set is at least $v_r(\sqrt d/2)^r e^{-(B+C_0)d}$, where $v_r$ is the unit ball volume. By Pythagoras $\norm{\theta-\ts}_2^2\le5d/4$ there.
+
+Normalize this restricted prior to a probability $H_0$. The mean of $\bar L=\int\Lh\,\dd H_0$ is at most $C d$: the coordinate expected excess is bounded by $C_1z^2$, $C_1=\max(\bar f/2,1/L)$, by integration of the CDF and Lipschitzness. The variance is at most $5d/4$: the pointwise variance of $\Lh$ is at most $\norm{\delta}_2^2$ by independence and the length-$|\delta_i|$ range of each increment, and Jensen applied after centering gives the same bound on the average. Chebyshev and Jensen now give $Z(\R^n)\ge v_r(\sqrt d/2)^r e^{-C_Ed}$ except on an event of probability $O(1/d)$. Here and below $Z(\R^n)$ integrates over all hyperparameters.
+
+\emph{Common localization.} Set $\rho^2=n^{-(2r-1)/(2r+1)}\log n$, $T=4\sqrt n/c_-$, $\alpha=\underline f n\rho^2/4$ and $K=\{\enorm{\delta}\le\rho,\ \TV_r(\delta)\le T\}$. The interpolation bound gives $\sup_K\norm{\delta}_\infty\le C_r[\rho+(\rho^{2r-2}T)^{1/(2r-1)}]=o(1)$ for $r\ge2$. The width and concentration bounds in Appendix A with $J=\lceil(T\sqrt{\log(2n)}/\rho)^{1/r}\rceil$ give
+$\E\sup_K|\Lh-\E\Lh|\le C_r\sqrt n\,\rho\sqrt{J+r}=o(n\rho^2)$ and variance at most $n\rho^2$, since $J=O(n^{2/(2r+1)})$. Thus on a common event of failure probability $O(1/(n\rho^2))$, that supremum is at most $\alpha$. Scale each $\delta\notin K$ to the boundary by dividing by $t=\max(\enorm{\delta}/\rho,\TV_r(\delta)/T)>1$. On the norm face the local margin gives $\E\Lh(\delta/t)\ge 2\alpha$ and convexity gives $\Lh(\delta)\ge\alpha t$. On the variation face $\E\Lh(\delta/t)\ge0$ and $\Lh(\delta)\ge-\alpha t$.
+
+On the norm face $t\ge[1+\norm{v-N^\top(\ts-Su)}_2/(\sqrt n\rho)]/2$. Integrating $e^{-\alpha t}$ in $v$ bounds the numerator by $r!v_r(2\sqrt n\rho/\alpha)^r e^{-\alpha/2}$. On the variation face write $X=\lambda\norm u_1\sim\Gam(m,1)$ under each conditional prior. Then
+$1<t\le\TV_r(\theta)/T+\bV/T\le X/(4n)+1/2=:\bar t$ eventually, uniformly for $\lambda\ge c_-L_n$. In particular $X>2n$. The $v$-section has volume at most $v_r(\sqrt n\rho\,\bar t)^r$. Its integral against the check likelihood is bounded by
+\[
+ r!v_r(\sqrt n\rho)^r e^{(\alpha+1)/2-n}
+ \bigl(1-\tfrac12-(\alpha+1)/(4n)\bigr)^{-m}
+ \le r!v_r(\sqrt n\rho)^r e^{-n/4}.
+\]
+Here $\bar t^r\le r!e^{\bar t}$, $\one_{\{X>2n\}}\le e^{X/2-n}$ and $\alpha=o(n)$. Both bounds integrate over $G_n$ unchanged. Division by the denominator above makes these two contributions $o(1/d)$, since $d=o(n\rho^2)$.
+
+\emph{Shells.} On $K$ the loss equals $\enorm{\delta}^2$ and the check remainder satisfies the local bound of Appendix A. For $a\ge M$ put $E_a=\{\norm{\delta}_\infty\le\min(1,L,3\underline f/(4\bar f)),\ ad<\norm{\delta}_2^2\le2ad\}$. The spline score event for $J=\lfloor\underline f^2 Md/128\rfloor-r$ depends only on the data, with failure probability $O(1/d)$. To see the uniformity in the penalty, the proof of the Appendix A shell proposition bounds the fine-score product $\prod_j(1-4t_j^2/\lambda^2)^{-1}$ using the smallest allowable $\lambda=c_-L_n$, where $t=S^\top(I-P_J)\zeta$ for the quantile scores $\zeta_i=\tau-\one_{\{y_i<\theta_i^*\}}$ and the spline projector $P_J$. The coarse score, truth cross term, flat volume and expected nonnegative-remainder factor are independent of $\lambda$. Hence the proposition before division by the denominator gives, by Tonelli,
+\[
+ \E[Z(E_a)\one_{\mathrm{score}}]\le v_r(2ad)^{r/2}
+ \exp\left[-\underline f ad/8+
+ (1+C_{\rm fine}/(c_-^2 M^{2r-1}))d\right].
+\]
+Choose $M$ so that $C_E+1+C_{\rm fine}/(c_-^2M^{2r-1})\le\underline f M/16$. After division and summation at $a=2^jM$ the series is $O(e^{-c'd})$: each summand is at most $(8a)^{r/2}e^{-\underline f ad/16}$. Adding the exceptional probabilities proves \eqref{eq:main}. For $\sigma_0\ne1$, rescale $y,\theta$ by $1/\sigma_0$, pushing $G_n$ forward by $\lambda\mapsto\sigma_0\lambda$. The margins become $(L/\sigma_0,\sigma_0\underline f,\sigma_0\bar f)$ and $H(\sigma_0x)\le\max(\sigma_0,\sigma_0^2)H(x)$. This completes the proof.
+\end{proof}
+
+\section{What the sampler's Gamma prior permits}
+\result{4}{Empirical penalty scaling and the Gibbs identity}{FALSE}
+The assertion being refuted is that the raw $\lambda$ has asymptotic order $n^{5/2}$ at $k=2$ under the fixed Gamma defaults. The conditional roughness identity below is exact.
+\begin{proof}
+The shape--rate prior $\Gam(a_0,b_0)$ and the normalized difference density give, with $A_n=a_0+n-r$ and $U=\norm{D\theta}_1$,
+\[
+ \lambda\mid\theta,y,\sigma\sim\Gam(A_n,b_0+U),\quad
+ \E(\lambda\mid y)=A_n\,\E[(b_0+U)^{-1}\mid y]\le A_n/b_0.
+\]
+These formulas survive integration over $\sigma$. Conditional relative standard deviation is $1/\sqrt{A_n}$. For $U>0$ the ratio of the conditional mean to $n/U$ equals $(A_n/n)/(1+b_0/U)$. Thus $a_0=o(n)$ and $U/b_0\to\infty$ justify the plug-in approximation at those draws. It neither replaces $U$ by the truth nor interchanges expectation and a reciprocal. The integrated trend penalty, up to an additive constant, is $A_n\log(b_0+U)$ because the Gamma integral is $\Gamma(A_n)(b_0+U)^{-A_n}$.
+
+Conditionally, $b_0\lambda$ is stochastically bounded by a $\Gam(A_n,1)$ variable. At $x=b_0 c n^{k+1/2}/A_n>1$, exponential Markov at $1-1/x$ yields the exact-data-independent bound
+\[
+ \Pi(\lambda\ge c n^{k+1/2}\mid y)\le
+ \exp[-A_n(x-1-\log x)].
+\]
+This proves $\lambda/n^{k+1/2}\to0$ in posterior probability for any $k\ge1$ when $a_0=O(n)$ and $b_0>0$ is fixed. The TV coefficient is $\lambda/n^k$; in the mode criterion for unscaled check loss the raw coefficient is $\sigma\lambda$. No $\sigma$ multiplies $U$ in the paper's prior. An observed product $\sigma\lambda$ or a scaled TV coefficient must be identified before interpreting its power of $n$.
+\end{proof}
+
+\textbf{PROVED (parameterization and finite threshold).} The methodology gives the Gamma family. The individual sampler's settings at lines 83--87 use $k=2$, \texttt{prior\_scale="none"}, $a_0=1,b_0=.001$; the joint settings at lines 109--110 use $a_0=1,b_0=.01$. The paper's interior VS/S rates are $.001/.0005$, and the air fits use $\Gam(n,.01)$. Its IG defaults are $(.1,.1)$. At $x\ge2$ the bound is $(2/e)^{A_n}$. For the unit multiplier, sufficient $n$ are respectively $159$ (individual/VS), $252$ (S), $35$ (joint default) and $55$ (air), by $b_0 c n^{5/2}\ge2 A_n$. The corresponding real thresholds scale as $c^{-2/3}$. A trend-loss onset also depends on the law and radius multiplier.
+\result{5}{Uniform consistency of the interior Gamma hierarchy}{FALSE}
+For any fixed $r\ge2$ and fixed $a_0,b_0>0$, there are bounded iid observations at median zero satisfying A/B for which, at fixed $\sigma_0=1$, the posterior mass of a fixed $\Delta_n^2$-ball about zero is exponentially small with probability tending to one. With an independent $\IG(0.1,0.1)$ scale, inconsistency also occurs under A/B, already at $r=3$ and $\tau=.05$.
+
+\begin{proof}
+For any $v$, separating the terms with $|v_i|\le1$ and applying Cauchy--Schwarz gives
+\begin{equation}\label{eq:l1}
+ n^{-1}\norm v_1\le \sqrt{\Delta_n^2(v)}+\Delta_n^2(v).
+\end{equation}
+Hence a ball of squared radius $\eta$ has $v$-sections in the flat coordinates of volume at most $v_r[n(\sqrt\eta+\eta)]^r$ by orthogonal projection. Use orthogonal coordinates $v=N^\top\theta$ and $u=D\theta$ for changes of volume; these translate the earlier $v$ at each $u$. Their Jacobian from $\theta$ to $(v,u)$ is $J_n=\sqrt{\det(DD^\top)}\ge1$. The latter bound follows by Cauchy--Binet, since the last $m$ columns of $D$ form a triangular unit-determinant minor.
+
+\emph{Fixed scale.} Let $y_i$ be uniform on $[-T,T]$, $\tau=1/2$. For $T>1$, $L=1$ and both margin constants $1/(2T)$ work. By the law of large numbers $Q_y(0)/n\ge T/5$ with probability tending to one since its mean is $T/4$. On the ball $\Delta_n^2(\theta)\le1$ we have $Q_y(\theta)/n\ge T/5-2$ by \eqref{eq:l1}. Its uncentered numerator is at most $v_r(2n)^r e^{-n(T/5-2)}$ by the section bound. For the denominator integrate over $\norm{\theta-y}_\infty\le1$ and $\lambda\in[1/T,2/T]$. On this cube $Q_y\le n/2$, $\norm{D\theta}_1\le2^r n(T+1)$. The volume is $2^n$, so, with $p_T=G([1/T,2/T])>0$,
+\[
+ Z_{\rm unc}\ge p_T\,2^n (2T)^{-m}
+ \exp[-n/2-2^{r+1}n(T+1)/T].
+\]
+Fix $T$ sufficiently large that $T/5-2>\log(2T)+1/2+2^{r+2}+1$. Division gives the assertion. The same proof works when $G_n([1/T,2/T])\ge e^{-o(n)}$ for each fixed $T$, including the rescaled fixed-shape Gamma of Claim~7. It also works at a bounded signal, for example $f(x)=x^r/r!$ with $V^*\to1$: translate the cube and truth ball and add $\norm{D\ts}_1$ in the denominator bound. Rescaling the whole model supplies examples at other fixed working scales.
+
+\emph{Uniformity with size-dependent hyperpriors.} There is also a single pair of margin constants for which every full-support $G_n$ fails a uniform consistency assertion at $\sigma=1$. Fix $0<\lambda_1<\lambda_2$ with $2^r\lambda_2<1/16$. Put $p_n=G_n([\lambda_1,\lambda_2])>0$. At sample size $n$ let the errors be iid with probability $1/2$ uniform on $[-1,1]$, and with probabilities $1/4$ each uniform on $[T_n,T_n+1]$ and its reflection. For $T_n>2$ the median is zero, $L=1/2$, and both margin constants equal $1/4$ for every $n$. With probability tending to one at least $n/3$ errors lie in the outer components, hence $Q_y(0)/n\ge T_n/6$. The preceding small-ball numerator bound applies with $T_n/6$ in place of $T/5$. In the cube about $y$ the conditional prior density is bounded below by $J_n(\lambda_1/2)^m \exp[-2^r n\lambda_2(T_n+2)]$. The remaining factors in the log denominator are $\log p_n+O(n)$. Take $T_n=n+|\log p_n|$; the strict gap $1/6-2^r\lambda_2>0$ dominates all other terms for large $n$. This triangular-array argument rules out uniformity under A/B for arbitrary full-support Gamma sequences, however thin their lower tails. The fixed-$T$ example above already disproves pointwise consistency for the fixed and two-level priors on a single iid law. The uniformity obstruction here is for a fixed working scale.
+
+\emph{Learned scale.} We reproduce the fixed design of the project's T06 joint-evidence counterexample. Write $t=\tau(1-\tau)$, $a=\min(\tau,1-\tau)$ and omit the common factor $t^n$ in the likelihood. If $\norm{Dy}_1/n\le R$ and $Q_y(0)/n\ge s_*$, choose $2tR<q<s_*$. On $Q_y(\theta)\ge nq$, reserve $1/n$ of the exponential factor $\exp(-Q_y(\theta)/\sigma)$ for integration in $v$. This integral is at most $C(n\sigma)^r$ by the norm inequality in the setup. Integrating the normalized priors gives the upper bound
+\[
+ C n^r\sup_{\sigma>0}\sigma^{r-n}e^{-(n-1)q/\sigma}
+ =C n^r[(n-r)/(e(n-1)q)]^{n-r}
+\]
+on the restricted numerator. Its upper logarithmic exponent per observation is $-1-\log q+o(1)$.
+
+At fixed $\lambda,\sigma$, change variables to $\theta=y-E$ in the denominator. Under independent auxiliary ALD errors $E_i$ at scale $\sigma$ and quantile $\tau$, it equals
+$J_n(\lambda/2)^m t^{-n}\E\exp[-\lambda\norm{D(y-E)}_1]$. Since $\E|E_i|\le\sigma/a$, Jensen bounds the final factor below by $\exp[-n\lambda(R+2^r\sigma/a)]$. At $(\lambda,\sigma)=(1/R,0)$ its resulting log lower bound per observation (using $J_n\ge1$) has limit $-1-\log(2tR)>-1-\log q$. By continuity take a fixed closed rectangle of positive $\lambda,\sigma$ near this point on which a strict gap persists; $m/n\to1$ uniformly there. Both priors give it fixed positive mass. The posterior probability of $Q_y(\theta)\ge nq$ is therefore at most $e^{-\gamma n}$ for some $\gamma>0$ on these data events.
+
+Set $r=3$, $\tau=.05$ and give the three uniform components on $[-.02,-.01],[-.005,.005],[1,1.001]$ respective probabilities $.049,.002,.949$. On $[-.004,.004]$ the CDF is $.05+.2x$, so the quantile is zero and A/B hold. The last component gives $\E Q_y(0)/n\ge .949(.05)=.04745$. Also $\E|y_i-1|\le .049(1.02)+.002(1.005)+.949(.001)<.053$. Since $D\mathbf1=0$, $\norm{Dy}_1/n\le8n^{-1}\sum_i|y_i-1|$. Thus with probability tending to one $R=.424$ and $s_*=.047$ are valid. Take $q=.043$, which exceeds $2(.05)(.95)R$. For any sufficiently small fixed $\eta>0$ with $\sqrt\eta+\eta\le .004$, \eqref{eq:l1} gives $Q_y(\theta)\ge nq$ on $\Delta_n^2(\theta)\le\eta$. This proves inconsistency also when scale is learned. The two constructions have different noise laws. Neither identifies the outcome of a finite fit on the paper's designs.
+\end{proof}
+
+\result{6}{A rate obstruction at the correctly specified scale}{FALSE}
+Consider independent observations with exactly the working ALD, at true fixed scale $\sigma_*>0$ and locations $\ts$, and $V^*\le\bV$. For fixed $a_0,b_0>0$, set
+\[
+ \ell=(n/b_0)^{r/(r+1)},\qquad d=b_0\ell,\qquad
+ \varepsilon^2=d/n=(b_0/n)^{1/(r+1)}.
+\]
+There exists $c_0>0$ such that, for all sufficiently large $n$,
+\begin{equation}\label{eq:lower}
+ \E_{\ts,\sigma_*}\Pi\{\Delta_n^2(\theta-\ts)\le c_0\varepsilon^2\mid y\}
+ \le C/d .
+\end{equation}
+This holds with $\sigma=\sigma_*$ and with an independent IG prior of any fixed positive shape and rate. In particular it holds for $\ts=0$ and for $f(x)=x^r/r!$ with $V^*\to1$. More generally the proof allows $\norm{D\ts}_1\le C_0$, since the linear shift then costs at most $2C_0 d/b_0$. Thus the assertion that correct specification restores Theorem~1 or the Padilla rate is false. The following small-ball argument works directly in $\Delta_n^2$ and requires no posterior sup-norm localization.
+
+\begin{proof}
+\emph{A prior upper bound.} Let $0<u\le1$, so $\Delta_n^2(\theta-\ts)\le u^2$ implies $\norm{\theta-\ts}_1\le2nu$ by \eqref{eq:l1}. The flat section has volume at most $v_r(2nu)^r$. For an integer $l$ with $(r+1)l\le n/2$, use $B=\lfloor n/((r+1)l)\rfloor$ disjoint blocks of length $(r+1)l$. Let $g_j$ on block $j$ have values $(-1)^{r-v}\binom rv$ on its successive stretches of length $l$, $v=0,\ldots,r$. There are vectors $\kappa_j$ with disjoint supports and $g_j=D^\top\kappa_j$. Indeed inside each block their coefficient polynomial is $(1+z+\cdots+z^{l-1})^{r+1}$: multiplication by $(z-1)^r$ gives $(z^l-1)^r(1+z+\cdots+z^{l-1})$. The support fits inside $1,\ldots,n-r$ before applying $D^\top$. Since $\norm{\kappa_j}_1=l^{r+1}$ and the support size is at most $(r+1)l$, Cauchy--Schwarz gives $\norm{\kappa_j}_2\ge l^{r+1/2}/\sqrt{r+1}$.
+
+Under $Q_\lambda$, the variables $\langle g_j,\theta\rangle=\langle\kappa_j,D\theta\rangle$ are independent and have symmetric log-concave densities with variances $2\norm{\kappa_j}_2^2/\lambda^2$. For a symmetric log-concave density $p$ its maximum is $p(0)$ and $\mathrm{Var}(p)\le1/(2p(0)^2)$. To check the latter bound, compare on $[0,\infty)$ with the exponential density extended symmetrically, $q(x)=p(0)e^{-2p(0)|x|}$. Concavity of $\log(p/q)$ allows one crossing from above to below after the origin; equal integrals give $\int x^2 p\le\int x^2 q=1/(2p(0)^2)$. Symmetric log-concavity of each linear form follows by convolution of its Laplace summands (or Prékopa's theorem). Its density is therefore bounded by $\lambda/(2\norm{\kappa_j}_2)$.
+
+On the $\Delta_n^2$-ball at least half the blocks have block $\ell_1$ error at most $4nu/B\le8(r+1)lu$. On each such block $|\langle g_j,\theta-\ts\rangle|\le C_r lu$ because the entries of $g_j$ are bounded. At any center this interval has probability at most $p=C_r u\lambda/l^{r-1/2}$. Choose $l=\lceil\max(1,(C'_r u\lambda)^{1/(r-1/2)})\rceil$ with $C'_r$ large enough that $4p\le e^{-2}$. Independence and a union bound over at most $2^B$ subsets give probability at most $(4p)^{B/2}\le e^{-B}$. We have proved, whenever this $l$ fits,
+\begin{equation}\label{eq:smallupper}
+ \nu_\lambda\{\Delta_n^2(\theta-\ts)\le u^2\}
+ \le v_r(2nu)^r \exp\{-c_r n/[1+(u\lambda)^{1/(r-1/2)}]\}.
+\end{equation}
+Here $\nu_\lambda=\dd v\,Q_\lambda(\dd u')$ in trend coordinates, and we used that the contrasts are independent of the flat coordinate. The same proof bounds every $\lambda\le U$ by choosing $l$ using $U$.
+
+\emph{Denominator at the true scale.} Normalize each likelihood by the true joint density of the data. At scale $\sigma_*$ its ratio is $\exp(-\Lh/\sigma_*)$. Restrict the Gamma prior to $[\ell,2\ell]$; its probability is at least $e^{-3d}$ for large $n$, by integrating the density of $b_0\lambda$ over $[d,2d]$ (the log powers involving $a_0$ are $O_{a_0}(\log d)$). The centered small-ball bound from Appendix A reads
+\begin{equation}\label{eq:sb}
+ -\log Q_\lambda(B_z)\le C_r\{1+(n^{r-1/2}/(\lambda z))^{1/(r-1/2)}\}.
+\end{equation}
+At $z=\varepsilon$ and $\lambda\ge\ell$ the right side is $O(d)$ since $\varepsilon=\ell^{-1/(2r)}$ and $n/\ell^{1/r}=d$. Translation to $D\ts+B_\varepsilon$ costs at most $2\ell\norm{D\ts}_1\le2\ell\bV n^{1-r}=o(d)$ by the Laplace density ratio. With flat radius $\sqrt d$ around $N^\top(\ts-Su')$, the resulting restricted set has prior measure at least $v_rd^{r/2}e^{-C d}$ and $\norm{\theta-\ts}_2^2\le2d$. Applying exactly the integrated Jensen--Chebyshev argument of Claim~3 to $\Lh/\sigma_*$ bounds the evidence below by $v_rd^{r/2}e^{-C_Ed}$ outside an event of probability $O(1/d)$. ALD densities are bounded, so the required quadratic upper bound on expected loss holds. For an IG prior restrict also $\sigma\in[\sigma_*,\sigma_*(1+1/n)]$: the likelihood ratio to the likelihood at $\sigma_*$, at the same $\theta$, is at least $(1+1/n)^{-n}\ge e^{-1}$ since $Q_y(\theta)\ge0$. The prior probability of this interval is at least a constant times $1/n$. Enlarge $C_E$ once to absorb this factor.
+
+\emph{Numerator and division.} Every normalized likelihood ratio has expectation one under the true ALD, for every $\theta,\sigma$. Tonelli thus identifies the expected numerator of the small trend ball exactly with its mixed prior measure. Set $u=\sqrt{c_0}\,\varepsilon$, $U=D_0\ell$. For $\lambda>U$ use the flat-volume bound and
+$G_n(\lambda>U)\le2^{a_0}e^{-D_0d/2}$, from the Gamma moment generating function. Choose $D_0$ with $D_0/2>C_E+3$. For $\lambda\le U$, $(uU)^{1/(r-1/2)}=(D_0\sqrt{c_0})^{1/(r-1/2)}\ell^{1/r}$. This diverges and is $o(n)$, so the blocks fit. In \eqref{eq:smallupper} the exponent is eventually at least $c'_r(D_0\sqrt{c_0})^{-1/(r-1/2)}d$ in absolute value. Choose $c_0$ so small this exceeds $(C_E+3)d$. The polynomial volume factors and the constant $2^{a_0}$ cost only $O(\log n)=o(d)$ after division. On the good denominator event the expected posterior mass is $O(e^{-d})$; add $O(1/d)$ from its complement. This proves \eqref{eq:lower}.
+\end{proof}
+
+The evidence witness $\ell$ balances a Gamma-tail cost $b_0\ell$ with a centered concentration cost $n\ell^{-1/r}$. The proof localizes neither the posterior mode nor the draws of $\lambda$ near $\ell$. In the exponent of the excluded squared radius $b_0$ appears explicitly. The fixed shape affects the threshold via the Gamma polynomials, and the other constants depend on $r,\tau,\sigma_*$, the variation bound and (for learned scale) the IG mass near $\sigma_*$. Claim~4 gives a finite-sample diagnostic independent of these constants.
+\paragraph{Stored runs.}
+\status{PROVED} as comparisons of the reported summaries, \status{CONDITIONAL} as a roughness interpretation. E-08 at $n=500$ gives raw median $\lambda$ near $2{,}000$ for $b_0=.001$ and $.00001$, with median effective raw mode penalty $\lambda\sigma$ about $55$--$294$ across the cited levels. Since $(b_0+U)\lambda\sim\Gam(A_n,1)$, a draw with $\lambda\simeq2144$ and pivot near $A_n=498$ has $U\simeq.23$, much larger than either rate. E-10 at $n=2000$, $b_0=.001$, gives mean $73{,}328$ for the new sampler and $9{,}801$ for the poorly mixed old sampler. The new mean estimates $\E[b_0/(b_0+U)\mid y]$ at $.037$. These are roughness-dominated, well-below-ceiling summaries (mean ceilings $498{,}000$ and $1{,}998{,}000$ at $.001$). Their ratios to $n^{5/2}$ are near $.0004$; the sufficient cap threshold at that multiplier is about $29{,}241$. Two sizes and different summaries cannot identify a limiting exponent. The evidence witnesses at $.001$ are $18{,}803$ and $53{,}183$; they price the denominator in an ALD experiment, whereas the stored VS design has normal noise. Source tables are \texttt{engineering/E08\_Lambda\_Prior/results/e08\_table.csv} and \texttt{engineering/E10\_Lambda\_Mixing/h2h\_n2000/h2h\_n2000.csv}.
+
+\section{When learning a scale does adapt to smoothness}
+
+\result{7}{Adaptive rates under a likelihood-ratio condition}{CONDITIONAL}
+In addition to A/B assume that the chosen fixed $\sigma_0$ satisfies, with a common $\gamma>0$, for every $i,n,z$,
+\begin{equation}\label{eq:em}
+ \E\exp\bigl(-[\rho_\tau(y_i-\theta_i^*-z)-\rho_\tau(y_i-\theta_i^*)]/\sigma_0\bigr)
+ \le e^{-\gamma H(z)} .
+\end{equation}
+Use either of the following proper hierarchies with fixed positive parameters:
+\[
+ \lambda\mid b\sim\Gam(a,b),\quad b\sim\Gam(\alpha,\beta);
+ \qquad\text{or}\qquad \lambda/n^r\sim\Gam(a,b).
+\]
+The first prior is independent even of $n$ and $r$. Choose the working order $r$ once. For $\theta_i^*=f(i/n)$ with representation \eqref{eq:bv} at any $1\le s\le r$, $\norm{\mu}_{\rm TV}\le V$, let $e_s^2=n^{-(2s-1)/(2s)}$. Then
+\[
+ \E_{\ts}\Pi\{\Delta_n^2(\theta-\ts)>M e_s^2\mid y\}
+ \le C/(n e_s^2).
+\]
+The identical fit on the Sobolev class $f\in W^{r,2}([0,1])$, $\norm{f^{(r)}}_2\le V$, satisfies the same bound with $e^2=n^{-2r/(2r+1)}$. This yields the Padilla exponent on this smaller class. The constants may depend on $s,r,V$, the prior, $\sigma_0,\gamma$ and the margin constants. Neither $s$ nor $V$ is used to set either prior. The guarantee for $s<r$ allows misspecifying the working polynomial degree upwards.
+
+\begin{proof}
+\emph{Why the noise condition suffices.} Suppose a deterministic part of the mixed prior has measure at least $v_r(\sqrt n e)^r e^{-C_1 n e^2}$ and satisfies $\enorm{\theta-\ts}\le C_2 e$. The denominator Jensen argument in Claim~3, at the fixed scale $\sigma_0$, gives the same lower bound with another exponent constant outside an exceptional event of probability at most $C/(ne^2)$. For the numerator, independence and \eqref{eq:em} bound its expectation on $\Delta_n^2>M e^2$ by
+\[
+ e^{-\gamma M n e^2/2}\int e^{-(\gamma/2)\sum_i H(\theta_i-\theta_i^*)}
+ \,\dd v\,Q_\lambda(\dd u)G_n(\dd\lambda)
+ \le C_{\gamma,r}\,e^{-\gamma M n e^2/2}.
+\]
+Indeed $\sum_i H(\delta_i)\ge H(\norm\delta_2)$, since it equals $\norm\delta_2^2$ for $\norm\delta_2\le1$ and each term is at least $\delta_i^2/\norm\delta_2$ otherwise. Also $\norm\delta_2\ge\norm{v-N^\top(\ts-Su)}_2$. The flat integral is bounded by $\int_{\R^r} e^{-\gamma H(\norm v_2)/2}\dd v<\infty$. Division proves the assertion for large $M$ once we exhibit the indicated prior mass.
+
+\emph{A shifted small ball at arbitrary working order.} We give the details because a first-neighbor difference bound in the usual quadratic-shift lemma can grow with $r$. Write $h\ge\sqrt n$, $h=o(n)$, $e=h^{-1/2}$, $d=n/h$, and restrict $\lambda\in[h^r,2h^r]$. As before $A=n^{-1/2}(I-P)S$, $B_e=\{\norm{Au}_2\le e\}$. Equation~\eqref{eq:sb} gives $\varphi(e/4):=-\log Q_\lambda(B_{e/4})\le C_r(1+d)$. We claim for each $w\in\R^m$,
+\begin{equation}\label{eq:trans}
+ Q_\lambda(w+B_e)\ge \exp[-C_r(1+d+\lambda^2\norm w_2^2)] .
+\end{equation}
+Let $p_j$ be the density of $u_j$ under $Q_\lambda(\cdot\mid B_e)$. Symmetry and log-concavity make its maximum $p_j(0)$. Averaging the two shifts by $\pm w$, applying the arithmetic--geometric mean inequality to their densities, and then Jensen gives
+\[
+ Q_\lambda(w+B_e)\ge Q_\lambda(B_e)\,
+ \exp[-\lambda\sum_j \E((|w_j|-|u_j|)_+\mid B_e)] .
+\]
+Each expectation is at most $p_j(0)w_j^2$ by integrating the triangular function. We show $p_j(0)\le C_r\lambda$.
+
+Write $a_j$ for column $j$ of $A$. If $m\ge2r+1$ use $j,j+1,\ldots,j+r$ or $j-r,\ldots,j$, whichever fits. The $r$th difference in the column index of the corresponding $s_j$ is a signed unit vector: this follows by iterating Pascal's rule, or multiplying the generating function of the causal $r$-fold summation sequence by $(1-z)^r$. Consequently $a_j$ differs from a linear combination of its $r$ neighbors, with sum of absolute coefficients at most $2^r$, by a vector of norm at most $n^{-1/2}$. Define
+\[
+ g(t)=Q_{-j}\{\norm{A_{-j}u+t a_j}_2\le e\},
+ \qquad \Lambda(x)=\log Q_{-j}\{\norm{A_{-j}u}_2\le x\}.
+\]
+For $|t|\le1/\lambda$, translating the other coordinates by those coefficients times $t$ costs at most $\exp(-2^r\lambda|t|)$ in the product density and leaves residual length $v_t=|t|/\sqrt n$. Thus $g(t)\ge\exp[-2^r\lambda|t|+\Lambda(e-v_t)]$. The function $\Lambda$ is concave, nondecreasing and nonpositive by Prékopa's theorem applied to the convex norm cone. The translated section at radius $e/4$ is even and log-concave as a function of $t$, hence maximal at zero. Integration in $t$ gives $-\Lambda(e/4)\le\varphi(e/4)$. For $v_t\le e/2$, the secant-slope inequality yields $\Lambda(e)-\Lambda(e-v_t)\le 4v_t\varphi(e/4)/e$. Now
+\[
+ \frac{1+d}{\sqrt n\,\lambda e}
+ =O\left(\frac{\sqrt n}{h^{r+1/2}}\right)=o(1).
+\]
+Thus $v_t\le e/2$ eventually and $g(t)\ge g(0)e^{-2^r-1}$ on this interval. Integration against the univariate Laplace density gives $Q_\lambda(B_e)\ge (1-e^{-1})e^{-2^r-1}g(0)$ and $p_j(0)=\lambda g(0)/(2Q_\lambda(B_e))\le C_r\lambda$. This proves \eqref{eq:trans}.
+
+\emph{BV trends.} Put $h=n^{(2s-1)/(2s)}$ and $b'=h/n$. Extend \eqref{eq:bv} to the line by the same formula. Smooth by convolution at bandwidth $b'$ with a fixed smooth signed kernel $K$ supported in $[-1,1]$ having integral one and moments of orders $1,\ldots,r-1$ zero. For existence, multiply a smooth bump strictly positive on $(-1,1)$ by a polynomial of degree $r-1$ and solve the moment equations; the moment Gram matrix is positive definite by integration of a nonzero squared polynomial. Write $\theta_i^\circ=f_{b'}(i/n)$ and $w=D\theta^\circ$.
+
+For one truncated-power atom at $t$, convolution reproduces the polynomial on either side whenever $|x-t|>b'$. Within that distance the error is $O_r((b')^{s-1})$, also for the step at $s=1$. There are $O(nb'+1)$ such grid points. Integrating against $|\mu|$ gives
+\[
+ \enorm{\theta^\circ-\ts}\le C_r V(b')^{s-1/2}.
+\]
+For the same atom after smoothing, its $r$th derivative is $K_{b'}^{(r-s)}(x-t)$, bounded by $C_r(b')^{s-r-1}$ and supported on $[t-b',t+b']$. Iterating the fundamental theorem of calculus, each $r$th grid difference has absolute size at most $C_r n^{-r}(b')^{s-r-1}$ and only $O(nb'+r)$ entries can be nonzero. Minkowski's inequality gives
+\[
+ \norm w_2\le C_r V n^{1/2-r}(b')^{s-r-1/2}.
+\]
+The polynomial in \eqref{eq:bv} is reproduced by convolution and annihilated by $D$. With $\lambda\le2h^r$ we have $(b')^{2s-1}=1/h=e^2$ and $\lambda^2\norm w_2^2\le C_r V^2 n(b')^{2s-1}=C_r V^2d$. Equation~\eqref{eq:trans} therefore gives enough prior mass in $w+B_e$. With flat coordinate in the radius-$\sqrt d$ ball about $N^\top(\ts-Su)$, the trend error is at most $C_{r,V}e$ in empirical norm: its nonpolynomial component is bounded by $e+\enorm{\theta^\circ-\ts}$ and its polynomial component by $e$.
+
+\emph{Sobolev trends.} Now use $h=n^{2r/(2r+1)}$ and $w=D\ts$. Write $g=f^{(r)}$. The exact difference equals the integral of $g(i/n+\sum_{j=1}^r z_j)$ over $z_j\in[0,1/n]$. Jensen gives the square bound $n^{-r}$ times the corresponding integral of $|g|^2$. For fixed $z_2,\ldots,z_r$ the $z_1$ intervals in the sum over $i$ are disjoint. Thus $\norm w_2^2\le n^{1-2r}\norm g_2^2$ and $\lambda^2\norm w_2^2\le4 V^2 n(h/n)^{2r}=4V^2d$. Equation~\eqref{eq:trans} and the same flat ball give the desired measure without approximation error.
+
+\emph{The hyperpriors.} In the first hierarchy the marginal density is proportional to $\lambda^{a-1}(\beta+\lambda)^{-a-\alpha}$ by the Gamma integral, so $[h^r,2h^r]$ has mass at least $c h^{-r\alpha}$ for $h\to\infty$. In the second hierarchy $x=h^r/n^r\le1$, and the interval $[x,2x]$ has Gamma probability at least $c x^a$ by integration. In both cases the negative logarithm is $O(\log n)=o(d)$ for each of the asserted classes. At $s=r$, arbitrary discrete truths with $V^*\le\bV$ have the identical prior-mass conclusion from the common-window smoothed-truth argument in Claim~3, using $h^r=n^{r-1/2}$. This establishes the joint prior mass and completes the proof. For $r<s$ a fixed curve of the form \eqref{eq:bv} has a bounded $r$th derivative, as in Claim~2. The Sobolev conclusion then applies at the working exponent, with constants depending on that derivative.
+\end{proof}
+
+\textbf{CONDITIONAL (meaning of the additional assumption).} A concrete example for \eqref{eq:em} is median regression with independent ordinary Laplace noise of scale $b$ and fixed ALD working scale $\sigma_0=b$. The true ALD parameter is $b/2$. The expected likelihood ratio is the affinity of two Laplace translates, equal to $(1+|z|/(2b))e^{-|z|/(2b)}$ by splitting the integral at $0,z$. Its negative logarithm divided by $H(z)$ is positive and continuous away from zero, has limit $1/(8b^2)$ at zero and limit $1/(2b)$ at infinity. Its infimum is positive. At the exactly correct likelihood scale the expected ratio instead equals one; Claim~7 supplies no rate in that case. Claim~5 proves that merely switching the scale on a fixed-shape Gamma or putting a fixed Gamma prior on its rate is insufficient under A/B alone: both put $e^{-o(n)}$ or greater mass on each of the fixed positive intervals used there. The changed prior in Claim~3 avoids that example by its support.
+\paragraph{Which noise laws and which working scales? \status{PROVED}.}
+Under A/B, existence of a fixed $\sigma_0$ satisfying \eqref{eq:em} is equivalent to existence of $t>0$, $K<\infty$ with $\sup_{i,n}\E e^{t|Y_i-\theta_i^*|}\le K$. For a fixed level, all sufficiently large working scales then work. A sufficient scale is explicit: put $a=\min(\tau,1-\tau)$, $\kappa=\underline f\min(1,L)/2$, $T=\max(1,2\log(K)/(ta))$. It suffices that $\omega=1/\sigma_0\le\min(t,4\kappa/T)$.
+\begin{proof}
+Write $Z=Y_i-\theta_i^*$ and $\ell(z)=\rho_\tau(Z-z)-\rho_\tau(Z)$. Integration of the CDF under A/B yields $\E\ell(z)\ge\kappa H(z)$: the integral is at least $\underline f z^2/2$ up to $L$ and at least $\underline f L|z|/2$ beyond $L$. For $|z|\le T$, the range length is $|z|$; Hoeffding's lemma bounds the log moment by $-\omega\kappa H(z)+\omega^2 z^2/8\le-\omega\kappa H(z)/2$. For $|z|\ge T$, the pointwise bound $\ell(z)\ge a|z|-|Z|$ and $\log\E e^{\omega|Z|}\le(\omega/t)\log K$ give an upper bound $-\omega a|z|/2$. This proves sufficiency. Conversely on $Z\ge z>0$, $\ell(z)=-\tau z$, and on $Z\le-z$, $\ell(-z)=-(1-\tau)z$. Equation~\eqref{eq:em} bounds both tails exponentially for $z\ge1$. Integration of these tail bounds yields a uniform exponential moment at a positive, possibly smaller, $t$.
+\end{proof}
+Thus bounded errors and uniformly exponentially tailed errors satisfying A/B, including the paper's bounded-scale Gaussian, normal-mixture and bounded-support Beta families at fixed levels, are eligible for sufficiently large fixed scale. Cauchy errors fail this condition. For a user who needs a certified fixed learning rate, knowledge of a sufficiently conservative noise bound is an extra requirement. In the displayed sufficient rule this includes a margin constant and exponential-tail constants, or directly a bound on an admissible working scale. Neither the true smoothness order $s$ nor its radius $V$ is needed; the working order $r$ is still chosen. Theorem~1 itself accepts any fixed $\sigma_0$ under A/B.
+
+For exact ALD errors of scale $\sigma_*$, \eqref{eq:em} holds precisely at $\sigma_0>\sigma_*$. To see this put $p_z(x)=p_0(x-z)$ for the true density and $\alpha=\sigma_*/\sigma_0$. The moment is $I_\alpha(z)=\int p_0^{1-\alpha}p_z^\alpha$. It equals one at $\alpha=1$, and Jensen gives $I_\alpha\ge1$ at $\alpha>1$. For $0<\alpha<1$, Hölder gives $I_\alpha\le I_{1/2}^{2\min(\alpha,1-\alpha)}$ by interpolating with $I_0=I_1=1$. At $z>0$,
+$1-I_{1/2}=\tfrac12\int(\sqrt{p_0}-\sqrt{p_z})^2\ge\tfrac{\tau}{2}(1-e^{-(1-\tau)z/(2\sigma_*)})^2$ by restricting to $x\le0$. The reflected bound holds for $z<0$. At large $|z|$, putting $c=a/(2\sigma_*)$, the affinity is at most $C\int e^{-c(|x|+|x-z|)}\dd x=C(|z|+1/c)e^{-c|z|}$. Together these bounds give $I_{1/2}\le e^{-c' H(z)}$ for all $z$.
+
+\result{7b}{Exact ALD with known or jointly learned scale}{PROVED}
+\textbf{PROVED under correct specification.} Let the data have independent ALD errors with fixed true scale $\sigma_*>0$ at the fitted level, and let the scale either equal $\sigma_*$ or have an independent $\IG(A,B)$ prior with any fixed $A,B>0$. The two adaptive upper bounds of Claim~7 hold at the ordinary likelihood with either of its two penalty priors. For the learned scale,
+\[
+ \E_{\ts,\sigma_*}\Pi\big\{\Delta_n^2(\theta-\ts)>M e^2
+       \ \text{or}\ |\sigma-\sigma_*|>M e\mid y\big\}\le C/(ne^2)
+\]
+at each stated radius. Under the fixed-shape, fixed-rate interior Gamma prior and $V^*\le\bV$, the same upper bound holds with $e^2=(b_0/n)^{1/(r+1)}$. Claim~6 gives the matching lower order for this prior. Correct specification permits a direct test using the data and the full, untempered likelihood; it does not require \eqref{eq:em} or a known upper bound on the noise scale when scale is learned. Constants here may depend on $\tau,\sigma_*$.
+
+\begin{proof}
+We give the common numerator argument, including control of the flat prior and the scale. Use $h=e^{-2}$ and $d=n/h$. In each application $h,d$ grow polynomially in $n$. In the adaptive applications $h$ is as in Claim~7; for the fixed Gamma $h=(n/b_0)^{1/(r+1)}$. Normalize all likelihoods by the true data density. On an event of probability $1-O(1/d)$ their mixed denominator is at least $e^{-C_Ed}$: use Claim~7's prior-mass construction and Claim~3's Jensen argument, or Claim~6's denominator for the fixed Gamma. For learned scale the interval $[\sigma_*,(1+1/n)\sigma_*]$ costs $O(\log n)$ in either case, as in Claim~6. All constants and data events in the proof below may be chosen using the truth; none enters the fit.
+
+\emph{Block approximation of the truth.} Partition the grid into consecutive blocks of lengths between $\lfloor h\rfloor$ and $2\lfloor h\rfloor$ by joining an end remainder to the preceding block. Let $P_h$ project orthogonally onto degree-$(r-1)$ polynomials separately on these blocks. Then
+\begin{equation}\label{eq:approx}
+ \norm{(I-P_h)\ts}_2^2\le C d,\qquad \norm{D\ts}_1\le C .
+\end{equation}
+For the BV class \eqref{eq:bv} a single truncated-power atom is polynomial on every block except possibly the knot block. There the error of the zero approximant is bounded by $C(h/n)^{s-1}$, so its Euclidean projection error is at most $C\sqrt h (h/n)^{s-1}$. Integrating and squaring gives $C n(h/n)^{2s-1}\le C d$. Its $s$th differences have bounded $\ell_1$ norm by Claim~2, and each additional difference costs at most a factor two. For Sobolev truth, Taylor's integral remainder on a block $I$ has supremum at most $C(h/n)^{r-1/2}\norm{f^{(r)}}_{L^2(I)}$ by Cauchy--Schwarz. Sum its squared error over disjoint intervals and use $n(h/n)^{2r}=d$ and the difference bound of Claim~7. Finally for general discrete $V^*\le\bV$, at either the fixed-Gamma radius or the adaptive radius for $s=r$, decompose $\ts=Nv+\sum_j s_j(D\ts)_j$. Each column is polynomial off its knot block, and on a block straddling the switch its magnitude is at most $C h^{r-1}$ (the switch can be taken at $i=j+1$). Thus the projection error is bounded by $C\sqrt h\,h^{r-1}\bV n^{1-r}$, whose square is $O(d)$ since $h^{2r}\lesssim n^{2r-1}$. The second inequality follows directly. The fixed-Gamma result also covers all fixed BV truths \eqref{eq:bv} with $1\le s<r$: use the linear-shift extension of Claim~6, and note $h=(n/b_0)^{1/(r+1)}\lesssim\sqrt n$, so the knot-block upper bound $C n(h/n)^{2s-1}$ is $O(d)$.
+
+\emph{Probability estimates on one block.} Set $T(v)=\sum_i H(v_i)$. Whenever $v=\sum_{a=1}^q v_a$ with $q$ fixed, $T(v)\le q^2\sum_a T(v_a)$: use the largest absolute component summand in each coordinate and $H(qx)\le q^2H(x)$. Write $W_i$ for iid standard-scale ALD errors and $\mu=\E W_i$. There exist constants $c,C>0$ such that
+\begin{align}
+ \Prb\{T(P_h(W-\mu\mathbf1))>K d\}&\le e^{-(cK-C)d},\label{eq:noiseblock}\\
+ Q_\lambda\{T((I-P_h)Su)>K d\}&\le e^{-(c'K-C')d}
+ \quad(\lambda\ge c_-h^r).\label{eq:priorblock}
+\end{align}
+In the second bound $c',C'$ may depend on any fixed $c_->0$. Here are details. A centered ALD or unit-rate Laplace variable has $\log\E e^{tX}\le C t^2$ for $|t|\le c$ by Taylor's formula and its exponential moment. For a block of length $H_0\asymp h$, write the projection in the monomial basis on $0,1/H_0,\ldots,(H_0-1)/H_0$. Its normalized Gram matrix has uniformly bounded inverse: it converges to the positive-definite integral Gram matrix. Hence the sup norm of the projected noise is bounded by a constant times the maximum of $r$ averages of centered independent variables with deterministic weights bounded by one. Exponential Markov with $t$ proportional to $\min(x,1)$ gives tail $C\exp[-c h H(x)]$ at height $x$. The same Gram bound gives $\norm{P_h}_{\infty\to\infty}\le C_r$.
+
+On each block a prior draw is polynomial plus the $r$-fold causal sum of its internal differences. Its nonpolynomial residual after projection has sup norm at most $C_r h^{r-1}$ times the largest absolute partial sum of the internal differences. Indeed sum the partial sums another $r-1$ times and apply the sup-operator bound just proved. The internal difference sets are disjoint across blocks. For their ordinary partial sums, the exponential martingale (or the maximal inequality for the exponential submartingale) at unit Laplace rate gives
+$\Prb(\max_{j\le H_0}|\sum_{i\le j}X_i|>x)\le2\exp[-c\min(x^2/H_0,x)]$: at $0<t<c$ use $2e^{-tx+C H_0t^2}$ and optimize. Scaling by $\lambda$ and using $\lambda\ge c_-h^r$ gives the same sup tail $C\exp[-c' h H(x)]$ for the projected prior residual. In both calculations the block contribution to $T$ is at most $2hH(\mathrm{sup})$. It has an exponential moment uniformly bounded at a sufficiently small positive argument, by integrating the tail. Multiplying over $O(d)$ independent blocks and applying exponential Markov proves \eqref{eq:noiseblock}--\eqref{eq:priorblock}.
+
+\emph{Tests used for the denominator comparison.} Define a good-data event $E$ as the intersection of the following three conditions:
+\begin{enumerate}
+\item $T(P_h(y-\ts-\sigma_*\mu\mathbf1))\le K_0 d$.
+\item At least half of the disjoint block contrasts $g_j$ from Claim~6 with $l=\lfloor h\rfloor$ satisfy $|\langle g_j,y-\ts\rangle|\le K_1\sqrt l$.
+\item For disjoint stencils at $i=1,1+(r+1),\ldots\le n-r$, take $S(y)$ to be the mean of $|(Dy)_i|$ on these stencils. Then $|S(y)-\sigma_* m_\tau|\le K_2 e$, where $m_\tau=\E|(DW)_1|>0$.
+\end{enumerate}
+At the truth, (i) holds except with probability $O(e^{-c d})$ by \eqref{eq:noiseblock} and $H(\sigma_*x)\le\max(\sigma_*,\sigma_*^2)H(x)$. In (ii), $g_j$ has sum zero and squared norm $l\binom{2r}r$. Chebyshev ensures each contrast is inside its interval with probability $\ge .9$ for fixed large $K_1$; independence and Hoeffding bound the probability of a bad majority by $e^{-c d}$. In (iii) replacing $y$ by $\sigma_*W$ in the contrasts costs at most $C/n$ by \eqref{eq:approx}. The $p\asymp n$ disjoint absolute contrasts of $W$ are iid with mean $m_\tau$, and have a common exponential moment. Their centered log moment is $O(t^2)$ near zero. Thus for any fixed $K$ and all sufficiently large $n$,
+\begin{equation}\label{eq:scalecon}
+ \Prb\{|S(W)-m_\tau|>K e\}\le 2e^{-cK^2d}.
+\end{equation}
+This proves $\Prb_*(E^c)=O(e^{-c_1 d})$ for suitable fixed constants.
+
+\emph{Expected numerator.} At true ALD the expectation of an integrated likelihood ratio on the event $E$ is computed exactly by first drawing $u,\lambda,\sigma$ from their priors and $W$ from its standardized ALD law, then setting $y=Nv+Su+\sigma W$ and integrating $\dd v$. This follows by Tonelli and change of the sampling measure for each parameter. Although $\dd v$ is infinite, condition (i) restricts its section to volume at most a polynomial $p_n$: by \eqref{eq:l1}, the projected vector in (i) has $\ell_1$ norm at most $\sqrt{n K_0d}+K_0d$, and $N^\top P_h=N^\top$ makes $v$ lie in an $r$-ball of this radius after translation. This uniform deterministic bound applies for every $u,W,\sigma,\lambda$.
+
+For $\lambda<c_-h^r$, (ii) is independent of $v$. Conditional even on $W,\sigma,\lambda$, its contrasts equal $\langle\kappa_j,u\rangle$ plus fixed shifts. The density bound in Claim~6 gives success probability $\le C_rK_1\lambda/l^r\le C'_rK_1 c_-$ for each independent block. The probability of half successes is bounded by $(4 C'_rK_1c_-)^{\lfloor n/((r+1)l)\rfloor/2}$. Choose $c_-$ sufficiently small that this is at most $e^{-(C_E+4)d}$. So the expected numerator with $E$ at these small penalties is at most $p_n e^{-(C_E+4)d}$.
+
+For $\lambda\ge c_-h^r$, consider the following auxiliary events. By \eqref{eq:scalecon}, $|S(W)-m_\tau|\le K_3e$ except with probability at most $2e^{-(C_E+4)d}$ by choice of $K_3$. The average $S_u$ of $|u_i|$ over the same $p$ selected rows is at most $e$ except with probability $\le 2^p e^{-p\lambda e/2}\le e^{-(C_E+4)d}$ for large $n$: $\lambda e\gtrsim h^{r-1/2}\to\infty$. The two other events are $T(P_h(W-\mu\mathbf1))\le K_4d$ and $T((I-P_h)Su)\le K_4d$, each with failure probability at most $e^{-(C_E+4)d}$ for large fixed $K_4$ by \eqref{eq:noiseblock}--\eqref{eq:priorblock}. All these auxiliary events are independent of $v$ and their bounds are uniform in $\sigma$.
+
+On $E$ and the auxiliary events, $|S(y)-\sigma S(W)|\le S_u\le e$ since $Dy=u+\sigma DW$. Thus $\sigma S(W)$ is within $(K_2+1)e$ of $\sigma_*m_\tau$. For large $n$, $S(W)\ge m_\tau/2$, hence $\sigma\le C_*$ and $|\sigma-\sigma_*|\le C_*'e$. This step also treats nonmedian levels where the ALD mean is not the target quantile. The projected trend error is
+\[
+ P_h(\theta-\ts)=P_h(y-\ts-\sigma_*\mu\mathbf1)
+ -\sigma P_h(W-\mu\mathbf1)-(\sigma-\sigma_*)\mu\mathbf1 .
+\]
+Condition (i), the auxiliary noise bound and $nH((\sigma-\sigma_*)\mu)=O(ne^2)$ give $T(P_h(\theta-\ts))\le C d$. Its remaining component satisfies $T((I-P_h)(\theta-\ts))\le C d$ by the auxiliary prior bound, \eqref{eq:approx}, and $H(z)\le z^2$. Therefore for a large enough $M$ the bad event in the theorem is empty on this intersection. For the remaining part of the expected numerator restricted to $E$, integrate the failure probabilities of the auxiliary events against the probability priors and multiply by the flat-volume bound $p_n$. The total is $O(p_n e^{-(C_E+4)d})$. Division on the denominator event, then addition of $\Prb_*(E^c)$ and the denominator exception $O(1/d)$, gives the claimed conclusion. For fixed correct scale use a point mass at $\sigma_*$ in the same proof.
+\end{proof}
+\paragraph{A fixed penalty at an overly high working order.}
+\status{CONDITIONAL} on correct ALD (known or IG scale) or on \eqref{eq:em} (fixed scale). If $s<r$, $\lambda=c n^{r-1/2}$ gives the upper bound $C/(n e^2)$ outside squared radius $M e^2$ with $e^2=n^{-(2s-1)/(2r)}$ on \eqref{eq:bv}. The same holds with the floor and window-mass assumption of Claim~3. Thus an overly high fixed order can still be consistent; the adaptive guarantee of Claim~7 or 7b has the faster exponent $(2s-1)/(2s)$.
+\begin{proof}
+Set $h_0=n^{1-1/(2r)}$, $b'=h_0/n$, and smooth the order-$s$ truth as in Claim~7 at this bandwidth. The approximation error is at most $C(b')^{s-1/2}=C e$ and on the window $\lambda\asymp h_0^r$ one has $\lambda^2\norm{D\theta^\circ}_2^2\le C n(b')^{2s-1}=C n e^2$. Use \eqref{eq:trans} at radius $h_0^{-1/2}\le e$ (fixed positive window multipliers only change its constants). Its centered cost $O(n/h_0)$ and the negative log window mass $O(d_r)$ are both $O(n e^2)$. Restricting the flat component as before gives the denominator. Under \eqref{eq:em} the numerator proof of Claim~7 applies directly. Under correct ALD use the testing proof of Claim~7b with block length $h=e^{-2}\le h_0$. All penalties exceed a fixed multiple of $h^r$. The truth projection bound is $C n(h/n)^{2s-1}\le C n e^2$, and the disjoint-scale contrasts still obey \eqref{eq:approx}. These were the only requirements for that numerator. Division gives the stated upper bound.
+\end{proof}
+
+\result{8}{What a wrong working order can and cannot deliver}{PROVED}
+For $r>s\ge1$, there is no uniform guarantee at the faster working rate $n^{-(2r-1)/(2r)}$ over the full class \eqref{eq:bv} with bounded measure norm, for any procedure. At a lower working order, randomizing a bounded multiplier of $n^{r-1/2}$ cannot in general improve its contraction exponent even on the smoothest truths. These statements do not preclude adaptation at the honest lower-order rate of Claim~7b.
+
+\begin{proof}
+For the first assertion consider iid $N(0,1)$ errors at the median. Let $J=\lfloor n^{1/(2s+1)}\rfloor$, take a nonzero smooth bump $\psi$ compactly supported in $(0,1)$, and define, for $\eta\in\{0,1\}^J$,
+$f_\eta(x)=aJ^{-s}\sum_{j=1}^J\eta_j\psi(Jx-j+1)$ with fixed small $a>0$. The integral of $|f_\eta^{(s)}|$ is bounded by $a\norm{\psi^{(s)}}_1$. A common truncated-power knot can be added to every $f_\eta$ to make the order exactly $s$, with bounded change to this radius; translations by this known common function do not affect the testing argument. On any one block, the squared Euclidean distance between the possibilities at the grid points is between $c\,n a^2J^{-2s-1}$ and $C\,n a^2J^{-2s-1}$, by uniform Riemann sums for the rescaled bump as $n/J\to\infty$. Adjacent Gaussian laws have KL equal to half that squared distance. Choose $a$ so that Pinsker's inequality bounds their total variation distance by $1/2$.
+
+From any randomized estimate, including a posterior draw, remove the common knot and clip its coordinates to the interval $[-a\norm\psi_\infty J^{-s},a\norm\psi_\infty J^{-s}]$. This can only decrease $H$-loss and all resulting errors are below one for large $n$. Classify each bit by its closer block vector in Euclidean distance. A wrong bit entails squared Euclidean error of at least one quarter the block separation squared by the triangle inequality. Under uniform random bits each bit is misclassified with probability at least $1/4$: conditional on the other bits, the sum of the two testing errors is at least $1-\mathrm{TV}\ge1/2$, also for randomized decisions. The expected number of wrong bits is therefore at least $J/4$. Since the count is at most $J$, it exceeds or equals $J/8$ with probability at least $1/8$. For at least one truth the original loss is consequently at least $c J^{-2s}$ with probability bounded away from zero. Finally $(2r-1)/(2r)>2s/(2s+1)$ for integer $r>s$. This contradicts any uniform vanishing expected far mass at the working radius.
+
+For the second assertion take the exact ALD truth zero and $\lambda\in[c_-L_n,c_+L_n]$ under any distribution, with the true scale fixed. The mixed-denominator proof of Claim~3 gives $e^{-C_Ed_r}$ with failure probability $O(1/d_r)$. At $u=b n^{-(2r-1)/(4r)}$, the exponent in \eqref{eq:smallupper} using $U=c_+L_n$ is at least $c_r(c_+b)^{-1/(r-1/2)}d_r$ for large $n$. All blocks fit since $(uU)^{1/(r-1/2)}\asymp n/d_r$. Choose $b$ sufficiently small, take expectation of the likelihood ratio as in Claim~6 and divide. Thus the expected mass of this small ball is $O(1/d_r)$. A constant trend belongs to every smoother class. This refutes improvement by merely randomizing a bounded multiplier.
+\end{proof}
+
+\result{8b}{A single knot excludes the full-BV Padilla rate}{FALSE}
+The assertion being refuted is that the proposed global penalty hierarchy recovers the estimator's full-BV rate. Fix $1\le s\le r$ and the single-knot truth $f(x)=(x-1/2)_+^{s-1}/(s-1)!$ for $s\ge2$, or a unit step at $1/2$ for $s=1$. Suppose the errors have the correct ALD law with common scale known or learned as in Claim~7b. Write $h=n^{(2s-1)/(2s)}$, $d=n/h$. For either adaptive prior and some $c_0>0$,
+\[
+ \E_{\ts,\sigma_*}\Pi\{\Delta_n^2(\theta-\ts)\le c_0/h\mid y\}\le C/d.
+\]
+In fact this lower bound applies to any penalty hyperprior giving $[h^r,2h^r]$ mass at least $e^{-C d}$. At $s=r$ it rules out $n^{-2r/(2r+1)}(\log n)^{1/(2r+1)}$ over the whole bounded-variation class. The counterexample has positive variation bounded above and below, as in the estimator benchmark.
+
+\begin{proof}
+The denominator proof of Claim~7 gives $Z\ge e^{-C_Ed}$ except with probability $O(1/d)$ using just the specified window. The fixed or learned scale is treated as in Claim~6. We bound the prior mass of the small trend ball, which equals its expected likelihood-ratio numerator under correct specification. Put $u=\sqrt{c_0/h}$ and $\Lambda_0=D_0 h^r$, with $D_0$ chosen below. For $\lambda\le\Lambda_0$ use \eqref{eq:smallupper}. Since $(u\Lambda_0)^{1/(r-1/2)}=(D_0\sqrt{c_0})^{1/(r-1/2)}h$, the exponent is eventually at least $c_r(D_0\sqrt{c_0})^{-1/(r-1/2)}d$ in absolute value. The prefactor is polynomial in $n$.
+
+For $\lambda>\Lambda_0$ use one of the length-$(r+1)l$ contrasts of Claim~6 with $l=\lfloor h\rfloor$, translated so its final stretch begins at the first positive sample of $f$. The block lies inside the grid for large $n$ since $l=o(n)$. On earlier stretches $\ts$ vanishes and on the last stretch the contrast equals one. Thus $\langle g,\ts\rangle\ge c_s l^s n^{1-s}\ge c'_s\sqrt n$: for $s\ge2$ sum the final $l/2$ sampled powers, and for a unit step the sum is $l$. If $\Delta_n^2(\theta-\ts)\le u^2$, coefficient boundedness and Cauchy--Schwarz on the entries with error at most one imply
+\[
+ |\langle g,\theta-\ts\rangle|\le C_r(\sqrt{l n}\,u+n u^2)
+ \le C'_r(\sqrt{c_0}+c_0)\sqrt n ,
+\]
+where $d\le\sqrt n$. For $c_0$ sufficiently small, the small ball forces $\langle g,\theta\rangle\ge c''_s\sqrt n$. This contrast equals $\langle\kappa,D\theta\rangle$. Its weights satisfy $\norm{\kappa}_\infty\le l^r$ (choose the first $r$ powers in the coefficient convolution; the last is determined) and $\norm{\kappa}_2^2\le C_r l^{2r+1}$. By the Laplace moment generating function, for $0<t\le\lambda/(2\norm{\kappa}_\infty)$ its log moment is at most $2t^2\norm{\kappa}_2^2/\lambda^2$. Taking the smaller of $\lambda/(2\norm{\kappa}_\infty)$ and $c''_s\sqrt n\,\lambda^2/(4\norm{\kappa}_2^2)$ gives
+\[
+ Q_\lambda(\langle\kappa,D\theta\rangle\ge c''_s\sqrt n)
+ \le \exp[-c_{r,s}\min(\lambda^2 n/l^{2r+1},\lambda\sqrt n/l^r)]
+ \le \exp[-c_{r,s}\min(D_0^2d,D_0\sqrt n)] .
+\]
+Choose $D_0\ge1$ with $c_{r,s}D_0>C_E+4$. Then choose $c_0$ so that the displayed contrast error is below half the signal contrast and the small-$\lambda$ exponent exceeds $(C_E+4)d$ in absolute value. Multiply each bound by the flat section volume $v_r(2nu)^r$ as in Claim~6, then integrate over the hyperprior. After division the polynomial factors are absorbed since $\log n=o(d)$. This proves the probability bound. For $s=r$, the $r$th differences of the single knot are supported on $O(r)$ stencils with size $O(n^{1-r})$. Their sum across the knot is the difference of the $(r-1)$st differences on either side, namely $n^{1-r}$ by polynomial differencing. Hence $1\le V^*\le C_r$ for large $n$. The proposed estimator radius is $o(1/h)$, which proves the negative claim.
+\end{proof}
+
+\section{Gibbs updates for the proposed priors}
+\textbf{PROVED (conditional laws).}
+The main candidate is the two-level Gamma prior of Claim~7: choose fixed shapes $a,\alpha$ and rate $\beta>0$ (e.g.\ all one in the chosen data units). Conditional on $b$, the difference noise is unchanged and the extra conjugate block is scalar. Write $\psi_\tau=(1-2\tau)/[\tau(1-\tau)]$, $\omega_\tau^2=2/[\tau(1-\tau)]$, $w_i=(\omega_\tau^2\sigma z_i)^{-1}$, $\tilde y_i=y_i-\psi_\tau z_i$; retain $z_i$ as the paper's auxiliary exponential variables of mean $\sigma$. For independent $\IG(A,B)$ scale the full augmented conditionals are
+\begin{align*}
+ p(\theta\mid-)&\propto
+ \exp\{-\tfrac12\sum_i w_i(\theta_i-\tilde y_i)^2-\lambda\norm{D\theta}_1\},\\
+ 1/z_i\mid -&\sim \mathrm{InvGauss}\!\left(
+ [\tau(1-\tau)|y_i-\theta_i|]^{-1},\ [2\tau(1-\tau)\sigma]^{-1}\right),\\
+ \lambda\mid -&\sim\Gam(a+m,b+\norm{D\theta}_1),\qquad
+ b\mid -\sim\Gam(\alpha+a,\beta+\lambda),\\
+ \sigma\mid -&\sim\IG\!\left(A+\tfrac32 n,\
+ B+\sum_i[z_i+(y_i-\theta_i-\psi_\tau z_i)^2/(2\omega_\tau^2z_i)]\right).
+\end{align*}
+Here $\mathrm{InvGauss}$ is mean--shape; if $y_i=\theta_i$ then $z_i\sim\Gam(1/2,[4\tau(1-\tau)\sigma]^{-1})$. With $z$ integrated out the conditional scale is $\IG(A+n,B+Q_y(\theta))$. For a fixed scale omit this block. For $\lambda/n^r\sim\Gam(a,b)$ use a deterministic raw rate $b/n^r$ in the $\lambda$ update and omit the $b$ update. A samplable choice for Claim~3 is a Gamma on $\lambda/L_n$ truncated below $c_-$: its full conditional is the Gamma with shape $a+m$ and rate $b/L_n+\norm{D\theta}_1$ truncated to $[c_-L_n,\infty)$, directly samplable using its survival quantile. Two fixed truncation endpoints work likewise. Claim~3 describes a mathematical class; these are the proposed implementations.
+
+\begin{proof}
+The augmented likelihood contributes the Gaussian quadratic in $\theta$, a factor $z_i^{-1/2}$ times $\exp[-(y_i-\theta_i)^2/(2\omega_\tau^2\sigma z_i)-z_i/(4\tau(1-\tau)\sigma)]$ in $z_i$, and the inverse-scale kernel in the display. Completing this generalized inverse Gaussian kernel gives the reciprocal inverse Gaussian, or the stated Gamma at zero residual. Multiplication by $(\lambda/2)^m e^{-\lambda\norm{D\theta}_1}$ and the two hyperprior densities gives the displayed Gamma updates. Truncation restricts their support. For ASIS, with $p=P\theta$, the transformation fixing $\lambda D\theta$ sends $\theta$ to $\theta(\lambda')=p+(\lambda/\lambda')(\theta-p)$. Its Jacobian cancels $\lambda'^m$, so the log density for $\eta=\log\lambda'$ is
+\[
+ a\eta-b e^\eta-\tfrac12\sum_i w_i(\tilde y_i-\theta_i(e^\eta))^2+\mathrm{constant}
+\]
+conditional on the current $b$. The original slice step therefore applies. For the rescaled or truncated Gamma use its raw rate in this expression and, if applicable, restrict $\eta$ to the log support. The spline-held variant similarly only substitutes the current raw rate in the prior term. No proposal or tuning parameter is introduced for $b$; $\theta$ uses the same proximal target, metric and Metropolis correction as before. The single-level theorems do not assert an upper rate for the multi-quantile non-crossing product.
+\end{proof}
+
+\result{9}{Limits of the verdict}{OPEN}
+The adaptive hierarchies achieve the slower BV exponent of Theorem~1 simultaneously over true orders $s\le r$. They achieve the Padilla exponent on $W^{r,2}$. Claim~8b excludes the literal Padilla exponent on the whole BV class for both adaptive candidates, and for every hyperprior with the stated window mass. Whether a global penalty prior violating that mass condition can escape the single-knot obstruction remains open; one would need a different denominator comparison or a conditional posterior lower bound uniform in all penalties. The joint IG result of Claim~7b uses the known shape and common scale of the ALD error family. For the paper's particular non-ALD designs, a joint adaptive rate for the two-level Gamma prior and IG scale is open. Margins, even with bounded tails, do not suffice: the learned-scale proof of Claim~5 uses only positive prior mass on a fixed rectangle and applies verbatim to the two-level prior. The correctly specified proof identifies the scale by contrasts of ALD errors; at a general noise law that calibration and the change-of-measure identity require a replacement. A universal empirical crossover sample size is also undetermined.
+
+\smallskip
+\textit{Status: Phase 1, independent proof draft. The new claims have not received project review or Lean verification.}
+\end{document}
