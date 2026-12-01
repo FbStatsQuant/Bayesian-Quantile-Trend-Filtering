@@ -11,6 +11,8 @@
 #    check loss, so the smoothing does not weaken when the ALD scale sigma shrinks at extreme tau;
 #    prior_scale = "none": exp(-lambda ||D theta||_1), the paper's current prior)
 #   lambda ~ Gamma(a0, b0),  sigma ~ IG(a_sigma, b_sigma)
+#   E-21 (hyper_lambda = "gamma_rate"): lambda | b ~ Gamma(a0, b), b ~ Gamma(hyper_alpha, hyper_beta) (beta-prime marginal for lambda);
+#            Block 3 then uses the current b in place of b0, and Block 3c draws b | lambda ~ Gamma(hyper_alpha + a0, hyper_beta + lambda)
 #
 # One Gibbs sweep
 #   Block 1  theta | z, lambda, sigma   P-MALA in the curvature metric P = diag(a) + (lambda^2/2) D'D, gamma = delta/2:
@@ -85,6 +87,9 @@ prior_scale <- "none"      # "none": Laplace prior exp(-lambda ||D theta||_1) (t
                            # "sigma" gives the same MSE but has a runaway mode (lambda enters sigma's rate and sigma enters lambda's:
                            # sigma -> 1e5, lambda -> (a0+m)/b0, theta detaches from the data; seen in 1 of 60 cell-runs), so "none" is the default.
 a0 <- 1;  b0 <- 1e-3      # Gamma prior on lambda: Gamma(1, 1e-3), the VS value of the paper's interior campaign (HQ 2026-11-26). Paper runners pass their own a0 and b0.
+hyper_lambda <- "fixed"   # E-21: "fixed": lambda ~ Gamma(a0, b0) | "gamma_rate": lambda | b ~ Gamma(a0, b), b ~ Gamma(hyper_alpha, hyper_beta)
+hyper_alpha <- 1; hyper_beta <- 1000   # E-21 Theory default (a0, alpha, beta) = (1, 1, 1000): E[b] = 1e-3; alternative (1, 1, 1)
+b_init <- NULL            # E-21: starting value of b under "gamma_rate"; NULL -> b0
 a_sigma <- 0.1; b_sigma <- 0.1     # IG prior on sigma (paper value; 0.01/0.01 gives identical results at n = 500)
 gibbs_iter  <- 30000      # lambda equilibrates slowly for smooth truths (see notes); 30k/10k is the pilot setting
 gibbs_burn  <- 10000
@@ -405,6 +410,9 @@ asis_q_grid <- function(n, order, rule = "auto") {
 }
 asis_q_default <- "fixed"    # E-10 rule; placeholder until the calibration is read (engineering/E10_Lambda_Mixing/README.md)
 
+# E-21 Block 3c: b | lambda ~ Gamma(hyper_alpha + a0, hyper_beta + lambda)  (conjugate; lambda | b ~ Gamma(a0, b), b ~ Gamma(alpha, beta))
+draw_b_hyper <- function(lambda, a0, h_alpha, h_beta) rgamma(1, shape = h_alpha + a0, rate = h_beta + lambda)
+
 # ---- Gibbs sampler -----------------------------------------------------------
 gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
                             gibbs_iter, gibbs_burn, delta_init, lambda_init,
@@ -413,7 +421,11 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
                             mh = TRUE, adapt = TRUE, init = "y", warm = 0L, gamma_warm = 1e3,
                             prior_scale = "sigma", cmap = FALSE, kappa = 1, adapt_all = TRUE, K = 1L, asis = FALSE,
                             tol = 0, asis_q = "auto", block = 0L, block_mode = "mala",
-                            verbose = TRUE, warm_lam = warm_lambda, guard = sigma_guard) {
+                            verbose = TRUE, warm_lam = warm_lambda, guard = sigma_guard,
+                            hyper = "fixed", h_alpha = 1, h_beta = 1000, b_init = NULL) {
+  hier <- identical(hyper, "gamma_rate")                                       # E-21: learned rate b of the lambda prior
+  stopifnot(hier || identical(hyper, "fixed"))
+  b <- if (hier) (b_init %||% b0) else b0                                      # current rate of the lambda prior (fixed: b0)
   q_grid <- asis_q_grid(length(y), order, asis_q)
   Ps <- if (asis || block > 0L) lapply(q_grid, function(q) asis_projector(length(y), q, order)) else NULL   # built once; cycled one per sweep
   s_blk <- rep(1, length(q_grid)); acc_blk <- rep(NA_real_, gibbs_iter)        # block move: scale per q (adapted in burn-in), acceptance
@@ -448,12 +460,12 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
                                              thinning = FALSE, control = control)$beta[, 1])
     sigma  <- sum(rho_tau(y - theta, tau)) / n
     z      <- draw_z(y - theta, tau, sigma)
-    lambda <- rgamma(1, shape = a0 + m, rate = b0 + sum(abs(Dtheta(theta, order))) / (if (ps) sigma else 1))
+    lambda <- rgamma(1, shape = a0 + m, rate = b + sum(abs(Dtheta(theta, order))) / (if (ps) sigma else 1))
   }
   delta  <- delta_init
   keep <- gibbs_iter - gibbs_burn
   theta_s  <- matrix(NA_real_, keep, n); cmap_sum <- numeric(n)
-  lambda_s <- sigma_s <- delta_s <- acc_s <- SD_s <- numeric(gibbs_iter)
+  lambda_s <- sigma_s <- delta_s <- acc_s <- SD_s <- b_s <- numeric(gibbs_iter)
   n_acc <- 0L
   warm_fb <- warm_ipm_bad <- guard_s <- integer(gibbs_iter)                     # E-13a logs: warm IPM fallback, IPM not converged, sigma guard
   hold <- lambda_hold_until(warm, gibbs_burn, warm_lam)
@@ -485,12 +497,13 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
     z      <- draw_z(y - theta, tau, sigma)                                     # Block 2
     SD     <- sum(abs(Dtheta(theta, order)))
     if (it > hold)                                                              # E-13a: lambda held at its start until sweep `hold`
-      lambda <- rgamma(1, shape = a0 + m, rate = b0 + if (ps) SD / sigma else SD)  # Block 3 (sufficient parameterisation)
+      lambda <- rgamma(1, shape = a0 + m, rate = b + if (ps) SD / sigma else SD)   # Block 3 (sufficient parameterisation); b = b0 unless E-21
     if (asis && it > max(warm, hold) && !ps) {                                              # Block 3b: ancillary redraw, theta rescales
       a_ <- 1 / (cst$t2 * sigma * z); r_ <- y - cst$psi * z
-      as_ <- asis_step(theta, lambda, a_, r_, a0, b0, Ps[[(it - 1L) %% length(Ps) + 1L]], order); lambda <- as_$lambda; theta <- as_$theta
-      SD <- sum(abs(Dtheta(theta, order)))
+      as_ <- asis_step(theta, lambda, a_, r_, a0, b, Ps[[(it - 1L) %% length(Ps) + 1L]], order); lambda <- as_$lambda; theta <- as_$theta
+      SD <- sum(abs(Dtheta(theta, order)))                                       # ASIS target: prior Gamma(a0, b) at the CURRENT b
     }
+    if (hier && it > hold) b <- draw_b_hyper(lambda, a0, h_alpha, h_beta)      # Block 3c (E-21): b | lambda; held with lambda
     sigma  <- draw_sigma(y, theta, z, cst, a_sigma, b_sigma,                    # Block 4
                          lambda_SD = if (ps) lambda * SD else 0, m = if (ps) m else 0)
     if (it <= gibbs_burn && is.finite(guard) && is.finite(sigma) && sigma > guard * sigma0) {   # E-13a: burn-in sigma-runaway guard
@@ -501,7 +514,7 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
     }
     if (!is.finite(sigma) || !is.finite(lambda) || !all(is.finite(theta)))
       stop(sprintf("non-finite state at sweep %d: sigma %g lambda %g theta finite %d", it, sigma, lambda, all(is.finite(theta))))
-    lambda_s[it] <- lambda; sigma_s[it] <- sigma; delta_s[it] <- delta; acc_s[it] <- st$accept; SD_s[it] <- SD
+    lambda_s[it] <- lambda; b_s[it] <- b; sigma_s[it] <- sigma; delta_s[it] <- delta; acc_s[it] <- st$accept; SD_s[it] <- SD
     if (it > gibbs_burn) {
       theta_s[it - gibbs_burn, ] <- theta
       if (cmap) { a <- 1 / (cst$t2 * sigma * z); r <- y - cst$psi * z
@@ -512,11 +525,11 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
                   it, n_acc / it, delta, lambda, sigma, proc.time()[["elapsed"]] - t0))
   }
   list(theta = theta_s, theta_cmap = if (cmap) cmap_sum / keep else NULL,
-       lambda = lambda_s, sigma = sigma_s, delta = delta_s, acc = acc_s, SD = SD_s,
+       lambda = lambda_s, b = b_s, hyper = hyper, sigma = sigma_s, delta = delta_s, acc = acc_s, SD = SD_s,
        acc_post = mean(acc_s[(gibbs_burn + 1):gibbs_iter]), delta_final = delta,
        asis_q_grid = if (asis) q_grid else NULL,
        acc_block = acc_blk, acc_block_post = if (block > 0L) mean(acc_blk[(gibbs_burn + 1):gibbs_iter]) else NA, s_block = s_blk,
-       final = list(theta = theta, z = z, sigma = sigma, lambda = lambda), seconds = proc.time()[["elapsed"]] - t0,
+       final = list(theta = theta, z = z, sigma = sigma, lambda = lambda, b = b), seconds = proc.time()[["elapsed"]] - t0,
        warm_fallback = warm_fb, warm_ipm_unconverged = warm_ipm_bad, sigma_guard = guard_s, sigma0 = sigma0, lambda_hold_until = hold,
        n_ipm_fallback = sum(warm_fb), n_sigma_guard = sum(guard_s))           # E-13a counters: warm sweeps solved by the IPM; sigma-guard firings
 }
@@ -709,6 +722,46 @@ run_tests <- function() {
                 cs$mode, if (cs$wrong) "WRONG" else "correct", accb / M3, ess_is, zm, zs, max(abs(s1 / s_ex - 1))))
     if (!cs$wrong) stopifnot(max(zm, zs) < 4) else stopifnot(max(zm, zs) > 8)
   }
+  cat("== test 7 (E-21): learned prior rate b -- prior-only beta-prime check; (theta, lambda, b) Gibbs + ASIS at the current b vs grid ==\n")
+  # (a) no data, no differences: lambda | b ~ Gamma(a, b), b | lambda ~ Gamma(alpha + a, beta + lambda)  =>  lambda / (beta + lambda) ~ Beta(a, alpha)
+  set.seed(21); ah <- 2; al <- 3; be <- 5; lam <- 1; bb <- 1; M7 <- 40000L; U7 <- numeric(M7)
+  for (i in seq_len(M7)) { lam <- rgamma(1, ah, bb); bb <- draw_b_hyper(lam, ah, al, be); U7[i] <- lam / (be + lam) }
+  U7 <- U7[seq(1001, M7, by = 10)]; ks <- suppressWarnings(ks.test(U7, "pbeta", ah, al))
+  cat(sprintf("   prior-only: KS D = %.4f, p = %.3f (n = %d thinned draws) vs Beta(%g, %g)\n", ks$statistic, ks$p.value, length(U7), ah, al))
+  stopifnot(ks$p.value > 0.001)
+  # (b) n = 3, k = 0: target exp(-sum a (th-r)^2/2) lam^m e^{-lam ||D th||_1} Gamma(lam; a, b) Gamma(b; alpha, beta).
+  #     Exact reference: integrate lambda in closed form, b on a log grid:  w(th, b) ∝ exp(-...) b^a (b + SD)^-(m+a) Gamma(b; alpha, beta).
+  #     The chain must match; the same chain with the ASIS step at a FIXED wrong rate (b = 20) must fail (power check).
+  #     (a, alpha, beta) = (2, 5, 5) keeps E lambda finite: with alpha <= m + 1 the n = 3 posterior has an integrable singularity at
+  #     ||D th||_1 -> 0, b -> 0 and E lambda = Inf, which no grid resolves.
+  set.seed(22); nn <- 3; ord <- 0L; mm <- nn - 1; ah <- 2; al <- 5; be <- 5; sg <- 0.5; tt <- 0.3; cst <- ald_const(tt)
+  yy <- cumsum(rnorm(nn, 0, 0.3)); zz <- rexp(nn, 1 / sg); a <- 1 / (cst$t2 * sg * zz); r <- yy - cst$psi * zz
+  ax <- lapply(seq_len(nn), function(i) seq(r[i] - 5 / sqrt(a[i]), r[i] + 5 / sqrt(a[i]), length.out = 45L)); G <- as.matrix(expand.grid(ax))
+  SDg <- rowSums(abs(G[, -1] - G[, -nn])); lth <- as.vector(-(G - rep(r, each = nrow(G)))^2 %*% (a / 2))
+  u <- seq(log(1e-6), log(60), length.out = 600); bg <- exp(u)               # b nodes; du-weights constant
+  lb <- ah * u + dgamma(bg, al, be, log = TRUE) + u                            # b^a * Gamma(b; alpha, beta) * db/du
+  W <- exp(outer(lth, rep(1, length(u))) + rep(lb, each = length(lth)) - (mm + ah) * log(outer(SDg, bg, "+")))
+  W <- W / sum(W); wt <- rowSums(W); wb <- colSums(W)
+  m_ex <- colSums(G * wt); s_ex <- sqrt(colSums(G^2 * wt) - m_ex^2)
+  lam_ex <- sum(W * (mm + ah) / outer(SDg, bg, "+")); b_ex <- sum(wb * bg); rm(W)
+  P1 <- asis_projector(nn, ord + 1L, ord); M2 <- 80000L
+  for (wrong in c(FALSE, TRUE)) {
+    set.seed(23); th <- r; lam <- 2; bb <- 1; S <- matrix(NA, M2, nn); L <- B <- numeric(M2)
+    for (i in seq_len(M2)) {
+      st <- pmala_step(th, yy, zz, lam, sg, 1.0, cst, ord, "curv", 0, iters = 300L, kappa = 3); th <- st$theta
+      lam <- rgamma(1, ah + mm, bb + sum(abs(diff(th))))
+      as_ <- asis_step(th, lam, a, r, ah, if (wrong) 20 else bb, P1, ord); lam <- as_$lambda; th <- as_$theta
+      bb <- draw_b_hyper(lam, ah, al, be)
+      S[i, ] <- th; L[i] <- lam; B[i] <- bb
+    }
+    S1 <- S[-(1:5000), ]; L1 <- L[-(1:5000)]; B1 <- B[-(1:5000)]
+    m1 <- colMeans(S1); se1 <- apply(S1, 2, bm_se); s1 <- apply(S1, 2, sd)
+    se_s1 <- apply(S1, 2, function(v) bm_se((v - mean(v))^2)) / (2 * s1)
+    zz_ <- c(max(abs(m1 - m_ex) / se1), max(abs(s1 - s_ex) / se_s1), abs(mean(L1) - lam_ex) / bm_se(L1), abs(mean(B1) - b_ex) / bm_se(B1))
+    cat(sprintf("   ASIS at %-13s | max |mean z| %.2f | max |sd z| %.2f | E lambda %.3f vs %.3f (z %.2f) | E b %.3f vs %.3f (z %.2f)\n",
+                if (wrong) "fixed b = 20" else "current b", zz_[1], zz_[2], mean(L1), lam_ex, zz_[3], mean(B1), b_ex, zz_[4]))
+    if (!wrong) stopifnot(max(zz_) < 4) else stopifnot(max(zz_) > 8)
+  }
   cat("all tests passed\n")
 }
 
@@ -725,19 +778,21 @@ fit <- gibbs_pmala_aug(dat$y, tau, order, a0, b0, a_sigma, b_sigma,
                        metric = metric, c_fixed = c_metric, rho = admm_rho, iters = admm_iter,
                        mh = mh_correct, adapt = adapt_delta, init = theta_init, warm = warm_sweeps, gamma_warm = gamma_warm,
                        K = K_theta, asis = asis_lambda, tol = admm_tol,
-                       prior_scale = prior_scale, cmap = FALSE, kappa = kappa_metric, adapt_all = adapt_all, asis_q = asis_q, block = block_theta, block_mode = block_mode)
+                       prior_scale = prior_scale, cmap = FALSE, kappa = kappa_metric, adapt_all = adapt_all, asis_q = asis_q, block = block_theta, block_mode = block_mode,
+                       hyper = hyper_lambda, h_alpha = hyper_alpha, h_beta = hyper_beta, b_init = b_init)
 
 est  <- colMeans(fit$theta)
 lo   <- apply(fit$theta, 2, quantile, 0.025); hi <- apply(fit$theta, 2, quantile, 0.975)
 post <- (gibbs_burn + 1):gibbs_iter
 res <- data.frame(
   baseline = baseline_id, noise = noise_id, tau = tau, n = n, seed = seed, metric = metric, kappa = kappa_metric, prior_scale = prior_scale, a0 = a0, b0 = b0,
+  hyper_lambda = hyper_lambda, hyper_alpha = hyper_alpha, hyper_beta = hyper_beta,
   theta_init = theta_init, warm_sweeps = warm_sweeps, admm_iter = admm_iter,
   mh_correct = mh_correct, adapt_delta = adapt_delta,
   mse = mean((est - dat$truth)^2), mad = mean(abs(est - dat$truth)),
   mciw = mean(hi - lo), coverage = mean(dat$truth >= lo & dat$truth <= hi),
   acc_post = fit$acc_post, delta_final = fit$delta_final,
-  lambda_mean = mean(fit$lambda[post]), sigma_mean = mean(fit$sigma[post]),
+  lambda_mean = mean(fit$lambda[post]), lambda_median = median(fit$lambda[post]), b_median = median(fit$b[post]), sigma_mean = mean(fit$sigma[post]),
   seconds = fit$seconds)
 print(t(res))
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
