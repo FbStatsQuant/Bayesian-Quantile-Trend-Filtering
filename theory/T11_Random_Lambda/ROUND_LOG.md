@@ -23,6 +23,7 @@ Adviser brief: `ADVISER_BRIEF.md`.
 ## Phase 2: joint write-up
 
 - 2026-12-01 ~23:00Z: merge sent to Fable on its own thread, at effort high. Output `WRITEUP.tex`. Required contents are listed in the head's message: the claim table, the §6 λ-conditions block with A1/A2/agree columns, the §5 conditionals, the floor trade-off, the paper's actual configuration, the σ reconciliation, the constant-floor question, Thm 3 reframed with 8b versus C3, and Meng Q1–Q3.
+- 2026-12-01 ~23:30Z: THEOREM_SHEET (Felipe top priority via HQ, Large Prior template) drafted by Astra at high. The head checked its statements against A1/A2 and made 4 edits (P4 dependence on f, non-ALD scope OPEN, Meng + Prop B, 7b general-prior caveat). Committed 9470c7c; hash and PDF path sent to HQ. The sheet was steered to Fable: the merge adopts its statements verbatim or flags each change; the det(DD^T) sign nit was sent too.
 - Next: Astra audits the merge (its thread, at high), then Fable finalises, then round 1.
 
 ### Pre-review feasibility (2026-12-01)

@@ -148,3 +148,10 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
   - The head checked the draft and committed it at d76c4c3.
   - Fable's thread was set to high, and the Phase 2 merge was sent to it.
   - Open items 1 and 2a are done. Next: 2b, Astra's audit of `WRITEUP.tex`.
+- **2026-12-01 ~23:30Z, THEOREM_SHEET done.**
+  - Felipe's top-priority request, relayed by HQ, follows the Large Prior §2.2–2.3 template.
+  - Astra drafted it. The head checked it, made 4 edits, and committed it at **9470c7c**: `THEOREM_SHEET.tex` and `.pdf`.
+  - The hash and PDF path went to HQ, with a request to push.
+  - The sheet was steered into Fable's running merge: adopt its statements verbatim or flag each change, and show that 7b uses the prior only through L1 and the window mass.
+  - Astra's original draft is in scratchpad only.
+  - Next is unchanged: wait for Fable's merge, then 2b, Astra's audit.
