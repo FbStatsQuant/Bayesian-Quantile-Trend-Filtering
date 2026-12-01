@@ -1,0 +1,146 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=.82in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\newcommand{\src}[1]{\unskip\enspace{\small\textnormal{[#1]}}}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}
+\newcommand{\ts}{\theta^*}\newcommand{\De}{\Delta_n^2(\theta-\ts)}
+\newcommand{\floorp}{\ell_n}\newcommand{\Ga}{\mathrm{Gamma}}
+\newcommand{\hd}[1]{\par\medskip{\large\bfseries #1}\par}
+\newcommand{\tagline}[1]{\textbf{#1}\enspace}
+\begin{document}
+{\small\bfseries PRE-REVIEW \hfill T-11 \quad Bayesian quantile trend filtering}\par
+{\LARGE\bfseries Posterior contraction with a prior on the penalty}\par
+\hd{1. Setting and prior assumptions}
+Fix a quantile level $\tau\in(0,1)$, a working order $k\ge1$, $r=k+1$, and $n>r$. The independent observations $y_i$ have distribution functions $F_i$ and $\tau$-quantiles $\ts_i$. On the equally spaced grid let $D=D^{(r)}$ be the forward difference matrix, $m=n-r$, and set
+\[
+ V^*=n^k\|D\ts\|_1,\qquad \lambda_{\rm TV}=\lambda/n^k,\qquad
+ H(z)=\min\{|z|,z^2\},\qquad \Delta_n^2(v)=n^{-1}\sum_i H(v_i).
+\]
+Assumptions A and B require fixed $L,\underline f>0$ and $\bar f<\infty$ such that for all $n,i$ and $|z|\le L$,
+$\underline f|z|\le |F_i(\ts_i+z)-F_i(\ts_i)|\le\bar f|z|$.
+\src{Paper, Theorem 1 setting}
+
+The working density is $p_{\theta_i,\sigma}(y_i)=\tau(1-\tau)\sigma^{-1}
+\exp\{-\rho_\tau(y_i-\theta_i)/\sigma\}$, where $\rho_\tau(u)=u(\tau-\mathbf 1_{\{u<0\}})$.
+Given the raw penalty $\lambda\sim G_n$, the $m$ coordinates of $D\theta$ are independently Laplace with density $(\lambda/2)e^{-\lambda|u|}$. Polynomial coordinates carry a common flat measure for every $\lambda$. The learned scale has an independent $\mathrm{IG}(a_\sigma,b_\sigma)$ prior with fixed positive parameters. Expectations below are under the true law of $y$.
+\src{A2, setting and Claim 7b}
+
+\tagline{Assumption $\Lambda$ (L1--L2).} \textbf{L1.} For every $n>r$, $G_n$ is a data-free probability law on $(0,\infty)$. For simultaneous adaptation the same sequence is used for every true order and class radius. L1 allows conditional bounds to be integrated over the penalty.
+\src{A2, prior conditions L1}
+
+\textbf{L2.} For the selected rows of Table 1, there exist $0<c_-<c_+<\infty$, $B\ge0$ and $n_0$ such that for every $n\ge n_0$ and every listed $h$ in those rows,
+\[
+ G_n([c_-h^r,c_+h^r])\ge \exp(-Bn/h).
+\]
+Constants are independent of $n$, observations and truth. Each window gives a lower bound on prior mass near the truth at log cost $O(n/h)$, hence a lower bound on the marginal likelihood. For a single class only its window is required.
+\src{A2, prior conditions L2 and Claim 7}
+
+\begin{center}
+{\small\textbf{Table 1.} Window and squared radius for Versions 1 and $2'$}\\[3pt]
+\begin{tabular}{@{}lll@{}}\toprule
+Truth class & $h$ & $\varepsilon_n^2=1/h$\\\midrule
+$(s-1)$st derivative BV, $1\le s\le r$ & $n^{(2s-1)/(2s)}$ & $n^{-(2s-1)/(2s)}$\\
+$f\in W^{r,2}[0,1]$, $\|f^{(r)}\|_2\le V$ & $n^{2r/(2r+1)}$ & $n^{-2r/(2r+1)}$\\
+Discrete $V^*\le\bar V$ (Theorem 1) & $n^{1-1/(2r)}$ & $n^{-1+1/(2r)}$\\\bottomrule
+\end{tabular}
+\end{center}
+In the function classes $\ts_i=f(i/n)$. The BV row uses a polynomial of degree $\le s-1$ plus an integral of $(x-t)_+^{s-1}/(s-1)!$ against a signed measure of total variation $\le V$ on $[0,1]$; at $s=1$ use $\mathbf 1_{\{x\ge t\}}$. Class radii are fixed.
+\src{A2, Claims 2, 7 and 7b}
+
+\tagline{Theorem, Version 1 (PROVED).} Suppose $y_i$ independently have density $p_{\ts_i,\sigma_*}$ at the fitted $\tau$, with one fixed true $\sigma_*>0$. Learn $\sigma$ under the IG prior above. Under L1--L2 for the truth's row, there exist $M,C,n_0>0$ such that for every $n\ge n_0$,
+\[
+ \E_{\ts,\sigma_*}\Pi\!\left(\De>M\varepsilon_n^2\ \text{or}\
+ |\sigma-\sigma_*|>M\varepsilon_n\mid y\right)\le {C}/{(n\varepsilon_n^2)} .
+\]
+Constants may depend on the fixed order, class radius, $\tau,\sigma_*$ and prior constants. Both the quantile and scale contract. The proof uses the window to bound the evidence, disjoint contrasts to test small penalties, and block projections and scale contrasts for the remaining penalties.
+\src{A2, Claims 7, 7b and prior conditions L1--L2}
+
+\newpage
+\hd{2. General noise at a fixed working scale}
+\tagline{Assumption $\Lambda$ for Version 2.} Fix $\sigma=\sigma_0>0$. State the conditions in unit-scale coordinates: divide $y,\theta,\ts$ by $\sigma_0$ and use the induced law of $\sigma_0\lambda$. In this section and the Version 2 corollaries, symbols denote these coordinates. Thus the lower margin constant is $\sigma_0\underline f_{\rm original}$. The rate exponents carry back to the original loss with constants depending also on $\sigma_0$.
+\src{A1, fixed-scale reduction}
+
+For a comparison penalty $\lambda^*>0$ define
+\[
+ e_o^2=(\lambda^*)^{-1/r}+
+ \min_{g\in\R^n}\{n^{-1}\|\ts-g\|_2^2+n^{-1}(\lambda^*)^2\|Dg\|_2^2\},
+ \qquad x=4ne_o^2,\qquad K(\lambda)=n\lambda^{-1/r}.
+\]
+Use L1. In \textbf{L2} use the oracle window $G_n([\lambda^*/q,\lambda^*])\ge e^{-Bne_o^2}$ with fixed $q\ge1$, $B\ge0$. It supplies the evidence at the comparison penalty. \textbf{L3.} For some fixed $\kappa>0$, $G_n([\ell_n,\infty))=1$, $\ell_n=\kappa n^{r-1/2}$. The floor supplies one localization event for all penalties.
+\src{A1, oracle definition and L1--L3}
+
+\textbf{L4.} Fix $A\ge\max\{r,2,c_{\rm op}^{1/r}\}$. Only when $K(\ell_n)>Ax$, require either
+\begin{align*}
+ &G_n\{\lambda:K(\lambda)>t\}\le C_Ge^{-bt}\quad(t\ge Ax),
+ \quad b\ge b_*(k,\underline f),\quad bA\ge2(C_D+B+1), &&\text{(L4a)}\\
+ &\underline f\ge f_*(k),\qquad A\ge2(C_D+B+1). &&\text{(L4b)}
+\end{align*}
+These conditions hold for every sufficiently large $n$, with fixed constants and $C_G>0$. Here $c_{\rm op}$ is the spline operator constant, $C_D$ the denominator constant, and $b_*,f_*$ the sufficient thresholds of A1's under-smoothing lemma.\footnote{Explicitly, $C_D=\tfrac54\max(\bar f/2,1/L)+\tfrac32+C_{sb}(1+q)$. Set $T=4^{2r}c_F^2$, $U=\max\{1024/\underline f^2,16(T+1)/\underline f\}$, and $J=\min\{1,[c_R/(2(T+4))]^{2r-1}\}$. Then $b_*=2(\sqrt{2U}+T+2)$ and $f_*=16(T+4)/J$, using A1's spline, small-ball and reverse small-ball constants $c_F,C_{sb},c_R$. \src{A1, denominator and under-smoothing lemmas}} L4a bounds prior mass at penalties below the target; L4b bounds their integrated likelihood using the local quantile margin.
+\src{A1, L4 and under-smoothing lemma}
+
+\tagline{Theorem, Version 2 (PROVED under L4a or when L4 is vacuous; CONDITIONAL under L4b).}
+Assume A/B and $V^*\le\bar V$. Suppose Version 2's $\Lambda$ holds and, for a fixed $\Upsilon<\infty$, $1\le ne_o^2$ and $(1+B)ne_o^2\le\Upsilon n^{1/(2r)}$. For every $n\ge n_0$,
+\[
+ \E_{\ts}\Pi(\De>M_0(1+B)e_o^2\mid y)\le C_0/(ne_o^2).
+\]
+In unit-scale coordinates $M_0,C_0$ depend only on $k,L,\underline f,\bar f,q,A,C_G$ (omit $C_G$ when unused); $n_0$ may also depend on $\kappa,\bar V,\Upsilon$ and the onset of the hypotheses. The comparison penalty enters the bound only. The proof bounds the evidence on its window, localizes using the floor, controls smaller penalties when needed, and sums shells of trend error. The extension to learned $\sigma$ under A/B is OPEN.
+\src{A1, Thm A and C2}
+
+\tagline{Version $2'$ (CONDITIONAL, no floor).} In the original coordinates assume A/B and L1--L2 of page 1. Suppose the chosen fixed $\sigma_0>0$ admits a $\gamma>0$ such that, for every $n>r$, $1\le i\le n$ and $z\in\R$, writing $Z_i=y_i-\ts_i$,
+\[
+ \E\exp\{-[\rho_\tau(Z_i-z)-\rho_\tau(Z_i)]/\sigma_0\}\le e^{-\gamma H(z)} .
+\]
+Then for each row of Table 1 and all sufficiently large $n$,
+$\E_{\ts}\Pi(\De>M\varepsilon_n^2\mid y)\le C/(n\varepsilon_n^2)$.
+Constants may also depend on the A/B constants, $\gamma$ and $\sigma_0$. The expected likelihood ratio controls the numerator at every penalty. Under A/B an admissible fixed scale exists exactly when $\sup_{i,n}\E e^{t|Z_i|}<\infty$ for some $t>0$; all sufficiently large scales then qualify. Certifying a choice requires a conservative bound on the noise, for example on the tails and the local margin.
+\src{A2, Claim 7}
+
+\newpage
+\hd{3. A concrete prior and contraction rates}
+\tagline{Proposition (PROVED).} Let $\lambda\mid b\sim\Ga(a,b)$ and $b\sim\Ga(\alpha,\beta)$ in shape--rate notation, with any fixed $a,\alpha,\beta>0$. This prior satisfies L1--L2 at every scale in Table 1: for some $c>0$ and all sufficiently large $u=h^r$,
+$G([u,2u])\ge c u^{-\alpha}$. At the proposed default $(a,\alpha,\beta)=(1,1,1000)$, or $(1,1,\beta)$ for any fixed $\beta>0$, the exact mass is
+\[
+ G([u,2u])=\frac{\beta u}{(\beta+u)(\beta+2u)}.
+\]
+The added block is $b\mid\lambda\sim\Ga(a+\alpha,\beta+\lambda)$ and $\lambda\mid\theta,b\sim\Ga(a+m,b+\|D\theta\|_1)$. Conditional on $b$, the ASIS rescaling and the proximal trend step apply as before.
+\src{A2, Claim 7, Gibbs updates and prior conditions}
+
+\tagline{Corollary (PROVED for Version 1, CONDITIONAL for Version $2'$).} With this same two-level Gamma fit the squared rates are $n^{-(2s-1)/(2s)}$ on each BV class, $n^{-2r/(2r+1)}$ on $W^{r,2}$, and $n^{-1+1/(2r)}$ on the discrete Theorem 1 class. The expected tail is at most $C/(n\varepsilon_n^2)$ under the respective noise and scale assumptions. Version 1 also bounds the joint scale error as on page 1.
+\src{A2, Claims 7 and 7b}
+
+\tagline{Corollaries (Version 2).} In the unit-scale coordinates of page 2, assume A/B, L1 and L3. The following bounds hold with fixed $M,C>0$ for all sufficiently large $n$.
+\begin{itemize}\setlength\itemsep{1pt}\setlength\parskip{0pt}
+\item For $V^*\le\bar V$, assume $G_n([\ell_n,\kappa'n^{r-1/2}])\ge e^{-B_1n^{1/(2r)}}$ for some fixed $\kappa'\ge\kappa$, $B_1\ge0$. Then $\E\Pi(\De>Mn^{-1+1/(2r)}\mid y)\le Cn^{-1/(2r)}$. L4 is unnecessary.
+\src{A1, Cor A1; A2, Claim 3}
+\item For the following three rows assume L4 when triggered at the respective target and a density $\ge c_G n^{-\gamma}/\lambda$ on $[\ell_n,n^r]$ for fixed $c_G,\gamma>0$. The entries bound $\E\Pi(\De>M\varepsilon_n^2\mid y)$.
+\src{A1, Cors A2--A3}
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+Truth & $\varepsilon_n^2$ & Expected tail at most\\\midrule
+$n^{r-1/2}\|D\ts\|_2\le B_S$, fixed $B_S>0$
+& $B_S^{2/(2r+1)}n^{-2r/(2r+1)}$ & $C n^{-1/(2r+1)}$\\
+$(\log n)^{2r}n^{-1/2}\le V^*\le1/(4\kappa)$
+& $(V^*)^{1/r}n^{-1+1/(2r)}$ & $C/(n\varepsilon_n^2)$\\
+Polynomial of degree $\le k$ & $x_n/n$ & $C/x_n$\\\bottomrule
+\end{tabular}
+\end{center}
+Here $(\log n)^2\le x_n\le(2\kappa)^{-1/r}n^{1/(2r)}$. For L4 use $q=2$ and targets $n^{2r^2/(2r+1)} B_S^{-2r/(2r+1)}$, $n^{r-1/2}/V^*$ and $(n/x_n)^r$, respectively.
+\src{A1, proofs of Cors A2--A3}
+
+\tagline{Floor variants (PROVED).} Conditioning the \emph{joint} two-level Gamma prior on $\lambda\ge\ell_n$ (P3) gives L1--L3 for these corollaries (use $\kappa'>\kappa$ in Corollary A1), and the density bound; the adaptive rows use L4b. Alternatively P4 gives $K(\lambda)$ a fixed-shape Gamma law truncated at $K(\ell_n)$. With sufficiently large fixed rate $b_K$, it supplies the needed window mass directly and satisfies L4a with $b=b_K/2$ and sufficiently large $A$. ``Sufficiently large'' means $b_K\ge2b_*(k,\underline f)$, which depends on the unknown margin $\underline f$; a slowly growing rate $b_n\to\infty$ removes this dependence at the cost of a factor $b_n$ in $M$ (A1, Cor A2). Its log-penalty conditional is strictly concave and admits adaptive rejection sampling.
+\src{A1, P3--P4 and Cors A1--A3}
+
+\tagline{Scope.} Under A/B alone a learned IG scale and unrestricted beta-prime penalty can be inconsistent. For the paper's own non-ALD designs (Gaussian, mixed-normal and Beta noise) with $\sigma$ learned and no floor, contraction is OPEN: neither Version 1 (exact ALD) nor Version 2 (fixed $\sigma$) applies. With a floor, adaptation to all $s<r$ under general A/B is OPEN. At correct ALD a single knot excludes the full-BV Padilla rate for every prior thick on the working-order window; the Sobolev rate above applies to a smaller class.
+\src{A1, C2--C4; A2, Claims 5, 8b, 9}
+
+\tagline{Meng's question.} Partly true. Every fixed multiplier $c>0$ in $\lambda=cn^{r-1/2}$ gives Theorem 1 without knowing $V^*$; optimizing the bound's multiplier can use $V^*$. The working order determines the class, and the deterministic penalty is locked to it: a prior concentrated at the order $n^{r-1/2}$, in particular $\lambda=cn^{r-1/2}$, has posterior spread at least $c_0n^{-1+1/(2r)}$ for every truth, however smooth (A1, Prop B, PROVED). Version 1 adapts to unknown $s\le r$ and radius within the chosen order. Version 2 retains the working-class rate and gives the displayed improvements under its additional conditions. The sampler's current fixed $\mathrm{Gamma}(a_0,b_0)$ prior does not adapt: under exact ALD its squared rate is $(b_0/n)^{1/(r+1)}$ (A2, Claim 6), and under A/B without a floor it can be inconsistent (A1, Props C--D; A2, Claim 5).
+\src{A2, Claims 1, 5, 6, 7b; A1, Thm A, Props B--D}
+
+\smallskip\hrule
+\appendix\section*{\normalsize Proof sources}
+{\small Setting and Table 1: paper, single-level Theorem 1; A2, Claims 2 and 7. Version 1: A2, Claim 7 (shifted small ball), Claim 7b (block tests and expected numerator), L1--L2 note. The draft writes Claim 7b for the two-level and rescaled Gamma priors; the general form under L1--L2 rests on its numerator bounds being uniform in $\lambda$ and its denominator using only the window mass (A2 L-conditions note), to be confirmed in review. Version $2'$: A2, Claim 7 (noise condition and working scales). Version 2: A1, Thm A, denominator, localization and under-smoothing lemmas, fixed-scale reduction. Prior and corollaries: A2, Claim 7 (hyperpriors) and Gibbs updates; A1, P3--P4 and Cor A1--A3. Scope and oracle interpretation: A2, Claims 1, 5, 8b and 9; A1, Q1--Q3.}
+\end{document}
