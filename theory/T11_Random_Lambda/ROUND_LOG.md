@@ -23,3 +23,21 @@ Adviser brief: `ADVISER_BRIEF.md`.
 ## Phase 2: joint write-up
 
 Pending.
+
+### Pre-review feasibility (2026-12-01)
+
+Files: `drafts/A1_feasibility.md` (Fable, 15:21) and `drafts/A2_feasibility.md` (Astra, 15:11), plus Astra's messages relayed to HQ in updates 2–5. Both advisers say **PARTIAL**.
+
+The head's comparison, as sent to HQ:
+
+- **Agreed by both.**
+  - The fixed Gamma(a0, b0) prior on λ fails over Theorem 1's class: it interpolates the data when the working σ is too small.
+  - That prior caps λ near n^{r/(r+1)}.
+  - A heavy tail or a floor on λ fixes the large-λ side.
+  - Meng's story is partly true.
+- **Floor versus no floor.** Fable's floor λ ≥ c₀n^{(2k+1)/2} gives robustness under A/B but encodes k. Astra's beta-prime prior is k-free but needs a noise condition. Under A/B alone, every prior with mass on small λ fails.
+- **Padilla's exponent.** It is not reachable by the full posterior over the whole class, at any λ or prior: the spread is at least λ^{-1/(k+1)}, consistent with T07. What remains reachable is the Theorem 1 exponent over the class, plus adaptation on smoother subclasses.
+- **σ conditions.** Related but not identical:
+  - Fable: σf̲ ≥ c_k, with a floor.
+  - Astra: a large fixed σ plus an exponential moment, with no floor; or correctly specified ALD with σ learned.
+  - The merge must reconcile these, and confirm that T06's learned-σ counterexample is a misspecified law.
