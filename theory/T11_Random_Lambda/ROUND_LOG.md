@@ -43,3 +43,9 @@ The head's comparison, as sent to HQ:
   - Fable: σf̲ ≥ c_k, with a floor.
   - Astra: a large fixed σ plus an exponential moment, with no floor; or correctly specified ALD with σ learned.
   - The merge must reconcile these, and confirm that T06's learned-σ counterexample is a misspecified law.
+
+## Phase 2b (owner priority order, 2026-12-01 ~23:50Z)
+
+- Felipe's order is in ADVISER_BRIEF §8 (7e524ac). The merge is restructured around the oracle-free A/B theorem.
+- Astra 2b started at high: σ learned under A/B with a floor, plus frequentist corollaries (ball-center estimator, marginal MAP, Padilla rate). Output `drafts/A2b_astra.tex`.
+- Cross-audit: Fable audits A2b; Astra audits WRITEUP.
