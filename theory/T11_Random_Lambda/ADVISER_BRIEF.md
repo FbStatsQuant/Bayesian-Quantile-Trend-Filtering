@@ -1,0 +1,78 @@
+# T-11 adviser brief (Theory head, 2026-12-01)
+
+You are one of two **advisers** on T-11. Two advisers work this problem: Adviser 1 is Fable 5.2 and Adviser 2 is Astra 6.2. You do the mathematics. The Theory head manages the work and does no proving for you; you get no conclusions from the head.
+
+## 0. Hard rules (read first)
+
+- **Compute.** Read `~/.config/bvs-hq/owls/POLICY.md`. You may need compute: a numeric sanity check, or evaluating a constant. If so, run it **only** as `~/.config/bvs-hq/owls/owls_run -j 1 -- <cmd>`, single-threaded, a few minutes at most. Never run bare `python`, `python3`, `R` or `Rscript`. You may compile LaTeX (`latexmk -pdf`) directly. Simulations and sampler runs are **not allowed**: they need the owner's OK. If one would settle a question, write it down as a request (design and expected cost) in your draft.
+- **Files.** Do not edit anything under `paper/`, `lean/` or `writing/`. Write only inside `theory/T11_Random_Lambda/` and only in the files named below. **Do not commit**; the Theory head commits.
+- **Padilla.** Do not cite Madrid Padilla & Chatterjee (2022) Lemma 19 or Lemma 24. They are known to fail as stated; see `theory/T07_Bayes_Thm3/PADILLA_THM3_BREAKDOWN.md` §8 ("Lemma 24 (and Lemma 19) do not hold as stated"). If you rely on any other Padilla lemma, check its proof yourself.
+- **Usage limits.** If you hit one, stop and wait for the reset. Say so in your draft. Never switch provider or account.
+- **Honesty.** Label every claim with one of:
+  - **PROVED**: a complete proof is written out;
+  - **FALSE**: a proof or counterexample is written out;
+  - **CONDITIONAL**: proved under an extra assumption, stated explicitly;
+  - **OPEN**: with what is missing.
+
+  A heuristic is never PROVED. A proved negative result is a result.
+
+## 1. Read, in this order
+
+1. `theory/T11_Random_Lambda/ADVISER_CHAT_2026-12-01.md`. This is the central message: the owner (Felipe) and his adviser (Meng) talking about this question. From 13:38 on it concerns BQTF. Where the brief and the chat disagree, the chat wins.
+2. `theory/T11_Random_Lambda/BRIEF.md`, HQ's task statement, and `padilla_thm3_statement.png`.
+3. `paper/sections/theory.tex`: Theorems 1–2 and the remarks after them, including the fixed-versus-random λ remark and the misspecification remark.
+4. `paper/sections/appendix_theory.tex`: full proofs. All of it is audited and Lean-verified.
+5. `paper/sections/appendix_assumptions.tex`: Assumptions A/B, the condition V* ≤ V̄, and the values for the simulated signals.
+6. `paper/sections/methodology.tex`: the model, the priors on λ and σ, and the Gibbs updates.
+7. `writing/W09_Thm1_Guide/thm1_guide.pdf` (source `content.tex`): a lemma-by-lemma map of the Theorem 1 proof and of where the rate comes from.
+8. `theory/THEOREM_INDEX.md`, `theory/T05_Proofs/`, `theory/T07_Bayes_Thm3/` (the full folder; the PADILLA breakdown is in it) and `theory/T09_Joint_Theorem/`.
+9. `lean/BQTF/Spec.lean`: the exact machine-checked statement of Theorem 1.
+10. **Re-read the whole of** `literature/Padilla_Risk Bounds for Quantile Trend Filtering.pdf`: Thm 3, §3, and Appendices A–C, proofs included. Do not rely only on the T07 breakdown.
+11. Optional: the other files in `literature/` (for example Agapiou 2021/2024, Castillo 2015, Giordano 2023, Ghosal 2007, Atchadé 2017, Syring–Martin 2023) and `literature/READING_LIST.md`.
+
+## 2. The task
+
+The owner's main target (option (b) in the chat) is to extend Theorem 1 from a deterministic λ to a **learned λ: a prior on λ, as the method actually runs it**. The template is Madrid Padilla & Chatterjee (2022) Theorem 3. The owner says: "this is the theorem they have to break down bit by bit, we want to accomplish this by putting a prior on lambda." You choose and justify the prior or hyperprior class to analyse. Start from the method's own prior (see methodology.tex) and say clearly if you need to change it. Keep σ handled exactly as Theorem 1 handles it, unless you also treat σ, and then say so.
+
+Answer Meng's questions, each with a labelled result:
+
+- **Q1. Oracle information.** Does the deterministic-λ Theorem 1 rely on oracle information? Consider k through V* ≤ V̄, the constant c, and anything else you find. Say precisely what a user must know, and what happens to the guarantee when it is not known.
+- **Q2. Misspecified k.** Suppose the working order k differs from the "true" smoothness of θ*, either larger or smaller. Make "true smoothness" precise in a natural way. What do the deterministic-λ posterior and the random-λ posterior then guarantee?
+- **Q3. Adaptivity.** Does the random-λ posterior achieve adaptivity without the oracle information of Q1? Prove what holds. If it fails, or holds only partly, prove where it breaks.
+
+The owner noted two empirical leads. Both are **unverified**: treat them as hypotheses to examine, not facts.
+- Posterior λ draws are of order n^2.5 when k = 2.
+- The posterior mean of λ is about n/‖Dθ‖₁, which "could adapt".
+
+**Naturality first, correctness second.** The paper's style is clean statements of the form "λ ≍ n^c (+ conditions) ⇒ rate", in the manner of Tibshirani (2014) and Madrid Padilla–Chatterjee. Use the paper's notation: k, r = k+1, D^{(k+1)}, Δ²_n, λ_TV, V*. Reviewers will veto weird or contrived statements. Theorem statements give upper bounds; lower or negative results are separate propositions.
+
+The story Meng wants:
+
+> deterministic λ relies on oracle information (via k as encoded in the V* condition); random λ achieves adaptivity without it.
+
+Your write-up must say plainly whether that story is **true, partly true, or false** under what you proved.
+
+## 3. How the two advisers work together
+
+**Phase 1, independent.** Each adviser works alone and writes a self-contained draft:
+- Adviser 1 (Fable): `theory/T11_Random_Lambda/drafts/A1_fable.tex`
+- Adviser 2 (Astra): `theory/T11_Random_Lambda/drafts/A2_astra.tex`
+
+Compile each with `latexmk -pdf` in `drafts/`. Each draft has:
+1. a one-page summary: the claim table with labels;
+2. statements;
+3. full proofs;
+4. the false and open items, with what is missing.
+
+Finish with a short status line in your final message.
+
+**Phase 2, joint.** The Theory head then gives each adviser the other's draft.
+- Fable merges both drafts into the single joint write-up `theory/T11_Random_Lambda/WRITEUP.tex`. Where the drafts disagree, Fable resolves it with a proof, or records the disagreement as OPEN.
+- Astra audits the merge line by line.
+- Fable finalises.
+
+Only `WRITEUP.tex` goes to the reviewers.
+
+## 4. Timing
+
+The owner wants this as soon as possible. The hard cap is Thursday 12-03 evening (US Central). Do not wait for perfection. A clearly labelled partial result beats a silent full attempt.
