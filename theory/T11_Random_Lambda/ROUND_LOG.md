@@ -50,3 +50,4 @@ The head's comparison, as sent to HQ:
 - Astra 2b started at high: σ learned under A/B with a floor, plus frequentist corollaries (ball-center estimator, marginal MAP, Padilla rate). Output `drafts/A2b_astra.tex`.
 - Cross-audit: Fable audits A2b; Astra audits WRITEUP.
 - 23:45Z: A2b DONE (32679b2, 6 pp). B1 FALSE (learned σ under A/B even with a floor), B2 CONDITIONAL, B3 PROVED (ball-center estimator), B4 FALSE, B5 PROVED, B6 FALSE/OPEN. The head checked it. Fable cross-audits it inside the merge. Astra Phase 2c started: finite moment plus learned σ, output `drafts/A2c_astra.tex`.
+- 23:51Z: A2c DONE (5d3d41f, 6 pp). Learned σ plus a (1+1/(2r)) moment plus a floor gives the Cor A1 rate at every τ (PROVED). C4 sharpness PROVED. Adaptive rates OPEN. The head checked it. Astra 2d started: learned-σ Thm A and Cor A2–A3 via L4a, output `drafts/A2d_astra.tex`.
