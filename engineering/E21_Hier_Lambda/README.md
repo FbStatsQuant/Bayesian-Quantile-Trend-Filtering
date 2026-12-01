@@ -22,7 +22,7 @@ Checks (Owls, R 4.6.0):
 
 ## Step 2 · Measured cost (one NOTS job, not an array)
 - Runner [e21_run.R](e21_run.R): one fit per task. Grid `cost` = 3 truths × 3 arms × n ∈ {1000, 4000}, seed 1. Grid `tier1` = the Tier-1 design below.
-- Job script [e21.slurm](e21.slurm): one job running all tasks of a grid in parallel, one core per fit, with `/usr/bin/time -v` for peak memory. Snapshot via [e21_snapshot.sh](e21_snapshot.sh), using git archive of HEAD plus SHA256SUMS.
+- Job script [e21.slurm](e21.slurm): one job running all tasks of a grid in parallel, one core per fit, peak RSS per fit from /proc VmHWM. Snapshot via [e21_snapshot.sh](e21_snapshot.sh), using git archive of HEAD plus SHA256SUMS.
 - Data: x_i = i/n, y_i = θ*(x_i) + u_i, where u = σ*(E1/τ − E2/(1−τ)) is ALD(0, σ*, τ), so θ* is the τ-quantile. σ* = 0.1 (HQ and Theory, 12-01; noise sd 0.28 at τ = 0.5). The data seed depends on (truth, n, seed) only, and the chain seed on (n, seed) only, so arms are paired.
 - Fit settings as E-14 (`e14_fit`): k = 2, 30,000 sweeps / 10,000 burn, warm 200, ASIS on (q fixed), K = 1, σ ~ IG(0.1, 0.1) learned, init "data".
 - Recorded per fit:
@@ -59,4 +59,4 @@ These are four full-length fits at n = 1000 (30k sweeps, seed 1). The θ step si
 | kink2, fixed | 0.506 | 6.1e-4 | 1.89e4 | 1e-3 | 0.101 [0.095, 0.108] | 649 / 8065 / 6 | 511 |
 | sine, fixed | 0.496 | 6.3e-4 | 1.88e4 | 1e-3 | 0.093 [0.087, 0.099] | 449 / 9536 / 8 | 643 |
 
-There were no σ-guard events in either phase. Every fit ran the 200 warm-up sweeps through the IPM fallback, as in E-14.
+There were no σ-guard events in either phase. All 200 warm-up sweeps in every fit used the IPM fallback (`n_ipm_fallback` = 200).

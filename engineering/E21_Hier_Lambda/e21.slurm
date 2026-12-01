@@ -1,5 +1,5 @@
 #!/bin/bash
-# E-21 step 2 (cost measurement): ONE job running every task of a grid in parallel, one core per fit.
+# E-21 step 2 (cost measurement): ONE job running every task of a grid in parallel, one core per fit (peak RSS per fit from /proc VmHWM, printed by the runner).
 # Usage: RUN=<run dir holding code/> E21_GRID=cost sbatch --mem=<..> --cpus-per-task=<#tasks> --output=<..> e21.slurm
 # Not an array. A Tier-1 array needs HQ approval and uses SLURM_ARRAY_TASK_ID (E21_TASKS then lists the indices per array element).
 #SBATCH --job-name=bqtf-e21-cost
@@ -28,7 +28,7 @@ echo "[$(date -Is)] host=$(hostname) grid=$grid tasks=$tasks"
 Rscript --vanilla -e 'source("engineering/E21_Hier_Lambda/e21_run.R"); e21_load_sampler(getwd()); library(coda); cat("libs ok\n")'
 pids=()
 for t in $tasks; do
-    /usr/bin/time -v Rscript --vanilla engineering/E21_Hier_Lambda/e21_run.R "$RUN/code" "$RUN/out" "$t" "$grid" \
+    Rscript --vanilla engineering/E21_Hier_Lambda/e21_run.R "$RUN/code" "$RUN/out" "$t" "$grid" \
         > "$RUN/logs/task_$t.log" 2>&1 &
     pids+=($!)
 done
@@ -36,5 +36,5 @@ fail=0
 for p in "${pids[@]}"; do wait "$p" || fail=$((fail + 1)); done
 echo "[$(date -Is)] done, failed tasks: $fail"
 grep -h ' | ' "$RUN"/logs/task_*.log || true
-grep -H 'Maximum resident' "$RUN"/logs/task_*.log || true
+grep -H 'peak RSS' "$RUN"/logs/task_*.log || true
 exit $(( fail > 0 ))

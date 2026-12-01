@@ -1,6 +1,7 @@
 # E-21 runner: one fit of the individual sampler (branch e21-hier-lambda) on a Tier-1 design.
 # Usage: Rscript e21_run.R CODE_DIR OUT_DIR TASK_INDEX [GRID] [SWEEPS BURN]
-#   GRID = "cost" (step 2: 3 truths x 3 arms x n in {1000, 4000}, seed 1) | "tier1" (step 3, after HQ approval)
+#   GRID = "cost" (step 2: 3 truths x 3 arms x n in {1000, 4000}, seed 1) | "diag" (zero truth, n = 1000, 3 arms: step-size directions)
+#        | "tier1" | "tier1_c2_sub" | "tier1_c2_all" (step 3, after HQ approval; c2 = second chain, R-hat with chain 1)
 # Data: x_i = i/n, y_i = theta*(x_i) + ALD(0, sigma*, tau) noise (theta* is the tau-quantile); sigma learned under IG(0.1, 0.1); k = 2.
 e21_arms <- list(
   fixed    = list(hyper = "fixed",      a0 = 1, b0 = 1e-3, h_alpha = NA, h_beta = NA),    # current Gamma(1, 1e-3)
@@ -13,14 +14,20 @@ e21_truths <- list(
 sigma_star <- 0.1                                 # ALD scale (noise sd 2*sqrt(2)*0.1 = 0.28 at tau = 0.5)
 
 e21_tasks <- function(grid = "cost") {
+  t1 <- function(chain) expand.grid(arm = names(e21_arms), truth = names(e21_truths), n = c(500L, 1000L, 2000L, 4000L), seed = 1:20,
+                                    tau = 0.5, chain = chain, KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE)
   t <- switch(grid,
-    cost  = expand.grid(arm = names(e21_arms), truth = names(e21_truths), n = c(1000L, 4000L), seed = 1L, tau = 0.5,
+    cost  = expand.grid(arm = names(e21_arms), truth = names(e21_truths), n = c(1000L, 4000L), seed = 1L, tau = 0.5, chain = 1L,
                         KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),
-    tier1 = expand.grid(arm = names(e21_arms), truth = names(e21_truths), n = c(500L, 1000L, 2000L, 4000L), seed = 1:20, tau = 0.5,
-                        KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),
+    diag  = expand.grid(arm = names(e21_arms), truth = "zero", n = 1000L, seed = 1L, tau = 0.5, chain = 1L,
+                        KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),          # HQ 12-01 (b): step-size direction diagnostic
+    tier1 = t1(1L),                                                                 # 720 fits, chain 1
+    tier1_c2_sub = subset(t1(2L), n == 4000L | truth == "zero"),                    # HQ 12-01 (a): 2nd chain, n = 4000 and zero truth (360)
+    tier1_c2_all = t1(2L),                                                          # 2nd chain everywhere (720)
     stop("unknown grid ", grid))
+  rownames(t) <- NULL
   t$index <- seq_len(nrow(t)) - 1L
-  t$id <- sprintf("%s_%s_n%04d_t%02d_s%03d", t$truth, t$arm, t$n, round(100 * t$tau), t$seed)
+  t$id <- sprintf("%s_%s_n%04d_t%02d_s%03d_c%d", t$truth, t$arm, t$n, round(100 * t$tau), t$seed, t$chain)
   t
 }
 
@@ -44,7 +51,7 @@ e21_load_sampler <- function(code) {
 
 e21_fit <- function(task, sweeps = 30000L, burn = 10000L) {
   arm <- e21_arms[[task$arm]]; dat <- e21_make_data(task$truth, task$n, task$seed, task$tau)
-  RNGkind("Mersenne-Twister", "Inversion", "Rejection"); set.seed(20001L + task$seed + 13L * task$n)   # same chain seed across arms
+  RNGkind("Mersenne-Twister", "Inversion", "Rejection"); set.seed(20001L + task$seed + 13L * task$n + 7919L * (task$chain - 1L))   # same chain seed across arms; chain 2 differs
   fit <- gibbs_pmala_aug(
     dat$y, task$tau, order = 2L, a0 = arm$a0, b0 = arm$b0, a_sigma = 0.1, b_sigma = 0.1,
     gibbs_iter = sweeps, gibbs_burn = burn, delta_init = delta_init, lambda_init = lambda_init,
@@ -60,6 +67,17 @@ e21_fit <- function(task, sweeps = 30000L, burn = 10000L) {
   ess <- function(v) as.numeric(coda::effectiveSize(v))
   cols <- unique(round(seq(1, task$n, length.out = 50)))
   th_ess <- vapply(cols, function(j) ess(th[, j]), 0)
+  # HQ 12-01 (b): which directions limit the step? null space of D (k = 2: quadratics) vs its complement
+  Q <- qr.Q(qr(cbind(1, dat$x - 0.5, (dat$x - 0.5)^2)))
+  cn <- th %*% Q                                                             # draws x 3 null-space coordinates
+  move <- function(v) mean(abs(diff(v))) / sd(v)                             # mean per-sweep move in posterior sd units
+  res_c <- th[, cols, drop = FALSE] - cn %*% t(Q[cols, , drop = FALSE])     # complement part at the 50 coordinates
+  ess_all <- as.numeric(coda::effectiveSize(th)); worst <- which.min(ess_all)
+  dirdiag <- list(null_trace = cn, null_ess = apply(cn, 2L, ess), null_move = apply(cn, 2L, move), null_sd = apply(cn, 2L, sd),
+                  comp_ess_median = median(apply(res_c, 2L, ess)), comp_ess_min = min(apply(res_c, 2L, ess)),
+                  comp_move_median = median(apply(res_c, 2L, move)), SD_ess = ess(fit$SD[post]), SD_move = move(fit$SD[post]),
+                  theta_ess_all_min = ess_all[worst], theta_worst_index = worst, theta_ess_all_p05 = unname(quantile(ess_all, 0.05)))
+  rm(res_c)
   s_post <- fit$sigma[post]; sq <- quantile(s_post, c(0.025, 0.5, 0.975))
   guard_burn <- sum(fit$sigma_guard[seq_len(burn)]); guard_post <- sum(fit$sigma_guard[post])
   thin <- seq.int(1L, sweeps, by = 10L)
@@ -73,7 +91,7 @@ e21_fit <- function(task, sweeps = 30000L, burn = 10000L) {
        theta_ess_min = min(th_ess), theta_ess_median = median(th_ess),
        acc_post = fit$acc_post, guard_burn = guard_burn, guard_post = guard_post,
        n_ipm_fallback = fit$n_ipm_fallback, seconds = fit$seconds,
-       est = est, lo = lo, hi = hi, truth = dat$truth, y_sha = digest_sha(dat$y),
+       est = est, lo = lo, hi = hi, truth = dat$truth, y_sha = digest_sha(dat$y), d2_trace = d2_draw, dirdiag = dirdiag,
        trace = list(sweep = thin, lambda = fit$lambda[thin], b = fit$b[thin], sigma = fit$sigma[thin], acc = fit$acc[thin], delta = fit$delta[thin]),
        acc_last5k = mean(fit$acc[seq.int(sweeps - min(5000L, sweeps - burn) + 1L, sweeps)]), delta_final = fit$delta_final)
 }
@@ -87,8 +105,15 @@ if (sys.nframe() == 0L) {
   e21_load_sampler(code)
   t0 <- Sys.time(); r <- e21_fit(task, sweeps, burn); r$wall_seconds <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
   r$host <- Sys.info()[["nodename"]]
+  st <- tryCatch(readLines("/proc/self/status"), error = function(e) character())
+  r$peak_rss_mb <- suppressWarnings(as.numeric(sub("^VmHWM:\\s+([0-9]+) kB$", "\\1", grep("^VmHWM:", st, value = TRUE))) / 1024)
   f <- file.path(out, paste0(task$id, ".rds")); tmp <- paste0(f, ".tmp"); saveRDS(r, tmp); stopifnot(file.rename(tmp, f))
   cat(sprintf("%s | %.0f s | acc %.3f | d2 %.2e | lam_med %.3g | b_med %.3g | sigma %.4f [%.4f, %.4f] vs %.2f | ESS lam %.0f sig %.0f th_min %.0f\n",
               task$id, r$seconds, r$acc_post, r$d2_postmean, r$lambda_median, r$b_median, r$sigma_median, r$sigma_ci[1], r$sigma_ci[2],
               sigma_star, r$lambda_ess, r$sigma_ess, r$theta_ess_min))
+  cat(sprintf("  peak RSS %.0f MB | wall %.0f s\n", r$peak_rss_mb, r$wall_seconds))
 }
+if (sys.nframe() == 0L) with(r$dirdiag, cat(sprintf(
+  "  dir: null ESS %s | null move/sd %s | comp ESS med %.0f min %.0f | comp move/sd %.3f | ||D th||_1 ESS %.0f move/sd %.3f | worst theta[%d] ESS %.1f | delta %.2e\n",
+  paste(sprintf("%.0f", null_ess), collapse = "/"), paste(sprintf("%.3f", null_move), collapse = "/"), comp_ess_median, comp_ess_min,
+  comp_move_median, SD_ess, SD_move, theta_worst_index, theta_ess_all_min, r$delta_final)))
