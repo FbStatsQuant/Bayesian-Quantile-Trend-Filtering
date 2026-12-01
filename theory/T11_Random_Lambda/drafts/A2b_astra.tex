@@ -1,0 +1,151 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\newcommand{\R}{\mathbb R}\newcommand{\E}{\mathbb E}\newcommand{\Prb}{\mathbb P}
+\newcommand{\ts}{\theta^*}\newcommand{\loss}{\Delta_n^2}
+\newcommand{\pn}{\Pi_n}\newcommand{\floorp}{\ell_n}
+\newcommand{\U}{U}\newcommand{\ga}{\mathrm{Gamma}}\newcommand{\ig}{\mathrm{IG}}
+\newcommand{\head}[2]{\subsection*{#1 \quad{\normalfont\small\textbf{#2}}}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}\small PRE-REVIEW \quad T-11, Phase 2b \quad Adviser 2 (Astra)\\[5pt]
+{\Large\bfseries Learning the working scale under quantile margins}\\[3pt]
+{\large A counterexample with a penalty floor and frequentist consequences}
+\end{center}
+
+\textbf{Verdict.} Under A/B alone the floor does not suffice at any quantile level.
+For every fixed $\tau\in(0,1)$ there is a single iid law with true quantile zero for which the posterior scale escapes past $n^2$ and the posterior mass within unit trend loss of zero vanishes. This holds for every penalty law above the floor, including the point mass at the Theorem~1 penalty and the proposed floored two-level Gamma. The example uses an infinite first moment. At fixed working scale the A1 theorem still gives an oracle-free frequentist estimator by taking a center of a smallest posterior half-mass ball.
+
+\begin{center}\small
+\begin{tabular}{@{}l l p{.67\linewidth}@{}}\toprule
+Claim & Status & Statement\\\midrule
+B1 & FALSE & A/B and a floor imply contraction with learned IG scale. A fixed law defeats even consistency.\\
+B2 & CONDITIONAL & With finite mean check loss, its limiting average identifies the population scale; posterior identification follows if the trend is consistent and the sample average converges. Calibration is extra.\\
+B3 & PROVED & Every expected posterior tail bound transfers to the smallest half-mass ball center as a deviation bound.\\
+B4 & FALSE & Fixed Gamma marginal MAP has a universal vanishing rate under A/B. Counterexamples cover fixed scale and integrated IG scale.\\
+B5 & PROVED & Beta-prime gives an unbounded marginal density at polynomials; a floor preserves the singularity. Even finite-moment floor mixtures can yield inconsistent marginal modes.\\
+B6 & FALSE / OPEN & Window-thick global posteriors attain the faster full-BV rate (FALSE). A matching full-BV upper bound for the half-mass center is OPEN.\\\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Model.} Let $r=k+1\ge2$ be fixed, $n>r$, $m=n-r$, $D=D^{(r)}$ the unscaled forward difference and $V^*=n^{r-1}\|D\ts\|_1$. Put $H(z)=\min(|z|,z^2)$, $\loss(v)=n^{-1}\sum_i H(v_i)$, and $Q(\theta)=\sum_i\rho_\tau(y_i-\theta_i)$ with $\rho_\tau(t)=t(\tau-\mathbf1_{\{t<0\}})$. The working likelihood is proportional to $\sigma^{-n}\exp[-Q(\theta)/\sigma]$. Use coordinates $\theta=Nv+Su$, with $N$ an orthonormal basis of $\ker D$, $DS=I$, and $S$ the causal $r$-fold summation matrix. Use Lebesgue measure on $v$ and independent $\mathrm{Laplace}(0,1/\lambda)$ laws on $u$. Let $\sigma\sim\ig(a_\sigma,b_\sigma)$ independently of $\lambda\sim G_n$ with fixed $a_\sigma,b_\sigma>0$ (density proportional to $\sigma^{-a_\sigma-1}e^{-b_\sigma/\sigma}$). Write $a_\tau=\min(\tau,1-\tau)>0$. A/B bound the local CDF increments at $\ts_i$ between $\underline f|z|$ and $\bar f|z|$ for $|z|\le L$, uniformly in $i,n$.
+
+\head{B1. A floor suffices for the learned-scale theorem under A/B}{FALSE}
+Fix any $\tau\in(0,1)$, $\kappa>0$ and $r\ge2$. There is a fixed iid error law satisfying A/B such that at $\ts=0$, for \emph{every} data-free probability $G_n$ supported on $[\ell_n,\infty)$, $\ell_n=\kappa n^{r-1/2}$,
+\[
+ \E_0\pn(\sigma\le n^2\mid y)\longrightarrow0,\qquad
+ \E_0\pn(\loss(\theta)\le1\mid y)\longrightarrow0 .
+\]
+In particular the conclusion fails with L1--L3, including A1's oracle-window L2: take $\lambda=\ell_n$ deterministically, $\lambda^*=\ell_n$, $q=1$, $B=0$. Then $ne_o^2=K(\ell_n)=\kappa^{-1/r}n^{1/(2r)}$ and L4 is vacuous. Alternatively take the joint beta-prime prior conditioned above the floor, with fixed positive hyperparameters: its mass on $[\ell_n,2\ell_n]$ tends to $1-2^{-\alpha}>0$ by its density proportional to $\lambda^{a-1}(\beta+\lambda)^{-a-\alpha}$. This is the Corollary A1 window. Thus even that corollary fails when $\sigma$ is learned.
+
+\begin{proof}
+Let $X$ have survival $t^{-1/8}$ for $t\ge1$. With probability $1/2$ draw $Y$ uniformly on $[-\tau,1-\tau]$; with respective probabilities $\tau/2$ and $(1-\tau)/2$ draw $-2X$ and $2X$. At zero the CDF equals $\tau$, and the local density is $1/2$ on $|z|\le a_\tau/2$. All observations are iid from this same law at every $n$.
+
+\emph{A forced choice between residual and difference size.}
+With probability tending to one, $\max_i |y_i|\le n^{24}$, by a union bound of order $n^{-2}$. Split the first $(r+1)\lfloor n/(r+1)\rfloor$ coordinates into disjoint groups of length $r+1$. In each, the event that the first value exceeds $n^4$ and the others lie in $[-1,1]$ has probability at least $c_{r,\tau}n^{-1/2}$. Independence makes the probability that no such group occurs at most $\exp(-c'_{r,\tau}\sqrt n)$. On the intersection of the two high-probability events a row of $Dy$ has magnitude at least $n^4-2^r\ge n^4/2$. Since $\|D(y-\theta)\|_\infty\le 2^r\|y-\theta\|_1\le 2^r Q(\theta)/a_\tau$, for every $\theta$ either
+\[
+ Q(\theta)\ge c_1 n^4,\qquad\text{or}\qquad
+ U(\theta):=\|D\theta\|_1\ge n^4/4,\qquad c_1=a_\tau/2^{r+2}.
+\]
+
+\emph{Evidence.} Write $Z$ for the integral of $\sigma^{-n}e^{-Q/\sigma}$ against the specified priors and $dv$. Restrict $\|v\|_2\le1$, $\|u\|_\infty\le1$. The latter has conditional probability $(1-e^{-\lambda})^m\ge1/2$ eventually, uniformly above the floor. The summation representation gives $\|Su\|_\infty\le C_r n^r$ there (each entry of $S$ is at most $C_r n^{r-1}$). Set $T_n=n^{25+r}$ and restrict $\sigma\in[T_n,2T_n]$, of IG probability at least $c T_n^{-a_\sigma}$. On the data event, $Q\le n(n^{24}+1+C_r n^r)\le T_n$ eventually. Consequently $Z\ge c' T_n^{-a_\sigma}(2T_n)^{-n}e^{-1}\ge e^{-C n\log n}$. Here and below constants may depend on the fixed model quantities.
+
+\emph{Vanishing evidence at small scales.} For each fixed $u,\sigma$, orthogonal projection gives
+\[
+ \int_{\R^r}e^{-Q(Nv+Su)/(2\sigma)}\,dv
+ \le \int_{\R^r}e^{-a_\tau\|v-N^\top(y-Su)\|_2/(2\sigma)}\,dv=C_{r,\tau}\sigma^r .
+\]
+This bound and IG negative moments also ensure propriety. On $Q\ge c_1n^4$, $\sigma\le n^2$, the other half of the likelihood exponential is bounded by $e^{-c_1n^2/2}$. On the remaining part $U\ge n^4/4$, and $\lambda U\sim\ga(m,1)$ under the conditional prior. Markov's inequality at $1/2$ gives probability at most $2^m e^{-\ell_n n^4/8}$, uniformly in $\lambda$. Thus the restricted evidence is at most
+\[
+ C_{r,\tau}\left(e^{-c_1n^2/2}+2^m e^{-\ell_n n^4/8}\right)
+ b_\sigma^{-(n-r)}\Gamma(a_\sigma+n-r)/\Gamma(a_\sigma).
+\]
+The last factor has logarithm $O(n\log n)$ by Stirling's formula. Division by $Z$ proves the scale conclusion on the data event, then in expectation by boundedness.
+
+\emph{The free intercept.} Write the polynomial coordinates as $t\mathbf1$ plus a polynomial perpendicular to $\mathbf1$, absorbing the fixed Jacobian in the flat measure. Conditional on the other coordinates and $\sigma$, the log density of $t$ is $-Q(\theta)/\sigma$ plus a constant and is $(n/\sigma)$-Lipschitz. A normalized log-Lipschitz density of constant $L'>0$ on the line has height at most $L'/2$: integrate $p(t+s)\ge p(t)e^{-L'|s|}$. For any $v$, splitting coordinates at $|v_i|=1$ and applying Cauchy--Schwarz gives
+\begin{equation}\label{eq:lone}
+ n^{-1}\|v\|_1\le \sqrt{\loss(v)}+\loss(v).
+\end{equation}
+On the unit trend ball, the sample mean of $\theta$ therefore lies in $[-2,2]$, an interval of length four in $t$. Conditional ball probability is at most $2n/\sigma$. Integrate over $\sigma>n^2$ and use the scale conclusion on its complement. This proves failure already at a fixed positive loss.
+\end{proof}
+
+\textbf{PROVED (uniformity over bounded laws).} Even restricting to bounded iid laws at each sample size cannot give uniformity with constants depending only on A/B and the floor. In the $n$th experiment replace $X$ by $\min(X,n^{24}/4)$ in the preceding construction. The margins stay fixed, the upper bound on the sample maximum is deterministic, and the stencil event still has probability at least $c_{r,\tau}n^{-1/2}$. The evidence and intercept bounds apply verbatim. The support bound grows with $n$ in this uniform counterexample. Pointwise contraction for a single fixed bounded law with a floor is a separate question.
+
+\textbf{PROVED (relation to the fixed-scale reduction).} At fixed $\sigma$, the unit-scale model uses $y/\sigma,\theta/\sigma$ and raw penalty $\sigma\lambda$. Its local CDF neighborhood has width $L/\sigma$; conversion to the original loss uses $\loss(\sigma v)\le\max(\sigma,\sigma^2)\loss(v)$ by the definition of $H$. B1 places posterior probability tending to one on $\sigma>n^2$; no fixed compact range of scales captures this example. A1 Proposition D excludes some unrestricted priors under bounded noise. It does not establish the necessity of the particular power in the floor. B1 excludes sufficiency of that floor over the larger A/B class at every fixed $\tau$.
+
+\head{B2. Identification of a working scale}{CONDITIONAL}
+At the true quantile vector let $s_n=n^{-1}\sum_i\E\rho_\tau(y_i-\ts_i)$. Whenever $0<s_n<\infty$, the unique population working scale at that vector is $s_n$. If $Q(\ts)/n\to s_0\in(0,\infty)$ in probability and the marginal trend posterior is consistent in $\loss$ in probability, then for every $\eta>0$,
+$\pn(|\sigma-s_0|>\eta\mid y)\to0$ in probability. In particular the first premise holds for iid residuals of finite first moment with $s_0=\E\rho_\tau(Y_i-\ts_i)$. A/B alone imply neither a finite $s_n$ nor calibration $s_n\underline f\ge f_*(k)$.
+\begin{proof}
+At $\ts$ the average expected negative log likelihood equals $\log\sigma+s_n/\sigma$ plus a constant. Its derivative is $(\sigma-s_n)/\sigma^2$. Each true quantile minimizes the expected check loss, by integrating $F_i(\ts_i+z)-\tau$ between $0$ and the shift $z$. Lipschitzness and \eqref{eq:lone} imply $|Q(\theta)-Q(\ts)|/n\le\sqrt{\loss(\theta-\ts)}+\loss(\theta-\ts)$. Thus the conditional posterior of $Q(\theta)/n$ concentrates at $s_0$ under the premises. Exactly,
+$\sigma\mid\theta,y\sim\ig(n+a_\sigma,b_\sigma+Q(\theta))$; equivalently $\sigma=(b_\sigma+Q(\theta))/X$ for a fresh independent $X\sim\ga(n+a_\sigma,1)$. Its mean and variance give $X/n\to1$ by Chebyshev. Combining the two bounds proves the assertion. The iid premise follows by the law of large numbers. B1 has $s_n=\infty$. Even at exactly correct ALD scale $s_0$, the density at its quantile is $\tau(1-\tau)/s_0$, so $s_0\underline f\le1/4$, whereas A1's sufficient threshold $f_*(k)=16(C_t+4)/M_1$ exceeds $64$ ($C_t>0$, $M_1\le1$). Thus the score equation does not supply L4b.
+\end{proof}
+
+\textbf{OPEN.} Whether a finite first moment and A/B suffice for the learned-scale floored contraction rate remains unresolved. B2 identifies the scale conditional on trend consistency; it cannot supply that missing consistency.
+
+\head{B3. Smallest half-mass ball as a frequentist estimator}{PROVED}
+Write $B(z,t)=\{\theta:\loss(\theta-z)\le t\}$. Let $\hat\theta(y)$ be a measurable center minimizing the radius $t$ needed for $\pn(B(z,t)\mid y)\ge1/2$, using the marginal trend posterior. Suppose that, for deterministic $R_n>0$ and $\delta_n\ge0$,
+$\E_{\ts}\pn(B(\ts,R_n)^c\mid y)\le\delta_n$. Then
+\[
+ \Prb_{\ts}\{\loss(\hat\theta-\ts)>8R_n\}\le2\delta_n .
+\]
+The definition uses no $R_n$, $V^*$, smoothness or truth. It inherits the model choices and conditions of the posterior theorem. This is a deviation guarantee, including when the truth and bounds depend on $n$.
+\begin{proof}
+$H$ is nondecreasing on $[0,\infty)$ and $H(2t)\le4H(t)$ for $t\ge0$, from the minimum formula. Hence $H(a+b)\le4\max\{H(a),H(b)\}\le4(H(a)+H(b))$. Except on an event of probability $\le2\delta_n$ by Markov's inequality, the true ball has mass strictly greater than $1/2$. The minimizing radius is at most $R_n$, and any minimizing half-mass ball intersects the true ball. Apply the coordinate inequality through any point of intersection, then average.
+
+For existence and measurability, the trend posterior is a Borel probability kernel on $\R^n$ with an everywhere-positive Lebesgue density up to null sets, by the normalized conditional difference law, common flat measure, positive likelihood, and propriety. Each ball boundary has Lebesgue measure zero: after fixing $n-1$ coordinates the remaining equation has at most two roots since $H$ strictly increases in absolute value. For fixed $y$, ball mass is continuous in $(z,t)$ by dominated convergence, strictly increasing from zero to one in $t\ge0$ (every nonempty open annulus has positive mass). The unique median radius $t_y(z)$ is continuous in $z$ by bracketing its level with two radii. It tends to infinity as $\|z\|_2\to\infty$: a ball of fixed radius is a translate of a bounded set and its probability tends to zero by tightness. Thus its minimizers are nonempty and compact. For detail on selection, $t_y(z)$ at fixed $z$ is measurable by rational radius approximation; its infimum over all centers equals the infimum over rational centers. Select the first integer cube $[-j,j]^n$ whose minimum equals this infimum, computing each cube minimum over its rational points. Repeatedly select the first closed dyadic subcube with the same minimum. These are measurable choices from finite or countable lists. Their nested centers converge to a measurable minimizer by continuity. This also handles ties.
+\end{proof}
+
+\textbf{PROVED (rates transferred).} In A1 Theorem A take $R_n=M_0(1+B)e_o^2$, $\delta_n=C_0/(ne_o^2)$, under precisely its fixed-scale floor, oracle-window, size, and, when triggered, L4 conditions. For Corollary A1 take $R_n=Mn^{-1+1/(2r)}$, $\delta_n=Cn^{-1/(2r)}$ under A/B, bounded $V^*$ and the floor window alone. For Corollaries A2--A3 the same substitution transfers their discrete Sobolev, variation-dependent and polynomial bounds respectively, including their restrictions on $B_S,V^*,x_n$ and the prior. In A2 Claims 7 and 7b take $R_n=M/h$, $\delta_n=Ch/n$ at each of the three classes in the theorem sheet, under the respective noise conditions. In each case applying B3 gives threshold $8R_n$, failure probability $2\delta_n$. This directly proves the rate in probability whenever $\delta_n\to0$.
+
+\head{B4. Rates for the fixed-Gamma marginal MAP under A/B}{FALSE}
+A MAP here maximizes the trend density with respect to Lebesgue measure after integrating hyperparameters. For raw $\lambda\sim\ga(a,b)$ with fixed shape and rate $a,b>0$, its criterion, up to constants, is
+\[
+ F(\theta)=L_y(\theta)+(m+a)\log(b+U(\theta)),
+\qquad\text{where}
+\]
+\[
+ L_y(\theta)=
+ \begin{cases}
+ Q(\theta)/\sigma_0 &\text{fixed }\sigma_0>0,\\
+ (n+a_\sigma)\log(b_\sigma+Q(\theta)) &\text{independent IG scale integrated out}.
+ \end{cases}
+\]
+In particular this is a logarithmic, nonconvex roughness penalty. For both scale treatments A/B admit fixed iid residual laws and truths with bounded $V^*$ for which every global MAP fails consistency. Thus no uniform oracle-free vanishing rate follows for this MAP from A/B.
+\begin{proof}
+The Gamma integral of $\lambda^{m+a-1}\exp[-(b+U)\lambda]$ is proportional to $(b+U)^{-(m+a)}$. The scale integral is proportional to $(b_\sigma+Q)^{-(n+a_\sigma)}$. The objectives are continuous and coercive since $Q(\theta)\ge a_\tau\|y-\theta\|_1$ and the log penalty is bounded below. They attain their minima.
+
+\emph{Fixed scale.} For any minimizer and coordinate $i$, put $t=|y_i-\hat\theta_i|$. Changing just that coordinate to $y_i$ decreases $Q$ by at least $a_\tau t$ and increases $U$ by at most $2^r t$ (the maximum column $\ell_1$ norm of $D$ is at most $2^r$). Optimality gives
+\[
+ a_\tau t/\sigma_0\le(m+a)\log(1+2^rt/b).
+\]
+It follows that $t\le Cn\log n$ for all sufficiently large $n$, uniformly in data: $\log(1+ct)/t$ is decreasing for $t>0$, and at $Cn\log n$ the inequality fails for sufficiently large fixed $C$. Under B1's iid law at $\ts=0$, $\max_i y_i>n^4$ with probability tending to one. One fitted coordinate then exceeds $n^4-Cn\log n$, forcing divergent $\loss$.
+
+\emph{A separation fact for the IG case and B5.} Set $f_i=(i/n)^r$, whose $r$th differences are $r!n^{-r}$, so $V^*\le r!$. Put $l=\lfloor n/(r+1)\rfloor$. Use the contrast $g$ with successive stretches of length $l$ having values $(-1)^{r-j}\binom rj$ for $0\le j\le r$, and zero elsewhere. Its sum against any degree-$<r$ polynomial is zero, and $g^\top f=l\,r!(l/n)^r\ge c_r n$ for large $n$: these follow by differencing the polynomial with step $l$ at each of the first $l$ indices. Since $\|g\|_\infty\le2^r$, \eqref{eq:lone} gives $|g^\top(\theta-f)|\le 2^rn(\sqrt\eta+\eta)$ if $\loss(\theta-f)\le\eta$. Fix $\eta>0$ small enough that $g^\top\theta\ge c_r n/2$ there. As $g^\top\theta=g^\top Su$ and $\|Su\|_\infty\le C_r n^{r-1}U$, every such $\theta$ satisfies $U\ge c'_r n^{1-r}$. Also $\|\theta\|_1\le Cn$ there.
+
+\emph{Scale integrated out.} Take $\ts=f$ and add iid errors of the form in B1, now with Pareto survival $t^{-1/[2(r+4)]}$. The margins are identical. With probability tending to one at least one observation exceeds $n^{r+4}$ (each has probability at least $c n^{-1/2}$), so $Q(0)\ge a_\tau n^{r+4}$. On the whole small ball just described $|Q(\theta)-Q(0)|\le Cn$. The maximum improvement $L_y(0)-L_y(\theta)$ there is at most $C'n^2/Q(0)$, using $-\log(1-z)\le2z$ for $0\le z\le1/2$. Meanwhile the added penalty relative to zero is at least $(m+a)\log(1+c'_rn^{1-r}/b)\ge c'' n^{2-r}$. This strictly exceeds the improvement for large $n$. All minimizers therefore lie outside that fixed ball with probability tending to one.
+\end{proof}
+
+\head{B5. The two-level Gamma and floor marginal modes}{PROVED}
+Write $I_m(t)=\int\lambda^m e^{-\lambda t}G_n(d\lambda)$. The general marginal MAP minimizes $L_y(\theta)-\log I_m(U)$ with $L_y$ from B4, using the density defined by the prior integral. For the two-level Gamma with fixed $(a,\alpha,\beta)>0$, whenever $m\ge\alpha$, the density is infinite on every polynomial and finite elsewhere. This also holds for its joint truncation above the floor. A MAP based on this density cannot achieve a uniform rate over nonpolynomial BV truths. Even among floor priors with finite moments and the Corollary A1 window, a uniform MAP result fails at bounded noise.
+\begin{proof}
+The normalized difference density supplies $\lambda^m$; all Jacobians and $2^{-m}$ are independent of $\lambda,\theta$. The hierarchy $\lambda\mid b'\sim\ga(a,b')$, $b'\sim\ga(\alpha,\beta)$ has marginal density proportional to $\lambda^{a-1}(\beta+\lambda)^{-a-\alpha}$ by the Gamma integral. Thus $I_m(0)=\infty$ iff $m\ge\alpha$, also after truncating at any finite floor. For $t>0$, $\lambda^m e^{-t\lambda}$ is bounded. Both likelihood factors are positive and finite at each polynomial. For the canonical extended density every polynomial therefore maximizes it, and none lies in the $\eta$-ball of the sampled $x^r$ truth proved in B4. Densities can be redefined on this nullspace without changing the posterior; an arbitrary density version has no invariant pointwise MAP.
+
+For a finite-moment example take $G_n=\tfrac12\delta_{\ell_n}+\tfrac12\delta_{\Lambda_n}$ with $\Lambda_n=e^{n^2}$ for all large $n$. It satisfies L1, L3 and gives the near-floor window mass at least $1/2$. At $\ts=f$ from B4 take iid uniform errors on $[-\tau,1-\tau]$. They satisfy A/B, and $Q(0)\le Cn$ deterministically. For both scale treatments, $L_y(0)-\inf_\theta L_y(\theta)\le C'n\log n=:J_n$ uniformly on these data. A global mode exists by continuity, positivity and coercivity, and its objective relative to zero implies $I_m(U)/I_m(0)\ge e^{-J_n}$. The two-point formula also gives
+\[
+ I_m(U)/I_m(0)\le(\ell_n/\Lambda_n)^m+e^{-\Lambda_n U}.
+\]
+The first term is less than $e^{-J_n}/2$ eventually, so $U\le(J_n+\log2)/\Lambda_n$. This contradicts the necessary $U\ge c'_r n^{1-r}$ throughout the $\eta$-ball. In particular, at fixed scale A1 Corollary A1 gives contraction of this very posterior while its mode stays away from the truth.
+\end{proof}
+
+\textbf{OPEN.} A faster point-estimation bound for particular well-behaved finite-moment floor priors, or a marginal-MAP rate for the fixed Gamma at a suitably restricted finite-moment noise law, requires separate optimization analysis. For a point mass on $\lambda$, $-\log I_m(U)=\lambda U+\mathrm{constant}$ recovers the ordinary penalized objective at fixed scale. Given a nondegenerate mixture with finite tilted moments at $t>0$, its penalty has derivative $\E_t\lambda$ and second derivative $-\mathrm{Var}_t(\lambda)$ by differentiating $I_m$ under the exponential tilt proportional to $\lambda^m e^{-t\lambda}G_n(d\lambda)$. These identities do not select an oracle tuning parameter.
+
+\head{B6. Full-BV Padilla exponent}{FALSE for window-thick posteriors; OPEN for the center}
+Under exact ALD with either the true fixed scale or the specified IG prior, a global penalty posterior with
+$G_n([h^r,2h^r])\ge e^{-B n/h}$ at $h=n^{(2r-1)/(2r)}$ cannot contract over the full bounded-$V^*$ class at squared rate $n^{-2r/(2r+1)}$, even with the Padilla logarithmic factor. This includes the untruncated two-level Gamma. A1 C3 asks the broader question for arbitrary global penalty laws. A2 Claim 8b settles the window-thick case; the unrestricted question remains OPEN. B3 supplies the slower working-order rate for the frequentist center on full BV under A1's conditions and the faster Sobolev exponent on the respective smaller classes. Whether this center or another specified estimator extracted from this posterior attains the faster rate on full BV without oracle tuning is OPEN here.
+\begin{proof}
+Apply A2 Claim 8b (single-knot lower bound, with complete proof in the Phase 1 draft) with $s=r$. At $\ts_i=(i/n-1/2)_+^{r-1}/(r-1)!$ one has $1\le V^*\le C_r$ eventually and $\E\pn(\loss(\theta-\ts)\le c/h\mid y)\le Ch/n$ for fixed $c>0$. Since $n^{-2r/(2r+1)}(\log n)^{1/(2r+1)}=o(1/h)$, even a fixed multiple of the proposed faster radius encloses vanishing posterior mass on this truth. A/B include the exact ALD law. The beta-prime window has log cost $O(\log n)$ by the same marginal density as in B5. The estimator upper bounds follow by B3. The posterior lower bound measures spread around the truth; it gives no lower bound on the error of the center. For instance, any centrally symmetric one-dimensional normal distribution centered at zero has its smallest half-mass interval centered exactly at zero, however wide the interval (its centered interval maximizes mass at fixed length by symmetry and decreasing density). Thus a new bound on center error is needed for the faster frequentist conclusion.
+\end{proof}
+
+\end{document}
