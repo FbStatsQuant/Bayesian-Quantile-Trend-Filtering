@@ -112,3 +112,25 @@ Felipe: "all agents in Theory at high reasoning, nothing above it."
 - **Astra A2's thread.** Reconfigured to reasoningEffort high on 2026-12-01 with `t3_thread_configure`, so continuations sent to it inherit high.
 - **Fable A1.** Launched at max before this order. It is left running untouched while HQ asks Felipe whether to let it finish or restart it at high. Before any later task is sent to Fable's thread, set its effort to high with `t3_thread_configure`, or spawn a new task at high.
 - **The Theory manager session** stays at high.
+
+## 8. Owner priority order (2026-12-01 ~23:40Z, via HQ, verbatim)
+
+Felipe: "all results will be re run top to bottom but i need the theorem worked out first, even if the sampler were dogshit, the clear circularity of Padilla wrt oracle means the problem of quantiles has not been properly solved, not even for the frequentist part, let alone the Bayesian approach, so that is a glaring open theoretical problem, without that theorem perfectly worked out makes little difference if the sampler is MCMC correct or not"
+
+What it means for T-11 (the head's reading, confirmed with HQ):
+1. **The theorem is the priority of the whole project.** Sampler and simulations wait for it.
+2. **The target is the oracle circularity.** It is Padilla's c > c_{1,ε}, where λ carries V*^{-(2r-1)/(2r+1)}. It is unresolved even for the frequentist estimator.
+3. **The main theorem is the general quantile problem**, under Assumptions A/B, not exact ALD noise.
+   - The WRITEUP leads with the oracle-free general-noise statement: A1 Thm A, Cor A1–A3, with σ fixed and a floor ℓ_n = κn^{r−1/2} for any constant κ > 0.
+   - It then states what is proved necessary: some condition beyond L1–L2 (A1 Props C, D; A2 Claim 5).
+   - Then what is open: the weakest sufficient condition; σ learned under A/B with a floor; rates on the full BV class beyond the posterior's n^{−(2r−1)/(2r)} (A2 Claim 8b, A1 C3).
+   - Version 1 (exact ALD, σ learned, no floor) becomes the well-specified special case.
+4. **The frequentist side gets its own section.**
+   - Does the Bayesian theorem give an oracle-free frequentist estimator? For example the posterior ball-center estimator, the posterior mode, or the λ the hierarchy selects.
+   - Each item is labelled PROVED, OPEN or FALSE.
+5. **"Perfectly worked out"** means complete proofs, with zero substantiated claims from a clean review round (three blind reviewers and a judge). Rigour comes before speed.
+
+Assignments:
+- **Fable:** the merge, restructured as in item 3, plus the frequentist section as an outline.
+- **Astra (Phase 2b, now):** σ learned under A/B with a floor, and the frequentist corollaries. Output `drafts/A2b_astra.tex` and `.pdf`.
+- **Cross-audit:** Astra audits Fable's merge, and Fable audits Astra's 2b. Then round 1.
