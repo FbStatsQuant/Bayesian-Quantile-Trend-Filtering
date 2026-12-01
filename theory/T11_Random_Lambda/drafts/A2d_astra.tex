@@ -1,0 +1,143 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.88in]{geometry}\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\newcommand{\R}{\mathbb R}\newcommand{\E}{\mathbb E}\newcommand{\Prb}{\mathbb P}
+\newcommand{\ts}{\theta^*}\newcommand{\loss}{\Delta_n^2}\newcommand{\pn}{\Pi_n}
+\newcommand{\floorp}{\ell_n}\newcommand{\ga}{\mathrm{Gamma}}\newcommand{\ig}{\mathrm{IG}}
+\newcommand{\head}[2]{\subsection*{#1 \quad{\normalfont\small\textbf{#2}}}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}\small PRE-REVIEW \quad T-11, Phase 2d \quad Adviser 2 (Astra)\\[4pt]
+{\Large\bfseries An oracle inequality with learned working scale}\\[2pt]
+{\large Quantile margins and a prior tail on effective dimension}
+\end{center}
+
+\textbf{Result.} With the Phase 2c moment bound, a floor and a sufficiently fast exponential prior tail on $K(\lambda)=n\lambda^{-1/r}$ give A1's oracle inequality when $\sigma$ is learned. Only the comparison window needs prior mass. A truncated Gamma prior on $K$ with sufficiently large fixed rate gives the three adaptive rates of A1 Corollaries A2--A3. A rate growing slowly to infinity removes knowledge of the tail threshold and yields the stated multiplicative loss in squared radius.
+
+\begin{center}\small\begin{tabular}{@{}llp{.65\linewidth}@{}}\toprule
+Claim & Status & Statement\\\midrule
+D1 & PROVED & The target window alone localizes the posterior scale and supplies a denominator simultaneously over a fixed compact interval.\\
+D2 & PROVED & One raw prior tail bounds the intermediate-penalty numerator at both endpoints strongly enough for the same denominator.\\
+D3 & PROVED & The learned-IG posterior satisfies the oracle inequality under the compact-scale version of L4a.\\
+D4 & PROVED & Truncated Gamma on $K$ gives the Sobolev, variation-dependent, and polynomial rates, with their stated ranges and probability bounds.\\
+D5 & OPEN & Whether a slower prior tail, including the floored beta-prime without further calibration, gives these faster rates under the same noise assumptions.\\\bottomrule
+\end{tabular}\end{center}
+
+\paragraph{Model and assumptions.} Fix $r=k+1\ge2$, $\tau\in(0,1)$, and independent observations with $\tau$-quantiles $\ts_i$ satisfying the paper's local lower and upper CDF increment bounds A/B with constants $L,\underline f,\bar f$. Write $D=D^{(r)}$, $V^*=n^{r-1}\|D\ts\|_1\le\bar V$, $\|g\|_n^2=\|g\|_2^2/n$ and $\loss(g)=n^{-1}\sum_i\min(|g_i|,g_i^2)$. Let $Q(\theta)=\sum_i\rho_\tau(y_i-\theta_i)$ with $\rho_\tau(z)=z(\tau-\mathbf1_{\{z<0\}})$, $Q_*=Q(\ts)$, $d=n^{1/(2r)}$. Assume $\Prb(Q_*/n>H)\le C_H/d$ for fixed $H,C_H$. A2c C3 proves this, for instance, under a uniform $1+1/(2r)$ moment of the errors or its averaged weak-moment version. The trend prior $\nu(d\theta)$ mixes independent $\mathrm{Laplace}(0,1/\lambda)$ differences over $\lambda\sim G_n$ with common flat polynomial coordinates. Independently $\sigma\sim\ig(a_\sigma,b_\sigma)$ with fixed positive parameters; the likelihood is $\sigma^{-n}\exp[-Q(\theta)/\sigma]$ up to a common factor.
+
+For a deterministic comparison penalty $\lambda^*>0$ (allowed to depend on the truth), set
+\[
+ e_o^2=(\lambda^*)^{-1/r}
+ +\min_{g\in\R^n}\{\|\ts-g\|_n^2+(\lambda^*)^2\|Dg\|_2^2/n\},\qquad x=4ne_o^2 .
+\]
+Assume for all sufficiently large $n$ that $4\le x\le C_x d$ and $(1+B_n)x\le C_x d\log n$. A1's original size restriction $(1+B_n)x\le C_xd$ suffices. The slightly larger budget permits a slowly growing Gamma rate in all three corollaries. Require:
+\begin{itemize}\setlength\itemsep{0pt}
+\item[(L1--3)] $G_n$ is a data-free probability supported on $[\ell_n,\infty)$, $\ell_n=\kappa n^{r-1/2}$, $\kappa>0$ fixed. For some fixed $q\ge1$ and some $B_n\ge0$,
+$G_n([\lambda^*/q,\lambda^*])\ge\exp(-B_n x/4)$.
+\item[(L4a)] Choose fixed $A>0,C_G>0$ and positive rates $b_n$. When $K(\ell_n)>Ax$, require $G_n(K>z)\le C_Ge^{-b_n z}$ for every $z\ge Ax$ and
+\begin{equation}\label{eq:l4}
+ b_n\ge \max_{s\in\{s_-,s_+\}}s^{-1/r}b_*(k,s\underline f),
+ \qquad b_n A/2\ge D_0+B_n/4+2 .
+\end{equation}
+Here $b_*$ is A1's under-smoothing lemma threshold. The constants $s_\pm,D_0$ are specified in D1 independently of the tail and of $B_n$. When the region is empty, no L4 condition is imposed. $A$ can be increased by any fixed amount: this shrinks the region requiring the tail bound.
+\end{itemize}
+
+\head{D3. The learned-scale oracle inequality}{PROVED}
+Under these assumptions there exist $M,C,n_0$ such that, for $n\ge n_0$,
+\[
+ \E_{\ts}\pn\{\loss(\theta-\ts)>M(1+B_n)e_o^2\mid y\}
+ \le {C}/{(ne_o^2)}.
+\]
+The constants may depend on the fixed displayed assumptions, including $A,C_G,\kappa,q$, the margin, moment and IG constants, $\bar V,r,\tau,C_x$, and the onset of the hypotheses. They are uniform in the admissible truth, target, $B_n$ and $b_n$ at each $n$. Neither $e_o$ nor $\lambda^*$ enters the estimator or prior specification. The proof follows in D1--D3.
+
+\head{D1. Compact localization and a common denominator}{PROVED}
+Use the restricted prior measure in A1's denominator lemma with the stated $\lambda^*,q$ in raw coordinates. Its support satisfies $\|\theta-\ts\|_2^2\le5x/4$, and its mass is at least
+\[
+ V_r(\sqrt x/2)^r\exp[-(C_{\rm pr}+ B_n/4)x],
+ \qquad C_{\rm pr}=C_{\rm sb}(1+q)+1/2 ,
+\]
+where $V_r$ is unit ball volume and $C_{\rm sb}$ the centered small-ball constant. Its mass is $\ge e^{-o(n)}$ uniformly under the size restriction. This applies regardless of its distance from the floor.
+
+\begin{proof}
+The mass and support are exactly the prior part of A1's denominator proof using L1--L3. For coarse localization integrate this restricted measure on $\sigma\in[1,2]$. On $Q_*/n\le H$ we have $Q(\theta)\le nH+\sqrt{5nx/4}$. Thus the raw evidence is $\ge e^{-(H+4)n}$ for large $n$ (the fixed positive IG interval probability, $2^{-n}$ and prior cost are absorbed). Let $c>0$ be the A2c C1 stencil constant: except with probability $\le e^{-c'n}$, every $\theta$ has either $Q(\theta)\ge cn$ or $\|D\theta\|_1\ge cn$. This follows from independence on disjoint difference stencils and separated quantile tails under A/B. Fix $s_+>1$ sufficiently large that $\log s_+>H+7$. Fix $0<s_-<\min(1,c/2)$ so small that $c/(2s_-)+\log s_->H+7$. These choices precede choosing a prior tail. A2c C1's integration over the $r$ flat coordinates bounds the raw large-scale numerator by $C s_+^{r-n}$, and the part below $s_-$ with $Q\ge cn$ by $C s_-^{r-n}e^{-cn/(2s_-)}$. The complementary small-scale part is bounded by $2^{n-r}e^{-cn\ell_n/2}\exp[O(n\log n)]$ since $\lambda\|D\theta\|_1$ has conditional $\ga(n-r,1)$ law. Division gives exponentially small scale leakage on the stated good data. Its expected value is $O(1/d)$ after adding the data exceptions. This reasoning uses raw evidence and never assumes trend consistency.
+
+For the compact interval write $Z_t(E)=\int_E e^{-t(Q-Q_*)}\,d\nu$ and normalize the restricted measure to a probability. Its average excess loss $\bar L$ has expectation $\le(5/4)C_1 x$ and variance $\le5x/4$, where $C_1=\max\{\bar f/2,1/L\}$, by A1's integrated check-loss bounds and independence. Except with probability $\le5/(4x)$, $\bar L\le ((5/4)C_1+1)x$. Jensen, simultaneously for every $s\in[s_-,s_+]$, gives
+\begin{equation}\label{eq:den}
+ Z_{1/s}(\R^n)\ge V_r(\sqrt x/2)^r e^{-(D_0+B_n/4)x},
+ \qquad D_0=C_{\rm pr}+\{(5/4)C_1+1\}/s_- .
+\end{equation}
+This completes D1, without an additional floor window.
+\end{proof}
+
+\head{D2. Intermediate penalties at both temperatures}{PROVED}
+At a fixed endpoint $s$ change to $y'=y/s$, $\theta'=\theta/s$, $\lambda'=s\lambda$. The rescaled prior $G'_n$ is the pushforward by $\lambda\mapsto s\lambda$, and the flat-coordinate factor in $Z_{1/s}$ is $s^r$. Put $x_s=4n e_{o,s}^2$ for the rescaled truth and target $s\lambda^*$. Define
+\[
+ l_s=\min(1,s^{-2},s^{-1/r}),\qquad u_s=\max(1,s^{-2},s^{-1/r}).
+\]
+Then $l_s x\le x_s\le u_s x$. Indeed the spread is multiplied by $s^{-1/r}$. Substituting $g'=g/s$ in the bias functional multiplies its error term by $s^{-2}$ and leaves its difference term unchanged. In what follows it suffices to consider $x$ larger than a fixed constant ensuring $x_s\ge4$ at both endpoints; for smaller $x$ the theorem holds by increasing $C$.
+
+\begin{proof}
+Let $c_{\rm op}$ be A1's spline operator constant. For endpoint $s$ fix
+\[
+ A_s=\max\{r,2,c_{\rm op}^{1/r}, A/(s^{1/r}l_s)\},
+ \qquad K'=n(\lambda')^{-1/r}=s^{-1/r}K(\lambda).
+\]
+Then $K'>A_s x_s$ implies $K>Ax$. For $z\ge A_s x_s$ the induced tail is $\le C_G\exp[-b_n s^{1/r}z]$ under L4a, or is zero if the raw region is empty. The rescaled lower margin constant is $s\underline f$. By \eqref{eq:l4} the exponential rate clears A1's threshold there. Equivalently the sufficient raw threshold is $s_-^{-1/r} b_*(k,s_-\underline f)$, as the explicit $b_*$ is nonincreasing in the margin. The factor $s_-^{-1/r}$ arises because the prior is specified in raw penalty units.
+
+Apply A1's under-smoothing lemma (i)--(ii) with cutoff $A_sx_s$ at this endpoint, with its fixed compact localization set $\mathcal K_s$ in rescaled coordinates. On data events of exception $O(1/x_s)+O(\log n/n)=O(1/x)$, the restricted integral has the following \emph{expected numerator bound with the event indicator}:
+\[
+ C_s C_G \exp[-b_n s^{1/r} A_s x_s/2]
+ \ \le\ C_s C_G \exp[-(D_0+B_n/4+2)x].
+\]
+The factor $s^r$ has been absorbed in $C_s$. More explicitly, A1 bounds the conditional integral in $\mathcal K_s$ at dimension $K'$ on these events in expectation by $C_s e^{c_s K'}$, $c_s=b_*(k,s\underline f)/2$. Integrating by parts using the transformed prior tail and $b_ns^{1/r}\ge2c_s$ gives the first bound. The second uses $s^{1/r}A_s x_s\ge Ax$ and \eqref{eq:l4}. Empty endpoint regions contribute zero. This bound pays the \emph{same} denominator exponent \eqref{eq:den} at both endpoints, even when $B_n$ grows.
+\end{proof}
+
+\head{Completion of D3}{PROVED}
+\begin{proof}
+Write $\underline f_s=s\underline f$. In rescaled coordinates with $K'\le A_s x_s$, apply the localization and balls-and-shells lemmas in A1's proof of Theorem A. We record the estimates and sizes to justify use with growing $B_n$. The localization set has outside integral on the good event bounded by a polynomial in $n$ times $e^{-c_s n\rho_n^2}+e^{-c_s n}$, with $\rho_n^2=n^{-(2r-1)/(2r+1)}\log n$. Since $n\rho_n^2\gg d\log n$, this is $o(e^{-(D_0+B_n/4+2)x}/x)$ uniformly under the size assumptions. The localization event has exception $O((n\rho_n^2)^{-1})$.
+
+Choose the first shell multiplier $m_0=M_s(1+B_n)$ with $M_s$ a sufficiently large fixed constant to be specified by the bounds below. Use $J=\lfloor(\underline f_s^2/128)m_0 x_s\rfloor-r$. For large enough fixed $M_s$ the A1 inequalities give $J\asymp m_0 x_s$, $J\le n-r$ since $m_0x_s=O(d\log n)$. With $\xi=x_s$ its score and truth cross-term event has exception $O(1/J+1/n+1/x_s)=O(1/x)$. In detail the spline projector bounds the truth residual by $\sqrt{x_s}$ using $J\gtrsim m_0x_s$ and $(s\lambda^*)^{-1}\le(x_s/(4n))^r$, as in A1's Theorem A. The fine-score variance factor is bounded by $4\beta_J\le C_s A_s^{2r}m_0^{-(2r-1)}x_s\le x_s$; the maximal-score moment condition follows since its squared ratio with the penalty is $O(x_s\log n/n)=o(1)$. These are precisely the size uses in the shell lemma. The coarse-score term is $\le(\underline f_s/8)a x_s$ whenever $a\ge m_0$. Consequently for the shell $a=2^j m_0$, $j\ge0$, the expected numerator with the event indicator is bounded by
+\[
+ C_s V_r(2a x_s)^{r/2}\exp[-(\underline f_s/8)a x_s+2x_s].
+\]
+This holds uniformly for $K'\le A_s x_s$ and integrates against the transformed probability prior. Increasing $M_s$ using $l_s,u_s,D_0,\underline f_s$ makes the sum over $j$ at most $C_s V_r(\sqrt{x}/2)^r e^{-(D_0+B_n/4+2)x}$. Indeed absorb the polynomial in $a$ into half the negative linear exponent (uniformly for $x_s\ge4$), then sum the geometric tail, using $x_s\ge l_s x$ and $2x_s\le2u_sx$. The large fixed multiplier dominates both $D_0$ and the coefficient $1/4$ of $B_n$. Within the localization set these shells cover rescaled trend loss $>m_0 x_s/n$. Since $\loss(sz)\le\max(s,s^2)\loss(z)$, a common original bad set $E=\{\loss(\theta-\ts)>M(1+B_n)e_o^2\}$ is covered at either endpoint for sufficiently large fixed $M$.
+
+Intersect the good events of the two endpoints with D1's common denominator event. On this event convexity in inverse scale gives $\sup_{s\in[s_-,s_+]} Z_{1/s}(E)\le Z_{1/s_-}(E)+Z_{1/s_+}(E)$. Divide by \eqref{eq:den}, take expectation and use the outside, shell and D2 estimates. Since $x\ge4$, the intermediate term divided by the flat volume costs at most a fixed constant. The resulting compact posterior bound is $O(e^{-x}+1/x)$. Add the expected scale leakage $O(1/d)=O(1/x)$ using $x\le C_xd$. This proves D3. In particular only the target window is required for the general result.
+\end{proof}
+
+\head{D4. A concrete prior and the three adaptive corollaries}{PROVED}
+Let $K=n\lambda^{-1/r}$ have a $\ga(v,\beta_n)$ law (shape--rate, fixed $v>0$) conditioned on $0<K\le K(\ell_n)$. This is A1's P4 in the original data units. Either take a fixed rate $\beta\ge1$ with
+\begin{equation}\label{eq:rate}
+ \beta\ge 2\max_{s\in\{s_-,s_+\}}s^{-1/r} b_*(k,s\underline f),
+\end{equation}
+or take a deterministic $\beta_n\to\infty$, $1\le\beta_n\le \log n$ eventually. In the fixed-rate case put $F_n=1$; in the growing-rate case put $F_n=\beta_n$. For the fixed rate the radius multiplier can depend on $\beta$. In the growing-rate case no noise bound is used to choose the prior; the theorem's threshold in $n$ can depend on the noise constants and the sequence. Under the standing A/B and empirical moment-tail assumptions, for the respective classes in the following table there are $M,C,n_0$ such that
+\[
+ \E_{\ts}\pn\{\loss(\theta-\ts)>M F_n R_n\mid y\}\le C/(nR_n),\qquad n\ge n_0 .
+\]
+\begin{center}\small\begin{tabular}{@{}ll@{}}\toprule
+Truth and range & Squared rate $R_n$\\\midrule
+$n^{r-1/2}\|D\ts\|_2\le B_S$, fixed $B_S>0$
+ & $B_S^{2/(2r+1)}n^{-2r/(2r+1)}$\\
+$(\log n)^{2r}n^{-1/2}\le V^*\le1/(4\kappa)$
+ & $(V^*)^{1/r}n^{-1+1/(2r)}$\\
+$D\ts=0$, any $(\log n)^2\le z_n\le(2\kappa)^{-1/r}d$
+ & $z_n/n$\\\bottomrule
+\end{tabular}\end{center}
+The same fitted law covers all rows. The table uses A1's truth classes, including its \emph{discrete} Sobolev condition. For the first row $C/(nR_n)$ is of order $n^{-1/(2r+1)}$ for fixed $B_S$.
+\begin{proof}
+Let $Y\sim\ga(v,\beta_n)$ before truncation. For $\beta_n\ge1$ and $K(\ell_n)=\kappa^{-1/r}d\to\infty$ the conditioning event has probability $\ge1/2$ eventually, uniformly (for example use $\E Y\le v$). Markov at $\beta_n/2$ gives $G_n(K>z)\le 2^{v+1}e^{-\beta_n z/2}$ for every $z\ge0$. Thus $b_n=\beta_n/2$. For $q=2$, let $u=K(\lambda^*)$. If $\lambda^*/2\ge\ell_n$, the window corresponds to $[u,2^{1/r}u]$ in $K$. For all $\beta_n u\ge1$, integration of the Gamma density gives
+\[
+ G_n([\lambda^*/2,\lambda^*])\ge c_{v,r}(\beta_n u)^v e^{-2^{1/r}\beta_n u}.
+\]
+Indeed after writing $K=uz$ the integral is over $1\le z\le2^{1/r}$; the factor $\int z^{v-1}dz/\Gamma(v)$ is fixed. Truncation can only increase this mass. Since $u\le ne_o^2=x/4$, L2 holds with $B_n=C_{v,r}\beta_n$ whenever $u\ge1$, choosing $C_{v,r}$ large enough to absorb $-\log c_{v,r}$. A single fixed $A$ can then enforce $b_n A/2\ge D_0+B_n/4+2$ for every $\beta_n\ge1$. Condition \eqref{eq:rate} supplies the other part, eventually also for any diverging rate. The constants defining $A$ and $s_\pm$ enter only the proof; \eqref{eq:rate} is a sufficient noise-dependent restriction on the \emph{fixed} Gamma rate.
+
+For the discrete Sobolev row choose $\lambda^*=B_S^{-2r/(2r+1)}n^{2r^2/(2r+1)}$. Then $u=nR_n$, $R_n=(\lambda^*)^{-1/r}$. Choosing $g=\ts$ in the bias functional adds at most $(\lambda^*)^2 B_S^2n^{-2r}=R_n$, so $x/4\in[u,2u]$. The class implies $V^*\le B_S$ by Cauchy--Schwarz. For fixed $B_S>0$, $\lambda^*/(2\ell_n)\to\infty$, $u\to\infty$, and $u=O(d)$.
+
+For the variation row take $\lambda^*=n^{r-1/2}/V^*$. Its stated range gives $\lambda^*\ge4\ell_n$, $u=nR_n\ge(\log n)^2$ and $u=O(d)$. In particular $\lambda^*=(n/u)^r\le(n/2)^r$ and $\lambda^*\ge r^r$ eventually. A1's bias lemma (b) bounds the bias by $C_{bv}(V^*)^2(\lambda^*)^{2-1/r}n^{-(2r-1)}=C_{bv}R_n$. Thus $x/4$ is between $u$ and $(1+C_{bv})u$, uniformly in the stated range. Finally for $D\ts=0$ take $\lambda^*=(n/z_n)^r\ge2\ell_n$. The bias vanishes, so $x/4=u=z_n=nR_n$. In every case $x\le C_xd$ and $(1+B_n)x\le C'_x d\log n$ (enlarge the common constant). Substitution in D3 proves all three bounds. All comparison penalties in this paragraph are used for verification only.
+\end{proof}
+
+\textbf{PROVED (calibration and scope).} A2b B2 establishes that the scale-score identity does not \emph{imply} L4b. In general it does not preclude L4b either. At the median the mixture giving weight $1/2$ to the uniform law on $[-1,1]$ and $1/4$ to each of $\pm T$, $T>2$, has local slope $\underline f=1/4$ and mean check loss $s_0=T/4+1/8$. Thus $s_0\underline f$ is unbounded in this family; each individual law is bounded. D1--D4 use only L4a and hold for every fixed $\tau\in(0,1)$.
+
+\textbf{OPEN (D5).} D3 uses a stronger raw prior tail if $s_-$ is small. Sharpness of its sufficient threshold, and learned-scale adaptation at these faster targets for the floored beta-prime under the moment condition alone, remain open. The proof does not infer that one of these sufficient exponential tails is necessary.
+
+\end{document}
