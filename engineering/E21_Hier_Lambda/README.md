@@ -49,6 +49,10 @@ Health gates, reported for every cell, worst first:
 
 Also reported: σ median and 95% interval against σ* (coverage per cell), and ESS of λ, σ and θ (min).
 
+Convergence rule (HQ, 12-01): every fit saves the full Δ²_n(θ − θ*) trace. In cells run with 2 chains (option (a): `tier1_c2_sub` = n = 4000 and the zero truth, or `tier1_c2_all`), the split R-hat and ESS of this functional are reported as well as the worst-coordinate θ ESS. **A cell whose Δ² functional has R-hat > 1.1 is reported as unconverged, not as a rate point.**
+
+Step-size diagnostic (HQ, 12-01, (b)), per fit (`dirdiag`): ESS and mean per-sweep move (in posterior-sd units) of the 3 null-space coordinates of D (quadratics, orthonormal basis), of the complement at 50 coordinates, and of ‖Dθ‖₁; also the worst θ coordinate over all n.
+
 ### Owls full-length check (12-01, before NOTS)
 These are four full-length fits at n = 1000 (30k sweeps, seed 1). The θ step size adapts by about sweep 5,000, so the 0% acceptance seen in the 600-sweep smoke test was a step size still adapting, not a bug.
 
@@ -60,3 +64,12 @@ These are four full-length fits at n = 1000 (30k sweeps, seed 1). The θ step si
 | sine, fixed | 0.496 | 6.3e-4 | 1.88e4 | 1e-3 | 0.093 [0.087, 0.099] | 449 / 9536 / 8 | 643 |
 
 There were no σ-guard events in either phase. All 200 warm-up sweeps in every fit used the IPM fallback (`n_ipm_fallback` = 200).
+
+### Step-size direction diagnostic (12-01, Owls, zero truth, n = 1000, seed 1; grid `diag`)
+| arm | λ med | δ final | null-space ESS (3 coords) | null move/sd | null post. sd | complement ESS med (min) | ‖Dθ‖₁ ESS | Δ² ESS |
+|---|---|---|---|---|---|---|---|---|
+| fixed | 1.76e4 | 1.2e-2 | 15 / 18 / 13 | 0.03 | 0.18–0.21 | 23 (11) | 575 | 101 |
+| hier_def | 1.23e6 | 2.8e-6 | 1 / 2 / 2 | 0.007 | 0.011–0.015 | 30 (5) | 516 | 13 |
+| hier_alt | 1.23e6 | 2.0e-6 | 2 / 13 / 3 | 0.007–0.023 | 0.004–0.014 | 38 (4) | 395 | 116 |
+
+Reading: the single P-MALA step size is tuned to the directions that a large λ pins down tightly. The quadratic null space of D, which only the data constrain, then crawls. Under the hierarchy it is effectively frozen: its posterior sd comes out about 15× smaller than under fixed, although λ does not act on it. Candidate fix (pending HQ): an exact Gibbs draw of the null-space coefficients given the rest of θ. That conditional is Gaussian given (z, σ), since ‖Dθ‖₁ does not depend on them.
