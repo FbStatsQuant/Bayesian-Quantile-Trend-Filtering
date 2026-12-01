@@ -1,0 +1,48 @@
+Synthetic augmented weights (single Exp draw), range and median
+       min     median        max 
+   1.45868   17.09627 6960.66463 
+lambda, delta, nominal/cap, lambda sqrt(delta/cap), counts with c*h<1 (cap, nominal)
+[1] 1.760000e+04 1.200000e-02 4.646400e+00 1.927983e-01 3.100000e+01
+[6] 2.400000e+01
+  rank         h nominal_sd_units
+1    1 0.000e+00           0.1095
+2    4 8.602e-16           0.1095
+3    7 2.144e-13           0.1095
+4   12 1.535e-11           0.1099
+5   23 1.615e-09           0.1345
+6   43 9.541e-08           0.2272
+7  100 2.099e-05           0.2361
+8  500 3.663e-01           0.2361
+9 1000 1.713e+01           0.2361
+lambda, delta, nominal/cap, lambda sqrt(delta/cap), counts with c*h<1 (cap, nominal)
+[1] 1.230000e+06 2.800000e-06 2.269350e+04 2.058184e-01 3.100000e+01
+[6] 7.000000e+00
+  rank         h nominal_sd_units
+1    1 0.000e+00         0.001673
+2    4 8.602e-16         0.001675
+3    7 2.144e-13         0.002040
+4   12 1.535e-11         0.010010
+5   23 1.615e-09         0.094000
+6   43 9.541e-08         0.239800
+7  100 2.099e-05         0.252000
+8  500 3.663e-01         0.252100
+9 1000 1.713e+01         0.252100
+lambda, delta, nominal/cap, lambda sqrt(delta/cap), counts with c*h<1 (cap, nominal)
+[1] 1.230000e+06 2.000000e-06 2.269350e+04 1.739483e-01 3.100000e+01
+[6] 7.000000e+00
+  rank         h nominal_sd_units
+1    1 0.000e+00         0.001414
+2    4 8.602e-16         0.001416
+3    7 2.144e-13         0.001724
+4   12 1.535e-11         0.008459
+5   23 1.615e-09         0.079440
+6   43 9.541e-08         0.202700
+7  100 2.099e-05         0.213000
+8  500 3.663e-01         0.213000
+9 1000 1.713e+01         0.213000
+   wrong_noise moment  estimate quadrature   batch_z
+tr       FALSE      1 0.4846417  0.4813173 0.8607909
+         FALSE      2 0.3331287  0.3283051 1.3946559
+   wrong_noise moment  estimate quadrature    batch_z
+tr        TRUE      1 0.4952719  0.4813173   5.251802
+          TRUE      2 0.2884809  0.3283051 -16.234547

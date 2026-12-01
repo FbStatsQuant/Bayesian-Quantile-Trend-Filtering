@@ -21,13 +21,17 @@ e21_tasks <- function(grid = "cost") {
                         KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),
     diag  = expand.grid(arm = names(e21_arms), truth = "zero", n = 1000L, seed = 1L, tau = 0.5, chain = 1L,
                         KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),          # HQ 12-01 (b): step-size direction diagnostic
+    diag_ng = expand.grid(arm = names(e21_arms), truth = "zero", n = 1000L, seed = 1L, tau = 0.5, chain = 1L, ng = TRUE,
+                        KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),          # HQ 12-01: same, Block 1c (null-space Gibbs) on
     tier1 = t1(1L),                                                                 # 720 fits, chain 1
     tier1_c2_sub = subset(t1(2L), n == 4000L | truth == "zero"),                    # HQ 12-01 (a): 2nd chain, n = 4000 and zero truth (360)
     tier1_c2_all = t1(2L),                                                          # 2nd chain everywhere (720)
     stop("unknown grid ", grid))
   rownames(t) <- NULL
+  if (is.null(t$ng)) t$ng <- FALSE                                                  # Block 1c switch (sampler default off)
   t$index <- seq_len(nrow(t)) - 1L
   t$id <- sprintf("%s_%s_n%04d_t%02d_s%03d_c%d", t$truth, t$arm, t$n, round(100 * t$tau), t$seed, t$chain)
+  t$id[t$ng] <- paste0(t$id[t$ng], "_ng")
   t
 }
 
@@ -60,7 +64,8 @@ e21_fit <- function(task, sweeps = 30000L, burn = 10000L) {
     mh = mh_correct, adapt = adapt_delta, init = theta_init, warm = 200L, gamma_warm = gamma_warm,
     prior_scale = prior_scale, cmap = FALSE, kappa = kappa_metric, adapt_all = TRUE, K = K_theta, asis = TRUE,
     tol = admm_tol, asis_q = "fixed", block = 0L, block_mode = block_mode, verbose = FALSE,
-    hyper = arm$hyper, h_alpha = if (is.na(arm$h_alpha)) 1 else arm$h_alpha, h_beta = if (is.na(arm$h_beta)) 1000 else arm$h_beta)
+    hyper = arm$hyper, h_alpha = if (is.na(arm$h_alpha)) 1 else arm$h_alpha, h_beta = if (is.na(arm$h_beta)) 1000 else arm$h_beta,
+    null_gibbs = isTRUE(task$ng))
   post <- seq.int(burn + 1L, sweeps); th <- fit$theta
   est <- colMeans(th); q <- apply(th, 2L, quantile, probs = c(0.025, 0.975)); lo <- q[1, ]; hi <- q[2, ]
   d2_draw <- rowMeans((th - rep(dat$truth, each = nrow(th)))^2)              # Delta^2_n(theta - theta*) per kept draw

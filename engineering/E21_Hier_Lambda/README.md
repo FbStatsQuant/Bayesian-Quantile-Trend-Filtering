@@ -73,3 +73,27 @@ There were no σ-guard events in either phase. All 200 warm-up sweeps in every f
 | hier_alt | 1.23e6 | 2.0e-6 | 2 / 13 / 3 | 0.007–0.023 | 0.004–0.014 | 38 (4) | 395 | 116 |
 
 Reading: the single P-MALA step size is tuned to the directions that a large λ pins down tightly. The quadratic null space of D, which only the data constrain, then crawls. Under the hierarchy it is effectively frozen: its posterior sd comes out about 15× smaller than under fixed, although λ does not act on it. Candidate fix (pending HQ): an exact Gibbs draw of the null-space coefficients given the rest of θ. That conditional is Gaussian given (z, σ), since ‖Dθ‖₁ does not depend on them.
+
+### Block 1c: exact null-space Gibbs draw (HQ go 12-01, branch test; switch `null_gibbs`, default OFF)
+- **Sampler.** θ = Qc + v, with Q an orthonormal basis of null(D) (polynomials of degree ≤ k) and v = (I − QQᵀ)θ held fixed. Then c | v, z, σ, λ ~ N((QᵀAQ)⁻¹QᵀA(r − v), (QᵀAQ)⁻¹): ‖Dθ‖₁ = ‖Dv‖₁, and the prior is flat in c. This is an exact draw with no MH step. It runs after Block 1 (P-MALA) once the warm-up is over, and costs O(n(k+1)²) per sweep.
+- **Switch off.** The branch reproduces main's θ, λ and σ bit for bit (e21_identity_check.R, re-run after the edit).
+- **Unit test 8:**
+  - (a) Block only, n = 40, k = 2: D θ is unchanged to 1e-14; the coefficient mean, variance and covariance match an independent weighted least-squares solve (|z| ≤ 1.47). Unit weights in place of a fail (|z| 170).
+  - (b) The test-7 (b) chain (n = 3, λ conjugate, ASIS at the current b, b draw) with Block 1c added, against the same exact grid: all |z| < 2.8.
+  - All 14 tests pass.
+- **Before/after**, Owls, grid `diag` vs `diag_ng` (zero truth, n = 1000, seed 1, paired data and chain seed, 20k kept draws):
+
+| arm | null ESS | null sd | rest-of-θ ESS min / med | worst θ ESS (all n) | Δ² ESS | post. mean Δ² | Δ² of post. mean | λ med | Owls s |
+|---|---|---|---|---|---|---|---|---|---|
+| fixed, off | 15/18/13 | 0.18–0.21 | 11 / 23 | 10.1 | 101 | 2.05e-3 | 9.0e-4 | 1.76e4 | 827 |
+| fixed, on | 1202/2687/1052 | 0.20–0.21 | 11 / 28 | 14.5 | 251 | 2.14e-3 | 1.09e-3 | 1.76e4 | 669 |
+| hier_def, off | 1/2/2 | 0.011–0.015 | 5 / 30 | 2.2 | 13 | 5.16e-4 | 5.13e-4 | 1.23e6 | 514 |
+| hier_def, on | 2853/3294/3107 | 0.20–0.22 | 7 / 62 | 1562 | 4495 | 4.70e-4 | 3.36e-4 | 1.31e6 | 794 |
+| hier_alt, off | 2/13/3 | 0.004–0.014 | 4 / 38 | 3.3 | 116 | 4.74e-4 | 4.71e-4 | 1.23e6 | 501 |
+| hier_alt, on | 2843/3289/3196 | 0.20–0.21 | 3 / 28 | 2400 | 4280 | 4.47e-4 | 3.16e-4 | 1.30e6 | 528 |
+
+- **Reading.** The hierarchy arms are fixed: at λ ~ 1e6, θ is essentially a quadratic. The fixed arm is only partly fixed: its smooth non-polynomial directions are still slow (adviser Astra).
+- **Owls runtimes** vary with machine load (load about 32 on 80 cores).
+- **Root cause (adviser Astra, checked in the code).** The curvature metric caps the difference term at c = min(κλ²/2, 1e8) (`metric_dc`). The cap binds from λ ≈ 8,165, so the metric is about 23,000× too flat at λ = 1.2e6 and about 4.7× at λ = 1.8e4. The single δ shrinks to compensate, and the √δ-only null directions starve.
+- **Advisers** (`advisers/`): Astra (Codex gpt-6.2-astra, high) and Fable (Claude Fable 5.2, high), working from the brief `advisers/BRIEF.md`. The proposals are in `advisers/<name>/PROPOSAL.md`, followed by a cross-check round.
+- **E-10 case script:** [e21_e10case.R](e21_e10case.R) (VS, τ = 0.5, n = 2000, Normal, b0 = 1e-5, q fixed, chains 1001/1002), switch off vs on.

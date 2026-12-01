@@ -90,6 +90,8 @@ a0 <- 1;  b0 <- 1e-3      # Gamma prior on lambda: Gamma(1, 1e-3), the VS value 
 hyper_lambda <- "fixed"   # E-21: "fixed": lambda ~ Gamma(a0, b0) | "gamma_rate": lambda | b ~ Gamma(a0, b), b ~ Gamma(hyper_alpha, hyper_beta)
 hyper_alpha <- 1; hyper_beta <- 1000   # E-21 Theory default (a0, alpha, beta) = (1, 1, 1000): E[b] = 1e-3; alternative (1, 1, 1)
 b_init <- NULL            # E-21: starting value of b under "gamma_rate"; NULL -> b0
+null_gibbs <- FALSE       # E-21 (HQ 12-01, branch test): exact Gibbs draw of the order+1 null-space (polynomial) coefficients of D given
+                          # the rest of theta, z, sigma (Block 1c). FALSE = off: no extra RNG calls, draws identical to main
 a_sigma <- 0.1; b_sigma <- 0.1     # IG prior on sigma (paper value; 0.01/0.01 gives identical results at n = 500)
 gibbs_iter  <- 30000      # lambda equilibrates slowly for smooth truths (see notes); 30k/10k is the pilot setting
 gibbs_burn  <- 10000
@@ -412,6 +414,16 @@ asis_q_default <- "fixed"    # E-10 rule; placeholder until the calibration is r
 
 # E-21 Block 3c: b | lambda ~ Gamma(hyper_alpha + a0, hyper_beta + lambda)  (conjugate; lambda | b ~ Gamma(a0, b), b ~ Gamma(alpha, beta))
 draw_b_hyper <- function(lambda, a0, h_alpha, h_beta) rgamma(1, shape = h_alpha + a0, rate = h_beta + lambda)
+# E-21 Block 1c. Orthonormal basis Q of null(D), D = (order+1)-th differences: polynomials of degree <= order in the index.
+null_basis <- function(n, order) { x <- (seq_len(n) - (n + 1) / 2) / n; qr.Q(qr(outer(x, 0:order, "^"))) }
+# theta = Q c + v with v = (I - QQ')theta held fixed. ||D theta||_1 = ||D v||_1 does not involve c and the prior is flat in c, so
+# c | v, z, sigma, lambda ~ N(S Q'A(r - v), S), S = (Q'AQ)^-1, A = diag(a), a = 1/(t2 sigma z), r = y - psi z. Exact draw, no MH.
+null_gibbs_step <- function(theta, a, r, Q) {
+  v <- theta - as.numeric(Q %*% crossprod(Q, theta))
+  R <- chol(crossprod(Q, a * Q))
+  mu <- backsolve(R, forwardsolve(t(R), crossprod(Q, a * (r - v))))
+  as.numeric(v + Q %*% (mu + backsolve(R, rnorm(ncol(Q)))))
+}
 
 # ---- Gibbs sampler -----------------------------------------------------------
 gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
@@ -422,10 +434,11 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
                             prior_scale = "sigma", cmap = FALSE, kappa = 1, adapt_all = TRUE, K = 1L, asis = FALSE,
                             tol = 0, asis_q = "auto", block = 0L, block_mode = "mala",
                             verbose = TRUE, warm_lam = warm_lambda, guard = sigma_guard,
-                            hyper = "fixed", h_alpha = 1, h_beta = 1000, b_init = NULL) {
+                            hyper = "fixed", h_alpha = 1, h_beta = 1000, b_init = NULL, null_gibbs = FALSE) {
   hier <- identical(hyper, "gamma_rate")                                       # E-21: learned rate b of the lambda prior
   stopifnot(hier || identical(hyper, "fixed"))
   b <- if (hier) (b_init %||% b0) else b0                                      # current rate of the lambda prior (fixed: b0)
+  Qnull <- if (isTRUE(null_gibbs)) null_basis(length(y), order) else NULL      # E-21 Block 1c basis (built once)
   q_grid <- asis_q_grid(length(y), order, asis_q)
   Ps <- if (asis || block > 0L) lapply(q_grid, function(q) asis_projector(length(y), q, order)) else NULL   # built once; cycled one per sweep
   s_blk <- rep(1, length(q_grid)); acc_blk <- rep(NA_real_, gibbs_iter)        # block move: scale per q (adapted in burn-in), acceptance
@@ -493,6 +506,8 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
         acc_blk[it] <- ab
       }
     }
+    if (!is.null(Qnull) && it > warm)                                          # Block 1c (E-21, off by default): exact null-space draw
+      theta <- null_gibbs_step(theta, 1 / (cst$t2 * sigma * z), y - cst$psi * z, Qnull)
     n_acc <- n_acc + if (is.na(st$accept)) 0 else st$accept
     z      <- draw_z(y - theta, tau, sigma)                                     # Block 2
     SD     <- sum(abs(Dtheta(theta, order)))
@@ -525,7 +540,7 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
                   it, n_acc / it, delta, lambda, sigma, proc.time()[["elapsed"]] - t0))
   }
   list(theta = theta_s, theta_cmap = if (cmap) cmap_sum / keep else NULL,
-       lambda = lambda_s, b = b_s, hyper = hyper, sigma = sigma_s, delta = delta_s, acc = acc_s, SD = SD_s,
+       lambda = lambda_s, b = b_s, hyper = hyper, null_gibbs = isTRUE(null_gibbs), sigma = sigma_s, delta = delta_s, acc = acc_s, SD = SD_s,
        acc_post = mean(acc_s[(gibbs_burn + 1):gibbs_iter]), delta_final = delta,
        asis_q_grid = if (asis) q_grid else NULL,
        acc_block = acc_blk, acc_block_post = if (block > 0L) mean(acc_blk[(gibbs_burn + 1):gibbs_iter]) else NA, s_block = s_blk,
@@ -762,6 +777,41 @@ run_tests <- function() {
                 if (wrong) "fixed b = 20" else "current b", zz_[1], zz_[2], mean(L1), lam_ex, zz_[3], mean(B1), b_ex, zz_[4]))
     if (!wrong) stopifnot(max(zz_) < 4) else stopifnot(max(zz_) > 8)
   }
+  cat("== test 8 (E-21, Block 1c): exact null-space draw -- block vs its Gaussian conditional; joint (theta, lambda, b) chain vs grid ==\n")
+  # (a) block only: n = 40, order 2, fixed theta. Every draw must keep D theta, and c = Q'theta must be N(mu, S) with mu, S from a
+  #     separate weighted least-squares solve. Power: the same draw with unit weights (ignoring a) must fail.
+  set.seed(81); n8 <- 40L; o8 <- 2L; a8 <- rexp(n8) + 0.2; r8 <- cumsum(rnorm(n8)); th8 <- r8 + rnorm(n8); Q8 <- null_basis(n8, o8)
+  v8 <- th8 - Q8 %*% (t(Q8) %*% th8); S8 <- solve(t(Q8) %*% diag(a8) %*% Q8); mu8 <- as.numeric(S8 %*% t(Q8) %*% (a8 * (r8 - v8)))
+  M8 <- 40000L
+  for (wrong in c(FALSE, TRUE)) {
+    C8 <- matrix(NA, M8, o8 + 1L); dD <- 0
+    for (i in seq_len(M8)) { t1 <- null_gibbs_step(th8, if (wrong) rep(mean(a8), n8) else a8, r8, Q8); C8[i, ] <- crossprod(Q8, t1)
+                             if (i <= 200L) dD <- max(dD, abs(Dtheta(t1, o8) - Dtheta(th8, o8))) }
+    zm <- max(abs(colMeans(C8) - mu8) / sqrt(diag(S8) / M8)); zv <- max(abs(apply(C8, 2, var) / diag(S8) - 1) / sqrt(2 / M8))
+    zc <- abs(cov(C8)[1, 2] - S8[1, 2]) / sqrt((S8[1, 1] * S8[2, 2] + S8[1, 2]^2) / M8)
+    cat(sprintf("   block %-7s | max |D theta change| %.1e | max |mean z| %.2f | max |var z| %.2f | cov(1,2) z %.2f\n",
+                if (wrong) "WRONG" else "correct", dD, zm, zv, zc))
+    stopifnot(dD < 1e-9)
+    if (!wrong) stopifnot(max(zm, zv, zc) < 4) else stopifnot(max(zm, zv, zc) > 8)
+  }
+  # (b) the test-7 (b) chain (n = 3, k = 0, (a, alpha, beta) = (2, 5, 5), same exact grid reference) with Block 1c added after P-MALA
+  Q1 <- null_basis(nn, ord); set.seed(24); th <- r; lam <- 2; bb <- 1; S <- matrix(NA, M2, nn); L <- B <- numeric(M2)
+  for (i in seq_len(M2)) {
+    st <- pmala_step(th, yy, zz, lam, sg, 1.0, cst, ord, "curv", 0, iters = 300L, kappa = 3); th <- st$theta
+    th <- null_gibbs_step(th, a, r, Q1)
+    lam <- rgamma(1, ah + mm, bb + sum(abs(diff(th))))
+    as_ <- asis_step(th, lam, a, r, ah, bb, P1, ord); lam <- as_$lambda; th <- as_$theta
+    bb <- draw_b_hyper(lam, ah, al, be)
+    S[i, ] <- th; L[i] <- lam; B[i] <- bb
+  }
+  S1 <- S[-(1:5000), ]; L1 <- L[-(1:5000)]; B1 <- B[-(1:5000)]
+  m1 <- colMeans(S1); se1 <- apply(S1, 2, bm_se); s1 <- apply(S1, 2, sd)
+  se_s1 <- apply(S1, 2, function(v) bm_se((v - mean(v))^2)) / (2 * s1)
+  zm8 <- abs(m1 - m_ex) / se1; zs8 <- abs(s1 - s_ex) / se_s1
+  zl8 <- abs(mean(L1) - lam_ex) / bm_se(L1); zb8 <- abs(mean(B1) - b_ex) / bm_se(B1)
+  cat(sprintf("   joint + 1c | mean z %s | sd z %s | E lambda %.3f vs %.3f (z %.2f) | E b %.3f vs %.3f (z %.2f)\n",
+              paste(sprintf("%.2f", zm8), collapse = "/"), paste(sprintf("%.2f", zs8), collapse = "/"), mean(L1), lam_ex, zl8, mean(B1), b_ex, zb8))
+  stopifnot(max(zm8, zs8, zl8, zb8) < 4)
   cat("all tests passed\n")
 }
 
@@ -779,14 +829,14 @@ fit <- gibbs_pmala_aug(dat$y, tau, order, a0, b0, a_sigma, b_sigma,
                        mh = mh_correct, adapt = adapt_delta, init = theta_init, warm = warm_sweeps, gamma_warm = gamma_warm,
                        K = K_theta, asis = asis_lambda, tol = admm_tol,
                        prior_scale = prior_scale, cmap = FALSE, kappa = kappa_metric, adapt_all = adapt_all, asis_q = asis_q, block = block_theta, block_mode = block_mode,
-                       hyper = hyper_lambda, h_alpha = hyper_alpha, h_beta = hyper_beta, b_init = b_init)
+                       hyper = hyper_lambda, h_alpha = hyper_alpha, h_beta = hyper_beta, b_init = b_init, null_gibbs = null_gibbs)
 
 est  <- colMeans(fit$theta)
 lo   <- apply(fit$theta, 2, quantile, 0.025); hi <- apply(fit$theta, 2, quantile, 0.975)
 post <- (gibbs_burn + 1):gibbs_iter
 res <- data.frame(
   baseline = baseline_id, noise = noise_id, tau = tau, n = n, seed = seed, metric = metric, kappa = kappa_metric, prior_scale = prior_scale, a0 = a0, b0 = b0,
-  hyper_lambda = hyper_lambda, hyper_alpha = hyper_alpha, hyper_beta = hyper_beta,
+  hyper_lambda = hyper_lambda, hyper_alpha = hyper_alpha, hyper_beta = hyper_beta, null_gibbs = null_gibbs,
   theta_init = theta_init, warm_sweeps = warm_sweeps, admm_iter = admm_iter,
   mh_correct = mh_correct, adapt_delta = adapt_delta,
   mse = mean((est - dat$truth)^2), mad = mean(abs(est - dat$truth)),
