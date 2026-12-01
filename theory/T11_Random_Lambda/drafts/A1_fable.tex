@@ -1,0 +1,611 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{corollary}{Corollary}
+\renewcommand{\thecorollary}{A\arabic{corollary}}
+\newtheorem{proposition}{Proposition}
+\renewcommand{\theproposition}{\Alph{proposition}}
+\setcounter{proposition}{1}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newtheorem{conjecture}{Conjecture}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pr}{\mathbb{P}}
+\newcommand{\fl}{\underline f}
+\newcommand{\fu}{\overline f}
+\newcommand{\Vb}{\overline V}
+\newcommand{\Vs}{V^*}
+\newcommand{\thetas}{\theta^*}
+\newcommand{\us}{u^*}
+\newcommand{\nn}[1]{\|#1\|_n}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Lh}{\widehat L}
+\newcommand{\Ql}{Q_\lambda}
+\newcommand{\nul}{\nu_\lambda}
+\newcommand{\Nl}{N_\lambda}
+\newcommand{\Pp}{P^\perp}
+\newcommand{\bb}{\mathfrak{b}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\PROVED}{\textbf{PROVED}}
+\newcommand{\FALSE}{\textbf{FALSE}}
+\newcommand{\COND}{\textbf{CONDITIONAL}}
+\newcommand{\OPEN}{\textbf{OPEN}}
+\newcommand{\elln}{\ell_n}
+
+\title{T-11: a prior on $\lambda$, oracle information and adaptivity\\[2pt]
+\large Adviser 1 (Fable), Phase 1 draft, independent of Adviser 2}
+\author{}
+\date{2026-12-01}
+
+\emergencystretch=3em
+\begin{document}
+\begin{center}{\Large T-11: a prior on $\lambda$, oracle information and adaptivity}\\[3pt]{\large Adviser 1 (Fable), Phase 1 draft, independent of Adviser 2. 2026-12-01}\end{center}
+
+\noindent\textbf{Status.} Phase 1 draft, not audited. Every claim carries one of the labels \PROVED, \FALSE, \COND, \OPEN. I did not read Adviser 2's files. No simulation was run and no usage limit was hit. No lemma of Madrid Padilla and Chatterjee (2022) is used in any proof; in particular their Lemmas 19 and 24 are not cited. The proofs rest on the lemmas of the paper's appendix (\texttt{appendix\_theory.tex}, Lean-verified), which I quote by name and label, and on new arguments written out in Section~\ref{sec:proofs}.
+
+\section{Summary}\label{sec:summary}
+
+\paragraph{Notation.} $r=k+1\ge2$, $D=D^{(r)}\in\R^{m\times n}$, $m=n-r$, $\Delta_n^2$, $\Vs=\TV^{(r)}(\thetas)=n^{r-1}\|D\thetas\|_1$, as in the paper. The floor is $\elln=\kappa n^{(2k+1)/2}$ for a user constant $\kappa>0$. The \emph{effective dimension} at penalty $\lambda$ is $K(\lambda)=n\lambda^{-1/(k+1)}$. The prior on $\lambda$ is $G_n$.
+
+\medskip\noindent\textbf{Claim table.}\par\nobreak\smallskip
+
+\smallskip
+\noindent{\small\begin{tabular}{@{}p{0.07\textwidth}p{0.65\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}@{}}
+\toprule
+Item & Claim & Label\\
+\midrule
+Thm A & Oracle inequality. For any prior on $[\elln,\infty)$ with enough mass near a penalty $\lambda^*$, the posterior contracts at $\lambda^{*-1/(k+1)}+\bb_n^2(\thetas;\lambda^*)$ (spread plus smoothing bias), for every fixed working scale. Penalties between the floor and $\lambda^*$ need condition (L4). & \PROVED\ under (L4a); \COND\ under (L4b)\\
+Cor A1 & Any prior on $[\elln,\infty)$ with mass at the floor order gives the rate of Theorem~1, $n^{-(2k+1)/(2k+2)}$, with no further condition. Deterministic $\lambda=cn^{(2k+1)/2}$ is a special case, with constant $c^{-1/(k+1)}+C\Vs{}^2c^{2-1/(k+1)}$. & \PROVED\\
+Cor A2 & If the $(k+1)$th differences of $\thetas$ are square-summable at the natural scale, the random-$\lambda$ posterior attains $n^{-(2k+2)/(2k+3)}$, the exponent of Padilla's Theorem~3. & as Thm A\\
+Cor A3 & The random-$\lambda$ posterior attains $\Vs{}^{1/(k+1)}n^{-(2k+1)/(2k+2)}$ without knowing $\Vs$ (needs $\kappa\Vs\le1/4$); near-parametric rate for polynomial truth. & as Thm A\\
+Prop B & A prior concentrated at the floor order, in particular deterministic $\lambda=cn^{(2k+1)/2}$, cannot beat $n^{-(2k+1)/(2k+2)}$ for \emph{any} truth, however smooth. & \PROVED\\
+Prop C & Theorem~1's conclusion for $\lambda\sim\mathrm{Gamma}(a_0,b_0)$ with no floor and $\sigma$ fixed. Counterexample: uniform noise wider than the working scale; the posterior interpolates. & \FALSE\\
+Prop D & The same with $\sigma$ learned. Counterexample at extreme $\tau$. The mechanism cannot occur at the median. & \FALSE\ (extreme $\tau$)\\
+C1 & Sharp calibration threshold $\tau(1-\tau)/(\sigma_0f_0)<2(k+1)$ for adaptation with a polynomial-tail prior. & \OPEN\\
+C2 & Floor theorem with $\sigma$ learned jointly. & \OPEN\\
+C3 & Padilla's exponent over the whole class $\Vs\le\Vb$. & \OPEN\\
+C4 & Truth rougher than the working order ($k_0<k$): guarantee for either posterior. & \OPEN\\
+C5 & Lowering or removing the floor when the prior penalises the effective dimension. & \OPEN\\
+\bottomrule
+\end{tabular}}
+
+\paragraph{What changes in the method.} The method's prior $\lambda\sim\mathrm{Gamma}(a_0,b_0)$ with fixed $(a_0,b_0)$ is changed in two ways. (1) It is restricted to $\lambda\ge\elln$. (2) Its right tail is made polynomial, for example $\lambda/n^{k+1}\sim\mathrm{Gamma}(a_0,b_0)$ or the two-level Gamma (beta-prime). With both changes every full conditional stays conjugate or truncated-conjugate, and the $\theta$ block is untouched (Section~\ref{sec:sampler}).
+
+\paragraph{Meng's story: partly true.}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item \emph{First half, true (\PROVED).} $\lambda=cn^{(2k+1)/2}$ is tuned to the class $\Vs\le\Vb$ at the working order $k$. It attains $n^{-(2k+1)/(2k+2)}$ there, and by Proposition~B it attains nothing better for any truth. The constant of its bound is of order $\Vs{}^2$ at $c=1$, against $\Vs{}^{1/(k+1)}$ at the right $c\asymp1/\Vs$. So the deterministic $\lambda$ uses oracle information twice: the class (through $k$ and $\Vs\le\Vb$) and the constant $c$.
+\item \emph{Second half, false as stated for the method's prior (\FALSE).} With $\mathrm{Gamma}(a_0,b_0)$, fixed hyperparameters and no floor, there are laws in the class of Theorem~1 under which the random-$\lambda$ posterior is inconsistent (Propositions C and D).
+\item \emph{Second half, true above a floor.} With a floor at $\kappa n^{(2k+1)/2}$ and a polynomial right tail, the random-$\lambda$ posterior is never worse than Theorem~1 (\PROVED, no extra condition), and it adapts to $\Vs$ and to extra smoothness. Adaptation needs one of two things. Either the prior penalises the effective dimension (\PROVED; rate inflated by a slowly growing factor if the noise level is unknown), or the working scale is not too small for the noise (\COND; proved with a crude constant, sharp constant \OPEN).
+\end{itemize}
+The random $\lambda$ does not remove all side information: it replaces knowledge of the smoothness by a floor constant and a mild requirement on the working scale.
+
+\paragraph{Fixed versus learned $\sigma$.} (i) $\sigma$ fixed: Theorem~A and Corollary~A1 hold for every fixed working scale $\sigma_0$, matched to the noise or not. A mismatched $\sigma_0$ changes constants only, and it enters condition (L4). Without a floor a mismatched scale breaks the posterior at any $\tau$ (Proposition~C). (ii) $\sigma$ learned: no positive theorem is proved here (item C2). Without a floor the failure persists only for clustered laws at extreme $\tau$ (Proposition~D) and its mechanism is excluded at the median. So the conclusions differ: learning $\sigma$ removes the scale-mismatch failure but not every failure.
+
+\section{Setting and the facts used from the paper}\label{sec:setting}
+
+Data and assumptions are those of Theorem~1 of the paper: independent $y_i$, $\thetas_i$ the $\tau$-quantile of $y_i$, Assumptions A and B with constants $(L,\fl,\fu)$, and $\Vs\le\Vb$. Write $Z_i=y_i-\thetas_i$, $\delta=\theta-\thetas$, $\zeta_i=\tau-\ind\{Z_i<0\}$, $\Lh(\delta)=\sum_i\{\rho_\tau(Z_i-\delta_i)-\rho_\tau(Z_i)\}$, $\us=D\thetas$, $\nn v=n^{-1/2}\|v\|_2$.
+
+\paragraph{Model.} The working scale is fixed at $\sigma=1$ until Section~\ref{sec:sigma}. Given $\lambda$, $\theta$ has the paper's prior $p(\theta\mid\lambda)\propto\lambda^m\exp\{-\lambda\|D\theta\|_1\}$, and $\lambda\sim G_n$. Let $S$, $N$, $P$, $\Pp$, $\Ql$ and $\nul$ be as in the paper's Lemma [coordinates] (\texttt{pf:lem:coord}): $\theta=Nc+Su$, $DS=I_m$, $\Ql$ is the product Laplace law with density $(\lambda/2)e^{-\lambda|x|}$, and $\nul$ is the image of $\mathrm{Leb}_r\otimes\Ql$. The density of $\nul$ is $j\,(\lambda/2)^me^{-\lambda\|D\theta\|_1}$ with $j=\det(DD^\top)^{-1/2}$ free of $\lambda$. Hence the marginal posterior of $\theta$ is the mixture
+\begin{equation}\label{eq:mix}
+\Pi(B\mid y)=\frac{\int G_n(d\lambda)\,\Nl(B)}{\int G_n(d\lambda)\,\Nl(\R^n)},\qquad \Nl(B)=\int_Be^{-\Lh(\theta-\thetas)}\,d\nul(\theta),
+\end{equation}
+where $\Nl$ is the numerator of the paper's proof (\texttt{pf:eq:ratio}). The posterior of $\lambda$ is proportional to $G_n(d\lambda)\Nl(\R^n)$.
+
+\paragraph{Facts quoted from the paper's appendix.}
+\begin{enumerate}[label=(F\arabic*),leftmargin=2.6em,itemsep=1pt]
+\item\label{F:coord} \emph{Coordinates} (\texttt{pf:lem:coord}). $\|\delta\|_2^2=\|c-\bar c(u)\|_2^2+\|\Pp S(u-\us)\|_2^2$, and $\int\ind\{\|c-\bar c(u)\|_2\le\varrho(u)\}H(u)\,d\nul=V_r\int\varrho(u)^rH(u)\,d\Ql(u)$.
+\item\label{F:check} \emph{Check loss} (\texttt{pf:lem:check}). $\Lh(\delta)=-\langle\zeta,\delta\rangle+\widehat R(\delta)$ with $\widehat R=\sum_iR_i(\delta_i)\ge0$; the $\zeta_i$ are independent, mean zero, variance $\tau(1-\tau)\le1/4$; each term of $\Lh$ is convex, $1$-Lipschitz and takes values in an interval of length $|\delta_i|$; $m_i(t)=\E R_i(t)$ satisfies $m_i(t)\le C_1t^2$ for all $t$ with $C_1=\max\{\fu/2,1/L\}$ and $m_i(t)\ge\frac12\fl t^2$ for $|t|\le L$; and $\E e^{-2R_i(t)}\le e^{-m_i(t)}$ for $|t|\le\min\{L,3\fl/(4\fu)\}$.
+\item\label{F:F} \emph{Spline approximation} (\texttt{pf:lem:F}). For $1\le J\le m$, $h=\lceil m/J\rceil\le2n/J$ and the projector $P_J$ onto a space of dimension at most $J+r$ containing the polynomials: $(I-P_J)N=0$, $\max_j\|(I-P_J)s_j\|_2\le c_Fh^{r-1/2}$, $\|(I-P_J)S\|_{op}\le c_{op}h^r$.
+\item\label{F:sb} \emph{Small ball} (\texttt{pf:lem:sb}). With $A=n^{-1/2}\Pp S$ and $B_\varrho=\{u:\|Au\|_2\le\varrho\}$, for all $\lambda,\varrho>0$: $-\log\Ql(B_\varrho)\le C_{sb}\{1+(n^{r-1/2}/(\lambda\varrho))^{2/(2r-1)}\}$.
+\item\label{F:qs} \emph{Quadratic shift} (\texttt{pf:lem:qshift}). If $n^{r-2}\le\lambda\varrho/2$ then $\Ql(h+B_\varrho)\ge\Ql(B_\varrho)\exp\{-c_K\lambda^2\|h\|_2^2\}$, with $c_K=(1+K/2)/(1-e^{-2})$ and $K=4n^{r-2}\{-\log\Ql(B_{\varrho/4})\}/(\lambda\varrho)$.
+\item\label{F:smooth} \emph{Smoothed truth} (\texttt{pf:lem:smooth}). For integer $r\le w\le m$ there is $u_w$ with $\|u_w\|_2\le C_s\Vs/(n^{r-1}\sqrt w)$ and $\nn{S(\us-u_w)}\le C_s\Vs(w/n)^{r-1/2}$.
+\item\label{F:local} \emph{Localization} (\texttt{pf:prop:local} and its proof). $\rho_n^2=n^{-(2r-1)/(2r+1)}\log n$, $\alpha_n=(\fl/4)n\rho_n^2$, $s_0=\min\{1,L,3\fl/(4\fu)\}$, $K(\rho,T)=\{\delta:\nn\delta\le\rho,\ \TV^{(r)}(\delta)\le T\}$.
+\item\label{F:score} \emph{Score events} (\texttt{pf:lem:score}). With $t=S^\top(I-P_J)\zeta$ and
+$\Omega_\zeta(J)=\{\|P_J\zeta\|_2^2\le J+r,\ \|t\|_\infty\le c_Fh^{r-1/2}\sqrt{\log(2n)},\ \|t\|_2^2\le c_F^2mh^{2r-1}\}$: $\pr(\Omega_\zeta(J)^c)\le4/(9(J+r))+1/(2n)+8r/(3J)$.
+\end{enumerate}
+
+\section{Conditions on the $\lambda$ prior}\label{sec:conditions}
+
+\begin{definition}[spread, bias, oracle rate]\label{def:oracle}
+For $\lambda>0$ let
+\[
+\bb_n^2(\thetas;\lambda)=\min_{g\in\R^n}\Bigl\{\nn{\thetas-g}^2+\frac{\lambda^2}{n}\|Dg\|_2^2\Bigr\},\qquad
+\varepsilon_n^2(\thetas;\lambda)=\lambda^{-1/(k+1)}+\bb_n^2(\thetas;\lambda).
+\]
+\end{definition}
+\noindent With $\mu=\lambda/n^{k+1}$ the penalty is $\mu^2\,n^{2k+1}\|Dg\|_2^2$, the discrete form of $\mu^2\int(g^{(k+1)})^2$. So $\bb_n^2$ is the bias functional of a smoothing spline of order $k+1$ with smoothing parameter $\mu^2$, and $\lambda^{-1/(k+1)}=\mu^{-1/(k+1)}/n$ is its variance. The posterior at penalty $\lambda$ has spread $\lambda^{-1/(k+1)}$ whatever the truth (Proposition~B), so $\varepsilon_n^2(\thetas;\lambda)$ is the natural rate at penalty $\lambda$, and $\inf_\lambda\varepsilon_n^2(\thetas;\lambda)$ is what an oracle who knows $\thetas$ would get. $\bb_n^2$ is nondecreasing in $\lambda$.
+
+\paragraph{Assumption block (general form).} Fix constants $\kappa>0$, $q\ge1$, $A\ge1$, $B\ge0$. Let $\lambda^*$ be a target penalty, $\varepsilon_o^2=\varepsilon_n^2(\thetas;\lambda^*)$ and $x=4n\varepsilon_o^2$.
+\begin{description}[leftmargin=2.2em,itemsep=2pt]
+\item[(L1) Proper and data-free.] $G_n$ is a probability measure on $(0,\infty)$ that does not depend on $y$. \emph{Used in:} the mixture formula \eqref{eq:mix} and Tonelli's theorem.
+\item[(L2) Window mass.] $G_n([\lambda^*/q,\lambda^*])\ge e^{-Bn\varepsilon_o^2}$. \emph{Used in:} the denominator (Lemma~\ref{lem:den}).
+\item[(L3) Floor.] $G_n([\elln,\infty))=1$ with $\elln=\kappa n^{(2k+1)/2}$. \emph{Used in:} localization (Lemma~\ref{lem:local}: the total-variation budget $T_n=4n^{k+1}/\elln$ and the mass of the set $A_2$), the quadratic-shift constant ($c_K\le2$), and the Laplace moment generating function steps.
+\item[(L4) Between the floor and the target.] Needed only when $K(\elln)>Ax$, that is, when the target penalty is far above the floor. One of:
+\begin{description}[leftmargin=1.6em,itemsep=1pt]
+\item[(L4a) prior tail in the effective dimension.] $G_n(\lambda:K(\lambda)>s)\le C_Ge^{-bs}$ for all $s\ge Ax$, with $b\ge b_*(k,\fl)$ and $bA\ge2(C_D+B+1)$;
+\item[(L4b) calibration.] $\fl\ge f_*(k)$, and $A\ge2(C_D+B+1)$. For a working scale $\sigma_0$ this reads $\sigma_0\fl\ge f_*(k)$.
+\end{description}
+\emph{Used in:} the bound on the posterior mass of under-smoothing penalties (Lemma~\ref{lem:under}). The constants $b_*$, $f_*$, $C_D$ are explicit in Section~\ref{sec:proofs}.
+\end{description}
+
+\paragraph{When each condition holds.} (L1) always. (L3) is a design choice. (L2) at a target $\lambda^*\le n^{k+1}$ costs $B n\varepsilon_o^2\ge\alpha\log(\lambda^*/\elln)+O(1)$ for a prior with right-tail index $\alpha$, so it holds as soon as $n\varepsilon_o^2\gtrsim\log n$; it fails for a Gamma law with fixed rate, whose mass above the floor sits within $O(1/b_0)$ of the floor. (L4a) holds for a Gamma prior on $K(\lambda)$ with rate $b$; if $b=b_n\to\infty$ it holds for large $n$ without knowledge of $\fl$, and the rate is inflated by $b_n$. (L4b) holds when the working ALD is flatter than the noise by a factor depending on $k$ only: for noise that is itself ALD with scale $s$, $\fl\le\tau(1-\tau)/s$, so (L4b) forces $\sigma_0\ge f_*(k)s/(\tau(1-\tau))$. The constant $f_*(k)$ from the proof is far from sharp; see item C1.
+
+\paragraph{Check table.} ``Thm'' is the conclusion available here. Rows 1 to 5 are the rows requested in the adviser brief.
+
+\smallskip
+\noindent{\small\begin{tabular}{@{}p{0.21\textwidth}p{0.06\textwidth}p{0.20\textwidth}p{0.14\textwidth}p{0.29\textwidth}@{}}
+\toprule
+Prior & L1 & L2 (window) & L3 (floor) & Conclusion\\
+\midrule
+1. $\mathrm{Gamma}(a_0,b_0)$, $b_0$ fixed & met & not met for large $n$: mass at $\lambda^*$ is $e^{-b_0\lambda^*}$ & not met & none; \FALSE\ in general (Props C, D)\\
+2. Two-level Gamma, $(a,\alpha,\beta)=(1,1,1000)$ or $(1,1,1)$ & met & met: mass $\approx\beta/\lambda^*$, polynomial & not met: mass $1-\beta/\elln$ below the floor & none as is; C and D apply. With the floor added: Cor A1 \PROVED, adaptation under (L4b)\\
+3. $\lambda/n^{k+1}\sim\mathrm{Gamma}$ & met & met: polynomial & not met: mass $\asymp n^{-a/2}$ below the floor & none as is; C and D apply. With the floor added: as row 2\\
+4. Floor prior, any law above $\kappa n^{(2k+1)/2}$ & met & met at the floor order if the law of $\lambda/\elln$ is fixed & met & Cor A1 \PROVED. Adaptation needs a polynomial tail and (L4)\\
+5. $\mathrm{Gamma}(n,b_0)$ (air application) & met & not met: $\lambda\approx n/b_0$, far below the floor order & not met & none\\
+6. Gamma on $K(\lambda)$ with floor & met & met, $B\le3b$ & met & Thm A \PROVED\ via (L4a)\\
+\bottomrule
+\end{tabular}}
+
+\paragraph{Necessity.}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item \emph{Some control of small $\lambda$ is necessary} (\PROVED). Propositions C and D give laws in the class of Theorem~1 under which every prior with mass at least $e^{-o(n)}$ near a constant $\lambda$ yields an inconsistent posterior. All of rows 1, 2, 3 have such mass. The \emph{level} of the floor, $n^{(2k+1)/2}$, is only sufficient.
+\item \emph{A heavy right tail is necessary for adaptation} (\PROVED). By Proposition~B a prior on $[\elln,\infty)$ with mass at most $e^{-C_Bn^{1/(2k+2)}}$ above $\kappa'n^{(2k+1)/2}$ does not improve on $n^{-(2k+1)/(2k+2)}$ for any truth. A truncated Gamma with fixed rate is of this kind.
+\item \emph{(L4) is only sufficient.} Whether a polynomial-tail prior above the floor adapts without (L4b) is \OPEN\ (item C1).
+\end{itemize}
+
+\section{Statements}\label{sec:statements}
+
+\begin{theorem}[oracle inequality above the floor]\label{thm:A}
+Let $k\ge1$, let Assumptions A and B hold and $\Vs\le\Vb$. Let $G_n$ satisfy (L1) and (L3). Let $\lambda^*>0$ and $\varepsilon_o^2=\varepsilon_n^2(\thetas;\lambda^*)$ satisfy $n\varepsilon_o^2\ge1$ and $(1+B)\,n\varepsilon_o^2\le\Upsilon n^{1/(2k+2)}$, and let (L2) hold. If $K(\elln)>4An\varepsilon_o^2$, let (L4a) or (L4b) hold. Then there are $M_0$ and $C_0$, depending only on $(k,L,\fl,\fu,q,A)$ and on $C_G$, and $n_0$ depending also on $(\kappa,\Vb,\Upsilon)$, such that for $n\ge n_0$
+\[
+\E\,\Pi\Bigl(\Delta_n^2(\theta-\thetas)>M_0(1+B)\,\varepsilon_o^2\Bigm|y\Bigr)\le\frac{C_0}{n\varepsilon_o^2}.
+\]
+The same holds for any fixed working scale $\sigma_0$, with constants depending also on $\sigma_0$ (Section~\ref{sec:sigma}).
+\end{theorem}
+\noindent\emph{Label.} \PROVED\ when (L4) is not needed or (L4a) holds; \COND\ on the calibration assumption when (L4b) is used. The proof is complete in both cases.
+
+\begin{corollary}[rate of Theorem 1 for a prior above the floor]\label{cor:A1}
+Under the assumptions of Theorem~1 of the paper, let $G_n$ be supported on $[\kappa n^{(2k+1)/2},\infty)$ with $G_n([\kappa n^{(2k+1)/2},\kappa'n^{(2k+1)/2}])\ge e^{-B_1n^{1/(2k+2)}}$ for some $\kappa'\ge\kappa$. Then for constants $M,C$ and $n\ge n_0$,
+\[
+\E\,\Pi\Bigl(\Delta_n^2(\theta-\thetas)>Mn^{-(2k+1)/(2k+2)}\Bigm|y\Bigr)\le Cn^{-1/(2k+2)}.
+\]
+No condition (L4) is needed. For the point mass at $\lambda=cn^{(2k+1)/2}$ this is Theorem~1, with $M=M_0\{c^{-1/(k+1)}+C_{bv}\Vs{}^2c^{2-1/(k+1)}\}$ and $M_0$ free of $c$ and $\Vs$.
+\end{corollary}
+\noindent\emph{Label.} \PROVED. Examples: $\mathrm{Gamma}(a_0,b_0)$ restricted to $[\elln,\infty)$; $\lambda=\elln\,(1+\xi)$ with $\xi$ from any fixed law on $[0,\infty)$.
+
+\begin{corollary}[square-summable $(k+1)$th differences]\label{cor:A2}
+Let $\thetas$ satisfy $n^{k+1/2}\|D\thetas\|_2\le B_S$ (then $\Vs\le B_S$). Let $G_n$ satisfy (L1), (L3), (L4), and let its density on $[\elln,n^{k+1}]$ be at least $c_G\,n^{-\gamma}\lambda^{-1}$ for some $c_G,\gamma>0$. Then for $n\ge n_0$
+\[
+\E\,\Pi\Bigl(\Delta_n^2(\theta-\thetas)>M\,B_S^{2/(2k+3)}n^{-(2k+2)/(2k+3)}\Bigm|y\Bigr)\le C\,n^{-1/(2k+3)}.
+\]
+Under (L4a) with $b=b_n\to\infty$, the same holds with $M$ replaced by $Mb_n$ and the density condition replaced by row~6 of the check table.
+\end{corollary}
+\noindent\emph{Label.} As Theorem~\ref{thm:A}. The exponent $(2k+2)/(2k+3)=2r/(2r+1)$ is that of Padilla's Theorem~3; there is no logarithm when $b$ is constant or (L4b) holds.
+
+\begin{corollary}[adaptation to $\Vs$; polynomial truth]\label{cor:A3}
+Let $G_n$ be as in Corollary~\ref{cor:A2}.
+(a) If $(\log n)^{2k+2}n^{-1/2}\le\Vs\le1/(4\kappa)$ then $\E\,\Pi(\Delta_n^2(\theta-\thetas)>M\,\Vs{}^{1/(k+1)}n^{-(2k+1)/(2k+2)}\mid y)\le C\,n^{-1/(2k+2)}\Vs{}^{-1/(k+1)}$.
+(b) If $\thetas$ is a polynomial of degree at most $k$, then for every sequence $x_n$ with $(\log n)^2\le x_n\le(2\kappa)^{-1/(k+1)}n^{1/(2k+2)}$: $\E\,\Pi(\Delta_n^2(\theta-\thetas)>M x_n/n\mid y)\le C/x_n$.
+\end{corollary}
+\noindent\emph{Label.} As Theorem~\ref{thm:A}.
+
+\begin{proposition}[no adaptation at the floor order]\label{prop:B}
+Let the assumptions of Theorem~1 of the paper hold and $0<\kappa\le\kappa'$. There are $C_B$, $c_0>0$, $C$ and $n_0$, depending only on $(k,L,\fl,\fu,\Vb,\kappa,\kappa')$, such that for every prior $G_n$ on $[\kappa n^{(2k+1)/2},\infty)$ with $G_n((\kappa'n^{(2k+1)/2},\infty))\le\min\{\tfrac12,e^{-C_Bn^{1/(2k+2)}}\}$, every $\thetas$ with $\Vs\le\Vb$ and $n\ge n_0$,
+\[
+\E\,\Pi\Bigl(\Delta_n^2(\theta-\thetas)\le c_0\,n^{-(2k+1)/(2k+2)}\Bigm|y\Bigr)\le C\,n^{-1/(2k+2)}.
+\]
+In particular this holds for deterministic $\lambda=cn^{(2k+1)/2}$ ($\kappa=\kappa'=c$) and for every polynomial $\thetas$.
+\end{proposition}
+\noindent\emph{Label.} \PROVED. This is a lower bound, stated separately from the theorems.
+
+\begin{proposition}[no floor, $\sigma$ fixed: counterexample]\label{prop:C}
+Let $r=k+1\ge1$, $\tau=1/2$, $\sigma=1$, $\thetas=0$ and $Z_i$ i.i.d.\ uniform on $[-B_U,B_U]$ with $B_U=8(r+2)$. Assumptions A and B hold ($L=B_U$, $\fl=\fu=1/(2B_U)$) and $\Vs=0$, so Theorem~1 of the paper applies. Let $G_n$ be any prior with $G_n([\lambda_1,2\lambda_1])\ge e^{-o(n)}$, $\lambda_1=2^{-r}/B_U$. Then there is $c>0$ with
+\[
+\pr\Bigl(\Pi\bigl(\Delta_n^2(\theta-\thetas)\le\tfrac14\bigm|y\bigr)\le e^{-cn}\Bigr)\to1 .
+\]
+\end{proposition}
+\noindent\emph{Label.} The claim ``Theorem~1's conclusion holds for $\lambda\sim\mathrm{Gamma}(a_0,b_0)$, $\sigma$ fixed'' is \FALSE; the counterexample is proved. It covers rows 1, 2, 3 and 5 of the check table.
+
+\begin{proposition}[no floor, $\sigma$ learned: counterexample at extreme $\tau$]\label{prop:D}
+Let $r=k+1\ge1$, $0<\tau\le2^{-(r+4)}$, $w=2^{-(r+4)}$, $\thetas=0$, and let $Z_i$ be i.i.d., uniform on $[-w,w]$ with probability $2\tau$ and uniform on $[1,1+w]$ with probability $1-2\tau$. Assumptions A and B hold ($L=w$, $\fl=\fu=\tau/w$), and $\Vs=0$. Let $\sigma\sim\mathrm{IG}(a_\sigma,b_\sigma)$ and let $G_n$ be any prior with $G_n([\tfrac{32}9,4])\ge e^{-o(n)}$. Then there is $c>0$ with
+\[
+\pr\Bigl(\Pi\bigl(\Delta_n^2(\theta-\thetas)\le\tau^2/256\bigm|y\bigr)\le e^{-cn}\Bigr)\to1 .
+\]
+At $\tau=1/2$ the mechanism of this proof is excluded for every noise law: its sufficient condition $\E\rho_\tau(Z)>2\tau(1-\tau)\lim n^{-1}\E\|Dy\|_1$ never holds.
+\end{proposition}
+\noindent\emph{Label.} The claim ``the method's posterior with $\lambda\sim\mathrm{Gamma}(a_0,b_0)$ and $\sigma$ learned contracts over the class of Theorem~1'' is \FALSE\ for $\tau\le2^{-(k+5)}$ and, by symmetry, for $\tau\ge1-2^{-(k+5)}$; the counterexample is proved. An earlier project note (T-06, \texttt{astra\_noFloor.md}, audited there) has an example at $\tau=0.05$, $k=2$; I did not re-derive that one. The statement about the median is \PROVED\ but is not a consistency result.
+
+\section{The sampler under each candidate prior}\label{sec:sampler}
+
+The owner's constraint: the $\theta$ block stays the P-MALA proximal step, and every other block is conjugate or directly samplable in the same sweep, with no extra Metropolis tuning. In all four candidates below the blocks for $\theta$ (P-MALA on $U(\theta)=\frac12\sum_iw_i(\theta_i-r_i)^2+\lambda\|D\theta\|_1$), for $z$ (inverse Gaussian, \texttt{eq:zupdate}) and for $\sigma$ (inverse Gamma, \texttt{eq:sigmaupdate}) are \emph{exactly} those of the paper: they depend on the $\lambda$ prior only through the current value of $\lambda$. Only the $\lambda$ block and the prior term of the interweaving (ASIS) step change. Recall that the paper's ASIS step draws $\eta=\log\lambda'$ by a slice sampler from
+\[
+\log f(\eta)=\underbrace{a_0\eta-b_0e^\eta}_{\text{log prior density of }\lambda\text{ at }e^\eta,\text{ plus }\eta}-\tfrac12\textstyle\sum_iw_i\{\theta_i(e^\eta)-r_i\}^2 .
+\]
+It uses the prior only through the underbraced term and needs no conjugacy. ``$\mathrm{Gamma}(a,b)_{\ge\ell}$'' denotes the Gamma law restricted to $[\ell,\infty)$, drawn by inversion of the upper tail: $\lambda=\overline F^{-1}(U\,\overline F(\ell))$, $U\sim\mathrm{Unif}(0,1)$.
+
+\smallskip
+\noindent{\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}@{}}
+\toprule
+Prior on $\lambda$ & Full conditionals of the new blocks & ASIS prior term; Gamma form kept?\\
+\midrule
+P1. Floor Gamma: $\mathrm{Gamma}(a_0,b_0)_{\ge\elln}$ & $\lambda\mid\theta\sim\mathrm{Gamma}(a_0+m,\,b_0+\|D\theta\|_1)_{\ge\elln}$ & $a_0\eta-b_0e^\eta$ on $\eta\ge\log\elln$. Gamma form kept (truncated).\\
+P2. Scaled Gamma with floor: $\mathrm{Gamma}(a_0,\tilde b_n)_{\ge\elln}$, $\tilde b_n=b_0n^{-(k+1)}$ & $\lambda\mid\theta\sim\mathrm{Gamma}(a_0+m,\,\tilde b_n+\|D\theta\|_1)_{\ge\elln}$ & $a_0\eta-b_0n^{-(k+1)}e^\eta$ on $\eta\ge\log\elln$. Gamma form kept (truncated).\\
+P3. Two-level Gamma with floor: joint density $\propto\phi^{a+\alpha-1}e^{-\phi(\beta+\lambda)}$ $\times\,\lambda^{a-1}\ind\{\lambda\ge\elln\}$ & $\phi\mid\lambda\sim\mathrm{Gamma}(a+\alpha,\,\beta+\lambda)$; $\lambda\mid\phi,\theta\sim{}$ $\mathrm{Gamma}(a+m,\,\phi+\|D\theta\|_1)_{\ge\elln}$ & $a\eta-\phi e^\eta$ with $\phi$ held, or $a\eta-(a+\alpha)\log(\beta+e^\eta)$ with $\phi$ integrated out; $\eta\ge\log\elln$. Gamma form kept (truncated).\\
+P4. Gamma on the effective dimension: $K(\lambda)=n\lambda^{-1/(k+1)}\sim\mathrm{Gamma}(s,b_n)$, $K\le K(\elln)$ & $\lambda\mid\theta$ has density $\propto\lambda^{m-s/(k+1)-1}\exp\{-\lambda\|D\theta\|_1-b_nn\lambda^{-1/(k+1)}\}$ on $[\elln,\infty)$. Not Gamma. In $\eta=\log\lambda$ the log density $(m-\frac{s}{k+1})\eta-\|D\theta\|_1e^\eta-b_nne^{-\eta/(k+1)}$ is strictly concave. & $-\frac{s}{k+1}\eta-b_nne^{-\eta/(k+1)}$ on $\eta\ge\log\elln$. Gamma form \emph{lost}: the conjugate draw is replaced by one more univariate slice draw of the kind ASIS already uses (or by adaptive rejection, exact).\\
+\bottomrule
+\end{tabular}}
+
+\smallskip
+\noindent Remarks. (i) In P3 the floor is put on the \emph{joint} density. Truncating $\lambda\mid\phi$ instead would bring the factor $1/\pr(\mathrm{Gamma}(a,\phi)\ge\elln)$ into the conditional of $\phi$ and break its conjugacy. The marginal of $\lambda$ is the beta-prime density $\propto\lambda^{a-1}(\beta+\lambda)^{-(a+\alpha)}$ on $[\elln,\infty)$. (ii) The interior-quantile ASIS variant (\texttt{app:pmala:interior}) changes in the same way: its term $(a_0+q-k-1)\eta-b_0e^\eta$ becomes the new prior term plus $(q-k-1)\eta$, on $\eta\ge\log\elln$. (iii) The floor makes the slice interval one-sided; no other change. (iv) All four satisfy the owner's constraint. P1 to P3 keep the conjugate form; P4 does not, but adds no tuning.
+
+\paragraph{What each candidate buys.} P1: Corollary~\ref{cor:A1}, and by Proposition~\ref{prop:B} nothing more. P2, P3: Corollary~\ref{cor:A1} with no extra condition; Corollaries~\ref{cor:A2}, \ref{cor:A3} under (L4b). P4: all corollaries under (L4a), with no condition on the working scale when $b_n\to\infty$. My recommendation for the paper is P2 or P3 as the default and P4 as the calibration-free variant.
+
+\section{Fixed and learned $\sigma$}\label{sec:sigma}
+
+\paragraph{(i) $\sigma$ fixed at $\sigma_0$, matched or not.} By the paper's reduction (\texttt{pf:sec:reduction}), $\theta/\sigma_0$ under the $\sigma_0$-posterior with penalty $\lambda$ is the $\sigma=1$ posterior for $y/\sigma_0$ with penalty $\sigma_0\lambda$. The rescaled data satisfy A and B with $(L/\sigma_0,\sigma_0\fl,\sigma_0\fu)$ and have $\TV^{(r)}=\Vs/\sigma_0$; and $\Delta_n^2(\sigma_0v)\le\max\{\sigma_0,\sigma_0^2\}\Delta_n^2(v)$. A prior $G_n$ on $\lambda$ becomes the law of $\sigma_0\lambda$, with floor $\sigma_0\kappa n^{(2k+1)/2}$. Hence Theorem~\ref{thm:A}, its corollaries and Proposition~\ref{prop:B} hold for every fixed $\sigma_0$ (\PROVED), the calibration condition reads $\sigma_0\fl\ge f_*(k)$, and $b_*$ in (L4a) is $b_*(k,\sigma_0\fl)$. The effective penalty is $\lambda\sigma_0$, as noted in the stored facts. A mismatched working scale costs constants above the floor. Without a floor it is fatal (Proposition~\ref{prop:C}); the deterministic $\lambda$ of Theorem~1 is immune.
+
+\paragraph{(ii) $\sigma$ learned, $\sigma\sim\mathrm{IG}(a_\sigma,b_\sigma)$.} Integrating $\sigma$ out gives the marginal posterior density of $\theta$ proportional to $(b_\sigma+Q(\theta))^{-(n+a_\sigma)}\pi_u(D\theta)$, with $Q(\theta)=\sum_i\rho_\tau(y_i-\theta_i)$ and $\pi_u(u)=\int G_n(d\lambda)(\lambda/2)^me^{-\lambda\|u\|_1}$; for the method's prior this is $(b_\sigma+Q(\theta))^{-(n+a_\sigma)}(b_0+\|D\theta\|_1)^{-(m+a_0)}$. Proposition~\ref{prop:D} shows failure without a floor at extreme $\tau$. A positive result with a floor is \OPEN\ (item C2): conditionally on $\sigma$ the posterior of $(\theta,\lambda)$ is the fixed-scale posterior, so it would suffice to (a) make Theorem~\ref{thm:A} uniform over $\sigma_0$ in a compact interval, with events that do not depend on $\sigma_0$, and (b) show that the posterior of $\sigma$ stays in such an interval. Step (a) is not automatic because the shell bound is an expectation.
+
+\paragraph{Do the conclusions differ?} Yes. With $\sigma$ fixed the no-floor failure occurs at every $\tau$ as soon as the working scale is too small for the noise spread. With $\sigma$ learned that failure disappears, and what remains needs a clustered noise law and an extreme $\tau$. Above a floor the fixed-$\sigma$ results are proved and the learned-$\sigma$ results are open.
+
+\section{Answers to Meng's questions}\label{sec:answers}
+
+\paragraph{Q1. Oracle information in Theorem~1.}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item \emph{The exponent} of $\lambda=cn^{(2k+1)/2}$ needs only $k$. No $\Vb$, no noise constant. (\PROVED: it is Theorem~1.)
+\item \emph{The class.} The rate $n^{-(2k+1)/(2k+2)}$ is the right target only if $\Vs$ is bounded at the working order $k$. Proposition~\ref{prop:B} (\PROVED): at this $\lambda$ the posterior has spread at least $c_0n^{-(2k+1)/(2k+2)}$ for every truth, including polynomials. So the choice of the exponent encodes ``$\thetas$ has bounded variation of order $k$ and nothing better''.
+\item \emph{The constant $c$.} By Corollary~\ref{cor:A1} the bound is $M_0\{c^{-1/(k+1)}+C_{bv}\Vs{}^2c^{2-1/(k+1)}\}n^{-(2k+1)/(2k+2)}$ (\PROVED). It is minimised at $c\asymp1/\Vs$, where it is of order $\Vs{}^{1/(k+1)}$; at the default $c=1$ it is of order $\Vs{}^2$. For the paper's VS signal ($\Vs\approx7283$, $k=2$) the two differ by a factor of order $\Vs{}^{5/3}\approx3\times10^6$. This is a statement about upper bounds.
+\item \emph{What a user must know.} For the stated guarantee: $k$, and that $\Vs$ is bounded at that $k$. For a useful constant: the order of $\Vs$. When these are not known, Theorem~1 still gives its rate if $\Vs$ is in fact bounded, with a poor constant, and gives nothing if $\Vs$ grows with $n$.
+\end{itemize}
+
+\paragraph{Q2. Misspecified $k$.} Call the truth \emph{smoother than the working order} if it lies in a smaller class than $\{\Vs\le\Vb\}$ at order $k$: for instance $n^{k+1/2}\|D\thetas\|_2\le B_S$ (square-summable $(k+1)$th differences), or $\thetas$ a polynomial of degree at most $k$. Call it \emph{rougher} if $\TV^{(k_0+1)}(\thetas)\le\Vb$ only for some $k_0<k$; then $\Vs=\TV^{(k+1)}(\thetas)$ can be as large as $2^{k-k_0}n^{k-k_0}\Vb$.
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item \emph{Truth smoother, deterministic $\lambda$:} Theorem~1 applies and gives $n^{-(2k+1)/(2k+2)}$; by Proposition~\ref{prop:B} nothing is gained (\PROVED).
+\item \emph{Truth smoother, random $\lambda$ above the floor:} $n^{-(2k+2)/(2k+3)}$ on the square-summable class and $x_n/n$ for polynomials (Corollaries~\ref{cor:A2}, \ref{cor:A3}; label as Theorem~\ref{thm:A}). The gain saturates at the order $k+1$ of the penalty: nothing better than $n^{-(2k+2)/(2k+3)}$ is claimed for truths with more than $k+1$ derivatives, other than polynomials.
+\item \emph{Truth rougher, either posterior:} \OPEN\ (item C4). Theorem~1 is silent because $\Vs$ is unbounded. The penalty that balances spread and bias is then of order $n^{(k+1)(2k_0+1)/(2k_0+2)}$, which is \emph{below} the floor $n^{(2k+1)/2}$, so the floor prior cannot reach it and Theorem~\ref{thm:A} is silent too. A lower floor would need a new localization argument; with no floor at all Propositions C and D apply.
+\end{itemize}
+
+\paragraph{Q3. Adaptivity of the random $\lambda$.} Partly. Above the floor the posterior satisfies the oracle inequality of Theorem~\ref{thm:A}: it adapts to $\Vs$ (the constant $c$ of Q1) and to smoothness up to order $k+1$, which the deterministic $\lambda$ provably cannot do. It breaks in three places: (1) without a floor (\FALSE, Propositions C, D); (2) for penalties between the floor and the target, where (L4) is needed (\PROVED\ with (L4a), \COND\ with (L4b), sharp condition \OPEN); (3) for truths rougher than the working order (\OPEN).
+
+\paragraph{Padilla's Theorem~3, step by step.} Their estimator uses, in the raw scale, \[\lambda\asymp n^{(2r-1)/(2r+1)}(\log n)^{1/(2r+1)}\Vs{}^{-(2r-1)/(2r+1)}\] and attains $n^{-2r/(2r+1)}(\log n)^{1/(2r+1)}$ when $\Vs=\Theta(1)$. The table maps the steps of their proof to what replaces them under a prior on $\lambda$.
+
+\smallskip
+\noindent{\small\begin{tabular}{@{}p{0.40\textwidth}p{0.55\textwidth}@{}}
+\toprule
+Step in Padilla's proof & Under a prior on $\lambda$\\
+\midrule
+$c>c_{1,\varepsilon}$, structural half: $\lambda$ above the noise level, so the basic inequality gives a restricted set & The floor (L3): it gives the total-variation budget of the localization set and bounds the under-smoothing range\\
+$c>c_{1,\varepsilon}$, bookkeeping half; $\lambda$ carries $\Vs{}^{-(2r-1)/(2r+1)}$ & Not needed: the posterior of $\lambda$ finds the penalty; (L2) only asks for prior mass near it\\
+Penalty at the truth $\lambda_{\TV}\Vs\lesssim t^2$ & The bias functional $\bb_n^2(\thetas;\lambda)$: quadratic shift cost $\lambda^2\|u^\circ\|_2^2$ of the Laplace prior\\
+Scaling to the shell by convexity (their Lemma 13) & Rays in the localization step (paper's proof, unchanged)\\
+Total variation of the shell is $O(1)$; Rademacher width & Score split $\langle P_J\zeta,\delta\rangle+\langle t,u-\us\rangle$ and the exact Laplace moment generating function\\
+No analogue & Posterior spread $\lambda^{-1/r}$ (Proposition~\ref{prop:B}). At Padilla's $\lambda$ the posterior is wider than his rate; this is why the posterior exponent on the full class is $(2r-1)/(2r)$ and not $2r/(2r+1)$\\
+\bottomrule
+\end{tabular}}
+
+\smallskip
+\noindent So a prior on $\lambda$ reaches Padilla's exponent on the subclass of Corollary~\ref{cor:A2} and Theorem~1's exponent on the full class $\Vs\le\Vb$. Whether any posterior of this Laplace form can reach Padilla's exponent on the full class is \OPEN\ (item C3); the spread bound of Proposition~\ref{prop:B} and the project's earlier lower bound for $k=2$ (T-07) both point to no.
+
+\paragraph{The stored $\lambda$ values (one paragraph).} For the VS signal ($\Vs\approx7283$, $k=2$) the stored posterior $\lambda$ is about $1.7$ to $2.1\times10^3$ at $n=500$ and $7.3\times10^4$ at $n=2000$ (well-mixed sampler). These are $2.2$ to $3.0$ times $n^{5/2}/\Vs$ at both sample sizes. That is the oracle penalty of Corollary~\ref{cor:A3}, $\lambda^*\asymp n^{(2k+1)/2}/\Vs$, which is unchanged by the reduction to $\sigma=1$ (the effective penalty $\lambda\sigma$ and $\Vs/\sigma$ rescale together). So the stored values agree with ``order $n^{2.5}$ in $n$'' and sit far below $n^{2.5}$ only because of the factor $1/\Vs\approx1.4\times10^{-4}$. Two consequences: the default $c=1$ of a deterministic $\lambda=n^{2.5}$ would over-smooth VS by a factor of about $2500$, and a floor $\kappa n^{2.5}$ binds on VS unless $\kappa\lesssim3/\Vs$, so $\kappa$ must be small (the theorems hold for every $\kappa>0$; only $n_0$ depends on it). Two points, one design: this is consistent with the theory, not a test of it.
+
+\section{Proofs}\label{sec:proofs}
+
+Throughout, $r=k+1\ge2$, $\sigma=1$, and (F1) to (F8) are the facts of Section~\ref{sec:setting}. $V_r$ is the volume of the unit ball of $\R^r$. For a fixed $J$ we write $t=t^{(J)}=S^\top(I-P_J)\zeta$ and $h=\lceil m/J\rceil\le2n/J$.
+
+\subsection{Bias bounds}
+
+\begin{lemma}[bias functional]\label{lem:bias}
+(a) $\bb_n^2(\thetas;\lambda)=\min_{u\in\R^m}\{n^{-1}\|\Pp S(\us-u)\|_2^2+n^{-1}\lambda^2\|u\|_2^2\}$, and the minimum is attained.
+(b) If $n\ge2r+2$ and $r^r\le\lambda\le(n/2)^r$, then $\bb_n^2(\thetas;\lambda)\le C_{bv}\Vs{}^2\lambda^{2-1/r}n^{-(2r-1)}$ with $C_{bv}=C_s^2(2^{2r-1}+1)$. In particular $\bb_n^2(\thetas;cn^{r-1/2})\le C_{bv}\Vs{}^2c^{2-1/r}n^{-(2r-1)/(2r)}$.
+(c) $\bb_n^2(\thetas;\lambda)\le\lambda^2\|\us\|_2^2/n$. If $n^{r-1/2}\|\us\|_2\le B_S$ then $\bb_n^2(\thetas;\lambda)\le B_S^2\lambda^2n^{-2r}$ and $\Vs\le B_S$.
+(d) If $\thetas$ is a polynomial of degree at most $k$, then $\bb_n^2(\thetas;\lambda)=0$ for all $\lambda$.
+\end{lemma}
+\begin{proof}
+(a) Write $g=Nc+Su$, so $Dg=u$. For fixed $u$, $\min_c\|\thetas-Nc-Su\|_2^2=\|\Pp(\thetas-Su)\|_2^2=\|\Pp S(\us-u)\|_2^2$ because $\thetas-S\us\in\ker D$. The objective in $u$ is a strictly convex quadratic.
+(b) Let $w=\lceil\lambda^{1/r}\rceil$, so $r\le w\le n/2+1\le m$ and $w\le2\lambda^{1/r}$. Take $u=u_w$ from \ref{F:smooth}. Then $\|\Pp S(\us-u_w)\|_n^2\le C_s^2\Vs{}^2(w/n)^{2r-1}\le C_s^2\Vs{}^22^{2r-1}\lambda^{(2r-1)/r}n^{-(2r-1)}$ and $n^{-1}\lambda^2\|u_w\|_2^2\le C_s^2\Vs{}^2\lambda^2/(n^{2r-1}w)\le C_s^2\Vs{}^2\lambda^{2-1/r}n^{-(2r-1)}$. For $\lambda=cn^{r-1/2}$, $(r-\frac12)(2-\frac1r)-(2r-1)=-(2r-1)/(2r)$.
+(c) Take $u=\us$. Also $\Vs=n^{r-1}\|\us\|_1\le n^{r-1}\sqrt m\|\us\|_2\le B_S$. (d) $\us=0$.
+\end{proof}
+
+\subsection{Denominator}
+
+\begin{lemma}[denominator]\label{lem:den}
+Let (L1) and (L3) hold. Let $\lambda^*>0$, $\varepsilon_o^2=\varepsilon_n^2(\thetas;\lambda^*)$ with $n\varepsilon_o^2\ge1$, $x=4n\varepsilon_o^2$, $q\ge1$ and $W=[\lambda^*/q,\lambda^*]$. There is $n_D(\kappa,r)$ such that for $n\ge n_D$ there is an event $\Omega_E$ with $\pr(\Omega_E^c)\le5/(4x)$ on which
+\[
+\int G_n(d\lambda)\Nl(\R^n)\ \ge\ G_n(W)\,V_r(\sqrt x/2)^r\,e^{-C_Dx},\qquad C_D=\tfrac54C_1+\tfrac32+C_{sb}(1+q).
+\]
+\end{lemma}
+\begin{proof}
+Let $\varepsilon=2\varepsilon_o$, so $x=n\varepsilon^2\ge4$. Let $u^\circ$ attain $\bb_n^2(\thetas;\lambda^*)$ (Lemma~\ref{lem:bias}(a)). Then
+\begin{equation}\label{eq:ucirc}
+\|\Pp S(\us-u^\circ)\|_n\le\varepsilon_o=\varepsilon/2,\qquad \lambda^{*2}\|u^\circ\|_2^2\le n\varepsilon_o^2=x/4,\qquad \lambda^{*}\ge\varepsilon_o^{-2r}=(2/\varepsilon)^{2r}.
+\end{equation}
+Let $\mathcal G=\{Nc+Su:\ \|A(u-u^\circ)\|_2\le\varepsilon/2,\ \|c-\bar c(u)\|_2\le\sqrt n\varepsilon/2\}$ with $A=n^{-1/2}\Pp S$. The set $\mathcal G$ does not depend on $\lambda$. On $\mathcal G$, by \ref{F:coord} and \eqref{eq:ucirc}, $\|\delta\|_2^2\le n\varepsilon^2/4+n(\varepsilon/2+\varepsilon/2)^2=\frac54x$.
+
+\emph{Prior mass, uniformly on $W\cap[\elln,\infty)$.} Fix $\lambda$ there. By \ref{F:coord}, $\nul(\mathcal G)=V_r(\sqrt x/2)^r\Ql(u^\circ+B_{\varepsilon/2})$. Since $\lambda\ge\elln$ and $\varepsilon\ge n^{-1/2}$, $\lambda\varepsilon\ge\kappa n^{r-1}$, so $n^{r-2}\le\lambda\varepsilon/4$ for $n\ge4/\kappa$, and by \ref{F:sb} the constant of \ref{F:qs} satisfies $K\le(8/(\kappa n))\,C_{sb}\{1+(8\sqrt n/\kappa)^{2/(2r-1)}\}\le1$ for $n\ge n_D$, so $c_K\le2$. By \ref{F:qs} and \ref{F:sb},
+\[
+-\log\Ql(u^\circ+B_{\varepsilon/2})\le C_{sb}\Bigl\{1+n\Bigl(\frac{2}{\lambda\varepsilon}\Bigr)^{2/(2r-1)}\Bigr\}+2\lambda^2\|u^\circ\|_2^2 .
+\]
+By \eqref{eq:ucirc}, $\lambda\varepsilon\ge\lambda^*\varepsilon/q\ge2^{2r}\varepsilon^{-(2r-1)}/q$, so $n(2/(\lambda\varepsilon))^{2/(2r-1)}\le q^{2/(2r-1)}n\varepsilon^2/4\le qx$. Also $2\lambda^2\|u^\circ\|_2^2\le2\lambda^{*2}\|u^\circ\|_2^2\le x/2$. Hence $\nul(\mathcal G)\ge V_r(\sqrt x/2)^re^{-C_{pr}x}$ with $C_{pr}=C_{sb}(1+q)+\frac12$ (using $x\ge1$).
+
+\emph{Jensen and Chebyshev.} Let $W'=W\cap[\elln,\infty)$, $Z_0=\int_{W'}G_n(d\lambda)\nul(\mathcal G)$ and let $\bar\nu$ be the probability measure $Z_0^{-1}\ind_{W'}(\lambda)\ind_{\mathcal G}(\theta)\,G_n(d\lambda)\nul(d\theta)$. By Jensen,
+\[
+\int G_n(d\lambda)\Nl(\R^n)\ge Z_0\int e^{-\Lh(\theta-\thetas)}d\bar\nu\ge Z_0\,e^{-\bar L},\qquad \bar L=\int\Lh(\theta-\thetas)\,d\bar\nu .
+\]
+By \ref{F:check}, $\E\bar L=\int\sum_im_i(\delta_i)\,d\bar\nu\le C_1\cdot\frac54x$, and, the $n$ terms being independent with ranges of length $|\delta_i|$, $\mathrm{Var}(\bar L)\le\int\|\delta\|_2^2\,d\bar\nu\le\frac54x$ (as in the paper's Lemma [denominator], \texttt{pf:lem:evid}). Let $\Omega_E=\{\bar L\le\E\bar L+x\}$; Chebyshev gives $\pr(\Omega_E^c)\le5/(4x)$. On $\Omega_E$ the integral is at least $G_n(W)V_r(\sqrt x/2)^re^{-(C_{pr}+\frac54C_1+1)x}$, since $G_n(W')=G_n(W)$ by (L3).
+\end{proof}
+
+\subsection{Localization, uniformly in $\lambda\ge\elln$}
+
+Let $T_n=4n^r/\elln=(4/\kappa)\sqrt n$ and $K_n=K(\rho_n,T_n)$, with $\rho_n,\alpha_n,s_0$ as in \ref{F:local}. This is the paper's set with $c$ replaced by $\kappa$; it does not depend on $\lambda$.
+
+\begin{lemma}[localization]\label{lem:local}
+Let $\Vs\le\Vb$. There is $n_L$ depending only on $(\kappa,r,L,\fl,\fu,\Vb)$ such that for $n\ge n_L$:
+(a) $\sup_{\delta\in K_n}\|\delta\|_\infty\le s_0$, so $\Delta_n^2(\delta)=\nn\delta^2$ on $K_n$;
+(b) there is an event $\Omega_G$ with $\pr(\Omega_G^c)\le64/(\fl^2n\rho_n^2)$ on which, for \emph{every} $\lambda\ge\elln$,
+\[
+\Nl(\{\theta:\theta-\thetas\notin K_n\})\le r!V_r\Bigl\{\Bigl(\frac{2\sqrt n\rho_n}{\alpha_n}\Bigr)^re^{-\alpha_n/2}+(\sqrt n\rho_n)^re^{-n/4}\Bigr\}.
+\]
+\end{lemma}
+\begin{proof}
+This is the proof of the paper's Proposition [localization] (\texttt{pf:prop:local}) with $c$ replaced by $\kappa$; I list where $\lambda$ enters. Part (a), the event $\Omega_G=\{\sup_{K_n}|\Lh-\E\Lh|\le(\fl/4)n\rho_n^2\}$ and the ray inequalities ($\Lh(\delta)\ge\alpha_n\nn\delta/\rho_n$ on $A_1$, $\Lh(\delta)\ge-\alpha_nt(\delta)$ on $A_2$, where $t(\delta)=\max\{\nn\delta/\rho_n,\TV^{(r)}(\delta)/T_n\}$) involve only the set $K_n$ and the data, not $\lambda$. \emph{Mass of $A_1$:} the bound $\Nl(A_1)\le r!V_r(2\sqrt n\rho_n/\alpha_n)^re^{-\alpha_n/2}$ uses \ref{F:coord} and the fact that $\Ql$ is a probability measure, so it holds for every $\lambda$. \emph{Mass of $A_2$:} under $\Ql$, $\Gamma=\lambda\|u\|_1\sim\mathrm{Gamma}(m,1)$ for every $\lambda$, and for $\lambda\ge\elln$
+\[
+t(\delta)=\frac{\TV^{(r)}(\delta)}{T_n}\le\frac{n^{r-1}\Gamma/\lambda+\Vb}{4n^r/\elln}=\frac{\Gamma}{4n}\cdot\frac{\elln}{\lambda}+\frac{\kappa\Vb}{4\sqrt n}\le\frac{\Gamma}{4n}+\frac12
+\]
+for $n\ge(\kappa\Vb/2)^2$. This is the paper's bound $t(\delta)\le\bar t$, and the rest of that step (which uses only the law of $\Gamma$) gives $\Nl(A_2)\le r!V_r(\sqrt n\rho_n)^re^{-n/4}$.
+\end{proof}
+
+\subsection{Balls and shells at a general penalty}
+
+\begin{lemma}[balls and shells]\label{lem:shell}
+Let $\lambda>0$, $1\le J\le m$, $y_0>0$, $a>0$, $\xi\ge0$, and let $\Omega\subset\Omega_\zeta(J)\cap\{|\langle t,\us\rangle|\le\xi\}$ be an event. Put $\beta_J=c_F^2mh^{2r-1}/\lambda^2$ and assume $4c_F^2h^{2r-1}\log(2n)\le\lambda^2/2$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+\item On $\Omega$, for $\mathcal B=\{\theta:\|\delta\|_2^2\le ay_0\}$: $\Nl(\mathcal B)\le e^{\sqrt{(J+r)ay_0}+\xi}\int_{\mathcal B}e^{\langle t,u\rangle}d\nul$, and $\int_{\mathcal B}e^{s\langle t,u\rangle}d\nul\le V_r(ay_0)^{r/2}e^{2s^2\beta_J}$ for $s\in\{1,2\}$.
+\item For $\mathcal E=\{\theta:\|\delta\|_\infty\le s_0,\ ay_0<\|\delta\|_2^2\le2ay_0\}$:
+$\E[\Nl(\mathcal E)\ind_\Omega]\le V_r(2ay_0)^{r/2}\exp\{-\frac{\fl}{4}ay_0+\sqrt{2(J+r)ay_0}+\xi+4\beta_J\}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By \ref{F:check}, $-\Lh(\delta)=\langle\zeta,\delta\rangle-\widehat R(\delta)$ with $\widehat R\ge0$. By \ref{F:F}, $(I-P_J)N=0$, so $\langle\zeta,\delta\rangle=\langle P_J\zeta,\delta\rangle+\langle(I-P_J)\zeta,S(u-\us)\rangle=\langle P_J\zeta,\delta\rangle+\langle t,u\rangle-\langle t,\us\rangle$. On $\Omega$, $|\langle P_J\zeta,\delta\rangle|\le\sqrt{J+r}\,\|\delta\|_2$ and $|\langle t,\us\rangle|\le\xi$.
+
+(a) The first claim follows by dropping $\widehat R$. For the second, by \ref{F:coord} the set $\mathcal B$ is contained in $\{\|c-\bar c(u)\|_2\le\sqrt{ay_0}\}$, so $\int_{\mathcal B}e^{s\langle t,u\rangle}d\nul\le V_r(ay_0)^{r/2}\int e^{s\langle t,u\rangle}d\Ql=V_r(ay_0)^{r/2}\prod_j(1-s^2t_j^2/\lambda^2)^{-1}$, the Laplace moment generating function. On $\Omega$, $s^2t_j^2/\lambda^2\le4c_F^2h^{2r-1}\log(2n)/\lambda^2\le\frac12$, and $-\log(1-v)\le2v$ on $[0,\frac12]$, so the product is at most $\exp\{2s^2\|t\|_2^2/\lambda^2\}\le e^{2s^2\beta_J}$.
+
+(b) By the Cauchy--Schwarz inequality, $\Nl(\mathcal E)\le I_1^{1/2}I_2^{1/2}$ with $I_1=\int_{\mathcal E}e^{2\langle\zeta,\delta\rangle}d\nul$ and $I_2=\int_{\mathcal E}e^{-2\widehat R(\delta)}d\nul$. On $\Omega$, as in (a) with $s=2$, $I_1\le V_r(2ay_0)^{r/2}\exp\{2\sqrt{2(J+r)ay_0}+2\xi+8\beta_J\}$. By \ref{F:check} and independence, for $\theta\in\mathcal E$, $\E e^{-2\widehat R(\delta)}\le e^{-\sum_im_i(\delta_i)}\le e^{-(\fl/2)\|\delta\|_2^2}\le e^{-(\fl/2)ay_0}$, so by Tonelli $\E I_2\le V_r(2ay_0)^{r/2}e^{-(\fl/2)ay_0}$. Finally $\E[I_1^{1/2}I_2^{1/2}\ind_\Omega]\le(\sup_\Omega I_1)^{1/2}(\E I_2)^{1/2}$.
+\end{proof}
+\noindent As the paper notes, the score is never averaged over the data; only the nonnegative remainder is. Both bounds are nonincreasing in $\lambda$ for fixed $J$.
+
+\subsection{A reverse small-ball bound}
+
+\begin{lemma}[symmetric log-concave densities]\label{lem:lc}
+Let $f$ be a symmetric log-concave probability density on $\R$ with variance $s^2$. Then $\sup f=f(0)\le1/(\sqrt2\,s)$, and $\pr(|X-v|\le w)\le\sqrt2\,w/s$ for all $v\in\R$, $w>0$.
+\end{lemma}
+\begin{proof}
+Let $M=f(0)=\sup f$ and $\ell(x)=Me^{-2M|x|}$, a probability density with variance $1/(2M^2)$. On $[0,\infty)$ the function $\log f-\log\ell$ is concave and vanishes at $0$, so $\{f\ge\ell\}\cap[0,\infty)$ is an interval $[0,x_0]$ (or all of $[0,\infty)$, and then $f=\ell$ a.e.). Since $\int_0^\infty(f-\ell)=0$, $\int_0^\infty x^2(f-\ell)\,dx=\int_0^\infty(x^2-x_0^2)(f-\ell)\,dx\le0$, because the two factors have opposite signs. Hence $s^2\le1/(2M^2)$. The second claim follows from $\pr(|X-v|\le w)\le2wM$.
+\end{proof}
+
+\begin{lemma}[reverse small ball]\label{lem:rsb}
+Let $r\ge1$, $n\ge4r$, $\lambda,\varrho>0$ and $K_0=n(\lambda\varrho)^{-2/(2r-1)}=(n^{r-1/2}/(\lambda\varrho))^{2/(2r-1)}$. There is $c_R>0$ depending only on $r$ such that, if $K_0\le n/(16(r+2))$,
+\[
+\sup_{v\in\R^n}\Ql\bigl(u:\ \|\Pp Su-v\|_2\le\sqrt n\varrho\bigr)\le2\exp\{-c_RK_0\}.
+\]
+Consequently $\nul(\{\theta:\|\theta-\thetas\|_2\le\sqrt n\varrho\})\le V_r(\sqrt n\varrho)^r\cdot2e^{-c_RK_0}$.
+\end{lemma}
+\begin{proof}
+Let $g(x)=[x(1-x)]^r$ on $[0,1]$ and $g=0$ elsewhere. Then $g\in C^{r-1}(\R)$ with Lipschitz $(r-1)$th derivative, $G_r:=\operatorname{ess\,sup}|g^{(r)}|\le2^r(r!)^2$ by Leibniz' rule, and $g\ge(3/16)^r$ on $[\frac14,\frac34]$. Let $\theta_0=(16\sqrt2\,4^rC_g)^{-2/(2r-1)}$ with $C_g=2\sqrt{r+1}\,(16/3)^rG_r$, and $c_R=\theta_0\log2$. Let $K_b=\lfloor\theta_0K_0\rfloor$. If $K_b=0$ the bound is trivial because $2e^{-c_RK_0}\ge1$. Let $K_b\ge1$ and $h_b=\lfloor m/K_b\rfloor-r-1$. Since $K_b\le n/(16(r+2))$ and $n\ge4r$, we get $h_b\ge n/(4K_b)\ge4$.
+
+\emph{Bumps.} For $b=1,\dots,K_b$ let $o_b=(b-1)(h_b+r+1)$ and $a_b\in\R^m$, $a_b(j)=g((j-o_b)/h_b)$; it is supported on $o_b<j<o_b+h_b$. The vector $D^\top a_b\in\R^n$ has entries $\sum_{l=0}^r(-1)^{r-l}\binom rla_b(i-l)$, an $r$th difference of $g$ with step $1/h_b$; so $|(D^\top a_b)_i|\le h_b^{-r}G_r$, it is supported on $o_b<i<o_b+h_b+r$, and $\|D^\top a_b\|_2^2\le(h_b+r)h_b^{-2r}G_r^2$. At least $h_b/4$ indices $j$ have $(j-o_b)/h_b\in[\frac14,\frac34]$, so $\|a_b\|_2^2\ge(h_b/4)(3/16)^{2r}$. Hence
+\begin{equation}\label{eq:bump}
+\|D^\top a_b\|_2/\|a_b\|_2\le C_gh_b^{-r}\le C_g(4K_b/n)^r .
+\end{equation}
+The supports of the $a_b$ are disjoint, and so are those of the $D^\top a_b$. Let $\psi_b=D^\top a_b/\|D^\top a_b\|_2$: these are orthonormal and orthogonal to $\ker D$.
+
+\emph{Independent coordinates.} For $u\in\R^m$, $\langle\psi_b,\Pp Su\rangle=\langle\psi_b,Su\rangle=\langle a_b,DSu\rangle/\|D^\top a_b\|_2=\langle a_b,u\rangle/\|D^\top a_b\|_2=:X_b$. Under $\Ql$ the $X_b$ are independent (disjoint supports), and each is a linear combination of independent symmetric Laplace variables, hence has a symmetric log-concave density (Pr\'ekopa), with standard deviation $s_b=\sqrt2\|a_b\|_2/(\lambda\|D^\top a_b\|_2)$.
+
+\emph{Counting.} If $\|\Pp Su-v\|_2\le\sqrt n\varrho$ then by Bessel $\sum_b(X_b-v_b)^2\le n\varrho^2$ with $v_b=\langle\psi_b,v\rangle$, so at least $\lceil K_b/2\rceil$ indices $b$ satisfy $|X_b-v_b|\le w:=\sqrt{2n/K_b}\,\varrho$. By Lemma~\ref{lem:lc} and \eqref{eq:bump}, each such event has probability at most
+\[
+\frac{\sqrt2\,w}{s_b}=\sqrt{\frac{2n}{K_b}}\,\varrho\lambda\frac{\|D^\top a_b\|_2}{\|a_b\|_2}\le\sqrt2\,4^rC_g\,\varrho\lambda\frac{K_b^{r-1/2}}{n^{r-1/2}}=\sqrt2\,4^rC_g\Bigl(\frac{K_b}{K_0}\Bigr)^{r-1/2}\le\frac1{16}.
+\]
+A union bound over the at most $2^{K_b}$ subsets gives probability at most $2^{K_b}16^{-K_b/2}=2^{-K_b}\le2\cdot2^{-\theta_0K_0}$.
+The consequence follows from \ref{F:coord}: $\|\delta\|_2\le\sqrt n\varrho$ implies $\|c-\bar c(u)\|_2\le\sqrt n\varrho$ and $\|\Pp Su-\Pp S\us\|_2\le\sqrt n\varrho$.
+\end{proof}
+
+\subsection{Under-smoothing penalties}
+
+Let $x>0$, $A\ge\max\{r,2,c_{op}^{1/r}\}$, and define the constants (depending on $r$, and on $\fl$ where shown)
+\[
+C_t=4^{2r}c_F^2,\qquad M_2=\max\Bigl\{\frac{1024}{\fl^2},\frac{16(C_t+1)}{\fl}\Bigr\},\qquad C_3=\sqrt{2M_2}+1+C_t,\qquad b_*=2(C_3+1),
+\]
+\[
+M_1=\min\Bigl\{1,\Bigl(\frac{c_R}{2(C_t+4)}\Bigr)^{2r-1}\Bigr\},\qquad f_*=\frac{16(C_t+4)}{M_1}.
+\]
+Let $\mathcal J=\{2^i:\ Ax/2<2^i\le K(\elln)\}$ and
+$\Omega_u=\bigcap_{J\in\mathcal J}\bigl[\Omega_\zeta(J)\cap\{|\langle t^{(J)},\us\rangle|\le J\}\bigr]$.
+
+\begin{lemma}[under-smoothing]\label{lem:under}
+Let (L1), (L3) hold, $\Vs\le\Vb$, and let $\lambda^*,\varepsilon_o,x=4n\varepsilon_o^2\ge4$ be as in Lemma~\ref{lem:den}. Let $\Lambda_u=\{\lambda\ge\elln:K(\lambda)>Ax\}$. For $n\ge n_U(\kappa,r,A)$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt]
+\item $\pr(\Omega_u^c)\le(2+11r)/(Ax)+\log_2n/(2n)+4/(3A^2x)$.
+\item Under (L4a) with $b\ge b_*$: $\E[\ind_{\Omega_u}\int_{\Lambda_u}G_n(d\lambda)\Nl(K_n)]\le6C_Gr!\,V_r(2M_2)^{r/2}e^{-(b/2)Ax}$.
+\item Under (L4b), $\fl\ge f_*$: $\E[\ind_{\Omega_u}\int_{\Lambda_u}G_n(d\lambda)\Nl(K_n)]\le4V_r(2r)^{r/2}e^{-Ax/2}$.
+\end{enumerate}
+Here $\Nl(K_n)$ stands for $\Nl(\{\theta:\theta-\thetas\in K_n\})$.
+\end{lemma}
+\begin{proof}
+For $\lambda\in\Lambda_u$ write $K=K(\lambda)$, so $n^{2r}/\lambda^2=K^{2r}$ and $Ax<K\le K(\elln)=\kappa^{-1/r}n^{1/(2r)}$. Let $J=J(\lambda)=2^{\lfloor\log_2K\rfloor}\in(K/2,K]$; then $J\in\mathcal J$, $h\le2n/J<4n/K$ and
+\begin{equation}\label{eq:betaK}
+\beta_J=\frac{c_F^2mh^{2r-1}}{\lambda^2}\le c_F^2n\Bigl(\frac{4n}{K}\Bigr)^{2r-1}\frac{K^{2r}}{n^{2r}}=\frac{C_t}{4}K,\qquad \frac{4c_F^2h^{2r-1}\log(2n)}{\lambda^2}\le C_t\frac{K\log(2n)}{n}\le\frac12
+\end{equation}
+for $n\ge n_U$. Also $J+r\le2K$ because $K>A\ge r$.
+
+(i) By \ref{F:score}, $\sum_{J\in\mathcal J}\pr(\Omega_\zeta(J)^c)\le(\frac49+\frac{8r}3)\sum_{J\in\mathcal J}J^{-1}+|\mathcal J|/(2n)\le(\frac49+\frac{8r}3)\frac{4}{Ax}+\frac{\log_2n}{2n}$. Next, $\langle t^{(J)},\us\rangle=\langle\zeta,(I-P_J)S\us\rangle$ has mean zero and variance at most $\frac14\|(I-P_J)S\us\|_2^2$. Since $(I-P_J)N=0$, $(I-P_J)S=(I-P_J)\Pp S$, and with $u^\circ$ from \eqref{eq:ucirc} and \ref{F:F},
+\[
+\|(I-P_J)S\us\|_2\le\|\Pp S(\us-u^\circ)\|_2+c_{op}h^r\|u^\circ\|_2\le\frac{\sqrt x}2+c_{op}\Bigl(\frac{4n}{Ax}\Bigr)^r\frac{\sqrt x}{2\lambda^*}\le\frac{\sqrt x}2+\frac{c_{op}}{A^r}\frac{\sqrt x}2\le\sqrt x,
+\]
+using $1/\lambda^*\le\varepsilon_o^{2r}=(x/(4n))^r$. Chebyshev gives $\pr(|\langle t^{(J)},\us\rangle|>J)\le x/(4J^2)$, and $\sum_{J\in\mathcal J}x/(4J^2)\le(x/4)(4/3)(2/(Ax))^2=4/(3A^2x)$.
+
+(ii) Fix $\lambda\in\Lambda_u$ and apply Lemma~\ref{lem:shell} with $y_0=K$, $\xi=J\le K$, $\Omega=\Omega_u$. \emph{Ball} $a=M_2$: on $\Omega_u$, $\Nl(\|\delta\|_2^2\le M_2K)\le V_r(M_2K)^{r/2}\exp\{\sqrt{2M_2}K+K+C_tK/2\}\le V_r(M_2K)^{r/2}e^{C_3K}$. \emph{Shells} $a_j=2^jM_2$, $j\ge0$: the exponent in Lemma~\ref{lem:shell}(b) is at most $\{-\frac{\fl}4a+2\sqrt a+1+C_t\}K\le-\frac{\fl}8aK$, because $a\ge M_2$ gives $2\sqrt a\le\frac{\fl}{16}a$ and $1+C_t\le\frac{\fl}{16}a$. Since $\frac{\fl}8M_2K\ge r$, $\sum_j(2^{j+1}M_2K)^{r/2}e^{-(\fl/8)2^jM_2K}\le2(2M_2K)^{r/2}$ (the ratio of consecutive terms is at most $2^{r/2}e^{-r}\le\frac12$). By Lemma~\ref{lem:local}(a) the ball and the shells cover $K_n$. With $K^{r/2}\le r!e^K$,
+\[
+\E[\Nl(K_n)\ind_{\Omega_u}]\le3V_r(2M_2K)^{r/2}e^{C_3K}\le3r!\,V_r(2M_2)^{r/2}e^{(C_3+1)K(\lambda)} .
+\]
+Integrate over $\Lambda_u$ (Tonelli). With $c=C_3+1\le b/2$ and the tail bound of (L4a),
+\begin{align*}
+\int\!e^{cK(\lambda)}\ind\{K(\lambda)>Ax\}G_n(d\lambda)&\le e^{cAx}G_n(K>Ax)+\int_{Ax}^\infty\!ce^{cs}G_n(K>s)\,ds\\
+&\le C_Ge^{-(b-c)Ax}\Bigl(1+\frac{c}{b-c}\Bigr)\le2C_Ge^{-(b/2)Ax}.
+\end{align*}
+
+(iii) Fix $\lambda\in\Lambda_u$ and take $y_0=K$, $\xi=J$. \emph{Ball} $a=M_1\le1$. By Lemma~\ref{lem:shell}(a) and Cauchy--Schwarz, on $\Omega_u$,
+\begin{align*}
+\Nl(\mathcal B)&\le e^{\sqrt{2M_1}K+K}\,\nul(\mathcal B)^{1/2}\Bigl(\int_{\mathcal B}e^{2\langle t,u\rangle}d\nul\Bigr)^{1/2}\\
+&\le\sqrt2\,V_r(M_1K)^{r/2}\exp\Bigl\{\bigl(\sqrt2+1+C_t-\tfrac12c_RM_1^{-1/(2r-1)}\bigr)K\Bigr\}.
+\end{align*}
+Here Lemma~\ref{lem:rsb} was used with $\sqrt n\varrho=\sqrt{M_1K}$: then $\lambda\varrho=M_1^{1/2}\lambda^{1-1/(2r)}$ and $K_0=n(\lambda\varrho)^{-2/(2r-1)}=M_1^{-1/(2r-1)}K$, which is at most $n/(16(r+2))$ for $n\ge n_U$. By the choice of $M_1$, $\frac12c_RM_1^{-1/(2r-1)}\ge C_t+4$, so $\Nl(\mathcal B)\le\sqrt2\,V_r(M_1K)^{r/2}e^{-K}$. \emph{Shells} $a_j=2^jM_1$: for $a\ge M_1$ and $\fl\ge f_*$, $\frac{\fl}{16}a\ge C_t+4$ and $\frac{\fl}{16}a\ge2\sqrt a$ (as $\sqrt a\ge32/\fl$ follows from $\sqrt{M_1}\ge M_1$ and $f_*\ge32/M_1$), so the exponent in Lemma~\ref{lem:shell}(b) is at most $-\frac{\fl}8aK-K$, and the sum over $j$ is at most $2V_r(2M_1K)^{r/2}e^{-K}$. Therefore $\E[\Nl(K_n)\ind_{\Omega_u}]\le4V_r(2M_1K)^{r/2}e^{-K}\le4V_r(2r)^{r/2}e^{-K/2}$, using $K^{r/2}e^{-K/2}\le r^{r/2}$ and $M_1\le1$. Since $K>Ax$ on $\Lambda_u$ and $G_n$ is a probability measure, (iii) follows.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:A}}
+
+Let $\varepsilon=2\varepsilon_o$, $x=n\varepsilon^2=4n\varepsilon_o^2\ge4$, and take $A\ge\max\{r,2,c_{op}^{1/r}\}$ satisfying (L4). Let $C_f=4c_F^2(512/\fl^2)^{2r-1}$ and
+\[
+M=\max\Bigl\{\frac{256(r+1)}{\fl^2},\ \frac{512\,c_{op}^{1/r}}{\fl^2},\ (C_fA^{2r})^{1/(2r-1)},\ \frac{16}{\fl}(C_D+B+2+r)\Bigr\}.
+\]
+Then $M\le M'(1+B)$ with $M'$ depending only on $(r,L,\fl,\fu,q,A)$; the theorem holds with $M_0=4M'$. Since $(1+B)x\le4\Upsilon n^{1/(2r)}$, all conditions ``for $n\ge n_0$'' below hold uniformly.
+
+\emph{Events.} Let $J_o=\lfloor(\fl^2/128)Mx\rfloor-r$; by the first term of $M$, $(\fl^2/256)Mx\le J_o\le m$, so $h\le512n/(\fl^2Mx)$. Let $\Omega_o=\Omega_\zeta(J_o)\cap\{|\langle t^{(J_o)},\us\rangle|\le x\}$. As in the proof of Lemma~\ref{lem:under}(i), $\|(I-P_{J_o})S\us\|_2\le\frac{\sqrt x}2+c_{op}(512n/(\fl^2Mx))^r(x/(4n))^r\frac{\sqrt x}2\le\sqrt x$ by the second term of $M$, so $\pr(\Omega_o^c)\le(\frac49+\frac{8r}3)/J_o+1/(2n)+1/(4x)$. Let $\Omega=\Omega_E\cap\Omega_G\cap\Omega_o\cap\Omega_u$ ($\Omega_u$ omitted when $K(\elln)\le Ax$). By Lemmas~\ref{lem:den}, \ref{lem:local}, \ref{lem:under}(i), $\pr(\Omega^c)\le C/x$.
+
+\emph{Decomposition.} By Lemma~\ref{lem:local}(a), $\{\Delta_n^2(\delta)>M\varepsilon^2\}\subset K_n^c\cup\bigcup_{j\ge0}E_{a_j}$ with $a_j=2^jM$ and $E_a=\{\|\delta\|_\infty\le s_0,\ ax<\|\delta\|_2^2\le2ax\}$. Let $\lambda_A$ be defined by $K(\lambda_A)=Ax$. By \eqref{eq:mix} and Lemma~\ref{lem:den}, on $\Omega_E$ the denominator is at least $\mathrm{den}:=V_r(\sqrt x/2)^re^{-(C_D+B)x}$, so
+\begin{multline*}
+\E\,\Pi(\Delta_n^2>M\varepsilon^2\mid y)\le\pr(\Omega^c)+\frac1{\mathrm{den}}\,\E\Bigl[\ind_\Omega\Bigl\{\int\!G_n(d\lambda)\Nl(K_n^c)\\
++\int_{\lambda\ge\lambda_A}\!G_n(d\lambda)\sum_j\Nl(E_{a_j})+\int_{\Lambda_u}\!G_n(d\lambda)\Nl(K_n)\Bigr\}\Bigr].
+\end{multline*}
+
+\emph{First term.} By Lemma~\ref{lem:local}(b) and $x\ge1$ it is at most \[r!\{(4\sqrt n\rho_n/\alpha_n)^re^{-\alpha_n/2}+(2\sqrt n\rho_n)^re^{-n/4}\}e^{(C_D+B)x}.\] Since $(1+B)x\le4\Upsilon n^{1/(2r)}=o(n\rho_n^2)$ for $r\ge2$, this is at most $1/x$ for $n\ge n_0$.
+
+\emph{Second term.} Fix $\lambda\ge\lambda_A$ and $a\ge M$, and apply Lemma~\ref{lem:shell}(b) with $J=J_o$, $y_0=x$, $\xi=x$. Since $\lambda_A^{-2}=(Ax/n)^{2r}$,
+\[
+4\beta_{J_o}\le4c_F^2n\Bigl(\frac{512n}{\fl^2Mx}\Bigr)^{2r-1}\Bigl(\frac{Ax}{n}\Bigr)^{2r}=C_fA^{2r}M^{-(2r-1)}x\le x
+\]
+by the third term of $M$; the condition $4c_F^2h^{2r-1}\log(2n)\le\lambda^2/2$ holds because its left side over $\lambda^2$ is at most $x\log(2n)/n\le\frac12$. Also $\sqrt{2(J_o+r)ax}\le\sqrt{(\fl^2/64)Ma}\,x\le(\fl/8)ax$. So $\E[\Nl(E_a)\ind_\Omega]\le V_r(2ax)^{r/2}\exp\{-\frac{\fl}8ax+2x\}$, uniformly in $\lambda\ge\lambda_A$. Dividing by $\mathrm{den}$ and using the fourth term of $M$ ($C_D+B+2\le\frac{\fl}{16}M$),
+\[
+\frac1{\mathrm{den}}\sum_j\E[\Nl(E_{a_j})\ind_\Omega]\le\sum_j(2^{j+3}M)^{r/2}e^{-(\fl/16)2^jMx}\le2(8M)^{r/2}e^{-(\fl/16)Mx}\le\frac{C}{x},
+\]
+since $(\fl/16)Mx\ge r$ and $\sup_{v>0}v^{r/2}e^{-v}<\infty$. Tonelli gives the same bound after integrating over $\lambda\ge\lambda_A$.
+
+\emph{Third term.} It is absent when $K(\elln)\le Ax$. Otherwise Lemma~\ref{lem:under} and the conditions on $A$ in (L4) give, after division by $\mathrm{den}$, at most $6C_Gr!(8M_2)^{r/2}e^{-(bA/2-C_D-B)x}\le Ce^{-x}$ under (L4a) and at most $4(8r)^{r/2}e^{-(A/2-C_D-B)x}\le Ce^{-x}$ under (L4b).
+
+Collecting the terms gives $\E\,\Pi(\Delta_n^2>4M\varepsilon_o^2\mid y)\le C_0/(n\varepsilon_o^2)$. \qed
+
+\subsection{Proofs of the corollaries}
+
+\emph{Corollary~\ref{cor:A1}.} Take $\lambda^*=\kappa'n^{r-1/2}$ and $q=\kappa'/\kappa$. By Lemma~\ref{lem:bias}(b), $\varepsilon_o^2\le\{\kappa'^{-1/r}+C_{bv}\Vb^2\kappa'^{2-1/r}\}n^{-(2r-1)/(2r)}$ and $n\varepsilon_o^2\ge\kappa'^{-1/r}n^{1/(2r)}$. So (L2) holds with $B=B_1\kappa'^{1/r}$, and $K(\elln)=\kappa^{-1/r}n^{1/(2r)}\le q^{1/r}\cdot4n\varepsilon_o^2$, so with $A=\max\{r,2,c_{op}^{1/r},q\}$ no penalty lies between the floor and $\lambda_A$ and (L4) is not needed. Theorem~\ref{thm:A} gives the claim. For the point mass at $cn^{r-1/2}$ take $\kappa=\kappa'=c$, $q=1$, $B=0$; then $M_0$ depends only on $(r,L,\fl,\fu)$.
+
+\emph{Corollary~\ref{cor:A2}.} Take $\lambda^*=n^{2r^2/(2r+1)}B_S^{-2r/(2r+1)}$ and $q=2$. By Lemma~\ref{lem:bias}(c), $\varepsilon_o^2\le2B_S^{2/(2r+1)}n^{-2r/(2r+1)}$, and $\varepsilon_o^2\ge\lambda^{*-1/r}=B_S^{2/(2r+1)}n^{-2r/(2r+1)}$. For large $n$, $2\elln\le\lambda^*\le n^r$, so $G_n([\lambda^*/2,\lambda^*])\ge c_Gn^{-\gamma}\log2\ge e^{-n\varepsilon_o^2}$: (L2) holds with $B=1$. For the prior of row~6, the window is $K\in[K^*,2^{1/r}K^*]$ with $K^*=K(\lambda^*)\le n\varepsilon_o^2$, of mass at least $c_s(b_nK^*)^se^{-2b_nK^*}$, so (L2) holds with $B=3b_n$; $G_n(K>t)\le2^{s+1}e^{-(b_n/2)t}$ gives (L4a) with $b=b_n/2$, and $bA\ge2(C_D+B+1)$ holds with a fixed $A$ once $b_n\ge1$. Theorem~\ref{thm:A} applies in both cases (for $b_n\le\log n$ the condition $(1+B)n\varepsilon_o^2\le\Upsilon n^{1/(2r)}$ holds).
+
+\emph{Corollary~\ref{cor:A3}.} (a) Take $\lambda^*=n^{r-1/2}/\Vs\ge4\elln$, $q=2$. Lemma~\ref{lem:bias}(b) applies and gives $\varepsilon_o^2\le(1+C_{bv})\Vs{}^{1/r}n^{-(2r-1)/(2r)}$, with $n\varepsilon_o^2\ge\Vs{}^{1/r}n^{1/(2r)}\ge(\log n)^2$, so (L2) holds with $B=1$. (b) Take $\lambda^*=(n/x_n)^r\ge2\elln$; by Lemma~\ref{lem:bias}(d), $n\varepsilon_o^2=x_n$. Theorem~\ref{thm:A} applies. \qed
+
+\subsection{Proof of Proposition~\ref{prop:B}}
+
+Let $x_n=n^{1/(2r)}$, $\lambda^*=\kappa'n^{r-1/2}$, $q=\kappa'/\kappa$, $W=[\kappa n^{r-1/2},\kappa'n^{r-1/2}]$, so $G_n(W)\ge\frac12$. As in the proof of Corollary~\ref{cor:A1}, $\kappa'^{-1/r}x_n\le n\varepsilon_o^2\le C_1'x_n$ with $C_1'=\kappa'^{-1/r}+C_{bv}\Vb^2\kappa'^{2-1/r}$. By Lemma~\ref{lem:den}, on $\Omega_E$ the denominator of \eqref{eq:mix} is at least $\frac12V_r(\kappa'^{-1/(2r)}\sqrt{x_n})^re^{-4C_DC_1'x_n}$.
+
+Let $c_0\in(0,1]$, $\mathcal B_0=\{\theta:\|\delta\|_2^2\le c_0x_n\}$, $J=\lceil x_n\rceil$, and $\Omega_1=\Omega_\zeta(J)\cap\{|\langle t,\us\rangle|\le x_n\}$. By \ref{F:F}, $\|(I-P_J)S\us\|_2\le c_Fh^{r-1/2}\|\us\|_1\le c_F(2n/x_n)^{r-1/2}\Vb n^{-(r-1)}$, whose square is $2^{2r-1}c_F^2\Vb^2x_n$; so by Chebyshev and \ref{F:score}, $\pr(\Omega_1^c)\le C/x_n$. For every $\lambda\ge\kappa n^{r-1/2}$, $\beta_J\le c_F^2n(2n/x_n)^{2r-1}/(\kappa^2n^{2r-1})=C_\kappa x_n/4$ with $C_\kappa=2^{2r+1}c_F^2\kappa^{-2}$, and the condition of Lemma~\ref{lem:shell} holds for large $n$. By Lemma~\ref{lem:shell}(a) with $y_0=x_n$, $a=c_0$, $\xi=x_n$, on $\Omega_1$:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item for all $\lambda\ge\kappa n^{r-1/2}$: $\Nl(\mathcal B_0)\le V_r(c_0x_n)^{r/2}\exp\{(\sqrt2+1+C_\kappa)x_n\}$;
+\item for $\lambda\in W$, by Cauchy--Schwarz and Lemma~\ref{lem:rsb} with $\sqrt n\varrho=\sqrt{c_0x_n}$: $K_0=n(\lambda\varrho)^{-2/(2r-1)}\ge(\kappa'^2c_0)^{-1/(2r-1)}x_n$ (and $K_0\le(\kappa^2c_0)^{-1/(2r-1)}x_n\le n/(16(r+2))$ for large $n$), so
+$\Nl(\mathcal B_0)\le\sqrt2\,V_r(c_0x_n)^{r/2}\exp\{(\sqrt2+1+C_\kappa-\frac12c_R(\kappa'^2c_0)^{-1/(2r-1)})x_n\}$.
+\end{itemize}
+Let $C_2'=\sqrt2+2+C_\kappa+4C_DC_1'$. Choose $c_0$ so small that $\frac12c_R(\kappa'^2c_0)^{-1/(2r-1)}\ge C_2'$, and $C_B=C_2'$. Dividing by the denominator, on $\Omega_E\cap\Omega_1$,
+\[
+\Pi(\mathcal B_0\mid y)\le2\sqrt2\,(\kappa'^{1/r}c_0)^{r/2}e^{-x_n}+2(\kappa'^{1/r}c_0)^{r/2}e^{(C_2'-1)x_n}G_n((\kappa'n^{r-1/2},\infty))\le Ce^{-x_n}.
+\]
+Finally, by Lemma~\ref{lem:local}(a), $\{\Delta_n^2(\delta)\le c_0x_n/n\}\subset\mathcal B_0\cup K_n^c$, and $\E\,\Pi(K_n^c\mid y)\le C/x_n$ as in the first term of the proof of Theorem~\ref{thm:A}. \qed
+
+\subsection{Proof of Proposition~\ref{prop:C}}
+
+Here $\rho_{1/2}(v)=|v|/2$, $y=Z$, and the joint posterior of $(\theta,\lambda)$ has density proportional to $e^{-\|y-\theta\|_1/2}\lambda^me^{-\lambda\|D\theta\|_1}$ with respect to $d\theta\,G_n(d\lambda)$. Two elementary facts are used: every column of $D$ has absolute sum at most $2^r$, so $\|Dv\|_1\le2^r\|v\|_1$; and, for $a>0$ and any $v\in\R^n$, $\int_{\R^r}e^{-a\|v-Nc\|_1}dc\le\int_{\R^r}e^{-a\|c-N^\top v\|_2}dc=r!V_ra^{-r}$.
+
+\emph{Near the truth.} Let $U=\{\theta:n^{-1}\|\theta\|_1\le1\}$ and $\eta=1/10$. On $U$, $\frac12\|y-\theta\|_1\ge\frac12(\|y\|_1-n)$. With $\theta=Nc+Su$, $d\theta=j\,dc\,du$, $j\le1$ (because $\det(DD^\top)$ is a positive integer),
+\begin{align*}
+\mathrm{Num}(U)&:=\int G_n(d\lambda)\int_U\lambda^me^{-\frac12\|y-\theta\|_1-\lambda\|D\theta\|_1}d\theta\\
+&\le e^{-\frac{1-\eta}2(\|y\|_1-n)}\int G_n(d\lambda)\int\!\!\int e^{-\frac\eta2\|y-Su-Nc\|_1}dc\ \lambda^me^{-\lambda\|u\|_1}du\\
+&\le2^mr!V_r(2/\eta)^r\,e^{-\frac{1-\eta}2(\|y\|_1-n)} .
+\end{align*}
+
+\emph{Near the data.} Substituting $\theta=y-e$ and using $\|D\theta\|_1\le\|Dy\|_1+2^r\|e\|_1$ and $\|Dy\|_1\le2^r\|y\|_1$,
+\[
+\mathrm{Den}:=\int G_n(d\lambda)\int\lambda^me^{-\frac12\|y-\theta\|_1-\lambda\|D\theta\|_1}d\theta\ge\int G_n(d\lambda)\,\lambda^me^{-\lambda2^r\|y\|_1}\Bigl(\frac{4}{1+2^{r+1}\lambda}\Bigr)^n .
+\]
+Restrict to $\lambda\in[\lambda_1,2\lambda_1]$, $\lambda_1=2^{-r}/B_U<1$: there $\lambda^m\ge\lambda_1^n$, $e^{-\lambda2^r\|y\|_1}\ge e^{-2\|y\|_1/B_U}$ and $1+2^{r+1}\lambda\le1+4/B_U$.
+
+\emph{Comparison.} Let $S_n=\|y\|_1/n$. By the law of large numbers $S_n\to\E|Z|=B_U/2$ in probability. Then
+\[
+\frac1n\log\frac{\mathrm{Num}(U)}{\mathrm{Den}}\le-\frac{1-\eta}2(S_n-1)+\frac{2S_n}{B_U}+\log\bigl(2^{r-1}(B_U+4)\bigr)+\frac1n\log\frac{r!V_r(2/\eta)^r}{G_n([\lambda_1,2\lambda_1])},
+\]
+and the right side converges in probability to $-0.9\,(2r+3.5)+1+(r-1)\log2+\log(8r+20)=-(1.8-\log2)\,r-2.15-\log2+\log(8r+20)$. This is negative for every $r\ge1$: it equals $-0.62$ at $r=1$ and decreases in $r$. Hence $\Pi(U\mid y)\le e^{-cn}$ with probability tending to one. Finally $n^{-1}\|v\|_1\le\Delta_n^2(v)+\Delta_n(v)$ for every $v$ (split the coordinates at $|v_i|=1$ and use Cauchy--Schwarz), so $\{\Delta_n^2(\theta)\le\frac14\}\subset U$. \qed
+
+\begin{remark}
+In the units of Section~\ref{sec:sigma} the example has $\tau(1-\tau)/(\sigma_0f_0)=B_U/2=4(k+3)$, above the conjectured threshold $2(k+1)$ of item C1. The constant $8(r+2)$ is not optimised.
+\end{remark}
+
+\subsection{Proof of Proposition~\ref{prop:D}}
+
+\emph{The law.} Write $Z_i=\xi_i+V_i$ with $\xi_i\sim\mathrm{Bernoulli}(1-2\tau)$ and $|V_i|\le w$. Then $\pr(Z_i<0)=\tau$, the density equals $\tau/w$ on $[-w,w]$, and $\thetas=0$ is the $\tau$-quantile. Let $n_0=\#\{i:\xi_i=0\}$; $n_0/n\to2\tau$ in probability. Since $\rho_\tau(z)=\tau z$ for $z>0$,
+\begin{equation}\label{eq:Dq}
+\hat q:=\frac1n\sum_i\rho_\tau(Z_i)\ge\tau\Bigl(1-\frac{n_0}n\Bigr),\qquad
+\hat R:=\frac{\|Dy\|_1}{n}\le2^r\Bigl(\frac{n_0}{n}+w\Bigr).
+\end{equation}
+For the second bound, $\sum_l(-1)^{r-l}\binom rl=0$ gives $|(Dy)_j|\le\sum_l\binom rl(1-\xi_{j+l})+2^rw$; sum over $j$.
+
+\emph{The posterior.} With $Q(\theta)=\sum_i\rho_\tau(y_i-\theta_i)$, integrating out $\sigma$ and $\lambda$ gives a marginal posterior density of $\theta$ proportional to $p(\theta)=(b_\sigma+Q(\theta))^{-(n+a_\sigma)}\pi_u(D\theta)$, where $\pi_u(u)=\int G_n(d\lambda)(\lambda/2)^me^{-\lambda\|u\|_1}$ is a probability density on $\R^m$.
+
+\emph{Near the truth.} Let $\varepsilon_0=\tau/8$ and $U=\{\theta:n^{-1}\|\theta\|_1\le\varepsilon_0\}$. Since $\rho_\tau$ is $1$-Lipschitz, $Q(\theta)\ge n(\hat q-\varepsilon_0)$ on $U$. In the coordinates $\theta=Nc+Su$, $U\subset\{\|c-\bar c(u)\|_2\le n\varepsilon_0\}$, so
+\[
+\int_Up\le V_r(n\varepsilon_0)^r\,\{n(\hat q-\varepsilon_0)\}^{-(n+a_\sigma)} .
+\]
+
+
+\emph{Near the data.} Let $\gamma=\tau2^{-(r+4)}$ and $I=\{y-e:\sum_i\rho_\tau(e_i)\le\gamma n\}$, of volume $(\gamma n)^n/(n!\,(\tau(1-\tau))^n)$. On $I$, $\|e\|_1\le\gamma n/\tau$ (as $\rho_\tau(v)\ge\tau|v|$ for $\tau\le\frac12$), so $\|D\theta\|_1\le\|Dy\|_1+2^r\|e\|_1\le n\hat X$ with $\hat X=\hat R+\frac1{16}$. Let $\Omega_0=\{n_0\le\frac52\tau n\}$; $\pr(\Omega_0)\to1$. On $\Omega_0$, by \eqref{eq:Dq} and $\tau,w\le2^{-(r+4)}$,
+\[
+\hat X\le2^r\bigl(\tfrac52\tau+w\bigr)+\tfrac1{16}\le\tfrac{9}{32}=:\bar X,\qquad \hat q-\varepsilon_0\ge\tau\bigl(1-\tfrac52\tau-\tfrac18\bigr)\ge\tfrac34\tau .
+\]
+Let $\lambda_3=1/\bar X=\frac{32}9$ and $g_n=G_n([\lambda_3,\frac98\lambda_3])=G_n([\frac{32}9,4])$. Restricting the integral that defines $\pi_u$ to this window, $\pi_u(D\theta)\ge g_n(\lambda_3/2)^me^{-\frac98\lambda_3n\hat X}\ge g_n(2\bar X)^{-m}e^{-9n/8}$ on $I\cap\Omega_0$, so
+\[
+\int_Ip\ \ge\ (b_\sigma+\gamma n)^{-(n+a_\sigma)}\,\frac{(\gamma n)^n}{n!\,(\tau(1-\tau))^n}\;g_n\,(2\bar X)^{-m}e^{-9n/8}.
+\]
+
+\emph{Comparison.} Using $(1+b_\sigma/(\gamma n))^n\le e^{b_\sigma/\gamma}$ and $n!\le e\sqrt n\,(n/e)^n$, on $\Omega_0$
+\[
+\frac{\int_Up}{\int_Ip}\le\frac{\mathrm{poly}(n)}{g_n}\Bigl[\frac{\tau(1-\tau)}{\hat q-\varepsilon_0}\cdot2\bar X\,e^{1/8}\Bigr]^n\le\frac{\mathrm{poly}(n)}{g_n}\Bigl[\frac43\cdot\frac9{16}\cdot e^{1/8}\Bigr]^n,
+\]
+and $\frac43\cdot\frac9{16}\cdot e^{1/8}<0.85$. Since $g_n\ge e^{-o(n)}$, $\Pi(U\mid y)\le e^{-cn}$ on $\Omega_0$ for large $n$. As in the proof of Proposition~\ref{prop:C}, $\{\Delta_n^2(\theta)\le\tau^2/256\}\subset U$. Every Gamma, beta-prime or scaled-Gamma prior without a floor has $g_n\ge e^{-o(n)}$.
+
+\emph{The median.} Let $\tau=\frac12$, $\thetas$ a polynomial of degree at most $k$ and $Z_i$ i.i.d.\ with median $0$. The argument above needs $q:=\E\rho_\tau(Z)>2\tau(1-\tau)R$ with $R=\E|(DZ)_j|$ (take the window at $1/\hat X$ of relative width $e^\eta$, $\eta\to0$). But $(DZ)_j=Z_{j+r}+W$ with $W$ independent of $Z_{j+r}$, so $R\ge\inf_c\E|Z-c|=\E|Z|=2q$, and $2\tau(1-\tau)R=R/2\ge q$. \qed
+
+\section{False and open items}\label{sec:open}
+
+\paragraph{False.}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item \emph{``Theorem~1 extends to the method's prior $\mathrm{Gamma}(a_0,b_0)$ as it stands.''} \FALSE\ over the class of Theorem~1: Proposition~\ref{prop:C} ($\sigma$ fixed, any $\tau$ by the same construction at the median) and Proposition~\ref{prop:D} ($\sigma$ learned, extreme $\tau$). The paper's own designs are not of this kind; the propositions say that a theorem needs either a floor or a condition on the noise.
+\item \emph{``Random $\lambda$ achieves adaptivity without any side information.''} \FALSE\ as a blanket statement, for the same reason.
+\item \emph{``A deterministic $\lambda=cn^{(2k+1)/2}$ benefits from a smoother truth.''} \FALSE\ by Proposition~\ref{prop:B}.
+\end{itemize}
+
+\paragraph{Open.}
+\begin{description}[leftmargin=1.6em,itemsep=2pt]
+\item[C1. Sharp calibration.] \emph{Conjecture:} for a polynomial-tail prior above the floor (P2, P3), Theorem~\ref{thm:A} holds when $\beta:=\tau(1-\tau)/(\sigma_0f_0)<2(k+1)$, with $f_0$ the noise density at the quantile, and adaptation fails (the posterior of $\lambda$ stays at the floor) when $\beta>2(k+1)$. \emph{Heuristic, not a proof.} Replace the likelihood near the truth by its Gaussian proxy with score variance $\tau(1-\tau)$ and curvature $\sigma_0f_0$, and the Laplace prior by a Gaussian with the same variance. In the eigenbasis of $D^\top D$, with $x_j=(j/K_c)^{2r}$ and $K_c\asymp K(\lambda)$, the expected log evidence is $\sum_j\{\frac12\log\frac{x_j}{1+x_j}+\frac{\beta}{2(1+x_j)}\}\approx K_c\,\frac{\pi}{2\sin(\pi/2r)}\{\frac{\beta}{2r}-1\}$, negative exactly when $\beta<2r$. A correctly specified ALD has $\beta=1$; Gaussian noise at the median with the scale learned has $\beta\approx\pi/2$. \emph{Missing:} a two-sided evidence bound with sharp constants; the proof of Lemma~\ref{lem:under}(iii) loses them in the Cauchy--Schwarz steps and in Lemma~\ref{lem:rsb}. What is proved is the sufficient condition $\sigma_0\fl\ge f_*(k)$, with $f_*(k)$ very large.
+\item[C2. Learned $\sigma$ above a floor.] \emph{Missing:} a version of Theorem~\ref{thm:A} uniform in $\sigma_0$ over a compact interval, and posterior concentration of $\sigma$ on such an interval (Section~\ref{sec:sigma}).
+\item[C3. Padilla's exponent on the full class.] \emph{Missing:} a lower bound on the bias of the posterior at penalties above $n^{(2k+1)/2}$ for a worst-case truth with $\Vs\le\Vb$. With Proposition~\ref{prop:B}'s spread bound at every penalty this would show that no $\lambda$, fixed or random, gives the Laplace posterior a rate better than $n^{-(2k+1)/(2k+2)}$ on the full class. Proposition~\ref{prop:B} proves the spread bound at the floor order only.
+\item[C4. Truth rougher than the working order.] \emph{Missing:} localization below the floor. The supremum-norm step of Lemma~\ref{lem:local} needs $\rho_n^{2r-2}T_n\to0$; my calculation suggests it survives for floors down to $n^{\gamma}$ with $\gamma>r(2r+1)/(4r-1)$ ($n^{21/11}$ for $k=2$), which would cover $k_0=k-1$ but not lower. Not written.
+\item[C5. Lowering or removing the floor under P4.] With $b_n\to\infty$ the prior penalty $e^{-b_nK(\lambda)}$ might control all under-smoothing penalties without a floor. \emph{Missing:} an evidence bound $\Nl(\R^n)\le e^{CK(\lambda)}$ below the floor.
+\end{description}
+
+\paragraph{Simulation request (not run; needs the owner's OK).} \emph{Question:} item C1, the threshold $\beta=2(k+1)$. \emph{Design:} $k=2$, $\tau=0.5$, Gaussian noise, $n\in\{500,2000\}$; two truths, one with square-summable third differences and one cubic-free polynomial of degree 2; working scale fixed at values giving $\beta\in\{0.5,1,2,4,5,6,7,8,12\}$ (threshold $6$); prior P2 with floor $\kappa=10^{-4}$; the paper's sampler with the truncated-Gamma $\lambda$ draw, 30k sweeps, 3 seeds. \emph{Record:} posterior quantiles of $K(\lambda)=n\lambda^{-1/3}$ and of $\Delta_n^2$. \emph{Expected if the conjecture holds:} $K(\lambda)$ of order $n^{1/7}$ (smooth truth) or $O(1)$ (polynomial) for $\beta<6$, and $K(\lambda)$ at the floor value for $\beta>6$. \emph{Cost:} $9\times2\times2\times3=108$ chains of the size of the E-08 runs; one $n=500$ cell should be timed first as the pilot, and I have no measured figure.
+
+\paragraph{Reading not completed.} I re-read the paper's appendix proofs of Theorem~1 in full and Padilla's Theorem~3 through the project's breakdown and the paper's main text. I did not re-read Padilla's Appendices A to C line by line, nor the proof of the paper's joint Theorem~2, nor \texttt{lean/BQTF/Spec.lean}. No statement above depends on them, but the mapping table in Section~\ref{sec:answers} rests on the breakdown for the appendix steps.
+
+\end{document}
