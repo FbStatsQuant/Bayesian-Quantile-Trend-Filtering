@@ -17,12 +17,13 @@ Adviser brief: `ADVISER_BRIEF.md`.
 
 ## Phase 1: independent drafts (started 2026-12-01)
 
-- A1 (Fable): `drafts/A1_fable.tex`, in progress
+- A1 (Fable): `drafts/A1_fable.tex`: DONE 2026-12-01 22:34Z (19 pp, committed d76c4c3; launched at max effort before the high-only order). Claims: Thm A (oracle inequality above the floor n^{(2k+1)/2}) PROVED under (L4a) and CONDITIONAL under (L4b); Cor A1 PROVED, with deterministic λ as a special case; Cor A2 and A3 as Thm A; Prop B (no adaptation at the floor order) PROVED; Props C and D (no floor, σ fixed or learned) FALSE, the counterexamples proved; C1–C5 OPEN. All labels pre-review. The head checked the core proofs line by line and found no error.
 - A2 (Astra): `drafts/A2_astra.tex`: DONE 2026-12-01 (15 pp, committed 52d922d). Claims: 1, 2, 3, 7b and 8 PROVED; 7 CONDITIONAL; 4, 5, 6 and 8b FALSE; 9 OPEN. All labels pre-review.
 
 ## Phase 2: joint write-up
 
-Pending.
+- 2026-12-01 ~23:00Z: merge sent to Fable on its own thread, at effort high. Output `WRITEUP.tex`. Required contents are listed in the head's message: the claim table, the §6 λ-conditions block with A1/A2/agree columns, the §5 conditionals, the floor trade-off, the paper's actual configuration, the σ reconciliation, the constant-floor question, Thm 3 reframed with 8b versus C3, and Meng Q1–Q3.
+- Next: Astra audits the merge (its thread, at high), then Fable finalises, then round 1.
 
 ### Pre-review feasibility (2026-12-01)
 

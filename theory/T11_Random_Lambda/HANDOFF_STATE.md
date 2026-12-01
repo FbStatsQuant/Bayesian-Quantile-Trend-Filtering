@@ -61,7 +61,7 @@ In one line: extend Theorem 1 to a **prior on λ** (Felipe's option (b), the mai
 
 | Role | Model and account | Thread id | Status |
 |---|---|---|---|
-| Adviser 1 | Fable 5.2, `claudeAgent_personal` (CP), effort max (launched before the high-only order; HQ asking Felipe; set high before any later send) | `thread:delegated-task:command%3Amcp%3A4bc0639b-cb48-448e-a5d3-aea90b4a4f26%3Adelegate-task%3A7d12a02a-9628-4d15-a6bf-8242a46450de` | **RUNNING**, writing its full Phase 1 draft `drafts/A1_fable.tex`. Feasibility note `drafts/A1_feasibility.md` done (15:21). Do not interrupt. |
+| Adviser 1 | Fable 5.2, `claudeAgent_personal` (CP), effort max (launched before the high-only order; HQ asking Felipe; set high before any later send) | `thread:delegated-task:command%3Amcp%3A4bc0639b-cb48-448e-a5d3-aea90b4a4f26%3Adelegate-task%3A7d12a02a-9628-4d15-a6bf-8242a46450de` | Phase 1 DONE (d76c4c3). Thread reconfigured to effort **high** 12-01. **RUNNING the Phase 2 merge** into `WRITEUP.tex` (sent ~23:00Z). |
 | Adviser 2 | Astra 6.2, `codex` `gpt-6.2-astra`, reasoningEffort xhigh, reconfigured to **high** on 12-01 | `thread:delegated-task:command%3Amcp%3A4bc0639b-cb48-448e-a5d3-aea90b4a4f26%3Adelegate-task%3Ab7915803-39ca-4897-948b-e91f73ca479d` | **IDLE (done).** Phase 1 draft `drafts/A2_astra.tex/.pdf` (15 pp), `drafts/A2_feasibility.md`, `drafts/A2_lambda_conditions.md`. A `t3_thread_send` to this thread starts a fresh task with its context. |
 | Reviewer 1 | Fable 5.2, CP | not yet spawned | Fresh each round via `delegate_task`, brief `REVIEWER_BRIEF.md`, output `rounds/R<n>/review_fable.md`. |
 | Reviewer 2 | Gemini 4 Neon, `antigravity` `gemini-4-neon` | not yet spawned | Same; output `rounds/R<n>/review_neon.md`. |
@@ -143,3 +143,8 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
 
 - **2026-12-01, the account had not switched yet.** At HQ's post-handoff check, this session was still Claude Work (`claudeAgent`), and I reported that to HQ. The CP session should confirm its own account with `t3_thread_configure` (no arguments) and answer HQ's 5-line check.
 - **Fable's status at that check.** At 21:51Z Fable A1 was still running, re-checking its lemmas and the ASIS step before writing `A1_fable.tex`.
+- **2026-12-01 ~22:45Z, account switch done.** This session is now CP (`claudeAgent_personal`, Opus 5.5, high).
+  - Fable A1 finished its draft at 22:34Z. The wake-up was lost to the CW usage limit.
+  - The head checked the draft and committed it at d76c4c3.
+  - Fable's thread was set to high, and the Phase 2 merge was sent to it.
+  - Open items 1 and 2a are done. Next: 2b, Astra's audit of `WRITEUP.tex`.
