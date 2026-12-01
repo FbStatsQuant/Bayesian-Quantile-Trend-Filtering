@@ -1,0 +1,137 @@
+\documentclass[11pt]{article}
+\usepackage[margin=.88in]{geometry}\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\newcommand{\R}{\mathbb R}\newcommand{\E}{\mathbb E}\newcommand{\Prb}{\mathbb P}
+\newcommand{\ts}{\theta^*}\newcommand{\loss}{\Delta_n^2}\newcommand{\pn}{\Pi_n}
+\newcommand{\floorp}{\ell_n}\newcommand{\ga}{\mathrm{Gamma}}\newcommand{\ig}{\mathrm{IG}}
+\newcommand{\head}[2]{\subsection*{#1 \quad{\normalfont\small\textbf{#2}}}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\begin{document}
+\begin{center}\small PRE-REVIEW \quad T-11, Phase 2c \quad Adviser 2 (Astra)\\[4pt]
+{\Large\bfseries A learned scale at the working-order quantile rate}
+\end{center}
+\textbf{Main theorem (PROVED).} Fix $r=k+1\ge2$, $\tau\in(0,1)$ and independent observations satisfying A/B with fixed local margin constants. Suppose $V^*=n^{r-1}\|D^{(r)}\ts\|_1\le\bar V$. Use the ALD working likelihood, independent $\sigma\sim\ig(a_\sigma,b_\sigma)$ with fixed positive parameters, and a data-free probability law $G_n$ with, for fixed $0<\kappa\le\kappa'$, $B\ge0$ and all sufficiently large $n$,
+\[
+ G_n([\kappa L_n,\infty))=1,\qquad
+ G_n([\kappa L_n,\kappa' L_n])\ge e^{-Bd},\qquad
+ L_n=n^{r-1/2},\quad d=n^{1/(2r)},\quad e^2=d/n .
+\]
+If $\sup_{n,i}\E|y_i-\ts_i|^{1+1/(2r)}\le H_0<\infty$, then for some $M,C,n_0$ depending only on the stated constants, and all $n\ge n_0$,
+\[
+ \E_{\ts}\pn\{\loss(\theta-\ts)>M e^2\mid y\}\le C/d .
+\]
+In particular this is A1 Corollary A1 with $\sigma$ learned. It covers the beta-prime law conditioned above the floor for every fixed $a,\alpha,\beta>0$ (use $\kappa'>\kappa$). No specification of the error family, calibration, or true-scale value is needed. Every fixed quantile is covered; constants may depend on $\tau$.
+
+\begin{center}\small\begin{tabular}{@{}llp{.64\linewidth}@{}}\toprule
+Claim & Label & Statement\\\midrule
+C1 & PROVED & A/B, the floor and a near-floor window give compact scale localization on a bounded empirical check-loss event, before trend consistency.\\
+C2 & PROVED & On any fixed compact scale interval the working-order posterior numerator is controlled at two temperatures; the denominator bound is simultaneous.\\
+C3 & PROVED & A one-sided empirical tail suffices for the exact expected bound; an averaged weak moment of order $1+1/(2r)$ implies it. Uniform integrability gives a fixed-multiplier rate in probability, and bounded means give tightness at that rate.\\
+C4 & FALSE & A uniform lower-order moment, even uniformly integrable at that order, guarantees the same $C/d$ expectation bound.\\
+C5 & CONDITIONAL / OPEN & The scale tracks the mean check loss when that sample average concentrates. Extension to the faster oracle targets with the original L4 thresholds is open here.\\\bottomrule
+\end{tabular}\end{center}
+
+\paragraph{Notation.} $D=D^{(r)}$, $m=n-r$, $u=D\theta$, $\theta=Nv+Su$ as in the Phase 1 drafts: $N$ is an orthonormal polynomial basis and $S$ the causal $r$-fold summation matrix. Write $\nu(d\theta)$ for $dv$ times the independent Laplace difference law of rate $\lambda$, mixed over $G_n$; this measure is flat in $r$ directions. Put $Q(\theta)=\sum_i\rho_\tau(y_i-\theta_i)$, $\rho_\tau(z)=z(\tau-\mathbf1_{\{z<0\}})$, $Q_*=Q(\ts)$, and $H(z)=\min(|z|,z^2)$ so $\loss(v)=n^{-1}\sum_i H(v_i)$. A/B bound the absolute increments of $F_i$ from its value $\tau$ at $\ts_i$ between $\underline f |z|$ and $\bar f|z|$ for $|z|\le L$. Constants may change between lines. Every scale below is the raw ALD scale, and the rate on the differences is the raw $\lambda$.
+
+\head{C1. Coarse localization without a trend assumption on the posterior}{PROVED}
+For each fixed $K<\infty$, there exist $0<s_-<s_+<\infty$, $c>0$ and $n_0$ such that, on $\{Q_*/n\le K\}$ except on a data event of probability $\le e^{-cn}$, the posterior mass outside $[s_-,s_+]$ is $\le e^{-cn}$ for $n\ge n_0$.
+\begin{proof}
+We use one deterministic consequence of A1's denominator lemma (its restricted prior-mass estimate). There is a restricted measure of mass at least $e^{-C_0d}$ supported on $\|\theta-\ts\|_2\le C_0\sqrt d$. Indeed take $\lambda^*=\kappa' L_n$, $q=\kappa'/\kappa$. A1's BV bias bound and spread give $x=4ne_o^2\asymp d$ with constants uniform over $V^*\le\bar V$. On the stated window the lemma's set has joint mass $\ge G_n(W)V_r(\sqrt x/2)^r e^{-C_{\rm pr}x}$ and squared error $\le5x/4$. This gives the assertion, including at $\ts=0$. On that set $Q(\theta)\le Q_*+C_0\sqrt{nd}$ by Lipschitzness. Integrating over $\sigma\in[1,2]$ therefore bounds the raw evidence $Z=\int\sigma^{-n}e^{-Q(\theta)/\sigma}\nu(d\theta)\pi(d\sigma)$ below by $e^{-C_Kn}$ when $Q_*/n\le K$.
+
+There are $c_0,c_1>0$ such that $\|Dy\|_1\ge c_0n$ except with probability $\le e^{-c_1n}$. To see this, use $\lfloor n/(r+1)\rfloor$ disjoint stencils. In each choose the first coordinate, whose coefficient has magnitude one, and condition on the others in that stencil. Pick $t>0$ with $2t\le L$ and $2\bar f t<\min(\tau,1-\tau)/2$. The first observation has probabilities at least $\min(\tau,1-\tau)/2$ on each of the two sets below $\ts_i-t$ and above $\ts_i+t$ (use the CDF at $\ts_i\pm2t$ if necessary). Every translated interval of length $t$ misses at least one of these sets. Thus each absolute difference exceeds $t/2$ with probability bounded below, regardless of the other observations or the truth. The selected stencils are independent. Hoeffding's inequality gives the assertion. Since $\|D(y-\theta)\|_1\le2^r Q(\theta)/\min(\tau,1-\tau)$, on this event every $\theta$ has either $Q(\theta)\ge c_2 n$ or $\|u\|_1\ge c_2 n$ for a fixed $c_2>0$.
+
+For each $u$, orthogonal projection and $Q\ge\min(\tau,1-\tau)\|y-\theta\|_1$ give $\int e^{-Q/(2\sigma)}dv\le C_r'\sigma^r$, with the constant depending also on $\tau$. The large-scale numerator is therefore $\le C_r's_+^{r-n}$. On $Q\ge c_2n$, the small-scale numerator is $\le C_r'\sup_{0<s\le s_-}s^{r-n}\exp[-c_2 n/(2s)]$. Choose $s_+$ large and $s_-$ small so both are $\le e^{-(C_K+2)n}$ for large $n$ (the small-scale supremum is at the endpoint if $s_-<c_2/2$). On $\|u\|_1\ge c_2 n$ the conditional Gamma law of $\lambda\|u\|_1$ gives prior probability $\le2^m e^{-c_2 n\kappa L_n/2}$. Multiply by $C_r'\E_{\pi}\sigma^{r-n}=\exp[O(n\log n)]$ via the IG negative moments. This part is smaller still. Division by $Z$ proves the bound.
+\end{proof}
+
+\head{C2. Simultaneous control on a fixed compact scale interval}{PROVED}
+For each $0<s_-<s_+<\infty$ there are constants $M,C,n_0$ such that
+\[
+ \E\sup_{s_-\le s\le s_+}\pn\{\loss(\theta-\ts)>Me^2\mid y,\sigma=s\}\le C/d .
+\]
+This assertion uses A/B and the stated near-floor assumptions alone.
+\begin{proof}
+Put $Z_t(E)=\int_E e^{-t[Q(\theta)-Q_*]}\nu(d\theta)$, $t=1/s$. Normalize the deterministic restricted measure from C1 to a probability $P$. For $\bar L=\int (Q-Q_*)\,dP$, A/B and independence give $\E\bar L\le C d$ and $\operatorname{Var}\bar L\le Cd$. Indeed each expected increment is at most $\max(\bar f/2,1/L)(\theta_i-\ts_i)^2$, by integration of the CDF locally and Lipschitzness globally; the increment has range length $|\theta_i-\ts_i|$. Variances sum for each fixed $\theta$, and Jensen applied to the centered average gives the variance bound. Chebyshev and Jensen imply, simultaneously for $1/s_+\le t\le1/s_-$,
+\[
+ Z_t(\R^n)\ge e^{-C_0d}e^{-t\bar L}\ge e^{-Dd}
+\]
+except with probability $O(1/d)$, for fixed $D$.
+
+We detail the particular unnormalized endpoint bound from A1 needed here. For either fixed $s>0$ and every fixed $J>0$, there exist $M_s$ and data events $\Omega_s$ with $\Prb(\Omega_s^c)\le C_s/d$ such that, for all large $n$,
+\[
+ \E[\mathbf1_{\Omega_s}Z_{1/s}(\{\loss(\theta-\ts)>M_s e^2\})]\le e^{-Jd}.
+\]
+In unit-scale coordinates $y'=y/s$, $\theta'=\theta/s$, $\lambda'=s\lambda$, the unnormalized integral transforms with factor $s^r$ from the flat coordinates, and $\loss(\theta-\ts)\le\max(s,s^2)\loss(\theta'-\ts/s)$. Use $\lambda^{*\prime}=s\kappa'L_n$, $q=\kappa'/\kappa$ and $x'=4ne_o'^2$. A1's proof of Cor A1 gives $c_sd\le x'\le C_sd$, and all support lies in $K(\lambda')\le A x'$ for a fixed $A$. Thus its intermediate-penalty term is empty. We spell out the absolute exponent, which is essential when dividing by a different denominator. In A1's proof of Thm A take the shell multiplier $m_0$ at least its displayed lower bounds, increased by any fixed amount. Its score and localization events have total exception $O(1/x')$. The localization lemma bounds the outside integral by a polynomial in $n$ times $\exp[-c_s n\rho_n^2]+\exp[-c_s n]$ up to polynomial factors, where $\rho_n^2=n^{-(2r-1)/(2r+1)}\log n$ and $n\rho_n^2/d\to\infty$. Its balls-and-shells lemma bounds the expected shell integral on the events by
+\[
+ V_r(2a x')^{r/2}\exp[-(\underline f'/8)a x'+2x'],\qquad a=2^j m_0,\quad j\ge0,
+\]
+where $\underline f'=s\underline f$. These bounds hold uniformly above the floor and integrate against the probability prior. Their sum is at most $\exp[-(J+1)d]$ for large fixed $m_0$ and all sufficiently large $n$, since $x'\asymp d$ and $\log n=o(d)$. The shell region contains the bad event inside the localization set for $M_s$ large since its squared threshold there is $m_0 x'/n$ in rescaled coordinates. This proves the stated endpoint bound, absorbing $s^r$. The choice of $m_0$ changes the score event, not its exception order.
+
+Use both endpoints with $J=D+2$, take $M=\max(M_{s_-},M_{s_+})$ and intersect their events and the denominator event. For every real $w$, convexity bounds $e^{-tw}$ by the sum of its two endpoint values. Thus on the intersection the supremum of the conditional posterior on the bad set is at most $e^{Dd}$ times the sum of the two endpoint numerators. Take expectations with the event, and use the bound one for the posterior off the event. This gives $C/d$. The conditional probabilities have continuous versions on the compact interval, by domination by both endpoint integrands, so the supremum is measurable.
+\end{proof}
+
+\head{C3. An empirical tail condition and moment consequences}{PROVED}
+For every fixed $K<\infty$ there are $M_K,C_K$ such that for all sufficiently large $n$,
+\begin{equation}\label{eq:main}
+ \E\pn\{\loss(\theta-\ts)>M_K e^2\mid y\}\le C_K/d+\Prb(Q_*/n>K).
+\end{equation}
+It suffices for the main theorem that $\Prb(Q_*/n>K)=O(1/d)$ at one fixed $K$.
+\begin{proof}
+Use C1 on its data event; on its complement bound by one. Integrate the compact conditional probability against the posterior distribution of $\sigma$ and bound it by the supremum in C2. This proves \eqref{eq:main} without any independence between this scale distribution and the data.
+
+Let $X_i=\rho_\tau(y_i-\ts_i)$. If $\sup_{n,i}\E X_i^{1+\delta}\le H_0$ for $0<\delta\le1$, then $\Prb(\max_i X_i>n)\le H_0 n^{-\delta}$. Each $X_i\mathbf1_{\{X_i\le n\}}$ has second moment $\le H_0 n^{1-\delta}$; independence and Chebyshev show that their average exceeds $K=1+\sup_{n,i}\E X_i$ with probability $\le H_0 n^{-\delta}$. Since $X_i\le|y_i-\ts_i|$, taking $\delta=1/(2r)$ proves the main theorem. The beta-prime floor example follows from the survival ratio at $\kappa'L_n$ and $\kappa L_n$, tending to $(\kappa'/\kappa)^{-\alpha}$, by integration of the density proportional to $\lambda^{a-1}(\beta+\lambda)^{-a-\alpha}$.
+
+In fact an averaged weak moment suffices, including at the critical exponent $p=1+1/(2r)$. Assume for some $H_1<\infty$ that $n^{-1}\sum_i\Prb(X_i>t)\le H_1t^{-p}$ for every $n$ and $t\ge1$. Integration gives a uniformly bounded average mean and, since $1<p<2$, $n^{-1}\sum_i\E[\min(X_i,n)^2]\le 1+2H_1\int_1^n t^{1-p}\,dt=O(n^{2-p})$. The probability of any $X_i>n$ is $O(n^{1-p})$. Chebyshev for the independent truncated sum therefore gives the required upper-tail order $O(n^{1-p})=O(1/d)$ without assuming finiteness of the critical ordinary moment.
+
+If instead the $X_i$ are uniformly integrable, then $Q_*/n-s_n\to0$ in probability, $s_n=n^{-1}\sum_i\E X_i$. Indeed truncate at fixed $T$, apply Chebyshev to the bounded independent summands, and use Markov on the discarded average, whose expectation vanishes uniformly as $T\to\infty$. This works also with averaged uniform integrability $\lim_{T\to\infty}\sup_n n^{-1}\sum_i\E[X_i\mathbf1_{\{X_i>T\}}]=0$. Taking finite $K>\sup_n s_n$ in \eqref{eq:main} gives expected posterior tail $o(1)$ with a fixed radius multiplier, without a claimed speed. Under only $\sup_n s_n<\infty$, Markov gives $\Prb(Q_*/n>K)\le\sup_n s_n/K$. First choosing $K$ and then $M_K$ proves tightness: for every $M_n\to\infty$ the expected posterior mass outside $M_ne^2$ tends to zero. This also implies trend consistency since $e^2\to0$ (e.g.\ take $M_n=\sqrt{n/d}$).
+\end{proof}
+
+\head{C4. Sharpness among uniform power-moment assumptions}{PROVED negative result}
+For every $0\le\delta<1/(2r)$, there is a triangular array, iid within each row, with A/B constants fixed, $\ts=0$, and $\{|y_i|^{1+\delta}\}$ uniformly integrable, for which no fixed $M,C$ give the expected $C/d$ bound at $Me^2$. This holds even at $\tau=1/2$ with $\lambda=L_n$ deterministically. Moreover a uniform first-moment bound alone can fail to give vanishing expected tail at \emph{every fixed} multiplier, consistently with C3's tightness result.
+\begin{proof}
+We give an intermediate estimate conditional on one outlier. At the median suppose $y_j=\pm nT$ at one fixed index and all remaining coordinates are independent uniform on $[-1,1]$. Uniformly in the index and sign, for each fixed $M>0$ and all sufficiently large $T$ depending on $M$, with $T\le 2\log n$ or $T$ fixed, the expected posterior mass of
+$E_M=\{\loss(\theta)\le M e^2\}$ tends to zero. Constants below can be chosen uniformly for $T_0(M)\le T\le 2\log n$. We establish the estimate in three steps.
+
+\emph{1. Small scales.} Here $Q_*\le n(T+1)$ deterministically. C1's fixed near-truth prior set, now integrated on $\sigma\in[T,2T]$, gives $Z\ge T^{-n} e^{-C_1n}$ for $T\ge 1$ in the indicated range. Indeed $Q\le n(T+1)+C\sqrt{nd}$ there, and the IG interval mass is at least $cT^{-a_\sigma}$. A row involving index $j$ has absolute difference at least $nT-2^r$ since its coefficient at $j$ has magnitude at least one. Consequently $Q(\theta)\ge c_1nT$ or $\|D\theta\|_1\ge c_1nT$. In the first part the numerator for $\sigma\le c_*T$ is bounded by
+\[
+ C\sup_{0<s\le c_*T}s^{r-n}e^{-c_1nT/(2s)}
+ \le C(c_*T)^{r-n}e^{-c_1 n/(2c_*)}.
+\]
+Choose $c_*>0$ so small that $c_1/(2c_*)+\log c_*>C_1+3$ and the supremum is attained at the upper endpoint. The second part is at most $\exp[O(n\log n)]\,2^m\exp(-c_1nT L_n/2)$ as in C1. Dividing gives posterior mass $\le e^{-cn}$ below $c_*T$. These estimates use only the stated data bounds.
+
+\emph{2. A small-ball numerator for all larger scales.} Set $w=\sqrt M\,e$. The prior mass of $E_M$ under $\nu=dv\,Q_{L_n}(du)$ satisfies
+\begin{equation}\label{eq:sbu}
+ \nu(E_M)\le \operatorname{poly}(n)\,e^{-c_M d},\qquad c_M>0 .
+\end{equation}
+This is the deterministic prior upper bound of A2 Claim 6: at squared radius $w^2$ the disjoint contrasts bound its exponent by $-c_r n/[1+(w L_n)^{1/(r-1/2)}]$. Here $(wL_n)^{1/(r-1/2)}\asymp_M n/d$, hence the contrasts fit; the flat section has at most polynomial volume. Define $t_0=1/(c_*T)$. For the uniform bulk noise, for every $z$ and every sufficiently small $t_0>0$,
+$\E\exp[-t_0(\rho_\tau(y_i-z)-\rho_\tau(y_i))]\le1$. This is the bounded-error case of A2 Claim 7 (the A/B and exponential-moment sufficient scale bound), applied to the uniform law alone. Independence and Lipschitzness at the outlier then give
+\[
+ \E Z_{t_0}(E_M)\le\int_{E_M}e^{t_0|\theta_j|}\nu(d\theta)
+ \le \nu(E_M)^{1/2}\left(\int_{E_M} e^{2t_0|\theta_j|}\nu(d\theta)\right)^{1/2}.
+\]
+The last integral is polynomially bounded, uniformly in $j$ and $0\le t_0\le1$ for large $n$. To verify this, let $P=NN^\top$. Every entry of $P$ is bounded by $C_r/n$: use the monomial design in $i/n$ and the uniformly bounded inverse of its normalized Gram matrix, which converges to the positive definite integral Gram matrix. On $E_M$, $\|\theta\|_1\le n(w+w^2)$ by the small/large-coordinate splitting inequality of A2b B1. Thus $|(P\theta)_j|\le C_r(w+w^2)$, and its flat-coordinate section in $N^\top\theta$ has volume at most $V_r[n(w+w^2)]^r$. Translation from $v$ to $N^\top\theta$ has unit Jacobian at fixed $u$. The residual is $[(I-P)Su]_j$. Its coefficients $a_i$ have magnitude $\le C_r n^{r-1}$ since entries of $S$ are bounded by $C_r n^{r-1}$. Hence $\max_i|a_i|/L_n=O(n^{-1/2})$ and $\sum_i(a_i/L_n)^2=O(1)$. The Laplace product formula $\prod_i(1-4t_0^2a_i^2/L_n^2)^{-1}$ bounds each signed exponential moment by a constant (use $-\log(1-v)\le2v$ for $v\le1/2$). This proves the polynomial bound. By \eqref{eq:sbu} and convexity between $0$ and $t_0$, for some $\gamma_M>0$,
+\[
+ \E\sup_{0\le t\le t_0}Z_t(E_M)\le \nu(E_M)+\E Z_{t_0}(E_M)\le e^{-\gamma_M d}
+\]
+for large $n$.
+
+\emph{3. A larger denominator at high temperature.} For a fixed multiplier $A\ge1$, restrict to $\|(I-P)Su\|_2\le A\sqrt d$ and $\|N^\top\theta\|_2\le A\sqrt d$. On this set $\|\theta\|_2\le\sqrt2 A\sqrt d$. The centered small-ball estimate from the paper (A2 Claim 6, centered small-ball display) bounds the negative log difference probability by
+\[
+ C_r\{1+(n^{r-1/2}/(L_n A e))^{1/(r-1/2)}\}
+ = C_r\{1+A^{-1/(r-1/2)}d\}.
+\]
+The flat volume is $V_r(A\sqrt d)^r$. Choose $A=A(M)$ large, so the restricted measure has mass $\ge e^{-\gamma_M d/4}$ for all sufficiently large $n$. Normalize it to a probability. On the bulk observations the mean of its averaged excess check loss is at most $C A^2 d$ and variance at most $2A^2d$, by the argument in C2. The single outlier contributes at most $\sqrt2 A\sqrt d$ in absolute value. Thus except with probability $O_A(1/d)$ the full average excess is at most $C'A^2d$. For all $T\ge T_0(M)$ large enough, $t_0 C'A^2\le\gamma_M/4$. Jensen now gives $\inf_{0\le t\le t_0}Z_t(\R^n)\ge e^{-\gamma_M d/2}$ on this event (at $t=0$ the unrestricted integral can be infinite). Divide step 2 by this bound and add step 1 and the event exception. This proves the intermediate estimate, in expectation conditional on the outlier configuration.
+
+\emph{Probability of the configuration.} For $n\ge3$ set $p=1+\delta$, $T=\log n$, and $p_n=(nT)^{-p}/\log n$. Independently for each coordinate, draw the symmetric outlier $\pm nT$ with total probability $p_n$, and a uniform $[-1,1]$ observation otherwise. The local density near zero is $(1-p_n)/2$, giving common A/B constants for large $n$. The $p$th moment contribution of the outlier is $1/\log n$, so these $p$th powers are uniformly integrable (the finitely many initial laws are bounded). Exactly one outlier occurs with probability $np_n(1-p_n)^{n-1}\asymp n^{-\delta}(\log n)^{-2-\delta}$. Conditional on its index and sign the intermediate estimate applies, whatever fixed $M$ is chosen. Hence the expected posterior tail is at least $(1-o(1))np_n(1-p_n)^{n-1}\gg 1/d$. This proves sharpness for a theorem uniform over arrays with the given moment. It does not assert pointwise failure for each fixed iid noise law.
+
+For the statement concerning a bounded mean alone, replace $p_n$ by $1/n$ and the outlier size by $nW$ with an independent positive integer $W$ having an unbounded support and finite mean, for example $\Prb(W=j)=2^{-j}$, $j\ge1$. The first moments stay bounded. For each proposed fixed $M$, choose a fixed integer $T\ge T_0(M)$. Exactly one outlier with mark $T$ and no other outliers has limiting probability $e^{-1}2^{-T}>0$. Condition on this event and apply the same estimate. This gives positive lower limit for the expected tail at each fixed $M$ on a single triangular array.
+\end{proof}
+
+\head{C5. Scale identification and scope}{CONDITIONAL / OPEN}
+If $\sup_n s_n<\infty$ and $Q_*/n-s_n\to0$ in probability, then for each $\eta>0$ the expected posterior mass of $|\sigma-s_n|>\eta$ tends to zero. In particular this holds for averaged uniformly integrable check losses, and for the moment assumption of the main theorem. A limit $s_n\to s_0$ is needed to identify a single limiting scale. The result covers every fixed $\tau\in(0,1)$ including extreme quantiles; it asserts no uniform constants as $\tau\to0$ or $1$.
+\begin{proof}
+By C3 the trend is consistent. Lipschitzness gives $|Q(\theta)-Q_*|/n\le\sqrt{\loss(\theta-\ts)}+\loss(\theta-\ts)$, so $Q(\theta)/n-s_n$ vanishes in joint sampling/posterior probability. Exactly, $\sigma=(b_\sigma+Q(\theta))/X$ with a fresh independent $X\sim\ga(n+a_\sigma,1)$; $X/n\to1$ in probability. Since $s_n$ is bounded this proves the assertion. Minimizing the expected negative ALD log likelihood at the true quantiles gives $\log s+s_n/s$, whose minimizer is $s_n$. The margins at fixed $\tau$ bound $s_n$ below by a positive constant via the separated tails in C1. Thus the scale-score equation holds at the population target. As shown in A2b B2, calibration $s_n\underline f\ge f_*(k)$ need not follow even at exact ALD. No such condition enters the working-order rate; C1's stencil separation uses the positive probabilities on both sides of the fitted quantile.
+\end{proof}
+
+\textbf{OPEN (faster targets).} For a target above the floor, A1 Theorem A can have a nonempty intermediate-penalty region. C2 used its absence. The missing estimate for transferring A1 verbatim is an absolute expected numerator bound at both compact endpoints on this region, with exponent exceeding the \emph{common} evidence cost, under a single L4 hypothesis at the intended calibration. The existing endpoint L4 estimates have exponents tied to their own calibration and denominator. C1--C5 establish Corollary A1; they do not claim the full learned-scale oracle inequality or its sharper Sobolev/variation-dependent corollaries. The empirical upper tail in \eqref{eq:main} is a sufficient condition. Its necessity for every individual law or prior remains open.
+
+\end{document}
