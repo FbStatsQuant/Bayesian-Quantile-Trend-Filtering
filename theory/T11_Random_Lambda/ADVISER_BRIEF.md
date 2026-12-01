@@ -85,3 +85,21 @@ The owner wants this as soon as possible. The hard cap is Thursday 12-03 evening
   - every new hyperparameter block is conjugate or directly samplable inside the same Gibbs sweep, with no extra MH tuning;
   - the write-up states all full conditionals;
   - the write-up states whether the λ conditional given θ keeps the form the ASIS rescaling relies on, or says what changes.
+
+## 6. Required first-class section: conditions on the λ prior (owner, 2026-12-01)
+
+Felipe: "I wanna know what conditions on lambda do we need and whether the beta-prime prior meets them." The merged write-up and every round report must contain:
+
+1. **An assumption block on the λ prior G_n, stated in general form** (not tied to one family). Each condition gets a label (L1, L2, …) and names the proof step(s) where it is used. HQ's provisional reading of A2:
+   - (L1) proper and data-free;
+   - (L2) window mass, −log G_n([c₋h^r, c₊h^r]) ≤ B·n·e², for every scale h the claim needs;
+   - (L3) small-λ control, via either a support floor or the likelihood condition of Claim 7 or 7b.
+
+   Correct or replace these as the mathematics requires.
+2. **A check table.** One row per candidate prior, one column per condition, and each cell met / not met with a one-line reason. Rows:
+   - the current Gamma(a0, b0) with fixed b0;
+   - the two-level Gamma (beta-prime) at (a, α, β) = (1, 1, 1000) and (1, 1, 1);
+   - λ/n^r ~ Gamma;
+   - the floor prior (λ ≥ c₀n^{(2k+1)/2}, any law above it);
+   - Gamma(n, b0), the air application.
+3. **Necessity.** Say which conditions are proved necessary (for example via Claims 5 and 6) and which are only sufficient.
