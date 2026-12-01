@@ -18,7 +18,7 @@ Adviser brief: `ADVISER_BRIEF.md`.
 ## Phase 1: independent drafts (started 2026-12-01)
 
 - A1 (Fable): `drafts/A1_fable.tex`, in progress
-- A2 (Astra): `drafts/A2_astra.tex`, in progress
+- A2 (Astra): `drafts/A2_astra.tex`: DONE 2026-12-01 (15 pp, committed 52d922d). Claims: 1, 2, 3, 7b and 8 PROVED; 7 CONDITIONAL; 4, 5, 6 and 8b FALSE; 9 OPEN. All labels pre-review.
 
 ## Phase 2: joint write-up
 
