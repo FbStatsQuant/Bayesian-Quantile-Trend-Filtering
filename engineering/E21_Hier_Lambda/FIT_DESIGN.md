@@ -29,10 +29,14 @@ out$curve; out$lower; out$upper; out$draws; out$message
 1. **Input checks:** it sorts by X and drops non-finite pairs, with a message if it drops any; it requires n ≥ 4(k + 1).
    - **Ties in X:** the model needs distinct ordered design points, so ties are averaged into one point. This is an open item (section 6).
    - **Unequal spacing:** the current D matrix assumes equally spaced X. This is an open item (section 6).
-2. **Scaling:** the response is centred and scaled, y ↦ (y − median(y)) / s with s = MAD(y), falling back to IQR and then sd if needed. The fit is computed on this scale and transformed back.
-   - **The prior on the penalty is unaffected:** ψ = λσ is unit-free (A2e).
-   - **The σ prior IG(0.1, 0.1) becomes scale-equivariant:** A2e E6 notes that reusing 0.1 in other units is not exactly equivariant, and standardising first removes that.
+2. **Scaling (Felipe 2e1066b), a fixed rule in code with no user knob:**
+   - y ↦ (y − median(y)) / s, with s = MAD(diff(y)) / √2: a robust noise scale (first differences remove the trend to first order, and the MAD resists outliers). Fallbacks: MAD(y), then sd(y); a constant y is refused.
+   - The standardised data are rounded to 10 significant digits, so y and c·y give identical internal data and the whole fit is exactly scale-equivariant.
+   - All outputs are transformed back to the units of y.
+   - **Centring is exact:** the prior is flat on polynomials of degree ≤ k.
+   - **ψ = λσ is unit-free (A2e);** the scaling makes the IG(0.1, 0.1) σ prior unit-free too (A2e E6).
    - **X:** only its order enters, given equal spacing.
+   - Implemented in `fit.R` (`fit_scale`).
 3. **Sampler:** the branch sampler with the fixed settings in section 3: Effective P4, null-space draw on, ASIS on.
 4. **Automatic convergence check:**
    - **Two chains**, from different seeds of the fixed init rule.
@@ -61,6 +65,7 @@ Key to the "Basis" column:
 | κ (floor) | – | 1e-6, so ℓ_n = 1e-6 · n^{k+1/2} | T (A2e) |
 | prior_scale | "none" | "sigma" (forced: the sampler's λ is ψ, penalty ψ/σ) | T |
 | σ prior | IG(0.1, 0.1) | IG(0.1, 0.1), on the standardised scale | T (A2e) |
+| response scaling | none | centre median(y), scale MAD(diff(y))/√2 (fallbacks MAD(y), sd(y)); standardised data rounded to 10 significant digits | Felipe 2e1066b; A (fixed rule) |
 | sweeps / burn-in | 30,000 / 10,000 | 30,000 / 10,000 base, auto-extended ×2 up to twice (section 2.4) | V |
 | thinning | none | none for the estimates; 1000 evenly spaced draws returned | A |
 | chains | 1 | 2 (for the R-hat check) | V |
