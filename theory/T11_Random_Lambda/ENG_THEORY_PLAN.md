@@ -447,3 +447,12 @@ Also predicted:
   - **Reading for T3 (directional; 3 reps, two n, no theorem at these n):** priors that do not use V (P2, V-a′, BP) reach the error of the deterministic rule tuned with the true V. The fixed Gamma G does so on VS but not on S.
   - **Coverage:** on VS at n = 1000 the learned arms cover 0.87–0.91, against DET-oracle's 0.95, with λ̃ about 2–3× the oracle λ.
   - **‖Dθ‖₁ ESS at fixed λ** is 56–97 at n = 1000 (θ ESS 1361–3132). This is the M1 target, and it is consistent with R2 (fixed-λ diagnostic).
+- 2026-12-03 ~18:30Z: **D1 read** (job 3039089, ca911e0; VS n = 4000, λ fixed at 4.64e4, cap fix with 40 lines, asis_q fixed, δ frozen; one chain). θ ESS 108 (p05 57), ‖Dθ‖₁ ESS 43, loglik 95, mse 0.00224.
+  - **The comparator is D0b, not e8a6c0f.** D1 has δ frozen, e8a6c0f adapted it, so "learning λ costs almost nothing in θ ESS (108 against 119)" is a two-factor comparison. D0b (job 3039733: frozen δ, fixed q, λ learned) differs from D1 only in λ. **Attribution waits for D0b.**
+  - **What D1 shows on its own:** at fixed λ, θ ESS falls about 20× from n = 1000 (R2: 2159 at λ = 1e4) to n = 4000 (108). That is the θ-kernel n-scaling, the §5 "separate problem". M1/M2 target U/λ and cannot fix per-coordinate θ ESS. Agreed with Engineering.
+  - **Theory's proposed mechanism and zero-build test (D3).** The metric-only attribution (3038010) showed the line draws carry nearly all the cap-fix gain. The line draws act on the `line_q` smoothest directions, and the slow, likelihood-dominated smooth directions number about the effective dimension K(λ) = nλ^{−1/r}.
+    - At n = 1000, λ = 1e4: K ≈ 1000/21.5 ≈ 46, so 40 lines cover about 85%.
+    - At n = 4000, λ = 4.6e4: K ≈ 4000/35.9 ≈ 111, so 40 lines cover about 36%.
+    - Prediction: `line_q` ≈ K(λ), about 110–120, restores most of θ ESS at n = 4000.
+    - Test: rerun D1 with line_q = 120, everything else unchanged, about 0.6–1 core-h plus the line-draw cost (Engineering to cost it). It needs HQ's OK.
+    - If the prediction holds, the production rule becomes line_q = c·K(λ̂).
