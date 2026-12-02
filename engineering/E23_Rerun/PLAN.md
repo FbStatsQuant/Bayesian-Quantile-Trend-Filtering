@@ -31,6 +31,7 @@ HQ has decided the sampler version: the cap fix is IN, and δ is frozen after bu
     - C1, VS n = 4000 with λ learned: q = 126 and 125. θ ESS was 1720 and 1774, against 110 for D0b; per core-hour that is 8.4–9.8×.
     - C2, VS n = 2000: q = 77 and 76. θ ESS was 1991 and 2066, against 728 for V-e; per core-hour that is 2.1–2.2×.
   - Cost: C1 took 0.95–1.15 core-h per fit at n = 4000, against 0.58 core-h for D0b. C2 took 0.44 core-h per fit at n = 2000, against 0.33 core-h for V-e. Re-cost the n ≥ 2000 rows (row 7, SPod, n = 8,640) from these figures or from a measured pilot.
+  - Theory's condition (3e3a880): every cell logs q and σ̃ at the end of burn-in. The sampler returns `line_sigma_tilde`, and the runner saves σ̃ and the σ trace (`sigma_median`, `sigma_post`). c was calibrated at σ ≈ 0.13–0.15, so if a cell's σ̃ is more than 2× away from that, Theory rechecks c. SPod is the first such check.
   - Not yet ported to the joint sampler. Row 3 needs the cap-fix port first (prerequisite 2), then the rule.
   - Not a launch: E-23 and SPod each need their own plan and HQ's go.
 

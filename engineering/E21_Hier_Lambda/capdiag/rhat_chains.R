@@ -13,6 +13,7 @@ rhat <- function(get) {
 cat(sprintf("%s | chains %s | split-R-hat lambda %.4f | log lambda %.4f | ||Dth||_1 %.4f | loglik %.4f\n", rs[[1]]$case,
             paste(vapply(rs, function(r) as.character(if (is.null(r$chain)) 0L else r$chain), ""), collapse = ","),
             rhat(function(r) r$lambda_post), rhat(function(r) log(r$lambda_post)), rhat(function(r) r$SD_post), rhat(function(r) r$loglik_post)))
-for (r in rs) cat(sprintf("  chain %s: line_q %d (burn %d), lambda~burn %.4g | lambda~ %.4g | theta ESS med %.0f p05 %.0f | ||Dth|| ESS %.0f | lambda ESS %.0f | mse %.4g | %.0f s | theta ESS/core-h %.0f\n",
-  as.character(if (is.null(r$chain)) 0L else r$chain), r$line_q, r$line_q_burn, r$line_lambda_tilde, r$lambda_median, r$ess_theta_full[["Median"]], r$ess_theta_full_p05,
+for (r in rs) cat(sprintf("  chain %s: line_q %d (burn %d), lambda~burn %.4g, sigma~burn %.3g | lambda~ %.4g | sigma~ %.3g | theta ESS med %.0f p05 %.0f | ||Dth|| ESS %.0f | lambda ESS %.0f | mse %.4g | %.0f s | theta ESS/core-h %.0f\n",
+  as.character(if (is.null(r$chain)) 0L else r$chain), r$line_q, r$line_q_burn, r$line_lambda_tilde,
+  if (is.null(r$line_sigma_tilde)) NA_real_ else r$line_sigma_tilde, r$lambda_median, if (is.null(r$sigma_median)) NA_real_ else r$sigma_median,r$ess_theta_full[["Median"]], r$ess_theta_full_p05,
   r$ess_SD_full, r$ess_lambda_full, r$mse, r$seconds, r$ess_theta_full[["Median"]] / (r$seconds / 3600)))

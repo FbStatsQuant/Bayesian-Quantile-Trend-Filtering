@@ -577,7 +577,7 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
   # the rule sets the count once at the end of burn-in from the median penalty over the second half of the post-hold burn-in; frozen after.
   stopifnot(is.numeric(line_c), length(line_c) == 1L, is.finite(line_c), line_c >= 0, line_c == 0 || line_q > 0L,
             line_c == 0 || is.null(lambda_fixed) || prior_scale != "sigma" || !is.null(sigma_fixed))
-  line_q_burn <- as.integer(line_q); line_lam_tilde <- NA_real_
+  line_q_burn <- as.integer(line_q); line_lam_tilde <- NA_real_; line_sig_tilde <- NA_real_   # sigma~ is logged only (Theory 3e3a880)
   if (line_c > 0 && !is.null(lambda_fixed)) {
     line_lam_tilde <- if (prior_scale == "sigma") lambda_fixed / sigma_fixed else lambda_fixed
     line_q <- line_q_rule(length(y), order, line_lam_tilde, line_c); line_q_burn <- line_q
@@ -709,13 +709,16 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
       line_lam_tilde <- median(if (ps) lambda_s[w] / sigma_s[w] else lambda_s[w])
       line_q <- line_q_rule(n, order, line_lam_tilde, line_c); LB <- line_basis(n, order, line_q)
     }
+    if (line_c > 0 && it == gibbs_burn) {     # log sigma~ at burn-in end over the same window (c was calibrated at sigma ~ .13-.15); no effect on the chain
+      w0 <- max(warm, hold); line_sig_tilde <- median(sigma_s[seq.int(w0 + (gibbs_burn - w0) %/% 2L + 1L, gibbs_burn)])
+    }
     if (verbose && it %% 500 == 0)
       cat(sprintf("it %5d | acc %.3f | delta %.2e | lambda %8.2f | sigma %.4f | %.0fs\n",
                   it, n_acc / it, delta, lambda, sigma, proc.time()[["elapsed"]] - t0))
   }
   list(theta = theta_s, theta_cmap = if (cmap) cmap_sum / keep else NULL,
        lambda = lambda_s, b = b_s, hyper = hyper, null_gibbs = isTRUE(null_gibbs), metric_sqrt = isTRUE(metric_sqrt), line_q = as.integer(line_q),
-       line_c = line_c, line_q_burn = line_q_burn, line_lambda_tilde = line_lam_tilde, lambda_acc = mean(lam_acc_s[(gibbs_burn + 1):gibbs_iter]),
+       line_c = line_c, line_q_burn = line_q_burn, line_lambda_tilde = line_lam_tilde, line_sigma_tilde = line_sig_tilde, lambda_acc = mean(lam_acc_s[(gibbs_burn + 1):gibbs_iter]),
        p4_floor = if (p4 || flr) p4ell else NA_real_, p4_beta = if (p4) p4beta else NA_real_, prior_rate = b, sigma = sigma_s, delta = delta_s, acc = acc_s, SD = SD_s,
        acc_post = mean(acc_s[(gibbs_burn + 1):gibbs_iter]), delta_final = delta, adapt = adapt, adapt_all = adapt_all,
        sigma_fixed = sigma_fixed, lambda_fixed = lambda_fixed, floor_kappa = if (flr) floor_kappa else NA_real_,
