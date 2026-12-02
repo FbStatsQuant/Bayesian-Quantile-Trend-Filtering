@@ -163,3 +163,22 @@ It applies to every round, starting with the fixes after R1, and replaces the ea
 ## 10. Standing agents (owner rule R0, 2026-12-02; `hq/OWNER_RULES.md` wins over this file)
 
 The same agents are kept for the whole process. Each agent is created once, the first time its role is needed on the PC, and is then continued on its own thread every round with a new message in mode "queue". No new judges or advisers are spawned. An agent is replaced only if its thread is unreachable, and only after HQ approves. Wherever an older line in this folder says "fresh", read it as "the standing agent for that role". The roster, with thread ids, is in HANDOFF_STATE §10.
+
+## 11. Required section in every adviser proposal: "G1/G2 candidate prior" (owner goal, `hq/OWNER_RULES.md` §0, 2026-12-02)
+
+The target is a contraction theorem, with σ **learned**, under stated conditions on the λ prior, plus a **specific prior**, close to the current Gamma / two-level Gamma Gibbs structure, **proved** to meet those conditions. Constraining hyperparameters (for example an n-dependent shape or rate, as in Felipe's Large Prior paper) is acceptable. Adaptivity is a bonus, not the gate.
+
+For each candidate, the proposal states:
+- which L-conditions it meets;
+- under which hyperparameter constraints;
+- whether σ learned is covered under A/B with (M), or only under exact ALD;
+- the sampler structure: conjugate, truncated Gamma (an exact draw), or ARS.
+
+The candidates must include at least:
+- the current Gamma(a0, b0);
+- an n-scaled Gamma(a_n, b_n);
+- a truncated or floored Gamma (P1, P2);
+- beta-prime and floored beta-prime (B0, P3);
+- P4.
+
+Start from the Theory head's reading in `G1G2_CANDIDATES.md`, and confirm or correct each row with a proof reference.
