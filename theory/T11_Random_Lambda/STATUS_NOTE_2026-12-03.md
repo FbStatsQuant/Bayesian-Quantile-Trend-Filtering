@@ -1,12 +1,12 @@
-# T-11 Theory · status note for HQ (first sent Thu 2026-12-03 evening CT; updated 2026-12-04), for Felipe's update
+# T-11 Theory · status note for HQ (first sent Wed 2026-12-02 (CT), ahead of the Thu 12-03 evening deadline; updated later the same day), for Felipe's update
 
-**Update, 2026-12-04: T-11 v1 is REVIEWED CLEAN (R7).** The review cycle closed on WRITEUP **cf5d81e** (154 pp), which is frozen as T-11 v1 (OWNER_RULES T22; `COVER_NOTE_v1.md`).
+**Update (2026-12-02, later the same day): T-11 v1 is REVIEWED CLEAN (R7).** The review cycle closed on WRITEUP **cf5d81e** (154 pp), which is frozen as T-11 v1 (OWNER_RULES T22; `COVER_NOTE_v1.md`).
 - **Coverage sentence (always quote it with "reviewed clean"):** every claim filed in R1–R7 was ruled on and checked against the text, and the reviewers re-derived the proofs across the rounds. Not re-derived by anyone in this cycle: the paper-appendix constants F3/F4/F6, the Lean files, and the mixed-normal and Beta columns of the calibration table.
 - **Inside v1:** the "pre-review" marks stay, because the text is frozen; the cover note supersedes them.
 - **Errata:** six optional one-clause edits are in `ERRATA_v1.1.md`. They are not applied; a v1.1 would get a short confirmation round, only when HQ says so.
 - **Companion files:** `SUMMARY_FOR_FELIPE.md` (plain language) and `HEADLINE_STATEMENT_TENTATIVE.md` (aligned with cf5d81e).
 
-Sections 1 and 3 below are as sent on 12-03, and their content is unchanged in v1. Sections 2 and 4 are updated.
+Sections 1 and 3 below are as first sent, and their content is unchanged in v1. Sections 2 and 4 are updated.
 
 ## 1. The theorem (as first sent from WRITEUP 52474ba; unchanged in v1 cf5d81e except summary wording; `HEADLINE_STATEMENT_TENTATIVE.md`)
 
@@ -52,7 +52,7 @@ Sections 1 and 3 below are as sent on 12-03, and their content is unchanged in v
   - The larger interweaving subspace made λ/roughness mixing about 10× worse (D0), so it is dropped.
   - Learning λ costs nothing in θ mixing (D1 against D0b).
   - The binding large-n problem is per-coordinate θ mixing, about 20× slower at n = 4000 than at n = 1000.
-  - **D3 CONFIRMED the effective-dimension mechanism (updated 12-04).** Matching the exact line draws to K(λ) = nλ^{−1/r} (line_q 120 against 40) raised θ ESS from 108 to 1787. That is 8.7× per core-hour (p05: 9.4×), at 1.9× the time per fit, so θ mixing at n = 4000 is back to the n = 1000 level. One chain.
+  - **D3 CONFIRMED the effective-dimension mechanism (update).** Matching the exact line draws to K(λ) = nλ^{−1/r} (line_q 120 against 40) raised θ ESS from 108 to 1787. That is 8.7× per core-hour (p05: 9.4×), at 1.9× the time per fit, so θ mixing at n = 4000 is back to the n = 1000 level. One chain.
   - **The rule** is line_q = ⌈1.1·K(λ̃)⌉, with λ̃ taken from burn-in and then frozen, like δ. Theory checked exactness; it is implemented as 89bb832.
   - **C1/C2 (2 chains each) are running** under E23, as confirmation before E-23/SPod adoption.
 - **Friday line (updated):** "a first attempt to speed up the slow λ/roughness direction at n = 4000 made it about 10× worse and was dropped; the frozen step size is safe at n = 4000; the remaining large-n bottleneck (per-coordinate mixing) was fixed in a first test by scaling the number of exact line draws with the effective dimension (about 9× more effective samples per core-hour), now being confirmed on two more settings."

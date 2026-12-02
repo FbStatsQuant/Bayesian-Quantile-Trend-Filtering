@@ -1,6 +1,6 @@
 # T-11 in plain language: a prior on λ for Bayesian quantile trend filtering
 
-**Status.** The review cycle closed on 2026-12-04, when round R7 was clean: the blind reviewers' claims left 0 substantiated issues after the judge's rulings. The reviewed text is `WRITEUP.tex` at commit **cf5d81e** (154 pages, full proofs). Round by round, the substantiated issues numbered 8, 17, 3, 1, 3, 5 and 0. All of them were fixed.
+**Status.** The review cycle closed on 2026-12-02, when round R7 was clean: the blind reviewers' claims left 0 substantiated issues after the judge's rulings. The reviewed text is `WRITEUP.tex` at commit **cf5d81e** (154 pages, full proofs). Round by round, the substantiated issues numbered 8, 17, 3, 1, 3, 5 and 0. All of them were fixed.
 
 **What the verdict covers.** Every claim filed in R1–R7 was ruled on and checked against the text, and the reviewers re-derived the proofs across the rounds. Not re-derived anywhere in this cycle:
 - the constants quoted from the paper's own appendix (facts F3, F4, F6);

@@ -1,8 +1,8 @@
 # T-11 headline theorem: tentative statement · PRE-REVIEW
 
-**Status: matches the REVIEWED text (review cycle closed, R7 clean, 2026-12-04, WRITEUP cf5d81e).** First written from 671e0c6, then brought up to date with the R2–R6 corrections listed in §6 and in the update note below. Labels are the WRITEUP's `\label` names. Every result here may change after review. Proofs are in the WRITEUP (§9); this note adds nothing.
+**Status: matches the REVIEWED text (review cycle closed, R7 clean, 2026-12-02, WRITEUP cf5d81e).** First written from 671e0c6, then brought up to date with the R2–R6 corrections listed in §6 and in the update note below. Labels are the WRITEUP's `\label` names. Every result here may change after review. Proofs are in the WRITEUP (§9); this note adds nothing.
 
-**Update after R2 (2026-12-03).** R2 upheld 17 claims, none fatal, and no displayed inequality failed. Two of its fixes change this note: the onset (§6, first bullet) and the calibration threshold (§6, second bullet). The WRITEUP itself is being revised (R4 adviser phase), and round R3 follows.
+**Update after R2 (2026-12-02).** R2 upheld 17 claims, none fatal, and no displayed inequality failed. Two of its fixes change this note: the onset (§6, first bullet) and the calibration threshold (§6, second bullet). The WRITEUP itself is being revised (R4 adviser phase), and round R3 follows.
 
 ## 1. Model and notation (sec:setting)
 

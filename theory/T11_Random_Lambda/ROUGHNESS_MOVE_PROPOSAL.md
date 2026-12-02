@@ -1,7 +1,7 @@
 # Exact moves for the roughness / λ direction (G2) · Theory draft · PRE-REVIEW
 
-Requested by HQ on 2026-12-03, after the VS n = 4000 shift test (e8a6c0f) failed. This is a proposal only. Nothing is built or run until HQ approves.
-Status: v1, costed by Engineering on 2026-12-03 ~09:40Z (§6). HQ ruling ~10:20Z: D0 running (frozen δ); D1 and B1 (build M1+M2 with exactness tests) APPROVED, after the pilot and the Thursday-note items; Theory signs off the exactness results before any production use; E1 deferred until D0, D1 and B1 have read.
+Requested by HQ on 2026-12-02, after the VS n = 4000 shift test (e8a6c0f) failed. This is a proposal only. Nothing is built or run until HQ approves.
+Status: v1, costed by Engineering on 2026-12-02 ~09:40Z (§6). HQ ruling ~10:20Z: D0 running (frozen δ); D1 and B1 (build M1+M2 with exactness tests) APPROVED, after the pilot and the Thursday-note items; Theory signs off the exactness results before any production use; E1 deferred until D0, D1 and B1 have read.
 
 ## 1. What the data say
 
@@ -70,7 +70,7 @@ where Q is the regularised upper incomplete gamma (Q ≡ 1 when there is no floo
 - Whether published results are rerun is HQ's decision (G2).
 - The expected gains are a hypothesis from the mechanism in §1, not a computation.
 
-## 6. Engineering's costing (2026-12-03 ~09:40Z)
+## 6. Engineering's costing (2026-12-02 ~09:40Z)
 
 | Item | Code | Compute | Needs |
 |---|---|---|---|
@@ -85,7 +85,7 @@ where Q is the regularised upper incomplete gamma (Q ≡ 1 when there is no floo
   2. Approve D1 together with B1, so the build is justified by evidence: D1 says whether θ mixing degrades with n at fixed λ, and B1 is cheap and fully tested before any use.
   3. Decide on E1 after D0, D1 and B1.
 
-## 7. D0 result and revision (2026-12-03 ~15:15Z)
+## 7. D0 result and revision (2026-12-02 ~15:15Z)
 
 **Result** (job 3038268, f4a5e4b): VS n = 4000, `asis_q = "n_prop"` (q = 80/160/320), δ frozen. Against the e8a6c0f fix arm (q ∈ {10, 20, 40}, δ adapted):
 

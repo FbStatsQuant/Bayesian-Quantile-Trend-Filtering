@@ -1,6 +1,6 @@
 # T-11 v1 errata, candidate v1.1 (not applied)
 
-**Base:** T-11 v1 is `WRITEUP.tex` at **cf5d81e**, frozen after the clean round R7 (2026-12-04; OWNER_RULES T22). v1 is unchanged.
+**Base:** T-11 v1 is `WRITEUP.tex` at **cf5d81e**, frozen after the clean round R7 (2026-12-02; OWNER_RULES T22). v1 is unchanged.
 
 **What this file is.** It lists the one-clause edits the standing judge offered for the six R7 nitpicks (`rounds/R7/rulings.md` §3), plus the reviewers' optional notes.
 - None is required: R7 ruled all of them nitpicks.

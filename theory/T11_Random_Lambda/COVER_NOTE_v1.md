@@ -1,6 +1,6 @@
 # T-11 v1: cover note
 
-**Version:** T-11 v1 = `theory/T11_Random_Lambda/WRITEUP.tex` (and `.pdf`) at commit **cf5d81e**, 154 pages. It was frozen on 2026-12-04 under OWNER_RULES T22.
+**Version:** T-11 v1 = `theory/T11_Random_Lambda/WRITEUP.tex` (and `.pdf`) at commit **cf5d81e**, 154 pages. It was frozen on 2026-12-02 under OWNER_RULES T22.
 
 **Status: reviewed clean (R7).** The blind review cycle (owner rules R1–R5) closed with round R7, after the judge's rulings: 0 substantiated, 6 nitpicks, 0 already known.
 - **Panel:** three standing blind reviewers (Fable, Neon, Astra) and the standing Fable judge.

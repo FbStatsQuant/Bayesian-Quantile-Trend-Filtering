@@ -1,6 +1,8 @@
 # T-11 ⇄ E-21: the Engineering–Theory plan
 
-**Status:** v4.1, 2026-12-03 ~00:10Z (exact-ALD arm F.3 added; v4 ~23:50Z) (§F, VS and S only, overrides §B–§D where they conflict; v3 HQ-approved ~20:00Z), between the Theory head (PC) and the Engineering head (PC), who work on a direct line by Felipe's order of 12-02. It merges Theory's proposal with Engineering's questions and hand-off proposal of the same hour. Any later change goes through this file, with a log entry in §E.
+> **Calendar note (Theory head, after HQ check).** Entry dates follow the commit calendar (CT). All the T-11 work logged here from the PC restart to the v1 freeze falls on **Wed 2026-12-02 (CT)**, by the git timestamps. Earlier labels "2026-12-03" and "2026-12-04" were wrong and have been corrected to 2026-12-02. The clock times written "~HH:MMZ" are the head's own estimates and do NOT match the commit clock. **The commit hashes and their git timestamps are authoritative.** "Thu 12-03 evening" and "Fri 12-04" are real deadline dates and are unchanged. Records under `rounds/` keep their original wording.
+
+**Status:** v4.1, 2026-12-02 ~00:10Z (exact-ALD arm F.3 added; v4 ~23:50Z) (§F, VS and S only, overrides §B–§D where they conflict; v3 HQ-approved ~20:00Z), between the Theory head (PC) and the Engineering head (PC), who work on a direct line by Felipe's order of 12-02. It merges Theory's proposal with Engineering's questions and hand-off proposal of the same hour. Any later change goes through this file, with a log entry in §E.
 
 **Scope of the evidence.** Every T-11 result cited here is **PRE-REVIEW**.
 - The finalised WRITEUP, with the R0 fixes, is still being written.
@@ -245,17 +247,17 @@ Also predicted:
 - 2026-12-02 ~23:20Z: Engineering marked the plan AGREED (v3.1 onward), with no further edits. Engineering found that the published SPod chains have a recorded θ ESS of 4–5 per 666 thinned draws, at λ̃ ≈ 8–9e4. This is further evidence that the stored-λ facts at large λ are suspect, and they stay provisional. Tests 1–10 and the HQ item-5 cap diagnostic are staged on NOTS, awaiting HQ's OK.
 - 2026-12-02 ~23:35Z: v3.3. The zero truth is added to the first pilot for G, BP and DET (Engineering: +18 fits, ≈ +1.2 core-h). With DET at both c values, the pilot is about 54 fits plus 12 DET fits for the second c, ≈ 5 core-h plus S1. Engineering costs it to HQ.
 - 2026-12-02 ~23:50Z: v4. Felipe's direction: testing uses VS and S only, and the air model is excluded. Added §F: the checks possible on VS and S (cor:A1L for P1–P3, Theorem 1 via DET, cor:A2L for P4 when ungated, evidence for G and BP), a revised first pilot (48 fits), and the checks needing other truths or noise laws (F.2-a to F.2-f), listed for Felipe via HQ and not run.
-- 2026-12-03 ~00:10Z: v4.1. Felipe ruled on §F.2: (a) exact-ALD noise on VS and S is ALLOWED; (b)–(f) are NOT ALLOWED and stay theory only. Added §F.3, the exact-ALD arm: G and BP on VS and S, σ learned. Predictions: BP −5/6 (VS) and −6/7 (S); G flattens toward −1/4, visibly so on S by n = 4000. The pilot is 24 fits. prop:B's contrast is proof-only.
-- 2026-12-03 ~00:30Z: **C1′ refined (it replaces (b) of the ~23:00Z ruling).** Engineering confirmed from the code that adaptation is diminishing (gain t^{−0.6}, δ clamped to [1e-8, 100]), that κ = 3 is fixed, that no other block adapts, and that containment is unproved. C2 is also confirmed: z is redrawn after the line draws, with the new θ and the current σ. **Ruling:** E-21 runs with δ **FROZEN** at the end of burn-in (adapt_all = FALSE) as the primary setting, for both the exactness tests and every slope arm. The retained chain is then a fixed exact MH kernel, with no unproved containment, and that removes one theorem–sampler gap (owner goal G2: "represented by the theorem"). One cell per arm is rerun with adapt_all = TRUE, the paper's published setting, as a sensitivity check that it gives the same answer. Recommendation to HQ: adopt the frozen setting in the paper's method going forward. It is a one-switch change, it costs only mixing if λ drifts after burn-in, and it removes C1′ from the list of stated gaps.
-- 2026-12-03 ~00:45Z: **The exact λ moves for P1 and P2 under the floor were sent to Engineering** (HQ order). With b* = b0 (P1) or b0·n^{−r} (P2), and the current b for P3:
+- 2026-12-02 ~00:10Z: v4.1. Felipe ruled on §F.2: (a) exact-ALD noise on VS and S is ALLOWED; (b)–(f) are NOT ALLOWED and stay theory only. Added §F.3, the exact-ALD arm: G and BP on VS and S, σ learned. Predictions: BP −5/6 (VS) and −6/7 (S); G flattens toward −1/4, visibly so on S by n = 4000. The pilot is 24 fits. prop:B's contrast is proof-only.
+- 2026-12-02 ~00:30Z: **C1′ refined (it replaces (b) of the ~23:00Z ruling).** Engineering confirmed from the code that adaptation is diminishing (gain t^{−0.6}, δ clamped to [1e-8, 100]), that κ = 3 is fixed, that no other block adapts, and that containment is unproved. C2 is also confirmed: z is redrawn after the line draws, with the new θ and the current σ. **Ruling:** E-21 runs with δ **FROZEN** at the end of burn-in (adapt_all = FALSE) as the primary setting, for both the exactness tests and every slope arm. The retained chain is then a fixed exact MH kernel, with no unproved containment, and that removes one theorem–sampler gap (owner goal G2: "represented by the theorem"). One cell per arm is rerun with adapt_all = TRUE, the paper's published setting, as a sensitivity check that it gives the same answer. Recommendation to HQ: adopt the frozen setting in the paper's method going forward. It is a one-switch change, it costs only mixing if λ drifts after burn-in, and it removes C1′ from the list of stated gaps.
+- 2026-12-02 ~00:45Z: **The exact λ moves for P1 and P2 under the floor were sent to Engineering** (HQ order). With b* = b0 (P1) or b0·n^{−r} (P2), and the current b for P3:
   - **Conjugate draw:** Gamma(a0 + m, b* + ‖Dθ‖₁) truncated to [ℓ_n, ∞), drawn by inverse CDF on the upper tail in logs (pgamma/qgamma with lower.tail = FALSE, log.p = TRUE).
   - **ASIS:** the current asis_step logf (l. 314–330) with b0 → b* and logf = −∞ for η < log ℓ_n. Slice sampling stays exact because the truncated normaliser cancels.
   - **Initialisation:** λ_init ≥ ℓ_n.
   - **Tests:** an n = 4–5 reference with a binding floor, plus WRONG controls (no truncation in ASIS).
   - **Report:** the fraction of λ draws at the floor.
-- 2026-12-03 ~01:40Z: v4.2, under the Large Prior template (Felipe, a2ea5b1). The headline theorem is now thm:A/cor:A1 at FIXED σ for P1/P2, under A/B alone. Added the optional arm **V-a′**: P2 (κ = 1e-4) with σ FIXED at a conservative value, on VS and S with Gaussian noise. It checks the headline theorem directly; V-a, with σ sampled, is the practical-implementation check. Prediction ≈ −5/6. Suggested size: 2 truths × n ∈ {250, 1000} × 3 reps = 12 fits. Engineering should report the σ₀ it uses. Its value is free in theory; take it near the mean check loss of the design, or larger.
-- 2026-12-03 ~01:55Z: **HQ ruling: frozen δ ADOPTED for the paper's method.** From now on adapt_all = FALSE, as a forward change for the rerun sampler, alongside the cap fix and the chosen λ prior. It removes the containment gap. The published runs are not retro-edited; the rerun replaces them. Engineering and Writing were told. Writing changes App. C.5 only after the rerun lands.
-- 2026-12-03 ~02:10Z: **Theory sign-off on the exactness tests** (job 3037641, snapshot 73dd7d4; Engineering's report).
+- 2026-12-02 ~01:40Z: v4.2, under the Large Prior template (Felipe, a2ea5b1). The headline theorem is now thm:A/cor:A1 at FIXED σ for P1/P2, under A/B alone. Added the optional arm **V-a′**: P2 (κ = 1e-4) with σ FIXED at a conservative value, on VS and S with Gaussian noise. It checks the headline theorem directly; V-a, with σ sampled, is the practical-implementation check. Prediction ≈ −5/6. Suggested size: 2 truths × n ∈ {250, 1000} × 3 reps = 12 fits. Engineering should report the σ₀ it uses. Its value is free in theory; take it near the mean check loss of the design, or larger.
+- 2026-12-02 ~01:55Z: **HQ ruling: frozen δ ADOPTED for the paper's method.** From now on adapt_all = FALSE, as a forward change for the rerun sampler, alongside the cap fix and the chosen λ prior. It removes the containment gap. The published runs are not retro-edited; the rerun replaces them. Engineering and Writing were told. Writing changes App. C.5 only after the rerun lands.
+- 2026-12-02 ~02:10Z: **Theory sign-off on the exactness tests** (job 3037641, snapshot 73dd7d4; Engineering's report).
   - **Cap fix (test 10):** SIGNED OFF for arms G, BP and DET.
     - (a)–(c) are numerical identities.
     - (d)–(f) pass, and every WRONG control fails decisively (z 94.7, 43.2, 12.1).
@@ -267,14 +269,14 @@ Also predicted:
     - **P4 (test 9):** the floor-binding kernel sub-test has no power. P4 stays gated anyway.
     - **The floored P1/P2 moves** (truncated-Gamma conjugate draw and floored ASIS) have **no test yet**. The test specified at ~00:45Z (an n = 4–5 reference with a binding floor, plus a WRONG control without the ASIS truncation) is REQUIRED before V-a or V-a′ runs.
   - C1 was already ruled: δ frozen, HQ-adopted ~01:55Z.
-- 2026-12-03 ~02:45Z: **Engineering on C1′.**
+- 2026-12-02 ~02:45Z: **Engineering on C1′.**
   - Tests 7, 8, 9 and 10(a)–(f) already ran at a fixed δ = 1.0, so those passes are δ-frozen results.
   - Only 10(g) used the full sampler with adaptation. It is being rerun with adapt = FALSE (job 3037697).
   - **The sign-off for G, BP and DET now waits only on that 10(g) rerun.**
   - The published fits all used adapt_all = TRUE, gain 1, adapt_kappa = 0.6 and δ ∈ [1e-8, 100]. The acceptance target is 0.50, except the October extreme-individual package, which uses 0.55 (as in tab:pmala_settings). κ = 3 is fixed.
   - The slope arms run frozen δ, per the HQ adoption, plus one adapt_all = TRUE cell per arm.
-- 2026-12-03 ~03:00Z: HQ approved the §13 structure, and **V-a′ is APPROVED as part of the first pilot**. The first pilot is now the §F.1 set (48 fits), plus V-a′ (12 fits), plus the F.3 exact-ALD arm (24 fits). It runs after the powered floor-binding test (ordered) and the frozen 10(g) rerun (job 3037697).
-- 2026-12-03 ~03:15Z: **Cap diagnostic D2** (one cell: E-14 S/Beta/τ = .05/seed 1, n = 500, G prior with b0 = 5e-4, published adaptation). **Theory's reading:**
+- 2026-12-02 ~03:00Z: HQ approved the §13 structure, and **V-a′ is APPROVED as part of the first pilot**. The first pilot is now the §F.1 set (48 fits), plus V-a′ (12 fits), plus the F.3 exact-ALD arm (24 fits). It runs after the powered floor-binding test (ordered) and the frozen 10(g) rerun (job 3037697).
+- 2026-12-02 ~03:15Z: **Cap diagnostic D2** (one cell: E-14 S/Beta/τ = .05/seed 1, n = 500, G prior with b0 = 5e-4, published adaptation). **Theory's reading:**
   - The cap cripples θ mixing: θ ESS 18 against 3355 per 20k.
   - It leaves λ's level unchanged: λ̃ 2.75e4 against 2.83e4.
   - So for the paper's Gamma prior at this cell, the stored-λ LEVEL is not a mixing artefact; only θ-level inference was. This bears on the n^{2.5} question:
@@ -283,30 +285,30 @@ Also predicted:
     - the large λ (1e6–4e7) in the recovered pilots came from the hierarchical BP prior, not G.
   - **Suggested wording for HQ:** "under the paper's Gamma prior, posterior λ is far below n^{2.5} (one cap-fix cell: ≈2.8e4 against 5.6e6 at n = 500); hierarchical priors reach much larger λ; the n^{2.5} recollection depends on the prior and is not supported for the current one." This is one cell, and HQ owns the Friday wording.
   - N2's κ calibration: still PROVISIONAL, since this is one cell and one design.
-- 2026-12-03 ~04:00Z: **FINAL Theory sign-off: cap fix, BP b-block and null-space draw, for arms G, BP and DET.**
+- 2026-12-02 ~04:00Z: **FINAL Theory sign-off: cap fix, BP b-block and null-space draw, for arms G, BP and DET.**
   - Evidence: test 10 rerun with δ frozen (job 3037697): 10(g), the whole sampler against IS at n = 4 with σ learned, passes with max |z| 2.00 over the coordinates plus λ and σ, which is acceptable for multiple comparisons; E λ z = 0.77 and E σ z = 0.17. Tests 7, 8, 9 and 10(a)–(f) ran at a fixed δ.
   - Records: `engineering/E21_Hier_Lambda/results/R1_tests_73dd7d4_job3037641.log` and `engineering/E21_Hier_Lambda/results/R1b_test10_delta_frozen_job3037697.log`.
   - **STILL REQUIRED before P1, P2 or V-a′ runs:** the powered floor-binding test of the floored truncated-Gamma draw and the floored ASIS move.
   - P4 stays gated, because its test 9 floor sub-test has no power.
-- 2026-12-03 ~04:20Z: **V-e, the λ-vs-n study (HQ-approved):** G prior, cap fix, δ frozen; VS and S at n ∈ {500, 1000, 2000, 4000}. Theory's prediction for the slope of log(posterior λ) against log n under G:
+- 2026-12-02 ~04:20Z: **V-e, the λ-vs-n study (HQ-approved):** G prior, cap fix, δ frozen; VS and S at n ∈ {500, 1000, 2000, 4000}. Theory's prediction for the slope of log(posterior λ) against log n under G:
   - **Exact ALD:** prop:fg's evidence window λ ≈ (n/b0)^{r/(r+1)} gives slope **3/4** at k = 2.
   - **Gaussian noise:** no theorem; the same Gamma-tail-against-evidence mechanism suggests about 3/4.
   - **Bounds:** prop:cap bounds the conditional mean by (a0 + m)/b0, which gives slope ≤ 1.
   - **The n^{2.5} recollection** would be slope 2.5, which prop:cap excludes asymptotically under G.
   - A measured slope near 3/4 confirms the reading. A slope near 2.5 would contradict prop:cap and must be flagged to Theory. **[CORRECTED ~10:40Z, see the V-e first-batch entry: prop:cap is asymptotic and does not bind at n ≤ 2000, so a local slope near 2.5 does not contradict it.]**
   - n^{2.5} stays OPEN until this lands (HQ).
-- 2026-12-03 ~04:40Z: F.3 is costed: 24 fits, ≈2.3 core-h. Theory approves σ* = 0.118. At τ = .5 the ALD is Laplace with scale 2σ*, so its sd is 2√2σ* ≈ 0.334, which equals the mean sd 1/3 of the paper's Gaussian design, (1 + u²)/4 on [0, 1]. The truth is the VS/S baseline (the ALD median), with raw λ.
-- 2026-12-03 ~04:55Z: **Cap diagnostic R2** (fixed λ, VS Normal, n = 1000, δ frozen). The cap fix restores θ mixing exactly where the cap binds: θ ESS 38 → 2159 at λ = 1e4, and 6 → 2340 at λ = 1e5. The ‖Dθ‖₁ ESS stays at ~70–100 per 20k in both arms. **Theory's reading:**
+- 2026-12-02 ~04:40Z: F.3 is costed: 24 fits, ≈2.3 core-h. Theory approves σ* = 0.118. At τ = .5 the ALD is Laplace with scale 2σ*, so its sd is 2√2σ* ≈ 0.334, which equals the mean sd 1/3 of the paper's Gaussian design, (1 + u²)/4 on [0, 1]. The truth is the VS/S baseline (the ALD median), with raw λ.
+- 2026-12-02 ~04:55Z: **Cap diagnostic R2** (fixed λ, VS Normal, n = 1000, δ frozen). The cap fix restores θ mixing exactly where the cap binds: θ ESS 38 → 2159 at λ = 1e4, and 6 → 2340 at λ = 1e5. The ‖Dθ‖₁ ESS stays at ~70–100 per 20k in both arms. **Theory's reading:**
   - The theorems concern trend loss. The predicted slopes are read from posterior means and balls of θ, which mix well with the fix.
   - ‖Dθ‖₁ feeds the conjugate λ draw. A slow roughness direction therefore matters for any λ-level readout (V-e, the floor-binding fraction).
   - Report λ ESS and ‖Dθ‖₁ ESS in every cell, and flag any cell with λ ESS < 200 per 20k. Such a cell's λ summaries are provisional.
-- 2026-12-03 ~05:10Z: **P1 and P2 implementation forms CONFIRMED to Engineering.**
+- 2026-12-02 ~05:10Z: **P1 and P2 implementation forms CONFIRMED to Engineering.**
   - λ-block: truncated Gamma(a0 + m, b* + U), by an upper-tail inverse CDF or the exact rtgamma_lower rejection.
   - ASIS: support restriction only, with the same b*.
   - Warm-up: start at max(λ_init, ℓn).
   - Defaults: a0 = 1, κ = 1e-4. P1 b0 = 1e-3 (the current prior plus a floor). P2 b0 = 1 (b_n = n^{−3}), as Theory recommends, since any fixed b0 is covered and b_n ≪ U at these n.
   - The rtgamma_lower path is included in the powered floor test.
-- 2026-12-03 ~05:50Z: **Test results: test 12 (fixed σ and λ) PASSES.**
+- 2026-12-02 ~05:50Z: **Test results: test 12 (fixed σ and λ) PASSES.**
   - **Test 11(a)** (the truncated draw) PASSES in every regime.
   - **Test 11(b)** (P1, n = 4): E λ z = 2.95 for the block alone, and a **FAIL** at z = 4.53 for ASIS alone. The suite stopped there.
   - **Test 7(b), long run** (BP): E λ is a **FAIL** at z = 6.46.
@@ -315,19 +317,19 @@ Also predicted:
     - The **BP b-block sign-off is SUSPENDED**, and there is no P1/P2 sign-off, until the sharp IS reference (job 3037870) settles it.
     - The reference must target the same law as the chain, including the z and σ treatment. Report the IS effective sample size and the maximum weight, and confirm one setting with a second method (a finer grid or adaptive quadrature).
     - If the chains match the reference, the grid references are replaced and the sign-offs reinstated. Otherwise Engineering stops.
-- 2026-12-03 ~06:10Z: **Cap diagnostic at VS n = 4000; Theory's reading and n-range ruling.** Results (published settings, one chain per arm): θ ESS 119 with the fix vs 10 under the cap (p05 51 vs 3); ‖Dθ‖₁ ESS 272 vs 685; λ ESS 354 vs 807; coverage 0.90 vs 0.56; HQ's no-shift rule fails, so V-e is held.
+- 2026-12-02 ~06:10Z: **Cap diagnostic at VS n = 4000; Theory's reading and n-range ruling.** Results (published settings, one chain per arm): θ ESS 119 with the fix vs 10 under the cap (p05 51 vs 3); ‖Dθ‖₁ ESS 272 vs 685; λ ESS 354 vs 807; coverage 0.90 vs 0.56; HQ's no-shift rule fails, so V-e is held.
   - **The higher λ and ‖Dθ‖₁ ESS under the cap is not better mixing.** With θ nearly frozen (ESS 10), the conjugate λ | θ draws look nearly iid around a conditional that does not move, and ‖Dθ‖₁ barely varies. ESS of λ is comparable across arms only when both explore θ. The cap arm's half-width bands and 0.56 coverage are what a stuck θ chain produces.
   - **The fix arm at n = 4000 meets Theory's λ-ESS flag (354 ≥ 200).** For a posterior-mean loss, MC error inflates the squared error by roughly a factor 1 + 1/ESS per coordinate, so θ ESS ≈ 119 (p05 51) adds about 1–2% to the loss. That is small against a slope readout; band and coverage readouts at p05 ESS 51 are marginal.
   - **n range.** The approved first pilot (84 fits) is n ∈ {250, 1000} and is unaffected. For the first slope readings Theory supports Engineering's option (a): n ∈ {250, 500, 1000}. These readings are **directional only**: over a factor of 4 in n they can separate −5/6 from G's flattening toward −1/4, but not −5/6 from −2/3, and no claim may rest on that finer distinction.
   - **Verdicts still need n ≥ 2000.** The "counts against" rules (§B and the claim map) are stated for cells with n ≥ 2000, and the G-vs-BP separation on S is expected to be visible only by about n = 4000. So the n = 4000 mixing/cost study is needed before the slope campaign (which already needs HQ's OK), not before the pilot.
   - **Cell inclusion rule (all slope fits).** Each cell reports the batch-means MC standard error of its log loss. A cell enters a slope fit only if that MC SE is at most a quarter of the between-replicate sd of log loss at that n; otherwise it is reported but excluded.
   - **No-shift failure at n = 4000.** The published VS n = 4000 intervals came from the cap arm, so they likely understate uncertainty. That is a paper matter for HQ and Writing; Theory makes no paper edits. Theory's recommendation to HQ: V-e uses the fix sampler only, so the no-shift failure need not block it at n ≤ 2000, with λ and ‖Dθ‖₁ ESS reported per cell. HQ decides.
-- 2026-12-03 ~06:30Z: **σ₀ for the Gaussian arms CONFIRMED.** DET (V-b) and V-a′ both use σ₀ = 0.15 on the Gaussian VS/S data. Theorem 1 and cor:A1 hold at any fixed σ₀, and one shared value keeps the two arms comparable. σ* = 0.118 applies only under exact ALD (Part A, F.3). Engineering's cost: ≈ 9 core-h for 84 fits plus 5 adapt_all = TRUE cells. HQ has pre-approved F.1 + V-a′, and F.3's cost goes to HQ after the first pilot reads (HQ's sequencing). Both remain gated on job 3037870.
-- 2026-12-03 ~07:10Z: **HQ correction to the ~06:10Z entry, and HQ rulings.**
+- 2026-12-02 ~06:30Z: **σ₀ for the Gaussian arms CONFIRMED.** DET (V-b) and V-a′ both use σ₀ = 0.15 on the Gaussian VS/S data. Theorem 1 and cor:A1 hold at any fixed σ₀, and one shared value keeps the two arms comparable. σ* = 0.118 applies only under exact ALD (Part A, F.3). Engineering's cost: ≈ 9 core-h for 84 fits plus 5 adapt_all = TRUE cells. HQ has pre-approved F.1 + V-a′, and F.3's cost goes to HQ after the first pilot reads (HQ's sequencing). Both remain gated on job 3037870.
+- 2026-12-02 ~07:10Z: **HQ correction to the ~06:10Z entry, and HQ rulings.**
   - The VS n = 4000 cell is a **diagnostic run at the paper's settings, not a published result**. The paper's simulations are n = 500. What it shows: the published sampler would understate uncertainty at large n. The paper's only large-n result is SPod (n = 8640), which is held. The ~06:10Z line "the published VS n = 4000 intervals" is withdrawn in favour of this wording.
   - **V-e runs** on the fix sampler at n ≤ 2000, as directional evidence, with any fit below λ ESS 200 flagged (HQ accepted Theory's recommendation).
   - **The n = 4000 mixing study is ordered before the slope campaign.**
-- 2026-12-03 ~07:40Z: **P1/P2 SIGNED OFF for the pilot; BP b-block sign-off REINSTATED** (refcheck job 3037870, 531db56).
+- 2026-12-02 ~07:40Z: **P1/P2 SIGNED OFF for the pilot; BP b-block sign-off REINSTATED** (refcheck job 3037870, 531db56).
   - The chains match the sharp IS reference: block only z 1.73, ASIS only z 1.73, block + ASIS z 2.32, with min λ = ℓ exactly. The floor binds (untruncated P(λ < ℓ) = 0.547). WRONG ASIS-unfloored gives z = 221 with min λ = 0.109 < ℓ. Test 7(b) BP chains: z 1.95 and 0.13. The 45-point grid references were biased low by 0.6–1.1%.
   - Theory's three conditions:
     - (1) Same target law: the IS draws θ from its exact Gaussian factor and integrates λ in closed form for the same n = 4 target.
@@ -335,37 +337,37 @@ Also predicted:
     - (3) Second method: the reference agrees with the unchanged plain-Gamma code (test 6, z 1.70) and with two BP seeds. The grid's low bias has the predicted sign, since E λ = E[A/(b + U)] is convex in U.
   - The sign-off covers the code that the clean-record suite (job 3037948, tests 1–12, final sampler) runs. It lapses if that job fails any test.
   - **V-e correction to Engineering:** HQ has ruled (~07:10Z) that V-e RUNS on the fix sampler at n ≤ 2000, as directional evidence, with fits below λ ESS 200 flagged. The n = 4000 point waits for the mixing study. With heteroscedastic Gaussian noise the 3/4 prediction is heuristic (no theorem); only ≤ 1 (prop:cap) is proved.
-- 2026-12-03 ~08:00Z: The clean-record suite is now **job 3038003** (tests 1–12, final code). It supersedes 3037948 as the condition on the ~07:40Z P1/P2 sign-off. Test 11(c) was extended at HQ's request: the floor is set at the untruncated posterior median of λ, so it binds 50%, and a WRONG arm runs p2 with the floor off inside ASIS only.
-- 2026-12-03 ~08:15Z: **HQ approved D0** (ROUGHNESS_MOVE_PROPOSAL §4): one VS n = 4000 fit, cap fix, δ frozen, asis_q = "n_prop", same data and seed as e8a6c0f, ≈ 0.6 core-h. The compute cap through Thursday is now 18 core-h. M1/M2: nothing is built until HQ rules on the costed proposal.
-- 2026-12-03 ~08:40Z: **V-a′ gate test 12(b)** is running (job 3038016): P2 with σ fixed at 0.4 and λ sampled with the floor binding 50% (n = 4), against an IS reference of the joint (θ, λ). WRONG = σ_fixed = 2σ₀. Testing at 0.4 rather than the pilot's 0.15 is fine, since exactness does not depend on σ₀. V-a′ launches when 12(b) and 3038003 both pass.
-- 2026-12-03 ~09:00Z: **Test 12 PASSED on the final code (job 3038016). The fixed-σ and fixed-λ switches are SIGNED OFF for DET and V-a′.**
+- 2026-12-02 ~08:00Z: The clean-record suite is now **job 3038003** (tests 1–12, final code). It supersedes 3037948 as the condition on the ~07:40Z P1/P2 sign-off. Test 11(c) was extended at HQ's request: the floor is set at the untruncated posterior median of λ, so it binds 50%, and a WRONG arm runs p2 with the floor off inside ASIS only.
+- 2026-12-02 ~08:15Z: **HQ approved D0** (ROUGHNESS_MOVE_PROPOSAL §4): one VS n = 4000 fit, cap fix, δ frozen, asis_q = "n_prop", same data and seed as e8a6c0f, ≈ 0.6 core-h. The compute cap through Thursday is now 18 core-h. M1/M2: nothing is built until HQ rules on the costed proposal.
+- 2026-12-02 ~08:40Z: **V-a′ gate test 12(b)** is running (job 3038016): P2 with σ fixed at 0.4 and λ sampled with the floor binding 50% (n = 4), against an IS reference of the joint (θ, λ). WRONG = σ_fixed = 2σ₀. Testing at 0.4 rather than the pilot's 0.15 is fine, since exactness does not depend on σ₀. V-a′ launches when 12(b) and 3038003 both pass.
+- 2026-12-02 ~09:00Z: **Test 12 PASSED on the final code (job 3038016). The fixed-σ and fixed-λ switches are SIGNED OFF for DET and V-a′.**
   - 12(a), DET: correct max |mean z| 1.20 and |sd z| 1.89; WRONG (2λ) gives 38.1 / 92.6.
   - 12(b), V-a′: P2 with σ fixed at 0.4 and the floor at the untruncated median (P(λ < ℓ) = 0.500). Correct max |mean z| 0.38, E λ z 0.07, min λ = ℓ. WRONG (2σ₀) gives θ mean z 19.5. Its power comes through θ, since E λ is insensitive to σ at n = 4.
   - Like the P1/P2 sign-off, this is conditional on the clean suite (job 3038003). The reference cross-check (3038054) is for the record and does not gate anything.
   - The MC-SE inclusion rule is implemented in the pilot runner: batch-means and jackknife MC SE of log loss per cell, applied in every slope fit with excluded cells listed.
-- 2026-12-03 ~09:15Z: **The reference cross-check (job 3038054) confirms the sharp reference**, for the record.
+- 2026-12-02 ~09:15Z: **The reference cross-check (job 3038054) confirms the sharp reference**, for the record.
   - Two IS methods agree: the Gaussian-factor proposal against an independent multivariate t₃ proposal, A−B z 1.73 (ℓ = 0) and 1.55 (ℓ = 3).
   - Refining the grid from 45 to 80 points moves E λ up onto the IS values.
   - The max normalised weight is about 3–6e-5, and the IS ESS is 1.9–8.4e5.
   - Every chain sits inside the A/B/grid-80 band. Theory's conditions are now met with explicit diagnostics. The ~07:40Z sign-offs stand, conditional on 3038003.
-- 2026-12-03 ~10:00Z: **D0 is running with δ FROZEN** (job 3038268; VS n = 4000, same data and seed as e8a6c0f, cap fix, asis_q = "n_prop"). Against the e8a6c0f fix arm (adapted δ, q = "fixed") it differs in two factors. Theory's reading rule:
+- 2026-12-02 ~10:00Z: **D0 is running with δ FROZEN** (job 3038268; VS n = 4000, same data and seed as e8a6c0f, cap fix, asis_q = "n_prop"). Against the e8a6c0f fix arm (adapted δ, q = "fixed") it differs in two factors. Theory's reading rule:
   - A large gain (λ and ‖Dθ‖₁ ESS ≥ 3× the fix arm's 354 and 272) is read as mainly the q effect. Freezing δ alone is not expected to give a large gain.
   - A marginal result needs the single-factor baseline: frozen δ with asis_q = "fixed", one fit, ≈ 0.6 core-h, which needs HQ's OK. Frozen δ is the adopted default, so that baseline is the right comparison going forward.
   - Theory's earlier request to run D0 with adapt_all = TRUE is withdrawn.
-- 2026-12-03 ~10:20Z: **HQ rulings on the roughness proposal.**
+- 2026-12-02 ~10:20Z: **HQ rulings on the roughness proposal.**
   - D0: Theory's reading rule is accepted. Job 3038268 stays frozen-δ, with no adapt_all = TRUE D0′. If the result is marginal, Theory asks HQ for the frozen-δ, asis_q = "fixed" baseline (≈ 0.6 core-h), decided against the cap at that point.
   - D1 approved. **B1 APPROVED**: build M1 + M2 and run the small-n IS exactness tests with WRONG controls (≈ 0.1 core-h).
     - Priority: the pilot, then the Thursday-note items, then B1.
     - Code work needs no compute OK. The tests run inside the 18 core-h cap or slip to Friday.
     - **Theory's sign-off on the exactness results is required before M1/M2 enters any production run.**
   - E1 waits until D0, D1 and B1 have read, then returns to HQ with actual costs. Friday compute beyond the Thursday cap goes through HQ to Felipe.
-- 2026-12-03 ~10:40Z: **V-e first batch** (job 3038056; G prior, b0 = 1e-3, cap fix, δ frozen, seed 1; n = 250/500/1000; all λ ESS ≥ 690). Raw λ̃: VS 397 / 2.03e3 / 9.89e3; S 8.3e3 / 1.57e4 (confirmed by Engineering from the 3038056_4 log; λ ESS 2787) / 2.94e4. Theory checked the step slopes: VS 2.35, 2.28; S 0.92, 0.91.
+- 2026-12-02 ~10:40Z: **V-e first batch** (job 3038056; G prior, b0 = 1e-3, cap fix, δ frozen, seed 1; n = 250/500/1000; all λ ESS ≥ 690). Raw λ̃: VS 397 / 2.03e3 / 9.89e3; S 8.3e3 / 1.57e4 (confirmed by Engineering from the 3038056_4 log; λ ESS 2787) / 2.94e4. Theory checked the step slopes: VS 2.35, 2.28; S 0.92, 0.91.
   - **Correction to Theory's ~04:20Z prediction.** A VS slope near 2.5 does **not** contradict prop:cap. The cap (a0 + m)/b0 is asymptotic. Here it is ≈ 2.5e5 / 5e5 / 1e6, and the largest λ̃ observed is 2.94e4, about 3% of it, so the cap does not bind and puts no constraint on the local slope. Theory's "slope ≤ 1" and "2.5 contradicts prop:cap" lines were stated without checking that the cap binds in range. They are withdrawn for finite n; the slope ≤ 1 holds only asymptotically.
   - **VS is in the roughness-driven ("oracle") regime**, as sec:stored of the R1 base WRITEUP already says. λ̃ / (n^{5/2}/V_s), with V_s ≈ 7283, is 2.9 / 2.65 / 2.28: λ tracks the oracle penalty n^{k+1/2}/V of cor:A2(b), with a ratio that is slowly falling.
   - **S sits near the evidence window (n/b0)^{3/4}** of prop:fg, which is ≈ 1.12e4 / 1.88e4 / 3.16e4. Ratios: 0.74 / 0.84 / 0.93. The level matches to within 26%; the slope 0.9 lies between 3/4 and 1.
   - **Heuristic crossover (Gaussian noise, so no theorem; order-of-magnitude constants).** For VS, the oracle line 2.3 n^{5/2}/V_s meets the window (n/b0)^{3/4} near n ≈ 2×10³. So **V-e at n ≤ 2000 can at most show the VS slope starting to bend**; the 3/4 regime would only be visible above that. The slowly falling VS ratio fits this reading, but one seed cannot separate it from noise.
   - **Status:** one seed, directional only. The full table with CIs comes when 3038165 lands. **n^{2.5} stays OPEN.** Proposed Friday wording: "in this range VS's λ grows about like n^{2.5}/V (the oracle penalty for a very smooth signal), while S's grows about like n^{3/4}; under the paper's Gamma prior the asymptotic growth is at most linear (prop:cap), but that bound is far from binding at n ≤ 2000."
-- 2026-12-03 ~12:00Z: **The clean final suite PASSED** (job 3038003, tests 1–12; log `engineering/E21_Hier_Lambda/results/final_suite_job3038003.log`, 7a52a22). Theory read the log.
+- 2026-12-02 ~12:00Z: **The clean final suite PASSED** (job 3038003, tests 1–12; log `engineering/E21_Hier_Lambda/results/final_suite_job3038003.log`, 7a52a22). Theory read the log.
   - **Test 11(a):** every correct arm passes (KS p ≥ 0.25). The WRONG untruncated draws fail whenever the floor is active (p ≤ 3.7e-64). The far-tail WRONG lower-tail draw goes non-finite.
   - **Test 11(b):** P1 at n = 4, ℓ = 3, floor binding 55%. The correct arms have max |mean z| ≤ 1.25 and E λ z ≤ 1.79. The block + ASIS arm has max |sd z| 3.25, which is borderline but a second-moment z over about 15 comparisons. The WRONG ASIS-unfloored and WRONG untruncated arms fail at z 87 and 152.
   - **Test 11(c):** the p2 sampler against IS gives E λ z 1.35 and E σ z 1.38. The WRONG arm fails at z 20.
@@ -374,7 +376,7 @@ Also predicted:
   - The 64-cell Gaussian first pilot is running (job 3038875).
   - **To fix after R2:** WRITEUP (Qb) and tab:pairing still say "conditional on job 3038003".
 - ~12:00Z: **The metric-only attribution** (job 3038010; 579ca20/7ce8def). Median θ ESS for cap / metric only / metric + lines: S Beta n500 18 / 99 / 3355; VS n4000 10 / 24 / 119; VS n1000 at λ = 1e4 38 / 48 / 2159; at λ = 1e5 6 / 51 / 2340. **The line draws carry nearly all of the cap-fix gain.** VS n4000 metric only gives ‖Dθ‖₁ ESS 153, loglik 39 and λ 144. That is consistent with the amplitude bottleneck M1/M2 target (ROUGHNESS_MOVE_PROPOSAL §1). No new action.
-- 2026-12-03 ~12:30Z: **V-e full table** (jobs 3038056 + 3038165, 829f02e; G = Gamma(1, 1e-3); cap fix with 40 lines; δ frozen; asis_q "fixed"; seed 1; n = 250 / 500 / 1000 / 2000; λ ESS ≥ 386 everywhere; MC SE of log λ̃ ≈ 0.01). Theory checked the n = 2000 ratios and step slopes by hand.
+- 2026-12-02 ~12:30Z: **V-e full table** (jobs 3038056 + 3038165, 829f02e; G = Gamma(1, 1e-3); cap fix with 40 lines; δ frozen; asis_q "fixed"; seed 1; n = 250 / 500 / 1000 / 2000; λ ESS ≥ 386 everywhere; MC SE of log λ̃ ≈ 0.01). Theory checked the n = 2000 ratios and step slopes by hand.
   - **VS** (V ≈ 7270):
     - λ̃ 397 / 2028 / 9887 / 24220.
     - Oracle ratio 2.91 / 2.64 / 2.28 / **0.99**; evidence ratio 0.035 / 0.108 / 0.313 / 0.455.
@@ -389,7 +391,7 @@ Also predicted:
   - **n^{2.5}, Theory's reading (directional, one seed):** VS's λ tracks n^{2.5}/V in a pre-asymptotic range that ends near n ≈ 2000. It is not the large-n law under G, which is at most linear by prop:cap. The formal status is HQ's call.
   - Revised Friday wording sent to HQ.
 - Engineering: D1 is running (job 3039089). F.3 is launched (job 3039090, under HQ's raised cap). B1 code work has started.
-- 2026-12-03 ~14:00Z: **First pilot, Gaussian cells** (job 3038875, 36d6ae3; 64 cells, 5.95 core-h). Theory read the per-cell log.
+- 2026-12-02 ~14:00Z: **First pilot, Gaussian cells** (job 3038875, 36d6ae3; 64 cells, 5.95 core-h). Theory read the per-cell log.
   - **DET at c = 1 over-smooths:**
     - λ = 9.88e5 at n = 250 and 3.16e7 at n = 1000;
     - d2 0.13–0.19 against 0.0006–0.019 for the learned arms;
@@ -407,7 +409,7 @@ Also predicted:
     - The P2 floor never binds.
     - adapt_all = TRUE changes nothing material.
 - ~14:15Z: **HQ ruling on DET.** c = 1 stays as the no-oracle deterministic baseline. **The DET-oracle arm is pre-approved as an ADDED arm** (≈ 1.4 core-h). Theory set c = 1/V per signal (VS 1.37e-4, S 6.4e-3; same cells as DET; σ₀ = 0.15) and confirmed it to Engineering. Theory sent HQ the Friday framing for DET (c = 1) against learned λ: the default c over-smooths by about 10³, the learned priors land near the oracle n^{2.5}/V without V, the oracle arm is the next check, and this is directional evidence on T3, not a theorem at these n. The S gap (P2/BP against G) gets a caveat: small pilot, consistent with the evidence-window direction, not covered by a theorem at these n (prop:fg asymptotic; cor:A2 COND at σ₀ 0.3–0.5).
-- 2026-12-03 ~14:45Z: **F.3 (exact ALD, σ* = 0.118, σ learned; G and BP; job 3039090; 3c8a2a7). Theory read the log.**
+- 2026-12-02 ~14:45Z: **F.3 (exact ALD, σ* = 0.118, σ learned; G and BP; job 3039090; 3c8a2a7). Theory read the log.**
   - **σ is recovered:** mean σ̃ is 0.117–0.118 in every cell. That is what thm:V1's scale-consistency predicts under exact ALD. Directional: 3 reps, n ≤ 1000.
   - **VS:** G and BP agree, with d2 0.0089 → 0.0018 from n = 250 to 1000.
   - **S:** BP has lower d2 than G (n = 250: 0.00115 against 0.00185; n = 1000: 0.00076 against 0.00142), with λ̃ 5–7e5 against 1.8e4 at n = 1000. That is the same pattern as the Gaussian cells.
@@ -416,13 +418,13 @@ Also predicted:
   - All λ ESS are ≥ 407, so no cell is mixing-limited.
   - **Incident (Engineering):** tasks 69 and 70 were marked FAILED after the runner was overwritten mid-run. Both fits completed and their .rds files were verified. New rule: never overwrite staged files that running tasks read.
   - The DET-oracle arm is running (array 3039457), with c = 1/V from each cell's truth (VS V 7255/7281, S 154.9/157.2), and c_det and V_true stored in each .rds.
-- 2026-12-03 ~15:15Z: **D0 read** (job 3038268, f4a5e4b). n_prop is about 10× WORSE on U/λ (‖Dθ‖₁ ESS 272 → 27, λ 354 → 29; θ 119 → 96; λ̃ and mse unchanged). With δ within 7%, Theory attributes it to q. The large-q hypothesis is withdrawn for ASIS (ROUGHNESS_MOVE_PROPOSAL §7, which gives two candidate mechanisms). M1's value does not depend on a large q, and M2 likely prefers a small q. **E1 must scan q ∈ {poly, fixed, n_prop}** with δ frozen. No separate single-factor baseline is requested. Production (`asis_q = "fixed"`) is unaffected. Test 13 (B1): (a) and (b) PASS with WRONG controls failing at z 41–68; (c) is rerunning as 3039610, and Theory's sign-off follows the full output.
+- 2026-12-02 ~15:15Z: **D0 read** (job 3038268, f4a5e4b). n_prop is about 10× WORSE on U/λ (‖Dθ‖₁ ESS 272 → 27, λ 354 → 29; θ 119 → 96; λ̃ and mse unchanged). With δ within 7%, Theory attributes it to q. The large-q hypothesis is withdrawn for ASIS (ROUGHNESS_MOVE_PROPOSAL §7, which gives two candidate mechanisms). M1's value does not depend on a large q, and M2 likely prefers a small q. **E1 must scan q ∈ {poly, fixed, n_prop}** with δ frozen. No separate single-factor baseline is requested. Production (`asis_q = "fixed"`) is unaffected. Test 13 (B1): (a) and (b) PASS with WRONG controls failing at z 41–68; (c) is rerunning as 3039610, and Theory's sign-off follows the full output.
 - ~15:30Z: **HQ pre-approved the single-factor fit** (frozen δ, asis_q = "fixed", otherwise as D0, ≈ 0.6 core-h; under the 21.5 cap). **Theory: GO**, and withdraws its "no baseline needed". Frozen δ is the adopted default, and its safety at n = 4000 with λ learned is untested; the closeness of the final δ values says nothing about it. Reading rule:
   - U/λ ESS ≈ 270/350, close to e8a6c0f: the D0 loss is the n_prop effect, and the default is safe at large n.
   - Close to D0 (≈ 30): freezing δ is the problem at large n. Revisit the default before any n ≥ 2000 production run.
   - In between: both factors contribute; report both effects.
   - The proposal §7 conclusions on q stay provisional until this fit lands.
-- 2026-12-03 ~16:30Z: **Test 13 (B1 exactness, M1/M2) PASSED** (job 3039610, sampler f415c449, ffd65f4; n = 7, k = 1, q = 3; thresholds: correct |z| < 4, WRONG max |z| > 8). Theory read the log.
+- 2026-12-02 ~16:30Z: **Test 13 (B1 exactness, M1/M2) PASSED** (job 3039610, sampler f415c449, ffd65f4; n = 7, k = 1, q = 3; thresholds: correct |z| < 4, WRONG max |z| > 8). Theory read the log.
   - **(a) M1 at fixed λ = 0.4:** correct, max |mean z| 2.68, E U z 1.11. WRONG Jacobian fails at z 58.
   - **(b) M2, floor binding about 50%:** correct with M2 alone, U z 0.08 and λ z 0.41; with the block too, U z 0.17 and λ z 0.54. min λ = ℓ in both. The WRONG Jacobian (z 68/48) and WRONG log-Q-dropped (z 59/42) controls fail.
   - **(c) Full sampler** (p2, rough m2, σ learned, cap fix, δ frozen): correct, U z 0.21, λ z 0.53, sd z 2.29. WRONG log Q dropped fails at z 64/16.
@@ -432,7 +434,7 @@ Also predicted:
     - **M1** is signed off for fixed-λ runs (λ_fixed, DET).
     - **Before M1 is used inside a sampled-λ sweep** (for example, in E1): one short full-sampler test like (c) with rough = "m1" and σ learned. M1 there is a composition of tested kernels, but the λ hand-off in the sweep is untested. That run is about 0.05 core-h.
     - Production use still needs E1 and HQ's ruling. Default rough = "none" leaves the sweep and the RNG stream unchanged.
-- 2026-12-03 ~17:00Z: **DET-oracle read** (job 3039457, b195204; c = 1/V per cell; σ₀ = 0.15; 12 cells). Theory checked the summary means against the per-cell lines.
+- 2026-12-02 ~17:00Z: **DET-oracle read** (job 3039457, b195204; c = 1/V per cell; σ₀ = 0.15; 12 cells). Theory checked the summary means against the per-cell lines.
   - **The oracle constant closes the DET gap.** Mean d2 for DET-oracle against the learned arms:
     - VS 250: 0.0161 against 0.0137–0.0141;
     - VS 1000: 0.00464 against 0.0045–0.0048;
@@ -447,7 +449,7 @@ Also predicted:
   - **Reading for T3 (directional; 3 reps, two n, no theorem at these n):** priors that do not use V (P2, V-a′, BP) reach the error of the deterministic rule tuned with the true V. The fixed Gamma G does so on VS but not on S.
   - **Coverage:** on VS at n = 1000 the learned arms cover 0.87–0.91, against DET-oracle's 0.95, with λ̃ about 2–3× the oracle λ.
   - **‖Dθ‖₁ ESS at fixed λ** is 56–97 at n = 1000 (θ ESS 1361–3132). This is the M1 target, and it is consistent with R2 (fixed-λ diagnostic).
-- 2026-12-03 ~18:30Z: **D1 read** (job 3039089, ca911e0; VS n = 4000, λ fixed at 4.64e4, cap fix with 40 lines, asis_q fixed, δ frozen; one chain). θ ESS 108 (p05 57), ‖Dθ‖₁ ESS 43, loglik 95, mse 0.00224.
+- 2026-12-02 ~18:30Z: **D1 read** (job 3039089, ca911e0; VS n = 4000, λ fixed at 4.64e4, cap fix with 40 lines, asis_q fixed, δ frozen; one chain). θ ESS 108 (p05 57), ‖Dθ‖₁ ESS 43, loglik 95, mse 0.00224.
   - **The comparator is D0b, not e8a6c0f.** D1 has δ frozen, e8a6c0f adapted it, so "learning λ costs almost nothing in θ ESS (108 against 119)" is a two-factor comparison. D0b (job 3039733: frozen δ, fixed q, λ learned) differs from D1 only in λ. **Attribution waits for D0b.**
   - **What D1 shows on its own:** at fixed λ, θ ESS falls about 20× from n = 1000 (R2: 2159 at λ = 1e4) to n = 4000 (108). That is the θ-kernel n-scaling, the §5 "separate problem". M1/M2 target U/λ and cannot fix per-coordinate θ ESS. Agreed with Engineering.
   - **Theory's proposed mechanism and zero-build test (D3).** The metric-only attribution (3038010) showed the line draws carry nearly all the cap-fix gain. The line draws act on the `line_q` smoothest directions, and the slow, likelihood-dominated smooth directions number about the effective dimension K(λ) = nλ^{−1/r}.
@@ -457,7 +459,7 @@ Also predicted:
     - Test: rerun D1 with line_q = 120, everything else unchanged, about 0.6–1 core-h plus the line-draw cost (Engineering to cost it). It needs HQ's OK.
     - If the prediction holds, the production rule becomes line_q = c·K(λ̂).
 - ~18:50Z: **D3 costed by Engineering.** The line draws are about 38% of the sweep at 40 lines (about 21 s per line per fit, linear in q). D1 with line_q = 120 is ≈ 1.1 core-h (stop at 1.6). The sampler's limit is order + 1 < line_q ≤ n. The basis is built from a dense eigendecomposition, costing the same at any q. It needs a one-line runner override (CAPDIAG_LINE_Q, a new runner file). Ledger ≈ 20.3 of 21.5 worst case. **Requested from HQ.** Reading rule against D1's θ ESS of 108: ≥ 3× confirms the mechanism, so propose line_q ≈ K(λ̂) for n ≥ 2000; under 1.5× means line coverage is not the bottleneck.
-- 2026-12-03 ~21:00Z: **D0b read** (job 3039733, cd7aa57; VS n = 4000, λ learned, q fixed, δ frozen; one chain). θ ESS 110 (p05 52), U ESS 235, λ ESS 235, loglik 124, λ̃ 4.66e4, mse 0.00216.
+- 2026-12-02 ~21:00Z: **D0b read** (job 3039733, cd7aa57; VS n = 4000, λ learned, q fixed, δ frozen; one chain). θ ESS 110 (p05 52), U ESS 235, λ ESS 235, loglik 124, λ̃ 4.66e4, mse 0.00216.
   - **The frozen-δ default is SAFE at n = 4000.** U/λ ESS of 235/235 sit near e8a6c0f's 272/354, not near D0's 27/29. λ's 235 against 354 is within one-chain noise.
   - **D0's 10× loss is the large q (n_prop).** The single-factor attribution is now confirmed, and proposal §7 is no longer provisional.
   - **Learning λ costs nothing in θ ESS** (D1 against D0b, the clean pair: 108 against 110).
@@ -467,7 +469,7 @@ Also predicted:
     - M2 against the current kernel on the learned arms, with the q scan {poly, fixed};
     - n_prop dropped for ASIS;
     - the M1-in-sampled-λ test only if M1 is used there.
-- 2026-12-04 ~07:30Z: **D3 read: the K(λ) mechanism is CONFIRMED** (job 3040285, 41753ed; VS n = 4000, λ fixed at 4.64e4, line_q = 120, otherwise D1; one chain). Theory checked the per-core-hour arithmetic.
+- 2026-12-02 ~07:30Z: **D3 read: the K(λ) mechanism is CONFIRMED** (job 3040285, 41753ed; VS n = 4000, λ fixed at 4.64e4, line_q = 120, otherwise D1; one chain). Theory checked the per-core-hour arithmetic.
   - θ ESS median: 1787 against 108. Per core-hour: 1510 against 173, so **8.7×**.
   - θ ESS p05: 1016 against 57, so 9.4× per core-hour.
   - loglik ESS: 1490 against 95.
@@ -481,7 +483,7 @@ Also predicted:
     - The collapsed line draws stay before the z refresh, as now.
     - No new exactness test is needed for a fixed q.
   - **Before adopting this for E-23 and SPod:** confirm it on one learned-λ cell (D0b with the rule q ≈ ⌈1.1·K(λ̃)⌉ ≈ 123), and on S or at n = 2000, ideally 2 chains. Cost about 1.2 core-h each, so it needs HQ's OK.
-- 2026-12-04 ~09:00Z: **line_q rule implemented** (89bb832, code only). Theory's check:
+- 2026-12-02 ~09:00Z: **line_q rule implemented** (89bb832, code only). Theory's check:
   - **(1) Timing: approved.** λ̃ is the median of λ over the second half of the post-hold burn-in. q is set at sweep gibbs_burn and used from gibbs_burn+1; burn-in runs at 40 lines. For fixed λ, q is set once. This is adaptation during burn-in only, then frozen, and burn-in draws are discarded, so it is exact. λ mixes well enough in the learned arms (D0b λ ESS 235) for the median to be stable.
   - **(2) Scale: approved, with the reason recorded.** In unit-scale coordinates the θ-conditional's penalty is σλ under prior_scale "none" (λ‖Dθ‖₁ = σλ‖D(θ/σ)‖₁) and λ under "sigma" (λ‖Dθ‖₁/σ = λ‖D(θ/σ)‖₁).
     - The constant c = 1.1 was calibrated empirically on raw λ under "none" at σ ≈ 0.13–0.15 (D3). The σ^{−1/r} factor of the unit-scale K is absorbed into c.
@@ -500,4 +502,4 @@ Also predicted:
       - the same no-shift and R̂ checks.
     - The gain expected at C2 is modest (40 lines already cover about 58% of K).
     - If both pass, Theory recommends the burn-in rule as the E-23/SPod default.
-- 2026-12-04 ~13:00Z: **Owner rule E23 (HQ): there is NO NOTS core-hour cap.** The only limits are ≤ 600 concurrent tasks and nothing IT could flag. Compute still goes through HQ, with a pilot cost, but there is no budget ceiling. The 18 and 21.5 core-h caps cited in earlier entries are superseded; the entries stay as history. **C1/C2 (line-rule confirmation, 2 chains each) are APPROVED and launching.** Reading rule as at ~09:00Z.
+- 2026-12-02 ~13:00Z: **Owner rule E23 (HQ): there is NO NOTS core-hour cap.** The only limits are ≤ 600 concurrent tasks and nothing IT could flag. Compute still goes through HQ, with a pilot cost, but there is no budget ceiling. The 18 and 21.5 core-h caps cited in earlier entries are superseded; the entries stay as history. **C1/C2 (line-rule confirmation, 2 chains each) are APPROVED and launching.** Reading rule as at ~09:00Z.
