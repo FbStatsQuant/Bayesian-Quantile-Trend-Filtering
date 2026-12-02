@@ -1,0 +1,133 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=.82in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,microtype,array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}
+\newcommand{\src}[1]{\unskip\enspace{\small\textnormal{[#1]}}}
+\newcommand{\E}{\mathbb E}\newcommand{\R}{\mathbb R}\newcommand{\pr}{\mathbb P}
+\newcommand{\ts}{\theta^*}\newcommand{\De}{\Delta_n^2(\theta-\ts)}
+\newcommand{\floorp}{\ell_n}\newcommand{\Ga}{\mathrm{Gamma}}\newcommand{\IG}{\mathrm{IG}}
+\newcommand{\fl}{\underline f}\newcommand{\fu}{\overline f}
+\newcommand{\hd}[1]{\par\smallskip{\large\bfseries #1}\par}
+\newcommand{\tagline}[1]{\textbf{#1}\enspace}
+\newcommand{\wl}[1]{\textnormal{\small\texttt{#1}}}
+\emergencystretch=2em
+\begin{document}
+\abovedisplayskip=4pt plus 1pt\belowdisplayskip=4pt plus 1pt\abovedisplayshortskip=2pt\belowdisplayshortskip=3pt
+{\small\bfseries PRE-REVIEW \hfill T-11 \quad Bayesian quantile trend filtering \quad Theorem sheet, version 2}\par
+{\LARGE\bfseries Posterior contraction with a prior on the penalty}\par
+{\small Statements: \texttt{WRITEUP.tex}, Section~3, as finalised after the audit R0 (uncommitted; base commit \texttt{82b7bb0}), with its numbers M1 to M29, its lemma numbers, and its labels in typewriter. Every status is pre-review. PROVED: full proof there, audited once (R0; 18 findings, all implemented). FALSE: the quoted claim is refuted there.}
+
+\hd{1. Setting and the oracle problem}
+Fix a quantile level $\tau\in(0,1)$, a working order $k\ge1$, $r=k+1$, and $n>r$. The independent observations $y_i$ have distribution functions $F_i$ and $\tau$-quantiles $\ts_i$. On the equally spaced grid let $D=D^{(r)}$ be the forward difference matrix, $m=n-r$, and set
+\[
+ V^*=n^k\|D\ts\|_1,\qquad \lambda_{\rm TV}=\lambda/n^k,\qquad
+ H(z)=\min\{|z|,z^2\},\qquad \Delta_n^2(v)=n^{-1}\sum_i H(v_i).
+\]
+Assumptions A and B require fixed $L,\underline f>0$ and $\bar f<\infty$ such that for all $n,i$ and $|z|\le L$,
+$\underline f|z|\le |F_i(\ts_i+z)-F_i(\ts_i)|\le\bar f|z|$.
+The working density is $p_{\theta_i,\sigma}(y_i)=\tau(1-\tau)\sigma^{-1}
+\exp\{-\rho_\tau(y_i-\theta_i)/\sigma\}$, where $\rho_\tau(u)=u(\tau-\mathbf 1_{\{u<0\}})$.
+Given the raw penalty $\lambda\sim G_n$, the $m$ coordinates of $D\theta$ are independently Laplace with density $(\lambda/2)e^{-\lambda|u|}$. Polynomial coordinates carry a common flat measure for every $\lambda$. The learned scale has an independent $\mathrm{IG}(a_\sigma,b_\sigma)$ prior with fixed positive parameters. Expectations below are under the true law of $y$.
+\src{Paper, Theorem 1 setting; A2, setting}
+
+\tagline{The oracle problem.} The frequentist benchmark is Theorem~3 of Madrid Padilla and Chatterjee (2022): if $V^*=\Theta(1)$ and the PQTF penalty is $\lambda_{\rm TV}=c\,n^{1/(2r+1)}(\log n)^{1/(2r+1)}$ with $c>c_{1,\epsilon}$, a threshold that depends on $V^*$, the estimator attains the squared rate $n^{-2r/(2r+1)}(\log n)^{1/(2r+1)}$ with probability $1-\epsilon$. So the certified penalty can be chosen only by a user who knows the roughness of the curve. Under a prior on $\lambda$, the structural half of that condition ($\lambda$ above the noise level) is replaced by the floor L3 with \emph{any} $\kappa>0$, and the bookkeeping half ($c$ carries a power of $V^*$) by prior mass near a suitable penalty (L2).
+\src{\wl{sec:summary}}
+
+\hd{2. Assumption $\Lambda$ on the prior $G_n$, and the moment condition}
+The floor is $\floorp=\kappa n^{r-1/2}$ for a user constant $\kappa>0$. The \emph{effective dimension} at penalty $\lambda$ is $K(\lambda)=n\lambda^{-1/r}$. For a comparison penalty $\lambda^*>0$ define
+\[
+ e_o^2=(\lambda^*)^{-1/r}+
+ \min_{g\in\R^n}\{n^{-1}\|\ts-g\|_2^2+n^{-1}(\lambda^*)^2\|Dg\|_2^2\},
+ \qquad x=4ne_o^2 ,\qquad Q_*=\sum_{i=1}^n\rho_\tau(y_i-\ts_i).
+\]
+$e_o^2$ is the oracle rate at $\lambda^*$ (prior spread plus squared bias); $Q_*$ is the check loss of the data at the truth.
+\src{\wl{sec:Lambda}}
+
+\textbf{L1.} For every $n>r$, $G_n$ is a data-free probability law on $(0,\infty)$. \emph{Role:} L1 allows conditional bounds to be integrated over the penalty.
+
+\textbf{L2 (oracle window).} $G_n([\lambda^*/q,\lambda^*])\ge e^{-Bne_o^2}$ with fixed $q\ge1$ and $B=B_n\ge0$. \emph{Role:} it supplies the evidence at the comparison penalty. L2 is \emph{sufficient}; whether it is necessary is OPEN (O6). A floor alone supplies no window (take all mass at $n^{2r}$).
+
+\textbf{L3 (floor).} For some fixed $\kappa>0$, $G_n([\ell_n,\infty))=1$, $\ell_n=\kappa n^{r-1/2}$. \emph{Role:} the floor supplies one localization event for all penalties, in place of an assumption on the noise (A and B are local).
+
+\textbf{(L4a$'$).} Fix $H>0$, $A>0$ and $C_G<\infty$. Let $s_-=s_-(H)\in(0,1)$ and $D_0=D_0(H)$ be the constants of Theorem~M1; they depend only on $(k,\tau,L,\fl,\fu,q,H)$. Only when $K(\ell_n)>Ax$, require, for all large $n$,
+\[
+ G_n\{\lambda:K(\lambda)>z\}\le C_Ge^{-bz}\quad(z\ge Ax),\qquad b\ge s_-^{-1/r}\,b_*(k,s_-\fl),\qquad \frac{bA}2\ge D_0+\frac B4+2 .
+\]
+Here $b=b_n$ and the window constant $B=B_n$ of L2 may depend on $n$, and $b_*(k,f)$ is the explicit threshold of the under-smoothing lemma (Lemma~8) at the margin $f$; it is nonincreasing in $f$. \emph{Role:} the penalties between the floor and the target under-smooth; the condition asks the prior to make them rare.
+
+\textbf{(M) (moment).} There are fixed $H,C_H<\infty$ such that for every $n$, $\pr\bigl(n^{-1}Q_*>H\bigr)\le C_H\,n^{-1/(2r)}$.
+It concerns the noise only. It holds when $\sup_{i,n}\E|y_i-\ts_i|^{1+1/(2r)}<\infty$ (Proposition~M7). \emph{Role:} with a learned scale, \textup{(M)} keeps the posterior of $\sigma$ in a fixed compact interval $[s_-,s_+]$, after which the fixed-scale argument is run at the two endpoints.
+
+\hd{3. The headline: general noise, learned scale, floor}
+\tagline{Theorem M1 \wl{[thm:AL]} (PROVED).} In the original coordinates assume A/B and $V^*\le\bar V$. Let $\sigma\sim\IG(a_\sigma,b_\sigma)$, independently of $\lambda\sim G_n$, and let $G_n$ satisfy L1 and L3 with any fixed $\kappa>0$. Let $\lambda^*>0$ be a comparison penalty, $q\ge1$ fixed, $e_o^2$ and $x=4ne_o^2$ as in Section~2, and let $B=B_n\ge0$ satisfy the oracle window condition at this one target, $G_n([\lambda^*/q,\lambda^*])\ge e^{-Bne_o^2}$.
+Fix $H>0$ and assume \textup{(L4a$'$)} for this $H$. Suppose that, for a fixed $C_x<\infty$,
+\[
+1\le ne_o^2\le C_x\,n^{1/(2r)},\qquad(1+B)\,ne_o^2\le C_x\,n^{1/(2r)}\log n .
+\]
+Then there are $M$, $C$ and $n_0$ such that for every $n\ge n_0$
+\[
+\E_{\ts}\Pi\bigl(\De>M(1+B)e_o^2\bigm|y\bigr)\le\frac{C}{ne_o^2}+\pr\bigl(n^{-1}Q_*>H\bigr).
+\]
+$M$ depends only on $(k,\tau,L,\fl,\fu,q,H,A)$, and $C$ in addition on $C_G$; $n_0$ may also depend on $\kappa,\bar V,C_x,a_\sigma,b_\sigma$ and the onset of the hypotheses. None of them depends on $B$ or $b$. In particular, under \textup{(M)} with this $H$ the right side is at most $C'/(ne_o^2)$, with $C'=C+C_HC_x$.
+
+The constants $s_\pm$ and $D_0$ are explicit (tail of this sheet). \src{A2d; A2c}
+
+\emph{In words.} The theorem bounds the trend, once for each admissible target $\lambda^*$ (window mass, $ne_o^2\ge1$); it does not say that $\lambda$ concentrates near $\lambda^*$. \textup{(M)} enters only through the last term. $B$ may grow with $n$, which allows a prior with a growing rate.
+
+\emph{Proof skeleton.} (i) On the event $\{Q_*\le Hn\}$ the posterior of $\sigma$ lies in $[s_-,s_+]$ up to mass $e^{-n}$ (Lemmas~16, 17). (ii) One denominator bound serves all scales in the interval (Lemma~18). (iii) The numerator at scale $\sigma$ is convex in $1/\sigma$, so on the interval it is at most the sum of its two endpoint values, where the unnormalised fixed-scale bounds apply after rescaling (Lemma~15).
+
+\hd{4. A concrete prior: P4, a Gamma law on the effective dimension}
+\tagline{Proposition P4 (PROVED).} Fix a shape $v>0$ and rates $\beta_n\ge1$, and let $K(\lambda)=n\lambda^{-1/r}$ have the $\Ga(v,\beta_n)$ law conditioned on $K\le K(\ell_n)=\kappa^{-1/r}n^{1/(2r)}$. Then L1 and L3 hold, and for all large $n$:
+
+(a) \emph{Window.} For every comparison penalty with $\lambda^*\ge2\ell_n$ and $\beta_nK(\lambda^*)\ge1$, $G_n([\lambda^*/2,\lambda^*])\ge e^{-C_{v,r}\beta_n\,ne_o^2}$, where $C_{v,r}$ depends only on $(v,r)$. So L2 holds with $q=2$ and $B=C_{v,r}\beta_n$.
+
+(b) \emph{Tail.} $G_n\{\lambda:K(\lambda)>z\}\le2^{v+1}e^{-\beta_nz/2}$ for all $z>0$. So \textup{(L4a$'$)} holds with $C_G=2^{v+1}$, $b=\beta_n/2$ and the fixed $A=C_{v,r}+4(D_0+2)$ in either of two cases: \textbf{(i) fixed rate,} $\beta_n=\beta\ge2s_-^{-1/r}b_*(k,s_-\fl)$, where $s_-=s_-(H)$ is the constant of Theorem~M1 for the $H$ of \textup{(M)}; or \textbf{(ii) growing rate,} $\beta_n\to\infty$. If also $\beta_n\le\log n$, the second size condition of Theorem~M1 holds, with a larger $C_x$, at every target with $ne_o^2\le C_xn^{1/(2r)}$.
+
+In case (i) the threshold depends on the unknown margin $\fl$ and on the $H$ of \textup{(M)}: it is an oracle constant. In case (ii) the prior depends on $(k,\kappa,v)$ and $\beta_n$ only; the price is a factor $\beta_n$ in the radius.
+
+\hd{5. Rates with a learned scale}
+In the original coordinates, assume A/B, $V^*\le\bar V$, $\sigma\sim\IG(a_\sigma,b_\sigma)$ independent of $\lambda$, L1 and L3 with any fixed $\kappa>0$, and the moment condition \textup{(M)}. The bounds hold with fixed $M,C>0$ for all sufficiently large $n$, at every $\tau\in(0,1)$. Each row states $\E\,\Pi\{\De>MF_nR_n\mid y\}\le\text{tail}$, and each is PROVED. ``Mass at the floor order'' means $G_n([\ell_n,\kappa'n^{r-1/2}])\ge e^{-B_1n^{1/(2r)}}$ for some fixed $\kappa'\ge\kappa$, $B_1\ge0$; there $F_n=1$. For P4, $F_n=1$ in case (i), and $F_n=\beta_n\le\log n$ in case (ii).
+\begin{center}\small\setlength\tabcolsep{4.5pt}
+\begin{tabular}{@{}lllll@{}}\toprule
+Statement & Prior & Truth & $R_n$ & Tail\\\midrule
+Cor.\ M5 \wl{[cor:A1L]} & mass at the floor order & $V^*\le\bar V$ & $n^{-1+1/(2r)}$ & $Cn^{-1/(2r)}$\\
+Cor.\ M6(a) \wl{[cor:A2L]} & P4 & $n^{r-1/2}\|D\ts\|_2\le B_S$, fixed $B_S>0$ & $B_S^{2/(2r+1)}n^{-2r/(2r+1)}$ & $C/(nR_n)$\\
+Cor.\ M6(b) & P4 & $(\log n)^{2r}n^{-1/2}\le V^*\le1/(4\kappa)$ & $(V^*)^{1/r}n^{-1+1/(2r)}$ & $C/(nR_n)$\\
+Cor.\ M6(c) & P4 & polynomial of degree $\le k$ & $z_n/n$ & $C/(nR_n)$\\
+Remark 2 \wl{[rem:kappaV]} & P4 & $\kappa V^*>\frac14$, $V^*\le\bar V$ & $c_\kappa(V^*)^{1/r}n^{-1+1/(2r)}$ & $C/(nR_n)$\\\bottomrule
+\end{tabular}
+\end{center}
+In row (c), $z_n$ is any sequence with $(\log n)^2\le z_n\le(2\kappa)^{-1/r}n^{1/(2r)}$. In the last row $c_\kappa=1+C_{bv}(4\kappa V^*)^{2-1/r}$, with $C_{bv}$ the constant of the bias lemma (Lemma~1(b)); it removes the side condition $\kappa V^*\le\frac14$ of row (b), and there the tail constant depends on $\kappa$ and $\bar V$. \emph{Cor.\ M5} needs neither \textup{(L4)} nor \textup{(L4a$'$)}. It covers the two-level Gamma (beta-prime) prior restricted to the floor and the point mass at $\lambda=cn^{r-1/2}$; its rate is that of the paper's Theorem~1, so a prior above the floor with mass at the floor order loses nothing. \emph{Cor.\ M6} is the gain: the bound on the trend improves with the truth. Row (a) has Padilla's exponent $2r/(2r+1)$ on the square-summable class, which contains the Sobolev class. \emph{Three cases are kept apart there.} (1) Exact ALD, no floor: the pure rate, with no logarithm and no oracle constant (Theorem~M14). (2) P4, fixed rate: the pure rate, above a threshold that depends on the noise. (3) P4, growing rate: oracle-free, at the radius $\beta_nn^{-2r/(2r+1)}$. Under A/B with a floor, the pure rate with neither the threshold nor the factor $\beta_n$ is not proved.
+\src{A2c; A2d; A1}
+
+\hd{6. The base case and the well-specified case}
+\tagline{Theorem M2 \wl{[thm:A]} (PROVED under (L4a); CONDITIONAL under (L4b)).} With $\sigma=\sigma_0$ fixed (in units of $\sigma_0$) and no moment condition: under A/B, $V^*\le\bar V$, L1--L3, a prior tail (L4a) or the calibration $\sigma_0\fl>\tau(1-\tau)$ (L4b; original units), and $1\le ne_o^2$, $(1+B)ne_o^2\le\Upsilon n^{1/(2r)}$: $\E\,\Pi(\De>M_0(1+B)e_o^2\mid y)\le C_0/(ne_o^2)$.
+
+\tagline{Theorem M14 \wl{[thm:V1]}, exact ALD (PROVED).} If the $y_i$ have the working density $p_{\ts_i,\sigma_*}$ exactly, then with $\sigma$ learned and no floor, L1 and a window $G_n([c_-h^r,c_+h^r])\ge e^{-Bn/h}$ give $\E_{\ts,\sigma_*}\Pi(\De>M\varepsilon_n^2\ \text{or}\ |\sigma-\sigma_*|>M\varepsilon_n\mid y)\le C/(n\varepsilon_n^2)$, $\varepsilon_n^2=1/h$: $h=n^{(2s-1)/(2s)}$ on the BV class of order $s\le r$, $h=n^{2r/(2r+1)}$ on $W^{r,2}$.
+
+\hd{7. Necessity {\normalsize\mdseries(each item is PROVED; the claim it refutes is FALSE)}}
+\textbf{No floor, $\sigma$ fixed} (Prop.\ M12 \wl{[prop:C]}): at $\tau=\frac12$, $\sigma=1$, $\ts=0$, for every $c>0$ there is one law, not depending on $n$, with margin constants $(L,\fl,\fu)=(1,\frac14,\frac14)$ whatever $c$, under which every L1 prior with $G_n([c,2c])\ge e^{-o(n)}$ has $\pr\bigl(\Pi(\De\le\tfrac14\mid y)\le e^{-n/2}\bigr)\to1$; and consistency uniformly over that class forces $G_n((0,a_r\log n])=0$ for all large $n$, $a_r=2^{-(r+5)}/\log4$. So at the median and a fixed scale no constant floor suffices. \textbf{No floor, $\sigma$ learned} (Prop.\ M13 \wl{[prop:D]}): the same kind of failure at extreme levels, for priors with mass $e^{-o(n)}$ on fixed windows (no zero-mass conclusion): a clustered law at any $\tau\le2^{-(r+4)}$, and the law of the project's T06 note ($\tau=0.05$, $r=3$). \textbf{Learned $\sigma$ without a moment} (Prop.\ M8 \wl{[prop:B1]}): for $r\ge2$ and every $\tau$, $\kappa$ there is one law satisfying A and B, with infinite mean, such that, uniformly over all data-free priors on $[\kappa n^{r-1/2},\infty)$, $\E\,\Pi(\sigma\le n^2\mid y)\to0$ and $\E\,\Pi(\De\le1\mid y)\to0$; under the same law the posterior at every fixed $\sigma_0$ contracts, for every such prior that has mass at the floor order (Cor.\ M3). \textbf{The moment order is sharp among uniform power moments} (Prop.\ M9 \wl{[prop:sharp]}): at $r\ge2$, $\tau=\frac12$, $\lambda=n^{r-1/2}$, $\sigma$ learned, for every $\delta\in[0,\frac1{2r})$ there is an array satisfying A and B with $\sup_n\E|y_i|^{1+\delta}\le2$ and $\E\,\Pi(\De>Mn^{-1+1/(2r)}\mid y)\ge\tfrac14n^{-\delta}(\log n)^{-2-\delta}$ for every fixed $M$ and all large $n$. \textbf{Floor order} (Prop.\ M11 \wl{[prop:B]}): under the assumptions of the paper's Theorem~1 (unit working scale), every prior on $[\kappa n^{r-1/2},\infty)$ with $G_n((\kappa'n^{r-1/2},\infty))\le\min\{\tfrac12,e^{-C_Bn^{1/(2r)}}\}$ has $\E\,\Pi(\De\le c_0n^{-1+1/(2r)}\mid y)\le Cn^{-1/(2r)}$ for every $\ts$ with $V^*\le\bar V$. So at a fixed scale a prior with this tail above the floor order, in particular $\lambda=cn^{r-1/2}$, cannot adapt; a floor alone does not force this.
+
+\hd{8. The frequentist estimator}
+\textbf{The ball centre} (Prop.\ M18 \wl{[prop:centre]}, PROVED). Let $r_y(z)=\min\{t\ge0:\Pi(\Delta_n^2(\theta-z)\le t\mid y)\ge\tfrac12\}$ and $\hat r_y=\inf_zr_y(z)$. For every $a>1$ there is a measurable estimator $\hat\theta$ with $r_y(\hat\theta(y))\le a\,\hat r_y$ for every $y$; and for any such $\hat\theta$, if $\E\,\Pi(\De>R_n\mid y)\le\delta_n$ then $\pr(\Delta_n^2(\hat\theta-\ts)>4(a+1)R_n)\le2\delta_n$. So the centre of a nearly smallest posterior ball of mass one half inherits every rate on this sheet, and it is built from the posterior alone (constructed: first rational centre with $a=2$, constant $12$). \textbf{The MAP is the wrong estimator} (Prop.\ M19 \wl{[prop:map]}; the claim ``the marginal MAP inherits the posterior's rate'' is FALSE). With $\lambda\sim\Ga(a,b)$ integrated out, the mode can be inconsistent under A and B; for the two-level Gamma prior the marginal density is infinite exactly on the polynomials of degree at most $k$ once $m\ge\alpha$; and one prior, with bounded noise, has a posterior contracting at the rate of Theorem~1 while every marginal MAP stays a fixed distance from the truth. Each example has its own prior, truth and scale. By Prop.\ M20 \wl{[prop:station]} (PROVED), under $\Ga(a,b)$ every local mode $\hat\theta$ minimises $Q_y(\theta)/\sigma+\hat\lambda\|D\theta\|_1$, $Q_y(\theta)=\sum_i\rho_\tau(y_i-\theta_i)$, with $\hat\lambda=(m+a)/(b+\|D\hat\theta\|_1)\le(m+a)/b=O(n)$; here $\sigma=\sigma_0$ if the scale is fixed, and $\sigma=\hat\sigma=\{b_\sigma+Q_y(\hat\theta)\}/(n+a_\sigma)$ if it is integrated out. \emph{At a fixed scale} and $V^*=\Theta(1)$ this is below Padilla's raw penalty $n^{r(2r-1)/(2r+1)}(\log n)^{1/(2r+1)}$ by a power of $n$ when $r\ge2$. \emph{With $\sigma$ integrated out} only the identity and the cap on $\hat\lambda$ hold: the coefficient in check-loss units is $\hat\sigma\hat\lambda$, which is not capped (at $\tau=\frac12$, $a>r+a_\sigma$, $y=Te_1$: $\hat\sigma\hat\lambda\ge T/(2^{2r+3}b)$ at every global mode, for large $T$). Padilla's theorem gives no rate for the marginal MAP (O7).
+
+\hd{9. Open}
+\textbf{Padilla's rate on the full bounded-variation class} (O3). On $\{V^*\le\bar V\}$ the best rate proved is $n^{-(2r-1)/(2r)}$. The exponent $2r/(2r+1)$ there is FALSE under exact ALD for every prior with window mass at least $e^{-Cn^{1/(2r)}}$ at the working scale $n^{r-1/2}$ (Prop.\ M25); OPEN for thinner priors, non-ALD noise, and the ball centre.
+\textbf{Two-level Gamma, $\sigma$ learned} (O2). The rows of Cor.\ M6 for the floored two-level Gamma prior: \textup{(L4a$'$)} fails (polynomial tail in $K$), and the calibration route with a learned scale is not proved. Cor.\ M5 covers it.
+\textbf{Is L2 necessary?} (O6). Also: can a floored prior beat the upper bound $n^{-(2s-1)/(2r)}$ (M22) on a truth of order $s<r$?
+\textbf{The minimal floor} (O5). Nothing is proved for floors between $a_r\log n$ and $n^{r-1/2}$, nor whether P4 with $\beta_n\to\infty$ needs one.
+\textbf{Rougher truths under A/B alone} (O4). $V^*$ can grow with $n$, and the localization step fails; under exact ALD a prior without a floor adapts (Theorem~M14).
+
+\newpage
+\hd{10. Meng's question}
+Partly true. Every fixed multiplier $c>0$ in $\lambda=cn^{r-1/2}$ gives Theorem 1 without knowing $V^*$; optimizing the bound's multiplier can use $V^*$. But at a fixed scale the deterministic penalty is locked to the working order: its posterior spread is at least $c_0n^{-1+1/(2r)}$ for every truth, however smooth (Prop.\ M11). A random $\lambda$ adds adaptation, in the sense that the bound on the trend improves with the truth (it is not a statement that $\lambda$ concentrates): with $\sigma$ learned and the prior P4, the rows of Cor.\ M6 hold under \textup{(M)}; oracle-free when $\beta_n$ grows, at the cost of a factor $\beta_n$ in the radius, and with a fixed rate only above a threshold that depends on the noise (cases (2), (3) of Section~5). The floor still encodes $k$. The sampler's fixed $\mathrm{Gamma}(a_0,b_0)$ prior does not adapt: under exact ALD its squared rate is $(b_0/n)^{1/(r+1)}$ (Prop.\ M23), and under A/B without a floor it can be inconsistent.
+
+\smallskip\hrule
+\appendix\section*{\normalsize Proof sources}
+{\small \emph{Constants of Theorem~M1.} With $a_\tau=\min(\tau,1-\tau)$, $t_0=\min\{L/2,a_\tau/(4\fu)\}$, $c_S=\min\{1,a_\tau^2t_02^{-(r+5)}/(r+1)\}$ and $C_1=\max\{\fu/2,1/L\}$:
+$s_+=e^{H+6}$, $s_-=c_S/\{4(H+8+|\log c_S|)\}$, $D_0=C_{sb}(1+q)+\frac12+(\frac54C_1+1)/s_-$. \emph{Sampling P4.} Its log-penalty conditional is strictly concave, and proper when $\|D\theta\|_1>0$ (write-up, Section~6).
+
+All proofs are in \texttt{WRITEUP.tex}, Section~9; no draft is cited as a proof, and no lemma of Madrid Padilla and Chatterjee is used (the statement of their Theorem~3 was read from the image in the project folder; the reading of its proof was not checked line by line). Theorem~M1: Section~9.6, Lemmas~15 to 18, on the fixed-scale proof of Section~9.2. Proposition P4 (the hypothesis of Cor.\ M6 and the first half of its proof, set out as a proposition) and Cors.\ M5, M6: Section~9.6, ``Proofs of Corollaries''; the targets and the bounds on $e_o^2$ are those of the fixed-scale Cor.\ M4, Section~9.2. Remark~2 and Props.\ M18 to M20: Section~9.8. Prop.\ M7: Section~9.6. Theorem~M2, Prop.\ M11: Section~9.2. Theorem~M14: Section~9.3. Props.\ M12, M13: Section~9.4. Props.\ M8, M9: Section~9.7. Open items: Sections~3.5 and~10.2. In the write-up and not on this sheet: Remark~1, Cors.\ M3, M4, Prop.\ M10, Version~$2'$ (M15), the two-level Gamma without a floor (M16, M17), M21 to M29. \emph{Audit R0} (Astra; 18 findings, all accepted; the write-up's Section~10.6 lists each change). Theorems M1, M2, M14 and M15 stand as displayed. On this sheet: L2 is sufficient only; adaptation is a bound on the trend; the Sobolev row has three cases; M11 and M12 are fixed-scale statements, M12 at the median; with $\sigma$ integrated out the MAP's coefficient $\hat\sigma\hat\lambda$ is not capped. No equivalence is claimed between the calibration (L4b) and the likelihood-ratio condition (EM) of Version~$2'$: at a prescribed scale neither implies the other (M21, with a counterexample in each direction); (L4b) is sufficient for the local bound, and (EM) forces an integrated curvature.}
+\end{document}

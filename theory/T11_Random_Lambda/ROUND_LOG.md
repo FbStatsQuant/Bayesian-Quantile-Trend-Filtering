@@ -67,3 +67,4 @@ The head's comparison, as sent to HQ:
   - V2 (E8, adaptivity versus base rate) recorded as type 3, awaiting Felipe. The head's recommendation is option 1, Effective P4.
 - 2026-12-02: V2 DECIDED by Felipe: OPTION 1, Effective P4 (adaptive, log log n factor). Option 2 is not started. E4 and E8 stay in WRITEUP as proved negatives, the price of adaptivity. Engineering validates option 1.
 - 2026-12-02: MERGE GATE received from Felipe via HQ (binding from round 2): a Sol 6.2 divergence check, then either the round-1 merge path or a fresh CW Fable unifier. Recorded in PROGRESS_LEDGER §Merge gate.
+- 2026-12-02 ~02:40Z: R0 finalise landed (Fable). All 18 findings are implemented and mapped in WRITEUP §10.6 (84 pp). THEOREM_SHEET_v2 is aligned (4 pp). No disagreements. The head re-derived the F3 example (y = T·e₁, q > p: σ̂λ̂ ≥ T/(2^{2r+3}b)) and checked the F15 arithmetic. R0 net open is 0. The A2e fold-in is next (queued).

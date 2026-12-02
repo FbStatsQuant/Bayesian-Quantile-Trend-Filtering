@@ -96,7 +96,7 @@ Negative results ("X fails", with a proof) are positive items. Their status is t
 
 Format: substantiated | NEW | REPEATS | closed | net open.
 
-- **R0 (internal pre-council audit, Astra, 7ba2b69):** 18 substantiated | 18 NEW | 0 REPEATS | 0 closed (Fable finalising) | net open 18.
+- **R0 (internal pre-council audit, Astra, 7ba2b69):** 18 substantiated | 18 NEW | 0 REPEATS | 18 closed (Fable finalise, head-checked; WRITEUP §10.6) | net open 0. No statuses moved up; the findings were scope and precision fixes.
 EOF
 
 ## Divergences and owner decisions (HQ divergence rule, 2026-12-02)
