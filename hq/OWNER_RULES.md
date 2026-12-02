@@ -8,7 +8,7 @@ This file is the single place where every rule Felipe (the owner) has set is wri
 - If this file and an older document disagree, this file wins. Report the conflict to HQ.
 - An owner quote in quotation marks is verbatim.
 
-Last updated: 2026-12-02 (scribe, after HQ's b7923d7; rules O12, R11–R13, T11–T14, W7–W9, E8–E19, L3 added; §8 opened, 14 items).
+Last updated: 2026-12-02 (scribe, after HQ's §8 rulings of 12-02; O12/O13 order fixed; T15–T20, W10, E20–E22 added; §8 items 1–4 stay open for Felipe at submission time).
 
 ## 0. The project goal (Felipe, 2026-12-02, verbatim in substance)
 
@@ -36,8 +36,8 @@ Every theory and engineering decision is judged against this goal.
 | O9 | HQ does no math. The analysis belongs to Theory and to the advisers. | standing | HANDOFF_STATE §0 |
 | O10 | Treat Felipe's personal details as private. | standing | all briefs |
 | O11 | Report progress at every milestone, unprompted and short. Never stay silent for hours while work is running. Never overclaim. Label results PRE-REVIEW until a round comes back clean. | 12-01 | T-11 BRIEF §6; HANDOFF_STATE §2 |
-| O13 | The whole repo must be fully organised: "it must be a faceless mass of files right now, I want it fully organized". The work is led by an HQ Sonnet organiser, with the Haiku scribe on mechanical work. Every browsable folder gets a README, and `hq/REPO_MAP.md` indexes everything. Moves follow an HQ-approved move map (`hq/REORG_MOVE_MAP.md`). Active areas are frozen until their work ends. | 12-02 | Felipe to HQ |
 | O12 | The E-19 default-prior question was delegated to HQ by the owner: HQ pre-registered the design before any fit, and no E-19 fit ran before that. | 11-26 | engineering/E19_Default_Prior/README.md:3 |
+| O13 | The whole repo must be fully organised: "it must be a faceless mass of files right now, I want it fully organized". The work is led by an HQ Sonnet organiser, with the Haiku scribe on mechanical work. Every browsable folder gets a README, and `hq/REPO_MAP.md` indexes everything. Moves follow an HQ-approved move map (`hq/REORG_MOVE_MAP.md`). Active areas are frozen until their work ends. | 12-02 | Felipe to HQ |
 
 ## 2. Providers, models and effort
 
@@ -104,6 +104,7 @@ Every theory and engineering decision is judged against this goal.
 
 | # | Rule | Set | Source |
 |---|---|---|---|
+| E0 | Engineering testing uses **only the VS and S simulations** (the paper's interior designs). The air model y = s + θ + ε (seasonal component plus trend) is "different and tricky" and is not used as a test bed. This applies to diagnostics, E-21 and every later pilot. Any test that needs another truth or noise law goes to Felipe through HQ. | 12-02 | Felipe to HQ |
 | E1 | Engineering works mostly on NOTS, inside a single project folder (`~/BQTF`), as before. One BQTF folder per machine. | 12-02; E-12 | Felipe to HQ; engineering/E12_Disk_Reorg |
 | E2 | No R or Python compute without approval through HQ, with a measured pilot cost. LaTeX is always fine. Since 12-02, HQ approves on Felipe's behalf (O2). | standing | HANDOFF_STATE §2 |
 | E3 | Commit with explicit paths in one command. Never use `git commit -a`, `git add -A` or `git add .`. | standing | engineering/README.md |
