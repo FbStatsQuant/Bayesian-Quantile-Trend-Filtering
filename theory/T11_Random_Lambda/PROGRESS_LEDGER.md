@@ -101,6 +101,7 @@ Format: substantiated | NEW | REPEATS | closed | net open.
 
 - **R0 (internal pre-council audit, Astra, 7ba2b69):** 18 substantiated | 18 NEW | 0 REPEATS | 18 claimed closed by the Fable finalise.
 - **R0-verify (Astra re-check of 1bb3069, same round):** 12 closed | 3 PARTIAL (F6, F7, F16: repeats of R0 findings) | 3 REGRESSION (F8, F13, F18: new errors introduced by the fixes) | net open 6 (down from 18). Fixes queued to Fable; Astra re-verifies only these 6.
+- **R0 addendum (Astra imported-facts check):** 1 NEW (F19: F:qs missing m≥2) | net open 7.
 EOF
 
 ## Divergences and owner decisions (HQ divergence rule, 2026-12-02)
