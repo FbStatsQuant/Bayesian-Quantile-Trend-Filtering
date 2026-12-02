@@ -92,3 +92,7 @@ The head's comparison, as sent to HQ:
 4. **Judge.** A fresh Fable on `claudeAgent_claude_third` at high, briefed with JUDGE_BRIEF.md, once all three R1 reviews are in. It also receives the R0 list, so that it rules "already known (R0 F#)" on repeats, not "substantiated".
 5. **Friday note to Meng.** It carries R1's tally, labelled "pre-fix round", and must not say "reviewed clean".
 6. **Hygiene.** The absolute path in `rounds/R1/R1_TASK.md` was replaced by "the repo root".
+
+### Fixed rule: the judge is always Fable (Felipe, restated by HQ 2026-12-02)
+
+Every round's judge is a fresh Fable on `claudeAgent_claude_third` / `claude-fable-5-2` at effort high. No other model judges. If Fable hits a usage limit, the round waits for the reset. This rule is also recorded in JUDGE_BRIEF.md.
