@@ -25,7 +25,14 @@ and baseline. [DATA_MATCH.md](DATA_MATCH.md) documents the regeneration
 check and the benchmark's provenance. HQ approved reusing the sealed
 Onizuka Laplace records, the 299-fit ADMM refit, and the published
 Onizuka HS aggregates. ADMM timed out at τ = 0.05, seed 62. Report
-each method's sample size. Paired ADMM and Laplace comparisons use
+each method's sample size.
+
+> Note (2026-12-02): HQ approved rerunning that fit (array task 161:
+> sampler 63f2a56, Engineering bf2dbb8, GLPK, 1 core, 3 h limit). NOTS
+> job 3037628 did not finish within 3 h (TIMEOUT at 3:00:18, no
+> output). The ADMM τ = 0.05 cell stays at n = 99, and
+> `results_a0_n/discarded_reps.csv` is unchanged. The rerun used
+> 3.0 core-h. Paired ADMM and Laplace comparisons use
 common successful seeds and defined pairs for CAA.
 
 MSE is the mean squared error against the true quantile. CL is mean check
