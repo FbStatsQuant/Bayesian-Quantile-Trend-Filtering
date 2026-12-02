@@ -74,3 +74,21 @@ The head's comparison, as sent to HQ:
 - Scope: thm:AL, cor:A2L, thm:A, cor:A1, cor:A1L, thm:V1, prop:B, prop:B1, prop:C, prop:D, prop:fg, prop:tlg, plus their Summary and claim-table rows. The R0 findings are excluded as already known.
 - Reviewers, blind and at high: Fable (CT), Neon and a fresh Astra. Fable and Neon were asked to scrutinise AL/A2L explicitly, since Astra authored their sources and did the only prior audit.
 - Judge: a fresh Fable (CT), after all three reviews land.
+
+### HQ rulings on R1 (2026-12-02 ~19:30Z, CEO)
+
+1. **R1 is a PRE-FIX round.** It reviews the frozen 82b7bb0 while the R0 fixes are applied in parallel.
+   - It **cannot close the cycle**, however clean it comes back.
+   - The stop rule (a round with zero substantiated claims) applies only to a round on the **finalised** text.
+2. **R2 is mandatory.**
+   - Reviewers: three fresh blind reviewers plus a fresh judge.
+   - Text: the finalised WRITEUP, with the R0 fixes in and R1's substantiated claims fixed.
+   - Scope: the core subset plus every passage changed by an R0 fix.
+   - The rest of the document waits for R3, unless R2 is clean early.
+3. **Fixes after R1.**
+   - Fable (`claudeAgent_claude_third`, high) is primary.
+   - A FRESH Astra adviser (high) cross-checks each fix.
+   - Every AL/A2L fix also gets a Fable cross-check, because Astra authored those sources.
+4. **Judge.** A fresh Fable on `claudeAgent_claude_third` at high, briefed with JUDGE_BRIEF.md, once all three R1 reviews are in. It also receives the R0 list, so that it rules "already known (R0 F#)" on repeats, not "substantiated".
+5. **Friday note to Meng.** It carries R1's tally, labelled "pre-fix round", and must not say "reviewed clean".
+6. **Hygiene.** The absolute path in `rounds/R1/R1_TASK.md` was replaced by "the repo root".
