@@ -377,3 +377,16 @@ Sol never rules on correctness and never replaces the Fable judge.
   - All three reviewers confirm the R5 sweep lines are correct.
   - The judge's §3 sweep list for the unswept sections: 8 likely substantiated (including l.1403 "floor is safe under A and B" and l.1415, the wrong reason) and 13 acceptable abbreviations.
 - **R6 adviser phase started** (`rounds/R6/PROPOSAL_TASK.md`). It makes the fixes, the whole §3 list, the nitpicks, and a final sweep of every remaining summary sentence, including O1–O7, the appendices and the captions. Then Sol, unification, R7.
+- **~11:00Z (12-04): both R6 proposals are in.**
+  - **Astra:** 149 pp, 1116f4f. No displayed statement changed; it put the A2 clarification before thm:V2p.
+  - **Fable:** 153 pp, clean, 2eddcd9, App. I.
+    - Its own sweep (41 lines) covered O1–O7 and App. A–H sentence by sentence.
+    - It edited l.622 inside displayed thm:V2p for A2.
+    - Three label explanatory texts gain a clause each.
+    - The floor table is set as a longtable.
+  - **Head's provisional rulings, for unification:**
+    - l.622: take Astra's route (a sentence before the theorem), so no displayed statement changes;
+    - label explanatory texts may be corrected; only the label's kind is protected;
+    - the longtable is accepted;
+    - the title date stays in the round style (2026-12-04).
+  - Sol is briefed.
