@@ -38,17 +38,18 @@ Negative results ("X fails", with a proof) are positive items. Their status is t
 
 | Item | Content | Chain | Status | Last change | Tries |
 |---|---|---|---|---|---|
-| E1 Verification Prop | Effective P4 at the shipped constants satisfies L1–L3, L4a′, dilation, IG | Y | DRAFTED | pre | 0 |
+| E1 Verification Prop (prop:E1) | Effective P4 at the shipped constants satisfies L1–L3, L4a′, dilation, IG | Y | DRAFTED (in WRITEUP §3.1; Fable cross-audit CONFIRMED) | pre | 0 |
 | E2 | ψ-form learned-σ oracle inequality | Y | DRAFTED (referee-level proof in A2f; proxy-x_D GAP repaired) | pre | 0 |
-| E3 | rows with a β_n multiplier for the default | Y | DRAFTED | pre | 0 |
+| E3 (cor:E3) | rows with a β_n multiplier for the default | Y | DRAFTED (in WRITEUP; Fable cross-audit CONFIRMED) | pre | 0 |
 | E4 | pure Cor A1L rate for Effective P4 | Y | FALSE (proved, single knot, exact ALD; referee-level proof in A2f, no error) | pre | – |
 | E5 (k too low, smoother truth) | rate at the working order | Y | DRAFTED | pre | 0 |
 | E5 (k too high, ALD or global LR) | slower rate e² = n^{−(2s−1)/(2r)} | Y | DRAFTED | pre | 0 |
 | E5 (k too high, A/B alone) | consistency with learned σ | Y | FALSE (A2f F3; the B1 mechanism, not specific to rough truths) | pre (A2f) | – |
 | E5 (k too high, A/B + (M), tail C/(nR_n)) | the full expected-tail form | Y | FALSE (A2f F4; (M) allows a tail of order 1/d_r at any truth) | pre (A2f) | – |
 | E5 (k too high, A/B + (M), radius MR_n, vanishing tail) | remaining question | Y | OPEN, closed at the cap: 2 tries (A2e, A2f), no third without HQ. Obstruction: lem:local needs V* at the working order | pre (A2f) | 2 |
-| E6 | exact sampler conditionals | Y | DRAFTED | pre | 0 |
-| PAPER_STATEMENT.tex | compact main-text block (assumptions → prior → verification → theorem + corollary + remark), about 2 pp | Y | not started (Fable, after the fold-in) | pre | 0 |
+| E6 (prop:E6, sec:samplerE) | exact sampler conditionals | Y | DRAFTED (in WRITEUP; CONFIRMED) | pre | 0 |
+| Section labels | sec:effective, def:effP4, tab:effP4, thm:E2, prop:E4, prop:E8, sec:misk, prop:E5, prop:E5neg, sec:pf-effective, sec:auditA2e, rem:F18 | – | present in WRITEUP 2cdb8f3 | pre | – |
+| PAPER_STATEMENT.tex | compact main-text block (assumptions → prior → verification → theorem + corollary + remark), about 2 pp | Y | queued (Fable, next) | pre | 0 |
 | E7 | arbitrary ψ priors without dilation | S | OPEN | pre | 1 |
 | E8 | one prior with both certificates over all margins | S | FALSE (proved) | pre | – |
 
@@ -81,8 +82,11 @@ Negative results ("X fails", with a proof) are positive items. Their status is t
 
 | Item | Chain | Status | Last change | Tries |
 |---|---|---|---|---|
-| lem:bias, lem:jc, lem:lc, lem:den, lem:local, lem:shell, lem:lr, lem:under, lem:trans, lem:mass | Y | DRAFTED | pre | 0 |
-| lem:num, lem:stencil, lem:scaleloc, lem:cden | Y | DRAFTED | pre | 0 |
+| lem:bias, lem:jc, lem:den, lem:local, lem:shell, lem:under (plus eq:ucirc, eq:Hx, eq:betaK, eq:mix, eq:ratioL) | Y (confirmed: Fable and Astra maps agree) | DRAFTED | pre | 0 |
+| lem:mass (last assertion only, optional: Sobolev reading of row 1); prop:moment(a) (optional, for (M)) | Y-optional | DRAFTED | pre | 0 |
+| lem:lc, lem:lr, lem:trans | S (side routes; not on the shipped chain) | DRAFTED | pre | 0 |
+| lem:num, lem:stencil, lem:scaleloc (re-run for the moving law), lem:cden (shared version re-derived in E2); thm:A Case-2 numerator via lem:num | Y | DRAFTED | pre | 0 |
+| Paper facts F:coord, F:check, F:F, F:sb, F:qs (m≥2 added, F19), F:smooth, F:local, F:score; E:D, E:flat, E:l1 | Y | imported, checked by Astra (imported_facts_astra.md) | pre | – |
 | lem:evid, lem:contrast, lem:rsb, lem:crit | S (no-floor and negatives; lem:contrast also used by E4) | DRAFTED | pre | 0 |
 
 ### Open list (OPEN items not on the chain; no work without HQ's go)
@@ -102,6 +106,7 @@ Format: substantiated | NEW | REPEATS | closed | net open.
 - **R0 (internal pre-council audit, Astra, 7ba2b69):** 18 substantiated | 18 NEW | 0 REPEATS | 18 claimed closed by the Fable finalise.
 - **R0-verify (Astra re-check of 1bb3069, same round):** 12 closed | 3 PARTIAL (F6, F7, F16: repeats of R0 findings) | 3 REGRESSION (F8, F13, F18: new errors introduced by the fixes) | net open 6 (down from 18). Fixes queued to Fable; Astra re-verifies only these 6.
 - **R0 addendum (Astra imported-facts check):** 1 NEW (F19: F:qs missing m≥2) | net open 7.
+- **R0 fix pass (Fable, 2cdb8f3):** F6, F7, F8, F13, F16, F18 and F19 are claimed fixed; Astra re-verification pending. Net open: 7 pending verification.
 EOF
 
 ## Divergences and owner decisions (HQ divergence rule, 2026-12-02)
