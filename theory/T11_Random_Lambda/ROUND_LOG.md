@@ -202,3 +202,19 @@ Sol never rules on correctness and never replaces the Fable judge.
   - Its proof (**App. C.3**) fixes the event **(37)**, sup over x ∈ row(D^{(r)}) with ‖D^{(r)}x‖₁ ≤ 1 of (u^⊤x − A)/Δ(x) ≤ B, using B from **Lemma 24**. It then derives **(40)** from (39) "and Lemma 24".
   - Lemma 24's own proof invokes **Lemmas 17 and 19** for Δ(x) ≥ C̃_r^{−1/2}‖x‖. Lemma 19 is one of the two lemmas that fail as stated (T07 breakdown §8).
   - So the judge's reading of Fix 6 ("Prop. 3, eq. (37) relies on Lemma 24") is CONFIRMED, and (40) does too.
+
+### WRITEUP finalised after R0, and the R1 proposals started (2026-12-03 ~03:40Z)
+
+- **The finalised WRITEUP is committed as e60a47d** (Fable adviser; 93 pp; compiles clean).
+  - All 18 R0 findings and HQ N1–N9 are implemented, with an implementation record in App. A.
+  - thm:AL, thm:V1 and thm:V2′ are byte-identical to 82b7bb0.
+  - The head spot-checked it: prop:em is one-directional, the centre constant is 12, and the stored-λ wording is HQ's, verbatim.
+- **Head's rulings on the adviser's flags.**
+  - "A deterministic λ is not proved to…" replaces "provably cannot", which is accepted: no proof covers truths of order s < r.
+  - prop:cap is kept, with its scope note.
+  - The Large Prior restructure is done in the proposals.
+- **R4 proposals started, blind**, under `rounds/R1/PROPOSAL_TASK.md`.
+  - The Fable adviser (its own thread) writes `rounds/R1/proposal_fable.tex`.
+  - The Astra adviser (its own thread) writes `rounds/R1/proposal_astra.tex`.
+  - Each also writes a one-page summary.
+- **Next:** the standing Sol 6.2 (to be created) rates the divergence, then unification, then R2 on the unified text.
