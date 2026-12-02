@@ -111,7 +111,7 @@ Every theory and engineering decision is judged against this goal.
 
 | # | Rule | Set | Source |
 |---|---|---|---|
-| E0 | Engineering testing uses **only the VS and S simulations** (the paper's interior designs). The air model y = s + θ + ε (seasonal component plus trend) is "different and tricky" and is not used as a test bed. This applies to diagnostics, E-21 and every later pilot. Any test that needs another truth or noise law goes to Felipe through HQ. | 12-02 | Felipe to HQ |
+| E0 | Engineering testing uses **only the VS and S simulations** (the paper's interior designs). The air model y = s + θ + ε (seasonal component plus trend) is "different and tricky" and is not used as a test bed. This applies to diagnostics, E-21 and every later pilot. Any test that needs another truth or noise law goes to Felipe through HQ. **Felipe's 12-02 ruling on Theory's list (ENG_THEORY_PLAN §F):** ALLOWED: exact ALD noise on the VS and S signals. NOT allowed, theory only: zero or polynomial truths, kink or step truths, the uniform ±40 counterexample law, the B1 heavy-tailed law, Cauchy. | 12-02 | Felipe to HQ |
 | E1 | Engineering works mostly on NOTS, inside a single project folder (`~/BQTF`), as before. One BQTF folder per machine. | 12-02; E-12 | Felipe to HQ; engineering/E12_Disk_Reorg |
 | E2 | No R or Python compute without approval through HQ, with a measured pilot cost. LaTeX is always fine. Since 12-02, HQ approves on Felipe's behalf (O2). | standing | HANDOFF_STATE §2 |
 | E3 | Commit with explicit paths in one command. Never use `git commit -a`, `git add -A` or `git add .`. | standing | engineering/README.md |
