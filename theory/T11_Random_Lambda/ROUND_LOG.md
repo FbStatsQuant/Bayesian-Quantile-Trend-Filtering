@@ -98,3 +98,8 @@ The head's comparison, as sent to HQ:
     - (6) update the sheet's Meng paragraph to Effective P4 and E3.
   - Sheet length: 6 pp accepted. The sheet is an internal record; compactness is PAPER_STATEMENT's job.
 - 2026-12-02 ~15:40Z: PAUSED by Felipe via HQ. All agent tasks were cancelled. The resume point is in HANDOFF_STATE.md §PAUSED.
+- 2026-12-02 ~16:20Z (10:20 CT): RESUMED on Claude Third (Felipe via HQ) until a full pause at 13:00 CT. No new spawns after 12:30 CT.
+  - Fable thread reconfigured to claudeAgent_claude_third, Fable 5.2, high.
+  - Astra re-sent verify2 + fold-in audit, redone from the start.
+  - Fable: finish PAPER_STATEMENT.tex from the 143-line partial.
+  - Both have a 12:40 CT hard stop.
