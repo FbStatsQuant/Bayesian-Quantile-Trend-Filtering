@@ -374,3 +374,18 @@ Also predicted:
   - The 64-cell Gaussian first pilot is running (job 3038875).
   - **To fix after R2:** WRITEUP (Qb) and tab:pairing still say "conditional on job 3038003".
 - ~12:00Z: **The metric-only attribution** (job 3038010; 579ca20/7ce8def). Median θ ESS for cap / metric only / metric + lines: S Beta n500 18 / 99 / 3355; VS n4000 10 / 24 / 119; VS n1000 at λ = 1e4 38 / 48 / 2159; at λ = 1e5 6 / 51 / 2340. **The line draws carry nearly all of the cap-fix gain.** VS n4000 metric only gives ‖Dθ‖₁ ESS 153, loglik 39 and λ 144. That is consistent with the amplitude bottleneck M1/M2 target (ROUGHNESS_MOVE_PROPOSAL §1). No new action.
+- 2026-12-03 ~12:30Z: **V-e full table** (jobs 3038056 + 3038165, 829f02e; G = Gamma(1, 1e-3); cap fix with 40 lines; δ frozen; asis_q "fixed"; seed 1; n = 250 / 500 / 1000 / 2000; λ ESS ≥ 386 everywhere; MC SE of log λ̃ ≈ 0.01). Theory checked the n = 2000 ratios and step slopes by hand.
+  - **VS** (V ≈ 7270):
+    - λ̃ 397 / 2028 / 9887 / 24220.
+    - Oracle ratio 2.91 / 2.64 / 2.28 / **0.99**; evidence ratio 0.035 / 0.108 / 0.313 / 0.455.
+    - Step slopes 2.35 / 2.29 / **1.29**.
+    - Theory's predicted bend near n ≈ 2000 is seen. The VS evidence ratio climbs toward the level where S sits (≈ 0.8–0.9), which fits a move from the oracle regime toward the evidence window.
+  - **S** (V ≈ 157):
+    - λ̃ 8304 / 15720 / 29430 / 44220.
+    - Evidence ratio 0.74 / 0.84 / 0.93 / 0.83.
+    - Step slopes 0.92 / 0.91 / 0.59.
+    - OLS 0.81, CI 0.57–1.06, which contains 3/4. The step 0.59 at n = 2000 is one seed and is not interpreted.
+  - **Do not quote the VS OLS slope (2.0, CI 1.23–2.78) as an exponent.** It is a single line fitted across two regimes, and its CI measures curvature, not seed variation.
+  - **n^{2.5}, Theory's reading (directional, one seed):** VS's λ tracks n^{2.5}/V in a pre-asymptotic range that ends near n ≈ 2000. It is not the large-n law under G, which is at most linear by prop:cap. The formal status is HQ's call.
+  - Revised Friday wording sent to HQ.
+- Engineering: D1 is running (job 3039089). F.3 is launched (job 3039090, under HQ's raised cap). B1 code work has started.
