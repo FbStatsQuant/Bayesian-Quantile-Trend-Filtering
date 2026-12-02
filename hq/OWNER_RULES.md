@@ -8,7 +8,7 @@ This file is the single place where every rule Felipe (the owner) has set is wri
 - If this file and an older document disagree, this file wins. Report the conflict to HQ.
 - An owner quote in quotation marks is verbatim.
 
-Last updated: 2026-12-02 (HQ, PC).
+Last updated: 2026-12-02 (scribe, after HQ's b7923d7; rules O12, R11–R13, T11–T12, W7–W9, E8–E19, L3 added and §8 opened).
 
 ## 1. Organisation and command
 
@@ -25,6 +25,7 @@ Last updated: 2026-12-02 (HQ, PC).
 | O9 | HQ does no math. The analysis belongs to Theory and to the advisers. | standing | HANDOFF_STATE §0 |
 | O10 | Treat Felipe's personal details as private. | standing | all briefs |
 | O11 | Report progress at every milestone, unprompted and short. Never stay silent for hours while work is running. Never overclaim. Label results PRE-REVIEW until a round comes back clean. | 12-01 | T-11 BRIEF §6; HANDOFF_STATE §2 |
+| O12 | The E-19 default-prior question was delegated to HQ by the owner: HQ pre-registered the design before any fit, and no E-19 fit ran before that. | 11-26 | engineering/E19_Default_Prior/README.md:3 |
 
 ## 2. Providers, models and effort
 
@@ -50,6 +51,9 @@ Last updated: 2026-12-02 (HQ, PC).
 | R8 | Never cite Madrid Padilla & Chatterjee (2022) Lemma 19 or Lemma 24. They fail as stated (T07 breakdown §8). | standing | HANDOFF_STATE §2 |
 | R9 | Every assumption must be shown to hold on our simulation designs. | 11-23 | theory/T06_Alignment/L4a_assumption.md |
 | R10 | Keep a round log (ROUND_LOG.md) with each review, each ruling and each fix. | 12-01 | BRIEF §5 |
+| R11 | Padilla & Chatterjee (2022) is a template, not a law. Every item borrowed from it is re-checked, and known or suspected wrong items are never cited. | 11-24 | theory/T07_Bayes_Thm3/AUDIT.md:76 |
+| R12 | **Fixes after a round** (HQ ruling on R1): Fable is the primary fixer. Astra cross-checks each fix, and every AL/A2L fix also gets a Fable cross-check, because Astra authored those sources. Under R0, "fresh Astra" reads as the standing Astra. | 12-02 | theory/T11_Random_Lambda/ROUND_LOG.md:78–95 (items 3–4) |
+| R13 | **The judge's brief** (HQ ruling on R1): the judge also receives the R0 list, so that it rules "already known (R0 F#)" on repeats, not "substantiated". | 12-02 | theory/T11_Random_Lambda/ROUND_LOG.md:78–95 (item 4) |
 
 ## 4. T-11 (random λ): owner constraints
 
@@ -65,6 +69,8 @@ Last updated: 2026-12-02 (HQ, PC).
 | T8 | The frequentist side gets its own section (oracle-free estimator: ball centre, mode, selected λ), with each item labelled. | 12-01 | ADVISER_BRIEF §8 |
 | T9 | Deadline: as soon as possible. Hard cap Thu 12-03 evening CT, when the status note for Felipe's Fri 12-04 update to Meng is due. | 12-01 | BRIEF §1, §6 |
 | T10 | A proved negative result counts as a result. | 12-01 | BRIEF §2 |
+| T11 | **Sequencing** (HQ ruling, ENG_THEORY_PLAN v3): the cap diagnostic runs first, then the sampler version is fixed, then the G/BP/DET pilot. P4 stays gated on R1's ruling on AL/A2L. | 12-02 | theory/T11_Random_Lambda/ENG_THEORY_PLAN.md:129, :145 |
+| T12 | **Friday note to Meng** (HQ ruling): it carries R1's tally, labelled "pre-fix round", and must not say "reviewed clean". | 12-02 | theory/T11_Random_Lambda/ROUND_LOG.md:93 |
 
 ## 5. Paper scope and writing
 
@@ -76,6 +82,9 @@ Last updated: 2026-12-02 (HQ, PC).
 | W4 | THEOREM_INDEX is kept in step with every Lean correction packet that changes a statement. Each paper change forced by Lean is logged in lean/notes/PAPER_CORRECTIONS.md. | 11-25 | THEOREM_INDEX; PAPER_CORRECTIONS |
 | W5 | The repository goes public when the paper is submitted, so the scrub covers every commit, not only the tip. | 11-26 | writing/W08_Repo/PROPOSAL.md item 7 |
 | W6 | The E-17 / W-06 b0 = 1e-5 patch is NOT adopted and must not be applied. The paper keeps its current b0 values (decision of 11-26). | 11-26 | W-06; E-15/E-17 |
+| W7 | **Public README hero** (owner's idea; HQ ruling, third round): Writing draws the README figures from Engineering's saved curves, and the figure script fits nothing. The band is an in-sample fraction: never call it coverage, a confidence interval or a credible interval. | 11-26 | writing/W08_Repo/BRIEF.md:61–63; writing/W08_Repo/drafts/FABLE.md:197; writing/W08_Repo/PROPOSAL.md:335 |
+| W8 | **Growth row** (HQ ruling, third round): the tracked `applications/Growth/results_joint_k2` is a joint-sampler fit, not the run behind the paper's growth figure. Caption it as a joint-sampler fit, never as "the paper's Figure 5". | 11-26 | writing/W08_Repo/BRIEF.md:65 |
+| W9 | **Privacy scrub** (owner's ruling, approved in principle; Engineering signs off at implementation): home-directory paths become repo-relative or `$HOME`; cluster paths, hosts and allocations become neutral placeholders; run records carry a "paths generalised" note; provenance is kept. | 11-26 | writing/W08_Repo/BRIEF.md:66; writing/W08_Repo/drafts/FABLE.md:431 |
 
 ## 6. Engineering and compute
 
@@ -88,6 +97,18 @@ Last updated: 2026-12-02 (HQ, PC).
 | E5 | No file over 5 MB without HQ's OK. Chains, raw draws and raw data never go into git. | standing | engineering/README.md |
 | E6 | Task IDs: T-xx, E-xx, W-xx. Commit messages start with the ID. | standing | engineering/README.md |
 | E7 | Results and figures from arms that fail the MSE bar stay internal. A package for Felipe is built only for an arm that passes in every cell and works in the joint setting. | 11-23 | engineering/E07_Tuning_Free/sigma_sprint/README_INTERNAL.md |
+| E8 | **E-03 history rewrite: approved** ("YES"). Prepared, not applied. It runs after the migration commits, on a fresh mirror clone, and HQ force-pushes the result. Whether this still stands: see §8. | 11-22 | engineering/E03_Repo_Organization/migration/05_history_rewrite.sh:4 |
+| E9 | **E-07 goal (Felipe's ask):** an efficient sampler that scales in n and in the joint-quantile setting, not P-MALA as such. Every change is judged against the exact code in the paper. | 11-23 | engineering/E07_Tuning_Free/PROPOSAL.md:7–9 |
+| E10 | **E-07 Route B CLOSED:** the joint gate failed Felipe's MSE bar (median 1.057; 10 of 78 levels above 1.25). | 11-23 | hq/STATUS_2026-12-02.md:294 (Engineering analysis) |
+| E11 | **E-10 STOPPED** by Felipe before the n = 5000 calibration. | 11-25 | hq/STATUS_2026-12-02.md:297 |
+| E12 | **E-14 ADOPTED:** the PMALA rows of the six interior tables in the paper come from E-14 (sampler at 63f2a56). | 11-25 | hq/STATUS_2026-12-02.md:301; commit 1a4149e |
+| E13 | **E-15 NOT ADOPTED:** Felipe kept the current b0 on 11-26. The paper's extreme individual rows stay the October campaign. | 11-26 | hq/STATUS_2026-12-02.md:302; writing/W06_E17/README.md:3 |
+| E14 | **E-16 POSTPONED** by the owner (pilot stopped, 0.08 core-h). The b0 decision at n = 2000 is not taken. | 11-25 | hq/STATUS_2026-12-02.md:303 |
+| E15 | **E-18 ADOPTED, with a0 = n:** Felipe approved a0 = n and the Stage 1′ pilot. Production still needs the pilot gates and budget approval; Stage 2′ needs separate authorisation. The sampler stays pinned at 63f2a56. | 11-26 | engineering/E18_Air_Refit/README.md:245–256 |
+| E16 | **E-19 FAIL,** so the air prior Gamma(n, 1e-2) stays air-only and is not the interior default. (Geometric-mean VS MSE ratio 8.86; all 15 VS cells significantly worse; coverage 0.54 VS, 0.71 S.) | 11-26 | engineering/E19_Default_Prior/README.md:242; hq/STATUS_2026-12-02.md:306 |
+| E17 | **Code defaults** (HQ ruling after E-19): individual sampler Gamma(1, 1e-3), joint Gamma(1, 1e-2). Every paper runner sets its own b0. | 11-26 | commit 8d63187; writing/W08_Repo/PROPOSAL.md:1093 |
+| E18 | **E-01 watchdog** (HQ ruling): a 21:00 CT Owls-local, read-only watchdog alerts HQ and Engineering when no daily log exists. The runner waits in-turn for the PC child's final log. Owls is down, so it is not running now. | 11-30 | engineering/E01_Ops_Watchdog/README.md:1; commit 72f8d05 |
+| E19 | **SPod data note** (owner's ruling): DATA.md uses the approved template SPOD_DATA.md, cites Brantley et al. (2020) in bibliographic form, and carries no URL or data-licence claim. | 12-02 (date of the PLAN commit) | engineering/H_RW/PLAN.md:72 |
 
 ## 7. Lean
 
@@ -95,12 +116,27 @@ Last updated: 2026-12-02 (HQ, PC).
 |---|---|---|---|
 | L1 | Lean theorem statements (Spec.lean) do not change without a statement audit. Only comments and new modules may be added. | 12-02 | HQ ruling |
 | L2 | Lean work on T-11 starts only after its statements freeze after a clean round, and then with a statement-only Spec and an audit, before any proving. | 12-02 | HQ ruling, Lean recommendation |
+| L3 | **Theorem 1 first.** Theorem 2 starts only when Theorem 1 is done, or when Felipe says so. GO received 11-25. Outcome: both theorems proved 11-26. | 11-25 | lean/PLAN.md:5, :7 |
 
 ## 8. Open rules to confirm
 
 The scribe lists here any rule it finds in the repo whose source or current validity is unclear, for HQ to confirm or drop.
 
-- (none yet)
+Listed by the scribe on 12-02. HQ confirms or drops each one.
+
+1. **E8: is the E-03 history rewrite still approved?** The 11-22 approval is older than the 11-26 public-repo plan, which lists the rewrite as the owner's open decision. Sources: engineering/E03_Repo_Organization/migration/05_history_rewrite.sh:4; writing/W08_Repo/PROPOSAL.md:1095.
+2. **Licence file and CITATION.cff** (E-03 item D4): "Felipe's call". CITATION.cff was added on the PC (8e69a59). Sources: engineering/E03_Repo_Organization/PROPOSAL.md:174; hq/STATUS_2026-12-02.md:384.
+3. **Public-repo open items:** whether literature/Large Prior.pdf stays public; the SPod redistribution terms; the oversized files; whether the author e-mail addresses in paper/main.tex:54–58 stay (listed as the owner's decision). Sources: writing/W08_Repo/PROPOSAL.md:1095; writing/W08_Repo/drafts/FABLE.md:452.
+4. **Paper title, keywords and table of contents** (Writing item 29): owner decision. Source: writing/W04_Paper/INCONSISTENCIES.md:102.
+5. **Rounding of main Tables 1–2** (scale ×10³ for the small Beta MSEs): "Felipe's call". Source: writing/W07_Appendix/OUTLINE.md:84.
+6. **Re-run the paper's tables under the new λ default** (E-07 item V9): "Felipe's decision after S1/S2". Sources: engineering/E07_Tuning_Free/PROPOSAL.md:161; engineering/E07_Tuning_Free/hq_reviews/VP_E07.md:68, which quotes "Felipe's rule is that the method must match the theorem". That wording is not found as an owner rule in this sweep; confirm it and give its exact words.
+7. **"Felipe's MSE bar" and "rule 1" / "rule 3"** (E7 and E9–E10): the gate is cited to Felipe, but the text of the bar is not written in the repo. Sources: engineering/E07_Tuning_Free/sigma_sprint/README_INTERNAL.md:7; hq/STATUS_2026-12-02.md:294. Confirm the wording.
+8. **b0 = 1e-5 coverage tables and the extreme-table decision:** pending items that E-17 and W-06 (NOT ADOPTED) may have closed. Sources: engineering/E10_Lambda_Mixing/STATUS.md:146; engineering/E17_b0_1e5/README.md:114; writing/W06_E17/README.md:1. Confirm dropped.
+9. **E-16 b0 decision at n = 2000:** still postponed? Source: hq/STATUS_2026-12-02.md:303.
+10. **The 11-24 Theorem 1 target** (n^{−(2r−1)/(2r)}·(log n)^{1/(2r)} at λ_raw = c·n^{(2r−1)/2}): the paper's Theorem 1 is now n^{−(2k+1)/(2k+2)} with no log. Confirm the 11-24 decision is superseded. Sources: theory/T07_Bayes_Thm3/PADILLA_THM3_BREAKDOWN.md:10; hq/STATUS_2026-12-02.md:226.
+11. **Theorem B as the fallback theorem** ("Felipe approved it", HQ: prove B before L10). No date recorded. Source: theory/T05_Proofs/B_light_tail.md:7. Confirm still in force.
+12. **σ plan approved by Felipe** (W01, §4.5 "The scale σ"; historical, cut back by W2). Sources: writing/W01_Statements/reviews/RESPONSE_W01c.md:56; writing/W01_Statements/statements.tex:602. Confirm dropped.
+13. **T03 "Felipe's decision" on the b0 prior** (Stage B with b_n ≲ n^{−2}, or analyse the paper's prior): superseded by T-11 and E-17? Source: theory/T03_Feasibility/MEMO.md:352. Confirm dropped.
 
 ## 9. The scribe
 
