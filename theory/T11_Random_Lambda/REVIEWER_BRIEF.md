@@ -3,7 +3,7 @@
 You are one of **three independent reviewers** of the T-11 joint write-up `theory/T11_Random_Lambda/WRITEUP.tex` (with its PDF). You do not see the other reviews. Do not open any file under `rounds/R<n>/` other than your own.
 
 ## Rules
-- **Compute.** Read `~/.config/bvs-hq/owls/POLICY.md`. Any compute you need (a numeric check of a constant or a counterexample) must run as `~/.config/bvs-hq/owls/owls_run -j 1 -- <cmd>`: single-threaded, a few minutes at most, never bare python or R. No simulations. LaTeX compile is fine.
+- **Compute (PC rule, 2026-12-02).** The project now runs on Felipe's PC; the old Owls compute policy no longer applies. Run **no** R or Python (no `python`, `python3`, `R`, `Rscript`) without Felipe's OK through HQ. LaTeX (MiKTeX: `latexmk -pdf`, or `pdflatex` twice) is fine. No simulations. If a computation would settle a question, write it down as a request in your output.
 - **Files.** Write only your review file, at the path given in your task. Edit nothing else. No git commits.
 - **Usage limits.** If you hit one, wait for the reset. Never switch provider.
 

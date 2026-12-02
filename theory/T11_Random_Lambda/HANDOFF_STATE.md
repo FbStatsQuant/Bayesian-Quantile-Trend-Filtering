@@ -1,4 +1,4 @@
-# T-11 handoff state: Theory manager, Opus 5.5 CW → Opus 5.5 CP
+# T-11 handoff state: Theory manager (now on Felipe's PC; see §8)
 
 Written 2026-12-01 (evening, US Central) by the outgoing Theory manager, at Felipe's request via HQ. A session with no chat context can resume T-11 from this file alone. Read it top to bottom, then the files it names.
 
@@ -6,7 +6,7 @@ Written 2026-12-01 (evening, US Central) by the outgoing Theory manager, at Feli
 
 - **Role.** Head of the BQTF Theory Department (the "Theory manager").
 - **Owner.** Felipe. HQ relays him. Treat his personal details as private.
-- **HQ.** Thread `2fcb5e3e-77fd-4f06-9e3a-f005e475b187`. Reach it with `t3_thread_send(threadId=…, mode="queue")`. If a send fails with "session not active", resend with `mode: "queue"`.
+- **HQ.** Thread `mcp:launch:dbc7af8673d9d8e6905ef9afb599f442a5c06d5297becfd5c4bf0e49b84fcd20` (BQTF HQ (PC), since 2026-12-02; the Owls id `2fcb5e3e-…` is dead). Reach it with `t3_thread_send(threadId=…, mode="queue")`. If a send fails with "session not active", resend with `mode: "queue"`.
 - **Writing.** `mcp:launch:2410188ed264723b6475d2b668ffbedbe60ed7e6a5c7ed2fde357ba08d2a0724`.
 - **Lean head.** `mcp:launch:876c1fb04f56fd89699407bd581ffaf03e5b913c4294ff270ea27006a6df4f8c`.
 - HQ does **no math**. The analysis is Theory's. Fable and Astra do the proving. Opus, Sonnet and Haiku only support: typesetting, statement checks, lookups.
@@ -51,7 +51,7 @@ In one line: extend Theorem 1 to a **prior on λ** (Felipe's option (b), the mai
   - Compute requests go to HQ with a measured pilot cost; nothing runs without Felipe's OK.
   - Commit with explicit paths (`git commit -- <paths>`) and quote a hash only after git returns it. HQ pushes; Felipe has cleared T-11 pushes, so ask HQ to push after each commit.
   - On a usage limit, pause until the reset and never switch provider or account.
-  - Every agent brief carries the Owls line: read `~/.config/bvs-hq/owls/POLICY.md`, run compute only via `owls_run -j 1`, never bare python or R. LaTeX is fine.
+  - **PC compute rule (replaces the Owls line, 2026-12-02):** every agent brief says: run no R or Python without Felipe's OK through HQ; LaTeX (MiKTeX) is fine.
   - Never cite Padilla Lemma 19 or Lemma 24 (they fail as stated; see T07 breakdown §8).
   - Verify every adviser finding yourself before relaying it.
   - Every new review or re-check is a **new** `delegate_task`, never a send to an old child. Adviser continuation work may go to the adviser's own thread.
@@ -192,3 +192,25 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
   - Committed at 7ba2b69.
   - Fable's queue: finish sheet v2, then finalise WRITEUP per the audit, then align v2.
   - The head then verifies and commits both, sends v2 to HQ, and starts round 1.
+
+## 8. Owls → PC move (2026-12-02)
+
+- **What happened.** Owls went down and is unreachable. The Owls Theory thread and its children are gone: Fable (sheet v2 and WRITEUP finalisation, both unpushed, so lost) and Astra. Every thread id in §0 and §3, except HQ's new one, is an Owls id and is **dead**, including Writing and the Lean head. The repo at origin/main 8e8b214 is the record.
+- **New home.** A Theory head was restarted on Felipe's PC (DESKTOP-955G53S) on 2026-12-02 ~17:30Z. HQ is now `mcp:launch:dbc7af8673d9d8e6905ef9afb599f442a5c06d5297becfd5c4bf0e49b84fcd20` ([BQTF HQ (PC)]).
+- **Providers on the PC.** CP is `claude-personal` (it was `claudeAgent_personal`). Astra is `codex` / `gpt-6.2-astra`. Neon is `antigravity` / `gemini-4-neon` (thought_level high). Every agent runs at high, nothing above it.
+- **Compute.** The Owls policy is unreachable. Run no R or Python without Felipe's OK through HQ; LaTeX (MiKTeX) is fine. The briefs were updated to match.
+- **All other §2 rules stand.**
+- **Agents spawned on the PC (17:40Z) via `delegate_task`:**
+
+| Role | Model | Task id (childThreadId) | Job | Status |
+|---|---|---|---|---|
+| Adviser 1 | Fable 5.2, `claude-personal`, effort high | `node:delegated-task:command%3Amcp%3A534683e6-5903-4670-9cf2-df8ff263c36f%3Adelegate-task%3Ad9da4fee-fafc-44e3-af93-04552ed588cf` | finalise `WRITEUP.tex` with F1–F18 per `rounds/R0/head_rulings.md`, plus an implementation-record appendix | RUNNING |
+| Adviser 2 | Astra 6.2, `codex`, reasoningEffort high | `node:delegated-task:command%3Amcp%3A534683e6-5903-4670-9cf2-df8ff263c36f%3Adelegate-task%3Af914464e-fdd2-4f68-bea7-533ea9ebeeae` | `THEOREM_SHEET_v2.tex` (ADVISER_BRIEF §8 order, R0 fixes applied, WRITEUP labels) | RUNNING |
+
+  The thread id is the task id with the `node:` prefix replaced by `thread:`.
+- **Next for the head.**
+  1. When both land, cross-check the sheet against the finalised WRITEUP: labels, statements, and the F1–F18 record. Spot-check F1, F3, F7 and F8 myself.
+  2. Commit with explicit paths and ask HQ to push.
+  3. Then round 1: three fresh blind reviewers (Fable CP, Neon, Astra) per REVIEWER_BRIEF, writing to `rounds/R1/review_{fable,neon,astra}.md`; then a fresh Fable CP judge per JUDGE_BRIEF, writing to `rounds/R1/rulings.md`. Advisers fix; iterate until a round is clean.
+- **Deadline.** Thu 12-03 evening CT: status note to HQ, whatever stands.
+- **ETAs given to HQ (17:30Z).** Advisers ~21:00Z; commit ~22:00Z; R1 rulings ~02:00Z 12-03.

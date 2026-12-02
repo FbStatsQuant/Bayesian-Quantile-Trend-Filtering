@@ -4,7 +4,7 @@ You are one of two **advisers** on T-11. Two advisers work this problem: Adviser
 
 ## 0. Hard rules (read first)
 
-- **Compute.** Read `~/.config/bvs-hq/owls/POLICY.md`. You may need compute: a numeric sanity check, or evaluating a constant. If so, run it **only** as `~/.config/bvs-hq/owls/owls_run -j 1 -- <cmd>`, single-threaded, a few minutes at most. Never run bare `python`, `python3`, `R` or `Rscript`. You may compile LaTeX (`latexmk -pdf`) directly. Simulations and sampler runs are **not allowed**: they need the owner's OK. If one would settle a question, write it down as a request (design and expected cost) in your draft.
+- **Compute (PC rule, 2026-12-02).** The project now runs on Felipe's PC; the old Owls compute policy no longer applies. Run **no** R or Python (no `python`, `python3`, `R`, `Rscript`) without Felipe's OK through HQ. LaTeX (MiKTeX: `latexmk -pdf`, or `pdflatex` twice) is fine. No simulations. If a computation would settle a question, write it down as a request in your output.
 - **Files.** Do not edit anything under `paper/`, `lean/` or `writing/`. Write only inside `theory/T11_Random_Lambda/` and only in the files named below. **Do not commit**; the Theory head commits.
 - **Padilla.** Do not cite Madrid Padilla & Chatterjee (2022) Lemma 19 or Lemma 24. They are known to fail as stated; see `theory/T07_Bayes_Thm3/PADILLA_THM3_BREAKDOWN.md` §8 ("Lemma 24 (and Lemma 19) do not hold as stated"). If you rely on any other Padilla lemma, check its proof yourself.
 - **Usage limits.** If you hit one, stop and wait for the reset. Say so in your draft. Never switch provider or account.

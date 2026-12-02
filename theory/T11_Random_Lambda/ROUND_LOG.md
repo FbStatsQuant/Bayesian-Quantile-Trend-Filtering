@@ -54,3 +54,11 @@ The head's comparison, as sent to HQ:
 - ~23:58Z: A2d DONE (3e7e86c, 5 pp). Learned-σ Thm A and Cor A2–A3 via L4a, with a truncated Gamma on K (D3, D4 PROVED); beta-prime adaptation OPEN (D5). The head checked it. Scope is frozen for the merge. Astra waits for the WRITEUP audit.
 - 2026-12-02 00:52Z: Merge DONE (82b7bb0, 75 pp). Astra audit started (`rounds/R0/audit_astra.md`). Fable started THEOREM_SHEET_v2.
 - 01:04Z: R0 Astra audit DONE (18 findings, all accepted, 7ba2b69). Fable finalises after sheet v2.
+
+## Owls → PC move (2026-12-02)
+
+- Owls (owls.stat.rice.edu) went down. The Owls Theory thread and all its children became unreachable: Fable's THEOREM_SHEET_v2 and WRITEUP finalisation, and Astra's thread. Nothing after 8e8b214 was pushed, so that work is lost. The merge (82b7bb0), the R0 audit and the head rulings (7ba2b69) are intact.
+- 17:30Z: a Theory head was restarted on Felipe's PC. Compute rule on the PC: no R or Python without Felipe's OK through HQ; LaTeX only. The Owls line in ADVISER_BRIEF §0, REVIEWER_BRIEF and JUDGE_BRIEF was replaced with this rule.
+- 17:40Z: fresh advisers spawned at high.
+  - Fable 5.2 (CP, `claude-personal`) finalises `WRITEUP.tex` with all 18 R0 fixes, plus an implementation-record appendix.
+  - Astra 6.2 (`codex`) writes `THEOREM_SHEET_v2.tex` from the merge plus the R0 rulings, in parallel. It uses the WRITEUP labels so the head can cross-check the two.
