@@ -105,3 +105,11 @@ All 56 items above, numbered in order, were checked against the current `paper/s
 
 **Pending (1):**
 - 47: whether Section 4.1 gives the reason the VS and S settings differ, the number of replications, and the joint sampler's priors. An independent consistency read of Section 4 and Appendices C–E is under way (2026-12-02), and its findings go to HQ.
+
+**Update, 2026-12-02 (later).**
+- Items 13, 15 and 34 were resolved in d3ac619 and 33244f4.
+- Items 25/42 and 51 were resolved with Theory's wording, in the commit that adds this note.
+- Still open:
+  - 26, 28 and 29: held by HQ;
+  - 47: the replication counts (asked of Engineering).
+- The 1.22 claim in the abstract, Introduction and Discussion is scoped to "levels from 0.05 to 0.95". Table 3 gives 1.25–1.26 at τ = 0.90/0.93 (VS, Beta). This is proposed to HQ as F1.
