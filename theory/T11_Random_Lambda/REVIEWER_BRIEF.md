@@ -17,6 +17,8 @@ You are one of **three independent reviewers** of the T-11 joint write-up `theor
 2. **Labels.** Is each label honest? A heuristic labelled PROVED, or a gap hidden behind "standard", is a finding.
 3. **The question.** Do the results actually answer Q1–Q3 and the owner's target (Theorem 1 with a prior on λ, in the manner of Padilla Thm 3)? Does the write-up correctly say whether Meng's story is true, partly true or false?
 4. **Naturality.** Are the statements clean and natural ("λ ≍ n^c (+ conditions) ⇒ rate")? Are any assumptions contrived or unverifiable? Is anything that is called "oracle-free" actually oracle-free?
+5. **Scope is the FULL CHAIN (owner, DONE_CRITERIA.md, 2026-12-02).** Your scope is the whole proof of the final theorem for the named default prior: every lemma, assumption, corollary and imported fact from the paper or the drafts that it uses, not only the headline statement. A gap anywhere in that chain is a finding.
+6. **Tuning-free.** Does the final theorem hold for the one named default, whose constants are numeric or explicit in n, with each assumption (Λ, the floor, L2, L4a′, the σ prior) verified for that default? A result whose prior needs a user-chosen constant does not count (DONE_CRITERIA.md §2). Moment conditions on the noise are assumptions, not tuning; say so if one is hidden as a constant.
 
 ## Output format
 Write numbered claims. Each claim has:

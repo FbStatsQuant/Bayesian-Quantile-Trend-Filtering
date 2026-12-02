@@ -192,3 +192,10 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
   - Committed at 7ba2b69.
   - Fable's queue: finish sheet v2, then finalise WRITEUP per the audit, then align v2.
   - The head then verifies and commits both, sends v2 to HQ, and starts round 1.
+- **2026-12-02 ~01:30Z, DONE_CRITERIA (f11880e, 7a0b0e0, Felipe, binding).**
+  - Two requirements: a council-cleared FULL CHAIN, and a tuning-free default prior named with explicit constants (sampler conjugate or exact, no hand-tuned MH).
+  - The head found that raw-λ priors are not unit-free. Fix proposed: put the prior on ψ = λσ.
+  - Astra Phase 2e started: prove AL for the ψ form and name and verify a default; output `drafts/A2e_astra.tex`.
+  - HQ was sent the provisional default: P4 on K(ψ), v = 1, β_n = max(1, log log n), κ = 1e-6, IG(0.1, 0.1), k = 2.
+  - REVIEWER_BRIEF now has items 5 (full chain) and 6 (tuning-free).
+  - Fable's queue is unchanged: sheet v2 done, then finalise, then align v2. Next, fold 2e into WRITEUP.
