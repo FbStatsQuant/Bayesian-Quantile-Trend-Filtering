@@ -68,3 +68,11 @@ The head's comparison, as sent to HQ:
 - 2026-12-02: V2 DECIDED by Felipe: OPTION 1, Effective P4 (adaptive, log log n factor). Option 2 is not started. E4 and E8 stay in WRITEUP as proved negatives, the price of adaptivity. Engineering validates option 1.
 - 2026-12-02: MERGE GATE received from Felipe via HQ (binding from round 2): a Sol 6.2 divergence check, then either the round-1 merge path or a fresh CW Fable unifier. Recorded in PROGRESS_LEDGER §Merge gate.
 - 2026-12-02 ~02:40Z: R0 finalise landed (Fable). All 18 findings are implemented and mapped in WRITEUP §10.6 (84 pp). THEOREM_SHEET_v2 is aligned (4 pp). No disagreements. The head re-derived the F3 example (y = T·e₁, q > p: σ̂λ̂ ≥ T/(2^{2r+3}b)) and checked the F15 arithmetic. R0 net open is 0. The A2e fold-in is next (queued).
+- 2026-12-02 ~02:50Z: A2f DONE (Astra, 7 pp). The head checked it.
+  - **E2.** Referee-level proof. One GAP repaired: lem:den and lem:cden are now verified directly at the enlarged proxy x_D. The head checked the shared Jensen event, the endpoint convexity and the e^{-n} scale arithmetic.
+  - **E4.** Referee-level proof; no error.
+  - **E5, k too high.**
+    - F3 FALSE under A/B alone. The head re-derived the stencil outlier, the σ > n² Markov step and the intercept Lipschitz bound. Note: this is the B1 mechanism, not specific to rougher truths.
+    - F4 FALSE for the C/(nR_n) tail under (M): one outlier with probability ~1/(2d_r).
+    - Radius-only under (M) with a vanishing tail: OPEN at the 2-try cap.
+  - Ledger statuses moved: two E5 sub-items went OPEN → FALSE.

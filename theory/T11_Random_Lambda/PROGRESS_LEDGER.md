@@ -39,12 +39,14 @@ Negative results ("X fails", with a proof) are positive items. Their status is t
 | Item | Content | Chain | Status | Last change | Tries |
 |---|---|---|---|---|---|
 | E1 Verification Prop | Effective P4 at the shipped constants satisfies L1–L3, L4a′, dilation, IG | Y | DRAFTED | pre | 0 |
-| E2 | ψ-form learned-σ oracle inequality | Y | DRAFTED (being expanded to referee level, A2f) | pre | 0 |
+| E2 | ψ-form learned-σ oracle inequality | Y | DRAFTED (referee-level proof in A2f; proxy-x_D GAP repaired) | pre | 0 |
 | E3 | rows with a β_n multiplier for the default | Y | DRAFTED | pre | 0 |
-| E4 | pure Cor A1L rate for Effective P4 | Y | FALSE (proved, single knot, exact ALD) | pre | – |
+| E4 | pure Cor A1L rate for Effective P4 | Y | FALSE (proved, single knot, exact ALD; referee-level proof in A2f, no error) | pre | – |
 | E5 (k too low, smoother truth) | rate at the working order | Y | DRAFTED | pre | 0 |
 | E5 (k too high, ALD or global LR) | slower rate e² = n^{−(2s−1)/(2r)} | Y | DRAFTED | pre | 0 |
-| E5 (k too high, under A/B) | same, under A/B with learned σ | Y | OPEN | pre | 1 (A2e); A2f is try 2 of 2 |
+| E5 (k too high, A/B alone) | consistency with learned σ | Y | FALSE (A2f F3; the B1 mechanism, not specific to rough truths) | pre (A2f) | – |
+| E5 (k too high, A/B + (M), tail C/(nR_n)) | the full expected-tail form | Y | FALSE (A2f F4; (M) allows a tail of order 1/d_r at any truth) | pre (A2f) | – |
+| E5 (k too high, A/B + (M), radius MR_n, vanishing tail) | remaining question | Y | OPEN, closed at the cap: 2 tries (A2e, A2f), no third without HQ. Obstruction: lem:local needs V* at the working order | pre (A2f) | 2 |
 | E6 | exact sampler conditionals | Y | DRAFTED | pre | 0 |
 | E7 | arbitrary ψ priors without dilation | S | OPEN | pre | 1 |
 | E8 | one prior with both certificates over all margins | S | FALSE (proved) | pre | – |
