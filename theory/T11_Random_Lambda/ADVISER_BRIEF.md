@@ -190,3 +190,14 @@ For each candidate prior, the "G1/G2 candidate prior" section must state:
 2. **The gaps that remain between that sampler and the theorem.**
 3. **Whether the paper's VS and S designs satisfy every hypothesis.** This covers A/B (paper App. B, `tab:ass:margins`); (M); V* ≤ V̄ at k = 2 (`tab:ass:tv`); and whether the floor κn^{r−1/2} sits below the λ window that the truth's rate needs, so the floor does not bind that window.
    - Any κ calibration based on the stored posterior λ is PROVISIONAL, because those values may be a mixing artefact.
+
+## 12. Required restructure of the WRITEUP in the R1 proposals (Felipe, OWNER_RULES §0, c9c43d5)
+
+Felipe: "I don't want a fucking theorem that lives in a bubble and has no empirical, working algorithm."
+
+1. **Headline = the theorem for a prior that is IMPLEMENTED and RUNS.** Engineering is implementing P1 and P2 (floored, with a truncated-Gamma λ draw) in the cap-fix sampler.
+   - The headline becomes cor:A1L, with σ learned, for P2 and P1, together with whatever else is proved for them.
+   - thm:AL, cor:A2L, P4 and the "oracle-free" corollary move to a secondary section, **"Results for priors not implemented"**. They are not deleted, and they are not headlines.
+   - The Summary, the claim-table order, the owner paragraph and the Meng paragraph follow this order.
+2. **Every claim in the "G1/G2 candidate prior" section is paired with its empirical check** in `ENG_THEORY_PLAN.md` §F: which arm, which slope, and its status (pending, consistent, inconsistent, or "proof only, by owner rule E0").
+3. **"Not yet tested" is an honest status.** Never imply an empirical confirmation that has not run.

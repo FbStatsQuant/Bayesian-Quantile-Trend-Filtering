@@ -47,3 +47,18 @@
 **P4 stays the only proved route to A/B adaptation with σ learned.** It stays gated.
 
 Rows 4–6 and the P2 choice are the head's reading, and the advisers confirm them in the R1 proposals.
+
+## Update 2026-12-03 (Felipe, OWNER_RULES §0, c9c43d5): the headline is the implemented prior
+
+The headline is now the theorem for a prior that is implemented and runs: **cor:A1L for P2/P1**, σ learned. P4 (AL/A2L) moves to a secondary section, "for priors not implemented". Each claim is paired with its empirical check from `ENG_THEORY_PLAN.md` §F. Every status is **pending** until Engineering reports.
+
+| Claim (label, status) | Prior / arm | Empirical check (ENG_THEORY_PLAN) | Predicted slope | Status |
+|---|---|---|---|---|
+| cor:A1L, PROVED (pre-review): the Theorem 1 rate with σ learned, under A/B + (M) | P2, P1 (and P3) | V-a: VS and S, paper noise (Gaussian, mixed-normal, Beta) | ≈ −5/6 | pending (P1 and P2 being implemented; first pilot to be costed) |
+| Paper Theorem 1, AUDITED and Lean-verified: fixed λ = c·n^{2.5} and fixed σ | DET | V-b: VS and S | ≈ −5/6, no steeper | pending |
+| thm:V1, PROVED (exact ALD): beta-prime adapts, σ contracts | BP | F.3: VS and S, exact ALD noise | VS ≈ −5/6; S ≈ −6/7 | pending (24-fit pilot) |
+| prop:fg, PROVED (exact ALD): the current Gamma is slow | G | F.3: S is informative; VS is not | flattens toward −1/4 | pending |
+| cor:A2L, PROVED (pre-review; not implemented) | P4 | V-c | S ≈ −6/7 × β_n | gated: not implemented, not run |
+| prop:B, PROVED: a deterministic λ cannot exploit smoothness | DET against adaptive priors | none | −0.833 against −0.857 on VS/S is not separable | **proof only** (owner rule E0) |
+| prop:C, prop:D, prop:B1: FALSE claims, with proved counterexamples | — | none | — | **theory only** (owner rule E0) |
+| O2, OPEN: the paper's configuration (no floor, σ learned, paper noise) | G, BP | V-d | none proved | evidence only, pending |
