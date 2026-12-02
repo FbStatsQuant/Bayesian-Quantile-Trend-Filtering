@@ -306,3 +306,12 @@ Also predicted:
   - Warm-up: start at max(λ_init, ℓn).
   - Defaults: a0 = 1, κ = 1e-4. P1 b0 = 1e-3 (the current prior plus a floor). P2 b0 = 1 (b_n = n^{−3}), as Theory recommends, since any fixed b0 is covered and b_n ≪ U at these n.
   - The rtgamma_lower path is included in the powered floor test.
+- 2026-12-03 ~05:50Z: **Test results: test 12 (fixed σ and λ) PASSES.**
+  - **Test 11(a)** (the truncated draw) PASSES in every regime.
+  - **Test 11(b)** (P1, n = 4): E λ z = 2.95 for the block alone, and a **FAIL** at z = 4.53 for ASIS alone. The suite stopped there.
+  - **Test 7(b), long run** (BP): E λ is a **FAIL** at z = 6.46.
+  - **Engineering's hypothesis:** the shared 45-point θ-grid reference is biased low in E λ. Test 6, with no new code, shows the same sign.
+  - **Theory's ruling.**
+    - The **BP b-block sign-off is SUSPENDED**, and there is no P1/P2 sign-off, until the sharp IS reference (job 3037870) settles it.
+    - The reference must target the same law as the chain, including the z and σ treatment. Report the IS effective sample size and the maximum weight, and confirm one setting with a second method (a finer grid or adaptive quadrature).
+    - If the chains match the reference, the grid references are replaced and the sign-offs reinstated. Otherwise Engineering stops.
