@@ -29,6 +29,7 @@ MiKTeX builds the paper once the `bbold` font is fixed at 10.95 and 14.4 pt. The
 ## Open
 
 - **W-04 #47, competitor provenance.** The interior competitor rows (ADMM and the two Onizuka samplers in Tables 1–2 and 10–11) are copied from the manuscript of 2026-10-02. The repo does not record their replication counts. According to Engineering, the September ADMM mask (55 to 100 kept per cell) does not reproduce the current values (`engineering/E14_Inner_Rerun/DATA_MATCH.md`). The paper gives no count for these rows.
+- **Growth fits: generator and settings unrecorded.** The individual fits behind `growth_pmala_*` (and `growth_lms_*`) come from a script that is not in the repo, so their sampler settings, including the adaptation flags, are unrecorded. The repo's joint growth fit is not the source of these figures. HQ: no paper edit; the rerun plan will regenerate these figures.
 - **Held by HQ:**
   - W-04 #26: one sentence linking the two σ conditionals;
   - W-04 #28: the data model is displayed twice;
