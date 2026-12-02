@@ -145,3 +145,13 @@ The gate fires whenever Fable and Astra each produce their own proposals that mu
 | Gate | Round | Proposals | Sol verdict | Path | Discarded (reason) |
 |---|---|---|---|---|---|
 | – | – | none yet | – | – | – |
+
+## Findings under stall watch (HQ ruling 2026-12-02)
+
+| Finding | Tries | Status | Next failure |
+|---|---|---|---|
+| R0-F6 (constant-floor interval wording) | 2 | fix steered to Fable | confirmed stall → HQ → Felipe |
+| R0-F7 (admissible-target wording in summaries) | 2 | fix steered to Fable | confirmed stall → HQ → Felipe |
+| R0-F16 (Thm A learned-scale sentence omits L4a′) | 2 | fix steered to Fable. Raw-λ Thm A statement only; NOT on the shipped chain E1→E2→E3, since E2 assumes L4a′ when triggered and E1 verifies it for Effective P4 | confirmed stall → HQ → Felipe |
+
+**Fix-scope rule (HQ, binding on every fix):** a fix touches only what the finding names, plus its restatements. Any new claim, example or "iff" is new scope and needs its own proof check.
