@@ -182,3 +182,11 @@ The candidates must include at least:
 - P4.
 
 Start from the Theory head's reading in `G1G2_CANDIDATES.md`, and confirm or correct each row with a proof reference.
+
+**§11 addendum (Felipe's clarification of the goal, OWNER_RULES §0, 059df2c).** Felipe's words: "what I want is an algorithm that is represented by the theorem for the most part". The paper's method must, for the most part, BE the theorem's model. That means the same λ prior with the same constraints (floor, n-scaling), σ learned, and the same likelihood. The remaining gaps must be small and stated: MCMC approximation, diminishing adaptation (C1′ in `ENG_THEORY_PLAN.md`), and the moment condition (M).
+
+For each candidate prior, the "G1/G2 candidate prior" section must state:
+1. **The exact sampler it implies:** which Gibbs blocks change, and how. Compare it with the current sampler in `method/individual/Individual_Sampler_PMALA_Augmented.R` and with `WRITEUP.tex` `tab:sampler`.
+2. **The gaps that remain between that sampler and the theorem.**
+3. **Whether the paper's VS and S designs satisfy every hypothesis.** This covers A/B (paper App. B, `tab:ass:margins`); (M); V* ≤ V̄ at k = 2 (`tab:ass:tv`); and whether the floor κn^{r−1/2} sits below the λ window that the truth's rate needs, so the floor does not bind that window.
+   - Any κ calibration based on the stored posterior λ is PROVISIONAL, because those values may be a mixing artefact.
