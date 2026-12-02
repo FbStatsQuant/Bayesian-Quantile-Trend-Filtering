@@ -84,3 +84,16 @@ The head's comparison, as sent to HQ:
 - 2026-12-02: Astra chain map (rounds/R0/chain_map_astra.md): E1→E2→E3 uses 26 WRITEUP labels plus paper-imported facts (F:*); 0 UNCHECKED. Not in the map: lem:lc, lem:lr, lem:trans, lem:mass (raw or other routes). The ledger Chain column will be updated after comparing with Fable's mapping.
 - 2026-12-02: Astra imported-facts check (rounds/R0/imported_facts_astra.md). 8 paper facts on the chain: 6 MATCH or PAPER STRONGER. F:qs: WRITEUP omits m=n−r≥2 (harmless in A2f, but a targeted fix to the entry, sent to Fable as R0-F19). External inputs are standard: Andrews–Mallows, Eckart–Young, Prékopa/Borell, vdV–W symmetrisation, Ledoux–Talagrand, Efron–Stein (BLM). No Padilla L19/L24 dependency.
 - 2026-12-02: HQ asked whether the chain covers uneven X or ties. Answer: NOT COVERED (equally spaced grid). A falling-factorial extension under a quasi-uniform design: one adviser phase + cross-audit, re-proving lem:bias and F:F/F:sb/F:qs/F:smooth/F:local. Ties via weights at similar cost. Felipe decides; no work started.
+- 2026-12-02: Fable fold-in DONE.
+  - WRITEUP: 105 pp. New sections: §3.1 sec:effective (Λ_ψ → def:effP4 → E1 → E2 → E3; E4 and E8 as "price of adaptivity"), §3.2 sec:misk, §6.1 sec:samplerE, §9.9 proofs, §10.7 audit.
+  - Sheet v2: 6 pp.
+  - Cross-audit (rounds/R0/audit_fable_A2e.md): all E1–E8 and A2f F1–F4 CONFIRMED. The E2 proxy GAP is confirmed and repaired by A2f. No divergence between Fable and Astra.
+  - The 7 fixes (F6, F7, F8, F13, F16, F18, F19) are claimed done. Head spot-checks: F18 (Δ²>η²), F19 (m≥2), def:effP4 constants, and E1's range sentence (the proof is generic in κ, a_σ, b_σ and β_n: OK).
+  - Head rulings on Fable's 6 points:
+    - (1) no change;
+    - (2) prop:high via its proof is OK, since the window cost β d_r = o(x_h) = o(n^{1-(2s-1)/(2r)}) for s<r; left for council scrutiny;
+    - (3) global rename ψ_τ→ξ_τ approved (mechanical);
+    - (4) qualify prop:high's note: "OPEN at a fixed scale; FALSE with learned σ under A/B alone (Prop E5′)";
+    - (5) keep the E1 range sentence;
+    - (6) update the sheet's Meng paragraph to Effective P4 and E3.
+  - Sheet length: 6 pp accepted. The sheet is an internal record; compactness is PAPER_STATEMENT's job.
