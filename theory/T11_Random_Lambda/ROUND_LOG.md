@@ -361,3 +361,8 @@ Sol never rules on correctness and never replaces the Fable judge.
     - on shared lines, use the more exact wording;
     - consolidate the L2, (M) and O4 wording.
   - The Fable adviser is briefed to unify. R6 follows.
+- **~07:00Z (12-04): R5 unification in** (Fable adviser; 147 pp; clean; App. H). Committed as 6cbcd46.
+  - Both sweeps were unioned: Fable's 11 unique edits all kept; of Astra's 29, 27 kept and 2 dropped with reasons (l.197, l.2725).
+  - The L2, (M) and O4 wording is now uniform.
+  - Displayed prop:P12(d) reads "at any truth with V* ≤ V̄ (the class of Theorem 1)". The sheet got the matching clause from the head (255bb5c); the head's first sed targeted the wrong line, and that was caught and redone.
+- **R6 launched** on the frozen copy `rounds/R6/base/WRITEUP_6cbcd46.tex`, with task `rounds/R6/R6_TASK.md` (b98d4f7). Each changed summary is checked against its statement in both directions. It can close the cycle.
