@@ -407,3 +407,12 @@ Also predicted:
     - The P2 floor never binds.
     - adapt_all = TRUE changes nothing material.
 - ~14:15Z: **HQ ruling on DET.** c = 1 stays as the no-oracle deterministic baseline. **The DET-oracle arm is pre-approved as an ADDED arm** (≈ 1.4 core-h). Theory set c = 1/V per signal (VS 1.37e-4, S 6.4e-3; same cells as DET; σ₀ = 0.15) and confirmed it to Engineering. Theory sent HQ the Friday framing for DET (c = 1) against learned λ: the default c over-smooths by about 10³, the learned priors land near the oracle n^{2.5}/V without V, the oracle arm is the next check, and this is directional evidence on T3, not a theorem at these n. The S gap (P2/BP against G) gets a caveat: small pilot, consistent with the evidence-window direction, not covered by a theorem at these n (prop:fg asymptotic; cor:A2 COND at σ₀ 0.3–0.5).
+- 2026-12-03 ~14:45Z: **F.3 (exact ALD, σ* = 0.118, σ learned; G and BP; job 3039090; 3c8a2a7). Theory read the log.**
+  - **σ is recovered:** mean σ̃ is 0.117–0.118 in every cell. That is what thm:V1's scale-consistency predicts under exact ALD. Directional: 3 reps, n ≤ 1000.
+  - **VS:** G and BP agree, with d2 0.0089 → 0.0018 from n = 250 to 1000.
+  - **S:** BP has lower d2 than G (n = 250: 0.00115 against 0.00185; n = 1000: 0.00076 against 0.00142), with λ̃ 5–7e5 against 1.8e4 at n = 1000. That is the same pattern as the Gaussian cells.
+    - G's S d2 barely falls (0.00185 → 0.00142). That is suggestive of prop:fg's slower fixed-Gamma rate, but prop:fg is asymptotic and R2 F2 flags the "flattens toward −1/4" prediction. **Not interpreted from two n and three reps.**
+    - BP's S coverage at n = 1000 is 0.87–0.89 in two of three reps. Watch it.
+  - All λ ESS are ≥ 407, so no cell is mixing-limited.
+  - **Incident (Engineering):** tasks 69 and 70 were marked FAILED after the runner was overwritten mid-run. Both fits completed and their .rds files were verified. New rule: never overwrite staged files that running tasks read.
+  - The DET-oracle arm is running (array 3039457), with c = 1/V from each cell's truth (VS V 7255/7281, S 154.9/157.2), and c_det and V_true stored in each .rds.
