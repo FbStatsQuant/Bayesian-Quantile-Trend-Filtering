@@ -21,6 +21,18 @@ HQ has decided the sampler version: the cap fix is IN, and δ is frozen after bu
   > - D0b: frozen δ is safe there.
   > - D3: the cause is the fixed number of line-draw directions. The slow smooth directions number about K(λ) = nλ^(−1/r), about 111 at n = 4000. With 120 lines instead of 40, θ ESS rises from 108 to 1787, 8.7× per core-hour at 1.9× the time.
   > - Before freezing the kernel, set line_q to scale with K(λ). Theory is asked for an exact rule: the directions must be fixed after burn-in. Then re-cost the n ≥ 2000 rows with the larger per-sweep cost.
+- **Line-draw rule: the large-n sampler default (OWNER_RULES E24, HQ, 2026-12-02, conditional on Theory's read of 2af8035).**
+  - The rule: q = min(n − r − 1, max(order + 2, ⌈1.1·n·λ̃^(−1/r)⌉)), with r = order + 1.
+    - λ̃ is the median λ over the second half of the post-hold burn-in, or λ/σ under prior_scale "sigma".
+    - q is set once at the end of burn-in and then frozen. Burn-in itself uses 40 lines. With λ fixed, q is set at the start.
+    - Sampler arguments: `line_q = 40, line_c = 1.1`, in `engineering/E21_Hier_Lambda/sampler/Individual_Sampler_PMALA_Augmented.R` (89bb832 / ee8e9d0).
+    - A fixed q is a π-invariant kernel, so the rule does not change the posterior. Recomputing q every sweep is not allowed.
+  - Evidence, from `engineering/E21_Hier_Lambda/results/`. All runs used two chains per cell, and every Theory check passed. Split-R̂(λ) was at most 1.005, and λ̃ and mse did not shift.
+    - C1, VS n = 4000 with λ learned: q = 126 and 125. θ ESS was 1720 and 1774, against 110 for D0b; per core-hour that is 8.4–9.8×.
+    - C2, VS n = 2000: q = 77 and 76. θ ESS was 1991 and 2066, against 728 for V-e; per core-hour that is 2.1–2.2×.
+  - Cost: C1 took 0.95–1.15 core-h per fit at n = 4000, against 0.58 core-h for D0b. C2 took 0.44 core-h per fit at n = 2000, against 0.33 core-h for V-e. Re-cost the n ≥ 2000 rows (row 7, SPod, n = 8,640) from these figures or from a measured pilot.
+  - Not yet ported to the joint sampler. Row 3 needs the cap-fix port first (prerequisite 2), then the rule.
+  - Not a launch: E-23 and SPod each need their own plan and HQ's go.
 
 Sources: HQ requests of 2026-12-02; Adviser F audit `hq/audit_2026-12-02/fable.md` §8; Adviser A audit `hq/audit_2026-12-02/astra.md`, findings 1–9 and the ranked plan; Engineering measurements E-14, E-15, E-18, and the E-21 cap diagnostic (`engineering/E21_Hier_Lambda/results/`).
 
@@ -60,6 +72,6 @@ Totals: about 1,900–2,100 core-h for rows 1–9 without row 3b; row 3 dominate
    > - VS n 1000 at λ = 1e5: 6 / 51 / 2340.
    >
    > The metric alone gives 1.3–8.5×. The line draws carry almost all of the gain: 34–46× over metric only at n ≤ 1000, and 5× at n = 4000. The full fix costs 1.7–1.8× the time of the capped kernel.
-4. Freeze one sampler commit for every table, with δ frozen after burn-in. Add convergence gates per cell: R̂ and ESS for θ (null and rough components), log-likelihood and λ, from 2 dispersed chains on a 10% subset of cells, plus a floor share and a cap-hit share. Astra finding 4 shows that λ-only diagnostics miss θ non-convergence.
+4. Freeze one sampler commit for every table, with δ frozen after burn-in and the line-draw rule on (`line_c = 1.1`; E24). Add convergence gates per cell: R̂ and ESS for θ (null and rough components), log-likelihood and λ, from 2 dispersed chains on a 10% subset of cells, plus a floor share and a cap-hit share. Astra finding 4 shows that λ-only diagnostics miss θ non-convergence.
 5. Repair the E-14 table builder, which parses the current manuscript and fails on today's combined MAD/MCIW layout. Pin the E-14 and E-18 entry points to the frozen sampler; both pass the removed λ-jump arguments to the live file. Enforce canonical bytes for the sensor file (LF; the CRLF checkout breaks its SHA-256).
 6. Show that every retained table and figure can be rebuilt from a clean checkout.
