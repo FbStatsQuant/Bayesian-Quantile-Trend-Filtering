@@ -148,6 +148,8 @@ sha256sum -c SHA256SUMS.txt     # the Lean sources are the ones we checked
 
 With the prebuilt Mathlib, `lake build` takes about 15–20 minutes on 3 cores.
 
+Note (2026-12-02): the full build and the axiom check were last run on the Owls server, at commit f64025a. Owls has been down since 2026-12-02, and the project PC has no Lean toolchain, so no machine can currently rebuild the proofs. `sha256sum -c` needs no toolchain, and it passes on every platform: `lean/.gitattributes` keeps the Lean sources at LF line endings.
+
 The third command should print four lines, each ending in `[propext, Classical.choice, Quot.sound]`.
 
 ### Module map

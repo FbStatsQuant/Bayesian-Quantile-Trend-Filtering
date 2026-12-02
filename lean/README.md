@@ -16,7 +16,9 @@ Everything is proved: there is no `sorry`, and the only axioms are Lean's standa
 
 ## Build and check
 
-You need [elan](https://github.com/leanprover/elan). It installs the toolchain pinned in `lean-toolchain` (`leanprover/lean4:v4.35.0-rc2`). Mathlib is pinned in `lake-manifest.json`, at the same revision as the Large Prior formalization.
+You need [elan](https://github.com/leanprover/elan). It installs the toolchain pinned in `lean-toolchain` (`leanprover/lean4:v4.35.0-rc2`). Mathlib is pinned in `lake-manifest.json`, at revision `065356127b1dc0016f66b7283ce0ce2c4055aa55` (input revision `v4.35.0-rc2`), the same as the Large Prior formalization.
+
+**Where it was last built (note, 2026-12-02).** The full build and the axiom check were last run on the Owls server, at commit f64025a. No Lean source, lakefile, manifest or toolchain file has changed since. Owls has been down since 2026-12-02, and the project PC has no Lean toolchain, so no machine can currently rebuild the proofs. The checksum check below needs no toolchain.
 
 ```sh
 cd lean
@@ -30,7 +32,7 @@ lake env lean AxiomCheck.lean   # prints the axioms each main theorem uses
 - Lines like `example : MainStatement := main_theorem` compile only if the theorem has exactly the stated type.
 - The `#print axioms` lines should all read `[propext, Classical.choice, Quot.sound]`.
 
-`SHA256SUMS.txt` lists the hashes of the Lean sources, so you can confirm they are the ones we checked (`sha256sum -c SHA256SUMS.txt`).
+`SHA256SUMS.txt` lists the hashes of the Lean sources, so you can confirm they are the ones we checked (`sha256sum -c SHA256SUMS.txt`). The hashes are of the files with LF line endings. `lean/.gitattributes` keeps LF on checkout, including on Windows with `core.autocrlf=true`. A clone made before that file was added may need a fresh checkout of `lean/` before the check passes.
 
 ## Where the statements are
 
