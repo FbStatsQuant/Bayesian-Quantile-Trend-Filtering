@@ -9,7 +9,8 @@
 \raggedbottom
 \newcommand{\src}[1]{\unskip\enspace{\small\normalfont[\texttt{\detokenize{#1}}]}}
 \newcommand{\hd}[1]{\par\medskip{\large\bfseries #1}\par\nobreak}
-\newcommand{\claim}[2]{\par\smallskip\textbf{#1}\enspace{\small\textsf{#2}}\enspace}
+\newcommand{\status}[1]{{\small\textsf{#1}\,\textsf{\scriptsize(PRE-REVIEW)}}}
+\newcommand{\claim}[2]{\par\smallskip\textbf{#1}\enspace\status{#2}\enspace}
 \newcommand{\E}{\mathbb E}
 \newcommand{\Prob}{\mathbb P}
 \newcommand{\R}{\mathbb R}
@@ -21,9 +22,15 @@
 \newcommand{\IG}{\mathrm{IG}}
 \newcommand{\TV}{\mathrm{TV}}
 \newcommand{\tail}{\mathcal T_n}
+
+\newcounter{result}
+\newcommand{\result}[3]{\par\smallskip\renewcommand{\theresult}{#1}\refstepcounter{result}\textbf{#2}\enspace\status{#3}}
+\pagestyle{myheadings}
+\markright{\small T-11\quad Theorem sheet\hfill PRE-REVIEW\qquad}
 \begin{document}
 {\small\bfseries PRE-REVIEW \hfill T-11 \quad Bayesian quantile trend filtering}\par
 {\LARGE\bfseries Posterior contraction with a prior on the penalty}\par
+All statuses are pre-review. Numbers and source tags follow the unified write-up at \texttt{671e0c6}.
 
 \hd{1. Setting and prior conditions}
 At a fixed $\tau\in(0,1)$, independent $y_i$ have CDFs $F_i$ and quantiles $\ts_i$.
@@ -45,67 +52,87 @@ The floored fixed-scale statements use unit-scale coordinates $(y/\sigma_0,\thet
 \textbf{L1.} $G_n$ is a data-free probability on $(0,\infty)$. Its use of the common flat measure permits mixing over penalties. Simultaneous adaptation uses one sequence $G_n$ across the asserted truth classes.
 
 \textbf{L2.} The target window satisfies $G_n([\lambda^*/q,\lambda^*])\ge e^{-Bne_o^2}$, $q\ge1$ fixed.
-For the no-floor results the condition is $G_n([c_-h^r,c_+h^r])\ge e^{-Bn/h}$ at each claimed $h$, with fixed $0<c_-<c_+$ and $B\ge0$. L2 is \emph{sufficient} for the evidence bound. Its general necessity is \textsf{OPEN} (O6). Matching the windows leaves each theorem's truth and size conditions in force.
 
-\textbf{L3.} $G_n([\ell_n,\infty))=1$, $\ell_n=\kappa n^{r-1/2}$ for any fixed $\kappa>0$. The floor supplies localization uniformly over the prior support. Window mass is a separate hypothesis.
+For the no-floor results the condition is $G_n([c_-h^r,c_+h^r])\ge e^{-Bn/h}$ at each claimed $h$, with fixed $0<c_-<c_+$ and $B\ge0$. L2 is \emph{sufficient} for the evidence bound. Its necessity in general is \textsf{FALSE} (M13). Restricted converses remain open (O6). Matching the windows leaves each theorem's truth and size conditions in force.
+
+
+\textbf{L3.} $G_n([\ell_n,\infty))=1$, $\ell_n=\kappa n^{r-1/2}$ for any fixed $\kappa>0$. The floor supplies localization uniformly over the prior support. Window mass is a separate hypothesis where stipulated.
 
 \textbf{L4.} Only if $K(\ell_n)>Ax$ must penalties that under-smooth be controlled. At fixed scale choose $A\ge\max(r,2,c_{\rm op}^{1/r})$. L4a requires $G_n(K>t)\le C_G e^{-bt}$ for $t\ge Ax$, $b\ge b_*(k,\fl)$ and $bA\ge2(C_D+B+1)$. Alternatively L4b uses local likelihood control through $\fl>\tau(1-\tau)$ (original units $\sigma_0\fl>\tau(1-\tau)$).
-\textbf{L4a$'$.} At learned scale fix $H,A>0$ and $C_G<\infty$. At the same trigger require the same tail with $b\ge s_-^{-1/r}b_*(k,s_-\fl)$ and $bA/2\ge D_0+B/4+2$. The lower scale endpoint $s_-=s_-(H)$ and denominator constant $D_0=D_0(H)$ are fixed before $B=B_n$ and $b=b_n$.\footnote{The spline constants $c_{\rm op}$, $b_*(k,f)$ and denominator bound $C_D$ are specified in \texttt{sec:Lambda}. The explicit $s_-,D_0$ in \texttt{thm:AL} depend only on $(k,\tau,L,\fl,\fu,q,H)$.} \src{sec:Lambda}
+\textbf{L4a$'$.} At learned scale fix $H,A>0$ and $C_G<\infty$. If $K(\ell_n)>Ax$, require the same tail with $b\ge s_-^{-1/r}b_*(k,s_-\fl)$ and $bA/2\ge D_0+B/4+2$. The lower scale endpoint $s_-=s_-(H)$ and denominator constant $D_0=D_0(H)$ are fixed before $B=B_n$ and $b=b_n$.\footnote{The spline constants $c_{\rm op}$, $b_*(k,f)$ and denominator bound $C_D$ are specified in \texttt{sec:Lambda}. The explicit $s_-,D_0$ in \texttt{thm:AL} depend only on $(k,\tau,L,\fl,\fu,q,H)$.} \src{sec:Lambda}
 
-\hd{2. General noise with a learned scale}
-\claim{Theorem AL}{PROVED} Assume A/B, $V^*\le\bar V$, L1--L3 at the chosen target, and L4a$'$ when triggered. Fix $H>0$. Suppose $1\le ne_o^2\le C_x d_r$ and $(1+B)ne_o^2\le C_x d_r\log n$. Write $\tail(t)=\E\Pi(\loss>t\mid y)$. For all sufficiently large $n$,
-\[
- \tail\bigl(M(1+B)e_o^2\bigr)\le C/(ne_o^2)+\Prob\{Q_y(\ts)/n>H\}.
-\]
-Condition \textbf{(M)} bounds the last term by $C_H/d_r$ for a fixed cutoff $H$. It controls scale localization and gives tail $(C+C_HC_x)/(ne_o^2)$. Here $M$ depends on $(k,\tau,L,\fl,\fu,q,H,A)$ and $C$ also on $C_G$. The onset may depend on $\kappa,\bar V,C_x$, the IG parameters and the onset of the hypotheses. The constants are independent of $B,b$. The conclusion concerns the trend at admissible comparison targets. \src{thm:AL}
+All bounds concern one quantile level. Write $\tail(t)=\E\Pi(\loss>t\mid y)$ and $Q_*=Q_y(\ts)$. The headline and the faster floored rows assume $V^*\le\bar V$ at the working order, or the stronger row-specific restriction. Write $h=1/\varepsilon_n^2$ for the no-floor rows in M14.
+
+\hd{2. The fixed-scale headline under A/B}
+
+\result{M1}{Theorem M1. Fixed working scale}{PROVED under L4a or a vacuous trigger; CONDITIONAL on L4b}\label{thm:A}\src{thm:A}
+\par\nobreak
+At fixed scale assume A/B, $V^*\le\bar V$, L1--L3 and L4 when triggered. If $1\le ne_o^2$ and $(1+B)ne_o^2\le\Upsilon d_r$ for fixed $\Upsilon$, then $\tail(M(1+B)e_o^2)\le C/(ne_o^2)$. No noise moment enters. In unit coordinates $M,C$ depend on $k,L,\fl,\fu,q,A,C_G$ (omit $C_G$ when unused), or on $k,L,\fl,\fu,q,\tau$ on the L4b branch. The onset $n_0$ may also depend on $\kappa,\bar V,\Upsilon$ and the onset of the hypotheses.
+
+\result{M2}{Corollary M2. The floor-order rate}{PROVED}\label{cor:A1}\src{cor:A1}
+\par\nobreak
+Assume A/B, L1 and L3, at a fixed scale.
+\textbf{(a)} If $V^*\le\bar V$ and $G_n([\ell_n,\kappa' n^{r-1/2}])\ge e^{-B_1d_r}$ for fixed $\kappa'\ge\kappa$, $B_1\ge0$, then $\tail(Md_r/n)\le C/d_r$ without L4.
+\textbf{(b)} If $D\ts=0$, the same bound holds for every such prior, without a window condition, with $M,C$ depending only on $k,L,\fl,\fu,\kappa$.
 
 \newpage
-\hd{2. General noise with a learned scale \textnormal{(continued)}}
-\claim{Corollary A2L. A Gamma prior on the effective dimension (P4)}{PROVED}
-Under A/B, $V^*\le\bar V$, (M) and the IG scale prior, take $K(\lambda)\sim\Ga(v,\beta_n)$ conditioned on $K\le K(\ell_n)$, with fixed $v>0$ (shape--rate). For each row below,
-\[
-             \tail(MF_n R_n)\le C/(nR_n).
-\]
-\textbf{Fixed rate.} $F_n=1$ when $\beta_n=\beta\ge2s_-^{-1/r}b_*(k,s_-\fl)$. This choice requires a noise-dependent threshold.
 
-\textbf{Growing rate.} $F_n=\beta_n$ for any $1\le\beta_n\le\log n$ tending to infinity. The prior then uses only $(k,\kappa,v,\beta_n)$. The factor $\beta_n$ multiplies the squared radius in every row, including the Sobolev row. \src{cor:A2L}
+\hd{Fixed-scale priors and faster rows}
+
+\result{M3}{Proposition M3. Floored Gamma priors}{PROVED}\label{prop:P12}\src{prop:P12}
+\par\nobreak
+For fixed $a_0,b_0,\kappa>0$ and $\kappa'>\kappa$, P1 and P2 condition $\Ga(a_0,b_0)$ and $\Ga(a_0,b_0n^{-r})$, respectively, on $\lambda\ge\ell_n$. Both satisfy L1 and L3. Write $t_n=n^{r-1/2}$ and $u_n=(\kappa'/\kappa)^{a_0}\exp[-b_0(\kappa'-\kappa)t_n]$. The M2(a) window has mass at least $1-u_n$ for P1 and $c_1 n^{-a_0/2}$ for P2, where
+\[
+c_1=(b_0\kappa)^{a_0}\{(\kappa'/\kappa)^{a_0}-1\}e^{-b_0\kappa'}/\Gamma(a_0+1).
+\]
+Both satisfy M2(a) with $B_1=1$ eventually. In original coordinates, A/B and $V^*\le\bar V$ give $\tail(Md_r/n)\le C/d_r$ at each fixed $\sigma_0>0$. Here $M,C$ depend only on $k,L,\fl,\fu,\bar V,\sigma_0,\kappa,\kappa'$, and $n_0$ may also depend on $a_0,b_0$. P2's density on $[\ell_n,n^r]$ is at least $(b_0\kappa)^{a_0}e^{-b_0}n^{-a_0/2}/(\Gamma(a_0)\lambda)$. P1's mass above $\kappa't_n$ is at most $u_n$ and M10 rules out a faster fixed-scale rate. Both fail L4a eventually at targets with $Ax<K(\ell_n)/2$.
+
+\result{M4}{Corollary M4. Density priors at fixed scale}{CONDITIONAL on L4b where triggered; PROVED where vacuous}\label{cor:A2}\src{cor:A2}
+\par\nobreak
+Assume A/B, L1, L3 and density $\ge c_G n^{-\gamma}/\lambda$ on $[\ell_n,n^r]$ for fixed $c_G,\gamma>0$ (P2, P3). Set $A=\max\{r,2,c_{\rm op}^{1/r}\}$. Require L4b at targets with $K(\ell_n)>Ax$. For $K(\ell_n)\le Ax$, no L4 condition enters. In unit coordinates, each row gives $\tail(MR_n)\le C/(nR_n)$ for large $n$.
+
 \begin{center}\small
 \begin{tabular}{@{}lll@{}}
 \toprule
 Truth & Squared radius $R_n$ & Comparison $\lambda^*$ ($q=2$)\\
 \midrule
-$n^{r-1/2}\|D\ts\|_2\le B_S$, fixed $B_S>0$
+\textup{(a)} $n^{r-1/2}\|D\ts\|_2\le B_S$, fixed $B_S>0$
  & $B_S^{2/(2r+1)}n^{-2r/(2r+1)}$ & $n^{2r^2/(2r+1)}B_S^{-2r/(2r+1)}$\\
-$(\log n)^{2r}/\sqrt n\le V^*\le1/(4\kappa)$
+\textup{(b)} $(\log n)^{2r}/\sqrt n\le V^*\le1/(4\kappa)$
  & $(V^*)^{1/r}d_r/n$ & $n^{r-1/2}/V^*$\\
-$D\ts=0$ & $z_n/n$ & $(n/z_n)^r$\\
+\textup{(c)} $D\ts=0$ & $z_n/n$ & $(n/z_n)^r$\\
 \bottomrule
 \end{tabular}
 \end{center}
-Here $(\log n)^2\le z_n\le (2\kappa)^{-1/r}d_r$. The first row contains sampled $W^{r,2}[0,1]$ functions with $\|f^{(r)}\|_2\le B_S$. The targets only index the bounds.
+Here $(\log n)^2\le z_n\le (2\kappa)^{-1/r}d_r$. The first row contains sampled $W^{r,2}[0,1]$ functions with $\|f^{(r)}\|_2\le B_S$. The targets only index the bounds. M4 calls the polynomial index $x_n$; M20 calls it $z_n$.
 
-\hd{3. Fixed-scale base case and the rate at the floor}
-\claim{Theorem A}{PROVED under L4a or a vacuous trigger; CONDITIONAL under L4b}
-At fixed scale assume A/B, $V^*\le\bar V$, L1--L3 and L4 when triggered. If $1\le ne_o^2$ and $(1+B)ne_o^2\le\Upsilon d_r$ for fixed $\Upsilon$, then $\tail(M(1+B)e_o^2)\le C/(ne_o^2)$. No noise moment enters. The relaxed fixed-scale bound uses the two size inequalities of AL and L4a$'$ at $s_-=\sigma_0$, with $D_0$ for that endpoint. \src{thm:A} \src{rem:relaxed}
+Row (a) requires $n\ge(2\kappa)^{2(2r+1)}B_S^{4r}$ in unit coordinates for $\lambda^*\ge2\ell_n$, and $n\ge B_S^{-2}$ for $\lambda^*\le n^r$. Its trigger fires eventually. In (b),(c) vacuity is confined to the floor-order range.
 
-\claim{Corollary A1. Floor-order window}{PROVED}
-Assume A/B, $V^*\le\bar V$, L1 and L3 at fixed scale. Fix $\kappa'\ge\kappa$ and $B_1\ge0$. If $G_n([\ell_n,\kappa' n^{r-1/2}])\ge e^{-B_1d_r}$, then $\tail(Md_r/n)\le C/d_r$. No L4 condition is required. \src{cor:A1}
+\result{1}{Remark 1. The upper cutoff in row (b)}{PROVED}\label{rem:kappaV}\src{rem:kappaV}
+\par\nobreak
+For $1/4<\kappa V^*$, $V^*\le\bar V$, use $\lambda^*=4\ell_n$ and $A\ge1$ in M4 or M20. Multiply the second row's $R_n$ by $1+C_{bv}(4\kappa V^*)^{2-1/r}$, retaining $F_n$ where applicable. The expected tail is $C/d_r$ with fixed class and floor constants.
 
-\claim{Corollary A2. Adaptation at fixed scale}{PROVED under L4a or a vacuous trigger; CONDITIONAL under L4b}
-Assume A/B, L1, L3, a density $\ge c_G n^{-\gamma}/\lambda$ on $[\ell_n,n^r]$ for fixed $c_G,\gamma>0$, and L4 at each triggered target. The table gives $\tail(MR_n)\le C/(nR_n)$ in unit-scale coordinates. P4 supplies the windows directly. At fixed scale its threshold is $\beta\ge2b_*(k,\fl)$; a growing $1\le\beta_n\le\log n$ uses $F_n=\beta_n$, with the relaxed bound for the full second and third rows. \src{cor:A2} \src{rem:relaxed}
-
-\claim{Corollary A1L. Floor-order window with an IG scale}{PROVED}
-In original coordinates assume A/B, $V^*\le\bar V$, L1, L3 and the floor-order window of A1. At each fixed $\tau$, (M) gives $\tail(Md_r/n)\le C/d_r$ without L4a$'$. Without (M), add $\Prob(Q_y(\ts)/n>H)$ on the right and take $M=M(H)$ at each fixed cutoff. \src{cor:A1L}
-
-\claim{Beyond the upper cutoff in the second row}{PROVED}
-For $1/4<\kappa V^*$, $V^*\le\bar V$, use $\lambda^*=4\ell_n$ and $A\ge1$ in either adaptive corollary. Multiply the second row's $R_n$ by $1+C_{bv}(4\kappa V^*)^{2-1/r}$, retaining $F_n$ where applicable. The expected tail is $C/d_r$ with fixed class and floor constants. \src{rem:kappaV}
-
-\claim{Moment conditions}{PROVED}
-Put $X_i=\rho_\tau(Z_i)$ and $p=1+1/(2r)$. Either $\sup_{i,n}\E|Z_i|^p<\infty$ or $n^{-1}\sum_i\Prob(X_i>t)\le C t^{-p}$ for $t\ge1$ implies (M). Averaged uniform integrability gives an $o(1)$ loss tail at a fixed cutoff above the bounded mean by one. Apply AL at that cutoff. A bounded mean alone gives tightness at the floor-order rate. For adaptive targets with $ne_o^2\to\infty$, the tightness conclusion requires AL's hypotheses at every sufficiently large fixed $H$. \src{prop:moment}
+\par\smallskip\textbf{HQ ruling 3.}\src{par:hq3} The strict calibration in original units is $\sigma_0\fl>\tau(1-\tau)$. At the median, hand arithmetic on uncertified grid margins gives indicative fixed-scale thresholds of about $0.32$ (Gaussian) and $0.46$ (mixed normal). The sampled Gaussian scale tracks mean check loss, about $0.133$, under M9(b). The fixed-scale check V-a For row (a), transform both $\kappa$ and $B_S$ to unit coordinates; at $k=2$ this gives $n\ge(2\kappa)^{14}B_S^{12}\sigma_0^2$ in original parameters. Independently, row (b) needs $\kappa V^*\le1/4$ and its full window needs $\kappa V^*\le1/2$. At $\kappa=10^{-4}$, VS gives approximately $0.73$ and S gives $0.016$. For the floored P1/P2 algorithm as run, only M1/M2 with the learned-scale bridge M5 describes its rate, $n^{-5/6}$ at $k=2$. The legacy unfloored non-ALD fits are open (O2(iv)).
 
 \newpage
-\hd{4. Necessity and counterexamples}
-\claim{A/B alone suffices for a learned scale above the floor}{FALSE}
+
+\hd{3. What learning the scale requires}
+
+\result{M5}{Corollary M5. The IG-scale bridge}{PROVED}\label{cor:A1L}\src{cor:A1L}
+\par\nobreak
+At each fixed $\tau$, assume A/B, $V^*\le\bar V$, an independent IG scale, L1, L3 and the M2(a) window in original units.
+\textbf{(a)} For each fixed $H>0$ there are $M,C,n_0$, all depending on $H$, such that for $n\ge n_0$,
+\[
+\tail(Md_r/n)\le C/d_r+\Prob(Q_*/n>H).
+\]
+\textbf{(b)} Under \textbf{(M)}, $\Prob(Q_*/n>H)\le C_H/d_r$ for a fixed $H,C_H$, giving tail $C'/d_r$. \textbf{(c)} Uniform integrability of the check losses, including the averaged form in M6(c), gives $\tail(Md_r/n)\to0$ at $H=H_0+1$. Neither L4 nor L4a$'$ is required.
+
+\result{M6}{Proposition M6. Moment conditions}{PROVED}\label{prop:moment}\src{prop:moment}
+\par\nobreak
+Let $X_i=\rho_\tau(Z_i)$, $p=1+1/(2r)$. \textbf{(a)} $\sup_{i,n}\E|Z_i|^p\le H_0$ gives (M) with $(H,C_H)=(2+H_0,2H_0)$. \textbf{(b)} If $n^{-1}\sum_i\Prob(X_i>t)\le H_1 t^{-p}$ for every $n$, $t\ge1$, take $(H,C_H)=(2+2rH_1,1+5H_1)$. \textbf{(c)} If $\sup_n n^{-1}\sum_i\E X_i\le H_0$ and $\sup_n n^{-1}\sum_i\E[X_i\mathbf1_{\{X_i>T\}}]\to0$ as $T\to\infty$, then $\Prob(Q_*/n>H_0+1)\to0$. \textbf{(d)} Under $\sup_{i,n}\E X_i\le H_0$, $\Prob(Q_*/n>H)\le H_0/H$. This gives tightness at floor order. At faster targets tightness also requires M18's hypotheses at every sufficiently large fixed $H$, with $ne_o^2\to\infty$.
+
+\result{M7}{Proposition M7. A/B suffices for learned scale above the floor}{FALSE}\label{prop:B1}\src{prop:B1}
+\par\nobreak
 For each $r\ge2$, $\tau\in(0,1)$ and $\ts=0$, take i.i.d.\ observations from
 $\tfrac12\,\mathrm{Unif}[-\tau,1-\tau]+\tfrac{\tau}{2}\mathcal L(-2X)
 +\tfrac{1-\tau}{2}\mathcal L(2X)$, with $\Prob(X>t)=t^{-1/8}$ for $t\ge1$.
@@ -114,60 +141,60 @@ The margins are $L=\min(\tau,1-\tau)$, $\fl=\fu=1/2$. For the IG scale, uniforml
  \E\Pi(\sigma\le n^2\mid y)\longrightarrow0,\qquad
  \E\Pi(\loss\le1\mid y)\longrightarrow0 .
 \]
-The same conclusions hold for $X$ truncated at $n^{24}/4$. Outliers suppress small scales and the free intercept spreads the trend. On the same fixed law the fixed-scale contraction follows for priors that also have the A1 floor-order window. \src{prop:B1} \src{cor:A1}
 
-\claim{Sharp moment order for the uniform expected tail}{PROVED}
+The same conclusions hold for $X$ truncated at $n^{24}/4$. At every fixed $\sigma_0$, M2(b) gives contraction on the same zero truth for every prior above the floor.
+
+\result{M8}{Proposition M8. Sharp moment order for the uniform tail}{PROVED}\label{prop:sharp}\src{prop:sharp}
+\par\nobreak
 At the median with $\ts=0$, $\lambda=n^{r-1/2}$ and IG scale, fix $0\le\delta<1/(2r)$. There is a row-wise i.i.d.\ A/B array with uniformly integrable $|Z_i|^{1+\delta}$ and bounded $(1+\delta)$-moment such that, for each fixed $M$ and all large $n$,
 \[
  \tail(Md_r/n)\ge \tfrac14 n^{-\delta}(\log n)^{-2-\delta}.
 \]
-A second array with bounded first moments has $\liminf_n\tail(Md_r/n)>0$ for each fixed $M$. Both use margins $(1,1/4,1/2)$. Sharpness is over arrays. Necessity of (M) for an individual law remains open. \src{prop:sharp}
+A second array with bounded first moments has $\liminf_n\tail(Md_r/n)>0$ for each fixed $M$. Both use margins $(1,1/4,1/2)$. Sharpness is over arrays. Necessity of (M) for an individual law remains open.
 
-\claim{Fixed-scale consistency from mass near constant penalties}{FALSE}
-Fix $r\ge1$, $\tau=1/2$, $\sigma_0=1$, $\ts=0$, and L1. Each of the following conclusions is at the median. \src{prop:C}
+\result{M9}{Proposition M9. The learned scale}{PROVED}\label{prop:scaleid}\src{prop:scaleid}
+\par\nobreak
+Let $s_n=n^{-1}\sum_i\E X_i$ be finite. At $\ts$ the optimal expected working scale is $s_n$, and $\ts_i$ minimizes the expected check loss at $i$. If $\sup_n s_n<\infty$, $Q_*/n-s_n\to0$ in probability and $\tail(\eta)\to0$ for every $\eta>0$, then $\E\Pi(|\sigma-s_n|>\eta\mid y)\to0$ under the IG prior. For an i.i.d.\ law differentiable at its quantile with derivative $f_0$, calibration at $s_0=\E X_i$ is possible exactly when $s_0f_0>\tau(1-\tau)$. Exact ALD gives equality. At the median, Gaussian and uniform noise give $1/(2\pi)$ and $1/8$. For $\frac12\mathrm{Unif}[-1,1]+\frac14\delta_{-T}+\frac14\delta_T$, $T>1$, calibration holds exactly for $T>7/2$.
+
+\newpage
+
+\hd{4. Spread, counterexamples and the window converse}
+
+\result{M10}{Proposition M10. Spread at the floor order}{PROVED}\label{prop:B}\src{prop:B}
+\par\nobreak
+At fixed unit scale assume A/B, $V^*\le\bar V$ and L1, L3. For fixed $\kappa'\ge\kappa$ there are $C_B,c_0,C>0$ such that if $G_n((\kappa' n^{r-1/2},\infty))\le\min(1/2,e^{-C_B d_r})$, then
+$\E\Pi(\loss\le c_0d_r/n\mid y)\le C/d_r$ for all large $n$, including at polynomial truths. The deterministic rule is obtained by taking $\kappa=\kappa'=c$.
+
+\result{M11}{Proposition M11. Fixed-scale consistency from mass at constant penalties}{FALSE}\label{prop:C}\src{prop:C}
+\par\nobreak
+Fix $r\ge1$, $\tau=1/2$, $\sigma_0=1$, $\ts=0$, and L1. Each of the following conclusions is at the median.
 
 \textbf{(a)} For i.i.d.\ uniform noise on $[-U,U]$, $U=8(r+2)$, a window $[\lambda_1,2\lambda_1]$ of mass $\ge e^{-o(n)}$, $\lambda_1=2^{-r}/U$, gives $\Pi(\loss\le1/4\mid y)\le e^{-c'n}$ with probability tending to one, for some $c'>0$.
 
 \textbf{(b)} Fix the margin constants $(1,1/4,1/4)$ first. For each fixed $c>0$ there is a single bounded i.i.d.\ law, independent of $n$ and the prior, such that for \emph{every} $G_n$ with $G_n([c,2c])\ge e^{-o(n)}$, the same ball has mass $\le e^{-n/2}$ with probability tending to one.
 
-\textbf{(c)} If $\lceil2^{r+3}c_n\rceil\le\tfrac12\log_4 n$ and $G_n([c_n,2c_n])>0$, laws may now depend on $n$ and on the window mass. Within the same margin class they give the bound in (b). Consequently uniform consistency on the median class with $V^*=0$ forces $G_n((0,a_r\log n])=0$ eventually, $a_r=2^{-(r+5)}/\log4$.
+\textbf{(c)} If $\lceil2^{r+3}c_n\rceil\le\tfrac12\log_4 n$ and $G_n([c_n,2c_n])>0$, laws may now depend on $n$ and on the window mass. Within the same margin class they give the bound in (b). The positive deterministic floor-order comparison uses $r\ge2$. Consequently uniform consistency on the median class with $V^*=0$ forces $G_n((0,a_r\log n])=0$ eventually, $a_r=2^{-(r+5)}/\log4$.
 
-\claim{Learned-scale consistency with an unrestricted prior under A/B}{FALSE}
+\result{M12}{Proposition M12. Learned-scale consistency under unrestricted A/B priors}{FALSE}\label{prop:D}\src{prop:D}
+\par\nobreak
 With IG scale, $\ts=0$ and L1, let $w=2^{-(r+4)}$, $0<\tau\le w$, $r\ge1$, $s>0$. Take i.i.d.\ $y_i=sZ$, where $Z$ is uniform on $[-w,w]$ with weight $2\tau$ and on $[1,1+w]$ otherwise. If $G_n([c,9c/8])\ge e^{-o(n)}$ for $c=32/(9s)$, then for $\eta>0$ with $\eta+\sqrt\eta\le s\tau/8$, the ball $\{\loss\le\eta\}$ has mass $\le e^{-c'n}$ with probability tending to one for some $c'>0$. With class constants fixed first, the specified window has $sw\ge L$ and $\fl\le\tau/(sw)\le\fu$ precisely for
 \[
  \frac{d\fl}{\tau}\le c\le d\min\{\fu/\tau,1/L\},\qquad d=32w/9.
 \]
-At $r=3$, $\tau=.05$, the T06 bounded mixture gives the same conclusion when $\eta+\sqrt\eta\le.004$ and every fixed compact interval of positive length in $(0,\infty)$ has mass $\ge e^{-o(n)}$. At the median, for i.i.d.\ noise and polynomial truth, the loss-gain criterion of these two constructions cannot hold (\textsf{PROVED}). \src{prop:D}
+At $r=3$, $\tau=.05$, the T06 law (uniform on $[-.02,-.01]$, $[-.005,.005]$, $[1,1.001]$ with weights $.049,.002,.949$) gives the same conclusion when $\eta+\sqrt\eta\le.004$ and every fixed compact interval of positive length in $(0,\infty)$ has mass $\ge e^{-o(n)}$. At the median, for i.i.d.\ noise and polynomial truth, the loss-gain criterion of these two constructions, $\E\rho_\tau(Z)>2\tau(1-\tau)\lim n^{-1}\E\|Dy\|_1$, cannot hold (\textsf{PROVED}).
 
-\claim{Posterior spread for priors concentrated at the floor order}{PROVED}
-At fixed unit scale assume A/B, $V^*\le\bar V$ and L1, L3. For fixed $\kappa'\ge\kappa$ there are $C_B,c_0,C>0$ such that if $G_n((\kappa' n^{r-1/2},\infty))\le\min(1/2,e^{-C_B d_r})$, then
-$\E\Pi(\loss\le c_0d_r/n\mid y)\le C/d_r$ for all large $n$, including at polynomial truths. The deterministic rule is obtained by taking $\kappa=\kappa'=c$. \src{prop:B}
+\result{M13}{Proposition M13. L2 is unnecessary in general}{PROVED}\label{prop:L2nn}\src{prop:L2nn}
+\par\nobreak
+Assume exact ALD at the fitted level, with true scale known or learned with the IG prior. Fix the beta-prime law $G^0$ of M16 and set $a_n=e^{-n^2}$,
+\[
+G_n=a_n G^0+(1-a_n)\delta_{a_n}.
+\]
+Then L1 holds. In every no-floor row of M14, for all fixed $0<c_-<c_+$ and $B\ge0$, $G_n([c_-h^r,c_+h^r])\le a_n<e^{-Bn/h}$ eventually. Every trend bound of M14 nevertheless holds on its stated truth class, including its joint scale bound when $\sigma$ is learned.
 
 \newpage
-\hd{5. Open questions}
-\claim{O1. Sharp fixed-scale calibration}{OPEN}
-P2 and P3 satisfy the adaptive result under L4b. For i.i.d.\ noise with differentiable CDF and density $f_0$ at its quantile, strict slack $\sigma_0f_0>\tau(1-\tau)$ yields a local margin after shrinking the interval. The conjectured threshold $\tau(1-\tau)/(\sigma_0 f_0)=2r$ needs sharp two-sided evidence bounds. \src{sec:open} \src{prop:em}
 
-\claim{O2. Learned scale under A/B}{OPEN}
-(i) P3 with a floor-order window and (M) already gives trend consistency at the floor rate. For i.i.d.\ finite-mean noise, this consistency and the loss law of large numbers localize the scale qualitatively at $s_0=\E\rho_\tau(Z)$. The adaptive rows still need tail control on a suitable scale interval and control of under-smoothing inside it. As an audit qualification, a quantitative interval follows for the bounded calibrated i.i.d.\ example. General P3 adaptation remains open, including the uncalibrated median Gaussian and uniform examples.
-(ii) Fixed infinite-mean laws with lighter tails than B1, (iii) the sharp expected-tail requirement for an individual finite-mean law, and (iv) learned scale without a floor in the non-ALD simulation designs (Gaussian, mixed-normal and Beta) remain open. \src{sec:open} \src{prop:scaleid} \src{cor:A1L}
+\hd{5. No floor under exact ALD or a fixed-scale likelihood bound}
 
-\claim{O3. The full BV class}{OPEN}
-At a single working-order knot, exact ALD and $G_n([n^{r-1/2},2n^{r-1/2}])\ge e^{-Cd_r}$ imply spread at least of order $d_r/n$. Thus the faster PQTF exponent $2r/(2r+1)$ for the posterior on a class containing this knot is \textsf{FALSE} for these priors. Thin windows, non-ALD noise and the error of a posterior centre remain open. \src{prop:knot} \src{sec:open}
-
-\claim{O4. Working order too high}{OPEN}
-For BV order $s<r$, $V^*$ can grow as $n^{r-s}$. Under A/B the floored localization and faster rough-truth rates remain open. Under exact ALD (known or IG scale) or A/B and (EM) at fixed scale, a deterministic $\lambda=cn^{r-1/2}$ or an L3 prior with the A1 window gives squared rate $n^{-(2s-1)/(2r)}$ \textsf{(CONDITIONAL)}. \src{prop:high} \src{prop:bv} \src{sec:open}
-
-\claim{O5. Minimal sufficient floor}{OPEN}
-Between the logarithmic exclusion in C(c) and $\ell_n$, uniform localization at fixed scale is unresolved. Removing the floor for P4 under A/B also needs control of the small-penalty evidence. \src{sec:open}
-
-\claim{O6. Window-mass converse}{OPEN}
-For general $G_n$, is L2 necessary for the adaptive trend rate? Evidence outside the comparison window has no general upper bound of the required strength. \src{sec:open}
-
-\claim{O7. Marginal mode with bounded moments}{OPEN}
-The Gamma-prior PQTF identity leaves its risk at the selected penalty unresolved, including the effective coefficient when scale is integrated out. \src{prop:station} \src{sec:open}
-
-\hd{6. No floor under exact ALD or a fixed-scale likelihood bound}
 For a row below set $h=1/\varepsilon_n^2$. For sampled functions $\ts_i=f(i/n)$ the class radius $V$ is fixed. BV order $s$ means a polynomial of degree $\le s-1$ plus the integral of $(x-t)_+^{s-1}/(s-1)!$ against a signed measure of total variation $\le V$ on $[0,1]$ (use $\mathbf1_{\{x\ge t\}}$ when $s=1$). \src{tab:rates}
 \begin{center}\small
 \begin{tabular}{@{}ll@{}}\toprule
@@ -177,58 +204,156 @@ $f\in W^{r,2}[0,1]$, $\|f^{(r)}\|_2\le V$ & $n^{-2r/(2r+1)}$\\
 Discrete $V^*\le\bar V$ & $n^{-1+1/(2r)}$\\\bottomrule
 \end{tabular}
 \end{center}
-\claim{Theorem V1}{PROVED}
+
+\result{M14}{Theorem M14. Exact ALD}{PROVED}\label{thm:V1}\src{thm:V1}
+\par\nobreak
 Assume independent exact ALD observations at the fitted $\tau$ and common true scale $\sigma_*>0$. Under L1 and L2 for the truth's row, the IG-scale posterior satisfies
 \[
  \E\Pi\{\loss>M\varepsilon_n^2\ \text{or}\ |\sigma-\sigma_*|>M\varepsilon_n\mid y\}
  \le C/(n\varepsilon_n^2).
 \]
-At known $\sigma_*$ the same trend bound holds. \src{thm:V1}
-\claim{Theorem V2$'$}{CONDITIONAL on (EM)}
-At fixed $\sigma_0>0$ assume A/B and the same L1--L2. Write $l_i(z)=\rho_\tau(Z_i-z)-\rho_\tau(Z_i)$. If (EM) holds, namely $\E e^{-l_i(z)/\sigma_0}\le e^{-\gamma H(z)}$ with a common $\gamma>0$ for every $z\in\R$ and all $i,n$, then $\tail(M\varepsilon_n^2)\le C/(n\varepsilon_n^2)$ in each covered row. \src{thm:V2p}
+At known $\sigma_*$ the same trend bound holds.
+
+\result{M15}{Theorem M15. Fixed-scale likelihood bound}{CONDITIONAL on (EM)}\label{thm:V2p}\src{thm:V2p}
+\par\nobreak
+At fixed $\sigma_0>0$ assume A/B and the same L1--L2. Write $l_i(z)=\rho_\tau(Z_i-z)-\rho_\tau(Z_i)$. If (EM) holds, namely $\E e^{-l_i(z)/\sigma_0}\le e^{-\gamma H(z)}$ with a common $\gamma>0$ for every $z\in\R$ and all $i,n$, then $\tail(M\varepsilon_n^2)\le C/(n\varepsilon_n^2)$ in each covered row.
+
+\result{M16}{Proposition M16. Two-level Gamma window mass}{PROVED}\label{prop:tlg}\src{prop:tlg}
+\par\nobreak
+Let $\lambda\mid b\sim\Ga(a,b)$ and $b\sim\Ga(\alpha,\beta)$, all parameters positive. For fixed hyperparameters L1 and L2 hold in each no-floor row, with $G([u,2u])\gtrsim(\beta/u)^\alpha$ for $u=h^r\ge\beta$. If $a=\alpha=1$ the exact mass is $\beta u/[(\beta+u)(\beta+2u)]$. L2 also holds at these scales for $|\log\beta_n|=O(\log n)$. Mass below the floor tends to one for fixed $\beta$, while its limit can change with $\beta_n$.
+
+For jointly floored P3 and $\ell_n\ge\beta$, the floor-window mass is at least $2^{-(a+\alpha)}(1-(\kappa/\kappa')^\alpha)$ for $\kappa'>\kappa$, and the M4 density bound holds with $\gamma=\alpha/2$, $c_G=\alpha 2^{-(a+\alpha)}\kappa^\alpha$. L4a fails eventually at every target with $Ax<K(\ell_n)/2$; it can hold within a constant factor of the floor.
+
+\result{M17}{Corollary M17. A single beta-prime fit}{PROVED under M14; CONDITIONAL under M15}\label{cor:rates}\src{cor:rates}
+\par\nobreak
+With fixed $a,\alpha,\beta>0$, the same fit attains all three squared radii of M14 with expected tail $C/(n\varepsilon_n^2)$. The M14 bound includes scale contraction under the IG prior.
+
+\result{1}{Lemma 1. Gamma priors with growing shape}{PROVED}\label{lem:grow}\src{lem:grow}
+\par\nobreak
+Let $G=\Ga(a_n,b_n)$ with $a_n\to\infty$, $\rho_n=a_n/b_n=cn^{r-1/2}$, $c>0$, and $\psi(x)=x-1-\log x$.
+\textbf{(a)} $G([\rho_n/2,2\rho_n])\ge1-4/a_n$, giving L2 on the two rows with $h^r=n^{r-1/2}$ for every fixed $B>0$ eventually.
+\textbf{(b)} $G([x\rho_n,\infty))\le e^{-a_n\psi(x)}$ for $x>1$, and $G((0,x\rho_n])\le e^{-a_n\psi(x)}$ for $0<x<1$.
+\textbf{(c)} If $a_n\ge c_a n$, $c_a>0$, L2 fails on each other row for every fixed window and cost constant. For every fixed $c'>0$, $0<G((0,c'])\le e^{-(c_a/4)n\log n}$ eventually.
+\textbf{(d)} For $G_n=G(\cdot\mid\lambda\ge\ell_n)$, any $\kappa>0$ and $\kappa'>\max(\kappa,c)$, the mass above $\kappa'n^{r-1/2}$ is at most $2e^{-\chi a_n}$ eventually, with $\chi=\chi(c,\kappa,\kappa')>0$. The floor-order window then has mass at least $1/2$. If $a_n/d_r\to\infty$, M10's tail hypothesis holds.
 
 \newpage
-\hd{6. No-floor results \textnormal{(continued)}}
-\claim{Likelihood-ratio condition}{PROVED}
-Under A/B, \emph{some} fixed scale satisfies (EM) exactly when $\sup_{i,n}\E e^{t|Z_i|}<\infty$ for some $t>0$; then every sufficiently large scale qualifies. For exact ALD, (EM) holds precisely at $\sigma_0>\sigma_*$. At a \emph{prescribed} scale the following implications apply. \src{prop:em}
 
-\textbf{Local sufficiency.} If $\Delta_f=\sigma_0\fl-\tau(1-\tau)>0$, then $\E e^{-l_i(z)/\sigma_0}\le e^{-\Delta_f z^2/(4\sigma_0^2)}$ on a common neighbourhood of zero. Local calibration and bounded support can coexist with failure of global (EM) at that scale.
+\hd{6. Results for priors not implemented}
 
-\textbf{Necessary curvature.} Global (EM) implies $\liminf_{z\to0}2\sigma_0\E l_i(z)/z^2\ge\tau(1-\tau)+2\gamma\sigma_0^2$ for each $i,n$. A continuous density at the quantile therefore satisfies $\sigma_0 f_i(\ts_i)>\tau(1-\tau)$. This is an integrated-curvature condition in general. Pointwise density information across an array supplies no common margin interval by itself.
+\result{M18}{Theorem M18. General noise with a learned scale}{PROVED}\label{thm:AL}\src{thm:AL}
+\par\nobreak
+Assume A/B, $V^*\le\bar V$, L1--L3 at the chosen target, and L4a$'$ when triggered. Fix $H>0$. Suppose $1\le ne_o^2\le C_x d_r$ and $(1+B)ne_o^2\le C_x d_r\log n$. In original coordinates take the independent IG scale prior. For all sufficiently large $n$,
 
-\claim{Two-level Gamma window mass}{PROVED}
-Let $\lambda\mid b\sim\Ga(a,b)$ and $b\sim\Ga(\alpha,\beta)$, all parameters positive. For fixed hyperparameters L1 and L2 hold in each no-floor row, with $G([u,2u])\gtrsim(\beta/u)^\alpha$ for $u=h^r\ge\beta$. If $a=\alpha=1$ the exact mass is $\beta u/[(\beta+u)(\beta+2u)]$. L2 also holds at these scales for $|\log\beta_n|=O(\log n)$. Mass below the floor tends to one for fixed $\beta$, while its limit can change with $\beta_n$. \src{prop:tlg}
+\[
+ \tail\bigl(M(1+B)e_o^2\bigr)\le C/(ne_o^2)+\Prob\{Q_y(\ts)/n>H\}.
+\]
+Condition \textbf{(M)} bounds the last term by $C_H/d_r$ for a fixed cutoff $H$. It controls scale localization and gives tail $(C+C_HC_x)/(ne_o^2)$. Here $M$ depends on $(k,\tau,L,\fl,\fu,q,H,A)$ and $C$ also on $C_G$. The onset may depend on $\kappa,\bar V,C_x$, the IG parameters and the onset of the hypotheses. The constants are independent of $B,b$. The conclusion concerns the trend at admissible comparison targets. Put $a_\tau=\min(\tau,1-\tau)$, $t_0=\min(L/2,a_\tau/(4\fu))$, $c_S=\min(1,a_\tau^2t_0\,2^{-(r+5)}/(r+1))$ and $C_1=\max(\fu/2,1/L)$. The scale endpoints and denominator constant are
+\[
+s_+=e^{H+6},\qquad s_-=\frac{c_S}{4(H+8+|\log c_S|)},\qquad D_0=C_{sb}(1+q)+\frac12+\frac{5C_1/4+1}{s_-}.
+\]
 
-\claim{Rates for a single beta-prime fit}{PROVED under V1; CONDITIONAL under V2$'$}
-With fixed $a,\alpha,\beta>0$, the same fit attains all three squared radii on page 4 with expected tail $C/(n\varepsilon_n^2)$. The V1 bound includes scale contraction under the IG prior. \src{cor:rates}
+\result{2}{Remark 2. Relaxed fixed-scale size condition}{PROVED}\label{rem:relaxed}\src{rem:relaxed}
+\par\nobreak
+Fix $\sigma=\sigma_0$ in original units. Under M18's prior, truth and size hypotheses, take $s_-=\sigma_0$ and $D_0=C_{sb}(1+q)+1/2+(5C_1/4+1)/\sigma_0$, $C_1=\max\{\fu/2,1/L\}$. Then $\tail(M(1+B)e_o^2)\le C/(ne_o^2)$ without a moment assumption, with $M,C$ independent of $B,b$.
 
-\hd{7. Frequentist estimators from the posterior}
-\claim{A measurable centre of a half-mass ball}{PROVED}
+\result{M19}{Corollary M19. P4 at a fixed scale}{PROVED via L4a}\label{cor:A2P4}\src{cor:A2P4}
+\par\nobreak
+In unit-scale coordinates assume A/B. For $s_K>0$, take $K(\lambda)\sim\Ga(s_K,b_K)$ conditioned on $K\le K(\ell_n)$. In each M4 row, with its truth class, onset and comparison penalty, $\tail(MF_nR_n)\le C/(nR_n)$ for all sufficiently large $n$.
+\textbf{(i)} For fixed $b_K\ge2b_*(k,\fl)$ take $F_n=1$.
+\textbf{(ii)} For $b_K=b_n\to\infty$, $1\le b_n\le\log n$, take $F_n=b_n$. P4 supplies the window directly with $B=3b_K$, and L4a with $b=b_K/2$, $C_G=2^{s_K+1}$ and sufficiently large $A$. Part of the range of (b) and (c) in case (ii) uses Remark 2.
+
+\result{M20}{Corollary M20. P4 with an IG scale}{PROVED}\label{cor:A2L}\src{cor:A2L}
+\par\nobreak
+Under A/B, $V^*\le\bar V$, (M) and the IG scale prior, take $K(\lambda)\sim\Ga(v,\beta_n)$ conditioned on $K\le K(\ell_n)$, with fixed $v>0$ (shape--rate). For each M4 row in original coordinates,
+\[
+             \tail(MF_n R_n)\le C/(nR_n).
+\]
+\textbf{Fixed rate.} $F_n=1$ when $\beta_n=\beta\ge2s_-^{-1/r}b_*(k,s_-\fl)$. This choice requires a noise-dependent threshold.
+
+\textbf{Growing rate.} $F_n=\beta_n$ for any $1\le\beta_n\le\log n$ tending to infinity. The prior then uses only $(k,\kappa,v,\beta_n)$. The factor $\beta_n$ multiplies the squared radius in every row, including the Sobolev row.
+
+Restoring original penalty units after endpoint rescaling leaves $G_n$ and its windows in those original units. The fixed threshold uses $s_-(H)$ for the cutoff in (M). The window and L4a$'$ use $B=C_{v,r}\beta_n$, $b=\beta_n/2$, $C_G=2^{v+1}$ and sufficiently large $A$. The growing-rate guarantee retains the bounded working-order $V^*$ and the row's floor/window restrictions. At $k=2$, $\tau=1/2$, $\fu=1$, $H=2$, the proof's sufficient threshold has order $\beta_n\gtrsim7\times10^{10}$ and hence $n_0\gtrsim\exp(7\times10^{10})$. This hand calculation describes the proof's onset. The P4 update is nonconjugate; the unified write-up reports no implementation or run.
+
+\newpage
+
+\hd{7. Frequentist estimators and likelihood calibration}
+
+\result{M21}{Proposition M21. Measurable centre of a half-mass ball}{PROVED}\label{prop:centre}\src{prop:centre}
+\par\nobreak
 Let $r_y(z)=\min\{t\ge0:\Pi(\Delta_n^2(\theta-z)\le t\mid y)\ge1/2\}$. For the absolutely continuous trend posterior, fix an enumeration of $\mathbb Q^n$ and take the first centre $\hat\theta$ with $r_y(\hat\theta)\le2\inf_{z\in\R^n}r_y(z)$. This near-minimizer uses only the posterior. For any $R_n,\delta_n>0$,
 \[
  \tail(R_n)\le\delta_n\quad\Longrightarrow\quad
  \Prob\{\Delta_n^2(\hat\theta-\ts)>12R_n\}\le2\delta_n .
 \]
-In particular the P4 centre inherits the factor $F_n$ of Corollary A2L. \src{prop:centre}
+For any slack $a>1$, the first rational centre within $a$ times the infimum gives constant $4(a+1)$ in place of 12. In particular the P4 centre inherits the factor $F_n$ of M20.
 
-\claim{The marginal MAP inherits posterior contraction}{FALSE}
-Put $U(\theta)=\|D\theta\|_1$. For an unfloored $\Ga(a,b)$ prior all marginal modes minimize $F(\theta)=L_y(\theta)+(m+a)\log(b+U(\theta))$ and a minimizer exists (\textsf{PROVED}). Here $L_y=Q_y/\sigma_0$ at fixed scale and $L_y=(n+a_\sigma)\log(b_\sigma+Q_y)$ after IG integration. The counterexamples have distinct priors and truths. \src{prop:map}
+\result{M22}{Proposition M22. A marginal MAP inherits contraction}{FALSE}\label{prop:map}\src{prop:map}
+\par\nobreak
+Put $U(\theta)=\|D\theta\|_1$. For an unfloored $\Ga(a,b)$ prior all marginal modes minimize $F(\theta)=L_y(\theta)+(m+a)\log(b+U(\theta))$ and a minimizer exists (\textsf{PROVED}). Here $L_y=Q_y/\sigma_0$ at fixed scale and $L_y=(n+a_\sigma)\log(b_\sigma+Q_y)$ after IG integration. The counterexamples have distinct priors and truths.
 
-\textbf{Gamma.} At fixed scale on B1's zero truth and noise law, all modes have loss at least $n^2$ with probability tending to one. At IG scale, use $\ts_i=(i/n)^r$ and B1's error mixture with Pareto exponent $1/[2(r+4)]$. With probability tending to one every mode lies outside a fixed loss ball about this truth.
+\textbf{Gamma.} At fixed scale on M7's zero truth and noise law, all modes have loss at least $n^2$ with probability tending to one. At IG scale, use $\ts_i=(i/n)^r$ and M7's error mixture with Pareto exponent $1/[2(r+4)]$. With probability tending to one every mode lies outside a fixed loss ball about this truth.
 
-\textbf{Beta-prime and a two-point prior.} With or without truncation below $\ell_n$, the canonical beta-prime marginal density is infinite exactly on $\ker D$ when $m\ge\alpha$. For $\ts_i=(i/n)^r$ these polynomials miss a fixed truth ball. At this truth and with uniform $[-\tau,1-\tau]$ errors, $G_n=(\delta_{\ell_n}+\delta_{\exp(n^2)})/2$ yields posterior contraction at $d_r/n$ for fixed or learned scale, although every mode misses a fixed truth ball for all large $n$.
+\textbf{Beta-prime and a two-point prior.} With or without truncation below $\ell_n$, the canonical beta-prime marginal density is infinite exactly on $\ker D$ when $m\ge\alpha$. For $\ts_i=(i/n)^r$ these polynomials miss a fixed truth ball. At this truth and with uniform $[-\tau,1-\tau]$ errors, $G_n=(\delta_{\ell_n}+\delta_{\exp(n^2)})/2$ yields posterior contraction at $d_r/n$ for fixed or learned scale, although for every data vector every mode misses a fixed truth ball for all large $n$.
 
-\claim{PQTF identity at every local Gamma-prior mode}{PROVED}
+\result{M23}{Proposition M23. PQTF identity at every local Gamma-prior mode}{PROVED}\label{prop:station}\src{prop:station}
+\par\nobreak
 With $\hat\lambda=(m+a)/(b+U(\hat\theta))\le(m+a)/b$, each local minimum $\hat\theta$ of $F$ satisfies
 \[
  \hat\theta\in\operatorname*{arg\,min}_\theta\{Q_y(\theta)+s\hat\lambda U(\theta)\},\qquad
  s=\sigma_0\ \text{(fixed)},\qquad s=\hat\sigma=\frac{b_\sigma+Q_y(\hat\theta)}{n+a_\sigma}\ \text{(IG)}.
 \]
-At fixed scale the coefficient is $O(n)$ for fixed hyperparameters, below the PQTF Theorem 3 benchmark at $V^*=\Theta(1)$, $r\ge2$. With IG integration $\hat\sigma\hat\lambda$ is unbounded over data in general, even at a global mode. \src{prop:station}
+At fixed scale the coefficient is $O(n)$ for fixed hyperparameters, below the PQTF Theorem 3 benchmark at $V^*=\Theta(1)$, $r\ge2$. With IG integration $\hat\sigma\hat\lambda$ is unbounded over data in general, even at a global mode.
+
+\result{M24}{Proposition M24. The expected likelihood-ratio condition}{PROVED}\label{prop:em}\src{prop:em}
+\par\nobreak
+Under A/B, \emph{some} fixed scale satisfies (EM) exactly when $\sup_{i,n}\E e^{t|Z_i|}<\infty$ for some $t>0$; then every sufficiently large scale qualifies. For exact ALD, (EM) holds precisely at $\sigma_0>\sigma_*$. At a \emph{prescribed} scale the following implications apply.
+
+\textbf{Local sufficiency.} If $\Delta_f=\sigma_0\fl-\tau(1-\tau)>0$, then $\E e^{-l_i(z)/\sigma_0}\le e^{-\Delta_f z^2/(4\sigma_0^2)}$ on a common neighbourhood of zero. Local calibration and bounded support can coexist with failure of global (EM) at that scale.
+
+\textbf{Necessary curvature.} Global (EM) implies $\liminf_{z\to0}2\sigma_0\E l_i(z)/z^2\ge\tau(1-\tau)+2\gamma\sigma_0^2$ for each $i,n$. A continuous density at the quantile therefore satisfies $\sigma_0 f_i(\ts_i)>\tau(1-\tau)$. This is an integrated-curvature condition in general. Pointwise density information across an array supplies no common margin interval by itself.
 
 \newpage
-\hd{8. Which priors meet the penalty conditions?}
-\textsf{PROVED}\quad In the table all laws are proper and data-free. L2 is checked at $u=h^r$ for the no-floor rates and at the indicated windows for the floored rates. A dash means that the floored theorem does not apply. L4b always refers to the fixed-scale noise calibration. \src{tab:check1} \src{tab:check2}
+
+\hd{8. Rates for fixed priors and working orders}
+
+\result{M25}{Proposition M25. Working order above the truth}{CONDITIONAL on exact ALD or (EM)}\label{prop:high}\src{prop:high}
+\par\nobreak
+For a sampled BV truth of order $1\le s<r$ and fixed class radius, use $\lambda=cn^{r-1/2}$ or a floored prior with the window in M2(a). Under exact ALD with known or IG scale, or A/B and (EM) at a fixed scale, $\tail(Me^2)\le C/(ne^2)$ with $e^2=n^{-(2s-1)/(2r)}$.
+
+\result{M26}{Proposition M26. Exact rate for a fixed Gamma prior}{PROVED}\label{prop:fg}\src{prop:fg}
+\par\nobreak
+Under independent exact ALD, $V^*\le\bar V$, $\lambda\sim\Ga(a_0,b_0)$ with fixed parameters, and known true or IG scale, put $e^2=(b_0/n)^{1/(r+1)}$, $d=ne^2$. The M14 upper bound is $C/d$ at $\varepsilon_n=e$. Also $\E\Pi(\loss\le c_0 e^2\mid y)\le C/d$, even assuming only $\|D\ts\|_1\le C_0$.
+
+\result{M27}{Proposition M27. Lower bound on a rougher BV class}{PROVED}\label{prop:minimax}\src{prop:minimax}
+\par\nobreak
+Let $r>s\ge1$, $V>0$, with i.i.d.\ standard Gaussian errors at the median. For every randomized estimator and all large $n$, some order-$s$ BV truth of radius $V$ has $\Prob\{\Delta_n^2(\hat\theta-\ts)\ge c n^{-2s/(2s+1)}\}\ge1/8$. This excludes the working rate $d_r/n$ uniformly on that class.
+
+\result{M28}{Proposition M28. Faster rate on the full BV class}{FALSE under the stated window mass}\label{prop:knot}\src{prop:knot}
+\par\nobreak
+For $1\le s\le r$ sample the unit knot $(x-1/2)_+^{s-1}/(s-1)!$ (the unit step at $s=1$). Under exact ALD at known or IG scale put $h=n^{(2s-1)/(2s)}$. If $G_n([h^r,2h^r])\ge e^{-C_wn/h}$, then $\E\Pi(\loss\le c_0/h\mid y)\le Ch/n$. At $s=r$, $1\le V^*\le C_r$. The class in the negative claim must contain this knot.
+
+\result{M29}{Proposition M29. The Gamma cap}{PROVED}\label{prop:cap}\src{prop:cap}
+\par\nobreak
+For $\lambda\sim\Ga(a_0,b_0)$ let $A_n=a_0+n-r$. Given $\theta,y,\sigma$, $\lambda\sim\Ga(A_n,b_0+\|D\theta\|_1)$. For any data, at fixed or learned scale,
+\[
+\E(\lambda\mid y)=A_n\E[(b_0+\|D\theta\|_1)^{-1}\mid y]\le A_n/b_0,\quad
+\Pi(\lambda\ge cn^{k+1/2}\mid y)\le e^{-A_n(x-1-\log x)}
+\]
+for $c>0$ with $x=b_0cn^{k+1/2}/A_n>1$ (the restriction applies to the tail). At fixed $b_0$ and $a_0=O(n)$, $\lambda/n^{k+1/2}\to0$ in posterior probability. This last conclusion is asymptotic. The cap gives no finite-sample slope for raw penalties.
+
+\result{M30}{Proposition M30. True smoothness and working order}{PROVED}\label{prop:bv}\src{prop:bv}
+\par\nobreak
+For an order-$s$ BV truth of radius $V$, $r=s$ gives $V^*\le C_rV$, and $r<s$ gives $V^*\le\|f^{(r)}\|_\infty$, which can depend on the polynomial part. If $r>s$ the knot $(x-1/2)_+^{s-1}$ (step at $s=1$) gives $V^*\asymp n^{r-s}$ along even $n$.
+
+\result{M31}{Proposition M31. The fixed rule}{PROVED}\label{prop:q1}\src{prop:q1}
+\par\nobreak
+Every fixed $c>0$ and working $k\ge1$ give the M2(a) bound under A/B, $V^*\le\bar V$ at each fixed $\sigma_0>0$ for $\lambda=cn^{k+1/2}$. Only the bound's constants and onset need class and margin information.
+
+\newpage
+
+\hd{9. Which priors meet the penalty conditions?}
+
+\textsf{PROVED}\quad In the table all laws are proper and data-free. L2 is checked at $u=h^r$ for the no-floor rates and at the indicated windows for the floored rates. A dash means that the floored theorem does not apply. L4b always refers to the fixed-scale noise calibration. For Gg and Ggf, the mean before truncation is $cn^{r-1/2}$ as in Lemma 1. \src{tab:check1} \src{tab:check2}
 
 \begin{center}
 {\small\setlength{\tabcolsep}{4.2pt}\renewcommand{\arraystretch}{1.34}
@@ -242,10 +367,12 @@ Beta-prime $(1,1,1)$ & Yes & Yes, $r\log h+O(1)$ & No, full support & ---\\
 $\lambda/n^r\sim\Ga(a,b)$ & Yes & Yes, mass $\asymp(h/n)^{ra}$ & No, full support & ---\\
 Any law on $[\ell_n,\infty)$ & Yes & Depends on target mass & Yes, support & Depends on law\\
 Air $\Ga(n,b_0)$ & Yes & Only near $n/b_0$ (see below) & No, full support & ---\\
+Gg, $a_n\ge c_a n$ & Yes & Only $h^r=n^{r-1/2}$ rows & No, full support & ---\\
 \midrule
 P1, fixed Gamma floored & Yes & Yes at floor order only & Yes, truncated & Vacuous at floor order\\
 P2, rescaled Gamma floored & Yes & Yes, covered upper windows & Yes, truncated & L4b at fixed scale\\
 P3, joint beta-prime floored & Yes & Yes, covered upper windows & Yes, truncated & L4b at fixed scale\\
+Ggf, Gg floored & Yes & Yes at floor order & Yes, truncated & Vacuous at floor order\\
 P4, truncated Gamma on $K$ & Yes & Yes, $B=O(\beta_n)$ & Yes, $K$ capped & L4a/a$'$ at threshold\\
 \bottomrule
 \end{tabular}}
@@ -254,10 +381,47 @@ P4, truncated Gamma on $K$ & Yes & Yes, $B=O(\beta_n)$ & Yes, $K$ capped & L4a/a
 
 \textbf{Floored laws.} A floor excludes every window strictly below it. For an arbitrary law above it, check the mass of the actual floor-order or higher window. A fixed law for $\lambda/\ell_n$ supplies \emph{some} fixed-width multiplicative floor-order window. An atom at a higher target can supply its window mass. For P1 and $y/x>1$ fixed, $x=\ell_n$, the Gamma survival ratio is $\le C e^{-b_0(y-x)}$ eventually, so the fixed-scale spread bound applies. For P2 and P3 the floor-order window with $\kappa'>\kappa$ and the adaptive upper windows are covered. For P3, $q=2$, $2\ell_n\le\lambda^*\le n^r$, $ne_o^2\ge(\log n)^2$ suffice. Neither P2 nor P3 provides the triggered exponential tail in general. \src{prop:B} \src{prop:tlg} \src{tab:check1}
 
-\textbf{P4 constants.} At the three adaptive targets, the proved fixed-scale choices are $B=3\beta_n$ and $b=\beta_n/2$. At learned scale use $B=C_{v,r}\beta_n$, $b=\beta_n/2$, $C_G=2^{v+1}$. Take $A$ large enough in either case. The rate threshold and the growing-rate range are given on page 2. \src{cor:A2} \src{cor:A2L}
+\textbf{P4 constants.} At the three adaptive targets, the proved fixed-scale choices are $B=3\beta_n$ and $b=\beta_n/2$. At learned scale use $B=C_{v,r}\beta_n$, $b=\beta_n/2$, $C_G=2^{v+1}$. Take $A$ large enough in either case. See M19 and M20 for the thresholds and size conditions.
 
-\textbf{Sampler qualification.} With or without P3's joint floor, $b\mid\lambda\sim\Ga(a+\alpha,\beta+\lambda)$ and $\lambda\mid b,\theta\sim\Ga(a+m,b+U(\theta))$, truncated in P3. The conditional interweaving step holds $b$ fixed. A marginal $\lambda$ move requires an immediate $b\mid\lambda_{\rm new}$ refresh and respects P3's floor. For P4 the log-penalty conditional is strictly concave and proper when $U(\theta)>0$, posterior almost surely. Initialize that update with $U(\theta)>0$. \src{prop:gibbs}
+\result{M32}{Proposition M32. Sampler conditionals}{PROVED}\label{prop:gibbs}\src{prop:gibbs}
+\par\nobreak
+With $z_i$ the augmented ALD variables, put $\psi_\tau=(1-2\tau)/[\tau(1-\tau)]$, $\omega_\tau^2=2/[\tau(1-\tau)]$, $w_i=(\omega_\tau^2\sigma z_i)^{-1}$ and $\tilde y_i=y_i-\psi_\tau z_i$. The trend density is proportional to $\exp[-\frac12\sum_i w_i(\theta_i-\tilde y_i)^2-\lambda U(\theta)]$.
+The conditional $1/z_i$ is inverse Gaussian with mean $[\tau(1-\tau)|y_i-\theta_i|]^{-1}$ and shape $[2\tau(1-\tau)\sigma]^{-1}$. At equality use $z_i\sim\Ga(1/2,[4\tau(1-\tau)\sigma]^{-1})$. The augmented IG scale has shape $a_\sigma+3n/2$ and rate $b_\sigma+\sum_i[z_i+(y_i-\theta_i-\psi_\tau z_i)^2/(2\omega_\tau^2z_i)]$. After integrating out $z$, it is $\IG(a_\sigma+n,b_\sigma+Q_y(\theta))$.
 
-\hd{9. Meng's question}
-\textbf{Partly true.} The PQTF Theorem 3 threshold for its multiplier depends on $V^*$. The deterministic Bayesian rule $\lambda=cn^{r-1/2}$ can use any fixed $c>0$ without knowing $V^*$. Its guarantee assumes bounded $V^*$ at the chosen order, and its fixed-scale posterior retains floor-order spread even on polynomials. With a prior on $\lambda$, one fit adapts to unknown BV order $s\le r$ without a floor under exact ALD, or conditionally at a fixed scale satisfying (EM). Under general A/B and (M), floored P4 adapts the trend on the stated subclasses. Its fixed rate needs a noise threshold, while its growing rate is oracle-free at a factor $\beta_n$. The user still chooses $k$. Ratios of the stored raw penalties to a comparison target describe the fits. They establish neither a smoothing error nor localization of $\lambda$. The oracle-free PQTF rate for a posterior centre on the full BV class remains open. \src{sec:stored} \src{prop:q1} \src{prop:B} \src{cor:A2L} \src{cor:rates} \src{prop:knot}
+With or without P3's joint floor, $b\mid\lambda\sim\Ga(a+\alpha,\beta+\lambda)$ and $\lambda\mid b,\theta\sim\Ga(a+m,b+U(\theta))$, truncated in P3. The conditional interweaving step holds $b$ fixed. A marginal $\lambda$ move requires an immediate $b\mid\lambda_{\rm new}$ refresh and respects P3's floor. For P4 the log-penalty conditional is strictly concave and proper when $U(\theta)>0$, posterior almost surely. Initialize that update with $U(\theta)>0$.
+
+For a Gamma prior of shape $a$, rate $b$, use $\lambda\mid\theta\sim\Ga(a+m,b+U(\theta))$, with the floor when present. In the interweaving update, for $p$ the projection of $\theta$ onto $\ker D$, $\theta' = p+(\lambda/e^\eta)(\theta-p)$. The log conditional of $\eta$ is the log prior at $e^\eta$ plus $\eta-\frac12\sum_iw_i(\tilde y_i-\theta_i')^2$ on the allowed support (up to a constant).
+
+\newpage
+
+\hd{10. Open questions}
+
+\claim{O1. Sharp fixed-scale calibration}{OPEN}
+P2 and P3 satisfy M4 at fixed scale under L4b. For i.i.d.\ noise with differentiable CDF and density $f_0$ at its quantile, strict slack $\sigma_0f_0>\tau(1-\tau)$ yields a local margin after shrinking the interval. The conjectured threshold $\tau(1-\tau)/(\sigma_0 f_0)=2r$ needs sharp two-sided evidence bounds. \src{sec:open} \src{prop:em}
+
+\claim{O2. Learned scale under A/B}{OPEN}
+
+(i) The faster learned-scale rows remain open under A/B for P2 and P3. M5 already gives floor-order trend consistency under (M); an i.i.d.\ finite-mean loss law of large numbers and M9(b) then localize the scale qualitatively. A quantitative tail on a suitable scale interval and control of under-smoothing within it remain open. The calibrated bounded example has only an unproved outline for the quantitative interval.
+
+(ii) Fixed infinite-mean laws with lighter tails than M7, (iii) the sharp expected-tail requirement for an individual finite-mean law, and (iv) learned scale without a floor in the non-ALD simulation designs (Gaussian, mixed-normal and Beta) remain open. \src{sec:open} \src{prop:scaleid} \src{cor:A1L}
+
+\claim{O3. The full BV class}{OPEN}
+At a single working-order knot, exact ALD and $G_n([n^{r-1/2},2n^{r-1/2}])\ge e^{-Cd_r}$ imply spread at least of order $d_r/n$. Thus the faster PQTF exponent $2r/(2r+1)$ for the posterior on a class containing this knot is \textsf{FALSE} for these priors. Thin windows, non-ALD noise and the error of a posterior centre remain open. \src{prop:knot} \src{sec:open}
+
+\claim{O4. Working order too high}{OPEN}
+For BV order $s<r$, $V^*$ can grow as $n^{r-s}$. Under A/B the floored localization and faster rough-truth rates remain open. Under exact ALD (known or IG scale) or A/B and (EM) at fixed scale, a deterministic $\lambda=cn^{r-1/2}$ or an L3 prior with the M2(a) window gives squared rate $n^{-(2s-1)/(2r)}$ \textsf{(CONDITIONAL)}. \src{prop:high} \src{prop:bv} \src{sec:open}
+
+\claim{O5. Minimal sufficient floor}{OPEN}
+Between the logarithmic exclusion in M11(c) and $\ell_n$, uniform localization at fixed scale is unresolved. Removing the floor for P4 under A/B also needs control of the small-penalty evidence. \src{sec:open}
+
+
+\claim{O6. Necessity of L2}{Settled in general (FALSE); OPEN in restricted forms}
+M13 disproves unrestricted necessity under exact ALD. Open questions are necessity within fixed or one-parameter prior families and necessity of a relative window condition for components carrying a non-negligible share of evidence. \src{sec:open} \src{prop:L2nn}
+
+\claim{O7. Marginal mode with bounded moments}{OPEN}
+\par\nobreak
+The risk of the Gamma-prior mode at its selected penalty remains open. After IG integration, the effective coefficient also needs control. \src{prop:station} \src{sec:open}
+
+\hd{Meng's question}
+\textbf{Partly true.} For fixed working order $k$ and bounded $V^*$ at that order, any fixed $c>0$ gives the deterministic floor-order rate at $\lambda=cn^{k+1/2}$. P1 and P2 retain that rate under A/B at fixed scale, and M5 gives its sampled-scale counterpart. The PQTF benchmark for its penalty depends on $V^*$. At a single quantile, a prior satisfying L1--L2 on the stated no-floor rows adapts across BV orders $s\le r$ under exact ALD, or conditionally under (EM) at a fixed scale. M13 gives a separate exact-ALD example. Under A/B and (M), unimplemented P4 covers the specified subclasses for bounded working-order $V^*$; the fixed rate needs a noise threshold, and the growing rate multiplies every squared radius by $\beta_n$ with the onset in M20. The user still chooses $k$. The full-class PQTF rate for a posterior centre remains open. Stored penalties are under re-examination. \src{sec:stored} \src{prop:q1} \src{cor:rates} \src{prop:knot}
 \end{document}
