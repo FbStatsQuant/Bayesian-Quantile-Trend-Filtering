@@ -118,7 +118,7 @@ If Fable's completion does not wake the new session, check whether `drafts/A1_fa
    - Then a fresh Fable CP judge, briefed with `JUDGE_BRIEF.md`, output to `rounds/R1/rulings.md`.
    - The advisers fix every substantiated claim.
    - Repeat until a round has zero substantiated claims. Report each round, including the λ-conditions table status.
-4. **Thu 12-03 evening:** status note to HQ, whatever stands.
+4. **Thu 12-03 evening:** status note to HQ, whatever stands. Item for it (HQ wording, 2026-12-03): the VS n = 4000 cell is a diagnostic at the paper's settings, not a published result (the paper's simulations are n = 500). It shows the published sampler would understate uncertainty at large n. The only large-n result in the paper is SPod (n = 8640), which is held. The n = 500 interior results are close to clean (D2).
 5. **Final deliverable:** statements, full proofs, the judge's log of the clean round, and a plain-language summary for Felipe via HQ.
 6. **E-21 liaison:** Engineering is piloting the beta-prime hierarchy at (1, 1, 1000) and (1, 1, 1) against Gamma(1, 1e-3). Answer HQ or Engineering questions on hyperparameters and designs. Results are evidence for Claim 9 (non-ALD designs, OPEN).
 
