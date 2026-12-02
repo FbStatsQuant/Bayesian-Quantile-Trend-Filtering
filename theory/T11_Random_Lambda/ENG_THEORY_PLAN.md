@@ -253,3 +253,4 @@ Also predicted:
   - **Initialisation:** λ_init ≥ ℓ_n.
   - **Tests:** an n = 4–5 reference with a binding floor, plus WRONG controls (no truncation in ASIS).
   - **Report:** the fraction of λ draws at the floor.
+- 2026-12-03 ~01:40Z: v4.2, under the Large Prior template (Felipe, a2ea5b1). The headline theorem is now thm:A/cor:A1 at FIXED σ for P1/P2, under A/B alone. Added the optional arm **V-a′**: P2 (κ = 1e-4) with σ FIXED at a conservative value, on VS and S with Gaussian noise. It checks the headline theorem directly; V-a, with σ sampled, is the practical-implementation check. Prediction ≈ −5/6. Suggested size: 2 truths × n ∈ {250, 1000} × 3 reps = 12 fits. Engineering should report the σ₀ it uses. Its value is free in theory; take it near the mean check loss of the design, or larger.
