@@ -274,3 +274,12 @@ Also predicted:
   - The published fits all used adapt_all = TRUE, gain 1, adapt_kappa = 0.6 and δ ∈ [1e-8, 100]. The acceptance target is 0.50, except the October extreme-individual package, which uses 0.55 (as in tab:pmala_settings). κ = 3 is fixed.
   - The slope arms run frozen δ, per the HQ adoption, plus one adapt_all = TRUE cell per arm.
 - 2026-12-03 ~03:00Z: HQ approved the §13 structure, and **V-a′ is APPROVED as part of the first pilot**. The first pilot is now the §F.1 set (48 fits), plus V-a′ (12 fits), plus the F.3 exact-ALD arm (24 fits). It runs after the powered floor-binding test (ordered) and the frozen 10(g) rerun (job 3037697).
+- 2026-12-03 ~03:15Z: **Cap diagnostic D2** (one cell: E-14 S/Beta/τ = .05/seed 1, n = 500, G prior with b0 = 5e-4, published adaptation). **Theory's reading:**
+  - The cap cripples θ mixing: θ ESS 18 against 3355 per 20k.
+  - It leaves λ's level unchanged: λ̃ 2.75e4 against 2.83e4.
+  - So for the paper's Gamma prior at this cell, the stored-λ LEVEL is not a mixing artefact; only θ-level inference was. This bears on the n^{2.5} question:
+    - under G, λ̃ ≈ 2.8e4 at n = 500, against n^{2.5} = 5.6e6, i.e. c ≈ 5e-3;
+    - prop:cap bounds G's conditional mean of λ by (a0 + m)/b0 ≈ 1e6 here, so G's posterior λ cannot reach n^{2.5} order at this n;
+    - the large λ (1e6–4e7) in the recovered pilots came from the hierarchical BP prior, not G.
+  - **Suggested wording for HQ:** "under the paper's Gamma prior, posterior λ is far below n^{2.5} (one cap-fix cell: ≈2.8e4 against 5.6e6 at n = 500); hierarchical priors reach much larger λ; the n^{2.5} recollection depends on the prior and is not supported for the current one." This is one cell, and HQ owns the Friday wording.
+  - N2's κ calibration: still PROVISIONAL, since this is one cell and one design.
