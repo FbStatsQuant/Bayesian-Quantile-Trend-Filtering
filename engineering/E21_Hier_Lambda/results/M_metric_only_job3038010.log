@@ -1,0 +1,11 @@
+# Metric-only add-on (HQ 12-02, Astra finding 3): cf_mode = 2 (uncapped square-root metric, NO line draws) on the same data, seeds and settings as D (3037642, adapt_all = TRUE) and R2 (3037681, adapt_all = FALSE, lambda fixed). Runner capdiag_run.R (5287ee6). NOTS array 3038010; CPU 2:32 / 23:23 / 6:12 / 6:12; MaxRSS 0.60 / 2.76 / 0.88 / 0.88 GB.
+S_Beta_t05_s001 cf=2 adapt_all=TRUE | 137 s | acc 0.506 | delta 0.104 | lambda~ 2.82e+04 | theta ESS thin med 90.9 p05 63.8 | full med 99 p05 72 | ||Dth|| ESS 846 | loglik ESS 221 | lambda ESS 874 | mse 7.37e-05
+VS_Normal_t50_s001_n4000 cf=2 adapt_all=TRUE | 1324 s | acc 0.496 | delta 0.0221 | lambda~ 4.56e+04 | theta ESS thin med 22.6 p05 15.4 | full med 24 p05 17 | ||Dth|| ESS 153 | loglik ESS 39 | lambda ESS 144 | mse 0.00213
+VS_Normal_t50_s001_n1000_fix1e4 cf=2 adapt_all=FALSE | 351 s | acc 0.529 | delta 0.0545 | lambda~ 1e+04 | theta ESS thin med 47.1 p05 32.9 | full med 48 p05 35 | ||Dth|| ESS 63 | loglik ESS 100 | lambda ESS 20000 | mse 0.00302
+VS_Normal_t50_s001_n1000_fix1e5 cf=2 adapt_all=FALSE | 351 s | acc 0.503 | delta 0.0605 | lambda~ 1e+05 | theta ESS thin med 51.3 p05 33.9 | full med 51 p05 39 | ||Dth|| ESS 67 | loglik ESS 43 | lambda ESS 20000 | mse 0.0197
+# Attribution, theta ESS full median per 20k draws (cap = cf 0 / metric only = cf 2 / metric + 40 lines = cf 1), seconds per fit in brackets:
+#   S Beta tau .05 n 500 (adapt TRUE):      18 [148] /  99 [137] / 3355 [257]
+#   VS Normal n 4000 (adapt TRUE):          10 [1172] / 24 [1324] /  119 [2148]
+#   VS Normal n 1000, lambda 1e4 (frozen):  38 [309] /  48 [351] / 2159 [542]
+#   VS Normal n 1000, lambda 1e5 (frozen):   6 [309] /  51 [351] / 2340 [536]
+# Reading: the metric alone gives 1.3-8.5x; the line draws carry almost all of the gain (45-57x over metric only at n <= 1000, 5x at n = 4000).
