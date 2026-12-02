@@ -303,3 +303,15 @@ Sol never rules on correctness and never replaces the Fable judge.
   - All three confirm lem:grow(c) and the onset arithmetic.
   - The THEOREM_SHEET_v2 resync is done and verified (b7447ba): labels match, it ends cleanly, no disagreements.
   - **The judge is briefed**, and asked to separate a defect from an optional further result.
+- **~21:30Z: R3 rulings** (`rounds/R3/rulings.md`): **3 substantiated / 7 nitpick / 0 already known. R3 is NOT clean.**
+  - All three survivors are minor and sentence-level, five sentences in all:
+    - F1: two leftover "exactly", finishing R2 Fix 11;
+    - F2: the polynomial-truth sentence must be scoped to beta-prime;
+    - A1: l.1236 wrongly denies a lower bound under A/B.
+  - No proof, displayed statement or label is touched. lem:grow(c), the onset arithmetic and B_S(VS) stand.
+  - Astra's other majors, A2–A4, were ruled nitpicks: they are further results. The text's "is not proved" stays true.
+    - **A2 (Gg with σ sampled, Thm 1 rate on the paper's designs, no floor)** was checked step by step by the judge and bears on G1/G2. It goes to HQ as a candidate result, not added now.
+  - **The head's decisions:**
+    - no new statements (Fix 3's optional bound is not added);
+    - adopt the cheap advisories F3, A7, A5 and A6.
+- **R4 adviser phase for R3 started** (`rounds/R3/PROPOSAL_TASK.md`): a small, surgical pass, with both advisers blind. Then Sol, unification, R4.
