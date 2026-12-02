@@ -19,3 +19,9 @@ example : JointStatementScale := joint_theorem_scale
 
 #print axioms joint_theorem
 #print axioms joint_theorem_scale
+
+/-! Non-vacuity (`BQTF/NonVacuity.lean`): the hypotheses of both theorems hold for uniform data
+with a constant trend, and the two theorems apply to that example. -/
+
+#print axioms NonVacuity.main_theorem_uniform
+#print axioms NonVacuity.joint_theorem_uniform

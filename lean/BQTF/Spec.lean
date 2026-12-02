@@ -74,7 +74,7 @@ def postWeight (τ σ lam : ℝ) (k n : ℕ) (y θ : Fin n → ℝ) : ℝ≥0∞
 def posterior (τ σ lam : ℝ) (k n : ℕ) (y : Fin n → ℝ) : Measure (Fin n → ℝ) :=
   (∫⁻ θ, postWeight τ σ lam k n y θ)⁻¹ • volume.withDensity (postWeight τ σ lam k n y)
 
-/-! ## The joint (non-crossing) posterior — for Theorem `thm:joint` (statement added later) -/
+/-! ## The joint (non-crossing) posterior — for Theorem `thm:joint` -/
 
 /-- The ordering set `𝒞 = {Θ = (θ_1, …, θ_J) : θ_{i1} ≤ ⋯ ≤ θ_{iJ} for every i}`
 (eq. `joint_order`, weak inequalities). Here `Θ j = θ_j`. -/
@@ -179,7 +179,8 @@ def MainStatementScale : Prop :=
         ∀ (μ : Fin n → Measure ℝ) (θs : Fin n → ℝ), DataHyp k n τ μ θs L fl fu Vb →
           MainConclusion k n τ σ₀ (lamSeq c k n) μ θs M C
 
-/-! ## Theorem `thm:joint` (Theorem 2; skeleton draft, pending the Astra statement audit)
+/-! ## Theorem `thm:joint` (Theorem 2; statements approved by the Astra audit of 2026-11-25,
+`notes/reviews/Thm2Skeleton_Astra_2026-11-25.md`)
 
 Levels are indexed by `Fin J` (`0, …, J−1`; the paper uses `1, …, J`). A joint trend is
 `Θ : Fin J → Fin n → ℝ` with `Θ j = θ_j`, so `Θ j i = θ_{ij}` (as in `orderSet`). -/

@@ -132,3 +132,17 @@ These are all the differences, each with its direction. "Safe" means that the Le
 | D10 | (Intermediate lemmas.) The constants of Lemma evid and Prop. prior (C_E, C_pr) are existential in `denominator` and `prior_mass`, not the paper's explicit formulas. The proof sets C_E = (5/4)C₁ + 1 + C_pr. The quad-shift coefficient is H = (1 + K_max/2)/(1 − e^{−2}), not the paper's eventual c_K ≤ 2. | Safe for thm:main and thm:joint, whose constants are existential. The intermediate lemmas are weaker than the paper's explicit versions; the paper's explicit constants are correct (Denominator review 2026-11-26). |
 | D11 | (Theorem 2.) Lemma gap is `level_gap_of_assB`. It proves the grid form for probability laws and their quantiles, under Assumption B with L > 0 and f̄ > 0. Any lower bound gmin on the adjacent spacings gives min(L, gmin/f̄), and for J ≥ 2, choosing the minimum spacing gives exactly the paper's g₀. Its coordinatewise core is `quantile_gap`. `level_gap` is the wrapper under the joint hypotheses (`DataHyp`). | Equivalent to Lemma gap (Gap review 2026-11-26; polish audit 2026-11-26). |
 | D12 | (Theorem 2.) Lemma sup, at unit scale, is `supNorm_concentration_events`. It proves the posterior tail bound and the complement-probability bound on the named event `OmegaG … ∩ OmegaE … CE` (the paper's Ω_G ∩ Ω_E), for suitable positive C_I and C_E and all sufficiently large n. `supRad_tendsto` and `etaSeq_tendsto` give the two limits. The wrapper `supNorm_concentration` keeps the existential-event interface that the joint proof uses downstream. The constants are chosen inside the theorem, so they are not tied to separately preselected interpolation or denominator witnesses. | Matches Lemma sup on the named event (polish audit 2026-11-26). The existential wrapper is sufficient for thm:joint (J4/J5 review 2026-11-26). |
+
+## 5. Non-vacuity
+
+The hypotheses are not contradictory. [`BQTF/NonVacuity.lean`](../BQTF/NonVacuity.lean) proves this for every n (added 2026-12-02).
+
+**The example.** Every y_i is uniform on [0, 1], at a level τ ∈ (0, 1). The target is the constant trend θ*_i = τ, whose total variation is 0. F(t) = t on [0, 1], so A and B hold with f̲ = f̄ = 1 for any L ≤ min(τ, 1 − τ).
+
+**What is proved.**
+- `dataHyp_unif`: `DataHyp` holds for this example.
+- `main_hyps_satisfiable`: the hypotheses of Theorem 1 at k = 1, τ = 1/2, L = 1/4, V̄ = 0.
+- `levelGrid_tauGrid` and `joint_hyps_satisfiable`: the hypotheses of Theorem 2 at J = 2, τ = (1/4, 3/4), gmin = 1/2.
+- `main_theorem_uniform` and `joint_theorem_uniform`: the two theorems applied to the example.
+
+The module is a check on the statements. The proofs of the theorems do not use it.

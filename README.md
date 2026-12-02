@@ -99,7 +99,7 @@ The four statements are collected in [`lean/BQTF/Spec.lean`](lean/BQTF/Spec.lean
 ### Why you can trust it
 
 - **No `sorry`.** Nothing is left unproved.
-- **Standard axioms only.** `#print axioms` on each of the four theorems lists `propext`, `Classical.choice` and `Quot.sound`, the three axioms of ordinary mathematics in Lean, and nothing else. This was last checked, with a full build and the source scan, at commit f64025a. No Lean source, lakefile, manifest or toolchain file has changed since.
+- **Standard axioms only.** `#print axioms` on each of the four theorems lists `propext`, `Classical.choice` and `Quot.sound`, the three axioms of ordinary mathematics in Lean, and nothing else. This was last checked on 2026-12-02, with a clean full build, the axiom check and the source scan, on the sources listed in `lean/SHA256SUMS.txt` ([build record](lean/notes/builds/2026-12-02_PC.md)).
 - **The statements are pinned.** [`lean/AxiomCheck.lean`](lean/AxiomCheck.lean) contains lines such as `example : MainStatement := main_theorem`. They compile only if each theorem has exactly the type written in `Spec.lean`, so a proof of something weaker cannot pass under the same name.
 - **Independent final audit: CLEAN.** A reviewer who wrote none of the proofs compared the four compiled statements with the paper, hypothesis by hypothesis, and reran the axiom check and the source scan. The verdict: all four Lean statements imply their paper counterparts, with no gap in any of them.
 - **Every module was reviewed.** Every source file is covered by a dated code review in [`lean/notes/reviews/`](lean/notes/reviews), written by a reviewer who did not write that file. The statements were audited separately, in [`lean/notes/audits/`](lean/notes/audits). Every finding was ruled on.
@@ -150,9 +150,9 @@ sha256sum -c SHA256SUMS.txt     # the Lean sources are the ones we checked
 
 With the prebuilt Mathlib, `lake build` takes about 15–20 minutes on 3 cores.
 
-Note (2026-12-02): the full build and the axiom check were last run on the Owls server, at commit f64025a. Owls has been down since 2026-12-02, and the project PC has no Lean toolchain, so no machine can currently rebuild the proofs. `sha256sum -c` needs no toolchain, and it passes on every platform: `lean/.gitattributes` keeps the Lean sources at LF line endings.
+On an 8-core Windows PC it takes about 11 minutes, after a 12-minute `lake exe cache get` ([build record](lean/notes/builds/2026-12-02_PC.md), 2026-12-02). `sha256sum -c` needs no toolchain, and it passes on every platform: `lean/.gitattributes` keeps the Lean sources at LF line endings.
 
-The third command should print four lines, each ending in `[propext, Classical.choice, Quot.sound]`.
+The third command should print six lines, one for each of the four theorems and two for the non-vacuity checks, each ending in `[propext, Classical.choice, Quot.sound]`.
 
 ### Module map
 
@@ -173,6 +173,7 @@ A rough map of `lean/BQTF/`:
 | Files | Content |
 |---|---|
 | `Spec.lean` | The four statements and the definitions they use |
+| `NonVacuity.lean` | A check on the statements: uniform data with a constant trend satisfy every hypothesis of both theorems, and the theorems apply to them |
 | `Basic.lean`, `Coord.lean` | Norms, the prior in difference coordinates; the posterior as a ratio and its properness (Lemma coord) |
 | `CheckLoss.lean` | The check loss and its moments (Lemma check) |
 | `Gram.lean`, `Falling.lean`, `Smooth.lean`, `Interp.lean`, `SplineApprox.lean` | The polynomial Gram constant (g_r > 0), falling factorials, the smoothed truth (Lemma smooth), the interpolation inequality, spline approximation (Lemma F) |
@@ -239,7 +240,7 @@ cd applications/Growth && Rscript Growth_plots_k2.R    # a few seconds; overwrit
 cd lean
 lake exe cache get              # prebuilt Mathlib; without it Mathlib compiles for hours
 lake build                      # about 15-20 min on 3 cores; ends with "Build completed successfully"
-lake env lean AxiomCheck.lean   # four lines, each ending in [propext, Classical.choice, Quot.sound]
+lake env lean AxiomCheck.lean   # six lines (4 theorems, 2 non-vacuity checks), each ending in [propext, Classical.choice, Quot.sound]
 sha256sum -c SHA256SUMS.txt     # the Lean sources are the ones we checked
 ```
 

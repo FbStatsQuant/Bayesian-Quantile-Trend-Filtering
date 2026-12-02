@@ -40,7 +40,7 @@ The pin is the same as Large Prior's:
 
 `lake exe cache get` works with this pin: see the "Cache check" section at the end.
 
-*Note, 2026-12-02: Owls has been down since 2026-12-02, and the project PC has no Lean toolchain. The Owls rules below are kept as the record of how the proofs were built.*
+*Note, 2026-12-02: Owls has been down since 2026-12-02. The project PC now has the pinned toolchain and builds the project (`notes/builds/2026-12-02_PC.md`). The Owls rules below are kept as the record of how the proofs were built. The `NonVacuity` module planned below was added on 2026-12-02, with uniform noise; `Sanity` was not written.*
 
 Builds run on Owls only through `owls_run`:
 - at most 2–3 concurrent Lean builds, each `-j 2`–`4`;

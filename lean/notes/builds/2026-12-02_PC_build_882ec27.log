@@ -1,0 +1,82 @@
+# lake build at 882ec27, 2026-12-02T18:07:32Z, Lean (version 4.35.0-rc2, x86_64-w64-windows-gnu, commit 11acb17ec6b07a8f9e9173e6845197929540936b, Release)
+✔ [8931/8988] Built BQTF.Prob.EfronStein (39s)
+✔ [8932/8988] Built BQTF.Spec (42s)
+✔ [8933/8988] Built BQTF.Lin.EckartYoung (43s)
+✔ [8934/8988] Built BQTF.Scale.Posterior (31s)
+✔ [8935/8988] Built BQTF.Basic (31s)
+✔ [8936/8988] Built BQTF.Shift.PrekopaLaplace.BrunnMinkowski (104s)
+✔ [8937/8988] Built BQTF.Lin.GaussianSmallBall (105s)
+✔ [8938/8988] Built BQTF.Scale.Data (37s)
+✔ [8939/8988] Built BQTF.Prob.Contraction.Cube (37s)
+✔ [8940/8988] Built BQTF.Asym.Rates (38s)
+✔ [8941/8988] Built BQTF.Asym.Laplace (40s)
+✔ [8942/8988] Built BQTF.Shift.Rademacher (40s)
+✔ [8943/8988] Built BQTF.Prob.Symmetrization (41s)
+✔ [8944/8988] Built BQTF.Asym.Vector (45s)
+✔ [8945/8988] Built BQTF.Shift.PrekopaLaplace.Slice (46s)
+✔ [8946/8988] Built BQTF.Prob.Contraction.Compare (35s)
+✔ [8947/8988] Built BQTF.Lin.LaplaceMixture (40s)
+✔ [8948/8988] Built BQTF.Falling (47s)
+✔ [8949/8988] Built BQTF.Gram (51s)
+✔ [8950/8988] Built BQTF.Shift.PrekopaLaplace.OneDim (49s)
+✔ [8951/8988] Built BQTF.CheckLoss (58s)
+✔ [8952/8988] Built BQTF.Asym.ShellRates (36s)
+✔ [8953/8988] Built BQTF.Prob.Contraction (35s)
+✔ [8954/8988] Built BQTF.Shift.PrekopaLaplace.Tensor (34s)
+✔ [8955/8988] Built BQTF.Asym.CheckIntegrals (32s)
+✔ [8956/8988] Built BQTF.Coord (41s)
+✔ [8957/8988] Built BQTF.Joint.Gap (33s)
+✔ [8958/8988] Built BQTF.Concentration (46s)
+⚠ [8959/8988] Built BQTF.Shift.PrekopaLaplace (40s)
+warning: BQTF/Shift/PrekopaLaplace.lean:28:17: Variable name `hs₀` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hs₀
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: BQTF/Shift/PrekopaLaplace.lean:28:32: Variable name `hs₁` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hs₁
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [8960/8988] Built BQTF.Asym.LocalGeometry (38s)
+✔ [8961/8988] Built BQTF.Shift.LaplaceMeasure (39s)
+✔ [8962/8988] Built BQTF.Joint.Product (48s)
+✔ [8963/8988] Built BQTF.Interp (67s)
+✔ [8964/8988] Built BQTF.Smooth (71s)
+✔ [8965/8988] Built BQTF.Shift.SliceBounds (37s)
+✔ [8966/8988] Built BQTF.Shift.ScalarBounds (37s)
+✔ [8967/8988] Built BQTF.Joint.Conditioning (32s)
+✔ [8968/8988] Built BQTF.SplineApprox (81s)
+✔ [8969/8988] Built BQTF.Asym.LocalMass (33s)
+✔ [8970/8988] Built BQTF.QuadShift (41s)
+✔ [8971/8988] Built BQTF.SmallBall (60s)
+✔ [8972/8988] Built BQTF.Asym.LocalRates (61s)
+✔ [8973/8988] Built BQTF.Width (79s)
+✔ [8974/8988] Built BQTF.Score (80s)
+✔ [8975/8988] Built BQTF.Prior.Geometry (28s)
+✔ [8976/8988] Built BQTF.Prior.Window (31s)
+✔ [8977/8988] Built BQTF.PriorMass (25s)
+✔ [8978/8988] Built BQTF.Denominator (36s)
+✔ [8979/8988] Built BQTF.Localization (48s)
+⚠ [8980/8988] Built BQTF.Joint.SupNorm (26s)
+warning: BQTF/Joint/SupNorm.lean:64:56: Variable name `hc` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hc
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [8981/8988] Built BQTF.Shells (34s)
+✔ [8982/8988] Built BQTF.Joint.SupNormScale (20s)
+✔ [8983/8988] Built BQTF.Joint.Transfer (22s)
+✔ [8984/8988] Built BQTF.Main (41s)
+✔ [8985/8988] Built BQTF.Reduction (19s)
+✔ [8986/8988] Built BQTF.Joint.Main (19s)
+✔ [8987/8988] Built BQTF (18s)
+Build completed successfully (8988 jobs).
+
+real	11m4.293s
+user	0m0.000s
+sys	0m0.000s
+EXIT=0

@@ -1,3 +1,5 @@
 # Lean sources are hashed in SHA256SUMS.txt over their LF bytes. Keep LF in every checkout,
 # including Windows clones with core.autocrlf=true, so that `sha256sum -c SHA256SUMS.txt` passes.
 *.lean text eol=lf
+# Build-record logs are hashed in their build record; store and check them out byte for byte.
+notes/builds/*.log -text

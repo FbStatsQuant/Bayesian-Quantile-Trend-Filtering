@@ -1,0 +1,6 @@
+# lake env lean AxiomCheck.lean at 882ec27, 2026-12-02T18:18:41Z
+'BQTF.main_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BQTF.main_theorem_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BQTF.joint_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BQTF.joint_theorem_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT=0

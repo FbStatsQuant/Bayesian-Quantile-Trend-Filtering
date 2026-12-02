@@ -18,7 +18,7 @@ Everything is proved: there is no `sorry`, and the only axioms are Lean's standa
 
 You need [elan](https://github.com/leanprover/elan). It installs the toolchain pinned in `lean-toolchain` (`leanprover/lean4:v4.35.0-rc2`). Mathlib is pinned in `lake-manifest.json`, at revision `065356127b1dc0016f66b7283ce0ce2c4055aa55` (input revision `v4.35.0-rc2`), the same as the Large Prior formalization.
 
-**Where it was last built (note, 2026-12-02).** The full build and the axiom check were last run on the Owls server, at commit f64025a. No Lean source, lakefile, manifest or toolchain file has changed since. Owls has been down since 2026-12-02, and the project PC has no Lean toolchain, so no machine can currently rebuild the proofs. The checksum check below needs no toolchain.
+**Where it was last built.** On 2026-12-02, on the project PC (Windows, 8 cores): a clean full build, the axiom check and the source scan, on the sources in `SHA256SUMS.txt`. See [`notes/builds/2026-12-02_PC.md`](notes/builds/2026-12-02_PC.md) for the logs and timings. The earlier builds ran on the Owls server, which has been down since 2026-12-02.
 
 ```sh
 cd lean
@@ -67,7 +67,8 @@ Formalizing found eleven places where the paper's proofs needed a fix: missing c
 
 ```
 lean/
-├── BQTF/                  the development (Spec.lean holds the statements; Joint/ is Theorem 2)
+├── BQTF/                  the development (Spec.lean holds the statements; Joint/ is Theorem 2;
+│                          NonVacuity.lean checks that the hypotheses can all hold)
 ├── BQTF.lean              imports every module
 ├── AxiomCheck.lean        type and axiom checks for the main results
 ├── docs/statements.md     the statements in plain mathematics, and the differences from the paper
