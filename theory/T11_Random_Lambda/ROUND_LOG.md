@@ -372,3 +372,8 @@ Sol never rules on correctness and never replaces the Fable judge.
   - Every claim sits in the parts App. H says the sweep did not re-read sentence by sentence: the trade-off table, "Meng's question" (l.824, the unswept twin of l.132), the answers (Q2, l.1467/1469) and the record.
   - **The judge is briefed,** and asked for an advisory sweep list covering those sections specifically.
 - D3 confirmed the K(λ) line rule (8a648c7). HQ was asked for 2 confirmation fits (about 4.8 core-h, beyond the cap, so Felipe decides).
+- **~09:30Z (12-04): R6 rulings** (`rounds/R6/rulings.md`): **5 substantiated (3 fixes, all minor) / 4 nitpick / 0 already known. R6 is NOT clean.**
+  - The three fixes: l.824 (the twin of l.132); Q2 at l.1467/1469; the two cells of the floor/no-floor table at l.1391/1394.
+  - All three reviewers confirm the R5 sweep lines are correct.
+  - The judge's §3 sweep list for the unswept sections: 8 likely substantiated (including l.1403 "floor is safe under A and B" and l.1415, the wrong reason) and 13 acceptable abbreviations.
+- **R6 adviser phase started** (`rounds/R6/PROPOSAL_TASK.md`). It makes the fixes, the whole §3 list, the nitpicks, and a final sweep of every remaining summary sentence, including O1–O7, the appendices and the captions. Then Sol, unification, R7.
