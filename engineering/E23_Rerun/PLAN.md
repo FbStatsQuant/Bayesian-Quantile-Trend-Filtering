@@ -21,7 +21,7 @@ HQ has decided the sampler version: the cap fix is IN, and δ is frozen after bu
   > - D0b: frozen δ is safe there.
   > - D3: the cause is the fixed number of line-draw directions. The slow smooth directions number about K(λ) = nλ^(−1/r), about 111 at n = 4000. With 120 lines instead of 40, θ ESS rises from 108 to 1787, 8.7× per core-hour at 1.9× the time.
   > - Before freezing the kernel, set line_q to scale with K(λ). Theory is asked for an exact rule: the directions must be fixed after burn-in. Then re-cost the n ≥ 2000 rows with the larger per-sweep cost.
-- **Line-draw rule: the large-n sampler default (OWNER_RULES E24, HQ, 2026-12-02, conditional on Theory's read of 2af8035).**
+- **Line-draw rule: the large-n sampler default (OWNER_RULES E24, HQ, 2026-12-02; unconditional since Theory's read of 2af8035 in 3e3a880).**
   - The rule: q = min(n − r − 1, max(order + 2, ⌈1.1·n·λ̃^(−1/r)⌉)), with r = order + 1.
     - λ̃ is the median λ over the second half of the post-hold burn-in, or λ/σ under prior_scale "sigma".
     - q is set once at the end of burn-in and then frozen. Burn-in itself uses 40 lines. With λ fixed, q is set at the start.
@@ -30,8 +30,10 @@ HQ has decided the sampler version: the cap fix is IN, and δ is frozen after bu
   - Evidence, from `engineering/E21_Hier_Lambda/results/`. All runs used two chains per cell, and every Theory check passed. Split-R̂(λ) was at most 1.005, and λ̃ and mse did not shift.
     - C1, VS n = 4000 with λ learned: q = 126 and 125. θ ESS was 1720 and 1774, against 110 for D0b; per core-hour that is 8.4–9.8×.
     - C2, VS n = 2000: q = 77 and 76. θ ESS was 1991 and 2066, against 728 for V-e; per core-hour that is 2.1–2.2×.
-  - Cost: C1 took 0.95–1.15 core-h per fit at n = 4000, against 0.58 core-h for D0b. C2 took 0.44 core-h per fit at n = 2000, against 0.33 core-h for V-e. Re-cost the n ≥ 2000 rows (row 7, SPod, n = 8,640) from these figures or from a measured pilot.
-  - Theory's condition (3e3a880): every cell logs q and σ̃ at the end of burn-in. The sampler returns `line_sigma_tilde`, and the runner saves σ̃ and the σ trace (`sigma_median`, `sigma_post`). c was calibrated at σ ≈ 0.13–0.15, so if a cell's σ̃ is more than 2× away from that, Theory rechecks c. SPod is the first such check.
+  - **Evidence scope (Theory condition ii).** One VS design, Gaussian noise, τ = .5, one seed (data seed 1), n = 2000 and 4000, the G prior with prior_scale "none". S has not been run under the rule, and neither have non-Gaussian noise, other τ, P1/P2/BP or σ-scaled priors. Do not cite the evidence beyond this scope.
+  - Cost: C1 took 0.95–1.15 core-h per fit at n = 4000, against 0.58 core-h for D0b. C2 took 0.44 core-h per fit at n = 2000, against 0.33 core-h for V-e. The marginal cost is about 25 s per extra line per 30k sweeps at n = 4000 (D1 → D3), and about 9 s at n = 2000 (V-e → C2), so roughly linear in n.
+  - **Logging (Theory condition i).** Every cell logs σ̃ and the frozen q at the end of burn-in (9f2476f). The sampler returns `line_q`, `line_q_burn`, `line_lambda_tilde` and `line_sigma_tilde`; the capdiag runner also saves `sigma_median` and `sigma_post`. Every E-23/SPod runner must save these too. c was calibrated at σ ≈ 0.13–0.15, so if a cell's σ̃ is more than 2× away from that, Theory rechecks c. SPod is the first such check.
+  - **SPod re-cost (row 7).** Theory expects q ≈ 216 at n = 8,640. That is 176 lines over the 40 in the earlier estimate, at about 54 s per line per 30k sweeps (scaled linearly in n from n = 4000), so about +2.6 core-h per chain. Estimate: about 3.9 core-h per chain instead of 1.3, so about 115 core-h for 30 chains, or about 47 for 12 (3 τ × 4). This is extrapolated and must be confirmed by a one-chain pilot. Also measure the one-time line basis: `line_basis` does a dense `eigen` of D′D, which at n = 8,640 means 8,640² matrices (about 0.6 GB each) and an O(n³) decomposition. Expect several GB and possibly tens of minutes. A partial or banded eigensolver for the q smallest eigenvectors would remove that cost, if the pilot shows it matters.
   - Not yet ported to the joint sampler. Row 3 needs the cap-fix port first (prerequisite 2), then the rule.
   - Not a launch: E-23 and SPod each need their own plan and HQ's go.
 
@@ -55,11 +57,11 @@ Sources: HQ requests of 2026-12-02; Adviser F audit `hq/audit_2026-12-02/fable.m
 | 4 | Table 5, Figures 1–2 (`scal_time`, `scal_breakdown`) (Astra finding 9, rank 7) | The original timing inputs are missing. Write a new benchmark on one documented NOTS node: time per sweep and θ ESS per second at n = 250–4,000. Replace the table and both figures | – | ≈ 2–5 |
 | 5 | Figures 4, 6, growth PMALA and LMS (Astra finding 9, rank 8) | The individual age-grouped sampler, the plotter and the LMS fits are missing. Write a generator, refit 5 levels × 2 sexes, refit LMS, and save the unrounded curves | joint growth fit ≈ 40 min per sex | ≈ 6–10 |
 | 6 | Table 6, Table 14, air simulation | 300 PMALA fits at the chosen prior; Laplace reused (per-seed records exist). The horseshoe has aggregates only, so a refit of 300 HS fits is needed for paired metrics. Air is excluded from TESTING by E0, but the paper reports it: Felipe decides between rerun and drop | E-18 | ≈ 25 PMALA + ≈ 10 HS |
-| 7 | Figure 3, SPod PMALA panels (Astra finding 2, blocker) | 3 τ × several dispersed chains, n = 8,640, validated kernel; diagnostics published with the curves. Same E0 question as row 6 | E-18 Stage 2′: 22 core-h for 30 chains | ≈ 40 |
+| 7 | Figure 3, SPod PMALA panels (Astra finding 2, blocker) | 3 τ × several dispersed chains, n = 8,640, validated kernel; diagnostics published with the curves. Same E0 question as row 6 | E-18 Stage 2′: 22 core-h for 30 chains | ≈ 40 with 40 lines; ≈ 115 for 30 chains (≈ 47 for 12) under the line rule (q ≈ 216; E24 re-cost, pilot first) |
 | 8 | Figure 5, SPod ADMM panels | The original script and numbers are missing. Rerun through E-18's `admm-real` path and regenerate the figure | E-18 ADMM: ~seconds per fit | < 1 |
 | 9 | Table 9 (`tab:pmala_settings`) | Documentation only, rebuilt from the frozen run records | – | 0 |
 
-Totals: about 1,900–2,100 core-h for rows 1–9 without row 3b; row 3 dominates.
+Totals: about 1,900–2,100 core-h for rows 1–9 without row 3b; row 3 dominates. Under the line rule (E24), row 7 adds about 75 core-h for 30 chains. The n = 500 rows change little: there q is about 26–55 lines instead of 40.
 
 ## Prerequisites (Engineering work; code and tests only until approved)
 
