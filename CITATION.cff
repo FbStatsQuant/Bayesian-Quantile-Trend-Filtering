@@ -18,3 +18,15 @@ keywords:
   - Bayesian quantile regression
   - proximal MCMC
   - asymmetric Laplace
+preferred-citation:
+  type: unpublished
+  title: "Bayesian Joint Quantile Trend Filtering via Proximal MCMC with Sequential Gibbs Sampling"
+  authors:
+    - family-names: Bedoya
+      given-names: Felipe
+    - family-names: Li
+      given-names: Meng
+    - family-names: Chi
+      given-names: Eric C.
+  year: 2026
+  notes: "Manuscript in preparation; the text is in paper/ of this repository."

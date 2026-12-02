@@ -1,0 +1,25 @@
+# writing/
+
+Working records of the Writing department. The manuscript itself is in `paper/`. This folder holds each Writing task's brief, drafts, reviews and reports, one folder per task. Working rules for every department are in `engineering/README.md`.
+
+Writing edits the paper only on HQ's instruction. Theory results reach the paper through HQ. Lean's corrections are tracked in `lean/notes/PAPER_CORRECTIONS.md`, and the theorem statements in `theory/THEOREM_INDEX.md`.
+
+## Tasks
+
+| Task | Folder | What | Status (2026-12-02) |
+|---|---|---|---|
+| W-01 | `W01_Statements/` | Statement drafts for the learned-σ program (11-23) | Historical. The paper's scope was limited to fixed λ and σ on 11-24 and 11-25 |
+| W-02 | `W02_Theorems/` | "The theorems, as proved on 23 November", from `theory/ALIGNMENT_MEMO.md` | Historical, superseded by the paper and `theory/THEOREM_INDEX.md` |
+| W-03 | `W03_Theorem/` | The audited single-level theorem, the source of Section 3's mathematics | Historical. Section 3 and Appendix A are now authoritative |
+| W-04 | `W04_Paper/` | Voice pass on the whole paper (11-24) | Done. `STYLE_GUIDE.md` is still the style reference for every paper edit. `INCONSISTENCIES.md` is the open-items log, with a status check on 2026-12-02 at its end. `VOICE_REVIEW.md` is a record |
+| W-05 | (no folder) | Theorem 2 and Section 3.3 text in the paper | Done, signed off by Theory (5d5eb81) |
+| W-06 | `W06_E17/` | E-17 paper patch (b₀ = 10⁻⁵) | Closed, NOT ADOPTED (11-26). The patch must not be applied |
+| W-07 | `W07_Appendix/` | Rebuild of Appendices C, D and E | Done (last 66094be). The main-text items in `C_REPORT.md` were resolved later, as checked on 2026-12-02 |
+| W-08 | `W08_Repo/` | Public-repo arrangement and the root `README.md` | Done (9ed57f5). Later prose fixes follow the 2026-12-02 repo review |
+| W-09 | `W09_Thm1_Guide/` | Reading guide to the proof of Theorem 1 (19 pp) | Done (b05be37). In step with the paper: Section 3 and Appendices A and B have not changed since its check at 9ed57f5 |
+| (no ID) | this README, `W04_Paper/INCONSISTENCIES.md` | Repo review after the move to the PC (2026-12-02): build check, Lean corrections, theorem index, README prose, `CITATION.cff` | In progress; report to HQ |
+
+## Waiting for HQ
+
+- **T-11, random λ.** Theory's write-up (`theory/T11_Random_Lambda/WRITEUP.tex`) is PRE-REVIEW. It must not enter the paper until a review round comes back clean and HQ routes it.
+- **Open paper items.** These are listed at the end of `W04_Paper/INCONSISTENCIES.md`. Items that touch mathematical content or Section 3 wording go to HQ; Writing does not change them on its own.

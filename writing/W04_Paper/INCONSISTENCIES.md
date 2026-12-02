@@ -58,3 +58,50 @@ Format: file:line — what. Append only.
 - paper/sections/introduction.tex, methodology.tex, theory.tex — names after the voice pass: $\lambda$ is "the penalty" everywhere (the Laplace prior has "parameter $\lambda$"; "rate" is kept only for $b_0$); $\lambda\sigma$ is "the effective penalty" in the Introduction, Sections 2.3 and 2.4, and Remark 1 (there $\sigma_0\lambda_{\mathrm{TV}}$, on the scale of TV). This resolves the "$\lambda\sigma$ needs its own name" item above.
 - paper/sections/simulations.tex, air_simulation.tex, appendix_simulations.tex (table rows) — rows are still labeled "Onizuka (Laplace)", "Onizuka (Horseshoe)" and "Onizuka (HS)"; the prose now cites the samplers instead of using the surname (voice review R-2). Tables were not touched.
 - paper/sections/appendix_pmala.tex (C.3 "Verification", C.9, C.10) — still a test report in the past tense, with "Previous default" and "Adopted" in Table tab:pmala_variants; the voice pass changed sentences only and removed no result (voice review P-5, P-6, P-11).
+
+## Status check, 2026-12-02 (Writing head, PC; paper as at 6f66f73)
+
+All 56 items above, numbered in order, were checked against the current `paper/sections/`. Most were closed by W-04, W-05, W-07 or E-18. The log itself is unchanged above this line.
+
+**Resolved (40):**
+- 1: headings are now `\subsubsection`.
+- 3, 40: `S_D` is gone.
+- 4, 5, 6, 12, 17, 32, 36, 37, 39, 49, 50, 52, 56: the wording is gone. This includes "linear-in-n", the smoothed check loss, longer chains, the 0.91 → 0.84 coverage, `tab:pmala_variants`, the Nile `\iffalse` block, "comparison favors", the √n rule, "Each run uses 30000", and the C.3 test report.
+- 7: verified by eye on `figures/spod_quantiles_admm.png`.
+- 8: the paper has two signals, and Appendix B covers both.
+- 9, 10, 14, 46: the prose now states the numbers.
+- 11, 16, 55: labels are unified ("interweaving"; "Onizuka (Laplace)" and "Onizuka (Horseshoe)").
+- 18: the SPod settings follow the E-18 refit and Appendix C.6.
+- 19: Algorithm 1 has the warm-up comment (33064bc).
+- 20: the W-07 renames remove the clashes.
+- 21: the scalability reference is fine.
+- 22: the appendix has one `\section`.
+- 23: Remarks use `\theoremstyle{remark}`.
+- 30, 35: the abstract is now about 200 words.
+- 31: no `\btheta` remains in Appendix E.
+- 38, 54: λ is "the penalty" and λσ is "the effective penalty".
+- 41: superseded, since the SPod prior is now Gamma(n, 10⁻²).
+- 43: resolved.
+- 44: resolved.
+- 48: Section 4.3 now states the settings.
+
+**Accepted as is (6):**
+- 2: "Section 4.1" is intended.
+- 24: the appendix uses the σ = 1 convention.
+- 27: the Section 4 opening states k = 2 for every example.
+- 33: SPod medians are stated in the text and the caption.
+- 45: Appendix C states the clipping caveat, and the main-text invariance claim is about the θ move.
+- 53: the ratio derivations above are a record.
+
+**Open (9):**
+- 13: the air table's ADMM entries at τ = 0.05 average over 99 replications, and no sentence says why. Owner: Writing, with the reason from Engineering.
+- 15: the development log in the scalability.tex header comments. It is not rendered; remove it before submission (Writing). Its pointer is now `paper/history/scalability_rewrite_20261001/`.
+- 25 and 42: Section 3.4 says b₀ matters only for nearly polynomial trends and that "no penalty has to be selected". Section 4.1 sets b₀ per signal, and Section 4.3 chose b₀ over a grid by a pre-set rule. One sentence should reconcile these. This is main-text wording in Section 3, so it goes to HQ.
+- 26: one optional sentence in Section 2 linking the augmented σ conditional to the collapsed IG(n + a_σ, S(θ) + b_σ) of Section 3.4 (Writing).
+- 28: the data model is displayed twice, in the Introduction and Section 2 (style; Writing).
+- 29: the title and keywords predate the theory section, and the table of contents: owner decision.
+- 34: number formats are mixed in the prose ("30000" in Appendix C and Section 4.1, "30{,}000" in Section 4.4). Writing, presentation only, outside tables.
+- 51: appendix_assumptions.tex:81 says the constants "degrade where f̲ is small … for Beta noise at τ = 0.05". Table 7 gives f̲ = 0.500 there, and the extreme value is f̄ = 10.74. Re-confirmed 2026-12-02; goes to HQ (Appendix B text on the theorem's constants).
+
+**Pending (1):**
+- 47: whether Section 4.1 gives the reason the VS and S settings differ, the number of replications, and the joint sampler's priors. An independent consistency read of Section 4 and Appendices C–E is under way (2026-12-02), and its findings go to HQ.

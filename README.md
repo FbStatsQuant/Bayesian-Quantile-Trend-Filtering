@@ -73,7 +73,9 @@ The linked folders contain the settings, scripts, or shipped outputs for each re
 
 The growth fit shipped in `applications/Growth/results_joint_k2/` is a joint-sampler fit of five
 levels. The growth figures of the paper come from fits of one level at a time, and the script that
-draws them is not in this repository; the same holds for the figures `spod_*` and `scal_*`.
+draws them is not in this repository; the same holds for the figures `scal_*` and the ADMM figures
+`spod_*_admm`. The two Bayesian-PMALA figures `spod_*_pmala` are drawn by
+`paper/figures/make_spod_pmala_figure.R` (see the Section 4.4 row).
 
 ## Formal verification in Lean
 
