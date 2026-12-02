@@ -334,3 +334,4 @@ Sol never rules on correctness and never replaces the Fable judge.
   - F1/A2 (the head's stale ratio) was ruled a nitpick.
   - The head adopts all the one-clause corrections.
 - **R4 adviser phase started** (`rounds/R4/PROPOSAL_TASK.md`): surgical, both advisers blind, with the no-push line. Then Sol, unification, R5.
+- **~02:00Z (12-04): both R4 proposals are in.** Astra: 140 pp, 33b0389, record in App. F. Fable: 141 pp, 0 warnings, bf0d82c, record in a new App. G. Both make Fix 1 and all the adopted corrections, and the stale ratio is deleted. Sol is briefed.
