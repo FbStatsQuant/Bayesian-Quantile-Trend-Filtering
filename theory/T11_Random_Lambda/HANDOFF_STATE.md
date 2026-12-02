@@ -199,3 +199,25 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
   - HQ was sent the provisional default: P4 on K(ψ), v = 1, β_n = max(1, log log n), κ = 1e-6, IG(0.1, 0.1), k = 2.
   - REVIEWER_BRIEF now has items 5 (full chain) and 6 (tuning-free).
   - Fable's queue is unchanged: sheet v2 done, then finalise, then align v2. Next, fold 2e into WRITEUP.
+- **2026-12-02 ~01:40Z, A2e landed (Astra Phase 2e).**
+  - Named default "Effective P4", PRE-REVIEW: k=2, r=k+1, ψ=λσ.
+    - Prior: K=nψ^{-1/r} ~ Exp(rate β_n), β_n=max{1, log log max{3,n}}, truncated to 0<K≤10^{6/r}n^{1/(2r)}, which is the floor ψ ≥ 1e-6·n^{r-1/2}.
+    - Scale: σ ~ IG(0.1, 0.1), independent.
+  - Claim status:
+
+    | Claim | Status | Content |
+    |---|---|---|
+    | E1 | PROVED | Verification Proposition. The onset depends on the margins and is doubly exponential. |
+    | E2 | PROVED | ψ-form learned-σ oracle inequality via the dilation comparisons. |
+    | E3 | PROVED | Rows with a β_n multiplier. |
+    | E4 | FALSE | Pure Cor A1L rate for this default, even under exact ALD at a single knot. |
+    | E5 | PROVED / OPEN | k too high under A/B is OPEN. |
+    | E6 | PROVED | Exact sampler blocks; the log ψ conditional is log-concave (ARS); start with ‖Dθ‖₁>0. |
+    | E7 | OPEN | General ψ priors. |
+    | E8 | FALSE | One prior certifying both the base and the adaptive rates over all margins. |
+
+  - The head checked it and committed it. HQ has the default table.
+  - Next:
+    - Fable folds A2e into WRITEUP and sheet v2 after the R0 finalise, and cross-audits A2e.
+    - Astra audits Fable's changes.
+    - Then round 1.

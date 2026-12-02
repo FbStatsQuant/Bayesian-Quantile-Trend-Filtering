@@ -55,3 +55,10 @@ The head's comparison, as sent to HQ:
 - 2026-12-02 00:52Z: Merge DONE (82b7bb0, 75 pp). Astra audit started (`rounds/R0/audit_astra.md`). Fable started THEOREM_SHEET_v2.
 - 01:04Z: R0 Astra audit DONE (18 findings, all accepted, 7ba2b69). Fable finalises after sheet v2.
 - ~01:30Z: DONE_CRITERIA received. Astra Phase 2e started (ψ = λσ parametrisation, named default). REVIEWER_BRIEF items 5–6 added.
+- 2026-12-02 ~01:40Z: A2e DONE (Astra, 199-line tex). The head checked it and named the default "Effective P4" (PRE-REVIEW): k=2, ψ=λσ, K=nψ^{-1/r} ~ Exp(β_n) with β_n=max{1, log log max{3,n}}, truncated at 0<K≤10^{6/r}n^{1/(2r)} (κ=1e-6), σ~IG(0.1,0.1). The head's checks:
+  - E1 window algebra: G([p/2,p]) = Z^{-1}e^{-βw}(1-e^{-(2^{1/r}-1)βw}).
+  - E1 tail constants: bA/2 ≥ D₁+B/4+2 reduces to (β-1)D₁+2β ≥ 2.
+  - Density-ratio comparisons with J = max((u/l)^{1/r}, 2^{1/r}).
+  - E4 exponent bookkeeping: β^{1/(8r²)} and β^{1/(4r)}; the contrast signal is P^r√n.
+  - E6 conditionals for σ and log ψ, including log-concavity.
+  E2's transfer of the fixed-scale lemmas is left for the council. E4 is FALSE: there is no pure base rate for this default. E8 is FALSE as a certificate tradeoff. The onset in E1 is doubly exponential in unoptimised constants, so the theorem is asymptotic only.

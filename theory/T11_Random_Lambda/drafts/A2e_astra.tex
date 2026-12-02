@@ -1,0 +1,199 @@
+\documentclass[10pt]{article}
+\usepackage[margin=.8in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx}
+\newcommand{\E}{\mathbb E}\newcommand{\Prb}{\mathbb P}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\loss}{\Delta_n^2}\newcommand{\ts}{\theta^*}
+\newcommand{\elln}{\ell_n}\newcommand{\IG}{\mathrm{IG}}
+\newcommand{\ind}{\mathbf1}
+\title{PRE-REVIEW\\A default prior on the effective penalty for quantile trend filtering}
+\author{T-11, Phase 2e, Adviser 2}\date{}
+\begin{document}\maketitle
+\noindent\textbf{Effective P4.} Use $k=2$ unless supplied, $r=k+1$, $\psi=\lambda\sigma$, $K=n\psi^{-1/r}$, and independently $\sigma\sim\IG(0.1,0.1)$. Draw $K$ from an exponential law of rate $\beta_n=\max\{1,\log\log(\max\{3,n\})\}$ conditioned on $0<K\le10^{6/r}n^{1/(2r)}$. This default gives the learned-scale adaptive rows with the growing-rate multiplier. At a single knot even exact ALD noise rules out the uninflated Corollary A1L rate for this default. Engineering can test this candidate; the latter rate must not be claimed for it.
+
+\section*{Setting and assumptions}
+The design is an ordered equally spaced grid, $n>r$, $D=D^{(r)}$, $m=n-r$, $V^*=n^{r-1}\norm{D\ts}_1\le\bar V$. The observations are independent, have $\tau$-quantiles $\theta_i^*$ and satisfy A/B: for $|z|\le L$ their anchored CDF increments have absolute value between $f|z|$ and $\bar f|z|$, with $L,f>0$. Put $Q_y(\theta)=\sum_i\rho_\tau(y_i-\theta_i)$, $Q_*=Q_y(\ts)$, $\widehat L=Q_y(\theta)-Q_*$, $H_1(z)=\min(|z|,z^2)$ and $\loss(v)=n^{-1}\sum_iH_1(v_i)$. The noise assumption (M) is $\Prb(Q_*>Hn)\le C_H/d_r$, $d_r=n^{1/(2r)}$, for fixed $H>0,C_H<\infty$. In particular a uniform absolute moment of order $1+1/(2r)$ suffices by the truncation proof in the merged Proposition on (M). Every statement below is for the exact posterior. Use a common flat measure in the $r$ polynomial coordinates; $\nu_a$ denotes that measure times the normalized product Laplace law of the differences at rate $a$. The likelihood is proportional to $\sigma^{-n}e^{-Q_y(\theta)/\sigma}$.
+
+For a comparison penalty $p$, put
+\[
+ e^2(p)=p^{-1/r}+\min_g n^{-1}(\norm{\ts-g}_2^2+p^2\norm{Dg}_2^2),\quad x=4ne^2(p),\quad K(z)=nz^{-1/r},\quad \elln=\kappa n^{r-1/2}.
+\]
+The prior $G$ on $\psi$ is proper, data-free (L1), supported on $[\elln,\infty)$ (L3), and has $G([p/q,p])\ge e^{-Bx/4}$ (L2), $q\ge1$ fixed. Require $4\le x\le C_xd_r$, $(1+B)x\le C_xd_r\log n$. Define constants as in the merged scale-localization lemma:
+\[
+ a=\min(\tau,1-\tau),\quad t_0=\min(L/2,a/(4\bar f)),\quad c_S=\min(1,a^2t_02^{-(r+5)}/(r+1)),
+\]\[
+s_+=e^{H+6},\qquad s_-=\frac{c_S}{4(H+8+|\log c_S|)}.
+\]
+Write $l=1/s_+$, $u=1/s_-$, $G_t=\mathcal L(t\psi)$. The extra prior assumption used here is a comparison of measures: for $l\le t\le u$, $J^{-1}G_u\le G_t\le JG_l$, and for $1/2\le t\le1$, $G_t\ge J^{-1}G_1$, with fixed $J$. The IG prior is independent with positive fixed shape and rate.
+
+Here is (L4a$'$) in the coordinates in which it is used. Put
+\[
+ C_1=\max(\bar f/2,1/L),\quad D_0=C_{sb}(1+q)+1/2+u(5C_1/4+1),\qquad D_1=u^2D_0 .
+\]
+$C_{sb},c_{op},c_F$ are the paper's centered small-ball and spline constants. If $K(l\elln)>Ax$ require $G_l(K>z)\le C_Ge^{-bz}$ for $z\ge Ax$,
+\[
+ b\ge s_-^{-1/r} b_*(k,s_-f),\qquad bA/2\ge D_1+B/4+2.
+\]
+Here $T=4^{2r}c_F^2$, $U(g)=\max(1024/g^2,16(T+1)/g)$, and $b_*(k,g)=2(\sqrt{2U(g)}+2+T)$. These are proof constants, never inputs.
+
+\section*{Choice and verification}
+\begin{center}\small\begin{tabularx}{\linewidth}{@{}l l l X@{}}\toprule
+Constant & Shipped value & Allowed in proof & Reason for choice\\\midrule
+Optional $k$ & 2 & fixed $1\le k<n-1$ & Quadratic pieces as in the stored runs.\\
+Floor exponent & $r-1/2$ & this exponent & Uniform localization at fixed working order.\\
+$\kappa$ & $10^{-6}$ & any fixed positive & At $n=500,r=3$ the effective floor is about 5.59, below the stored medians 55--290.\\
+Truncation & $0<K\le K(\ell_n)$ & this support & Equivalent to $\psi\ge\ell_n$.\\
+Shape $v$ & 1 & exponential case proved here & Exact survival and window formulas.\\
+Rate $\beta_n$ & formula on page 1 & eventually $1\le\beta_n\le\log n$, $\beta_n\to\infty$ & Eventually exceeds every fixed margin threshold.\\
+$a_\sigma,b_\sigma$ & $0.1,0.1$ & fixed positive & Existing IG choice; positive density on compact intervals and finite inverse moments.\\
+Penalty & $\psi=\lambda\sigma$ & this parametrisation & Coefficient of $\norm{D\theta}_1$ in sum-check-loss units; invariant to changing response units.\\\bottomrule
+\end{tabularx}\end{center}
+For the stored design $K_{\max}=100 n^{1/6}$ at $r=3$. A population of posterior draws and its median can respond differently to a floor. These numbers give no validation of an inactive floor across designs.
+
+\paragraph{E1. PROVED (verification for the exact default).}
+Write $\beta=\beta_n$, $Z=1-e^{-\beta K(\ell_n)}$. L1 and L3 follow by construction with $0<Z<1$. For $t>0$ the Lebesgue density of $G_t$ is
+\[
+ g_t(z)=\frac{\beta t^{1/r}K(z)}{r zZ}e^{-\beta t^{1/r}K(z)}\ind_{\{z\ge t\ell_n\}} .
+\]
+This follows by a change of variables from the truncated exponential. Comparing exponent, prefactor and support gives the two measure comparisons with $J=\max((u/l)^{1/r},2^{1/r})$. Whenever $p/2\ge\ell_n$ and $w=K(p)$,
+\[
+ G([p/2,p])=Z^{-1}e^{-\beta w}(1-e^{-(2^{1/r}-1)\beta w})\ge e^{-2\beta w}
+\]
+as soon as $\beta w\ge \max(1,\log2/(2^{1/r}-1))$. Indeed the parenthesis then exceeds $1/2$ and $\beta w\ge\log2$. Since $w\le x/4$, take $q=2$, $B=2\beta$. For $\beta K(\ell_n)\ge\log2$, $G_l(K>z)\le 2e^{-\beta l^{1/r}z}$, so take
+\[
+ C_G=2,\quad b=\beta l^{1/r},\qquad A=l^{-1/r}(2D_1+5).
+\]
+Then $bA/2\ge D_1+B/4+2$. The other threshold holds for all integers $n\ge\lceil\exp(\exp(\max(1,l^{-1/r}s_-^{-1/r} b_*(k,s_- f))))\rceil$. Impose also the displayed explicit inequalities on $p,w,K(\ell_n)$ at the row in question. The onset can depend on the unknown class and noise constants. The IG density is $b_\sigma^{a_\sigma}s^{-1-a_\sigma}e^{-b_\sigma/s}/\Gamma(a_\sigma)$, strictly positive on $[1,2]$; its inverse moment of order $j$ is $b_\sigma^{-j}\Gamma(a_\sigma+j)/\Gamma(a_\sigma)$. This verifies all prior assumptions. Condition (M) concerns the observations.
+
+\section*{Contraction theorem}
+\paragraph{E2. PROVED (effective P4 oracle inequality).}
+Under the displayed assumptions, for all sufficiently large $n$,
+\[
+ \E\Pi\{\loss(\theta-\ts)>M(1+B)e^2(p)\mid y\}
+ \le C/x+\Prb(Q_*>Hn).
+\]
+In particular Effective P4 has squared radius $M(1+2\beta_n)e^2(p)$ and expected tail $C'/x$ under (M) at the targets verified below. The constants in the statistical bound may depend on the fixed class, noise, comparison and order constants; they never set the prior.
+
+\begin{proof}
+Use the fixed-scale inequalities of the merged write-up (denominator, separated stencils, compact-scale and unnormalised-numerator lemmas); the following comparisons establish their applicability despite the dependent raw prior. In raw coordinates the conditional numerator at precision $t$ is
+$Z_t(E;G_t)=\int e^{-t\widehat L}\ind_E\,d\nu_\lambda\,dG_t(\lambda)$.
+The outer weight is $\pi(ds)s^{-n}e^{-Q_*/s}$. These identities retain the normalization $\lambda^m$ of the difference law.
+
+First bound the posterior outside $[s_-,s_+]$. On $s\in[1,2]$, $G_{1/s}\ge G_1/J$. The denominator lemma's deterministic witness at $p$ has squared distance at most $5x/4$ and mixed mass at least $V_r(\sqrt x/2)^r e^{-[C_{sb}(1+q)+1/2+B/4]x}$. After division by $J$ this exceeds $e^{-n}$ eventually and its $\ell_1$ distance is at most $n$. On $Q_*\le Hn$ the uncentered evidence is therefore at least $\pi([1,2])e^{-(H+3)n}$. The large-scale bound uses only the flat integral at most $r!V_r(s/a)^r$ for every difference vector. At $s<s_-$ the separated-stencils lemma gives either $Q_y\ge c_Sn$ or $\norm{D\theta}_1\ge c_Sn$, except on a data event of probability $e^{-a^2n/(16(r+1))}$. In the first case the flat integral after saving half the likelihood is bounded by $r!V_r(2s/a)^r e^{-c_Sn/(2s)}$. In the second case the rate $\psi/s\ge\ell_n$ gives conditional prior probability at most $2^m e^{-\ell_n c_S n/2}$ by the Gamma moment generating function. Integrating the flat factor costs at most a constant times $\E_\pi s^{r-n}=\exp(O(n\log n))$. Thus the three bounds divided by the evidence are at most $e^{-n}$ in sum for large $n$, by the displayed choices of $s_\pm$ (the same scalar inequalities as the compact-scale lemma). This proves the required scale bound.
+
+Next lower bound $Z_t(\mathbb R^n;G_t)$ throughout $[l,u]$ by $J^{-1}Z_t(\mathbb R^n;G_u)$. The fixed measure $G_u$ has the target window at $up$, floor $u\ell_n$ and window mass at least $e^{-Bx/4}$. Put $x'=4ne^2(up)$; monotonicity of the bias and evaluation at the old minimizer give $u^{-1/r}x\le x'\le u^2x$. For possible $x'<4$ use the denominator witness at proxy $\max(x',4)$ (the two witness inequalities in the denominator proof remain true on increasing the proxy). Write $x_D=\max(x',4)\le u^2x$. The shared-denominator lemma now bounds all denominators below by
+\[
+ J^{-1} V_r(\sqrt{x_D}/2)^r e^{-(D_1+B/4)x}
+\]
+except with probability $5/(4x_D)$. In particular its polynomial prefactor is at least a fixed multiple of $x^{r/2}$.
+
+Finally $Z_t(E;G_t)\le J Z_t(E;G_l)$. For this fixed measure convexity in $t$ gives the sum of the two endpoint numerators as a bound on the supremum. The compact-interval posterior ratio is at most that supremum divided by the shared lower bound, since the outer weight is common. For clarity, at each endpoint $s$, send $\theta\mapsto\theta/s$, $\lambda\mapsto s\lambda$. The flat factor is $s^r$, the margin is $g=sf$, and the rescaled floor is $sl\ell_n$. Take $x_s=\max(1,s^{-2})x$ and $A_s=\max(r,2,c_{op}^{1/r},s^{-1/r}A)$. The oracle minimizer at $p$ has projected residual at most $\sqrt x/2$ and difference norm at most $\sqrt x/(2p)$. Dividing both by $s$ proves (Hx) of the numerator lemma, since $p^{-1}\le(x/(4n))^r$. Put
+\[
+ M_s=\max\left\{\frac{256(r+1)}{g^2},\frac{512c_{op}^{1/r}}{g^2},
+ [4c_F^2(512/g^2)^{2r-1}A_s^{2r}]^{1/(2r-1)},\frac{16(D_1+2+r)}g\right\},
+ \]\[
+ M=4\max_s\{\max(s^2,s^{-1})M_s\}.
+\]
+With $m_0=M_s(1+B)$ the size $m_0x_s=O(d_r\log n)$ is admissible. The bad trend event at this $M$ implies rescaled loss $>m_0x_s/n$ because $H_1(sz)\le\max(s,s^2)H_1(z)$. The exceptional probability is $O(1/x_s)$. The outside-localization numerator divided by the denominator is $O(1/x)$ since $d_r\log n=o(n^{2/(2r+1)}\log n)$. On the regular shells with $a_j=2^jm_0$ the unnormalised expected bound is $V_r(2a_jx_s)^{r/2}e^{-g a_jx_s/8+2x_s}$. After division the exponent is at most $-g a_jx_s/16$ by the last term in $M_s$; summing the geometric-exponential tail gives $O(1/x)$. On the remaining penalties the rescaled tail exponent is $bs^{1/r}\ge b_*(k,g)$ and $s^{1/r}A_sx_s\ge Ax$. If triggered the numerator lemma gives an integrated bound proportional to $e^{-bAx/2}$ before division, hence $O(e^{-2x})$ afterwards. If the raw trigger is vacuous this region is empty. Summing both endpoints, the common exceptional probabilities and the scale bound proves E2.
+\end{proof}
+
+
+\section*{Row consequences and the obstruction at the floor}
+\paragraph{E3. PROVED (named-default rates).}
+Write $R_n$ for each entry below. For the named default, under A/B, bounded $V^*$ and (M), the expected tail outside $C\beta_n R_n$ is at most $C'/(nR_n)$.
+\[
+\begin{array}{lll}
+\text{truth}&p&R_n\\
+n^{r-1/2}\norm{D\ts}_2\le B_S,\ B_S>0&
+ n^{2r^2/(2r+1)} B_S^{-2r/(2r+1)}&
+ B_S^{2/(2r+1)}n^{-2r/(2r+1)}\\
+(\log n)^{2r}/\sqrt n\le V^*\le1/(4\kappa)& n^{r-1/2}/V^*&
+ (V^*)^{1/r}d_r/n\\
+D\ts=0 &(n/z_n)^r&z_n/n\\
+1/(4\kappa)<V^*\le\bar V&4\ell_n&
+ [1+C_{bv}(4\kappa V^*)^{2-1/r}](V^*)^{1/r}d_r/n\\
+V^*\le\bar V& 2\ell_n&d_r/n
+\end{array}
+\]
+Here $(\log n)^2\le z_n\le(2\kappa)^{-1/r}d_r$. $C_{bv}$ is the merged bias lemma's constant. The last row has a diverging multiplier. For a general effective prior satisfying the measure comparisons, a fixed window cost $-\log G([\ell_n,\kappa'n^{r-1/2}])\le B_1d_r$ instead yields the original A1L rate $d_r/n$ with constant multiplier, without an intermediate-penalty tail assumption.
+\begin{proof}
+The merged bias lemma gives $K(p)/n\le e^2(p)$; upper bounds are, in row order, $2R_n$, $(1+C_{bv})R_n$, $R_n$, $R_n$, and $[(2\kappa)^{-1/r}+C_{bv}\bar V^2(2\kappa)^{2-1/r}]R_n$. In the fourth row substitute $p=4\ell_n$ into $p^{-1/r}+C_{bv}(V^*)^2 p^{2-1/r}n^{-(2r-1)}$ and use $(4\kappa)^{-1/r}<(V^*)^{1/r}$. In each row $K(p)\asymp nR_n$, with constants allowed to depend on the indicated fixed class bounds and $\kappa$. Specifically $K(p)$ equals $B_S^{2/(2r+1)}n^{1/(2r+1)}$, $(V^*)^{1/r}d_r$, $z_n$, $(4\kappa)^{-1/r}d_r$, and $(2\kappa)^{-1/r}d_r$. All diverge; $p/2\ge\ell_n$ eventually in row one since its exponent exceeds $r-1/2$, and directly in the other rows. Thus E1 verifies every window with the same $B=2\beta_n$; $x=O(d_r)$ and $(1+B)x=O(d_r\log n)$. Apply E2. For the last two rows one may enlarge $A$ to at least $(4/l)^{1/r}$ to make the trigger vacuous. For the general floor-window assertion use $p=\kappa'n^{r-1/2}$, $q=\kappa'/\kappa$, $B=B_1(\kappa')^{1/r}$, $A\ge(\kappa'/(\kappa l))^{1/r}$. The denominator and shell proof of E2 is identical. A point mass need not satisfy the measure comparison.
+\end{proof}
+
+\paragraph{E4. FALSE (the uninflated A1L conclusion for Effective P4).}
+For any fixed $r\ge2$, iid correctly specified ALD errors at scale one, and the sampled truth $f(x)=(x-1/2)_+^{r-1}/(r-1)!$, for every fixed $M>0$,
+\[
+ \E\Pi\{\loss(\theta-\ts)\le M d_r/n\mid y\}\longrightarrow0 .
+\]
+Thus even the weakest claimed uniform constant-multiplier base rate cannot hold for this choice. This is stronger than failure to verify an assumption. In fact for every fixed $c>\kappa$, $G([\ell_n,cn^{r-1/2}])\le2e^{-\beta_n c^{-1/r}d_r}$, which separately rules out A1L's fixed $B_1$.
+
+\begin{proof}
+Write $h=n/d_r$, $L_n=h^r$, $d=d_r$, $\beta=\beta_n$, $v_n=d\beta^{1-1/(2r)}$. Use the likelihood ratio to the true ALD joint data density. For the denominator take $p=\sqrt\beta L_n$ and $q=2$. For large $n$, $p/2\ge\ell_n$ and $r^r\le p\le(n/2)^r$. The bounded variation of this knot and the bias lemma give
+\[
+ d\beta^{-1/(2r)}\le ne^2(p)\le C v_n .
+\]
+The exact window in E1 costs at most $2\beta K(p)=2v_n$ in negative log mass. The merged fixed-scale denominator lemma at unit scale with this window therefore gives evidence $\ge e^{-Cv_n}$ off an event of probability $O(1/(ne^2(p)))=o(1)$. For joint evidence restrict $s$ to $[1,1+1/n]$. Its IG mass is at least $c/n$, the raw prior dominates $G_1/J$, and $s^{-n}\exp[-Q_y(\theta)/s+Q_*]\ge e^{-1}\exp[-\widehat L]$. Absorb $O(\log n)$ into $Cv_n$. By the scale-localization step of E2 applied at $p=2\ell_n$, the expected posterior probability of $s>s_+$ tends to zero (choose $H$ in (M) for ALD). We only need the numerator with $s\le s_+$.
+
+Let $E=\{\loss(\theta-\ts)\le Md/n\}$. On this set $\norm{\theta-\ts}_1\le n(\sqrt{Md/n}+Md/n)$; its flat section at fixed differences has volume at most $C_M n^r$. The expected joint numerator on $E,s\le s_+$ equals the prior integral there, by Tonelli and the correctly specified likelihood ratio, whose expectation is one for each fixed $(\theta,s)$. Put $D_n=\beta^{1/2-1/(8r)}$. For $\lambda=\psi/s\le D_nL_n$ the prior probability on the restricted scale set is at most
+\[
+ G(\psi\le s_+D_nL_n)\le2\exp[-s_+^{-1/r}\beta D_n^{-1/r} d].
+\]
+Its exponent divided by $v_n$ diverges as a positive constant times $\beta^{1/(8r^2)}$.
+
+For $\lambda>D_n L_n$ use the single contrast of the merged single-knot proof on $(r+1)L$ indices, $L=\lfloor P h\rfloor$, where $P\ge1$ is a sufficiently large \emph{fixed} constant depending on $M,r$. The last stretch starts at $\lceil n/2\rceil$. The contrast has alternating coefficients $(-1)^{r-j}\binom rj$ on consecutive stretches. Thus $\langle g,\ts\rangle\ge n^{1-r}(L-1)^r/r!\ge c_r P^r\sqrt n$. On $E$, splitting coordinate errors at one gives
+\[
+ |\langle g,\theta-\ts\rangle|\le2^r(\sqrt{(r+1)L M d}+Md)\le 2^r(\sqrt{(r+1)PM}+M)\sqrt n .
+\]
+Take $P$ large enough for this to be at most half the signal. The contrast is $D^\top a_L$ where the nonnegative coefficients of $a_L$ are those of a translate of $(1+\cdots+z^{L-1})^{r+1}$. Hence $\norm{a_L}_\infty\le L^r$, $\norm{a_L}_2^2\le L^{2r+1}$. Under $\nu_\lambda$ the contrast is independent of the flat coordinate. The product Laplace mgf, with $z_0=c_r P^r\sqrt n/2$ and Chernoff argument $\min\{z_0\lambda^2/(4\norm{a_L}_2^2),\lambda/(2\norm{a_L}_\infty)\}$, bounds the probability of a contrast exceeding $z_0$ by
+\[
+ \exp[-\min\{z_0^2\lambda^2/(8\norm{a_L}_2^2),z_0\lambda/(4\norm{a_L}_\infty)\}]
+ \le \exp[-c_{M,r}\min(D_n^2d,D_n\sqrt n)] .
+\]
+Both exponents divided by $v_n$ diverge: the first ratio is $\beta^{1/(4r)}$, and $\sqrt n/d$ dominates powers of $\beta$. Multiplying each of the two prior bounds by the flat-section volume and by the inverse evidence $e^{Cv_n}$ leaves $o(1)$. Add the exceptional and large-scale probabilities. This proves the assertion.
+\end{proof}
+
+\paragraph{E5. PROVED (order and noise qualifications); OPEN (rougher truth under A/B).}
+Every fixed $\tau\in(0,1)$ and fixed integer $1\le k<n-1$ is allowed asymptotically; the same formula defines the prior at each order. Uniform constants over all $\tau,k,n$ do not follow: $s_-\downarrow0$ near an extreme quantile and the spline constants depend on $r$. Even at fixed $k$, no fixed onset works across arbitrarily small positive margins. The formula involves neither the unknown smoothness nor its radius. If $k$ is too low, a truth with bounded $r$th derivative belongs to the square-summable row by the grid difference integral and Cauchy--Schwarz, giving its stated rate at the working order. Only polynomials of degree $\le k$ get the polynomial row. A higher-degree polynomial on this compact grid belongs to the Sobolev row with its own fixed radius.
+
+If $s<r$ and the $(s-1)$st derivative has bounded variation, $V^*$ at order $r$ can grow like $n^{r-s}$ at a knot. E2 is inapplicable under general A/B. For this default the slower bound of the merged high-order proposition, squared radius $Me^2$ with $e^2=n^{-(2s-1)/(2r)}$ and expected tail $C/(ne^2)$, survives under correct ALD (fixed correct or IG scale), or under the global expected likelihood-ratio condition at a fixed scale.
+\begin{proof}
+Put $x_h=ne^2$. In the proof of the merged high-order proposition the smoothed order-$s$ witness at bandwidth $h/n$, $h=n/d_r$, has empirical bias at most $Ce$ and $\lambda^2\norm{D\theta^\circ}_2^2\le Cx_h$ on any window of fixed multiples of $L_n$. The shifted small-ball bound at $h$ costs $O(d_r+x_h)$. At any fixed working scale $s_0>0$, the raw window $[\ell_n/s_0,2\ell_n/s_0]$ has log cost $O(\beta_n d_r)=o(x_h)$ since $s<r$. Jensen and Chebyshev on the witness thus yield evidence $\ge e^{-Cx_h}$ off an event of probability $O(1/x_h)$. For IG under exact ALD, restrict to $[\sigma_*,\sigma_*(1+1/n)]$ as in E4: $G_{1/s}$ dominates $2^{-1/r}G_{1/\sigma_*}$ there by the exact density comparison. The likelihood ratio and IG mass cost $O(\log n)$ in the exponent. At fixed scale under the global condition, independence gives the same expected numerator bound as in V2$'$ at $x_h$. Under exact ALD use the full V1 numerator test with block length $e^{-2}$, including its small-penalty test. Its fixed-pair bounds after averaging the normalized difference innovations and sampling noise are uniform in $\lambda,\sigma$ on the respective penalty ranges (V1, Steps 4--6); the bounds include the polynomial flat-section volume. Thus they integrate against any joint probability on $(\lambda,\sigma)$, including the present one. The required approximation estimates in that test are the high-order proposition's $\|(I-P_{e^{-2}})\ts\|_2^2\le Cx_h$ and $\|D\ts\|_1\le C$. Its exponential numerator beats the fixed evidence cost after choosing the test constants as in V1. This transfers the same tail without a $\beta_n$ loss in this rough-truth case. Neither this argument nor E2 supplies this row for misspecified noise with IG scale.
+\end{proof}
+
+\paragraph{E6. PROVED (blocks and scale units).}
+Put $U=\norm{D\theta}_1$. The difference prior contributes $(\psi/\sigma)^m e^{-\psi U/\sigma}$. Integrating out the auxiliary variables gives
+\[
+ \sigma\mid\theta,\psi,y\sim\IG(n+m+0.1,0.1+Q_y(\theta)+\psi U).
+\]
+With the paper's ALD augmentations $z_i$ retained, the shape is $3n/2+m+0.1$ and the rate is
+$0.1+\psi U+\sum_i[z_i+(y_i-\theta_i-\xi_\tau z_i)^2/(2\omega_\tau^2 z_i)]$, where $\xi_\tau=(1-2\tau)/[\tau(1-\tau)]$, $\omega_\tau^2=2/[\tau(1-\tau)]$. These follow by collecting powers of $\sigma$ and terms in $1/\sigma$. The $z_i$ block given the other variables is the paper's unchanged reciprocal inverse Gaussian with mean $1/(\tau(1-\tau)|y_i-\theta_i|)$ and shape $1/(2\tau(1-\tau)\sigma)$ for $1/z_i$; at zero residual $z_i$ is Gamma of shape $1/2$ and rate $1/(4\tau(1-\tau)\sigma)$. The augmented trend block is the same proximal Gaussian/check-mixture update with coefficient $\psi/\sigma$. In $\eta=\log\psi$ the new scalar conditional log density on $\eta\ge\log\ell_n$ is
+\[
+ (m-1/r)\eta-Ue^\eta/\sigma-\beta_n n e^{-\eta/r}.
+\]
+The change of variables in E1 and the conditional trend density give this expression directly. Its second derivative is strictly negative and its integral finite when $U>0$, allowing exact adaptive rejection sampling. Start with $U>0$; an initial polynomial can give an improper scalar conditional. If using ASIS, hold $\sigma$, $P\theta$ and $(\psi/\sigma)D\theta$ fixed, changing $\theta$ to $P\theta+(\psi/\psi')(\theta-P\theta)$. The difference-coordinate Jacobian cancels the prior's power $m$; add the augmented log likelihood to $-\eta/r-\beta_n n e^{-\eta/r}$ on the same support. The existing scalar slice transition remains valid; $\psi$ does not have a conjugate Gamma block. The collapsed scale draw is an alternative representation; in the augmented sweep use the augmented conditional.
+
+For $c>0$, scaling $(y,\theta,\sigma)$ by $c$ keeps the standardized likelihood and $\psi$ fixed and sends raw $\lambda$ to $\lambda/c$. Exact posterior equivariance transforms $b_\sigma$ to $c b_\sigma$ as well; reusing numeric $0.1$ in different units is not exactly equivariant. All fixed $b_\sigma>0$ give the same asymptotic rate. In the collapsed conditional use the same pivot $X\sim\mathrm{Gamma}(n+m+0.1,1)$ for two rates: at fixed $(\theta,\psi,y)$ the absolute difference of the two draws is $|b-b'|/X=O_{\Prb}(n^{-1})$. This quantifies the direct conditional contribution and does not assert a total-variation comparison of joint posteriors.
+
+\paragraph{Implementation boundary.}
+An internal data-based rescaling before applying the numeric IG prior may be used in Engineering. E1--E6 refer to the data-free prior in the stated coordinates; they do not cover such a preprocessing step. None of the calculations justifies a finite MCMC iteration count, an automatic extension criterion or coverage of credible bands. Those settings and repeated-run validation belong to Engineering; council clearance is outstanding.
+
+\paragraph{E7. OPEN (arbitrary effective priors under AL's original conditions alone).}
+The proof establishes an oracle inequality for measures admitting the specified dilation comparison. For an atom $\psi=p$, $G_t=\delta_{tp}$ gives mutually singular measures at distinct precisions. Even the scale-independent support/window conditions of the original AL do not imply our comparison. The missing statement is a uniform lower bound on $Z_t(\mathbb R^n;G_t)$ and a uniform bad-set numerator bound on the compact precision interval at the original $O(1/x)$ exceptional probability, for such moving measures. Failure of this proof device is not an inconsistency example for atomic priors. E4, in contrast, rules out the requested pure base rate for the named growing-rate default itself.
+
+\paragraph{E8. FALSE (one prior meeting both original certificates across all margins).}
+Suppose a single data-free effective prior has the pure base certificate $G([\kappa L_n,cL_n])\ge e^{-C_0 d_r}$ for some fixed $c,C_0$. At a polynomial truth take the adaptive target with $z_n=(\log n)^2$, so $x=4z_n$. In effective coordinates $K(\psi)\ge c^{-1/r}d_r$ throughout the base window. Any tail certificate $G(K>z)\le C_Ge^{-b_{\rm eff}z}$ for $z\ge A_{\rm eff}x$ implies, by taking $z=c^{-1/r}d_r/2$, that $b_{\rm eff}\le 2C_0 c^{1/r}+o(1)$, even if the fixed constants $C_G,A_{\rm eff}$ depend on the noise. But the raw comparison law in E2 is $G_l$, with $K(l\psi)=l^{-1/r}K(\psi)$, so its required effective exponent is at least $l^{-1/r}s_-^{-1/r}b_*(k,s_-f)$. This is unbounded as the permissible margin $f$ decreases (even holding other displayed bounds fixed, by using a smaller valid lower margin). Alternatively choose median laws with fixed central mass density tending to zero and the rest of the probability on bounded components away from zero, with common upper margin, $L$ and $H$. This contradiction concerns simultaneous verification of these particular certificates. It does not rule out another proof or an estimator achieving both statistical rates.
+
+\section*{Claim table}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}\toprule
+Claim&Label&Conclusion\\\midrule
+E1&PROVED&Exact default verifies window, floor, scaled prior tail, dilation and IG conditions.\\
+E2&PROVED&Learned-scale oracle inequality for comparable dilations, including Effective P4.\\
+E3&PROVED&All three adaptive rows and the extended variation row; growing multiplier at the base.\\
+E4&FALSE&Pure Corollary A1L rate for Effective P4, even at one correctly specified ALD knot.\\
+E5&PROVED / OPEN&Smoother working-order rates and rough-truth special cases; general A/B rough-truth rate open.\\
+E6&PROVED&Exact blocks, scale-units transformation and conditional IG offset bound.\\
+E7&OPEN&Same AL inequality for arbitrary effective laws without dilation control.\\
+E8&FALSE&One prior satisfying both the pure base-window and all-margin adaptive tail certificates.\\\bottomrule
+\end{tabularx}
+\end{document}
+
