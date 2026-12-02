@@ -422,3 +422,13 @@ Also predicted:
   - Close to D0 (≈ 30): freezing δ is the problem at large n. Revisit the default before any n ≥ 2000 production run.
   - In between: both factors contribute; report both effects.
   - The proposal §7 conclusions on q stay provisional until this fit lands.
+- 2026-12-03 ~16:30Z: **Test 13 (B1 exactness, M1/M2) PASSED** (job 3039610, sampler f415c449, ffd65f4; n = 7, k = 1, q = 3; thresholds: correct |z| < 4, WRONG max |z| > 8). Theory read the log.
+  - **(a) M1 at fixed λ = 0.4:** correct, max |mean z| 2.68, E U z 1.11. WRONG Jacobian fails at z 58.
+  - **(b) M2, floor binding about 50%:** correct with M2 alone, U z 0.08 and λ z 0.41; with the block too, U z 0.17 and λ z 0.54. min λ = ℓ in both. The WRONG Jacobian (z 68/48) and WRONG log-Q-dropped (z 59/42) controls fail.
+  - **(c) Full sampler** (p2, rough m2, σ learned, cap fix, δ frozen): correct, U z 0.21, λ z 0.53, sd z 2.29. WRONG log Q dropped fails at z 64/16.
+  - **Run history:** the two earlier runs changed only the IS references, which had ESS 115 and 15 and were degenerate. The moves and thresholds were unchanged. The first stop was a WRONG control that was under-powered against a poor reference, not a correct arm failing. Accepted as legitimate.
+  - **THEORY SIGN-OFF:**
+    - **M2** (rough = "m2", Block 1d) is signed off for the sampled-λ priors G, P1 and P2 (prior_scale "none"; not BP, not P4).
+    - **M1** is signed off for fixed-λ runs (λ_fixed, DET).
+    - **Before M1 is used inside a sampled-λ sweep** (for example, in E1): one short full-sampler test like (c) with rough = "m1" and σ learned. M1 there is a composition of tested kernels, but the λ hand-off in the sweep is untested. That run is about 0.05 core-h.
+    - Production use still needs E1 and HQ's ruling. Default rough = "none" leaves the sweep and the RNG stream unchanged.
