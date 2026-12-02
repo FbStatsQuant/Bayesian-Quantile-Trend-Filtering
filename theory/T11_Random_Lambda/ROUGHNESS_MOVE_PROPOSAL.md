@@ -97,7 +97,7 @@ where Q is the regularised upper incomplete gamma (Q ≡ 1 when there is no floo
 | λ̃ | 4.64e4 | 4.56e4 |
 | mse | 0.0022 | 0.00226 |
 
-**About 10× worse on U and λ.** The final δ values are within 7% (0.0214 frozen against 0.0228 adapted), so Theory attributes the loss to q despite the two-factor design. This is one chain each, and ESS near 30 is noisy, but a 10× effect is not.
+**About 10× worse on U and λ.** The final δ values are within 7% (0.0214 frozen against 0.0228 adapted), so Theory provisionally attributes the loss to q. **HQ pre-approved the single-factor fit (frozen δ, fixed q; ~15:30Z) to separate q from the δ freezing; the attribution and the conclusions below wait for it.** This is one chain each, and ESS near 30 is noisy, but a 10× effect is not.
 
 **Theory's reading.**
 - The hypothesis "the gain should come from a large q" (§3) is **contradicted for ASIS and withdrawn**.
@@ -110,5 +110,5 @@ where Q is the regularised upper incomplete gamma (Q ≡ 1 when there is no floo
   - **M2** keeps p fixed, so the same pinning applies. A small q is likely better. At q = k + 1 ("poly"), M2 rescales the whole non-polynomial signal, a data-limited move (the §3 sanity check).
   - **E1 must therefore scan q ∈ {poly, fixed {10, 20, 40}, n_prop}** for both the current kernel and M1/M2, with δ frozen throughout (frozen-δ fixed-q is then E1's baseline).
   - Exactness (B1, test 13) does not depend on q.
-- **No separate single-factor baseline is requested.** The δ difference is small, and E1's frozen-δ fixed-q arm covers it.
+- **Single-factor baseline: approved and running** (HQ, ~15:30Z). Frozen δ is the adopted default and is untested at n = 4000 with λ learned.
 - **Production settings are unaffected:** the pilot and V-e use `asis_q = "fixed"`.
