@@ -1,0 +1,15 @@
+# D3 (Theory e30b765, HQ-approved 12-02): D1 with line_q = 120, nothing else changed. VS Normal tau = .5 seed 1, n = 4000, lambda FIXED at 4.64e4,
+# cap fix (cf_mode 1), asis_q = "fixed", delta frozen. Runner capdiag_run.R (a73e940, staged as capdiag_run_v5.R; CAPDIAG_LINE_Q = 120).
+# NOTS job 3040285: 1:12:22 elapsed, 1:11:54 CPU, MaxRSS 2.79 GB; 1.21 core-h against the 1.1 estimate (hard stop 1.6, the Slurm time limit).
+VS_Normal_t50_s001_n4000_fix4.64e4 cf=1 adapt_all=FALSE asis_q=fixed lines=120 | 4259 s | acc 0.497 | delta 0.0228 | lambda~ 4.64e+04 | theta ESS thin med 498.0 p05 260.1 | full med 1787 p05 1016 | ||Dth|| ESS 32 | loglik ESS 1490 | lambda ESS 19584 | mse 0.00216
+# Against D1 (line_q = 40; D1_fixed_lambda_n4000_job3039089.log). ESS per 20k draws, and ESS per core-hour of sampler time (D1 2242 s, D3 4259 s):
+#                   D1 (40 lines)      D3 (120 lines)     gain per core-h
+#   theta ESS med    108 (173 / h)      1787 (1510 / h)    8.7x
+#   theta ESS p05     57 ( 92 / h)      1016 ( 859 / h)    9.4x
+#   loglik ESS        95 (153 / h)      1490 (1259 / h)    8.3x
+#   ||Dth||_1 ESS     43 ( 69 / h)        32 ( 27 / h)     0.4x
+# Theory's reading rule (HQ 12-02): theta ESS >= 320 confirms the mechanism; < 1.5x D1 (~160) rules it out. 1787: CONFIRMED.
+# The slow smooth directions number K(lambda) = n lambda^(-1/r), about 111 at n = 4000 and lambda = 4.6e4; 40 lines cover about a third of them,
+# 120 cover them all. Per-coordinate theta mixing at n = 4000 recovers to about the n = 1000 level (R2: 2159 / 1339 at 40 lines), for 1.9x the
+# time. The roughness amplitude ||D theta||_1 stays slow (32), as expected: the line draws move smooth directions at fixed lambda, and the amplitude
+# is M1's target. One chain.
