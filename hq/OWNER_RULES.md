@@ -10,6 +10,15 @@ This file is the single place where every rule Felipe (the owner) has set is wri
 
 Last updated: 2026-12-02 (scribe, after HQ's b7923d7; rules O12, R11–R13, T11–T12, W7–W9, E8–E19, L3 added and §8 opened).
 
+## 0. The project goal (Felipe, 2026-12-02, verbatim in substance)
+
+Every theory and engineering decision is judged against this goal.
+
+| # | Goal |
+|---|---|
+| G1 | **A contraction-rate theorem**, stated under assumptions on the prior of λ that lead to contraction. Plus **a specific choice of prior**, ideally close to the sampler structure we have now, with a **mathematical proof that it satisfies those assumptions**. Constraining some parameters is acceptable if needed, as Felipe did in his Large Prior paper. |
+| G2 | **A sampler** that represents, or at least comes close to, the model the theorem covers. The posterior of σ still uses the data, so σ is learned, not fixed. The sampler must be computationally useful. |
+
 ## 1. Organisation and command
 
 | # | Rule | Set | Source |
