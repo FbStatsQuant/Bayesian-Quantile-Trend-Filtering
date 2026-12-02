@@ -1,0 +1,15 @@
+# Reference check (refcheck.R), NOTS job 3037870, 2026-12-02: sharp IS references (theta from its exact Gaussian factor, lambda integrated in closed form / by 1-D quadrature) for tests 6, 7(b) and 11(b); 320k-sweep chains. 4:49 CPU, MaxRSS 3.5 GB.
+# Finding: the 45-point theta-grid references of tests 6, 7(b), 11(b) bias E lambda low by 0.6-1.1%; the chains match the sharp references.
+[2026-12-02T12:53:52-06:00] refcheck: sharp IS references for tests 6, 7(b), 11(b)
+[ell = 0] IS reference: E lambda 3.3089 (se 0.0024, IS ESS 841746) | theta means 0.1344/0.1033/0.1955/0.1122 | untruncated P(lambda < ell) = 0.000
+   chain block + ASIS (test 6) : E lambda 3.3185 (MCSE 0.0052) | z vs IS 1.70 | min lambda 0.0434
+[ell = 3] IS reference: E lambda 5.1622 (se 0.0025, IS ESS 294096) | theta means 0.1365/0.1321/0.1645/0.1440 | untruncated P(lambda < ell) = 0.547
+   chain block only            : E lambda 5.1493 (MCSE 0.0071) | z vs IS 1.73 | min lambda 3.0000
+   chain ASIS only             : E lambda 5.1738 (MCSE 0.0062) | z vs IS 1.73 | min lambda 3.0000
+   chain block + ASIS          : E lambda 5.1742 (MCSE 0.0045) | z vs IS 2.32 | min lambda 3.0000
+   chain WRONG ASIS unfloored  : E lambda 4.2125 (MCSE 0.0035) | z vs IS 221.14 | min lambda 0.1088
+[test 7(b)] IS reference: E lambda 3.0304 (se 0.0016, IS ESS 2099944) | E b 0.9349 (grid reference was E lambda 2.9985, E b 0.9364)
+   chain seed 23: E lambda 3.0447 (MCSE 0.0071) | z vs IS 1.95 || E b 0.9337 | z vs IS 1.06
+   chain seed 24: E lambda 3.0311 (MCSE 0.0052) | z vs IS 0.13 || E b 0.9351 | z vs IS 0.21
+refcheck done
+[2026-12-02T12:58:43-06:00] exit=0
