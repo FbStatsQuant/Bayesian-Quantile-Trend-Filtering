@@ -1,6 +1,6 @@
 # T-11 ⇄ E-21: the Engineering–Theory plan
 
-**Status:** v3, HQ-approved, 2026-12-02 ~20:00Z (v1 ~19:15Z, v2 ~19:45Z), between the Theory head (PC) and the Engineering head (PC), who work on a direct line by Felipe's order of 12-02. It merges Theory's proposal with Engineering's questions and hand-off proposal of the same hour. Any later change goes through this file, with a log entry in §E.
+**Status:** v4, 2026-12-02 ~23:50Z (§F, VS and S only, overrides §B–§D where they conflict; v3 HQ-approved ~20:00Z), between the Theory head (PC) and the Engineering head (PC), who work on a direct line by Felipe's order of 12-02. It merges Theory's proposal with Engineering's questions and hand-off proposal of the same hour. Any later change goes through this file, with a log entry in §E.
 
 **Scope of the evidence.** Every T-11 result cited here is **PRE-REVIEW**.
 - The finalised WRITEUP, with the R0 fixes, is still being written.
@@ -12,6 +12,44 @@
 - λ is the **raw** penalty on ‖D^{(r)}θ‖₁: given λ, each coordinate of D^{(r)}θ is Laplace with density (λ/2)e^{−λ|u|}. This is prior scale `"none"` in the runner, which Engineering confirms.
 - The floor is ℓ_n = κ·n^{r−1/2} = κ·n^{2.5} on the raw λ.
 - σ is learned with the sampler's IG prior unless an arm says otherwise.
+
+## F. FELIPE DIRECTION (2026-12-02 ~23:45Z): VS and S only (overrides §B–§D wherever they conflict)
+
+**The rule.** Engineering testing uses **only the paper's interior designs, the VS and S signals**, with the paper's noise families (Gaussian, mixed-normal, Beta). The air model (seasonal term plus trend) is excluded. Every other truth (zero, polynomial, kink, step, generic smooth) and every special noise law (exact ALD, uniform ±40, the B1 law, Cauchy) is **not run**. Theory lists them in §F.2; HQ puts them to Felipe. Nothing in §F.2 runs on Theory's or Engineering's reading.
+
+### F.1 What can be tested within VS and S (paper noise, σ learned unless stated)
+
+Both signals lie in the discrete V* ≤ V̄ class at k = 2 (paper App. B, `tab:ass:tv`). S = sin(2πu) also lies in W^{3,2}. VS is smooth, but with a localized bump and V* ≈ 7.3e3, so its constants are large.
+
+| Check | Arms | Prediction (squared-error slope in n) | Bears on | Kind |
+|---|---|---|---|---|
+| V-a | **P1, P2, P3** (floored; κ = 1e-4 primary) | ≈ −5/6 on VS and S, at every τ of the paper, under A/B + (M) | **cor:A1L** (PROVED, pre-review). This is G1's core statement for the recommended prior P2. | test of a PROVED item |
+| V-b | **DET**, c ∈ {1, 1e-2}, σ fixed | ≈ −5/6, and no steeper | the paper's **Theorem 1** (any fixed σ₀), and prop:B's "no gain" (weakly; see F.2-b) | test of a PROVED item |
+| V-c | **P4** (gated on R1 and Felipe's prior choice) | S: ≈ −6/7 times a β_n factor (Sobolev row). VS: −5/6 row. | cor:A2L | test of a PROVED item, when ungated |
+| V-d | **G, BP** (no floor) | none proved | O2, the paper's configuration | evidence only |
+
+**Counts against (as §C):** a P1/P2/P3 slope clearly shallower than −5/6 at n ≥ 2000 on S or VS, with a 95% CI excluding it and the local slope not moving toward it. Flag it to Theory.
+
+**First pilot under this rule (replaces §D's):**
+- arms G, BP, P2 (κ = 1e-4) and DET (c = 1);
+- truths VS and S; Gaussian noise; τ = 0.5; σ learned (DET: σ fixed);
+- n ∈ {250, 1000}, 3 reps;
+- total 48 fits.
+
+It runs after the cap diagnostic and the frozen-δ exactness tests (HQ v3 sequencing). Engineering costs it to HQ.
+
+### F.2 Checks that need another truth or noise law: NOT RUN, for Felipe's decision via HQ
+
+| # | Needs | Why VS and S cannot do it | Bears on | Theory's priority |
+|---|---|---|---|---|
+| F.2-a | **exact ALD noise** on VS and S | thm:V1 (beta-prime adapts) and prop:fg (the current Gamma is slow, n^{−1/4}) are proved **only** under exact ALD. Under the paper's noise no theorem covers G or BP without a floor. | thm:V1, prop:fg | **high**: the only test of the beta-prime adaptation claim and of the current prior's slow rate |
+| F.2-b | **a zero or polynomial truth** | On VS and S the contrast between DET (−5/6) and an adaptive prior (−6/7) is 0.833 against 0.857, which no feasible n separates. At a polynomial truth it is −5/6 against ≈ −1. | prop:B (Meng's contrast: deterministic λ cannot exploit smoothness); cor:A2L row (c) | **high**: the clean empirical face of Meng's story |
+| F.2-c | **kink or step truths** (BV order s < 3) | VS and S are smooth, so they cannot test adaptation to rougher truths | thm:V1 rows s = 1, 2 (k chosen too large: Meng's Q2); prop:high | medium |
+| F.2-d | **uniform ±40 noise, θ* = 0, σ = 1** | it is the exact law of the counterexample | prop:C(a) (why a floor is needed); cor:A1 contrast | medium (illustration of a FALSE claim) |
+| F.2-e | **the B1 heavy-tailed law, θ* = 0** | it is the exact law of the counterexample | prop:B1 (learned σ needs a moment) | low |
+| F.2-f | **Cauchy** | no theorem applies | — | drop |
+
+**Superseded by §F:** §B Part A as an Engineering design (it becomes F.2-a, -b and -c), the S1/S2/S3 stress tests (now F.2-d, -e, -f) and the §D first pilot. §A (samplers), §A.1 (recovered code, cap fix) and the §D protocol are unchanged.
 
 ## A. Samplers (Engineering's Q2)
 
@@ -189,3 +227,4 @@ Also predicted:
   - **(c) The paper's fits.** Using continued adaptation is not an error, and it does not by itself change any result. The paper's sentence (appendix_pmala.tex:77) names only the diminishing-adaptation condition; the second condition, containment, is omitted. Suggested one-clause fix, routed through HQ to Writing: "…satisfies the diminishing-adaptation condition of \citet{roberts2007coupling}; their second condition, containment, is assumed and not verified here." Engineering confirms that the published fits used `adapt_all = TRUE` with adapt_kappa = 0.6.
 - 2026-12-02 ~23:20Z: Engineering marked the plan AGREED (v3.1 onward), with no further edits. Engineering found that the published SPod chains have a recorded θ ESS of 4–5 per 666 thinned draws, at λ̃ ≈ 8–9e4. This is further evidence that the stored-λ facts at large λ are suspect, and they stay provisional. Tests 1–10 and the HQ item-5 cap diagnostic are staged on NOTS, awaiting HQ's OK.
 - 2026-12-02 ~23:35Z: v3.3. The zero truth is added to the first pilot for G, BP and DET (Engineering: +18 fits, ≈ +1.2 core-h). With DET at both c values, the pilot is about 54 fits plus 12 DET fits for the second c, ≈ 5 core-h plus S1. Engineering costs it to HQ.
+- 2026-12-02 ~23:50Z: v4. Felipe's direction: testing uses VS and S only, and the air model is excluded. Added §F: the checks possible on VS and S (cor:A1L for P1–P3, Theorem 1 via DET, cor:A2L for P4 when ungated, evidence for G and BP), a revised first pilot (48 fits), and the checks needing other truths or noise laws (F.2-a to F.2-f), listed for Felipe via HQ and not run.
