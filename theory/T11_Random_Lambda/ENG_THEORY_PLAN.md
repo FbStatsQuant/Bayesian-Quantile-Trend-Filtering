@@ -283,3 +283,8 @@ Also predicted:
     - the large λ (1e6–4e7) in the recovered pilots came from the hierarchical BP prior, not G.
   - **Suggested wording for HQ:** "under the paper's Gamma prior, posterior λ is far below n^{2.5} (one cap-fix cell: ≈2.8e4 against 5.6e6 at n = 500); hierarchical priors reach much larger λ; the n^{2.5} recollection depends on the prior and is not supported for the current one." This is one cell, and HQ owns the Friday wording.
   - N2's κ calibration: still PROVISIONAL, since this is one cell and one design.
+- 2026-12-03 ~04:00Z: **FINAL Theory sign-off: cap fix, BP b-block and null-space draw, for arms G, BP and DET.**
+  - Evidence: test 10 rerun with δ frozen (job 3037697): 10(g), the whole sampler against IS at n = 4 with σ learned, passes with max |z| 2.00 over the coordinates plus λ and σ, which is acceptable for multiple comparisons; E λ z = 0.77 and E σ z = 0.17. Tests 7, 8, 9 and 10(a)–(f) ran at a fixed δ.
+  - Records:  and .
+  - **STILL REQUIRED before P1, P2 or V-a′ runs:** the powered floor-binding test of the floored truncated-Gamma draw and the floored ASIS move.
+  - P4 stays gated, because its test 9 floor sub-test has no power.
