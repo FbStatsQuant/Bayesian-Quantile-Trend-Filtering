@@ -9,8 +9,20 @@
 # =============================================================================
 t_start <- proc.time()[["elapsed"]]
 .this <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])
-growth_dir <- if (!is.na(.this)) normalizePath(dirname(.this), winslash = "/") else
-  normalizePath("C:/Users/felip/OneDrive/Documents/Quantile Regression/Data Applications/Growth", winslash = "/")
+# Folder of this script: from --file (Rscript), else $BQTF_GROWTH_DIR, else the working directory or one of its
+# parents, directly or under applications/Growth (as in Growth_Joint_PMALA_k2.R's .script_dir()).
+.find_growth_dir <- function() {
+  if (!is.na(.this)) return(normalizePath(dirname(.this), winslash = "/"))
+  env <- Sys.getenv("BQTF_GROWTH_DIR")
+  if (nzchar(env) && file.exists(file.path(env, "Growth_Joint_PMALA_k2.R"))) return(normalizePath(env, winslash = "/"))
+  up <- character(0); d <- normalizePath(getwd(), winslash = "/")
+  while (!(d %in% up)) { up <- c(up, d); d <- dirname(d) }
+  cand <- c(up, file.path(up, "applications", "Growth"))
+  hit <- cand[file.exists(file.path(cand, "Growth_Joint_PMALA_k2.R"))]
+  if (length(hit)) return(normalizePath(hit[[1L]], winslash = "/"))
+  stop("Could not find Growth_Joint_PMALA_k2.R. Run with Rscript, set BQTF_GROWTH_DIR, or setwd() to applications/Growth.")
+}
+growth_dir <- .find_growth_dir()
 new_file  <- file.path(growth_dir, "Growth_Joint_PMALA_k2.R")
 orig_file <- file.path(dirname(dirname(growth_dir)), "method", "joint", "Joint_Sampler_PMALA_Augmented.R")
 stopifnot(file.exists(new_file), file.exists(orig_file))
