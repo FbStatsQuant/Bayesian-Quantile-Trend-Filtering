@@ -3,7 +3,7 @@
 You are the **judge** for one review round of the T-11 joint write-up `theory/T11_Random_Lambda/WRITEUP.tex`. Three independent reviewers (Fable, Neon, Astra) have each filed numbered claims. Rule on **every** claim.
 
 
-**Fixed rule (Felipe, restated by HQ 2026-12-02): the judge is ALWAYS Fable**: the **same standing Fable judge every round** (owner rule R0, `hq/OWNER_RULES.md`), on `claudeAgent_claude_third` / `claude-fable-5-2` at effort high. No other model judges. If Fable hits a usage limit, the round waits for the reset.
+**Fixed rule (Felipe, restated by HQ 2026-12-02): the judge is ALWAYS Fable**: the **same standing Fable judge every round** (owner rule R0, `hq/OWNER_RULES.md`), on `claudeAgent` (CW) / `claude-fable-5-2` at effort high. No other model judges. If Fable hits a usage limit, the round waits for the reset.
 ## Rules
 - **Compute (PC rule, 2026-12-02).** The project now runs on Felipe's PC; the old Owls compute policy no longer applies. Run **no** R or Python (no `python`, `python3`, `R`, `Rscript`) without Felipe's OK through HQ. LaTeX (MiKTeX: `latexmk -pdf`, or `pdflatex` twice) is fine. No simulations. If a computation would settle a question, write it down as a request in your output.
 - **Files.** Write only your rulings file (path in your task). Edit nothing else. No commits.

@@ -140,7 +140,7 @@ Assignments:
 It applies to every round, starting with the fixes after R1, and replaces the earlier "Fable primary + fresh Astra cross-check" ruling.
 
 1. **Two independent proposals.** After the Fable judge rules round R<n>, the base is the current WRITEUP plus `rounds/R<n>/rulings.md`.
-   - The **original Fable adviser**, continued on its own thread on `claudeAgent_claude_third` at high, and **the standing Astra adviser** (`codex` / `gpt-6.2-astra`, reasoningEffort high) each write their **own** full proposal.
+   - The **original Fable adviser**, continued on its own thread on `claudeAgent` (CW) at high, and **the standing Astra adviser** (`codex` / `gpt-6.2-astra`, reasoningEffort high) each write their **own** full proposal.
    - Each proposal contains the fixes for every substantiated claim, the changed statements and proofs, and the labels.
    - The two work **blind to each other**.
    - Outputs: `rounds/R<n>/proposal_fable.tex` and `rounds/R<n>/proposal_astra.tex` (or a diff/patch plus a change list), each with a one-page change summary.
@@ -150,12 +150,12 @@ It applies to every round, starting with the fixes after R1, and replaces the ea
    - Output: `rounds/R<n>/divergence_sol.md`.
 3. **Unification.**
    - **LOW or COMPATIBLE:** the original Fable adviser unifies both proposals into one.
-   - **EXTREME:** the **standing Fable unifier** (`claudeAgent_claude_third` / `claude-fable-5-2`, high; created the first time EXTREME happens, then kept) unifies. It may disregard one proposal entirely if that proposal is much worse or flatly incorrect, and it must say why in writing.
+   - **EXTREME:** the **standing Fable unifier** (`claudeAgent` (CW) / `claude-fable-5-2`, high; created the first time EXTREME happens, then kept) unifies. It may disregard one proposal entirely if that proposal is much worse or flatly incorrect, and it must say why in writing.
    - Output in either case: the updated `WRITEUP.tex` plus `rounds/R<n>/unification.md`, which says what was taken from each proposal, what was dropped, and why.
 4. **Verify and review.** The Theory head verifies, commits and reports to HQ. Then the next round runs, with the three standing blind reviewers and the standing Fable judge.
 
 **Standing rules.**
-- Every Claude agent runs on `claudeAgent_claude_third`.
+- Every Claude agent runs on `claudeAgent` (CW).
 - Effort is high for all agents.
 - The judge is always Fable.
 - Sol's role is divergence only: it never rules on correctness, and it never replaces the Fable judge.

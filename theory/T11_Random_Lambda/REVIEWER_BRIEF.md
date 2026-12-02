@@ -7,6 +7,7 @@ You are one of **three independent reviewers** of the T-11 joint write-up `theor
 - **Compute (PC rule, 2026-12-02).** The project now runs on Felipe's PC; the old Owls compute policy no longer applies. Run **no** R or Python (no `python`, `python3`, `R`, `Rscript`) without Felipe's OK through HQ. LaTeX (MiKTeX: `latexmk -pdf`, or `pdflatex` twice) is fine. No simulations. If a computation would settle a question, write it down as a request in your output.
 - **Files.** Write only your review file, at the path given in your task. Edit nothing else. No git commits.
 - **Usage limits.** If you hit one, wait for the reset. Never switch provider.
+- **Providers (head's note, OWNER_RULES P1, 9843bc9).** Claude reviewers run on Claude Work, `claudeAgent` (CW), at high. Codex and Antigravity reviewers run at high. `claude-personal` is banned.
 
 ## Context (read as needed)
 - The task: `BRIEF.md`, `ADVISER_CHAT_2026-12-01.md` (the central message) and `ADVISER_BRIEF.md` in this folder.

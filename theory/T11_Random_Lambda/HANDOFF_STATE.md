@@ -198,7 +198,7 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
 
 - **What happened.** Owls went down and is unreachable. The Owls Theory thread and its children are gone: Fable (sheet v2 and WRITEUP finalisation, both unpushed, so lost) and Astra. Every thread id in §0 and §3, except HQ's new one, is an Owls id and is **dead**, including Writing and the Lean head. The repo at origin/main 8e8b214 is the record.
 - **New home.** A Theory head was restarted on Felipe's PC (DESKTOP-955G53S) on 2026-12-02 ~17:30Z. HQ is now `mcp:launch:dbc7af8673d9d8e6905ef9afb599f442a5c06d5297becfd5c4bf0e49b84fcd20` ([BQTF HQ (PC)]).
-- **Providers on the PC.** **Every Claude agent runs on Claude Third, `claudeAgent_claude_third`, only (Felipe order 12-02). `claude-personal` (CP) is BANNED.** "Fable CP" anywhere in these files now means Fable on `claudeAgent_claude_third`. Astra is `codex` / `gpt-6.2-astra`. Neon is `antigravity` / `gemini-4-neon` (thought_level high). Every agent runs at high, nothing above it.
+- **Providers on the PC.** **Every Claude agent runs on Claude Work, `claudeAgent` (CW), at high (OWNER_RULES P1, 9843bc9, 2026-12-03; it replaces the 12-02 "Claude Third only" order). `claude-personal` (CP) stays BANNED.** "Fable CP" or "Fable (CT)" in rules anywhere in these files now means Fable on `claudeAgent` (CW); dated history records what actually ran. Astra is `codex` / `gpt-6.2-astra`. Neon is `antigravity` / `gemini-4-neon` (thought_level high). Every agent runs at high, nothing above it.
 - **Compute.** The Owls policy is unreachable. Run no R or Python without Felipe's OK through HQ; LaTeX (MiKTeX) is fine. The briefs were updated to match.
 - **All other §2 rules stand.**
 - **Agents spawned on the PC (17:40Z) via `delegate_task`:**
@@ -248,17 +248,17 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
 - Each later round or task is a `t3_thread_send(threadId=<thread id>, mode="queue")` to the agent's own thread. A send to a finished child thread starts a new task, with that thread's context.
 - No new judges or advisers are spawned.
 - An agent is replaced only if its thread is unreachable, and only with HQ's approval. The replacement is recorded here.
-- Every Claude agent runs on `claudeAgent_claude_third`. Every agent runs at high.
+- Every Claude agent runs on `claudeAgent` (CW), Claude Work (OWNER_RULES P1, 9843bc9). Every agent runs at high. New Claude agents (any future Fable unifier) are created on `claudeAgent` at high.
 
 | Role | Model / provider | Thread id | Status |
 |---|---|---|---|
-| Fable adviser | Fable 5.2, `claudeAgent_claude_third` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3A33359856-43b1-4f65-9c7c-1b3b0dbaeaf8` | Finalisation DONE (e60a47d). RUNNING: R1 proposal (`rounds/R1/proposal_fable.tex`) |
+| Fable adviser | Fable 5.2, `claudeAgent_claude_third` → `claudeAgent` (CW) **pending**: its R1 proposal turn is active. When the proposal lands, and before any other send, run `t3_thread_configure(modelSelection={instanceId:"claudeAgent", model:"claude-fable-5-2", options:{effort:"high"}})`. Same agent under R0 | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3A33359856-43b1-4f65-9c7c-1b3b0dbaeaf8` | Finalisation DONE (e60a47d). RUNNING: R1 proposal (`rounds/R1/proposal_fable.tex`) |
 | Astra adviser | Astra 6.2, `codex` `gpt-6.2-astra` | `thread:delegated-task:command%3Amcp%3A534683e6-5903-4670-9cf2-df8ff263c36f%3Adelegate-task%3Af914464e-fdd2-4f68-bea7-533ea9ebeeae` | **CONFIRMED by HQ (2026-12-02)** as THE Astra adviser. On the PC it wrote THEOREM_SHEET_v2. R1 proposal DONE (`rounds/R1/proposal_astra.tex`, 90 pp). Then the sheet resync (S1–S5 and HQ Astra action 9) after unification. It is separate from Reviewer 3: advisers and reviewers stay apart. |
-| Reviewer 1 | Fable 5.2, `claudeAgent_claude_third` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3Af74b6f29-c376-48b7-978a-1c6964ae51a6` | R1 review DONE |
+| Reviewer 1 | Fable 5.2, `claudeAgent` (CW; moved by HQ) | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3Af74b6f29-c376-48b7-978a-1c6964ae51a6` | R1 review DONE |
 | Reviewer 2 | Neon, `antigravity` `gemini-4-neon` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3A4f07c96e-dfa3-4274-8943-2e92bb86cdb7` | R1 review DONE |
 | Reviewer 3 | Astra 6.2, `codex` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3A03d15558-95ad-45d8-a863-204bffea7214` | R1 review DONE (6 claims) |
-| Judge | Fable 5.2, `claudeAgent_claude_third` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3A8f25827c-3184-472b-93ea-c641a6aac680` | CREATED 2026-12-02 ~23:05Z; R1 rulings DONE (8 substantiated / 5 nitpick / 4 already known) |
+| Judge | Fable 5.2, `claudeAgent` (CW; moved by HQ) | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3A8f25827c-3184-472b-93ea-c641a6aac680` | CREATED 2026-12-02 ~23:05Z; R1 rulings DONE (8 substantiated / 5 nitpick / 4 already known) |
 | Divergence judge | Sol 6.2, `codex` `gpt-6.2-sol` | not yet created | created when both R1 proposals are in, then kept |
-| EXTREME unifier | Fable 5.2, `claudeAgent_claude_third` | not yet created | created the first time Sol rules EXTREME, then kept |
+| EXTREME unifier | Fable 5.2, `claudeAgent` (CW) | not yet created | created the first time Sol rules EXTREME, then kept |
 
 **Not standing** (for the record only): the cancelled CP Fable (`thread:delegated-task:command%3Amcp%3A534683e6-5903-4670-9cf2-df8ff263c36f%3Adelegate-task%3Ad9da4fee-fafc-44e3-af93-04552ed588cf`), which ran on `claude-personal` (banned), and every Owls thread in §3.

@@ -86,16 +86,16 @@ The head's comparison, as sent to HQ:
    - Scope: the core subset plus every passage changed by an R0 fix.
    - The rest of the document waits for R3, unless R2 is clean early.
 3. **Fixes after R1.**
-   - Fable (`claudeAgent_claude_third`, high) is primary.
+   - Fable (`claudeAgent` (CW), high) is primary.
    - A FRESH Astra adviser (high) cross-checks each fix.
    - Every AL/A2L fix also gets a Fable cross-check, because Astra authored those sources.
-4. **Judge.** A fresh Fable on `claudeAgent_claude_third` at high, briefed with JUDGE_BRIEF.md, once all three R1 reviews are in. It also receives the R0 list, so that it rules "already known (R0 F#)" on repeats, not "substantiated".
+4. **Judge.** A fresh Fable on `claudeAgent` (CW) at high, briefed with JUDGE_BRIEF.md, once all three R1 reviews are in. It also receives the R0 list, so that it rules "already known (R0 F#)" on repeats, not "substantiated".
 5. **Friday note to Meng.** It carries R1's tally, labelled "pre-fix round", and must not say "reviewed clean".
 6. **Hygiene.** The absolute path in `rounds/R1/R1_TASK.md` was replaced by "the repo root".
 
 ### Fixed rule: the judge is always Fable (Felipe, restated by HQ 2026-12-02)
 
-Every round's judge is a fresh Fable on `claudeAgent_claude_third` / `claude-fable-5-2` at effort high. No other model judges. If Fable hits a usage limit, the round waits for the reset. This rule is also recorded in JUDGE_BRIEF.md.
+Every round's judge is a fresh Fable on `claudeAgent` (CW) / `claude-fable-5-2` at effort high. No other model judges. If Fable hits a usage limit, the round waits for the reset. This rule is also recorded in JUDGE_BRIEF.md.
 
 ### Standing protocol for the adviser phase between rounds (Felipe via HQ, 2026-12-02 ~20:30Z)
 
@@ -218,3 +218,4 @@ Sol never rules on correctness and never replaces the Fable judge.
   - The Astra adviser (its own thread) writes `rounds/R1/proposal_astra.tex`.
   - Each also writes a one-page summary.
 - **Next:** the standing Sol 6.2 (to be created) rates the divergence, then unification, then R2 on the unified text.
+- **2026-12-03 ~06:20Z: provider move (OWNER_RULES P1, Felipe, 9843bc9).** Every manager and Claude agent now runs on Claude Work, `claudeAgent` (CW), at high. This replaces "Claude Third only". HQ has already moved the Theory head, the standing Fable judge and Fable Reviewer 1. The Fable adviser is moved by `t3_thread_configure` once its R1 proposal lands, before any other send (the same agent under R0). Sol and Astra (Codex) and Neon (Antigravity) are unaffected. Earlier entries keep the provider that actually ran.
