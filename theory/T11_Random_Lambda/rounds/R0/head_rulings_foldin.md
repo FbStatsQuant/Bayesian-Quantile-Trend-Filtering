@@ -40,3 +40,16 @@ Fable, under the fix-scope rule:
 Not in this pass:
 - F6 and F16 wait for HQ's decision;
 - A-FI1's wording waits for HQ's confirmation.
+
+## PAPER_STATEMENT fidelity audit (audit_paperstatement_astra.md, at 629b568): 0 fatal, 3 major, 4 minor, all HOLD
+
+**A-PS1 (major): HOLDS. Re-derived.**
+- 2r/(2r+1) − (2r−1)/(2r) = 1/(2r(2r+1)) > 0, so the row-(1) radius is eventually smaller than M·d_r/n.
+- E4 gives vanishing expected mass on every fixed-multiplier ball of radius d_r/n at the BV knot.
+- So the faster exponent is FALSE for this default on any class containing the knot. It is not OPEN.
+
+**A-PS2 (major): HOLDS.** n_* is the margin threshold in (D5) only. (D2) and (D6) depend on the target; see E3's row-by-row checks.
+
+**A-PS3 (major): HOLDS.** Row (1) needs f ∈ W^{r,2}[0,1]. With an almost-everywhere derivative alone, the E4 knot itself would qualify.
+
+**A-PS4 to A-PS7 (minor): HOLD.** All are wording.
