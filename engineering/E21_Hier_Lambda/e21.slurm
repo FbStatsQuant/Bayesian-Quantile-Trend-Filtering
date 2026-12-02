@@ -28,7 +28,9 @@ echo "[$(date -Is)] host=$(hostname) grid=$grid tasks=$tasks"
 Rscript --vanilla -e 'source("engineering/E21_Hier_Lambda/e21_run.R"); e21_load_sampler(getwd()); library(coda); cat("libs ok\n")'
 pids=()
 for t in $tasks; do
-    Rscript --vanilla engineering/E21_Hier_Lambda/e21_run.R "$RUN/code" "$RUN/out" "$t" "$grid" \
+    # own copy of the compiled Rcpp cache per task: in job 3027917, 8 of 18 parallel loads of one shared cache failed in load_prox_cpp
+    mkdir -p "$scratch/cache_$t" && cp -r "$R_USER_CACHE_DIR/." "$scratch/cache_$t/"
+    R_USER_CACHE_DIR="$scratch/cache_$t" Rscript --vanilla engineering/E21_Hier_Lambda/e21_run.R "$RUN/code" "$RUN/out" "$t" "$grid" \
         > "$RUN/logs/task_$t.log" 2>&1 &
     pids+=($!)
 done

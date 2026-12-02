@@ -97,3 +97,11 @@ Reading: the single P-MALA step size is tuned to the directions that a large λ 
 - **Root cause (adviser Astra, checked in the code).** The curvature metric caps the difference term at c = min(κλ²/2, 1e8) (`metric_dc`). The cap binds from λ ≈ 8,165, so the metric is about 23,000× too flat at λ = 1.2e6 and about 4.7× at λ = 1.8e4. The single δ shrinks to compensate, and the √δ-only null directions starve.
 - **Advisers** (`advisers/`): Astra (Codex gpt-6.2-astra, high) and Fable (Claude Fable 5.2, high), working from the brief `advisers/BRIEF.md`. The proposals are in `advisers/<name>/PROPOSAL.md`, followed by a cross-check round.
 - **E-10 case script:** [e21_e10case.R](e21_e10case.R) (VS, τ = 0.5, n = 2000, Normal, b0 = 1e-5, q fixed, chains 1001/1002), switch off vs on.
+
+### E-10 case, Block 1c off vs on (Owls, 12-01; [e21_e10case.R](e21_e10case.R); VS, τ = 0.5, n = 2000, Normal, b0 = 1e-5, q {10, 20, 40}, chains 1001/1002, 30k / 10k)
+| | θ split R-hat med / max | chain gap / half-width med / max | Δ² R-hat | Δ² ESS (c1 + c2) | null ESS c1; c2 | worst θ ESS c1 / c2 | λ med c1 / c2 | min per chain |
+|---|---|---|---|---|---|---|---|---|
+| off | 1.60 / 4.04 | 0.72 / 2.83 | 2.56 | 92 + 49 | 2/2/4; 3/1/7 | 1.5 / 1.3 | 6.2e4 / 7.0e4 | 17.2 / 28.6 |
+| on | 1.51 / 3.18 | 0.79 / 2.25 | 1.13 | 141 + 258 | 2417/1735/1739; 2122/2507/2157 | 8.3 / 16.3 | 7.5e4 / 6.5e4 | 28.8 / 25.0 |
+
+Split R-hat is the E-10 legacy form: two halves per chain, all n coordinates. Block 1c fixes the null space and brings the Δ² R-hat from 2.56 to 1.13, but θ still does not converge (max split R-hat 3.2). As in the fixed arm at n = 1000, the remaining slow directions are the smooth non-polynomial shapes. Here λ ≈ 7e4, so the metric cap binds about 70× (κλ²/2 = 7.3e9 against the cap of 1e8). Astra's candidates 2 (spline-coefficient refresh) and 3 (remove the cap) target these directions. Wall times vary with Owls load.
