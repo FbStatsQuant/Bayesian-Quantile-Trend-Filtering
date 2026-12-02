@@ -114,6 +114,48 @@ static void band_solve_Lt(const Band& L, std::vector<double>& x) {
   }
 }
 
+// ---- E-21 cap fix (Fable adviser, advisers/fable/PROPOSAL.md fix U): square-root factorisation ---------------------------------
+// Cholesky factor L of  diag(dg) + coef * D'D  computed as the R factor (L = R') of the stacked (n + m) x n matrix
+// [diag(sqrt(dg)); sqrt(coef) D] by Givens rotations, rows inserted in column order (diag row c, then D row c).  Each inserted row is
+// chased through at most p + 1 rows of R: O(n p^2), the order of the banded Cholesky.  No pivot can become non-positive and the
+// rounding error is eps * sqrt(cond) instead of eps * cond, so no cap on coef and no ridge are needed (the assembled Cholesky loses
+// diag(dg) once coef > ~1e12).  Same band layout as band_chol (L.B[q][i] = L(i + q, i)), so band_solve / band_solve_Lt apply.
+static Band band_sqrt_factor(int n, int p, const std::vector<double>& dg, double coef, const std::vector<double>& st) {
+  Band L(n, p); int m = n - p; double sc = std::sqrt(coef); std::vector<double> w(p + 1);
+  auto insert = [&](int j) {                              // w[t] = entry of the new row at column j + t
+    for (int col = j; col < n; ++col) {
+      double x = w[0];
+      if (x != 0.0) {
+        double r0 = L.B[0][col];
+        if (r0 == 0.0) {                                  // empty row of R: the remainder becomes that row (positive diagonal)
+          double sg = x < 0 ? -1.0 : 1.0;
+          for (int q = 0; q <= p && col + q < n; ++q) L.B[q][col] = sg * w[q];
+          return;
+        }
+        double h = std::hypot(r0, x), cs = r0 / h, sn = x / h;
+        for (int q = 0; q <= p && col + q < n; ++q) { double a = L.B[q][col], b = w[q]; L.B[q][col] = cs * a + sn * b; w[q] = cs * b - sn * a; }
+      }
+      bool any = false;
+      for (int q = 0; q < p; ++q) { w[q] = w[q + 1]; any = any || (w[q] != 0.0); }
+      w[p] = 0.0;
+      if (!any) return;                                   // support exhausted: the row is annihilated (exact zeros)
+    }
+  };
+  for (int c = 0; c < n; ++c) {
+    std::fill(w.begin(), w.end(), 0.0); w[0] = std::sqrt(dg[c]); insert(c);
+    if (c < m) { for (int t = 0; t <= p; ++t) w[t] = sc * st[t]; insert(c); }
+  }
+  return L;
+}
+// Test hook: the square-root factor as a dense lower-triangular matrix.
+// [[Rcpp::export]]
+NumericMatrix sqrt_factor_dense(NumericVector dg, double coef, int k) {
+  int n = dg.size(), p = k + 1; std::vector<double> st = diff_stencil(p), d(dg.begin(), dg.end());
+  Band L = band_sqrt_factor(n, p, d, coef, st); NumericMatrix out(n, n);
+  for (int i = 0; i < n; ++i) for (int q = 0; q <= p && i + q < n; ++q) out(i + q, i) = L.B[q][i];
+  return out;
+}
+
 
 // ---- ADMM core on a prefactored system -------------------------------------------------------
 // Runs the ADMM for T(x) given the Cholesky factor of A = diag(a) + M/gamma + rho D'D (shared by every prox call with the
@@ -159,7 +201,11 @@ static int admm_core(const Band& A, const std::vector<double>& st, const std::ve
   return it;
 }
 static void build_system(int n, int p, const std::vector<double>& st, NumericVector a, NumericVector d, double c,
-                         double gamma, double rho, Band& A) {
+                         double gamma, double rho, Band& A, bool sqrt_form = false) {
+  if (sqrt_form) {                                                       // E-21 cap fix: square-root factor, no ridge
+    std::vector<double> dg(n); for (int i = 0; i < n; ++i) dg[i] = a[i] + d[i] / gamma;
+    A = band_sqrt_factor(n, p, dg, c / gamma + rho, st); return;
+  }
   Band DtD = DtD_band(n, st);
   for (int q = 0; q <= p; ++q) for (int i = 0; i < n; ++i) A.B[q][i] = (c / gamma + rho) * DtD.B[q][i];
   for (int i = 0; i < n; ++i) A.B[0][i] += a[i] + d[i] / gamma;
@@ -202,6 +248,40 @@ List pmala_move(NumericVector theta, NumericVector a, NumericVector r, double la
     for (int i = 0; i < n; ++i) s1 += d[i] * v[i] * v[i];
     for (int j = 0; j < m; ++j) s2 += Dv[j] * Dv[j];
     return s1 + c * s2; };
+  std::vector<double> v1(n), v2(n);
+  for (int i = 0; i < n; ++i) { v1[i] = prop[i] - pf[i]; v2[i] = th[i] - pr[i]; }
+  return List::create(_["prop"] = NumericVector(prop.begin(), prop.end()), _["p"] = NumericVector(pf.begin(), pf.end()),
+                      _["pstar"] = NumericVector(pr.begin(), pr.end()), _["q_fwd"] = pnorm2(v1), _["q_rev"] = pnorm2(v2),
+                      _["iters"] = IntegerVector::create(it1, it2));
+}
+
+// E-21 cap fix: pmala_move with both factorisations (ADMM system and metric) in square-root form; called with the uncapped c.
+// [[Rcpp::export]]
+List pmala_move_sqrt(NumericVector theta, NumericVector a, NumericVector r, double lambda, double gamma,
+                NumericVector d, double c, int k, double rho, int max_iter, double tol, NumericVector xi, double delta) {
+  int n = theta.size(), p = k + 1, m = n - p;
+  if (m < 1) stop("n too small for the difference order");
+  std::vector<double> st = diff_stencil(p);
+  Band A(n, p); build_system(n, p, st, a, d, c, gamma, rho, A, true);          // one factorisation for both proxes
+  std::vector<double> th(theta.begin(), theta.end()), Dx(m), b(n), pf(n), pr(n), prop(n);
+  build_rhs(n, st, a, r, d, c, gamma, th, Dx, b);
+  int it1 = admm_core(A, st, b, th, Dx, lambda, rho, max_iter, tol, pf);      // forward prox
+  // metric P = diag(d) + c D'D, factor once for the noise and the two norms
+  std::vector<double> dv(d.begin(), d.end());
+  Band Mc = band_sqrt_factor(n, p, dv, c, st);                             // P = L L' in square-root form (no cap, no ridge)
+  std::vector<double> z(xi.begin(), xi.end());
+  band_solve_Lt(Mc, z);                                                    // z = L^{-T} xi ~ N(0, (L L')^{-1})
+  double sq = std::sqrt(delta);
+  for (int i = 0; i < n; ++i) prop[i] = pf[i] + sq * z[i];
+  build_rhs(n, st, a, r, d, c, gamma, prop, Dx, b);
+  int it2 = admm_core(A, st, b, prop, Dx, lambda, rho, max_iter, tol, pr);      // reverse prox, same factor
+  // P-norms: v' P v = sum d v^2 + c ||D v||^2
+  auto pnorm2 = [&](const std::vector<double>& v) {                       // ||L' v||^2 with the factor that made the noise, so the
+    double s = 0;                                                         // Hastings term matches the proposal actually drawn
+    for (int i = 0; i < n; ++i) { double t = 0;
+      for (int q = 0; q <= p && i + q < n; ++q) t += Mc.B[q][i] * v[i + q];
+      s += t * t; }
+    return s; };
   std::vector<double> v1(n), v2(n);
   for (int i = 0; i < n; ++i) { v1[i] = prop[i] - pf[i]; v2[i] = th[i] - pr[i]; }
   return List::create(_["prop"] = NumericVector(prop.begin(), prop.end()), _["p"] = NumericVector(pf.begin(), pf.end()),
@@ -307,4 +387,79 @@ extern "C" SEXP C_mnorm2(SEXP v, SEXP d, SEXP c, SEXP k) {
   BEGIN_RCPP
   return wrap(mnorm2(as<NumericVector>(v), as<NumericVector>(d), as<double>(c), as<int>(k)));
   END_RCPP
+}
+
+// ---- E-21 cap fix (Fable adviser, advisers/fable/PROPOSAL.md fix L): collapsed exact line draws --------------------------------
+// Target with z integrated out, (lambda, sigma) fixed:  pi(theta) ∝ exp{ -(1/sigma) sum_i rho_tau(y_i - theta_i) - lambda ||D theta||_1 }
+// (lambda = the penalty on the check-loss scale, lam_eff in the sampler).  Along theta + t u for a FIXED direction u, with e = y - theta,
+// d = D theta, w = D u,  log f(t) = -(1/sigma) sum_i rho_tau(e_i - t u_i) - lambda sum_j |d_j + t w_j|  is concave and piecewise linear
+// (breakpoints e_i/u_i, slope drop |u_i|/sigma; -d_j/w_j, drop 2 lambda |w_j|), so f is piecewise exponential and is drawn exactly:
+// segment by inversion on the closed-form masses, point by inversion inside it.  Two uniforms per draw (R's RNG); no MH, no tuning.
+// [lo, hi] truncates t (box constraints of the joint sampler).  wrong = 1: test hook, prior slope drop lambda |w| (must fail).
+static double line_core(const double* e, const double* u, int n, const double* d, const double* w, int m,
+                        double tau, double sigma, double lambda, double lo, double hi, int wrong) {
+  std::vector<std::pair<double, double>> bp; bp.reserve(n + m);
+  double pf = wrong == 1 ? 1.0 : 2.0, S0 = 0;
+  for (int i = 0; i < n; ++i) if (u[i] != 0.0) { double au = std::fabs(u[i]);
+    bp.emplace_back(e[i] / u[i], au / sigma); S0 += (u[i] > 0 ? tau : 1 - tau) * au / sigma; }
+  for (int j = 0; j < m; ++j) if (w[j] != 0.0) { double aw = std::fabs(w[j]);
+    bp.emplace_back(-d[j] / w[j], pf * lambda * aw); S0 += (pf / 2) * lambda * aw; }
+  std::sort(bp.begin(), bp.end());
+  size_t i0 = 0; double sL = S0;
+  while (i0 < bp.size() && bp[i0].first <= lo) { sL -= bp[i0].second; ++i0; }
+  size_t i1 = i0; while (i1 < bp.size() && bp[i1].first < hi) ++i1;
+  int nb = (int)(i1 - i0), K = nb + 1;                       // K intervals cut by the kept breakpoints
+  bool flo = R_finite(lo), fhi = R_finite(hi);
+  if (nb == 0 && !flo && !fhi) stop("line_draw: improper line conditional (u = 0 and D u = 0?)");
+  std::vector<double> x0(K), x1(K), sl(K), f0(K), lm(K);
+  double s = sL, f = 0, mx = R_NegInf;
+  for (int i = 0; i < K; ++i) {
+    x0[i] = i == 0 ? lo : bp[i0 + i - 1].first; x1[i] = i == K - 1 ? hi : bp[i0 + i].first; sl[i] = s; f0[i] = f;
+    bool b0 = i > 0 || flo, b1 = i < K - 1 || fhi;
+    if (b0 && b1) { double dx = x1[i] - x0[i], sd = s * dx;
+      lm[i] = std::fabs(sd) < 1e-12 ? f + std::log(dx) : f + std::max(sd, 0.0) + std::log(-std::expm1(-std::fabs(sd))) - std::log(std::fabs(s));
+      f += sd;
+    } else {
+      if ((!b0 && s <= 0) || (b0 && !b1 && s >= 0)) stop("line_draw: non-integrable tail");
+      lm[i] = f - std::log(std::fabs(s));
+    }
+    if (lm[i] > mx) mx = lm[i];
+    if (i < K - 1) s -= bp[i0 + i].second;
+  }
+  double tot = 0; for (int i = 0; i < K; ++i) { lm[i] = std::exp(lm[i] - mx); tot += lm[i]; }
+  double U1 = unif_rand() * tot, acc = 0; int sel = K - 1;
+  for (int i = 0; i < K; ++i) { acc += lm[i]; if (U1 < acc) { sel = i; break; } }
+  while (sel > 0 && lm[sel] == 0.0) --sel;                   // guard: never return a zero-mass interval
+  double U2 = unif_rand(); s = sl[sel];
+  bool b0 = sel > 0 || flo, b1 = sel < K - 1 || fhi;
+  if (b0 && b1) { double dx = x1[sel] - x0[sel], sd = s * dx;
+    if (std::fabs(sd) < 1e-12) return x0[sel] + U2 * dx;
+    if (s > 0) return x1[sel] + std::log1p(U2 * std::expm1(-sd)) / s;
+    return x0[sel] - std::log1p(U2 * std::expm1(sd)) / (-s);
+  }
+  if (!b0) return x1[sel] + std::log(U2) / s;
+  return x0[sel] + std::log(U2) / s;
+}
+
+// [[Rcpp::export]]
+double line_draw_c(NumericVector e, NumericVector u, NumericVector d, NumericVector w, double tau, double sigma, double lambda,
+                   double lo, double hi, int wrong = 0) {   // lo, hi: pass -Inf / Inf (Rcpp attributes cannot parse R_NegInf defaults)
+  return line_core(e.begin(), u.begin(), e.size(), d.begin(), w.begin(), d.size(), tau, sigma, lambda, lo, hi, wrong);
+}
+// One systematic scan over the columns of U (W = D U, exact zeros for null-space columns).  Returns the new theta.
+// [[Rcpp::export]]
+NumericVector line_sweep_c(NumericVector theta, NumericVector y, double tau, double sigma, double lambda, int order, NumericMatrix U, NumericMatrix W) {
+  int n = theta.size(), p = order + 1, m = n - p, q = U.ncol();
+  std::vector<double> st(1, 1.0);
+  for (int k = 0; k < p; ++k) { std::vector<double> t(st.size() + 1, 0.0); for (size_t i = 0; i < st.size(); ++i) { t[i] -= st[i]; t[i + 1] += st[i]; } st = t; }
+  NumericVector th = clone(theta); std::vector<double> e(n), d(m);
+  for (int i = 0; i < n; ++i) e[i] = y[i] - th[i];
+  for (int j = 0; j < m; ++j) { double s = 0; for (int l = 0; l <= p; ++l) s += st[l] * th[j + l]; d[j] = s; }
+  for (int k = 0; k < q; ++k) {
+    const double* u = &U(0, k); const double* w = &W(0, k);
+    double t = line_core(e.data(), u, n, d.data(), w, m, tau, sigma, lambda, R_NegInf, R_PosInf, 0);
+    for (int i = 0; i < n; ++i) { th[i] += t * u[i]; e[i] -= t * u[i]; }
+    for (int j = 0; j < m; ++j) d[j] += t * w[j];
+  }
+  return th;
 }

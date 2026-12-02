@@ -148,3 +148,41 @@ A measured NOTS pilot of Effective P4 (n = 500, 1000, 2000, one fit each, plus a
 3. **Unequally spaced X.** The current D assumes equal spacing. Uneven X needs the falling-factorial / divided-difference D, which changes the theory object too. The decision belongs to Theory and HQ. v1 can require equally spaced X (or use ranks) with a message.
 4. **Ties in X:** averaging changes n. The decision belongs to Theory.
 5. **The theorem's conditions:** A2e E4 rules out the uninflated A1L rate for Effective P4. The validation shows behaviour; it cannot certify a rate.
+
+## 7. Resume point (work stopped 2026-12-02, about 10:30 CT, on Felipe's order)
+
+Nothing is running. The Owls jobs (units run, Fable's last fits) were killed by PID, the Fable adviser task was cancelled, and NOTS had no jobs of ours.
+
+1. **Cap fix: HQ gave the GO, top priority. Work in progress, untested.**
+   - **Kernel** (`method/individual/prox_admm_metric.cpp`):
+     - `band_sqrt_factor`: Givens square-root factor, no cap and no ridge;
+     - `build_system(..., sqrt_form)`;
+     - `pmala_move_sqrt`;
+     - `sqrt_factor_dense` (test hook);
+     - collapsed line draws `line_draw_c` / `line_sweep_c`, ported from the Fable adviser.
+   - **Sampler** (`Individual_Sampler_PMALA_Augmented.R`): switches `metric_sqrt = FALSE` and `line_q = 0L`.
+     - `metric_dc(..., cap)` and `pmala_step(..., sqrtm)`;
+     - `line_basis(n, k, q)`: polynomial null basis plus the next eigenvectors of DᵀD, dense eigen, cached;
+     - Block 1c′ = `line_sweep_c` between Block 1 and the z draw;
+     - it cannot be combined with `null_gibbs`.
+   - **Still to do:**
+     - compile;
+     - run `test10_capfix_WIP.R` (draft; parts (a)–(g), with wrong controls) and fold it into `run_tests`;
+     - check that switch-off is byte-identical to the last commit;
+     - loosen test 5's bound to 1e-6 for the square-root kernel only (adviser note 3.4 item 2).
+   - **Basis cost:** dense eigen is O(n³). It runs once per n, but is slow at n = 4000. Fable's `linecos` basis (O(nq), quadratics plus cosines) is the candidate replacement; its run was killed by the stop.
+2. **Astra cross-check of Fable's derivation:** not started. Brief: `advisers/fable/PROPOSAL.md`, which is unfinished. Sections 4–6 still hold placeholders (@@REC@@, @@VERIFIED@@, @@FILES@@, @@Q80@@, @@FIXEDB@@, @@E10CAP@@). Fable's last runs (q = 80 on E-10, the fixed-arm ablation, `linecos`) were killed.
+3. **After the cap fix, on NOTS (cleared, no cap):**
+   - Effective P4 quick look on S and VS;
+   - the hier-arm zero-truth check.
+   - Every capped-chain number is provisional, including the README λ values.
+4. **Units check of the full fit():** redo it (rescaling on/off × y vs 1000·y; VS, n = 1000). Scripts are in the session scratchpad (`fit_units_one.R`, `fit_units_report.R`); recreate them if the scratchpad is gone. It needs the cap fix first, or its numbers are capped-chain numbers too.
+5. **NOTS pilot** of Effective P4: n = 500/1000/2000, plus a library check on a compute node, before any array.
+6. **Validation grid (section 4) plus HQ's amendments, not yet folded in:**
+   - Gamma comparison on all seeds;
+   - τ 0.05 and 0.95;
+   - a Cauchy stress block;
+   - n = 4000;
+   - a σ-runaway counter;
+   - **even spacing only** (Felipe decided; drop the "uses order only" path in fit()).
+7. **Pass rule:** still to come from HQ.

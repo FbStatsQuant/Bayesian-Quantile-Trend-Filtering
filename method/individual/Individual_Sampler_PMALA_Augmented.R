@@ -199,9 +199,9 @@ prox_T <- function(x, a, r, lambda, gamma, d, c, order, rho = NULL, iters = 200L
   prox_admm_metric(x, a, r, lambda, gamma, d, c, order, rho, iters, tol)
 }
 # metric (d, c) for the theta block:  P = diag(d) + c D'D
-metric_dc <- function(metric, a, lambda, c_fixed, kappa = 1) {
+metric_dc <- function(metric, a, lambda, c_fixed, kappa = 1, cap = 1e8) {
   switch(metric,
-    curv  = list(d = a,                    c = min(kappa * lambda^2 / 2, 1e8)),   # kappa: scale on the difference-precision term; cap keeps
+    curv  = list(d = a,                    c = min(kappa * lambda^2 / 2, cap)),   # E-21 cap fix: cap = Inf with the square-root kernel   # kappa: scale on the difference-precision term; cap keeps
                                                                                 # cond(P) < ~1e14 given min(a) ~ 4e-5 (ADMM system also has a ridge retry)
     fixed = list(d = rep(1, length(a)),    c = c_fixed),
     iso   = list(d = rep(1, length(a)),    c = 0),
@@ -288,18 +288,18 @@ map_em <- function(theta, y, tau, lam_eff, sigma, order, iters = 100L, admm_iter
 }
 
 pmala_step <- function(theta, y, z, lambda, sigma, delta, cst, order, metric = "curv", c_fixed = 0,
-                       rho = NULL, iters = 200L, mh = TRUE, kappa = 1, tol = 0) {
+                       rho = NULL, iters = 200L, mh = TRUE, kappa = 1, tol = 0, sqrtm = FALSE) {
   gamma <- delta / 2
   a <- 1 / (cst$t2 * sigma * z)
   r <- y - cst$psi * z
-  M <- metric_dc(metric, a, lambda, c_fixed, kappa); d <- M$d; c <- M$c
+  M <- metric_dc(metric, a, lambda, c_fixed, kappa, cap = if (sqrtm) Inf else 1e8); d <- M$d; c <- M$c
   if (is.null(rho)) rho <- 0.1 * (mean(d) + c) / gamma
   if (!mh) {                                                                       # proximal ULA: no correction (diagnostic)
     p    <- prox_T(theta, a, r, lambda, gamma, d, c, order, rho, iters, tol)
     prop <- p + sqrt(delta) * minv_sqrt_noise(rnorm(length(theta)), d, c, order)
     return(list(theta = prop, accept = TRUE, log_alpha = 0))
   }
-  mv <- pmala_move(theta, a, r, lambda, gamma, d, c, order, rho, iters, tol, rnorm(length(theta)), delta)   # shared factorisation:
+  mv <- (if (sqrtm) pmala_move_sqrt else pmala_move)(theta, a, r, lambda, gamma, d, c, order, rho, iters, tol, rnorm(length(theta)), delta)   # shared factorisation:
   prop <- mv$prop                                                                  # T(theta), theta* ~ N(T(theta), delta P^-1), T(theta*)
   log_alpha <- (U_cond(theta, a, r, lambda, order) - U_cond(prop, a, r, lambda, order)) + (mv$q_fwd - mv$q_rev) / (2 * delta)
   if (!is.finite(log_alpha)) log_alpha <- -Inf                                    # NaN/Inf (degenerate z or overflow): reject
@@ -428,6 +428,18 @@ null_gibbs_step <- function(theta, a, r, Q) {
   mu <- backsolve(R, forwardsolve(t(R), crossprod(Q, a * (r - v))))
   as.numeric(v + Q %*% (mu + backsolve(R, rnorm(ncol(Q)))))
 }
+# E-21 cap fix, Block 1c alternative (Fable adviser, fix L): q FIXED directions for the collapsed exact line draws (line_sweep_c).
+# Columns: the orthonormal polynomial basis of null(D) (W = 0 exactly), then the next smoothest eigenvectors of D'D.  Any fixed
+# (state-independent) directions keep the draw exact; these only decide which directions get the fast moves.  Built once per (n, k, q).
+.line_basis_cache <- new.env()
+line_basis <- function(n, order, q) {
+  key <- paste(n, order, q); if (!is.null(.line_basis_cache[[key]])) return(.line_basis_cache[[key]])
+  D <- diff(diag(n), differences = order + 1L); ev <- eigen(crossprod(D), symmetric = TRUE)
+  V <- ev$vectors[, rev(seq_len(n))[seq_len(q)], drop = FALSE]
+  V[, seq_len(order + 1L)] <- null_basis(n, order)
+  W <- D %*% V; W[, seq_len(order + 1L)] <- 0
+  out <- list(U = V, W = W); assign(key, out, envir = .line_basis_cache); out
+}
 # E-21 P4 prior: pi(lambda) ∝ lambda^(-v/r - 1) exp(-beta n lambda^(-1/r)) on lambda >= ell = kappa n^(r - 1/2), r = order + 1.
 p4_floor <- function(n, order, kappa) kappa * n^(order + 0.5)
 p4_logw  <- function(lambda, n, order, beta) -beta * n * lambda^(-1 / (order + 1))
@@ -478,7 +490,7 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
                             tol = 0, asis_q = "auto", block = 0L, block_mode = "mala",
                             verbose = TRUE, warm_lam = warm_lambda, guard = sigma_guard,
                             hyper = "fixed", h_alpha = 1, h_beta = 1000, b_init = NULL, null_gibbs = FALSE,
-                            p4v = 1, p4kappa = NULL, p4beta = NULL) {
+                            p4v = 1, p4kappa = NULL, p4beta = NULL, metric_sqrt = FALSE, line_q = 0L) {
   hier <- identical(hyper, "gamma_rate")                                       # E-21: learned rate b of the lambda prior
   p4eff <- identical(hyper, "p4eff")                                           # E-21 Effective P4 (Theory A2e): the P4 law on psi = lambda sigma
   p4 <- identical(hyper, "p4") || p4eff                                        # E-21 P4 prior (Theory Cor A2L) on raw lambda, or on psi
@@ -488,6 +500,8 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
             p4lp <- p4_lprior_eta(length(y), order, p4v, p4beta) } else { p4ell <- 0; p4lp <- NULL }
   b <- if (hier) (b_init %||% b0) else b0                                      # current rate of the lambda prior (fixed: b0)
   Qnull <- if (isTRUE(null_gibbs)) null_basis(length(y), order) else NULL      # E-21 Block 1c basis (built once)
+  stopifnot(line_q == 0L || (!isTRUE(null_gibbs) && line_q > order + 1L && line_q <= length(y)), !isTRUE(metric_sqrt) || metric == "curv")
+  LB <- if (line_q > 0L) line_basis(length(y), order, as.integer(line_q)) else NULL   # E-21 cap fix: line-draw directions (built once)
   q_grid <- asis_q_grid(length(y), order, asis_q)
   Ps <- if (asis || block > 0L) lapply(q_grid, function(q) asis_projector(length(y), q, order)) else NULL   # built once; cycled one per sweep
   s_blk <- rep(1, length(q_grid)); acc_blk <- rep(NA_real_, gibbs_iter)        # block move: scale per q (adapted in burn-in), acceptance
@@ -544,7 +558,7 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
     } else {                                                                   # Block 1: K P-MALA moves at fixed (z, lambda, sigma)
       acc_k <- la_k <- numeric(K)
       for (kk in seq_len(K)) {
-        st <- pmala_step(theta, y, z, lam_eff, sigma, delta, cst, order, metric, c_fixed, rho, iters, mh, kappa, tol)
+        st <- pmala_step(theta, y, z, lam_eff, sigma, delta, cst, order, metric, c_fixed, rho, iters, mh, kappa, tol, sqrtm = isTRUE(metric_sqrt))
         theta <- st$theta; acc_k[kk] <- st$accept; la_k[kk] <- exp(st$log_alpha)
       }
       st <- list(theta = theta, accept = mean(acc_k), log_alpha = log(mean(la_k)))
@@ -560,6 +574,8 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
     if (p4 && it == warm) theta <- p4_init_guard(theta, y, order)               # F8: the warm-up MAP can be exactly polynomial at a large penalty
     if (!is.null(Qnull) && it > warm)                                          # Block 1c (E-21, off by default): exact null-space draw
       theta <- null_gibbs_step(theta, 1 / (cst$t2 * sigma * z), y - cst$psi * z, Qnull)
+    if (!is.null(LB) && it > warm)                                             # Block 1c' (E-21 cap fix): collapsed exact line draws, z
+      theta <- line_sweep_c(theta, y, tau, sigma, lam_eff, order, LB$U, LB$W)   # integrated out; must sit between Block 1 and Block 2 (z redraw)
     n_acc <- n_acc + if (is.na(st$accept)) 0 else st$accept
     z      <- draw_z(y - theta, tau, sigma)                                     # Block 2
     SD     <- sum(abs(Dtheta(theta, order)))
@@ -596,7 +612,7 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
                   it, n_acc / it, delta, lambda, sigma, proc.time()[["elapsed"]] - t0))
   }
   list(theta = theta_s, theta_cmap = if (cmap) cmap_sum / keep else NULL,
-       lambda = lambda_s, b = b_s, hyper = hyper, null_gibbs = isTRUE(null_gibbs), lambda_acc = mean(lam_acc_s[(gibbs_burn + 1):gibbs_iter]),
+       lambda = lambda_s, b = b_s, hyper = hyper, null_gibbs = isTRUE(null_gibbs), metric_sqrt = isTRUE(metric_sqrt), line_q = as.integer(line_q), lambda_acc = mean(lam_acc_s[(gibbs_burn + 1):gibbs_iter]),
        p4_floor = if (p4) p4ell else NA_real_, p4_beta = if (p4) p4beta else NA_real_, sigma = sigma_s, delta = delta_s, acc = acc_s, SD = SD_s,
        acc_post = mean(acc_s[(gibbs_burn + 1):gibbs_iter]), delta_final = delta,
        asis_q_grid = if (asis) q_grid else NULL,
