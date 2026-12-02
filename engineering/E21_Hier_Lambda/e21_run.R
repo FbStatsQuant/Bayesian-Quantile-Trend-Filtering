@@ -11,7 +11,10 @@ e21_arms <- list(
   p4_km3 = list(hyper = "p4", a0 = 1, b0 = 1e-3, h_alpha = NA, h_beta = NA, p4v = 1, p4kappa = 1e-3),
   p4_km2 = list(hyper = "p4", a0 = 1, b0 = 1e-3, h_alpha = NA, h_beta = NA, p4v = 1, p4kappa = 1e-2),
   p4_km1 = list(hyper = "p4", a0 = 1, b0 = 1e-3, h_alpha = NA, h_beta = NA, p4v = 1, p4kappa = 1e-1),
-  p4_k0  = list(hyper = "p4", a0 = 1, b0 = 1e-3, h_alpha = NA, h_beta = NA, p4v = 1, p4kappa = 1))
+  p4_k0  = list(hyper = "p4", a0 = 1, b0 = 1e-3, h_alpha = NA, h_beta = NA, p4v = 1, p4kappa = 1),
+  # Effective P4 (Theory A2e, Felipe's shipped default): the P4 law on psi = lambda sigma (unit-free), K = n psi^(-1/r) ~ Exp(beta_n) on
+  # psi >= 1e-6 n^(r-1/2), beta_n = max(1, log log max(3, n)); penalty psi / sigma; sigma ~ IG(0.1, 0.1)
+  p4eff  = list(hyper = "p4eff", a0 = 1, b0 = 1e-3, h_alpha = NA, h_beta = NA, p4v = 1, p4kappa = 1e-6, prior_scale = "sigma"))
 e21_truths <- list(
   zero  = function(x) 0 * x,                      # (v)
   kink2 = function(x) pmax(x - 0.5, 0)^2,         # (ii)
@@ -32,6 +35,8 @@ e21_tasks <- function(grid = "cost") {
                         KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),          # HQ 12-01: same, Block 1c (null-space Gibbs) on
     quick = expand.grid(arm = c("fixed", "p4_km3", "p4_k0"), truth = c("sine", "VS"), n = 1000L, seed = 1L, tau = 0.5, chain = 1L, ng = TRUE,
                         noise = "normal", KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),   # HQ 12-01 P4 quick look (paper S / VS, Normal noise)
+    quick_eff = expand.grid(arm = "p4eff", truth = c("sine", "VS"), n = 1000L, seed = 1L, tau = 0.5, chain = 1L, ng = TRUE,
+                        noise = "normal", KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),   # same, Effective P4 (same data as quick)
     p4floor = expand.grid(arm = c("p4_km3", "p4_km2", "p4_km1", "p4_k0"), truth = c("zero", "sine"), n = 1000L, seed = 1L, tau = 0.5, chain = 1L,
                         ng = TRUE, KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),           # HQ 12-01 P4 step 2: does the floor bind (ALD noise)
     tier1 = t1(1L),                                                                 # 720 fits, chain 1
@@ -77,7 +82,7 @@ e21_fit <- function(task, sweeps = 30000L, burn = 10000L) {
     adapt_target = adapt_target, adapt_gain = adapt_gain, adapt_kappa = adapt_kappa, delta_bounds = delta_bounds,
     control = tf_control, metric = metric, c_fixed = c_metric, rho = admm_rho, iters = admm_iter,
     mh = mh_correct, adapt = adapt_delta, init = theta_init, warm = 200L, gamma_warm = gamma_warm,
-    prior_scale = prior_scale, cmap = FALSE, kappa = kappa_metric, adapt_all = TRUE, K = K_theta, asis = TRUE,
+    prior_scale = if (is.null(arm$prior_scale)) prior_scale else arm$prior_scale, cmap = FALSE, kappa = kappa_metric, adapt_all = TRUE, K = K_theta, asis = TRUE,
     tol = admm_tol, asis_q = "fixed", block = 0L, block_mode = block_mode, verbose = FALSE,
     hyper = arm$hyper, h_alpha = if (is.na(arm$h_alpha)) 1 else arm$h_alpha, h_beta = if (is.na(arm$h_beta)) 1000 else arm$h_beta,
     null_gibbs = isTRUE(task$ng), p4v = if (is.null(arm$p4v)) 1 else arm$p4v, p4kappa = if (is.null(arm$p4kappa)) 1e-2 else arm$p4kappa)

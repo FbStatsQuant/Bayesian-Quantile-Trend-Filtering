@@ -448,6 +448,13 @@ p4_lambda_step <- function(lambda, m, S, n, order, v, beta, ell, wrong_w = FALSE
   acc <- log(runif(1)) < la
   list(lambda = if (acc) lam1 else lambda, accept = acc)
 }
+p4_beta_eff <- function(n) max(1, log(log(max(3, n))))                       # Effective P4 rate beta_n (Theory A2e)
+# Effective P4 ASIS (Theory A2e): hold sigma, P theta and (psi / sigma) D theta; theta -> P theta + (psi / psi')(theta - P theta). This is the
+# raw move in the effective penalty lambda_e = psi / sigma with the psi-prior shifted by log sigma: eta_psi = eta_e + log sigma, floor psi >= ell.
+asis_psi_step <- function(theta, psi, sigma, a, r, P, order, lprior_psi, ell) {
+  ls <- log(sigma)
+  as_ <- asis_step(theta, psi / sigma, a, r, 0, 0, P, order, lprior = function(eta) lprior_psi(eta + ls), eta_lo = log(ell) - ls)
+  list(lambda = as_$lambda * sigma, theta = as_$theta) }
 draw_p4_prior <- function(N, n, order, v, beta, ell) {   # direct: K = n lambda^(-1/r) ~ Gamma(v, beta) truncated to K <= n ell^(-1/r)
   r <- order + 1; K <- qgamma(runif(N) * pgamma(n * ell^(-1 / r), v, beta), v, beta); (n / K)^r }
 
@@ -461,11 +468,13 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
                             tol = 0, asis_q = "auto", block = 0L, block_mode = "mala",
                             verbose = TRUE, warm_lam = warm_lambda, guard = sigma_guard,
                             hyper = "fixed", h_alpha = 1, h_beta = 1000, b_init = NULL, null_gibbs = FALSE,
-                            p4v = 1, p4kappa = 1e-2, p4beta = NULL) {
+                            p4v = 1, p4kappa = NULL, p4beta = NULL) {
   hier <- identical(hyper, "gamma_rate")                                       # E-21: learned rate b of the lambda prior
-  p4 <- identical(hyper, "p4")                                                 # E-21 P4 prior (Theory Cor A2L)
-  stopifnot(hier || p4 || identical(hyper, "fixed"))
-  if (p4) { p4beta <- p4beta %||% log(length(y)); p4ell <- p4_floor(length(y), order, p4kappa)
+  p4eff <- identical(hyper, "p4eff")                                           # E-21 Effective P4 (Theory A2e): the P4 law on psi = lambda sigma
+  p4 <- identical(hyper, "p4") || p4eff                                        # E-21 P4 prior (Theory Cor A2L) on raw lambda, or on psi
+  stopifnot(hier || p4 || identical(hyper, "fixed"), !p4eff || prior_scale == "sigma")   # p4eff: the sampler's lambda IS psi, penalty psi / sigma
+  if (p4) { p4kappa <- p4kappa %||% (if (p4eff) 1e-6 else 1e-2)
+            p4beta <- p4beta %||% (if (p4eff) p4_beta_eff(length(y)) else log(length(y))); p4ell <- p4_floor(length(y), order, p4kappa)
             p4lp <- p4_lprior_eta(length(y), order, p4v, p4beta) } else { p4ell <- 0; p4lp <- NULL }
   b <- if (hier) (b_init %||% b0) else b0                                      # current rate of the lambda prior (fixed: b0)
   Qnull <- if (isTRUE(null_gibbs)) null_basis(length(y), order) else NULL      # E-21 Block 1c basis (built once)
@@ -547,9 +556,11 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
       if (p4) { s3 <- p4_lambda_step(lambda, m, if (ps) SD / sigma else SD, length(y), order, p4v, p4beta, p4ell)   # Block 3 under P4
                 lambda <- s3$lambda; lam_acc_s[it] <- s3$accept } else
       lambda <- rgamma(1, shape = a0 + m, rate = b + if (ps) SD / sigma else SD)   # Block 3 (sufficient parameterisation); b = b0 unless E-21
-    if (asis && it > max(warm, hold) && !ps) {                                              # Block 3b: ancillary redraw, theta rescales
-      a_ <- 1 / (cst$t2 * sigma * z); r_ <- y - cst$psi * z
-      as_ <- asis_step(theta, lambda, a_, r_, a0, b, Ps[[(it - 1L) %% length(Ps) + 1L]], order, lprior = p4lp, eta_lo = log(p4ell)); lambda <- as_$lambda; theta <- as_$theta
+    if (asis && it > max(warm, hold) && (!ps || p4eff)) {                                   # Block 3b: ancillary redraw, theta rescales
+      a_ <- 1 / (cst$t2 * sigma * z); r_ <- y - cst$psi * z; Pq <- Ps[[(it - 1L) %% length(Ps) + 1L]]
+      as_ <- if (p4eff) asis_psi_step(theta, lambda, sigma, a_, r_, Pq, order, p4lp, p4ell) else
+             asis_step(theta, lambda, a_, r_, a0, b, Pq, order, lprior = p4lp, eta_lo = log(p4ell))
+      lambda <- as_$lambda; theta <- as_$theta
       SD <- sum(abs(Dtheta(theta, order)))                                       # ASIS target: prior Gamma(a0, b) at the CURRENT b
     }
     if (hier && it > hold) b <- draw_b_hyper(lambda, a0, h_alpha, h_beta)      # Block 3c (E-21): b | lambda; held with lambda
@@ -878,12 +889,16 @@ test_p4 <- function() {
       # floor binds: w varies ~1.6% over the target's support, so the unweighted proposal is nearly exact there and no wrong control can fail
     }
   }
-  # (c) n = 3, k = 0 (r = 1), m = 2, v = 1.9, beta = log 3, kappa = 0.5: target exp(-sum a (th-r)^2/2) lam^m e^(-lam ||D th||_1) pi_P4(lam).
+  # (c) n = 3, k = 0 (r = 1), m = 2, v = 1.9, kappa = 0.5: target exp(-sum a (th-r)^2/2) (lam/sp)^m e^(-lam ||D th||_1 / sp) pi_P4(lam).
   #     The theta-marginal behaves like ||D th||_1^-(m - v/r) near 0 and E[lambda | theta] like 1/||D th||_1; v = 1.9 (proposal shape 0.1) keeps
   #     the spike mild. Chain: P-MALA + Block 1c + P4 lambda MH + P4 ASIS; wrong control: lambda MH without the weight w.
   set.seed(22); nn <- 3; ord <- 0L; mm <- nn - 1; sg <- 0.5; tt <- 0.3; cst <- ald_const(tt)
   yy <- cumsum(rnorm(nn, 0, 0.3)); zz <- rexp(nn, 1 / sg); a <- 1 / (cst$t2 * sg * zz); r <- yy - cst$psi * zz
-  vv <- 1.9; bb3 <- log(nn); ell <- p4_floor(nn, ord, 0.5); lp3 <- p4_lprior_eta(nn, ord, vv, bb3)
+  vv <- 1.9; ell <- p4_floor(nn, ord, 0.5)
+  # two configurations: raw lambda (asis_step with the P4 prior directly; prior scale 1) and Effective P4 (psi = lambda sigma at sigma = 0.5:
+  # penalty psi / sigma, lambda kernel at U / sigma, asis_psi_step; beta = p4_beta_eff(3) = 1)
+  for (cfg in list(list(lab = "raw", sp = 1, beta = log(nn)), list(lab = "eff", sp = sg, beta = p4_beta_eff(nn)))) {
+  bb3 <- cfg$beta; sp <- cfg$sp; lp3 <- p4_lprior_eta(nn, ord, vv, bb3)
   # Reference: theta = c 1 + (0, d1, d1 + d2). Given d the level c is Gaussian (precision A = sum a), so it is integrated out exactly;
   # (d1, d2) on a midpoint grid in t with d = s t^3, which clusters nodes at the ||D th||_1 = d -> 0 spike (where e^(-lambda ||d||_1) is
   # far narrower than any uniform grid) and never puts a node at 0; the t^2 Jacobian makes the integrands bounded there.
@@ -892,7 +907,7 @@ test_p4 <- function() {
   O <- cbind(0, D1, D1 + D2); A <- sum(a); mu <- as.vector((rep(r, each = nrow(O)) - O) %*% a) / A
   lth <- -(as.vector((rep(r, each = nrow(O)) - O)^2 %*% a) - A * mu^2) / 2; SDg <- abs(D1) + abs(D2)
   u <- seq(log(ell), log(1e9), length.out = 3000L); Z <- ZL <- ZE <- ZI <- ZP <- numeric(nrow(O))
-  for (uj in u) { w <- exp(mm * uj - exp(uj) * SDg + lp3(uj)); Z <- Z + w; ZL <- ZL + w * exp(uj); ZE <- ZE + w * uj; ZI <- ZI + w * exp(-uj); ZP <- ZP + w * (uj < log(2)) }
+  for (uj in u) { w <- exp(mm * (uj - log(sp)) - exp(uj) * SDg / sp + lp3(uj)); Z <- Z + w; ZL <- ZL + w * exp(uj); ZE <- ZE + w * uj; ZI <- ZI + w * exp(-uj); ZP <- ZP + w * (uj < log(2)) }
   wt <- exp(lth - max(lth)) * Z * Jd; wt <- wt / sum(wt)
   TH <- mu + O; m_ex <- colSums(TH * wt); s_ex <- sqrt(colSums(TH^2 * wt) + 1 / A - m_ex^2)
   ref <- c(lam = sum(wt * ZL / Z), llam = sum(wt * ZE / Z), ilam = sum(wt * ZI / Z), p2 = sum(wt * ZP / Z))
@@ -900,21 +915,29 @@ test_p4 <- function() {
   for (wrong in c(FALSE, TRUE)) {
     set.seed(93); th <- r; lam <- 2 * ell; S <- matrix(NA, M2, nn); L <- numeric(M2); acc <- 0
     for (i in seq_len(M2)) {
-      st <- pmala_step(th, yy, zz, lam, sg, 1.0, cst, ord, "curv", 0, iters = 300L, kappa = 3); th <- st$theta
+      st <- pmala_step(th, yy, zz, lam / sp, sg, 1.0, cst, ord, "curv", 0, iters = 300L, kappa = 3); th <- st$theta
       th <- null_gibbs_step(th, a, r, Q1)
-      s3 <- p4_lambda_step(lam, mm, sum(abs(diff(th))), nn, ord, vv, bb3, ell, wrong_w = wrong); lam <- s3$lambda; acc <- acc + s3$accept
-      as_ <- asis_step(th, lam, a, r, 0, 0, P1, ord, lprior = lp3, eta_lo = log(ell)); lam <- as_$lambda; th <- as_$theta
+      s3 <- p4_lambda_step(lam, mm, sum(abs(diff(th))) / sp, nn, ord, vv, bb3, ell, wrong_w = wrong); lam <- s3$lambda; acc <- acc + s3$accept
+      as_ <- if (cfg$lab == "raw") asis_step(th, lam, a, r, 0, 0, P1, ord, lprior = lp3, eta_lo = log(ell)) else
+             asis_psi_step(th, lam, sp, a, r, P1, ord, lp3, ell)
+      lam <- as_$lambda; th <- as_$theta
       S[i, ] <- th; L[i] <- lam
     }
     S1 <- S[-(1:5000), ]; L1 <- L[-(1:5000)]
     m1 <- colMeans(S1); se1 <- apply(S1, 2, bm_se); s1 <- apply(S1, 2, sd); se_s1 <- apply(S1, 2, function(v) bm_se((v - mean(v))^2)) / (2 * s1)
     fs <- list(lam = L1, llam = log(L1), ilam = 1 / L1, p2 = as.numeric(L1 < 2)); zl <- sapply(names(fs), function(f) abs(mean(fs[[f]]) - ref[[f]]) / bm_se(fs[[f]]))
     zz_ <- c(max(abs(m1 - m_ex) / se1), max(abs(s1 - s_ex) / se_s1), zl)
-    cat(sprintf("   joint %-7s | lambda acc %.2f | max |mean z| %.2f | max |sd z| %.2f | E lam %.3f vs %.3f, E log lam %.4f vs %.4f, E 1/lam %.4f vs %.4f, P(lam<2) %.4f vs %.4f | lambda z %s\n",
-                if (wrong) "WRONG" else "correct", acc / M2, zz_[1], zz_[2], mean(L1), ref[["lam"]], mean(log(L1)), ref[["llam"]], mean(1 / L1), ref[["ilam"]],
+    cat(sprintf("   joint %-3s %-7s | lambda acc %.2f | max |mean z| %.2f | max |sd z| %.2f | E lam %.3f vs %.3f, E log lam %.4f vs %.4f, E 1/lam %.4f vs %.4f, P(lam<2) %.4f vs %.4f | lambda z %s\n",
+                cfg$lab, if (wrong) "WRONG" else "correct", acc / M2, zz_[1], zz_[2], mean(L1), ref[["lam"]], mean(log(L1)), ref[["llam"]], mean(1 / L1), ref[["ilam"]],
                 mean(L1 < 2), ref[["p2"]], paste(sprintf("%.2f", zl), collapse = "/")))
     if (!wrong) stopifnot(max(zz_) < 4) else stopifnot(max(zz_) > 8)
   }
+  }
+  # (d) Effective P4 prior at its named defaults (n = 1000, k = 2, v = 1, beta_n = max(1, log log n), kappa = 1e-6)
+  set.seed(94); bE <- p4_beta_eff(1000); elE <- p4_floor(1000, 2L, 1e-6); XE <- draw_p4_prior(20000, 1000, 2L, 1, bE, elE)
+  ks <- suppressWarnings(ks.test(XE, gcdf(p4_lprior_eta(1000, 2L, 1, bE), log(elE), log(elE) + 60, N = 400001L)))
+  cat(sprintf("   Effective P4 prior: beta_n = %.3f, ell = %.3g, median psi %.3g, KS p = %.3f\n", bE, elE, median(XE), ks$p.value))
+  stopifnot(min(XE) >= elE, ks$p.value > 1e-3)
   invisible(TRUE)
 }
 
