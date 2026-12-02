@@ -341,6 +341,41 @@ asis_step <- function(theta, lambda, a, r, a0, b0, P, order, w = 1, max_steps = 
   lam1 <- exp(eta1)
   list(lambda = lam1, theta = as.numeric(th_par + (lambda / lam1) * th_perp))
 }
+# E-21 B1, Block 1d (Theory ROUGHNESS_MOVE_PROPOSAL v1 §3; HQ-approved 12-02): roughness-amplitude group moves (Liu & Sabatti 2000).
+# P is a FIXED linear projection onto S (dim q, S contains null(D)); p = P theta, v = theta - p, theta(s) = p + e^s v. Conditional on
+# (z, sigma): lik = sum a (theta - r)^2 / 2, W(s) = ||D p + e^s D v||_1. The map v -> e^s v on the (n - q)-dim complement has Jacobian
+# e^(s (n - q)) under Haar measure ds.
+#   M1 (mode "m1", lambda held):  log g1(s) = (n - q) s - lambda W(s) - lik(theta(s))
+#   M2 (mode "m2", lambda learned, prior Gamma(a0, b*) truncated to [ell, Inf), A = a0 + m, the Block 3 shape and rate):
+#        log g2(s) = (n - q) s - A log(b* + W(s)) + log Q(A, (b* + W(s)) ell) - lik(theta(s)),
+#        then lambda' | s ~ Gamma(A, b* + W(s)) on [ell, Inf) (rtgamma_lower). lambda' is integrated out of g2, so (s, lambda') is one
+#        exact joint draw; it contains ASIS (lambda' e^s fixed) and the conjugate draw (s = 0) as special cases.
+# s: the stepping-out/shrinkage slice sampler of asis_step, started at s = 0. O(n) per density evaluation (lik is a quadratic in e^s).
+# Both moves condition on z, so in the sweep they sit after Block 1 and BEFORE the collapsed line draws (which must be followed by z).
+# Test hooks only (test 13 WRONG controls): q_jac (Jacobian n - q_jac; WRONG = q + 1), drop_logQ (M2 without log Q under a floor).
+rough_step <- function(theta, lambda, a, r, P, order, mode = "m1", A = NULL, bstar = NULL, ell = 0, w = 1, max_steps = 30L,
+                       q_jac = attr(P, "q"), drop_logQ = FALSE) {
+  stopifnot(mode %in% c("m1", "m2"), mode == "m1" || (is.numeric(A) && is.numeric(bstar)))
+  p <- P(theta); v <- theta - p; jac <- length(theta) - q_jac
+  Dp <- if (isTRUE(attr(P, "poly"))) 0 else diff(p, differences = order + 1L); Dv <- diff(v, differences = order + 1L)
+  c1 <- sum(a * (p - r) * v); c2 <- sum(a * v^2) / 2                 # lik(theta(s)) = const + c1 e^s + c2 e^(2s)
+  useQ <- mode == "m2" && ell > 0 && !drop_logQ
+  logf <- function(s) { es <- exp(s); if (!is.finite(es)) return(-Inf)
+    W <- sum(abs(Dp + es * Dv))
+    val <- jac * s - (c1 * es + c2 * es^2) - (if (mode == "m1") lambda * W else
+             A * log(bstar + W) - (if (useQ) pgamma((bstar + W) * ell, A, lower.tail = FALSE, log.p = TRUE) else 0))
+    if (is.finite(val)) val else -Inf }
+  y0 <- logf(0) - rexp(1)
+  L <- -runif(1) * w; U <- L + w; j <- floor(runif(1) * max_steps); kk <- max_steps - 1 - j
+  while (j > 0 && logf(L) > y0) { L <- L - w; j <- j - 1 }
+  while (kk > 0 && logf(U) > y0) { U <- U + w; kk <- kk - 1 }
+  repeat { s1 <- L + runif(1) * (U - L)
+    if (logf(s1) > y0) break
+    if (s1 < 0) L <- s1 else U <- s1
+    if (U - L < 1e-10) { s1 <- 0; break } }
+  lam1 <- if (mode == "m2") rtgamma_lower(A, bstar + sum(abs(Dp + exp(s1) * Dv)), ell) else lambda
+  list(theta = as.numeric(p + exp(s1) * v), lambda = lam1, s = s1)
+}
 null_basis <- function(n, order) qr.Q(qr(outer(seq_len(n) / n, 0:order, `^`)))   # orthonormal basis of degree-<=k polynomials
 
 # Projector theta -> P theta onto the ASIS subspace, as a closure with attributes q (dimension) and poly (q = k + 1).
@@ -497,7 +532,12 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
                             verbose = TRUE, warm_lam = warm_lambda, guard = sigma_guard,
                             hyper = "fixed", h_alpha = 1, h_beta = 1000, b_init = NULL, null_gibbs = FALSE,
                             p4v = 1, p4kappa = NULL, p4beta = NULL, metric_sqrt = FALSE, line_q = 0L, floor_kappa = 1e-4,
-                            sigma_fixed = NULL, lambda_fixed = NULL, test_asis_unfloored = FALSE) {
+                            sigma_fixed = NULL, lambda_fixed = NULL, test_asis_unfloored = FALSE,
+                            rough = "none", test_rough_wrong = "none") {
+  # rough (E-21 B1, Block 1d): "none" (default, the sweep is unchanged), "m1" (amplitude move at fixed lambda; any arm) or "m2" (collapsed
+  # amplitude-lambda move; sampled lambda with a closed-form marginal: hyper fixed / gamma_rate / p1 / p2, prior scale "none"). The
+  # projector cycles with the ASIS q grid (asis_q). test_rough_wrong: TEST HOOK ONLY (test 13): "qjac" (Jacobian n - q - 1) or "logQ".
+  stopifnot(rough %in% c("none", "m1", "m2"), test_rough_wrong %in% c("none", "qjac", "logQ"))
   # test_asis_unfloored: TEST HOOK ONLY (test 11(c) WRONG control): the ASIS move ignores the floor. Never set it in a run.
   # E-21 (Theory plan v4/v4.2): sigma_fixed holds sigma at that value (Blocks 4 and the sigma guard off; arms DET and V-a'), and
   # lambda_fixed holds lambda (Blocks 3, 3b, 3c off; arm DET, lambda = c n^(r - 1/2)). NULL = sampled, the default.
@@ -518,6 +558,7 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
             p4beta <- p4beta %||% (if (p4eff) p4_beta_eff(length(y)) else log(length(y))); p4ell <- p4_floor(length(y), order, p4kappa)
             p4lp <- p4_lprior_eta(length(y), order, p4v, p4beta) } else { p4ell <- 0; p4lp <- NULL }
   if (flr) p4ell <- p4_floor(length(y), order, floor_kappa)                    # the floor (p4ell is the generic floor variable below)
+  stopifnot(rough != "m2" || (!p4 && prior_scale == "none" && is.null(lambda_fixed)))   # M2 needs the closed-form lambda marginal
   b <- if (hier) (b_init %||% b0) else if (identical(hyper, "p2")) b0 * length(y)^(-(order + 1)) else b0   # rate of the lambda prior
   Qnull <- if (isTRUE(null_gibbs)) null_basis(length(y), order) else NULL      # E-21 Block 1c basis (built once)
   stopifnot(line_q == 0L || (!isTRUE(null_gibbs) && line_q > order + 1L && line_q <= length(y)), !isTRUE(metric_sqrt) || metric == "curv",
@@ -525,7 +566,7 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
             # ULA diagnostic and the MinGW fallback build do not have the square-root kernel / line draws
   LB <- if (line_q > 0L) line_basis(length(y), order, as.integer(line_q)) else NULL   # E-21 cap fix: line-draw directions (built once)
   q_grid <- asis_q_grid(length(y), order, asis_q)
-  Ps <- if (asis || block > 0L) lapply(q_grid, function(q) asis_projector(length(y), q, order)) else NULL   # built once; cycled one per sweep
+  Ps <- if (asis || block > 0L || rough != "none") lapply(q_grid, function(q) asis_projector(length(y), q, order)) else NULL   # built once; cycled one per sweep
   s_blk <- rep(1, length(q_grid)); acc_blk <- rep(NA_real_, gibbs_iter)        # block move: scale per q (adapted in burn-in), acceptance
   blk_target <- if (block_mode == "rw") 0.25 else 0.574
   ps <- prior_scale == "sigma"
@@ -596,6 +637,13 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
         acc_blk[it] <- ab
       }
     }
+    if (rough != "none" && it > warm && (rough == "m1" || it > hold)) {        # Block 1d (E-21 B1): roughness-amplitude move given z
+      a_ <- 1 / (cst$t2 * sigma * z); r_ <- y - cst$psi * z; Pq <- Ps[[(it - 1L) %% length(Ps) + 1L]]   # M2 waits out the lambda hold
+      rs_ <- rough_step(theta, lam_eff, a_, r_, Pq, order, rough, A = a0 + m, bstar = b, ell = p4ell,
+                        q_jac = attr(Pq, "q") + (test_rough_wrong == "qjac"), drop_logQ = test_rough_wrong == "logQ")
+      theta <- rs_$theta
+      if (rough == "m2") { lambda <- rs_$lambda; lam_eff <- lambda }            # prior scale "none": the line draws below use the new lambda
+    }
     if (p4 && it == warm) theta <- p4_init_guard(theta, y, order)               # F8: the warm-up MAP can be exactly polynomial at a large penalty
     if (!is.null(Qnull) && it > warm)                                          # Block 1c (E-21, off by default): exact null-space draw
       theta <- null_gibbs_step(theta, 1 / (cst$t2 * sigma * z), y - cst$psi * z, Qnull)
@@ -646,7 +694,7 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
        p4_floor = if (p4 || flr) p4ell else NA_real_, p4_beta = if (p4) p4beta else NA_real_, prior_rate = b, sigma = sigma_s, delta = delta_s, acc = acc_s, SD = SD_s,
        acc_post = mean(acc_s[(gibbs_burn + 1):gibbs_iter]), delta_final = delta, adapt = adapt, adapt_all = adapt_all,
        sigma_fixed = sigma_fixed, lambda_fixed = lambda_fixed, floor_kappa = if (flr) floor_kappa else NA_real_,
-       asis_q_grid = if (asis) q_grid else NULL,
+       asis_q_grid = if (asis || rough != "none") q_grid else NULL, rough = rough,
        acc_block = acc_blk, acc_block_post = if (block > 0L) mean(acc_blk[(gibbs_burn + 1):gibbs_iter]) else NA, s_block = s_blk,
        final = list(theta = theta, z = z, sigma = sigma, lambda = lambda, b = b), seconds = proc.time()[["elapsed"]] - t0,
        warm_fallback = warm_fb, warm_ipm_unconverged = warm_ipm_bad, sigma_guard = guard_s, sigma0 = sigma0, lambda_hold_until = hold,
@@ -920,6 +968,7 @@ run_tests <- function() {
   test_capfix()
   test_floor()
   test_fixed()
+  test_rough()
   cat("all tests passed\n")
 }
 
@@ -1361,6 +1410,111 @@ test_fixed <- function() {
     stopifnot(held, min(fit$lambda) >= ell)
     if (!wrong) stopifnot(max(zm, zsd, zl) < 4) else stopifnot(max(zm, zsd, zl) > 8) }
   cat("test 12 passed\n")
+}
+
+# E-21 test 13 (B1; Theory ROUGHNESS_MOVE_PROPOSAL v1 §4): exactness of the roughness-amplitude moves M1 and M2 (rough_step).
+# Setting: n = 7, k = 1 (m = 5), fixed (z, sigma), so the target is pi(theta, lambda | z, sigma) with the Gaussian factor N(r, 1/a).
+# Fixed basis S = span{1, x, x^2} (q = 3; the asis_projector(basis = ...) hook), so the complement has dimension n - q = 4.
+# Reference (refcheck form, job 3037870): importance sampling with the EXACT Gaussian factor as proposal, lambda in closed form.
+#  (a) M1 at fixed lambda: weight exp(-lambda U), U = ||D theta||_1. Chain: P-MALA + 3 M1 moves per sweep. WRONG: Jacobian n - q - 1.
+#  (b) M2 with prior Gamma(a0, b0) truncated at ell = the untruncated posterior median of lambda (the floor binds ~50%): weight
+#      (b0 + U)^-A Q(A, (b0 + U) ell), E[lambda | theta] in closed form. Chains: P-MALA + M2 (lambda moves only through M2); P-MALA +
+#      truncated conjugate block + M2. WRONG: Jacobian n - q - 1; M2 with log Q dropped (the floor binds).
+#  (c) the sampler: gibbs_pmala_aug(hyper = "p2", rough = "m2", asis_q = 4, cap fix, delta frozen, sigma learned), n = 7, k = 1, against IS
+#      of the z-marginal target; floor at the untruncated posterior median. WRONG: the same run with M2's log Q dropped.
+# Statistics: theta means and sds, E U and (b, c) E lambda, as z-scores with batch-means and IS standard errors. Correct: all |z| < 4;
+# WRONG: some |z| > 8 (or lambda below the floor).
+test_rough <- function() {
+  RNGkind("Mersenne-Twister", "Inversion", "Rejection")
+  bm_se <- function(v, nb = 50) { b <- floor(length(v) / nb); sd(colMeans(matrix(v[1:(b * nb)], b, nb))) / sqrt(nb) }
+  lQ <- function(s, x) pgamma(x, s, lower.tail = FALSE, log.p = TRUE)
+  is_ref <- function(G, lw) { w <- exp(lw - max(lw)); w <- w / sum(w); m <- colSums(G * w); C <- G - rep(m, each = nrow(G)); v <- colSums(C^2 * w)
+    list(m = m, s = sqrt(v), se_m = sqrt(colSums(w^2 * C^2)), se_s = sqrt(colSums(w^2 * (C^2 - rep(v, each = nrow(G)))^2)) / (2 * sqrt(v)), ess = 1 / sum(w^2), w = w) }
+  wmean <- function(w, f) { mu <- sum(w * f); c(mu, sqrt(sum(w^2 * (f - mu)^2))) }       # IS mean and its standard error
+  Ufun <- function(G) { n_ <- ncol(G); rowSums(abs(G[, 3:n_] - 2 * G[, 2:(n_ - 1)] + G[, 1:(n_ - 2)])) }
+  nu <- 3                                          # t_3 proposal for the two-stage IS references of (b) and (c); lq = its log density up to a constant
+  tprop <- function(mu, Sig, N) { nn_ <- length(mu); Rs <- chol(Sig); Si <- chol2inv(Rs)
+    Tn <- (matrix(rnorm(N * nn_), N, nn_) %*% Rs) / sqrt(rchisq(N, nu) / nu)
+    list(G = rep(mu, each = N) + Tn, lq = -((nu + nn_) / 2) * log1p(rowSums((Tn %*% Si) * Tn) / nu)) }
+  zchk <- function(S, ref, extra) {               # extra: list of c(chain values..., reference mean, reference se) as list(v, mu, se)
+    m1 <- colMeans(S); se1 <- apply(S, 2, bm_se); s1 <- apply(S, 2, sd); se_s1 <- apply(S, 2, function(v) bm_se((v - mean(v))^2)) / (2 * s1)
+    c(mean = max(abs(m1 - ref$m) / sqrt(se1^2 + ref$se_m^2)), sd = max(abs(s1 - ref$s) / sqrt(se_s1^2 + ref$se_s^2)),
+      vapply(extra, function(e) abs(mean(e$v) - e$mu) / sqrt(bm_se(e$v)^2 + e$se^2), 0)) }
+  cat("== test 13 (E-21 B1): roughness-amplitude moves M1 / M2 -- chains vs the sharp IS reference, n = 7, k = 1, q = 3 ==\n")
+  set.seed(131); nn <- 7L; ord <- 1L; mm <- nn - ord - 1L; tt <- 0.3; sg <- 0.5; cst <- ald_const(tt); a0_ <- 1; b0_ <- 0.5; A <- a0_ + mm
+  yy <- cumsum(cumsum(rnorm(nn, 0, 0.4))); zz <- rexp(nn, 1 / sg); a <- 1 / (cst$t2 * sg * zz); r <- yy - cst$psi * zz
+  xx <- seq_len(nn) / nn; P3 <- asis_projector(nn, 3L, ord, basis = cbind(1, xx, xx^2)); stopifnot(attr(P3, "q") == 3L)
+  Nis <- 4e6; G <- matrix(rnorm(Nis * nn), Nis, nn) * rep(1 / sqrt(a), each = Nis) + rep(r, each = Nis); Ug <- Ufun(G)
+
+  # (a) M1 at fixed lambda
+  lam <- 0.4; refa <- is_ref(G, -lam * Ug); Ua <- wmean(refa$w, Ug)
+  cat(sprintf("   (a) reference: lambda %.2f | IS ESS %.0f | E U %.4f (IS se %.4f)\n", lam, refa$ess, Ua[1], Ua[2]))
+  for (variant in c("P-MALA + M1", "WRONG Jacobian n - q - 1")) {
+    set.seed(132); th <- r; M <- 60000L; S <- matrix(NA, M, nn); Uc <- numeric(M); qj <- 3L + (variant != "P-MALA + M1")
+    for (i in seq_len(M)) {
+      th <- pmala_step(th, yy, zz, lam, sg, 1.0, cst, ord, "curv", 0, iters = 300L, kappa = 3)$theta
+      for (jj in 1:3) th <- rough_step(th, lam, a, r, P3, ord, "m1", q_jac = qj)$theta
+      S[i, ] <- th; Uc[i] <- sum(abs(diff(th, differences = 2L))) }
+    keep <- -(1:5000); z <- zchk(S[keep, ], refa, list(U = list(v = Uc[keep], mu = Ua[1], se = Ua[2])))
+    cat(sprintf("   (a) %-26s | max |mean z| %.2f | max |sd z| %.2f | E U %.4f vs %.4f (z %.2f)\n", variant, z[1], z[2], mean(Uc[keep]), Ua[1], z[3]))
+    if (variant == "P-MALA + M1") stopifnot(max(z) < 4) else stopifnot(max(z) > 8) }
+
+  # (b) M2 under a binding floor. The lambda-integrated posterior sits far from the Gaussian factor (job 3039264: IS ESS 115 of 4e6 with
+  #     that proposal), so the reference is two-stage: the Gaussian-factor draws set the location and scale of a t_3 proposal (4e6 draws).
+  w1 <- exp(-A * log(b0_ + Ug) - max(-A * log(b0_ + Ug))); w1 <- w1 / sum(w1); mu1 <- colSums(G * w1)
+  C1 <- crossprod(G - rep(mu1, each = Nis), (G - rep(mu1, each = Nis)) * w1); rm(G, Ug, w1)
+  pr <- tprop(mu1, C1, 4e6L); G <- pr$G; Ug <- Ufun(G)
+  lgb <- -colSums(a * (t(G) - r)^2) / 2 - A * log(b0_ + Ug) - pr$lq; rm(pr)         # untruncated target / t_3 proposal
+  w0 <- exp(lgb - max(lgb)); w0 <- w0 / sum(w0)
+  ell <- uniroot(function(l) sum(w0 * pgamma(l, A, b0_ + Ug)) - 0.5, c(1e-6, 1e4), tol = 1e-8)$root; rm(w0)
+  refb <- is_ref(G, lgb + lQ(A, (b0_ + Ug) * ell)); Ub <- wmean(refb$w, Ug); rm(lgb)
+  Lb <- wmean(refb$w, A / (b0_ + Ug) * exp(lQ(A + 1, (b0_ + Ug) * ell) - lQ(A, (b0_ + Ug) * ell)))
+  cat(sprintf("   (b) reference: floor ell = %.4f at the untruncated posterior median | IS ESS %.0f | E U %.4f (se %.4f) | E lambda %.4f (se %.4f)\n",
+              ell, refb$ess, Ub[1], Ub[2], Lb[1], Lb[2]))
+  rm(G, Ug)
+  for (variant in c("P-MALA + M2", "P-MALA + block + M2", "WRONG Jacobian n - q - 1", "WRONG log Q dropped")) {
+    set.seed(133); th <- r; lm_ <- 1.5 * ell; M <- 60000L; S <- matrix(NA, M, nn); Uc <- Lc <- numeric(M)
+    qj <- 3L + (variant == "WRONG Jacobian n - q - 1"); dq <- variant == "WRONG log Q dropped"
+    for (i in seq_len(M)) {
+      th <- pmala_step(th, yy, zz, lm_, sg, 1.0, cst, ord, "curv", 0, iters = 300L, kappa = 3)$theta
+      if (variant == "P-MALA + block + M2") lm_ <- rtgamma_lower(A, b0_ + sum(abs(diff(th, differences = 2L))), ell)
+      rs <- rough_step(th, lm_, a, r, P3, ord, "m2", A = A, bstar = b0_, ell = ell, q_jac = qj, drop_logQ = dq); th <- rs$theta; lm_ <- rs$lambda
+      S[i, ] <- th; Uc[i] <- sum(abs(diff(th, differences = 2L))); Lc[i] <- lm_ }
+    keep <- -(1:5000); z <- zchk(S[keep, ], refb, list(U = list(v = Uc[keep], mu = Ub[1], se = Ub[2]), lam = list(v = Lc[keep], mu = Lb[1], se = Lb[2])))
+    cat(sprintf("   (b) %-26s | min lambda %.4f (ell %.4f) | max |mean z| %.2f | max |sd z| %.2f | E U %.4f vs %.4f (z %.2f) | E lambda %.4f vs %.4f (z %.2f)\n",
+                variant, min(Lc), ell, z[1], z[2], mean(Uc[keep]), Ub[1], z[3], mean(Lc[keep]), Lb[1], z[4]))
+    if (!startsWith(variant, "WRONG")) stopifnot(min(Lc) >= ell, max(z) < 4) else stopifnot(max(z) > 8 || min(Lc) < ell) }
+
+  # (c) the sampler, hyper = "p2", rough = "m2", sigma learned (IG(as_s, bs_s)); reference: IS of the z-marginal target from y + t_3
+  # Prior rate: b0c = 0.5 n^r, so the P2 rate b0c n^-r = 0.5 as in (b). (Job 3039421: with b0 = 0.5 the rate 0.01 let lambda run to ~175
+  # and theta collapse onto the linear fit, IS ESS 15.) IS in three stages: two pilot t_3 proposals (4e5 draws each) set the location and
+  # scale of the final t_3 proposal (4e6 independent draws).
+  set.seed(134); as_s <- 5; bs_s <- 2; b0c <- 0.5 * nn^(ord + 1); bp2 <- b0c * nn^(-(ord + 1)); yc <- cumsum(cumsum(rnorm(nn, 0, 0.3)))
+  lw_untr <- function(pr) -(nn + as_s) * log(bs_s + rowSums(rho_tau(rep(yc, each = nrow(pr$G)) - pr$G, tt))) - A * log(bp2 + Ufun(pr$G)) - pr$lq
+  xc <- xx - mean(xx); mu1 <- yc; C1 <- diag(nn) + 1 + 4 * tcrossprod(xc)
+  for (stage in 1:2) { pr <- tprop(mu1, C1, 4e5L); lw1 <- lw_untr(pr); w1 <- exp(lw1 - max(lw1)); w1 <- w1 / sum(w1)
+    mu1 <- colSums(pr$G * w1); C1 <- crossprod(pr$G - rep(mu1, each = nrow(pr$G)), (pr$G - rep(mu1, each = nrow(pr$G))) * w1) }
+  pr <- tprop(mu1, C1, 4e6L); G <- pr$G; lq <- pr$lq; rs_ <- rowSums(rho_tau(rep(yc, each = nrow(G)) - G, tt)); Ug <- Ufun(G); rm(pr, w1, lw1)
+  w0 <- -(nn + as_s) * log(bs_s + rs_) - A * log(bp2 + Ug) - lq; w0 <- exp(w0 - max(w0)); w0 <- w0 / sum(w0)
+  ellc <- uniroot(function(l) sum(w0 * pgamma(l, A, bp2 + Ug)) - 0.5, c(1e-6, 1e4), tol = 1e-8)$root; kap <- ellc / nn^(ord + 0.5); rm(w0)
+  refc <- is_ref(G, -(nn + as_s) * log(bs_s + rs_) - A * log(bp2 + Ug) + lQ(A, (bp2 + Ug) * ellc) - lq)
+  Uc_ <- wmean(refc$w, Ug); Lc_ <- wmean(refc$w, A / (bp2 + Ug) * exp(lQ(A + 1, (bp2 + Ug) * ellc) - lQ(A, (bp2 + Ug) * ellc)))
+  rm(G, lq, rs_, Ug)
+  cat(sprintf("   (c) reference: floor ell = %.4f (kappa %.4f) | IS ESS %.0f | E U %.4f (se %.4f) | E lambda %.4f (se %.4f)\n",
+              ellc, kap, refc$ess, Uc_[1], Uc_[2], Lc_[1], Lc_[2]))
+  for (wrong in c(FALSE, TRUE)) {
+    set.seed(135); Mg <- 100000L
+    fit <- gibbs_pmala_aug(yc, tt, ord, a0_, b0c, as_s, bs_s, Mg, 5000L, delta_init, NULL, adapt_target, adapt_gain, adapt_kappa, delta_bounds, tf_control,
+                           metric = "curv", iters = 300L, init = "y", warm = 0L, prior_scale = "none", kappa = 3, asis = TRUE, asis_q = 4,
+                           adapt = FALSE, adapt_all = FALSE, verbose = FALSE, metric_sqrt = TRUE, line_q = 5L, hyper = "p2", floor_kappa = kap,
+                           rough = "m2", test_rough_wrong = if (wrong) "logQ" else "none")
+    stopifnot(isTRUE(all.equal(fit$p4_floor, ellc)), isTRUE(all.equal(fit$prior_rate, bp2)), identical(fit$rough, "m2"), length(fit$asis_q_grid) == 1L, fit$asis_q_grid == 4)
+    post <- 5001:Mg; Lg <- fit$lambda[post]; Ugc <- fit$SD[post]
+    z <- zchk(fit$theta, refc, list(U = list(v = Ugc, mu = Uc_[1], se = Uc_[2]), lam = list(v = Lg, mu = Lc_[1], se = Lc_[2])))
+    cat(sprintf("   (c) gibbs_pmala_aug(p2, rough m2): %-19s | acc %.2f | min lambda %.4f (ell %.4f) | max |mean z| %.2f | max |sd z| %.2f | E U %.4f vs %.4f (z %.2f) | E lambda %.4f vs %.4f (z %.2f)\n",
+                if (wrong) "WRONG log Q dropped" else "correct", fit$acc_post, min(Lg), ellc, z[1], z[2], mean(Ugc), Uc_[1], z[3], mean(Lg), Lc_[1], z[4]))
+    if (!wrong) stopifnot(min(fit$lambda) >= ellc, max(z) < 4) else stopifnot(max(z) > 8 || min(Lg) < ellc) }
+  cat("test 13 passed\n")
 }
 
 # ---- Main --------------------------------------------------------------------

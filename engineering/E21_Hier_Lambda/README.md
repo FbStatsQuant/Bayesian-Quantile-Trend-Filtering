@@ -122,3 +122,4 @@ These are candidates. None of them is adopted in this design.
 - **Pilot launch:** job 3038875, indices 0–2 and 4–64. The F.3 cells 65–88 except 68 followed in job 3039090 once HQ raised the cap to 21.5 core-h (Felipe, 12-02).
 - **Runner:** `pilot/e21_pilot_run.R` and `pilot/e21_pilot.slurm`.
 - **Earlier test scripts:** `capdiag/test7_reference.R` and `capdiag/tests_followup.R`.
+- **B1 (2026-12-02):** `sampler/` gains `rough_step` (Block 1d: M1, the amplitude move at fixed λ; M2, the collapsed amplitude–λ move) and the `gibbs_pmala_aug` arguments `rough = "none" | "m1" | "m2"` (default "none": the sweep and its RNG stream are unchanged) and `test_rough_wrong` (test hook). The moves sit after Block 1 and before the collapsed line draws. Test 13 passed in job 3039610 (`results/test13_job3039610.log`). Not for production until Theory signs off (HQ 12-02).

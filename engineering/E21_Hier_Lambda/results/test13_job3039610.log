@@ -1,0 +1,20 @@
+# Test 13 (E-21 B1: roughness-amplitude moves M1 / M2; Theory ROUGHNESS_MOVE_PROPOSAL v1, HQ-approved 12-02) on sampler sha256 f415c449..., NOTS job 3039610, 2026-12-02: PASSED, 3:37 elapsed, MaxRSS 1.8 GB.
+# Earlier runs of the same test (reference fixes only; the moves and the pass thresholds did not change): 3039264 (1:50) stopped at (b) WRONG Jacobian z 5.5 < 8, because the
+# Gaussian-factor IS reference had ESS 115; 3039421 (2:27) passed (a) and (b) with a two-stage t_3 reference, and stopped at (c) on a type check (q grid 4 vs 4L) with a degenerate
+# reference (P2 rate 0.01: lambda ~175, IS ESS 15). For 3039610, (c) uses the P2 rate 0.5 (as (b)) and a three-stage IS reference. Test compute in all: 474 s = 0.13 core-h.
+[2026-12-02T13:47:54-06:00] test 13 (B1 M1/M2 exactness)
+== test 13 (E-21 B1): roughness-amplitude moves M1 / M2 -- chains vs the sharp IS reference, n = 7, k = 1, q = 3 ==
+   (a) reference: lambda 0.40 | IS ESS 509394 | E U 6.8581 (IS se 0.0045)
+   (a) P-MALA + M1                | max |mean z| 2.68 | max |sd z| 1.32 | E U 6.8340 vs 6.8581 (z 1.11)
+   (a) WRONG Jacobian n - q - 1   | max |mean z| 10.18 | max |sd z| 19.03 | E U 5.6685 vs 6.8581 (z 58.04)
+   (b) reference: floor ell = 2.7229 at the untruncated posterior median | IS ESS 120650 | E U 1.0959 (se 0.0021) | E lambda 4.8660 (se 0.0076)
+   (b) P-MALA + M2                | min lambda 2.7229 (ell 2.7229) | max |mean z| 1.65 | max |sd z| 1.06 | E U 1.0955 vs 1.0959 (z 0.08) | E lambda 4.8604 vs 4.8660 (z 0.41)
+   (b) P-MALA + block + M2        | min lambda 2.7230 (ell 2.7229) | max |mean z| 1.47 | max |sd z| 0.83 | E U 1.0950 vs 1.0959 (z 0.17) | E lambda 4.8736 vs 4.8660 (z 0.54)
+   (b) WRONG Jacobian n - q - 1   | min lambda 2.7229 (ell 2.7229) | max |mean z| 9.06 | max |sd z| 23.06 | E U 0.7846 vs 1.0959 (z 68.23) | E lambda 5.6794 vs 4.8660 (z 47.86)
+   (b) WRONG log Q dropped        | min lambda 2.7230 (ell 2.7229) | max |mean z| 9.42 | max |sd z| 16.61 | E U 1.8425 vs 1.0959 (z 58.65) | E lambda 4.2579 vs 4.8660 (z 41.51)
+   (c) reference: floor ell = 3.4324 (kappa 0.1853) | IS ESS 325400 | E U 0.8459 (se 0.0009) | E lambda 5.7428 (se 0.0038)
+   (c) gibbs_pmala_aug(p2, rough m2): correct             | acc 0.92 | min lambda 3.4324 (ell 3.4324) | max |mean z| 1.05 | max |sd z| 2.29 | E U 0.8464 vs 0.8459 (z 0.21) | E lambda 5.7476 vs 5.7428 (z 0.53)
+   (c) gibbs_pmala_aug(p2, rough m2): WRONG log Q dropped | acc 0.92 | min lambda 3.4324 (ell 3.4324) | max |mean z| 12.88 | max |sd z| 17.75 | E U 1.0759 vs 0.8459 (z 63.75) | E lambda 5.6204 vs 5.7428 (z 16.23)
+test 13 passed
+test 13 elapsed 203 s
+[2026-12-02T13:51:29-06:00] exit=0
