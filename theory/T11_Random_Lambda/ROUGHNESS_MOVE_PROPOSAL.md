@@ -23,7 +23,7 @@ Reading:
 - Off by default: `block_step` (spline-subspace move), `line_sweep_c` (fix L, exact line draws on fixed smooth directions) and `null_gibbs`.
 - **The e8a6c0f n = 4000 diagnostic ran** with `asis_q = "fixed"` (q ∈ {10, 20, 40}), `block = 0`, **`line_q = 40` in the cap-fix arm** (0 in the cap arm), and adapted δ (`adapt_all = TRUE`, the published setting). E-10 never finished a large-n q calibration: it ran n = 500 and 2000, and n = 5000 did not complete. The line draws already move amplitude along the 40 smoothest directions at fixed λ, yet ‖Dθ‖₁ stays slow. That supports a single scale move on all of v as the complement.
 
-ASIS moves along λ·v = const, and the conjugate draw moves λ at fixed v. **No move changes the roughness amplitude at fixed λ**, and that is exactly the direction R2 shows to be slow.
+ASIS moves along λ·v = const, and the conjugate draw moves λ at fixed v. **No move rescales the rough part as a whole at fixed λ.** The line draws, when on, move only the 40 smoothest directions. Yet the rough part is exactly the direction R2 shows to be slow.
 
 ## 3. Proposed moves (all exact; all are group moves in the sense of Liu & Sabatti, 2000)
 
