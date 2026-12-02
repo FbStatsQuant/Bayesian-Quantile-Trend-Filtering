@@ -1,6 +1,8 @@
 # Munich Rent: archived result draws
 
-The Munich rent application was removed from the paper on 2026-10-28. The code, the small data (`data/`) and the current k = 2 summaries (`results_k2/`) stay in this folder. The older and superseded draws under `Others/results*` (about 115 MB of .rds, 90 files: `results`, `results_onizuka`, `results_onizuka_k2`, `results_pmala`, `results_pmala_k2`) are archived to the PC through E-01 and were removed from git after the signed receipt.
+The Munich rent application was removed from the paper on 2026-10-28. The code, the small data (`data/`) and the current k = 2 summaries (`results_k2/`) stay in this folder. The older and superseded draws under `Others/results*` (about 115 MB of .rds, 90 files: `results`, `results_onizuka`, `results_onizuka_k2`, `results_pmala`, `results_pmala_k2`) were planned for archiving to the PC through E-01 and removal from git.
+
+Update 2026-12-02 (Engineering): that removal was never applied. Under the H3 decision (`engineering/H_RW/H3_PLAN.md`) the 33 draws stay tracked in this private repository, and the public build drops them. No E-01 receipt is recorded; E-01 ran from Owls. Owls down since 2026-12-02; this is not running on the PC.
 
 - PC location: TODO (E-01 run id from the receipt).  Receipt: TODO.
 - Per-file SHA-256 of the archived .rds files (taken before removal):

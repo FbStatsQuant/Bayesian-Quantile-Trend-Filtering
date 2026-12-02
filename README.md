@@ -189,7 +189,7 @@ The work logs and reviews in [`lean/notes/`](lean/notes) record how the developm
 
 ## Quick start
 
-You need R 4.4 or later with the packages `Rcpp`, `RcppArmadillo`, `glmgen` and `Matrix`, and a
+You need R 4.4 or later with the packages `Rcpp`, `glmgen` and `Matrix`, and a
 C++17 compiler. The C++ kernels compile themselves the first time a sampler runs. All commands are
 typed at the repository root unless a `cd` is shown.
 
@@ -245,8 +245,9 @@ sha256sum -c SHA256SUMS.txt     # the Lean sources are the ones we checked
 
 ## Requirements
 
-- **R** 4.4 or later, with a C++17 compiler: `Rcpp`, `RcppArmadillo`, `glmgen`, `Matrix`. The
-  joint sampler's tests also need `clarabel`, and the figure scripts need `ggplot2`.
+- **R** 4.4 or later, with a C++17 compiler: `Rcpp`, `glmgen`, `Matrix`. The
+  joint sampler's tests also need `clarabel`, the figure scripts need `ggplot2`, and the growth
+  refit needs `coda`.
 - `glmgen` is not on CRAN. Install it with
   `remotes::install_github("glmgen/glmgen", ref = "9e6061503d6dd103712a0c07f6be7293c1c58aaf", subdir = "R_pkg/glmgen", upgrade = "never")`.
 - **Lean**: [elan](https://github.com/leanprover/elan) installs the pinned toolchain

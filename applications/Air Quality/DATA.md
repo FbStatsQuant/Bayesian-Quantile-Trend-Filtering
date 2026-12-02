@@ -1,6 +1,8 @@
 # SPod air-quality data (archived to the PC)
 
-Seven raw SPod sensor files, one per day, 2018-06-15 to 2018-06-21 (fenceline sensor S08; the application in the paper uses n = 8,640 observations). Nothing in this repo reads them. They are archived to the PC through E-01 and were removed from git after the signed receipt.
+Seven raw SPod sensor files, one per day, 2018-06-15 to 2018-06-21 (fenceline sensor S08; the application in the paper uses n = 8,640 observations). `engineering/E18_Air_Refit/e18_prepare_spod.R` reads the June 15 file (E-18); nothing reads the other six.
+
+Update 2026-12-02 (Engineering): the planned E-03 removal from git was never applied. Under the H-RW decision the files stay tracked in this private repository, and the public build drops them (`engineering/H_RW/remove-paths.txt`) and ships the derived 10-second CSV with `engineering/H_RW/SPOD_DATA.md` in place of this file. No E-01 archive or receipt for them is recorded in the repository; E-01 ran from Owls. Owls down since 2026-12-02; this is not running on the PC.
 
 - Source: TODO (Felipe: sensor owner / download URL).
 - PC location: TODO (E-01 run id and path from the receipt).

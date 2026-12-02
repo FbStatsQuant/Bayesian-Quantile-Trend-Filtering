@@ -100,6 +100,8 @@ both exited successfully.
 
 ## Reproduce on Owls
 
+> Note (2026-12-02): Owls down since 2026-12-02; this is not running on the PC. The `owls_run` wrapper below exists only on Owls.
+
 From the repository root, use the Owls wrapper. Run the first command by
 itself to measure the pilot before launching the other fits.
 

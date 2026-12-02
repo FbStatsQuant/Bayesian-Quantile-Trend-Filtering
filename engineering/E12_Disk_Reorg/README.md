@@ -1,5 +1,7 @@
 # E-12 Disk reorganisation (Owls side), 2026-11-25
 
+> Note (2026-12-02): the Owls layout below, with its `ops/`, `runs/` and `tmp/`, is unreachable. Owls down since 2026-12-02; this is not running on the PC.
+
 Felipe's rule is one BQTF folder per machine.
 - **Owls:** the repo `/home/fb31/Bayesian-Quantile-Trend-Filtering` (ROOT), which holds three git-ignored top-level folders: `ops/`, `runs/` and `tmp/`.
 - **NOTS:** `~/BQTF` → `/projects/ml75/fb31/BQTF`, a checkout of the same repo with the same three git-ignored folders.

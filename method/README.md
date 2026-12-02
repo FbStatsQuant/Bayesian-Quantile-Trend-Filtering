@@ -26,7 +26,7 @@ The paper uses b0 = 1e-3 for the VS signal and 5e-4 for the S signal in the inte
 
 ## Dependencies
 
-R >= 4.4: `Rcpp`, `RcppArmadillo`, `glmgen`, `Matrix`; joint tests also `clarabel`. A C++17 compiler. On Windows the scripts fall back to a mingw `g++` if `Rcpp::sourceCpp` fails.
+R >= 4.4: `Rcpp`, `glmgen`, `Matrix`; joint tests also `clarabel`. No kernel uses `RcppArmadillo` (checked 2026-12-02 against the current kernels and those at `63f2a56`). A C++17 compiler. On Windows the scripts fall back to a mingw `g++` if `Rcpp::sourceCpp` fails.
 
 Install `glmgen` 0.0.3 from GitHub with the `remotes` package:
 
@@ -39,7 +39,7 @@ declares Cargo, `rustc` >= 1.70.0, and GNU Make. Version 0.11.3 passed the
 joint optimisation-kernel tests with R 4.6.0 and Rust 1.100.0. [CRAN package requirements](https://CRAN.R-project.org/package=clarabel)
 
 To use the checkout's local R library from the repository root, prepend
-`ops/Rlib` to R's existing user-library search path:
+`ops/Rlib` to R's existing user-library search path. `ops/` is git-ignored and local to each machine; note (2026-12-02): the populated `ops/Rlib` was on Owls. Owls down since 2026-12-02; this is not running on the PC. The PC has no `ops/` yet:
 
 ```sh
 mkdir -p ops/Rlib

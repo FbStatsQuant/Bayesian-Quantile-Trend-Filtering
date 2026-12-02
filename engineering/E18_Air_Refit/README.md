@@ -1,5 +1,7 @@
 # E-18 air-quality refit
 
+> Note (2026-12-02): the commands below that use the Owls wrapper `owls_run`, and the run folders under `runs/` on Owls, are unavailable. Owls down since 2026-12-02; this is not running on the PC.
+
 ## Stage 1 settings
 
 | Item | E-18 |

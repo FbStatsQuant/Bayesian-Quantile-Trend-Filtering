@@ -1,6 +1,6 @@
 # archive/
 
-Superseded material kept for the record. Small files only; heavy data is on the PC (see `archived_campaigns.md` and the `DATA.md` pointers).
+Superseded material kept for the record. Heavy data is either archived on the PC (see `archived_campaigns.md`) or, for the Munich draws, still tracked here and dropped by the public build (see `munich_rent/code/DATA.md` and `engineering/H_RW/H3_PLAN.md`).
 
 | Path | What |
 |---|---|

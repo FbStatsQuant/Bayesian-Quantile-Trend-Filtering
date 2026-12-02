@@ -1,5 +1,7 @@
 # E-01 watchdog and runner wait fix (HQ ruling 2026-11-30)
 
+> Note (2026-12-02): the E-01 ops pipeline, the 21:00 CT watchdog and the PC puller all ran from Owls. Owls down since 2026-12-02; this is not running on the PC.
+
 ## Why
 On 2026-11-28 and 2026-11-29 the PC pulls succeeded, but the E-01 ops runner ended its turn after the PC child's first progress message ("the pull is running in the background"). It was never woken when the child finished, so no PC report was saved, the cleaner did not run and nothing alerted. Two days were lost silently. The 11-30 run worked end to end.
 

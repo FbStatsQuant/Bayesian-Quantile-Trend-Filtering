@@ -14,7 +14,7 @@ No absolute paths. Write paths relative to the repository root, or use `$HOME` o
 
 ## Size hook
 
-Enable the hook once per clone: `git config core.hooksPath .githooks`. It refuses staged files over 5 MB. Anything larger than 5 MB needs HQ's OK; approved exceptions are listed in `.githooks/size_allowlist.txt`. Chains, raw draws, monitor logs and raw data go to the PC through E-01, never to git.
+Enable the hook once per clone: `git config core.hooksPath .githooks`. It refuses staged files over 5 MB. Anything larger than 5 MB needs HQ's OK; approved exceptions are listed in `.githooks/size_allowlist.txt`. Chains, raw draws, monitor logs and raw data go to the PC through E-01, never to git. Note (2026-12-02): E-01 ran from Owls. Owls down since 2026-12-02; this is not running on the PC.
 
 ## Departments and task IDs
 
@@ -28,7 +28,7 @@ Work is tracked as `T-xx` (Theory, `theory/T0x_*`), `E-xx` (Engineering, `engine
 - `runs/` holds run outputs and sealed `archive-*` runs headed for the PC.
 - `tmp/` is scratch.
 
-Each compute machine keeps one checkout with this same layout; see `engineering/E12_Disk_Reorg/`.
+Each compute machine keeps one checkout with this same layout; see `engineering/E12_Disk_Reorg/`. Note (2026-12-02): the populated `ops/` and `runs/` were on Owls. Owls down since 2026-12-02; this is not running on the PC. The PC checkout has no `ops/`, `runs/` or `tmp/` yet.
 
 ## Rerunning older experiments after F12
 
