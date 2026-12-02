@@ -8,7 +8,7 @@ This file is the single place where every rule Felipe (the owner) has set is wri
 - If this file and an older document disagree, this file wins. Report the conflict to HQ.
 - An owner quote in quotation marks is verbatim.
 
-Last updated: 2026-12-02 (scribe, after HQ's b7923d7; rules O12, R11–R13, T11–T12, W7–W9, E8–E19, L3 added and §8 opened).
+Last updated: 2026-12-02 (scribe, after HQ's b7923d7; rules O12, R11–R13, T11–T14, W7–W9, E8–E19, L3 added; §8 opened, 14 items).
 
 ## 0. The project goal (Felipe, 2026-12-02, verbatim in substance)
 
@@ -83,6 +83,8 @@ Every theory and engineering decision is judged against this goal.
 | T10 | A proved negative result counts as a result. | 12-01 | BRIEF §2 |
 | T11 | **Sequencing** (HQ ruling, ENG_THEORY_PLAN v3): the cap diagnostic runs first, then the sampler version is fixed, then the G/BP/DET pilot. P4 stays gated on R1's ruling on AL/A2L. | 12-02 | theory/T11_Random_Lambda/ENG_THEORY_PLAN.md:129, :145 |
 | T12 | **Friday note to Meng** (HQ ruling): it carries R1's tally, labelled "pre-fix round", and must not say "reviewed clean". | 12-02 | theory/T11_Random_Lambda/ROUND_LOG.md:93 |
+| T13 | **Friday headline** (HQ ruling on the Fable adviser F audit): "oracle-free" is dropped as a headline. The note states what the prior needs and what the guarantee assumes (V* ≤ V̄ at the working k), the single-level scope, and the onset caveat. The n^2.5 correction goes into the note. | 12-02 | theory/T11_Random_Lambda/ROUND_LOG.md:146–147 |
+| T14 | **The prior choice** (options (a)–(d)) is a direction question for Felipe (O2), not an HQ call. P4 stays gated (T11). | 12-02 | theory/T11_Random_Lambda/ROUND_LOG.md:148 |
 
 ## 5. Paper scope and writing
 
@@ -149,6 +151,7 @@ Listed by the scribe on 12-02. HQ confirms or drops each one.
 11. **Theorem B as the fallback theorem** ("Felipe approved it", HQ: prove B before L10). No date recorded. Source: theory/T05_Proofs/B_light_tail.md:7. Confirm still in force.
 12. **σ plan approved by Felipe** (W01, §4.5 "The scale σ"; historical, cut back by W2). Sources: writing/W01_Statements/reviews/RESPONSE_W01c.md:56; writing/W01_Statements/statements.tex:602. Confirm dropped.
 13. **T03 "Felipe's decision" on the b0 prior** (Stage B with b_n ≲ n^{−2}, or analyse the paper's prior): superseded by T-11 and E-17? Source: theory/T03_Feasibility/MEMO.md:352. Confirm dropped.
+14. **T2 against T13:** T2 makes the oracle-free A/B theorem the main target; T13 drops "oracle-free" as the Friday headline. Read together, T13 governs the note only. HQ to confirm. Sources: theory/T11_Random_Lambda/ROUND_LOG.md:146; §4 T2.
 
 ## 9. The scribe
 
