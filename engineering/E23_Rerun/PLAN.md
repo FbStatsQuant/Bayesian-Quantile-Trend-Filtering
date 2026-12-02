@@ -16,6 +16,11 @@ HQ has decided the sampler version: the cap fix is IN, and δ is frozen after bu
 - Row 3b (six-level VS joint run): **DROPPED** (2026-12-02). Writing confirmed that no number in the current paper comes from it; the joint rows and crossings of Tables 3–4 are the October 7 run, which row 3 reruns.
 - Rows 6 (air) and 7 (SPod): **held, owner decision deferred (12-02)**. Felipe will decide later, after the theorem and the interior rerun are done; both rows stay in the plan until then.
 - New finding, 2026-12-02 (cap diagnostic, `engineering/E21_Hier_Lambda/results/D_capdiag_paper_settings_job3037642.log`): at VS n = 4000 the cap fix gives only about 12× the θ ESS, 119 per 20k draws. The ‖Dθ‖₁ and λ ESS do not improve. Rows with n ≥ 2000 may need longer chains or a better roughness move; size them from a mixing pilot before costing.
+  > Update (2026-12-02, E-21 D-series, `engineering/E21_Hier_Lambda/results/`):
+  > - D1 and D0b: at n = 4000 the θ ESS (about 110) is the same with λ fixed and λ learned. The limit is the θ kernel, not λ coupling.
+  > - D0b: frozen δ is safe there.
+  > - D3: the cause is the fixed number of line-draw directions. The slow smooth directions number about K(λ) = nλ^(−1/r), about 111 at n = 4000. With 120 lines instead of 40, θ ESS rises from 108 to 1787, 8.7× per core-hour at 1.9× the time.
+  > - Before freezing the kernel, set line_q to scale with K(λ). Theory is asked for an exact rule: the directions must be fixed after burn-in. Then re-cost the n ≥ 2000 rows with the larger per-sweep cost.
 
 Sources: HQ requests of 2026-12-02; Adviser F audit `hq/audit_2026-12-02/fable.md` §8; Adviser A audit `hq/audit_2026-12-02/astra.md`, findings 1–9 and the ranked plan; Engineering measurements E-14, E-15, E-18, and the E-21 cap diagnostic (`engineering/E21_Hier_Lambda/results/`).
 
