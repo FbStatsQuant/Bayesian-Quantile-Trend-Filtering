@@ -524,3 +524,26 @@ Also predicted:
     - (ii) Scope: the evidence is one VS design with Gaussian noise and one data seed, at n = 2000 and 4000, with 2 chains each. S under the rule (expected q 63) has not been run. This is directional evidence, not a guarantee across designs.
     - (iii) The Friday line can now say "confirmed on two further settings (two chains each)".
   - **Next, for HQ to decide (not a request to Engineering):** the narrowed E1. It has two arms: M1 on the fixed-λ arms, where ‖Dθ‖₁ ESS is 32; and M2 against the current kernel (now with the line rule), with q ∈ {poly, fixed}. n_prop is dropped. The pilot cost is to be quoted by Engineering if HQ approves.
+- 2026-12-02 CT (after HQ approved the narrowed E1): **Theory's reading rule for E1. It restates proposal §4, which Engineering proposed, and is fixed before any result lands.** The moves are exact (test 13), so E1 measures efficiency only. The no-shift check is a sanity check.
+  - **Design (HQ):**
+    - (a) M1 against none on the fixed-λ arms: DET and DETo, on VS and S at n 1000 and on VS at n 4000.
+    - (b) M2 against none, crossed with asis_q ∈ {poly, fixed}, with the line rule, under the G prior: VS at n 1000 and 4000, and S at n 1000.
+    - Each arm runs 2 chains with δ frozen; 48 tasks, about 16.6 core-h. The smoke test only checks that the runs work and their cost; it is not read.
+  - **Comparator.** Each cell is compared with the current kernel ("none") in the same cell, with the same asis_q, the same line rule and the same seeds. This attributes the gain to the move.
+  - **Cost.** Per-core-hour figures use Slurm TotalCPU, not elapsed time (C1's slow-node chain showed why). ESS is pooled over the 2 chains: the sum of ESS over the sum of core-h.
+  - **PASS for a cell needs all of these:**
+    1. **Target ESS.** For M1 the target is U = ‖Dθ‖₁; for M2 it is both U and λ. The pooled target ESS per core-h must be ≥ 3× the comparator, and each chain must reach ≥ 2× the comparator's per-chain mean.
+       - Where the comparator's ESS is below 50 (the fixed-λ U arms, which ran at about 32–43), the ratio is noisy. In those cells M1 must also reach an absolute U ESS ≥ 100 in each chain.
+    2. **θ not worse.** The pooled θ ESS per core-h must be ≥ 0.8× the comparator, for both the median and the 5th percentile. The 0.8 allows for ESS noise and the move's added cost.
+    3. **No shift.**
+       - Learned arms: |log λ̃_move − log λ̃_none| ≤ 2·MCSE, with MCSE = sd(log λ)·√(1/ESS_move + 1/ESS_none) from the pooled chains.
+       - All arms: the posterior mean of U must agree within 2 combined MCSE. This is the no-shift check for M1, since λ is fixed there.
+       - mse must agree within 5% relative.
+    4. **Mixing.** Split-R̂ < 1.05 across the 2 chains for U, loglik, and λ in the learned arms.
+  - **Decision:**
+    - **M1** is recommended for the fixed-λ arms (DET/DETo) only where it passes. If it passes in every M1 cell, it becomes the default for those arms. Otherwise it is reported cell by cell and recommended only for the passing (design, n).
+    - **M2.** For each asis_q, M2 passes if it passes in all 3 cells. Among the passing configurations, recommend the one with the larger worst-cell (minimum over cells) of min(U, λ) ESS per core-h.
+      - Because the attribution comparator shares the same q, a winner with asis_q = poly must also pass rules 1–4 against the production kernel (none, fixed) in the same cells before it is recommended. A good result relative to a weak same-q baseline is not enough.
+      - If neither configuration passes, the current kernel stays.
+    - **Side reading, not a decision.** If none + poly beats none + fixed by ≥ 3× on U and λ with θ not worse, that is reported as a separate candidate change of asis_q. It needs its own confirmation.
+    - Every result is directional: 2 chains, one data seed per cell, Gaussian noise. Any default change still goes to HQ.
