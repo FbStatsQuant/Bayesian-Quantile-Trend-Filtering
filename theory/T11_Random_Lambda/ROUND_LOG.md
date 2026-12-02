@@ -62,3 +62,6 @@ The head's comparison, as sent to HQ:
   - E4 exponent bookkeeping: β^{1/(8r²)} and β^{1/(4r)}; the contrast signal is P^r√n.
   - E6 conditionals for σ and log ψ, including log-concavity.
   E2's transfer of the fixed-scale lemmas is left for the council. E4 is FALSE: there is no pure base rate for this default. E8 is FALSE as a certificate tradeoff. The onset in E1 is doubly exponential in unoptimised constants, so the theorem is asymptotic only.
+- 2026-12-02 ~02:15Z: HQ divergence rule received; it is now in PROGRESS_LEDGER §Divergences.
+  - V1 (floor versus beta-prime) recorded retroactively as type 2, already closed by the merge.
+  - V2 (E8, adaptivity versus base rate) recorded as type 3, awaiting Felipe. The head's recommendation is option 1, Effective P4.

@@ -98,3 +98,16 @@ Format: substantiated | NEW | REPEATS | closed | net open.
 
 - **R0 (internal pre-council audit, Astra, 7ba2b69):** 18 substantiated | 18 NEW | 0 REPEATS | 0 closed (Fable finalising) | net open 18.
 EOF
+
+## Divergences and owner decisions (HQ divergence rule, 2026-12-02)
+
+The rule:
+1. **Contradiction.** Each adviser checks the other's argument. A counterexample or a pinpointed failing step beats a sketch. If one exchange doesn't resolve it, the item goes to the council as a disputed item and the judge rules. Until then the item is OPEN.
+2. **Different routes.** The head picks the shipped route by DONE_CRITERIA. The other route becomes a side result (S), or is dropped.
+3. **A choice that changes what ships or what is claimed.** Escalate to HQ with both options; Felipe decides.
+4. **No hybrid statement** that neither adviser has proved.
+
+| # | Type | Item | Fable | Astra | Resolution | Status |
+|---|---|---|---|---|---|---|
+| V1 | 2 (routes) | prior on λ under A/B | floor λ ≥ c₀n^{(2k+1)/2} (A1) | beta-prime, k-free, needs a noise condition (A2) | Merge (82b7bb0): the floor route is the chain (Y); beta-prime is a side result (thm:V2p, prop:tlg). Retroactive entry. | closed (pre) |
+| V2 | 3 (owner choice) | E8: adaptivity versus pure base rate | – | E4 and E8 proved | Escalated to HQ ~01:45Z 12-02. Option 1: Effective P4, adaptive at a β_n ≈ log log n factor (head recommends). Option 2: a floor-concentrated prior, base rate d_r/n at a constant factor, not adaptive. | AWAITING FELIPE |
