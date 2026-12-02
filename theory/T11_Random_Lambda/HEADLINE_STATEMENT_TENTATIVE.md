@@ -1,6 +1,6 @@
 # T-11 headline theorem: tentative statement · PRE-REVIEW
 
-**Status: TENTATIVE, PRE-REVIEW.** This file is taken from `WRITEUP.tex` at 671e0c6, the text unified after R1, which round R2 is now reviewing blind. Labels are the WRITEUP's `\label` names. Every result here may change after review. Proofs are in the WRITEUP (§9); this note adds nothing.
+**Status: matches the REVIEWED text (review cycle closed, R7 clean, 2026-12-04, WRITEUP cf5d81e).** First written from 671e0c6, then brought up to date with the R2–R6 corrections listed in §6 and in the update note below. Labels are the WRITEUP's `\label` names. Every result here may change after review. Proofs are in the WRITEUP (§9); this note adds nothing.
 
 **Update after R2 (2026-12-03).** R2 upheld 17 claims, none fatal, and no displayed inequality failed. Two of its fixes change this note: the onset (§6, first bullet) and the calibration threshold (§6, second bullet). The WRITEUP itself is being revised (R4 adviser phase), and round R3 follows.
 
@@ -53,7 +53,7 @@ Label: **PROVED**.
 - (b) Under **(M)**, the right side is ≤ C′n^{−1/(2r)}. (M) says there are fixed H, C_H with P(n⁻¹Q* > H) ≤ C_H n^{−1/(2r)} for all n. It holds when sup_{i,n} E|y_i − θ*_i|^{1+1/(2r)} < ∞ (prop:moment).
 - (c) Under uniformly integrable check losses, the probability tends to 0, without a rate.
 
-Neither L4 nor (L4a′) is needed. It covers P1, P2 and P3. Label: **PROVED**. Under A/B alone, with σ learned, contraction can fail (prop:B1). So learning σ costs the moment condition.
+Neither L4 nor (L4a′) is needed. It covers P1, P2 and P3. Label: **PROVED**. Under A/B alone, with σ learned, contraction can fail (prop:B1). So with σ learned the proved result uses a moment condition; (M) is sufficient, and whether it is necessary law by law is open (O2(iii)).
 
 ## 5. Proof idea for thm:A (sec:pf-floor)
 
@@ -69,7 +69,7 @@ Neither L4 nor (L4a′) is needed. It covers P1, P2 and P3. Label: **PROVED**. U
   - the learned-σ corollary (cor:A1L) needs n ≳ 10¹⁶.
 
   The same localization step gives the paper's own Theorem 1 an onset of n ≳ 2.4×10⁴ at c = 1, σ₀ = 0.15. The constants are sufficient, not necessary: they are proof artefacts and were not optimised. So, as proved, the headline says nothing quantitative at n = 250–4000, and −5/6 is the asymptotic slope of an upper bound.
-- **The faster rows of P2 are CONDITIONAL** (cor:A2: CONDITIONAL on (L4b) where (L4) is triggered, PROVED where it is vacuous). In original units, (L4b) is σ₀f̲ > τ(1−τ), a *lower* threshold on σ₀. On the paper's designs it needs a fixed σ₀ above about 0.32 (Gaussian design) or 0.46 (mixed-normal design) at the median (R2 Fix 8; previously written "about 0.3–0.5"). The sampled σ settles near 0.13 (Gaussian noise, median). This is hand arithmetic on uncertified grid estimates of f̲ (HQ ruling 3, par:hq3). **Only the −5/6 headline (thm:A / cor:A1, with cor:A1L) describes the algorithm as run.** Separately, on VS at κ = 10⁻⁴, κV* ≈ 0.73 fails row (b) whatever σ₀ is. P1 gains nothing over the deterministic rule at a fixed scale (prop:B, prop:P12(d)).
+- **The faster rows of P2 are CONDITIONAL** (cor:A2: CONDITIONAL on (L4b) where (L4) is triggered, PROVED where it is vacuous). In original units, (L4b) is σ₀f̲ > τ(1−τ), a *lower* threshold on σ₀. On the paper's designs it needs a fixed σ₀ above about 0.32 (Gaussian design) or 0.46 (mixed-normal design) at the median (R2 Fix 8; previously written "about 0.3–0.5"). The sampled σ settles near 0.13 (Gaussian noise, median). This is hand arithmetic on uncertified grid estimates of f̲ (HQ ruling 3, par:hq3). **Only the −5/6 headline (thm:A / cor:A1, with cor:A1L) describes the algorithm as run.** Separately, on VS at κ = 10⁻⁴, κV* ≈ 0.73 fails row (b) whatever σ₀ is. P1 has no faster rate than the deterministic rule at a fixed scale, at any truth with V* ≤ V̄ (prop:B, prop:P12(d)).
 - **There is no statement about the posterior of λ.** The results bound the trend loss Δ_n². The targets λ* index the bounds, and nothing is asserted about where λ's posterior sits. prop:cap bounds E(λ | y) ≤ (a₀ + n − r)/b₀ under a fixed Gamma prior. That bound is asymptotic and gives no finite-n slope.
 - **The minimal floor is OPEN** (O5). Nothing is proved for floors between a_r log n and n^{r−1/2} (sec:openlist (1), sec:constfloor).
 - **Also not given:**
