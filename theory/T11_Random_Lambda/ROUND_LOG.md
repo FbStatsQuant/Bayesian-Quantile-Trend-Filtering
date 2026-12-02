@@ -245,3 +245,10 @@ Sol never rules on correctness and never replaces the Fable judge.
   - **Two scope points from Astra, verified by the head.** Both are fixed in the WRITEUP after R2; the frozen copy stays as it is.
     - (i) The cor:A2 label commentary (WRITEUP l.384) says vacuity in row (b) happens "only when V* ≥ (4A)^{-r}/κ". The trigger is K(ℓ_n) ≤ Ax with x = 4ne_o², and e_o² includes a nonnegative bias term, so the threshold is **sufficient, not necessary**. Fix: "only when" → "when (a sufficient condition; the exact trigger is K(ℓ_n) ≤ Ax)". The sheet already uses the exact trigger.
     - (ii) The prior-check table, row 5 (Gamma(n, 0.01), WRITEUP l.883), says the s = 1, r = 2 window must contain 100n "in its interior". The window [c₋n, c₊n] is met **iff c₋ ≤ 100 ≤ c₊**, closed. At an endpoint the mass tends to ½. Otherwise it is e^{−Θ(n)} ≪ e^{−B√n}. Fix: "in its interior" → "(endpoints included)".
+- **~13:30Z: all three R2 reviews are in.** 18 claims: 0 fatal, 6 major, 12 minor.
+  - Fable R1: F1–F3 (1 major, 2 minor). F1 is the headline's onset at κ = 10⁻⁴, which is far above the plan's n: lem:den n ≳ 2.7e5 and lem:local(a) n ≳ 2.5e9 for V-a′, and cor:A1L n ~ 1e16. It is a framing claim; no proof step fails.
+  - Neon: Ne1–Ne6 (6 minor). Neon's provider reported running "gemini-4-neon-high".
+  - Astra R3: A1–A9 (5 major, 4 minor).
+  - All three find the new statements and the core theorems sound.
+  - Fable used a line-number-only git diff against its own R1 base to locate changes. The head ruled that within the blindness rule.
+  - **The standing Fable judge is briefed** (output `rounds/R2/rulings.md`). The brief includes the head's queued findings H1–H3 for dedupe, and asks for a hand check of F1's thresholds.
