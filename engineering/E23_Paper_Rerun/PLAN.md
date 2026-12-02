@@ -1,0 +1,38 @@
+# E-23 paper rerun, top to bottom: plan (not started)
+
+Status: plan only, 2026-12-02. Nothing runs until (i) the prior is chosen (P1 or P2, floored Gamma, exact truncated draw, σ learned; OWNER_RULES §0), and (ii) one sampler commit is frozen: the cap fix if validated, and δ frozen after burn-in (Theory C1′, final ruling). Every campaign gets a measured pilot of about 6 tasks and goes to HQ for approval with its cost. Task ID E-23 is provisional, pending HQ.
+
+Sources: HQ requests of 2026-12-02; Adviser F audit `hq/audit_2026-12-02/fable.md` §8; Adviser A audit `hq/audit_2026-12-02/astra.md`, findings 1–9 and the ranked plan; Engineering measurements E-14, E-15, E-18, and the E-21 cap diagnostic (`engineering/E21_Hier_Lambda/results/`).
+
+## Cost basis
+
+- The cap fix costs about 1.72× CPU per individual fit. This is measured: R2 gave 9:26 against 5:29 CPU at n = 1000, and D2 gave 277 s against 169 s at n = 500.
+- The joint-sampler factor is unmeasured. The cap fix has not yet been ported to the joint kernel; see prerequisite 2.
+- All core-h figures below are estimates scaled from the measured base runs named in each row.
+
+## Paper items
+
+| # | Paper item | What reruns | Measured base | Estimate, cap fix |
+|---|---|---|---|---|
+| 1 | Tables 1, 2, 10, 11, interior, PMALA rows | 3,000 individual fits: VS, S × Normal, Beta, Mixed × τ .05–.95 × seeds 1–100, n = 500, 30k/10k | E-14: 142 core-h | ≈ 250 |
+| 1c | Tables 1, 2, 10, 11, interior, COMPETITOR rows (Astra finding 1, blocker) | First, try to recover the October per-seed competitor arrays and data hashes. If recovery fails, refit ADMM (eBIC grid), Onizuka Laplace and Onizuka HS on the E-14 seeds, and publish paired metrics with denominators and solver failures | none for competitors in the repo | ≈ 150–250 (estimate, no measurement: ADMM ~1 min per fit, Onizuka 8k sweeps ~1–2 min per fit; pilot first) |
+| 2 | Tables 3, 4 (individual rows) and 12, 13 (individual crossings) | 3,600 individual fits, τ .90–.99, the same grid. The published runs used 10k/3k at target .55; the rerun aligns with the interior settings | E-15: 162 | ≈ 280 |
+| 3 | Tables 3, 4 (joint rows) and 12, 13 (joint crossings) | 600 joint fits: VS, S × 3 noises × 100, six levels fitted, four reported | Oct-7 joint run: 626 (≈ 67 min per fit) | ≈ 1,100 if the individual factor carries over; measure first |
+| 3b | Six-level VS joint run (`experiments/joint_upper_levels`) | Probably redundant with the VS half of row 3; Writing to confirm whether the paper cites it | 331 | ≈ 560, only if cited |
+| 4 | Table 5, Figures 1–2 (`scal_time`, `scal_breakdown`) (Astra finding 9, rank 7) | The original timing inputs are missing. Write a new benchmark on one documented NOTS node: time per sweep and θ ESS per second at n = 250–4,000. Replace the table and both figures | – | ≈ 2–5 |
+| 5 | Figures 4, 6, growth PMALA and LMS (Astra finding 9, rank 8) | The individual age-grouped sampler, the plotter and the LMS fits are missing. Write a generator, refit 5 levels × 2 sexes, refit LMS, and save the unrounded curves | joint growth fit ≈ 40 min per sex | ≈ 6–10 |
+| 6 | Table 6, Table 14, air simulation | 300 PMALA fits at the chosen prior; Laplace reused (per-seed records exist). The horseshoe has aggregates only, so a refit of 300 HS fits is needed for paired metrics. Air is excluded from TESTING by E0, but the paper reports it: Felipe decides between rerun and drop | E-18 | ≈ 25 PMALA + ≈ 10 HS |
+| 7 | Figure 3, SPod PMALA panels (Astra finding 2, blocker) | 3 τ × several dispersed chains, n = 8,640, validated kernel; diagnostics published with the curves. Same E0 question as row 6 | E-18 Stage 2′: 22 core-h for 30 chains | ≈ 40 |
+| 8 | Figure 5, SPod ADMM panels | The original script and numbers are missing. Rerun through E-18's `admm-real` path and regenerate the figure | E-18 ADMM: ~seconds per fit | < 1 |
+| 9 | Table 9 (`tab:pmala_settings`) | Documentation only, rebuilt from the frozen run records | – | 0 |
+
+Totals: about 1,900–2,100 core-h for rows 1–9 without row 3b; row 3 dominates.
+
+## Prerequisites (Engineering work; code and tests only until approved)
+
+1. Implement the chosen prior in both samplers. P1 and P2 exist in the individual working copy `engineering/E21_Hier_Lambda/sampler/` with test 11. The joint sampler needs the same truncated λ draw and the same ASIS floor.
+2. Port the cap fix to the joint kernel (`prox_box_metric.cpp`). The square-root factor is needed; the line draws already support box truncation. Test it as test 10, then measure the joint cost factor on one fit.
+3. Decide whether to keep the line draws. Astra finding 3 notes that every comparison so far bundles the square-root metric with the line draws. A metric-only arm on the same saved data (proposed to HQ, about 0.75 core-h) separates the two before the kernel is frozen.
+4. Freeze one sampler commit for every table, with δ frozen after burn-in. Add convergence gates per cell: R̂ and ESS for θ (null and rough components), log-likelihood and λ, from 2 dispersed chains on a 10% subset of cells, plus a floor share and a cap-hit share. Astra finding 4 shows that λ-only diagnostics miss θ non-convergence.
+5. Repair the E-14 table builder, which parses the current manuscript and fails on today's combined MAD/MCIW layout. Pin the E-14 and E-18 entry points to the frozen sampler; both pass the removed λ-jump arguments to the live file. Enforce canonical bytes for the sensor file (LF; the CRLF checkout breaks its SHA-256).
+6. Show that every retained table and figure can be rebuilt from a clean checkout.
