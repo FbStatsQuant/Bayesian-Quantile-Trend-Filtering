@@ -397,3 +397,9 @@ Sol never rules on correctness and never replaces the Fable judge.
     - take the union of the sweeps, checked against their statements, keeping moment sufficiency apart from necessity and not extending the window to results with exceptions;
     - longtable and App. I accepted.
   - The Fable adviser is briefed to unify. R7 follows.
+- **~12:30Z (12-04): R6 unification in** (Fable adviser; 154 pp; clean; App. I). The l.622 display edit was reversed, so no displayed statement or proof changed.
+  - Sweeps unioned: Fable 27 of 28 kept (l.444 dropped), Astra 21 of 21.
+  - The adviser added two weakening wordings (l.917, l.1417); accepted.
+  - **The head's own edit:** the l.1393 row heading "Noise assumption needed" becomes "Noise assumptions under which the results are proved", since the cells say "suffice".
+  - Committed as cf5d81e.
+- **R7 launched** on the frozen copy `rounds/R7/base/WRITEUP_cf5d81e.tex` (task bf709b7). It can close the cycle.
