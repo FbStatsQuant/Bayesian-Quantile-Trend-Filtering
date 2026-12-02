@@ -338,3 +338,8 @@ Sol never rules on correctness and never replaces the Fable judge.
 - **~02:30Z (12-04): Sol's R4 verdict: LOW** (cc3d25c; 10 LOW).
   - **R4 unification in** (Fable adviser; 141 pp; clean; App. G; Astra's wording taken in two places for Fix 1). Committed as bd4ae74. The stale "30 to 130" now appears nowhere. THEOREM_SHEET_v2 already states all three hypotheses of prop:scaleid, so no resync is needed.
   - **R5 launched** on the frozen copy `rounds/R5/base/WRITEUP_bd4ae74.tex`, with task `rounds/R5/R5_TASK.md` (3c4ffa9). It goes to the three standing reviewers, and can close the cycle.
+- **~03:20Z (12-04): all three R5 reviews are in.** 6 claims, all minor.
+  - Neon: no claims, its third clean review in a row.
+  - Fable: F1. The prop:high row (l.185) and O4 (l.2728) say "a floor prior" where prop:high needs the floor-order window. It is an R0-F7 fix that was never carried to these two places.
+  - Astra: A1–A5, minor.
+  - **The judge is briefed.** It is also asked to list, as advisory, any other summary rows that drop a hypothesis, so that the next pass can sweep them all at once.
