@@ -343,3 +343,8 @@ Also predicted:
   - 12(b), V-a′: P2 with σ fixed at 0.4 and the floor at the untruncated median (P(λ < ℓ) = 0.500). Correct max |mean z| 0.38, E λ z 0.07, min λ = ℓ. WRONG (2σ₀) gives θ mean z 19.5. Its power comes through θ, since E λ is insensitive to σ at n = 4.
   - Like the P1/P2 sign-off, this is conditional on the clean suite (job 3038003). The reference cross-check (3038054) is for the record and does not gate anything.
   - The MC-SE inclusion rule is implemented in the pilot runner: batch-means and jackknife MC SE of log loss per cell, applied in every slope fit with excluded cells listed.
+- 2026-12-03 ~09:15Z: **The reference cross-check (job 3038054) confirms the sharp reference**, for the record.
+  - Two IS methods agree: the Gaussian-factor proposal against an independent multivariate t₃ proposal, A−B z 1.73 (ℓ = 0) and 1.55 (ℓ = 3).
+  - Refining the grid from 45 to 80 points moves E λ up onto the IS values.
+  - The max normalised weight is about 3–6e-5, and the IS ESS is 1.9–8.4e5.
+  - Every chain sits inside the A/B/grid-80 band. Theory's conditions are now met with explicit diagnostics. The ~07:40Z sign-offs stand, conditional on 3038003.
