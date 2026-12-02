@@ -255,3 +255,15 @@ Also predicted:
   - **Report:** the fraction of λ draws at the floor.
 - 2026-12-03 ~01:40Z: v4.2, under the Large Prior template (Felipe, a2ea5b1). The headline theorem is now thm:A/cor:A1 at FIXED σ for P1/P2, under A/B alone. Added the optional arm **V-a′**: P2 (κ = 1e-4) with σ FIXED at a conservative value, on VS and S with Gaussian noise. It checks the headline theorem directly; V-a, with σ sampled, is the practical-implementation check. Prediction ≈ −5/6. Suggested size: 2 truths × n ∈ {250, 1000} × 3 reps = 12 fits. Engineering should report the σ₀ it uses. Its value is free in theory; take it near the mean check loss of the design, or larger.
 - 2026-12-03 ~01:55Z: **HQ ruling: frozen δ ADOPTED for the paper's method.** From now on adapt_all = FALSE, as a forward change for the rerun sampler, alongside the cap fix and the chosen λ prior. It removes the containment gap. The published runs are not retro-edited; the rerun replaces them. Engineering and Writing were told. Writing changes App. C.5 only after the rerun lands.
+- 2026-12-03 ~02:10Z: **Theory sign-off on the exactness tests** (job 3037641, snapshot 73dd7d4; Engineering's report).
+  - **Cap fix (test 10):** SIGNED OFF for arms G, BP and DET.
+    - (a)–(c) are numerical identities.
+    - (d)–(f) pass, and every WRONG control fails decisively (z 94.7, 43.2, 12.1).
+    - (g) the whole sampler with σ learned is within z ≤ 1.56.
+  - **BP b-block (test 7):** SIGNED OFF, with one note. The correct-run E λ z-score of 2.36 is inside the pass band but borderline, so repeat it in the frozen-δ rerun with more draws.
+  - **Null-space draw (test 8):** SIGNED OFF.
+  - **Condition.** C1′ (HQ-adopted) requires the δ-dependent tests (10(f), 10(g), 7, 8) to run with δ FROZEN. If 3037641 ran with adaptation on, rerun those four with adapt_all = FALSE. That is cheap, and it confirms the sign-off. The kernel-level tests 10(a)–(e) do not depend on δ adaptation.
+  - **NOT signed off.**
+    - **P4 (test 9):** the floor-binding kernel sub-test has no power. P4 stays gated anyway.
+    - **The floored P1/P2 moves** (truncated-Gamma conjugate draw and floored ASIS) have **no test yet**. The test specified at ~00:45Z (an n = 4–5 reference with a binding floor, plus a WRONG control without the ASIS truncation) is REQUIRED before V-a or V-a′ runs.
+  - C1 was already ruled: δ frozen, HQ-adopted ~01:55Z.
