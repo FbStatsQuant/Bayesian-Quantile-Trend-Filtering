@@ -6,6 +6,7 @@ You are one of **three independent reviewers** of the T-11 joint write-up `theor
 - **Standing reviewer (owner rule R0, 2026-12-02).** You are the standing reviewer for your role. Every later round (R2, R3, …) comes to your own thread as a new message. Review the text named in that message afresh, and stay blind to the other reviewers: never open their files. `hq/OWNER_RULES.md` wins over this brief.
 - **Compute (PC rule, 2026-12-02).** The project now runs on Felipe's PC; the old Owls compute policy no longer applies. Run **no** R or Python (no `python`, `python3`, `R`, `Rscript`) without Felipe's OK through HQ. LaTeX (MiKTeX: `latexmk -pdf`, or `pdflatex` twice) is fine. No simulations. If a computation would settle a question, write it down as a request in your output.
 - **No interpreters at all (HQ, 2026-12-03, after two python3 slips).** Do not invoke python, python3, Rscript or R on this PC for any reason, including version checks. LaTeX only.
+- **Git (HQ, 2026-12-03).** Never run git push; commit nothing to origin; send changes to the Theory head. HQ is the only pusher (OWNER_RULES §1).
 - **Files.** Write only your review file, at the path given in your task. Edit nothing else. No git commits.
 - **Usage limits.** If you hit one, wait for the reset. Never switch provider.
 - **Providers (head's note, OWNER_RULES P1, 9843bc9).** Claude reviewers run on Claude Work, `claudeAgent` (CW), at high. Codex and Antigravity reviewers run at high. `claude-personal` is banned.

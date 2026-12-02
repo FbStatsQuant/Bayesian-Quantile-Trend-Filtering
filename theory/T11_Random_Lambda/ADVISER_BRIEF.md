@@ -6,6 +6,7 @@ You are one of two **advisers** on T-11. Two advisers work this problem: Adviser
 
 - **Compute (PC rule, 2026-12-02).** The project now runs on Felipe's PC; the old Owls compute policy no longer applies. Run **no** R or Python (no `python`, `python3`, `R`, `Rscript`) without Felipe's OK through HQ. LaTeX (MiKTeX: `latexmk -pdf`, or `pdflatex` twice) is fine. No simulations. If a computation would settle a question, write it down as a request in your output.
 - **No interpreters at all (HQ, 2026-12-03, after two python3 slips).** Do not invoke python, python3, Rscript or R on this PC for any reason, including version checks. LaTeX only.
+- **Git (HQ, 2026-12-03).** Never run git push; commit nothing to origin; send changes to the Theory head. HQ is the only pusher (OWNER_RULES §1).
 - **Files.** Do not edit anything under `paper/`, `lean/` or `writing/`. Write only inside `theory/T11_Random_Lambda/` and only in the files named below. **Do not commit**; the Theory head commits.
 - **Padilla.** Do not cite Madrid Padilla & Chatterjee (2022) Lemma 19 or Lemma 24. They are known to fail as stated; see `theory/T07_Bayes_Thm3/PADILLA_THM3_BREAKDOWN.md` §8 ("Lemma 24 (and Lemma 19) do not hold as stated"). If you rely on any other Padilla lemma, check its proof yourself.
 - **Usage limits.** If you hit one, stop and wait for the reset. Say so in your draft. Never switch provider or account.

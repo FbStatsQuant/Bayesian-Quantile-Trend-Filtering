@@ -205,6 +205,7 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
 - **Providers on the PC.** **Every Claude agent runs on Claude Work, `claudeAgent` (CW), at high (OWNER_RULES P1, 9843bc9, 2026-12-03; it replaces the 12-02 "Claude Third only" order). `claude-personal` (CP) stays BANNED.** "Fable CP" or "Fable (CT)" in rules anywhere in these files now means Fable on `claudeAgent` (CW); dated history records what actually ran. Astra is `codex` / `gpt-6.2-astra`. Neon is `antigravity` / `gemini-4-neon` (thought_level high). Every agent runs at high, nothing above it.
 - **Compute.** The Owls policy is unreachable. Run no R or Python without Felipe's OK through HQ; LaTeX (MiKTeX) is fine. The briefs were updated to match.
   - **No interpreters at all (HQ, 2026-12-03, after two python3 slips).** Do not invoke python, python3, Rscript or R on this PC for any reason, including version checks. LaTeX only.
+  - **Delegates and git (HQ, 2026-12-03):** every delegate task must say "never run git push; commit nothing to origin; send changes to the Theory head". fe1db60 reached origin from an unknown clone with this PC's identity, probably a delegate.
 - **All other §2 rules stand.**
 - **Agents spawned on the PC (17:40Z) via `delegate_task`:**
 
