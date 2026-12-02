@@ -85,6 +85,12 @@ Every theory and engineering decision is judged against this goal.
 | T12 | **Friday note to Meng** (HQ ruling): it carries R1's tally, labelled "pre-fix round", and must not say "reviewed clean". | 12-02 | theory/T11_Random_Lambda/ROUND_LOG.md:93 |
 | T13 | **Friday headline** (HQ ruling on the Fable adviser F audit): "oracle-free" is dropped as a headline. The note states what the prior needs and what the guarantee assumes (V* ≤ V̄ at the working k), the single-level scope, and the onset caveat. The n^2.5 correction goes into the note. | 12-02 | theory/T11_Random_Lambda/ROUND_LOG.md:146–147 |
 | T14 | **The prior choice** (options (a)–(d)) is a direction question for Felipe (O2), not an HQ call. P4 stays gated (T11). | 12-02 | theory/T11_Random_Lambda/ROUND_LOG.md:148 |
+| T15 | **Rerun rule** (§8 item 6, resolved by HQ 12-02; folded into T1): all results are rerun top to bottom once the theorem and the sampler version are fixed. The quoted wording "Felipe's rule is that the method must match the theorem" stays **source unknown**: it is not found as an owner rule in the repo. | 12-02 | engineering/E07_Tuning_Free/hq_reviews/VP_E07.md:68 (quotes it) |
+| T16 | **Theorem 1 target** (§8 item 10, resolved by HQ 12-02): the 11-24 target n^{−(2r−1)/(2r)}·(log n)^{1/(2r)} at λ_raw = c·n^{(2r−1)/2} is **superseded**. The paper's Theorem 1 (T07) governs: rate n^{−(2k+1)/(2k+2)}, no log, at λ = c·n^{(2k+1)/2}. | 12-02 (superseding 11-24) | theory/T07_Bayes_Thm3/PADILLA_THM3_BREAKDOWN.md:10; hq/STATUS_2026-12-02.md:226 |
+| T17 | **Theorem B is not the fallback** (§8 item 11, resolved by HQ 12-02): Theorem B as fallback is **NOT in force**; T-11 superseded it. | 12-02 | theory/T05_Proofs/B_light_tail.md:7 |
+| T18 | **σ learned governs** (§8 item 12, resolved by HQ 12-02): the W01 σ plan was dropped by the 11-24/25 scope rules. The project goal G2 (σ learned, §0) now governs. | 12-02 | writing/W01_Statements/reviews/RESPONSE_W01c.md:56; §0 G2 |
+| T19 | **The T03 b0 decision is superseded** (§8 item 13, resolved by HQ 12-02) by T-11 under G1/G2. | 12-02 | theory/T03_Feasibility/MEMO.md:352 |
+| T20 | **T2 stands; T13 is narrow** (§8 item 14, resolved by HQ 12-02): T2 stands for the theorem target. T13 governs only the Friday-note headline. | 12-02 | theory/T11_Random_Lambda/ROUND_LOG.md:146; §4 T2 |
 
 ## 5. Paper scope and writing
 
@@ -99,6 +105,7 @@ Every theory and engineering decision is judged against this goal.
 | W7 | **Public README hero** (owner's idea; HQ ruling, third round): Writing draws the README figures from Engineering's saved curves, and the figure script fits nothing. The band is an in-sample fraction: never call it coverage, a confidence interval or a credible interval. | 11-26 | writing/W08_Repo/BRIEF.md:61–63; writing/W08_Repo/drafts/FABLE.md:197; writing/W08_Repo/PROPOSAL.md:335 |
 | W8 | **Growth row** (HQ ruling, third round): the tracked `applications/Growth/results_joint_k2` is a joint-sampler fit, not the run behind the paper's growth figure. Caption it as a joint-sampler fit, never as "the paper's Figure 5". | 11-26 | writing/W08_Repo/BRIEF.md:65 |
 | W9 | **Privacy scrub** (owner's ruling, approved in principle; Engineering signs off at implementation): home-directory paths become repo-relative or `$HOME`; cluster paths, hosts and allocations become neutral placeholders; run records carry a "paths generalised" note; provenance is kept. | 11-26 | writing/W08_Repo/BRIEF.md:66; writing/W08_Repo/drafts/FABLE.md:431 |
+| W10 | **Rounding of main Tables 1–2** (§8 item 5, resolved by HQ 12-02): this is Writing's house-style call. | 12-02 | writing/W07_Appendix/OUTLINE.md:84 |
 
 ## 6. Engineering and compute
 
@@ -124,6 +131,9 @@ Every theory and engineering decision is judged against this goal.
 | E17 | **Code defaults** (HQ ruling after E-19): individual sampler Gamma(1, 1e-3), joint Gamma(1, 1e-2). Every paper runner sets its own b0. | 11-26 | commit 8d63187; writing/W08_Repo/PROPOSAL.md:1093 |
 | E18 | **E-01 watchdog** (HQ ruling): a 21:00 CT Owls-local, read-only watchdog alerts HQ and Engineering when no daily log exists. The runner waits in-turn for the PC child's final log. Owls is down, so it is not running now. | 11-30 | engineering/E01_Ops_Watchdog/README.md:1; commit 72f8d05 |
 | E19 | **SPod data note** (owner's ruling): DATA.md uses the approved template SPOD_DATA.md, cites Brantley et al. (2020) in bibliographic form, and carries no URL or data-licence claim. | 12-02 (date of the PLAN commit) | engineering/H_RW/PLAN.md:72 |
+| E20 | **Felipe's MSE bar: text UNKNOWN** (§8 item 7, resolved by HQ 12-02). The text is lost or unrecorded, and rules 1 and 3 of the σ-sprint are unknown with it. Moot, because E-07 is closed (E10). | 12-02 | engineering/E07_Tuning_Free/sigma_sprint/README_INTERNAL.md:7 |
+| E21 | **b0 = 1e-5 coverage tables and the extreme-table decision: closed** (§8 item 8, resolved by HQ 12-02) by W-06, NOT ADOPTED (11-26). | 12-02 | W6; writing/W06_E17/README.md:1 |
+| E22 | **E-16 is still postponed** (§8 item 9, resolved by HQ 12-02). It is folded into the rerun plan of T15. | 12-02 | E14; hq/STATUS_2026-12-02.md:303 |
 
 ## 7. Lean
 
@@ -137,22 +147,22 @@ Every theory and engineering decision is judged against this goal.
 
 The scribe lists here any rule it finds in the repo whose source or current validity is unclear, for HQ to confirm or drop.
 
-Listed by the scribe on 12-02. HQ confirms or drops each one.
+Listed by the scribe on 12-02. HQ's rulings of 12-02 are recorded against each item below. Items 5–14 are resolved and now sit in their sections. Items 1–4 stay OPEN, as owner decisions on publication, for Felipe at submission time.
 
-1. **E8: is the E-03 history rewrite still approved?** The 11-22 approval is older than the 11-26 public-repo plan, which lists the rewrite as the owner's open decision. Sources: engineering/E03_Repo_Organization/migration/05_history_rewrite.sh:4; writing/W08_Repo/PROPOSAL.md:1095.
-2. **Licence file and CITATION.cff** (E-03 item D4): "Felipe's call". CITATION.cff was added on the PC (8e69a59). Sources: engineering/E03_Repo_Organization/PROPOSAL.md:174; hq/STATUS_2026-12-02.md:384.
-3. **Public-repo open items:** whether literature/Large Prior.pdf stays public; the SPod redistribution terms; the oversized files; whether the author e-mail addresses in paper/main.tex:54–58 stay (listed as the owner's decision). Sources: writing/W08_Repo/PROPOSAL.md:1095; writing/W08_Repo/drafts/FABLE.md:452.
-4. **Paper title, keywords and table of contents** (Writing item 29): owner decision. Source: writing/W04_Paper/INCONSISTENCIES.md:102.
-5. **Rounding of main Tables 1–2** (scale ×10³ for the small Beta MSEs): "Felipe's call". Source: writing/W07_Appendix/OUTLINE.md:84.
-6. **Re-run the paper's tables under the new λ default** (E-07 item V9): "Felipe's decision after S1/S2". Sources: engineering/E07_Tuning_Free/PROPOSAL.md:161; engineering/E07_Tuning_Free/hq_reviews/VP_E07.md:68, which quotes "Felipe's rule is that the method must match the theorem". That wording is not found as an owner rule in this sweep; confirm it and give its exact words.
-7. **"Felipe's MSE bar" and "rule 1" / "rule 3"** (E7 and E9–E10): the gate is cited to Felipe, but the text of the bar is not written in the repo. Sources: engineering/E07_Tuning_Free/sigma_sprint/README_INTERNAL.md:7; hq/STATUS_2026-12-02.md:294. Confirm the wording.
-8. **b0 = 1e-5 coverage tables and the extreme-table decision:** pending items that E-17 and W-06 (NOT ADOPTED) may have closed. Sources: engineering/E10_Lambda_Mixing/STATUS.md:146; engineering/E17_b0_1e5/README.md:114; writing/W06_E17/README.md:1. Confirm dropped.
-9. **E-16 b0 decision at n = 2000:** still postponed? Source: hq/STATUS_2026-12-02.md:303.
-10. **The 11-24 Theorem 1 target** (n^{−(2r−1)/(2r)}·(log n)^{1/(2r)} at λ_raw = c·n^{(2r−1)/2}): the paper's Theorem 1 is now n^{−(2k+1)/(2k+2)} with no log. Confirm the 11-24 decision is superseded. Sources: theory/T07_Bayes_Thm3/PADILLA_THM3_BREAKDOWN.md:10; hq/STATUS_2026-12-02.md:226.
-11. **Theorem B as the fallback theorem** ("Felipe approved it", HQ: prove B before L10). No date recorded. Source: theory/T05_Proofs/B_light_tail.md:7. Confirm still in force.
-12. **σ plan approved by Felipe** (W01, §4.5 "The scale σ"; historical, cut back by W2). Sources: writing/W01_Statements/reviews/RESPONSE_W01c.md:56; writing/W01_Statements/statements.tex:602. Confirm dropped.
-13. **T03 "Felipe's decision" on the b0 prior** (Stage B with b_n ≲ n^{−2}, or analyse the paper's prior): superseded by T-11 and E-17? Source: theory/T03_Feasibility/MEMO.md:352. Confirm dropped.
-14. **T2 against T13:** T2 makes the oracle-free A/B theorem the main target; T13 drops "oracle-free" as the Friday headline. Read together, T13 governs the note only. HQ to confirm. Sources: theory/T11_Random_Lambda/ROUND_LOG.md:146; §4 T2.
+1. **OPEN, for Felipe, at submission time (HQ 12-02). E8: the E-03 history rewrite.** The 11-22 approval is older than the 11-26 public-repo plan, which lists the rewrite as the owner's open decision. Sources: engineering/E03_Repo_Organization/migration/05_history_rewrite.sh:4; writing/W08_Repo/PROPOSAL.md:1095.
+2. **OPEN, for Felipe, at submission time (HQ 12-02). Licence file and CITATION.cff** (E-03 item D4): "Felipe's call". CITATION.cff was added on the PC (8e69a59). Sources: engineering/E03_Repo_Organization/PROPOSAL.md:174; hq/STATUS_2026-12-02.md:384.
+3. **OPEN, for Felipe, at submission time (HQ 12-02). Public-repo items:** whether literature/Large Prior.pdf stays public; the SPod redistribution terms; the oversized files; whether the author e-mail addresses in paper/main.tex:54–58 stay (listed as the owner's decision). Sources: writing/W08_Repo/PROPOSAL.md:1095; writing/W08_Repo/drafts/FABLE.md:452.
+4. **OPEN, for Felipe, at submission time (HQ 12-02). Paper title, keywords and table of contents** (Writing item 29): owner decision. Source: writing/W04_Paper/INCONSISTENCIES.md:102.
+5. **RESOLVED by HQ 12-02:** rounding of Tables 1–2 is Writing's house-style call. Now W10 (§5).
+6. **RESOLVED by HQ 12-02:** in force, folded into T1. All results are rerun top to bottom once the theorem and the sampler version are fixed. The quoted wording stays "source unknown". Now T15 (§4).
+7. **UNKNOWN (HQ 12-02):** the text of "Felipe's MSE bar" and of rules 1 and 3 is lost or unrecorded. Moot, because E-07 is closed. Now E20 (§6).
+8. **RESOLVED by HQ 12-02:** closed by W-06, NOT ADOPTED. Now E21 (§6).
+9. **RESOLVED by HQ 12-02:** E-16 is still postponed; folded into the rerun plan. Now E22 (§6).
+10. **RESOLVED by HQ 12-02:** superseded by the paper's Theorem 1 (T07). Now T16 (§4).
+11. **RESOLVED by HQ 12-02:** Theorem B as fallback is NOT in force; T-11 superseded it. Now T17 (§4).
+12. **RESOLVED by HQ 12-02:** the W01 σ plan was dropped by the 11-24/25 scope rules; the project goal G2 (σ learned) now governs. Now T18 (§4).
+13. **RESOLVED by HQ 12-02:** the T03 b0 decision is superseded by T-11 under G1/G2. Now T19 (§4).
+14. **RESOLVED by HQ 12-02:** T13 governs only the Friday-note headline; T2 stands for the theorem target. Now T20 (§4).
 
 ## 9. The scribe
 
