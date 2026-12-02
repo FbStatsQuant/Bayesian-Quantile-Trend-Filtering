@@ -34,4 +34,4 @@ The judge decides alone. The head reports the ruling to HQ immediately, with the
 ## Output format
 A table with columns: ID (for example F3, N2, A5) | ruling | one-line reason.
 
-Then a list of the **fixes required**, deduplicated, with a precise description of each. End with the tally: substantiated / nitpick.
+Then a list of the **fixes required**, deduplicated, with a precise description of each. End with the tally: substantiated / nitpick, then the round verdict: FIX, or RESTART with (a)–(c).
