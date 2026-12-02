@@ -113,3 +113,4 @@ All 56 items above, numbered in order, were checked against the current `paper/s
   - 26, 28 and 29: held by HQ;
   - 47: the replication counts (asked of Engineering).
 - The 1.22 claim in the abstract, Introduction and Discussion is scoped to "levels from 0.05 to 0.95". Table 3 gives 1.25–1.26 at τ = 0.90/0.93 (VS, Beta). This is proposed to HQ as F1.
+- Item 47, update: replication counts are now in Section 4.1. Interior: 100 per configuration, all used for Bayesian-PMALA (engineering/E14_Inner_Rerun/valid_reps.csv, 3000 rows, all kept). Extreme: 100 for every method (experiments/extreme_quantiles/tables_20261023/mse_consolidated_oct7.csv, n_seeds = 100 in all 180 rows). **Still open:** the replication counts behind the interior competitor rows (ADMM, Onizuka) are not recorded in the repo, according to Engineering (E-14 DATA_MATCH.md). The text therefore gives no count for them, and the ADMM discard rule stays as stated.
