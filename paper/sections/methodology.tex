@@ -116,7 +116,7 @@ One run is stated in Algorithm~\ref{alg:pmala}. The point estimate is the poster
     \State Draw $z_i$ from \eqref{eq:zupdate}, $i = 1, \ldots, n$
     \State Draw $\lambda$ from \eqref{eq:lambdaupdate}; redraw $(\lambda, \theta)$ by the interweaving step
     \State Draw $\sigma$ from \eqref{eq:sigmaupdate}
-    \State Update $\log\delta$ by a Robbins--Monro step toward acceptance $0.5$
+    \State Update $\log\delta$ by a Robbins--Monro step toward acceptance $0.5$ if $t > H$
 \EndFor
 \State \Return draws $\{\theta^{(t)}, \lambda^{(t)}, \sigma^{(t)}\}_{t > T_{\mathrm{burn}}}$
 \end{algorithmic}
