@@ -257,7 +257,7 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
 | Reviewer 1 | Fable 5.2, `claudeAgent_claude_third` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3Af74b6f29-c376-48b7-978a-1c6964ae51a6` | R1 review DONE |
 | Reviewer 2 | Neon, `antigravity` `gemini-4-neon` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3A4f07c96e-dfa3-4274-8943-2e92bb86cdb7` | R1 review DONE |
 | Reviewer 3 | Astra 6.2, `codex` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3A03d15558-95ad-45d8-a863-204bffea7214` | R1 review DONE (6 claims) |
-| Judge | Fable 5.2, `claudeAgent_claude_third` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3A8f25827c-3184-472b-93ea-c641a6aac680` | CREATED 2026-12-02 ~23:05Z; RUNNING the R1 rulings (`rounds/R1/rulings.md`) |
+| Judge | Fable 5.2, `claudeAgent_claude_third` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3A8f25827c-3184-472b-93ea-c641a6aac680` | CREATED 2026-12-02 ~23:05Z; R1 rulings DONE (8 substantiated / 5 nitpick / 4 already known) |
 | Divergence judge | Sol 6.2, `codex` `gpt-6.2-sol` | not yet created | created when both R1 proposals are in, then kept |
 | EXTREME unifier | Fable 5.2, `claudeAgent_claude_third` | not yet created | created the first time Sol rules EXTREME, then kept |
 

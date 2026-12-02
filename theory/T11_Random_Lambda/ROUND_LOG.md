@@ -173,3 +173,27 @@ Sol never rules on correctness and never replaces the Fable judge.
 - Only exact-ALD noise on VS and S is allowed beyond the paper's own noise. It is used to test thm:V1 and prop:fg (ENG_THEORY_PLAN §F.3).
 - Zero, polynomial, kink and step truths, uniform ±40, the B1 law and Cauchy are theory only.
 - **Friday note requirement:** prop:B's contrast (deterministic λ stuck at −5/6, against adaptive priors) is shown **by proof only**. VS and S cannot separate −0.833 from −0.857.
+
+### R1 rulings (standing Fable judge, `rounds/R1/rulings.md`, 2026-12-03 ~01:00Z)
+
+- **Tally:** 8 substantiated (7 distinct fixes) / 5 nitpick / 4 already known (HQ N4, HQ N2 ×2, R0 F2). The 15 claims ruled form 17 parts.
+- **No claim is fatal, and no ruling overturns a displayed inequality of any core item.** Every substantiated point is a statement, label or scope change. The one exception is Fix 2, which needs one new short proof.
+- **Fixes:**
+  1. Split cor:A2 by prior. Density priors (P2, P3) become CONDITIONAL on (L4b); P4 stays PROVED via (L4a). The split carries to the Summary, the claim table, check table 2 and sheet v2.
+  2. L2 is NOT necessary under exact ALD. Astra's mixture-prior counterexample was verified by the judge. O6 changes from OPEN.
+  3. Qualify prop:tlg(c): (L4a) fails at genuine higher-order targets only.
+  4. Say what 1 + 1/(2r) is sharp for: the C/(ne_o²) tail only. Contraction itself holds under a uniformly integrable first moment.
+  5. Make row (a)'s onset explicit and list it as oracle-type.
+  6. Name the benchmark's Lemma 24 gap.
+  7. Restrict prop:C's Theorem-1 sentence to r ≥ 2.
+- **Advisory, no action required:** A2a gives a stronger repair for R0 F2: the fixed-σ₀ floor-order bound holds for every prior on [ℓ_n, ∞) at B1's truth.
+- **Head's ruling on Fix 2 (scope):** it enters as a **numbered proposition** ("L2 is not necessary"), labelled PROVED, with the judge-verified proof.
+  - Reason: it answers the owner's first-class question "what conditions on λ do we need" (ADVISER_BRIEF §6), and it is a short counterexample.
+  - The R0 freeze was against new positive claims. This is a negative result that corrects a label.
+- **Judge's limit:** the Padilla PDF is not in `literature/` on the PC. It was untracked and Owls-only. Fix 6's equation numbers must be confirmed against the PDF (arXiv 2007.07472).
+- **R1 is pre-fix (R5), so it cannot close the cycle.**
+- **Next, under owner rule R4:** once the Fable adviser's finalisation lands and is verified:
+  1. The Fable adviser (its own thread) and the Astra adviser (its own thread) write blind proposals on the finalised WRITEUP + rulings.md. Each proposal includes the §11 G1/G2 section and the §12 restructure.
+  2. Sol rates the divergence.
+  3. Unification.
+  4. R2.
