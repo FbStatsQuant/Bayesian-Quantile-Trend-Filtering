@@ -288,3 +288,10 @@ Also predicted:
   - Records: `engineering/E21_Hier_Lambda/results/R1_tests_73dd7d4_job3037641.log` and `engineering/E21_Hier_Lambda/results/R1b_test10_delta_frozen_job3037697.log`.
   - **STILL REQUIRED before P1, P2 or V-a′ runs:** the powered floor-binding test of the floored truncated-Gamma draw and the floored ASIS move.
   - P4 stays gated, because its test 9 floor sub-test has no power.
+- 2026-12-03 ~04:20Z: **V-e, the λ-vs-n study (HQ-approved):** G prior, cap fix, δ frozen; VS and S at n ∈ {500, 1000, 2000, 4000}. Theory's prediction for the slope of log(posterior λ) against log n under G:
+  - **Exact ALD:** prop:fg's evidence window λ ≈ (n/b0)^{r/(r+1)} gives slope **3/4** at k = 2.
+  - **Gaussian noise:** no theorem; the same Gamma-tail-against-evidence mechanism suggests about 3/4.
+  - **Bounds:** prop:cap bounds the conditional mean by (a0 + m)/b0, which gives slope ≤ 1.
+  - **The n^{2.5} recollection** would be slope 2.5, which prop:cap excludes asymptotically under G.
+  - A measured slope near 3/4 confirms the reading. A slope near 2.5 would contradict prop:cap and must be flagged to Theory.
+  - n^{2.5} stays OPEN until this lands (HQ).
