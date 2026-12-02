@@ -1,0 +1,15 @@
+# D0b (HQ-approved 12-02 on Theory's go, 11a7c0d): the single-factor baseline for D0. VS Normal tau = .5 seed 1, n = 4000, G prior (b0 = 1e-3),
+# cap fix (cf_mode 1, 40 lines), asis_q = "fixed" (q = 10/20/40), delta FROZEN. Same data and seed as D0, D1 and e8a6c0f. Differs from D0 only in q
+# and from e8a6c0f only in delta freezing. Runner capdiag_run.R (5287ee6, staged as capdiag_run_v4.R); NOTS job 3039733: 36:11 elapsed, MaxRSS 2.76 GB.
+VS_Normal_t50_s001_n4000 cf=1 adapt_all=FALSE | 2096 s | acc 0.483 | delta 0.0237 | lambda~ 4.66e+04 | theta ESS thin med 69.6 p05 33.2 | full med 110 p05 52 | ||Dth|| ESS 235 | loglik ESS 124 | lambda ESS 235 | mse 0.00216
+# All four VS n = 4000 fits on the same data (theta ESS full med / p05 | ||D theta||_1 ESS | lambda ESS | loglik ESS | seconds):
+#   e8a6c0f  lambda learned, q fixed,  delta ADAPTED:  119 / 51 | 272 | 354 | n/a | 2148
+#   D0b      lambda learned, q fixed,  delta frozen:   110 / 52 | 235 | 235 | 124 | 2096
+#   D0       lambda learned, q n_prop, delta frozen:    96 / 42 |  27 |  29 |  59 | 1832
+#   D1       lambda FIXED,   q fixed,  delta frozen:   108 / 57 |  43 |   - |  95 | 2242
+# Readings, by Theory's rule (ENG_THEORY_PLAN / HQ 12-02: U and lambda ESS near 270 / 350 = the default is safe and n_prop caused D0's loss; near 30
+# = the delta freezing is the problem):
+# - Frozen delta is SAFE at n = 4000. D0b's U and lambda ESS (235 / 235) are near the adapted run's (272 / 354), not near D0's (27 / 29). The 14-34%
+#   gap is within what one chain each can show. D0's loss is the large ASIS q.
+# - D1 against D0b (the clean comparator, both frozen): theta ESS 108 vs 110. Learning lambda costs nothing in theta ESS at n = 4000. With lambda
+#   learned, ASIS moves U (235); with lambda fixed, U mixes slowly (43). The large-n theta ESS problem is the theta kernel's n-scaling (D3 tests line_q).
