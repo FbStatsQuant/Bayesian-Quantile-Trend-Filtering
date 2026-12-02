@@ -239,3 +239,32 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
   - Ledger v1 is written.
   - Astra was steered: E5 under A/B is try 2 of 2.
   - Fable's queued task now confirms the chain mapping.
+
+## PAUSED (2026-12-02 ~15:40Z): Felipe via HQ, "please stop all work, we will resume later"
+
+**Stopped.** Both of these were cancelled with task_cancel. Nothing is running, and the council has not been spawned.
+- Fable: its steer turn, plus the queued PAPER_STATEMENT task.
+- Astra: verify2 plus the fold-in audit.
+
+**State on disk.**
+- Committed: WRITEUP.tex/.pdf (105 pp) and THEOREM_SHEET_v2 (6 pp) at 2cdb8f3, which is the fold-in of A2e + A2f plus the 7 R0 fixes as claimed by Fable. Ledger at d1062c7.
+- PARTIAL, uncommitted: `PAPER_STATEMENT.tex`. Fable started it and was interrupted; its state is unknown. On resume, Fable either restarts it or finishes it.
+- Not created: `rounds/R0/verify2_astra.md` and `rounds/R0/audit_foldin_astra.md`.
+
+**Stall watch.** R0-F6, R0-F7 and R0-F16 are at tries = 2. If any of them fails Astra's verify2, it goes to HQ and then to Felipe; no third rewrite.
+
+**Resume point, in order.**
+1. **Astra: verify2.** Re-verify F6, F7, F8, F13, F16, F18 and F19 against `git diff 1bb3069 2cdb8f3`. Output: rounds/R0/verify2_astra.md.
+2. **Astra: fold-in audit** of WRITEUP §3.1/§3.2/§6.1/§9.9/§10 and sheet §3 against A2e and A2f, scrutinising E5(b)'s prop:high-by-proof and E1's general-constants sentence. Output: rounds/R0/audit_foldin_astra.md. The full brief is the last message to the Astra thread.
+3. **Fable: PAPER_STATEMENT.tex.** About 2 pp, in the Large Prior structure. The brief is the last queued message to the Fable thread (it was cancelled), so resend it. Fable must not touch WRITEUP or the sheet during Astra's audit.
+4. **The head runs a batched fix pass** (Fable, under the fix-scope rule) with:
+   - Astra's findings;
+   - the approved editorial items: rename ψ_τ→ξ_τ; qualify prop:high's note ("OPEN at a fixed scale; FALSE with learned σ under A/B alone (Prop E5′)"); update the sheet's Meng paragraph to Effective P4 and E3.
+5. **Council round 1:**
+   - orchestrator_capabilities;
+   - 3 fresh reviewers (Fable CP, Neon, Astra) under REVIEWER_BRIEF items 1–7, on WRITEUP + PAPER_STATEMENT;
+   - a Fable CP judge under JUDGE_BRIEF (FIX/RESTART);
+   - output to rounds/R1/;
+   - round line in the ledger.
+
+**Standing rules on resume** (all in PROGRESS_LEDGER): the stall rules, the divergence rule, the merge gate with Sol limits, the fix-scope rule, and no scope beyond DONE_CRITERIA. Also check each agent's queue after any interrupt; a queued brief was lost once.

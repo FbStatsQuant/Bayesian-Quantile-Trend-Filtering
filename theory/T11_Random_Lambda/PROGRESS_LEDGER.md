@@ -49,7 +49,7 @@ Negative results ("X fails", with a proof) are positive items. Their status is t
 | E5 (k too high, A/B + (M), radius MR_n, vanishing tail) | remaining question | Y | OPEN, closed at the cap: 2 tries (A2e, A2f), no third without HQ. Obstruction: lem:local needs V* at the working order | pre (A2f) | 2 |
 | E6 (prop:E6, sec:samplerE) | exact sampler conditionals | Y | DRAFTED (in WRITEUP; CONFIRMED) | pre | 0 |
 | Section labels | sec:effective, def:effP4, tab:effP4, thm:E2, prop:E4, prop:E8, sec:misk, prop:E5, prop:E5neg, sec:pf-effective, sec:auditA2e, rem:F18 | – | present in WRITEUP 2cdb8f3 | pre | – |
-| PAPER_STATEMENT.tex | compact main-text block (assumptions → prior → verification → theorem + corollary + remark), about 2 pp | Y | queued (Fable, next) | pre | 0 |
+| PAPER_STATEMENT.tex | compact main-text block (assumptions → prior → verification → theorem + corollary + remark), about 2 pp | Y | PARTIAL draft on disk, uncommitted (Fable interrupted at the pause) | pre | 0 |
 | E7 | arbitrary ψ priors without dilation | S | OPEN | pre | 1 |
 | E8 | one prior with both certificates over all margins | S | FALSE (proved) | pre | – |
 
@@ -107,6 +107,7 @@ Format: substantiated | NEW | REPEATS | closed | net open.
 - **R0-verify (Astra re-check of 1bb3069, same round):** 12 closed | 3 PARTIAL (F6, F7, F16: repeats of R0 findings) | 3 REGRESSION (F8, F13, F18: new errors introduced by the fixes) | net open 6 (down from 18). Fixes queued to Fable; Astra re-verifies only these 6.
 - **R0 addendum (Astra imported-facts check):** 1 NEW (F19: F:qs missing m≥2) | net open 7.
 - **R0 fix pass (Fable, 2cdb8f3):** F6, F7, F8, F13, F16, F18 and F19 are claimed fixed; Astra re-verification pending. Net open: 7 pending verification.
+- **PAUSED 2026-12-02 ~15:40Z (Felipe).** Resume at Astra verify2 + fold-in audit → Fable PAPER_STATEMENT (a partial draft is on disk, uncommitted) → batched fix pass → council R1. See HANDOFF_STATE.md §PAUSED.
 EOF
 
 ## Divergences and owner decisions (HQ divergence rule, 2026-12-02)

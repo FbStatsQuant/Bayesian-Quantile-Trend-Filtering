@@ -97,3 +97,4 @@ The head's comparison, as sent to HQ:
     - (5) keep the E1 range sentence;
     - (6) update the sheet's Meng paragraph to Effective P4 and E3.
   - Sheet length: 6 pp accepted. The sheet is an internal record; compactness is PAPER_STATEMENT's job.
+- 2026-12-02 ~15:40Z: PAUSED by Felipe via HQ. All agent tasks were cancelled. The resume point is in HANDOFF_STATE.md §PAUSED.
