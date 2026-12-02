@@ -296,3 +296,10 @@ Sol never rules on correctness and never replaces the Fable judge.
     - coverage is quoted at n = 1000 as 0.87–0.91. That is correct for n = 1000; 0.92 is at n = 250.
   - **Points from the adviser:** the C_sb ranking cannot be settled without the paper's value of C_sb, and it affects no conclusion. The raw P4 restriction reads 1 ≤ σ₀^{1/r}·b_raw ≤ log n. The sheet needs a resync.
 - **~19:40Z: R3 launched** on the frozen copy `rounds/R3/base/WRITEUP_52474ba.tex`, with task `rounds/R3/R3_TASK.md` (daa8c5c). It goes to the three standing reviewers; the judge follows. In parallel, the Astra adviser is resyncing THEOREM_SHEET_v2 to 52474ba.
+- **~20:30Z: all three R3 reviews are in.** 10 claims: 0 fatal, 4 major, 6 minor.
+  - Fable: F1–F3, all minor: Fix 11 leftovers ("Exactly" at l.1394 and l.1494); the scope of the polynomial-truth sentence; one lem:den onset figure, 2×10⁴ where it should be 9.7×10³ (the head checked it).
+  - Neon: **no claims**.
+  - Astra: A1–A7, 4 major and 3 minor. The majors propose further Gamma-prior bounds.
+  - All three confirm lem:grow(c) and the onset arithmetic.
+  - The THEOREM_SHEET_v2 resync is done and verified (b7447ba): labels match, it ends cleanly, no disagreements.
+  - **The judge is briefed**, and asked to separate a defect from an optional further result.
