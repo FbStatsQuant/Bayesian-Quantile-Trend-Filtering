@@ -19,7 +19,7 @@
 |---|---|---|---|
 | **G** | Gamma(1, b0 = 1e-3), the current prior | unchanged | comparator, exists |
 | **BP** (WRITEUP row B0) | λ \| b ~ Gamma(a, b), b ~ Gamma(α, β), (a, α, β) = (1, 1, 1000); joint sampler β = 100 | **Confirmed as Engineering read it.** The λ \| b, θ draw is the current draw with b0 replaced by the current b. Then b \| λ ~ Gamma(a+α, β+λ). The ASIS term is aη − b·e^η with b held. If λ is ever moved with b integrated out, refresh b \| λ_new immediately (R0 F8). | **1st** |
-| **DET** | fixed λ = c·n^{2.5}, c = 1, σ fixed at σ* (Part A) | no λ block | **1st** (trivial) |
+| **DET** | fixed λ = c·n^{2.5}, σ fixed at σ* (Part A), **c ∈ {1, 1e-3}**. c = 1 is the paper's and Felipe's default (option (c)). c = 1e-3 matches the cap-fixed BP posteriors on smooth and zero truths (λ̃ ≈ 1e6–2e7 at n = 4000, i.e. c ≈ 1e-3 to 2e-2). prop:B predicts a slope ≈ −5/6, and no steeper, for **every** fixed c; c changes only constants. c = 1 over-smooths at small n by design. | no λ block | **1st** (trivial) |
 | **P3** | BP truncated to λ ≥ κ·n^{2.5} (the joint density is conditioned, so b \| λ is unchanged) | the λ draw is a truncated Gamma, still exact | **2nd** |
 | **P4** | K(λ) = nλ^{−1/3} ~ Gamma(v, β_K), truncated to K ≤ K(ℓ_n) | The η = log λ conditional is strictly log-concave. Use **ARS**, or the recovered independence-MH draw if its acceptance is ≥ ~20% (§A.1); both are exact with no tuning. A slice step has a width, so avoid it. Start from ‖Dθ‖₁ > 0; the conditional is improper at U = 0 (R0 F8). Add a small-n exactness test against grid integration. | **build 3rd; campaign gated** (below) |
 
@@ -153,3 +153,9 @@ Also predicted:
   - G's posterior median λ is 1.75e4 to 1.9e4 at n = 1000 and 6.0e4 at n = 4000. prop:fg's evidence window is (n/b0)^{r/(r+1)} = 3.2e4 and 8.9e4. G's median sits within a factor of about 2 of it, which is consistent with prop:fg's mechanism. It is not a test of it, since the noise law is unstated and σ is not 1.
   - With the cap fix, BP at the zero truth reaches MSE ≈ 4e-5 at n = 1000 with λ̃ ≈ 1.3e7. That is consistent with fast adaptation to polynomials. No G zero-truth run with the cap fix exists for comparison.
   - Coverage is outside every T-11 result.
+- 2026-12-02 ~20:40Z: v3.2. Engineering's answers are logged:
+  - NOTS is reachable; R 4.5.2; the method tests pass at 882ec27.
+  - Cost is ≈ 0.35 s per observation per 30k sweeps; peak RSS 1 GB at n = 1000 and 3 GB at n = 4000.
+  - Units are confirmed raw for every plan arm. The Owls `p4eff` and `fit.R` use "sigma" scaling and are not carried over.
+  - The earliest pilot is about a day out, after the exactness tests and HQ's OK.
+  - DET is fixed at c ∈ {1, 1e-3}, which adds 12 fits to the first pilot.
