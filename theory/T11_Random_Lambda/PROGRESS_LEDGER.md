@@ -111,3 +111,24 @@ The rule:
 |---|---|---|---|---|---|---|
 | V1 | 2 (routes) | prior on λ under A/B | floor λ ≥ c₀n^{(2k+1)/2} (A1) | beta-prime, k-free, needs a noise condition (A2) | Merge (82b7bb0): the floor route is the chain (Y); beta-prime is a side result (thm:V2p, prop:tlg). Retroactive entry. | closed (pre) |
 | V2 | 3 (owner choice) | E8: adaptivity versus pure base rate | – | E4 and E8 proved | Escalated to HQ ~01:45Z 12-02. Option 1: Effective P4, adaptive at a β_n ≈ log log n factor (head recommends). Option 2: a floor-concentrated prior, base rate d_r/n at a constant factor, not adaptive. | DECIDED (Felipe via HQ, 2026-12-02): OPTION 1, Effective P4 (adaptive, log log n factor). Option 2 not started. E4 and E8 stay in WRITEUP as proved negatives: the log log n cost is the price of adaptivity. |
+
+## Merge gate (Felipe via HQ, 2026-12-02; binding from round 2)
+
+The gate fires whenever Fable and Astra each produce their own proposals that must be combined.
+
+1. **Divergence check.** Run orchestrator_capabilities, then a fresh Sol 6.2 (Codex, high effort, nothing above). It judges only whether the two proposals are MERGEABLE or TOO DIVERGENT, with one paragraph covering:
+   - where they agree;
+   - where they differ: main theorem, prior, assumptions, proof route;
+   - any contradictions.
+
+   It does NOT review correctness. Output: `rounds/R<k>/divergence_sol.md`.
+2. **If MERGEABLE:** one adviser merges, the other audits the merge, then the council.
+3. **If TOO DIVERGENT:** a FRESH Fable from CW (claudeAgent work account, high effort) unifies the two into one write-up. It may discard a proposal, giving a written reason per discarded result: wrong, weaker and subsumed, or fails DONE_CRITERIA. The advisers audit the unified write-up before the council.
+4. **The divergence rule still applies.** A contradiction about truth goes to the council as a disputed item and is never settled by discarding. A choice about what ships or what is claimed goes to HQ, and Felipe decides.
+5. **Logging.** Each gate is logged here and in ROUND_LOG: the Sol verdict, the path taken, and anything discarded with its reason.
+
+**Scope note.** Round 1 is exempt, as HQ ruled. That covers the A1/A2 drafts, Fable's merge and Astra's audit, plus the R0 finalise and the A2e/A2f fold-ins, which are single-author additions folded into the existing merge and are not competing proposals.
+
+| Gate | Round | Proposals | Sol verdict | Path | Discarded (reason) |
+|---|---|---|---|---|---|
+| – | – | none yet | – | – | – |
