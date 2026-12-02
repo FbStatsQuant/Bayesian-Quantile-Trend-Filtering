@@ -117,8 +117,8 @@ These are candidates. None of them is adopted in this design.
 
 - **Sampler:** `sampler/` is method/individual at 73dd7d4 plus the cap fix (square-root metric, line draws), the P1/P2 floored-Gamma priors, the `sigma_fixed` / `lambda_fixed` switches, and the `adapt_all = FALSE` default (δ frozen after burn-in). sha256 f5771276.
 - **Tests:** all of tests 1–12 passed in NOTS job 3038003 (`results/final_suite_job3038003.log`). Test 12(b) (V-a′) passed in job 3038016 (`results/test12_job3038016.log`).
-- **Pilot snapshot:** the run snapshot `runs/E21-pilot1-20261202` carries sampler sha256 a81950fb, which differs from f5771276 only in the test-12(b) block. Its `e21_pilot.slurm` spells the R library as `/home/fb31/R/library`; the committed copy uses the same path as `$HOME/R/library`.
+- **Pilot snapshot:** the run snapshot `runs/E21-pilot1-20261202` carries sampler sha256 a81950fb, which differs from f5771276 only in the test-12(b) block. Its `e21_pilot.slurm` spells the R library as an absolute home path; the committed copy writes the same path as `$HOME/R/library`.
 - **Pilot measurement:** job 3038355, cells 3 and 68, about 615 s CPU each, under the 840 s limit.
-- **Pilot launch:** job 3038875, indices 0–2 and 4–64. F.3 cells 65–88 are held for HQ.
+- **Pilot launch:** job 3038875, indices 0–2 and 4–64. The F.3 cells 65–88 except 68 followed in job 3039090 once HQ raised the cap to 21.5 core-h (Felipe, 12-02).
 - **Runner:** `pilot/e21_pilot_run.R` and `pilot/e21_pilot.slurm`.
 - **Earlier test scripts:** `capdiag/test7_reference.R` and `capdiag/tests_followup.R`.

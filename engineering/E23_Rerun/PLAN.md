@@ -48,6 +48,13 @@ Totals: about 1,900–2,100 core-h for rows 1–9 without row 3b; row 3 dominate
 1. Implement the chosen prior in both samplers. P1 and P2 exist in the individual working copy `engineering/E21_Hier_Lambda/sampler/` with test 11. The joint sampler needs the same truncated λ draw and the same ASIS floor.
 2. Port the cap fix to the joint kernel (`prox_box_metric.cpp`). The square-root factor is needed; the line draws already support box truncation. Test it as test 10, then measure the joint cost factor on one fit.
 3. Decide whether to keep the line draws. Astra finding 3 notes that every comparison so far bundles the square-root metric with the line draws. A metric-only arm on the same saved data (proposed to HQ, about 0.75 core-h) separates the two before the kernel is frozen.
+   > **Ruled KEEP (HQ, 2026-12-02).** The metric-only arm ran as NOTS array 3038010 (0.65 core-h; `engineering/E21_Hier_Lambda/results/M_metric_only_job3038010.log`). Median θ ESS per 20k draws, cap / metric only / metric + 40 line draws:
+   > - S Beta τ .05, n 500: 18 / 99 / 3355.
+   > - VS n 4000: 10 / 24 / 119.
+   > - VS n 1000 at λ = 1e4: 38 / 48 / 2159.
+   > - VS n 1000 at λ = 1e5: 6 / 51 / 2340.
+   >
+   > The metric alone gives 1.3–8.5×. The line draws carry almost all of the gain: 34–46× over metric only at n ≤ 1000, and 5× at n = 4000. The full fix costs 1.7–1.8× the time of the capped kernel.
 4. Freeze one sampler commit for every table, with δ frozen after burn-in. Add convergence gates per cell: R̂ and ESS for θ (null and rough components), log-likelihood and λ, from 2 dispersed chains on a 10% subset of cells, plus a floor share and a cap-hit share. Astra finding 4 shows that λ-only diagnostics miss θ non-convergence.
 5. Repair the E-14 table builder, which parses the current manuscript and fails on today's combined MAD/MCIW layout. Pin the E-14 and E-18 entry points to the frozen sampler; both pass the removed λ-jump arguments to the live file. Enforce canonical bytes for the sensor file (LF; the CRLF checkout breaks its SHA-256).
 6. Show that every retained table and figure can be rebuilt from a clean checkout.
