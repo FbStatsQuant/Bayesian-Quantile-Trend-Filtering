@@ -404,3 +404,10 @@ Sol never rules on correctness and never replaces the Fable judge.
   - Committed as cf5d81e.
 - **R7 launched** on the frozen copy `rounds/R7/base/WRITEUP_cf5d81e.tex` (task bf709b7). It can close the cycle.
 - **~14:00Z (12-04): all three R7 reviews are in.** **Fable: no claims. Neon: no claims.** Astra: A1–A6, all minor ("interpretation and attribution"). All three report the displayed bounds intact. The judge is briefed, with the same substantiated/nitpick line as R1–R6.
+- **~14:40Z (12-04): R7 rulings: 0 substantiated / 6 nitpick / 0 already known. R7 IS CLEAN.** (`rounds/R7/rulings.md`)
+  - **The review cycle closes (owner rules R2, R5) on the finalised text WRITEUP.tex at cf5d81e** (154 pp; frozen copy `rounds/R7/base/WRITEUP_cf5d81e.tex`).
+  - Fable: no claims. Neon: no claims. Astra: A1–A6, all ruled nitpicks.
+  - **A2 was the judge's closest call:** l.744, "the prior does not" depend on V̄, κ and the margins, is literally false for κ. The judge ruled it a wording slip because the same bullet list says the user supplies κ. The head read it in context and agrees.
+  - **What the verdict covers, as the judge states it:** every claim filed in R1–R7, each ruled and checked against the text. The judge did not re-derive every proof; the reviewers did that across rounds. Never re-derived in this cycle: the constants of (F3), (F4) and (F6) quoted from the paper's appendix, the Lean files, and the mixed-normal and Beta columns of the calibration table.
+  - **Optional one-clause edits for A1–A6** are listed in the rulings. Applying any of them after the clean round would change the reviewed text. The decision goes to HQ.
+  - **Cycle totals:** R1 8, R2 17, R3 3, R4 1, R5 3, R6 5, R7 0 substantiated.
