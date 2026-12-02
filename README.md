@@ -262,7 +262,9 @@ sha256sum -c SHA256SUMS.txt     # the Lean sources are the ones we checked
 ## Shipped outputs
 
 - [`examples/readme_figures/reference_outputs/`](examples/readme_figures/reference_outputs): the
-  saved curves behind the figure above (small CSV files, no posterior draws) and the image.
+  images of the figure above (PNG and PDF; no posterior draws). Its curves are in
+  `engineering/E20_Showcase/curves.csv` (panel b) and `applications/Growth/results_joint_k2/`
+  (panel a).
 - [`applications/Growth/results_joint_k2/`](applications/Growth/results_joint_k2): the joint
   growth fit: curve summaries, sampler diagnostics and the crossing counts (all zero).
 - [`experiments/`](experiments): for each campaign, the frozen package, the summaries and the
@@ -278,12 +280,18 @@ method/          the samplers: individual/, joint/, and the ADMM baseline admm_q
 lean/            Lean 4 proofs of Theorems 1 and 2
 experiments/     the simulations of the paper: frozen packages, summaries, tables
 applications/    real data: Growth/, Air Quality/
-examples/        the figure on this page, with the curves it is drawn from
+examples/        the figure on this page and the script that draws it
+theory/          proofs, audits and the random-lambda work, one folder per task (T-xx)
+engineering/     simulation and sampler tasks, one folder per task (E-xx), and the working rules
+writing/         writing tasks, one folder per task (W-xx)
+hq/              the project rulebook, the status board, and the map of this repository
+literature/      the reading list
+archive/         superseded material kept for the record
 ```
 
-The folders `engineering/`, `theory/` and `writing/` hold the project's working records (task
-notes, pilot runs, reviews), `literature/` the reading list, and `archive/` superseded material.
-They are not needed to use the method or to reproduce the paper.
+`hq/REPO_MAP.md` lists every folder, with its purpose, status and key files. The folders
+`theory/`, `engineering/`, `writing/` and `hq/` are the project's working records (task notes,
+reviews, status); they are not needed to use the method or to reproduce the paper.
 
 ## Data
 
