@@ -96,9 +96,10 @@ res <- list(case = case, cf = cf, cf_mode = cfm, line_q = fit$line_q, line_q_bur
   acc_post = fit$acc_post, delta_final = fit$delta_final, n_sigma_guard = fit$n_sigma_guard,
   est = colMeans(fit$theta), lo = band[1, ], hi = band[2, ], truth = truth,
   mse = if (!is.null(truth)) mean((colMeans(fit$theta) - truth)^2) else NA_real_,
+  lambda_post = fit$lambda[post], SD_post = fit$SD[post], loglik_post = ll, chain = chain_off,   # traces for split-R-hat across chains (Theory 12-02)
   seconds = secs, host = Sys.info()[["nodename"]],
   peak_rss_mb = tryCatch(as.numeric(gsub("[^0-9]+", "", grep("VmHWM", readLines("/proc/self/status"), value = TRUE))) / 1024, error = function(e) NA))
-f <- file.path(out, sprintf("%s_cf%d.rds", case, cfm))
+f <- file.path(out, sprintf("%s_cf%d%s.rds", case, cfm, if (chain_off > 0L) sprintf("_ch%d", chain_off) else ""))   # chain 0 keeps the old name
 saveRDS(res, paste0(f, ".tmp")); file.rename(paste0(f, ".tmp"), f)
 cat(sprintf("%s cf=%d adapt_all=%s asis_q=%s lines=%d (burn %d, c %.2g, lambda~burn %.3g) | %.0f s | acc %.3f | delta %.3g | lambda~ %.3g | theta ESS thin med %.1f p05 %.1f | full med %.0f p05 %.0f | ||Dth|| ESS %.0f | loglik ESS %.0f | lambda ESS %.0f | mse %.3g\n",
   case, cfm, adapt_all_run, asis_q_run, res$line_q, res$line_q_burn, res$line_c, res$line_lambda_tilde, secs, res$acc_post, res$delta_final, res$lambda_median, median(ess_thin), res$ess_theta_thin_p05,
