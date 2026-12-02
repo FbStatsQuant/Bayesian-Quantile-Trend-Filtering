@@ -500,3 +500,4 @@ Also predicted:
       - the same no-shift and R̂ checks.
     - The gain expected at C2 is modest (40 lines already cover about 58% of K).
     - If both pass, Theory recommends the burn-in rule as the E-23/SPod default.
+- 2026-12-04 ~13:00Z: **Owner rule E23 (HQ): there is NO NOTS core-hour cap.** The only limits are ≤ 600 concurrent tasks and nothing IT could flag. Compute still goes through HQ, with a pilot cost, but there is no budget ceiling. The 18 and 21.5 core-h caps cited in earlier entries are superseded; the entries stay as history. **C1/C2 (line-rule confirmation, 2 chains each) are APPROVED and launching.** Reading rule as at ~09:00Z.
