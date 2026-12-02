@@ -296,3 +296,7 @@ Also predicted:
   - A measured slope near 3/4 confirms the reading. A slope near 2.5 would contradict prop:cap and must be flagged to Theory.
   - n^{2.5} stays OPEN until this lands (HQ).
 - 2026-12-03 ~04:40Z: F.3 is costed: 24 fits, ≈2.3 core-h. Theory approves σ* = 0.118. At τ = .5 the ALD is Laplace with scale 2σ*, so its sd is 2√2σ* ≈ 0.334, which equals the mean sd 1/3 of the paper's Gaussian design, (1 + u²)/4 on [0, 1]. The truth is the VS/S baseline (the ALD median), with raw λ.
+- 2026-12-03 ~04:55Z: **Cap diagnostic R2** (fixed λ, VS Normal, n = 1000, δ frozen). The cap fix restores θ mixing exactly where the cap binds: θ ESS 38 → 2159 at λ = 1e4, and 6 → 2340 at λ = 1e5. The ‖Dθ‖₁ ESS stays at ~70–100 per 20k in both arms. **Theory's reading:**
+  - The theorems concern trend loss. The predicted slopes are read from posterior means and balls of θ, which mix well with the fix.
+  - ‖Dθ‖₁ feeds the conjugate λ draw. A slow roughness direction therefore matters for any λ-level readout (V-e, the floor-binding fraction).
+  - Report λ ESS and ‖Dθ‖₁ ESS in every cell, and flag any cell with λ ESS < 200 per 20k. Such a cell's λ summaries are provisional.
