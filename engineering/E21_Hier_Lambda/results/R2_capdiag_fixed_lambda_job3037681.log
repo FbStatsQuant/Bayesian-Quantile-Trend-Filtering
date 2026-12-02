@@ -1,0 +1,21 @@
+# R2 cap diagnostic, fixed lambda: VS Normal tau=.5 seed 1, n=1000, lambda held at 1e3/1e4/1e5 (a0=1e9, b0=a0/lambda), cap (cf=0) vs cap fix (cf=1), delta frozen after burn-in (adapt_all=FALSE), recovered sampler 73dd7d4, runner capdiag_run.R (8253e40).
+# NOTS array 3037681 (6 tasks): cap 5:29 CPU/fit, fix 9:26 CPU/fit; total 0.75 core-h; MaxRSS 0.86-1.13 GB.
+JobID|State|Elapsed|TotalCPU|MaxRSS
+3037681_0|COMPLETED|00:05:32|05:29.111|
+3037681_0.batch|COMPLETED|00:05:32|05:29.111|969888K
+3037681_1|COMPLETED|00:09:29|09:25.121|
+3037681_1.batch|COMPLETED|00:09:29|09:25.121|1131256K
+3037681_2|COMPLETED|00:05:32|05:29.054|
+3037681_2.batch|COMPLETED|00:05:32|05:29.054|864756K
+3037681_3|COMPLETED|00:09:33|09:29.825|
+3037681_3.batch|COMPLETED|00:09:33|09:29.825|1097688K
+3037681_4|COMPLETED|00:05:32|05:29.299|
+3037681_4.batch|COMPLETED|00:05:32|05:29.299|866368K
+3037681_5|COMPLETED|00:09:29|09:24.404|
+3037681_5.batch|COMPLETED|00:09:29|09:24.404|1045380K
+VS_Normal_t50_s001_n1000_fix1e3 cf=0 adapt_all=FALSE | 309 s | acc 0.514 | delta 0.0588 | lambda~ 1e+03 | theta ESS thin med 57.4 p05 39.4 | full med 59 p05 44 | ||Dth|| ESS 85 | loglik ESS 106 | lambda ESS 20000 | mse 0.00549
+VS_Normal_t50_s001_n1000_fix1e3 cf=1 adapt_all=FALSE | 536 s | acc 0.517 | delta 0.0579 | lambda~ 1e+03 | theta ESS thin med 175.8 p05 88.1 | full med 247 p05 144 | ||Dth|| ESS 73 | loglik ESS 231 | lambda ESS 18371 | mse 0.00521
+VS_Normal_t50_s001_n1000_fix1e4 cf=0 adapt_all=FALSE | 309 s | acc 0.517 | delta 0.0373 | lambda~ 1e+04 | theta ESS thin med 36.4 p05 24.8 | full med 38 p05 27 | ||Dth|| ESS 66 | loglik ESS 77 | lambda ESS 20000 | mse 0.00258
+VS_Normal_t50_s001_n1000_fix1e4 cf=1 adapt_all=FALSE | 542 s | acc 0.482 | delta 0.0637 | lambda~ 1e+04 | theta ESS thin med 568.9 p05 361.5 | full med 2159 p05 1339 | ||Dth|| ESS 98 | loglik ESS 1795 | lambda ESS 19507 | mse 0.00304
+VS_Normal_t50_s001_n1000_fix1e5 cf=0 adapt_all=FALSE | 309 s | acc 0.489 | delta 0.000422 | lambda~ 1e+05 | theta ESS thin med 6.0 p05 1.8 | full med 6 p05 2 | ||Dth|| ESS 82 | loglik ESS 3 | lambda ESS 20000 | mse 0.0265
+VS_Normal_t50_s001_n1000_fix1e5 cf=1 adapt_all=FALSE | 536 s | acc 0.491 | delta 0.0626 | lambda~ 1e+05 | theta ESS thin med 666.0 p05 294.4 | full med 2340 p05 978 | ||Dth|| ESS 99 | loglik ESS 366 | lambda ESS 20000 | mse 0.0196
