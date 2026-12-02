@@ -62,7 +62,7 @@ In one line: extend Theorem 1 to a **prior on λ** (Felipe's option (b), the mai
 | Role | Model and account | Thread id | Status |
 |---|---|---|---|
 | Adviser 1 | Fable 5.2, `claudeAgent_personal` (CP), effort max (launched before the high-only order; HQ asking Felipe; set high before any later send) | `thread:delegated-task:command%3Amcp%3A4bc0639b-cb48-448e-a5d3-aea90b4a4f26%3Adelegate-task%3A7d12a02a-9628-4d15-a6bf-8242a46450de` | Phase 1 DONE (d76c4c3). Thread reconfigured to effort **high** 12-01. **Merge DONE (82b7bb0, 75 pp).** RUNNING THEOREM_SHEET_v2 (sent ~00:55Z 12-02); then finalises WRITEUP from Astra audit. |
-| Adviser 2 | Astra 6.2, `codex` `gpt-6.2-astra`, reasoningEffort xhigh, reconfigured to **high** on 12-01 | `thread:delegated-task:command%3Amcp%3A4bc0639b-cb48-448e-a5d3-aea90b4a4f26%3Adelegate-task%3Ab7915803-39ca-4897-948b-e91f73ca479d` | **RUNNING the WRITEUP audit** (sent ~00:55Z 12-02), output `rounds/R0/audit_astra.md`. Phase 2d DONE (3e7e86c). Phase 2c DONE (5d3d41f). Phase 2b DONE (32679b2). Earlier: Phase 1 draft `drafts/A2_astra.tex/.pdf` (15 pp), `drafts/A2_feasibility.md`, `drafts/A2_lambda_conditions.md`. A `t3_thread_send` to this thread starts a fresh task with its context. |
+| Adviser 2 | Astra 6.2, `codex` `gpt-6.2-astra`, reasoningEffort xhigh, reconfigured to **high** on 12-01 | `thread:delegated-task:command%3Amcp%3A4bc0639b-cb48-448e-a5d3-aea90b4a4f26%3Adelegate-task%3Ab7915803-39ca-4897-948b-e91f73ca479d` | **IDLE.** WRITEUP audit DONE (`rounds/R0/audit_astra.md`, 18 findings, 7ba2b69). Phase 2d DONE (3e7e86c). Phase 2c DONE (5d3d41f). Phase 2b DONE (32679b2). Earlier: Phase 1 draft `drafts/A2_astra.tex/.pdf` (15 pp), `drafts/A2_feasibility.md`, `drafts/A2_lambda_conditions.md`. A `t3_thread_send` to this thread starts a fresh task with its context. |
 | Reviewer 1 | Fable 5.2, CP | not yet spawned | Fresh each round via `delegate_task`, brief `REVIEWER_BRIEF.md`, output `rounds/R<n>/review_fable.md`. |
 | Reviewer 2 | Gemini 4 Neon, `antigravity` `gemini-4-neon` | not yet spawned | Same; output `rounds/R<n>/review_neon.md`. |
 | Reviewer 3 | Astra 6.2, `codex` `gpt-6.2-astra` | not yet spawned | Same; output `rounds/R<n>/review_astra.md`. |
@@ -186,3 +186,9 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
   - Astra is auditing it, output `rounds/R0/audit_astra.md`, tier-1 priority on the new-in-merge items.
   - Fable is writing THEOREM_SHEET_v2 meanwhile, then finalises WRITEUP from the audit.
   - Then round 1: run `orchestrator_capabilities` before the first `delegate_task`, then reviewers per REVIEWER_BRIEF and a judge per JUDGE_BRIEF.
+- **2026-12-02 01:04Z, Astra's audit landed.**
+  - Verdict: revise before release. The headline theorems survive, with 18 scope and precision findings.
+  - Head rulings in `rounds/R0/head_rulings.md`: all accepted; F18 is recorded as a qualification only.
+  - Committed at 7ba2b69.
+  - Fable's queue: finish sheet v2, then finalise WRITEUP per the audit, then align v2.
+  - The head then verifies and commits both, sends v2 to HQ, and starts round 1.

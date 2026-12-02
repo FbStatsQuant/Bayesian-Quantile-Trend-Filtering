@@ -53,3 +53,4 @@ The head's comparison, as sent to HQ:
 - 23:51Z: A2c DONE (5d3d41f, 6 pp). Learned σ plus a (1+1/(2r)) moment plus a floor gives the Cor A1 rate at every τ (PROVED). C4 sharpness PROVED. Adaptive rates OPEN. The head checked it. Astra 2d started: learned-σ Thm A and Cor A2–A3 via L4a, output `drafts/A2d_astra.tex`.
 - ~23:58Z: A2d DONE (3e7e86c, 5 pp). Learned-σ Thm A and Cor A2–A3 via L4a, with a truncated Gamma on K (D3, D4 PROVED); beta-prime adaptation OPEN (D5). The head checked it. Scope is frozen for the merge. Astra waits for the WRITEUP audit.
 - 2026-12-02 00:52Z: Merge DONE (82b7bb0, 75 pp). Astra audit started (`rounds/R0/audit_astra.md`). Fable started THEOREM_SHEET_v2.
+- 01:04Z: R0 Astra audit DONE (18 findings, all accepted, 7ba2b69). Fable finalises after sheet v2.
