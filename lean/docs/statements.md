@@ -116,7 +116,7 @@ Let the joint posterior have σ_j = 1 and λ_j = c_j n^{(2k+1)/2}. Then:
 
 ## 4. Differences from the paper
 
-These are all the differences, each with its direction. "Safe" means that the Lean statement implies the paper's.
+These are all the differences, each with its direction. "Safe" means that the Lean statement implies the paper's. D1 to D12 need an argument. D13 to D19 are conventions, several of them also noted in Sections 1 to 3; they were added after the second statement audit (`notes/reviews/StatementAudit_Fable_2026-12-02.md`, finding F1).
 
 | # | Difference | Direction |
 |---|---|---|
@@ -132,6 +132,13 @@ These are all the differences, each with its direction. "Safe" means that the Le
 | D10 | (Intermediate lemmas.) The constants of Lemma evid and Prop. prior (C_E, C_pr) are existential in `denominator` and `prior_mass`, not the paper's explicit formulas. The proof sets C_E = (5/4)C₁ + 1 + C_pr. The quad-shift coefficient is H = (1 + K_max/2)/(1 − e^{−2}), not the paper's eventual c_K ≤ 2. | Safe for thm:main and thm:joint, whose constants are existential. The intermediate lemmas are weaker than the paper's explicit versions; the paper's explicit constants are correct (Denominator review 2026-11-26). |
 | D11 | (Theorem 2.) Lemma gap is `level_gap_of_assB`. It proves the grid form for probability laws and their quantiles, under Assumption B with L > 0 and f̄ > 0. Any lower bound gmin on the adjacent spacings gives min(L, gmin/f̄), and for J ≥ 2, choosing the minimum spacing gives exactly the paper's g₀. Its coordinatewise core is `quantile_gap`. `level_gap` is the wrapper under the joint hypotheses (`DataHyp`). | Equivalent to Lemma gap (Gap review 2026-11-26; polish audit 2026-11-26). |
 | D12 | (Theorem 2.) Lemma sup, at unit scale, is `supNorm_concentration_events`. It proves the posterior tail bound and the complement-probability bound on the named event `OmegaG … ∩ OmegaE … CE` (the paper's Ω_G ∩ Ω_E), for suitable positive C_I and C_E and all sufficiently large n. `supRad_tendsto` and `etaSeq_tendsto` give the two limits. The wrapper `supNorm_concentration` keeps the existential-event interface that the joint proof uses downstream. The constants are chosen inside the theorem, so they are not tied to separately preselected interpolation or denominator witnesses. | Matches Lemma sup on the named event (polish audit 2026-11-26). The existential wrapper is sufficient for thm:joint (J4/J5 review 2026-11-26). |
+| D13 | (Theorem 1.) τ is quantified after M, C and n₀, so one set of constants serves every τ ∈ (0, 1). The paper fixes τ before the theorem and does not list it among the dependencies. Under A, B and `IsQuantile`, the hypotheses force f̲L ≤ τ ≤ 1 − f̲L. | Safe. Equal to the paper's literal list of dependencies, stronger than a reading in which the constants may depend on τ. |
+| D14 | The two joint statements assert 0 < n₀; the two main statements do not. | Safe. At n = 0 the far set is empty, so the main statements hold with any n₀. |
+| D15 | The laws μ and the targets θ* are chosen after n, so they may change with n (a triangular array). | Safe. |
+| D16 | For n ≤ k + 1, `diffOp` has no rows, so TV = 0 and the prior factor is 1; at n = 0 the conclusion holds trivially. The paper (m = n − k − 1 rows) does not define these cases. | Safe, since n₀ is existential and can be raised. |
+| D17 | f̄ and V̄ range over all reals. Values with no admissible law give an empty class. | Safe. |
+| D18 | The bound is an inequality in `ℝ≥0∞`, with the right side `ENNReal.ofReal (C · n^{−1/(2k+2)})`. | Equivalent: the left side is the expectation of a probability, and C > 0, so `ofReal` does not truncate. |
+| D19 | Indices start at 0: coordinates i ∈ Fin n and levels j ∈ Fin J. | Equivalent. |
 
 ## 5. Non-vacuity
 
