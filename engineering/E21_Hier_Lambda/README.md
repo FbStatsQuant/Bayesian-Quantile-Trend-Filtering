@@ -48,6 +48,8 @@ R0 audit finding 8: if a variant updates λ with b integrated out, refresh b \| 
 
 ## Design (from HANDOFF_STATE §4 item 9; not yet frozen)
 
+> Note (2026-12-02): superseded by `theory/T11_Random_Lambda/ENG_THEORY_PLAN.md` (v3.2 and later) and by the R0 rulings. The arms, constants, truths (VS and S only, rule E0) and sequencing in the plan govern.
+
 **Part A, well-specified.**
 
 | Item | Setting |
@@ -98,6 +100,7 @@ These are candidates. None of them is adopted in this design.
   - Design: P2 with κ = 1e-4 and a fixed working scale, 9 β values × 2 n × 2 truths × 3 seeds = 108 chains.
   - This is Theory's proposal, not an E-21 request. It needs a truncated-Gamma λ draw that the sampler does not have.
 - **Pending R0 rulings that touch these rows.**
+  > Note (2026-12-02): the R0 rulings are in (`theory/T11_Random_Lambda/rounds/R0/head_rulings.md`), and plan v3.2 incorporates them.
   - Finding 13 corrects `prop:tlg`(a) and the prior-check table.
   - Finding 8 qualifies the sampler remarks.
   - Read the finalized write-up, not 82b7bb0, before freezing.

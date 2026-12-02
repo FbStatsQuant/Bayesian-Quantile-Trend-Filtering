@@ -40,6 +40,6 @@
 - λ has not converged: it is still rising at sweep 30k, and its split R-hat is 2.2–2.7.
 - So its bands sit at a λ well below the posterior's, and its coverage (0.88–0.92) is not a posterior quantity either.
 
-**Pending.**
+**Pending.** Note (2026-12-02): this was never run. E-10 was stopped by Felipe on 2026-11-25.
 - The δ and acceptance traces, and the PC MSE check across seeds: follow-up job `e10_extra.R`.
 - The cross-initialisation runs.

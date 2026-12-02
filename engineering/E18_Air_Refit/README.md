@@ -393,6 +393,8 @@ seed 1 (index 1800), changed from 0.00222 to 0.00204.
 
 ## E-19 (planned, conditional; HQ 2026-11-26)
 
+> Note (2026-12-02): E-19 ran on 2026-11-26 and is closed, verdict FAIL. See [engineering/E19_Default_Prior/README.md](../E19_Default_Prior/README.md), Run log.
+
 If E-18 settles on an `(a0, b0)` pair for the air data, E-19 will test
 that same pair on the §4.1 interior VS and S baselines with the E-14
 design. Compare paired runs on `(signal, noise, tau, seed)`. If the

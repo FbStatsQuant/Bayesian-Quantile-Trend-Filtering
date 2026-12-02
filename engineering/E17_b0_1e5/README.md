@@ -23,6 +23,8 @@ The corresponding pilot runs use a `-pilot` suffix and the full
 production sweep counts. The runner inherits both original generators
 and preserves the existing E-14 and E-15 prior defaults.
 
+> Note (2026-12-02): Owls down since 2026-12-02; this is not running on the PC. The Owls run directories above are unreachable. The NOTS copies of the production results are in the git-ignored `tmp/e17-results/` on NOTS (`E17-interior-20261125`: 3,000 RDS; `E17-extreme-20261125`: 3,600 RDS; checked 2026-12-02).
+
 ## Pilot and budget
 
 | Design | Zero-based task indices | VS pilot fits | S pilot fits |
@@ -112,6 +114,8 @@ and all-level average counts at 0.96–0.99. Only the four posterior
 means from the same data seed enter each count, using the original
 strict-inversion convention. Extreme LaTeX and manuscript claims are
 disabled pending the owner's decision.
+
+> Note (2026-12-02): the owner decided on 2026-11-26 to keep the current b0. The E-17 patch (W-06) was archived as NOT ADOPTED (6f38ba9), so these claims stay disabled.
 
 `health_by_tau.csv` summarizes each interior signal, τ, and prior rate
 over the 300 noise/seed fits. `extreme/lambda_ess_by_tau.csv` summarizes

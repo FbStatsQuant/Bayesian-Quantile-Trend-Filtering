@@ -49,7 +49,7 @@ Rscript -e 'install.packages("clarabel", lib = "ops/Rlib", repos = "https://clou
 ```
 
 ## Bitwise tests and compiler flags
-Some tests check exact (bitwise) identities, e.g. joint P1 "free box = unbounded kernel" and the J = 1 draw-for-draw check. They pass with the default flags on Owls. On compilers that contract floating-point expressions into FMA instructions by default (seen with GCC 14 on NOTS), P1 differs at 2e-16 and its bitwise assertion fails. That is a rounding difference, not a correctness one. To reproduce the bitwise tests there, build with FMA contraction off, through a user Makevars:
+Some tests check exact (bitwise) identities, e.g. joint P1 "free box = unbounded kernel" and the J = 1 draw-for-draw check. They passed with the default flags on Owls until 2026-12-02. On 2026-12-02 all three test modes (individual `test`, joint `test` and `test_prox`) passed on NOTS at 882ec27, with GCC 14.3.0, R 4.5.2 and FMA contraction off (jobs 3037455 and 3037466). On compilers that contract floating-point expressions into FMA instructions by default (seen with GCC 14 on NOTS), P1 differs at 2e-16 and its bitwise assertion fails. That is a rounding difference, not a correctness one. To reproduce the bitwise tests there, build with FMA contraction off, through a user Makevars:
 ```
 CXXFLAGS=-O2 -ffp-contract=off
 CXX17FLAGS=-O2 -ffp-contract=off

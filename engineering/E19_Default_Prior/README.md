@@ -1,6 +1,8 @@
 # E-19 default λ prior on the interior benchmarks
 
 Status: pre-registered on 2026-11-26 by HQ, under the owner's delegation.
+
+> Note (2026-12-02): E-19 has run and is closed. All 3,000 fits completed on 2026-11-26; the verdict is FAIL, and the air-only framing stands (see Run log; 45be85b, e71ed79). The status lines here are the pre-registration record.
 No E-19 fit has run. This file is committed before any fit and is not
 edited after launch, except to add run records under "Run log".
 

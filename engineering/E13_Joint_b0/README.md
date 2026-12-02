@@ -22,6 +22,7 @@ The same code is in both samplers, and `e13b_zdraw_test.R` checks that it is ide
   - 2890368: analysis;
   - 2890403: long reference chains.
 - The outputs are pulled to Owls `runs/E13b-joint-b0-fix-20261125/nots/`.
+  Note (2026-12-02): Owls down since 2026-12-02; this is not running on the PC. The Owls copy is unreachable. The NOTS originals remain in `runs/E13b-joint-b0-fix-20261125/` and `runs/E13-joint-b0-20261125/` (checked 2026-12-02).
 - Tables:
   - [e13b_screen_table.md](e13b_screen_table.md): one row per b0 × move × τ;
   - [e13b_screen_runs.csv](e13b_screen_runs.csv): one row per run × level;
@@ -152,6 +153,7 @@ The approved ceiling was 10. Owls: none (owls_run refused while other teams used
 
 **Where things are.**
 - Runs: NOTS jobs 2889019 (joint) and 2889020 (individual), plus pilot 2889011. Outputs are in `runs/E13-joint-b0-20261125/` on NOTS, pulled to Owls `runs/E13-joint-b0-20261125/nots/`.
+  Note (2026-12-02): the Owls copy is unreachable (Owls down since 2026-12-02). The NOTS original remains.
 - Diagnosis: [DIAGNOSIS.md](DIAGNOSIS.md).
 - Per-run table: [e13_screen_runs.csv](e13_screen_runs.csv). Per-cell table: [e13_screen_table.md](e13_screen_table.md). Summary: [e13_screen_summary.csv](e13_screen_summary.csv).
 

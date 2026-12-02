@@ -56,3 +56,5 @@ The one-core Owls pilot started at 16:48:46 CST and was stopped at 16:53:30 CST
 during the first joint fit. The admitted service used 282.607 CPU seconds
 (0.0785 core-hours), with a cgroup peak of 674,738,176 bytes. The pilot
 produced no completed run, and the full run did not start.
+
+Note (2026-12-02): Owls down since 2026-12-02; this is not running on the PC. The stopped pilot produced no completed run; any restart goes to NOTS.
