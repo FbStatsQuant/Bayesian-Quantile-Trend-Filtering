@@ -481,3 +481,22 @@ Also predicted:
     - The collapsed line draws stay before the z refresh, as now.
     - No new exactness test is needed for a fixed q.
   - **Before adopting this for E-23 and SPod:** confirm it on one learned-λ cell (D0b with the rule q ≈ ⌈1.1·K(λ̃)⌉ ≈ 123), and on S or at n = 2000, ideally 2 chains. Cost about 1.2 core-h each, so it needs HQ's OK.
+- 2026-12-04 ~09:00Z: **line_q rule implemented** (89bb832, code only). Theory's check:
+  - **(1) Timing: approved.** λ̃ is the median of λ over the second half of the post-hold burn-in. q is set at sweep gibbs_burn and used from gibbs_burn+1; burn-in runs at 40 lines. For fixed λ, q is set once. This is adaptation during burn-in only, then frozen, and burn-in draws are discarded, so it is exact. λ mixes well enough in the learned arms (D0b λ ESS 235) for the median to be stable.
+  - **(2) Scale: approved, with the reason recorded.** In unit-scale coordinates the θ-conditional's penalty is σλ under prior_scale "none" (λ‖Dθ‖₁ = σλ‖D(θ/σ)‖₁) and λ under "sigma" (λ‖Dθ‖₁/σ = λ‖D(θ/σ)‖₁).
+    - The constant c = 1.1 was calibrated empirically on raw λ under "none" at σ ≈ 0.13–0.15 (D3). The σ^{−1/r} factor of the unit-scale K is absorbed into c.
+    - So any other scaling must be converted to the equivalent "none" penalty, which under "sigma" is λ/σ, as implemented.
+    - Caveat: on designs with σ far from 0.13, the calibrated c shifts by about (σ/0.13)^{−1/3}. The burn-in rule inherits that, and it should be checked if σ̃ differs by more than a factor of 2.
+  - The floor at order + 2 is fine.
+  - Check values verified by hand: n 4000, λ 4.66e4 → K 111 → 123; VS n 2000, λ 2.42e4 → K 69 → 77; S n 2000, λ 4.42e4 → K 56.5 → 63.
+  - **Reading rule for C1/C2 (2 chains each; the smoke test first):**
+    - **C1** (VS n 4000, λ learned, rule against D0b: θ 110, U 235, λ 235). PASS needs all of:
+      - in each chain, θ ESS median ≥ 330 (3×) and θ ESS per core-hour ≥ 2× D0b's;
+      - U and λ ESS ≥ 0.5× D0b's (no collapse; one-chain noise allowed);
+      - λ̃ and mse within the chains' MC error of D0b;
+      - split-R̂ for λ < 1.05 across the 2 chains.
+    - **C2** (VS n 2000, rule against V-e n 2000: θ 728). PASS needs:
+      - in each chain, θ ESS ≥ 1.3× (≥ 950) and per core-hour ≥ 1.0×;
+      - the same no-shift and R̂ checks.
+    - The gain expected at C2 is modest (40 lines already cover about 58% of K).
+    - If both pass, Theory recommends the burn-in rule as the E-23/SPod default.
