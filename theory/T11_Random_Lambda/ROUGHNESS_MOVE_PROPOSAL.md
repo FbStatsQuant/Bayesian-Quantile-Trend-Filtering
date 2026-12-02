@@ -1,7 +1,7 @@
 # Exact moves for the roughness / λ direction (G2) · Theory draft · PRE-REVIEW
 
 Requested by HQ on 2026-12-03, after the VS n = 4000 shift test (e8a6c0f) failed. This is a proposal only. Nothing is built or run until HQ approves.
-Status: v1, final for HQ, costed by Engineering on 2026-12-03 ~09:40Z (§6). Nothing is built.
+Status: v1, costed by Engineering on 2026-12-03 ~09:40Z (§6). HQ ruling ~10:20Z: D0 running (frozen δ); D1 and B1 (build M1+M2 with exactness tests) APPROVED, after the pilot and the Thursday-note items; Theory signs off the exactness results before any production use; E1 deferred until D0, D1 and B1 have read.
 
 ## 1. What the data say
 

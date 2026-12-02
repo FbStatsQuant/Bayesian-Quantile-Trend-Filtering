@@ -352,3 +352,10 @@ Also predicted:
   - A large gain (λ and ‖Dθ‖₁ ESS ≥ 3× the fix arm's 354 and 272) is read as mainly the q effect. Freezing δ alone is not expected to give a large gain.
   - A marginal result needs the single-factor baseline: frozen δ with asis_q = "fixed", one fit, ≈ 0.6 core-h, which needs HQ's OK. Frozen δ is the adopted default, so that baseline is the right comparison going forward.
   - Theory's earlier request to run D0 with adapt_all = TRUE is withdrawn.
+- 2026-12-03 ~10:20Z: **HQ rulings on the roughness proposal.**
+  - D0: Theory's reading rule is accepted. Job 3038268 stays frozen-δ, with no adapt_all = TRUE D0′. If the result is marginal, Theory asks HQ for the frozen-δ, asis_q = "fixed" baseline (≈ 0.6 core-h), decided against the cap at that point.
+  - D1 approved. **B1 APPROVED**: build M1 + M2 and run the small-n IS exactness tests with WRONG controls (≈ 0.1 core-h).
+    - Priority: the pilot, then the Thursday-note items, then B1.
+    - Code work needs no compute OK. The tests run inside the 18 core-h cap or slip to Friday.
+    - **Theory's sign-off on the exactness results is required before M1/M2 enters any production run.**
+  - E1 waits until D0, D1 and B1 have read, then returns to HQ with actual costs. Friday compute beyond the Thursday cap goes through HQ to Felipe.
