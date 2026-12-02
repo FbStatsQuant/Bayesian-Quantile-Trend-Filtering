@@ -467,3 +467,17 @@ Also predicted:
     - M2 against the current kernel on the learned arms, with the q scan {poly, fixed};
     - n_prop dropped for ASIS;
     - the M1-in-sampled-λ test only if M1 is used there.
+- 2026-12-04 ~07:30Z: **D3 read: the K(λ) mechanism is CONFIRMED** (job 3040285, 41753ed; VS n = 4000, λ fixed at 4.64e4, line_q = 120, otherwise D1; one chain). Theory checked the per-core-hour arithmetic.
+  - θ ESS median: 1787 against 108. Per core-hour: 1510 against 173, so **8.7×**.
+  - θ ESS p05: 1016 against 57, so 9.4× per core-hour.
+  - loglik ESS: 1490 against 95.
+  - Run time is 1.9× (4259 s against 2242 s), and mse is unchanged.
+  - θ mixing at n = 4000 is back to the n = 1000 level (R2: 2159 / 1339 with 40 lines at K ≈ 46). This is well past the ≥ 3× threshold (≳ 320).
+  - ‖Dθ‖₁ ESS stays at 32 with λ fixed. That is M1's target; in the learned arms U is adequate (D0b: 235).
+  - **Theory's ruling on the line_q rule (exactness):**
+    - The directions are the eigenvectors of D′D, which do not depend on the state, so any fixed q is a fixed, π-invariant kernel (test 10 covers any q).
+    - **Allowed:** q set once from a pilot λ̃ or from the burn-in, as q = min(n − r − 1, ⌈c·K(λ̃)⌉) with K(λ̃) = n·λ̃^{−1/r} and c ≈ 1.1 (D3 used c ≈ 1.08). It is then FROZEN for the sampling phase and the burn-in draws are discarded, exactly as for δ.
+    - **Not allowed:** q recomputed from the current λ at each sweep. A state-dependent number of kernels in a composition is not π-invariant in general.
+    - The collapsed line draws stay before the z refresh, as now.
+    - No new exactness test is needed for a fixed q.
+  - **Before adopting this for E-23 and SPod:** confirm it on one learned-λ cell (D0b with the rule q ≈ ⌈1.1·K(λ̃)⌉ ≈ 123), and on S or at n = 2000, ideally 2 chains. Cost about 1.2 core-h each, so it needs HQ's OK.
