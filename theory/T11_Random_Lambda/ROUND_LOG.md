@@ -335,3 +335,6 @@ Sol never rules on correctness and never replaces the Fable judge.
   - The head adopts all the one-clause corrections.
 - **R4 adviser phase started** (`rounds/R4/PROPOSAL_TASK.md`): surgical, both advisers blind, with the no-push line. Then Sol, unification, R5.
 - **~02:00Z (12-04): both R4 proposals are in.** Astra: 140 pp, 33b0389, record in App. F. Fable: 141 pp, 0 warnings, bf0d82c, record in a new App. G. Both make Fix 1 and all the adopted corrections, and the stale ratio is deleted. Sol is briefed.
+- **~02:30Z (12-04): Sol's R4 verdict: LOW** (cc3d25c; 10 LOW).
+  - **R4 unification in** (Fable adviser; 141 pp; clean; App. G; Astra's wording taken in two places for Fix 1). Committed as bd4ae74. The stale "30 to 130" now appears nowhere. THEOREM_SHEET_v2 already states all three hypotheses of prop:scaleid, so no resync is needed.
+  - **R5 launched** on the frozen copy `rounds/R5/base/WRITEUP_bd4ae74.tex`, with task `rounds/R5/R5_TASK.md` (3c4ffa9). It goes to the three standing reviewers, and can close the cycle.
