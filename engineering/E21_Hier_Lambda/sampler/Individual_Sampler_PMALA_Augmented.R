@@ -471,11 +471,19 @@ null_gibbs_step <- function(theta, a, r, Q) {
 .line_basis_cache <- new.env()
 line_basis <- function(n, order, q) {
   key <- paste(n, order, q); if (!is.null(.line_basis_cache[[key]])) return(.line_basis_cache[[key]])
-  D <- diff(diag(n), differences = order + 1L); ev <- eigen(crossprod(D), symmetric = TRUE)
+  D <- diff(diag(n), differences = order + 1L)
+  ekey <- paste("eigen", n, order); ev <- .line_basis_cache[[ekey]]           # the decomposition does not depend on q: built once per (n, k)
+  if (is.null(ev)) { ev <- eigen(crossprod(D), symmetric = TRUE); assign(ekey, ev, envir = .line_basis_cache) }
   V <- ev$vectors[, rev(seq_len(n))[seq_len(q)], drop = FALSE]
   V[, seq_len(order + 1L)] <- null_basis(n, order)
   W <- D %*% V; W[, seq_len(order + 1L)] <- 0
   out <- list(U = V, W = W); assign(key, out, envir = .line_basis_cache); out
+}
+# E-21 line-count rule (Theory 12-02, after D3): q = min(n - r - 1, ceil(c K(lambda))), K(lambda) = n lambda^(-1/r), r = order + 1, floored
+# at order + 2 (the sampler's lower limit). Exactness (Theory ruling): q is set ONCE (from a fixed lambda, or at the end of burn-in) and then
+# frozen, so the sampling phase is a fixed composition of pi-invariant kernels; never recompute it from the current lambda each sweep.
+line_q_rule <- function(n, order, lambda, c) {
+  r <- order + 1L; as.integer(min(n - r - 1L, max(order + 2L, ceiling(c * n * lambda^(-1 / r)))))
 }
 # E-21 P4 prior: pi(lambda) ∝ lambda^(-v/r - 1) exp(-beta n lambda^(-1/r)) on lambda >= ell = kappa n^(r - 1/2), r = order + 1.
 p4_floor <- function(n, order, kappa) kappa * n^(order + 0.5)
@@ -531,7 +539,7 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
                             tol = 0, asis_q = "auto", block = 0L, block_mode = "mala",
                             verbose = TRUE, warm_lam = warm_lambda, guard = sigma_guard,
                             hyper = "fixed", h_alpha = 1, h_beta = 1000, b_init = NULL, null_gibbs = FALSE,
-                            p4v = 1, p4kappa = NULL, p4beta = NULL, metric_sqrt = FALSE, line_q = 0L, floor_kappa = 1e-4,
+                            p4v = 1, p4kappa = NULL, p4beta = NULL, metric_sqrt = FALSE, line_q = 0L, line_c = 0, floor_kappa = 1e-4,
                             sigma_fixed = NULL, lambda_fixed = NULL, test_asis_unfloored = FALSE,
                             rough = "none", test_rough_wrong = "none") {
   # rough (E-21 B1, Block 1d): "none" (default, the sweep is unchanged), "m1" (amplitude move at fixed lambda; any arm) or "m2" (collapsed
@@ -564,6 +572,16 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
   stopifnot(line_q == 0L || (!isTRUE(null_gibbs) && line_q > order + 1L && line_q <= length(y)), !isTRUE(metric_sqrt) || metric == "curv",
             !isTRUE(metric_sqrt) || (isTRUE(mh) && exists("pmala_move_sqrt")), line_q == 0L || exists("line_sweep_c"))   # Astra 12-02 F5: the
             # ULA diagnostic and the MinGW fallback build do not have the square-root kernel / line draws
+  # line_c > 0 (E-21, Theory 12-02): the line count follows line_q_rule, on the penalty scale the theta conditional sees (lambda under
+  # prior_scale "none", lambda / sigma under "sigma"). With lambda fixed it is set here, once. Otherwise line_q is the burn-in count, and
+  # the rule sets the count once at the end of burn-in from the median penalty over the second half of the post-hold burn-in; frozen after.
+  stopifnot(is.numeric(line_c), length(line_c) == 1L, is.finite(line_c), line_c >= 0, line_c == 0 || line_q > 0L,
+            line_c == 0 || is.null(lambda_fixed) || prior_scale != "sigma" || !is.null(sigma_fixed))
+  line_q_burn <- as.integer(line_q); line_lam_tilde <- NA_real_
+  if (line_c > 0 && !is.null(lambda_fixed)) {
+    line_lam_tilde <- if (prior_scale == "sigma") lambda_fixed / sigma_fixed else lambda_fixed
+    line_q <- line_q_rule(length(y), order, line_lam_tilde, line_c); line_q_burn <- line_q
+  }
   LB <- if (line_q > 0L) line_basis(length(y), order, as.integer(line_q)) else NULL   # E-21 cap fix: line-draw directions (built once)
   q_grid <- asis_q_grid(length(y), order, asis_q)
   Ps <- if (asis || block > 0L || rough != "none") lapply(q_grid, function(q) asis_projector(length(y), q, order)) else NULL   # built once; cycled one per sweep
@@ -685,12 +703,19 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
       if (cmap) { a <- 1 / (cst$t2 * sigma * z); r <- y - cst$psi * z
         cmap_sum <- cmap_sum + prox_T(theta, a, r, lam_eff, gamma_warm, a, 0, order, rho = median(a), iters = 2L * iters) }
     }
+    if (line_c > 0 && is.null(lambda_fixed) && it == gibbs_burn) {              # E-21 line rule: set q once, frozen for sampling
+      w0 <- max(warm, hold); w <- seq.int(w0 + (gibbs_burn - w0) %/% 2L + 1L, gibbs_burn)
+      stopifnot(gibbs_burn > w0)
+      line_lam_tilde <- median(if (ps) lambda_s[w] / sigma_s[w] else lambda_s[w])
+      line_q <- line_q_rule(n, order, line_lam_tilde, line_c); LB <- line_basis(n, order, line_q)
+    }
     if (verbose && it %% 500 == 0)
       cat(sprintf("it %5d | acc %.3f | delta %.2e | lambda %8.2f | sigma %.4f | %.0fs\n",
                   it, n_acc / it, delta, lambda, sigma, proc.time()[["elapsed"]] - t0))
   }
   list(theta = theta_s, theta_cmap = if (cmap) cmap_sum / keep else NULL,
-       lambda = lambda_s, b = b_s, hyper = hyper, null_gibbs = isTRUE(null_gibbs), metric_sqrt = isTRUE(metric_sqrt), line_q = as.integer(line_q), lambda_acc = mean(lam_acc_s[(gibbs_burn + 1):gibbs_iter]),
+       lambda = lambda_s, b = b_s, hyper = hyper, null_gibbs = isTRUE(null_gibbs), metric_sqrt = isTRUE(metric_sqrt), line_q = as.integer(line_q),
+       line_c = line_c, line_q_burn = line_q_burn, line_lambda_tilde = line_lam_tilde, lambda_acc = mean(lam_acc_s[(gibbs_burn + 1):gibbs_iter]),
        p4_floor = if (p4 || flr) p4ell else NA_real_, p4_beta = if (p4) p4beta else NA_real_, prior_rate = b, sigma = sigma_s, delta = delta_s, acc = acc_s, SD = SD_s,
        acc_post = mean(acc_s[(gibbs_burn + 1):gibbs_iter]), delta_final = delta, adapt = adapt, adapt_all = adapt_all,
        sigma_fixed = sigma_fixed, lambda_fixed = lambda_fixed, floor_kappa = if (flr) floor_kappa else NA_real_,
