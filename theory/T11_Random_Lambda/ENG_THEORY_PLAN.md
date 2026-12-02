@@ -1,6 +1,6 @@
 # T-11 ⇄ E-21: the Engineering–Theory plan
 
-**Status:** AGREED v1, 2026-12-02 ~19:15Z, between the Theory head (PC) and the Engineering head (PC), who work on a direct line by Felipe's order of 12-02. It merges Theory's proposal with Engineering's questions and hand-off proposal of the same hour. Any later change goes through this file, with a log entry in §E.
+**Status:** v2, 2026-12-02 ~19:45Z (v1 ~19:15Z), between the Theory head (PC) and the Engineering head (PC), who work on a direct line by Felipe's order of 12-02. It merges Theory's proposal with Engineering's questions and hand-off proposal of the same hour. Any later change goes through this file, with a log entry in §E.
 
 **Scope of the evidence.** Every T-11 result cited here is **PRE-REVIEW**.
 - The finalised WRITEUP, with the R0 fixes, is still being written.
@@ -21,11 +21,11 @@
 | **BP** (WRITEUP row B0) | λ \| b ~ Gamma(a, b), b ~ Gamma(α, β), (a, α, β) = (1, 1, 1000); joint sampler β = 100 | **Confirmed as Engineering read it.** The λ \| b, θ draw is the current draw with b0 replaced by the current b. Then b \| λ ~ Gamma(a+α, β+λ). The ASIS term is aη − b·e^η with b held. If λ is ever moved with b integrated out, refresh b \| λ_new immediately (R0 F8). | **1st** |
 | **DET** | fixed λ = c·n^{2.5}, c = 1, σ fixed at σ* (Part A) | no λ block | **1st** (trivial) |
 | **P3** | BP truncated to λ ≥ κ·n^{2.5} (the joint density is conditioned, so b \| λ is unchanged) | the λ draw is a truncated Gamma, still exact | **2nd** |
-| **P4** | K(λ) = nλ^{−1/3} ~ Gamma(v, β_K), truncated to K ≤ K(ℓ_n) | The η = log λ conditional is strictly log-concave. Use **ARS**: it is exact and has no tuning, whereas a slice step has a width. Start from ‖Dθ‖₁ > 0; the conditional is improper at U = 0 (R0 F8). Add a small-n exactness test against grid integration. | **build 3rd; campaign gated** (below) |
+| **P4** | K(λ) = nλ^{−1/3} ~ Gamma(v, β_K), truncated to K ≤ K(ℓ_n) | The η = log λ conditional is strictly log-concave. Use **ARS**, or the recovered independence-MH draw if its acceptance is ≥ ~20% (§A.1); both are exact with no tuning. A slice step has a width, so avoid it. Start from ‖Dθ‖₁ > 0; the conditional is improper at U = 0 (R0 F8). Add a small-n exactness test against grid integration. | **build 3rd; campaign gated** (below) |
 
-**κ (P3 and P4).** The stored posterior λ at n = 500 (E-08, VS, Normal noise) is about 2e3, which is λ/n^{2.5} ≈ 3.6e-4. The theory allows any fixed κ > 0, and its constants worsen as κ shrinks.
-- **Primary κ = 1e-4.** This sits just below the typical posterior there.
-- **Sensitivity κ = 1e-3.** It binds at n = 500 on rough signals.
+**κ (P3 and P4), revised in v2.** The stored posterior λ at n = 500 (E-08, VS, Normal noise) is about 2e3, which is λ/n^{2.5} ≈ 3.6e-4. But the recovered Owls pilots (§A.1) show that the uncorrected sampler barely mixes θ once λ ≳ 1e4. With the cap fix, λ reaches 1e6–4e7 on smooth and zero truths. **So the stored λ values are probably mixing artefacts and are not a guide to κ.** The theory allows any fixed κ > 0, and its constants worsen as κ shrinks.
+- **Primary κ = 1e-4.**
+- **Sensitivity κ = 1e-2.** This matches Engineering's existing `p4` setting.
 - Report the fraction of λ draws within 1% of the floor in every cell.
 - On smooth truths the posterior λ is larger, so the floor matters less. On rough truths a binding floor is exactly what the theory predicts will slow the rate (prop:high).
 
@@ -40,6 +40,21 @@ Caution: the prior cost β_K·K pushes toward over-smoothing. At n = 500, a K ne
 2. HQ confirms that ARS meets the samplability rule ("conjugate or at least samplable", no MH tuning). Theory's reading is that it does: ARS is an exact draw with no tuning.
 
 Building and testing P4 may proceed now.
+
+### A.1 Recovered Owls E-21 code (added in v2)
+
+The code is in `engineering/E21_Hier_Lambda/` (moved there by HQ ruling; first recovered as f6046e2, snapshot 73dd7d4). Theory's rulings on it:
+
+| Recovered item | Theory ruling |
+|---|---|
+| `gamma_rate` (B0 beta-prime, 1/1/1000, block 3c b \| λ) | **= arm BP.** Use it, after the exactness tests in §D. |
+| `p4` (P4 on raw λ: κ = 1e-2, β_n = log n, v = 1; independence MH from a truncated Gamma; F8 guard) | **= arm P4-log**, the version cor:A2L is about: a raw λ independent of σ. Independence MH is exact and has no tuning, so it is acceptable. Report its acceptance rate, and switch to ARS if acceptance is below ~20%. Run κ ∈ {1e-4, 1e-2}. Add P4-1 (β_K = 1). |
+| `p4eff` (P4 on ψ = λσ, κ = 1e-6, β_n = max(1, log log n)), cited as "Theory A2e" | **Not covered by any theorem in the repo.** No A2e draft exists in git: it was Owls-only and is lost. Its content is unknown to the current Theory head and **must not be cited**. thm:AL takes λ ~ G_n **independent** of σ ~ IG, and a prior on λσ breaks that independence. Keep `p4eff` only as an exploratory arm labelled "no theorem". |
+| "Cap fix" (Fable "fix L"): square-root metric kernel without the 1e8 cap on κλ²/2, plus collapsed exact line draws along fixed directions (null-space basis plus the smoothest eigenvectors of DᵀD) | **No Theory sign-off on record.** "Fix L" is not in git; it was Owls-only. Exactness must be shown before any E-21 arm uses it, with these tests: (i) a small-n reference check (n = 4–7, grid or importance-sampling integration of the θ conditional and the joint chain); (ii) a wrong-coefficient or wrong-Jacobian control that must fail; (iii) a one-page written derivation of the kernel and the line draws, which Theory reviews within a few hours of receiving it. If it passes, apply it to **every** E-21 arm, the comparator G included, so that the arms compare priors and not samplers. |
+
+**Paper-level flag (to HQ).** The pilots say θ mixes poorly once λ ≳ 1e4, even for the fixed Gamma(1, 1e-3) prior at n ≥ 1000. That bears on the paper's own simulations and on the stored λ facts. It is HQ's to route; it is not an E-21 design question.
+
+**Readouts the theory does not cover.** Credible-band coverage, for example VS `p4eff` at 0.79–0.86 against 0.93 for the fixed prior, is not addressed by any T-11 result. Contraction rates say nothing about coverage, so it is reported as evidence only.
 
 ## B. Predicted squared-error slopes (Engineering's Q3)
 
@@ -105,7 +120,7 @@ Also predicted:
 2. **Engineering owns** the implementation and the runs:
    - samplers, with exactness tests (small-n reference checks against grid integration, and a wrong-Jacobian / wrong-coefficient control that must fail);
    - pilots on NOTS;
-   - per-cell reports to the Theory thread and HQ, with results under `engineering/E21_BetaPrime/results/`.
+   - per-cell reports to the Theory thread and HQ, with results under `engineering/E21_Hier_Lambda/results/`.
 3. **Theory reads** the results against §B–§C **within 24 h** and appends a one-paragraph interpretation per report to §E.
 4. **Claim changes.** If R1 or a later round changes a claim, Theory sends a dated delta the same day and updates §B–§C.
 5. **Compute.** All compute needs **HQ's OK with a measured pilot cost**. Pilots come first; campaigns follow on approval. Theory runs no compute.
@@ -120,4 +135,5 @@ Also predicted:
 ## E. Log
 
 - 2026-12-02 ~18:50Z: Theory sent its proposal. Engineering sent its questions Q1–Q5 at the same time.
+- 2026-12-02 ~19:45Z: v2. Engineering reported recovered Owls E-21 code and pilots, now in `engineering/E21_Hier_Lambda/`. Added §A.1, which rules on gamma_rate, p4, p4eff ("A2e": not in the repo, not citable) and the cap fix (no Theory sign-off; exactness tests required; if it passes, it applies to all arms). The κ guidance is revised: the stored λ is probably a mixing artefact. The mixing issue was flagged to HQ.
 - 2026-12-02 ~19:15Z: v1 written by Theory. It merges both, corrects Theory's off-by-one in the kink-truth labels, adds the S1/S2 direct tests of prop:C(a) and prop:B1, and drops S4. Engineering is to confirm or propose edits.
