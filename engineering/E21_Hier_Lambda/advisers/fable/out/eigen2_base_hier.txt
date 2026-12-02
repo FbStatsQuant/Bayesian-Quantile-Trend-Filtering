@@ -1,0 +1,49 @@
+fit base_hier | n 1000 | final lambda 1.28e+06 sigma 0.1025 | a: median 18.0 mean 108.4 range [1.5, 2.7e+04] | delta 2.75e-06 | kappa lambda^2/2 = 2.44e+12 vs cap 1e+08 (ratio 24418)
+data-dominated directions ((lambda^2/2) mu_j < 1): 8 (incl. the 3 null directions); < 10: 11
+capped metric: rho_j ranges 2.75e-06 (null) ... 2.24e-02 (roughest); directions with rho_j < 1% / 10% / 50% of the roughest: 15 / 22 / 31
+uncapped metric (same kappa): h_j / p_j ranges 1 (null) ... 0.333 (roughest)
+share of trace(H^-1) (conditional posterior variance of theta under the surrogate):
+                         null (1-3)            data-dominated, non-null 
+                             0.2834                              0.5597 
+transition (rho < half of roughest)                               rough 
+                             0.1567                              0.0001 
+    j       mu prior_over_data  rho_cap sweeps_per_sd_capped h_over_p_uncapped
+    1 0.00e+00        0.00e+00 2.75e-06             727000.0             1.000
+    2 0.00e+00        0.00e+00 2.75e-06             727000.0             1.000
+    3 0.00e+00        0.00e+00 2.75e-06             727000.0             1.000
+    4 6.73e-16        5.48e-04 2.75e-06             727000.0             0.999
+    5 8.28e-15        6.74e-03 2.77e-06             722000.0             0.987
+    6 4.59e-14        3.74e-02 2.85e-06             701000.0             0.933
+    7 1.45e-13        1.18e-01 3.07e-06             651000.0             0.826
+    8 5.97e-13        4.86e-01 4.09e-06             489000.0             0.604
+    9 1.67e-12        1.36e+00 6.50e-06             308000.0             0.464
+   10 3.10e-12        2.52e+00 9.68e-06             207000.0             0.411
+   11 6.46e-12        5.26e+00 1.72e-05             116000.0             0.373
+   12 1.24e-11        1.01e+01 3.06e-05              65400.0             0.355
+   15 6.60e-11        5.37e+01 1.50e-04              13400.0             0.337
+   20 4.60e-10        3.74e+02 9.87e-04               2030.0             0.334
+   25 1.92e-09        1.57e+03 3.62e-03                553.0             0.333
+   30 7.46e-09        6.07e+03 9.57e-03                209.0             0.333
+   40 4.82e-08        3.92e+04 1.85e-02                108.0             0.333
+   50 2.15e-07        1.75e+05 2.14e-02                 93.5             0.333
+   60 6.91e-07        5.62e+05 2.21e-02                 90.6             0.333
+   80 4.50e-06        3.66e+06 2.23e-02                 89.6             0.333
+  100 2.04e-05        1.66e+07 2.24e-02                 89.4             0.333
+  200 1.75e-03        1.43e+09 2.24e-02                 89.4             0.333
+  500 3.49e-01        2.84e+11 2.24e-02                 89.4             0.333
+ 1000 1.75e+01        1.43e+13 2.24e-02                 89.4             0.333
+capped metric is curvature-matched only beyond j_c = 32 (c_cap mu_j > 1); with the cap, modes 4..31 are under-stepped
+plain D'D: mu_j by SVD of D vs eigen() of D'D, j = 4..12:
+          [,1]     [,2]     [,3]    [,4]     [,5]     [,6]     [,7]     [,8]
+svd   6.15e-14 7.02e-13 3.94e-12 1.5e-11 4.49e-11 1.13e-10 2.52e-10 5.11e-10
+eigen 6.13e-14 7.02e-13 3.94e-12 1.5e-11 4.49e-11 1.13e-10 2.52e-10 5.11e-10
+          [,9]
+svd   9.61e-10
+eigen 9.61e-10
+   span of the first  5 experiment directions vs the first  5 true modes: largest principal angle 2.14e-01 rad
+   span of the first  8 experiment directions vs the first  8 true modes: largest principal angle 2.14e-01 rad
+   span of the first 10 experiment directions vs the first 10 true modes: largest principal angle 2.14e-01 rad
+   span of the first 20 experiment directions vs the first 20 true modes: largest principal angle 2.14e-01 rad
+   span of the first 40 experiment directions vs the first 40 true modes: largest principal angle 2.14e-01 rad
+null-space coords: conditional sd given z 0.099/0.104/0.108 | sd over the kept draws of this fit 0.013/0.011/0.015
+cond(P) = max/min generalised eigenvalue bound: capped 4.23e+09 | uncapped 1.03e+14

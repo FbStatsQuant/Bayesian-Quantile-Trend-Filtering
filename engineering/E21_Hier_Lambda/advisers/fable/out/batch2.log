@@ -1,0 +1,2 @@
+script done: unit_tests.R 
+uncap_hier:hier_def:Inf:none:0:3000:1000 | 102 s | acc 0.587 | delta 5.46e-02 | lam med 1.06e+06 [3.43e+05, 2.54e+06] | ESS: null 5/11/10 | modes 4-10 5/11/7/5/9/5/5 | comp med 9 min 3 | theta med 9 min 3 | SD 50 | d2 15 | loglam 20

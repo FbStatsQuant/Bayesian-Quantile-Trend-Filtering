@@ -1,0 +1,6 @@
+base_hier:hier_def:1e8:none:0:30000:10000 | 648 s | acc 0.499 | delta 2.75e-06 | lam med 1.23e+06 [5.94e+05, 2.02e+06] | ESS: null 1/2/2 | modes 4-10 4/2/4/7/2/52/13 | comp med 30 min 5 | theta med 29 min 3 | SD 516 | d2 13 | loglam 444
+Warning message:
+In parallel::mclapply(cfgs, one_fit, mc.cores = 2L, mc.preschedule = FALSE) :
+  1 function calls resulted in an error
+Error: unexpected symbol in "re forking"
+Execution halted

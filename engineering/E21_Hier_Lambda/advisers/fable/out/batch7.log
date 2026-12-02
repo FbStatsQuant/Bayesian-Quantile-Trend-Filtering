@@ -1,0 +1,4 @@
+Warning messages:
+1: Unable to parse C++ default value 'R_NegInf' for argument lo of function line_draw_c 
+2: Unable to parse C++ default value 'R_PosInf' for argument hi of function line_draw_c 
+line40_hier:hier_def:1e8:line:40:30000:10000 | 884 s | acc 0.493 | delta 1.61e-08 | lam med 1.43e+07 [1.8e+06, 3.31e+08] | ESS: null 18633/19270/18930 | modes 4-10 1973/723/566/308/491/521/775 | comp med 805 min 391 | theta med 2605 min 1143 | SD 234 | d2 1442 | loglam 128

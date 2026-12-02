@@ -1,0 +1,6 @@
+n = 1000 | direction j vs true mode j, |cos|: 0.9990 1.0000 1.0000 1.0000 1.0000 1.0000 1.0000
+        | share of direction j lying in the null space: 2.0e-03 1.5e-06 9.2e-08 2.9e-10 6.5e-10 1.1e-10 1.2e-11
+        | largest principal angle, span(first q directions) vs span(first q true modes): q=4 2.1e-01, q=40 2.1e-01; with the null space projected out of the directions: q=40 3.9e-08
+n = 2000 | direction j vs true mode j, |cos|: 0.8004 0.8673 0.9666 0.9997 1.0000 1.0000 1.0000
+        | share of direction j lying in the null space: 3.4e-01 1.6e-01 1.1e-02 7.4e-05 2.7e-06 1.0e-07 1.4e-08
+        | largest principal angle, span(first q directions) vs span(first q true modes): q=4 8.8e-01, q=40 1.0e+00; with the null space projected out of the directions: q=40 2.3e-07

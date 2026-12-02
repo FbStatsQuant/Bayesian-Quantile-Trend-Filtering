@@ -1,0 +1,8 @@
+Warning messages:
+1: Unable to parse C++ default value 'R_NegInf' for argument lo of function line_draw_c 
+2: Unable to parse C++ default value 'R_PosInf' for argument hi of function line_draw_c 
+st_rec_fixed:fixed:Inf:line:40:30000:10000 | 1384 s | acc 0.499 | delta 5.72e-02 | lam med 1.8e+04 [1.17e+04, 2.67e+04] | ESS: null 13373/16130/12671 | modes 4-10 14269/14422/11510/13057/10909/12719/15187 | comp med 1912 min 1173 | theta med 2207 min 1239 | SD 1547 | d2 7063 | loglam 1584
+st_e10_rec_c1:e10:Inf:line:40:20000:8000:2000:zero:1 | 1674 s | acc 0.500 | delta 3.73e-02 | lam med 6.78e+04 [4.99e+04, 9.09e+04] | ESS: null 9118/7875/7901 | modes 4-10 6720/6646/8533/7268/8496/8880/6893 | comp med 925 min 418 | theta med 1026 min 444 | SD 240 | d2 1412 | loglam 247
+e10_base_c1:e10:1e8:none:0:20000:8000:2000:zero:1 | 1058 s | acc 0.504 | delta 7.85e-04 | lam med 5.82e+04 [4.39e+04, 7.7e+04] | ESS: null 8/4/3 | modes 4-10 3/3/1/1/4/72/6 | comp med 12 min 3 | theta med 11 min 2 | SD 140 | d2 34 | loglam 163
+st_e10_rec_c2:e10:Inf:line:40:20000:8000:2000:zero:2 | 1084 s | acc 0.499 | delta 3.72e-02 | lam med 6.91e+04 [4.84e+04, 9.28e+04] | ESS: null 8942/6510/7475 | modes 4-10 7838/6872/7435/8015/7594/7735/7954 | comp med 960 min 372 | theta med 1085 min 435 | SD 194 | d2 1444 | loglam 197
+e10_base_c2:e10:1e8:none:0:20000:8000:2000:zero:2 | 815 s | acc 0.487 | delta 6.16e-04 | lam med 5.95e+04 [4.25e+04, 8.08e+04] | ESS: null 4/4/7 | modes 4-10 4/10/3/6/2/134/5 | comp med 14 min 2 | theta med 13 min 2 | SD 75 | d2 88 | loglam 80

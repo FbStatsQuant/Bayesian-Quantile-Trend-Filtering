@@ -1,0 +1,18 @@
+e10_base_c1 + e10_base_c2 | n 2000 | sweeps 20000 burn 8000 | seconds 1058 / 815 | acc 0.504 / 0.487 | delta 7.85e-04 / 6.16e-04
+  lambda median 5.82e+04 / 5.95e+04  [2.5%, 97.5%] = [4.39e+04, 7.7e+04] / [4.25e+04, 8.08e+04]
+  theta split R-hat over all 2000 coordinates: median 1.709 | 90% 3.248 | max 4.980 | share > 1.1: 0.983
+  mode-coordinate split R-hat: null 3.15/1.57/4.08 | modes 4-10 2.92/1.53/1.40/3.07/2.75/1.14/2.46 | modes 11-40 max 5.06
+  split R-hat: log lambda 1.085 | sigma 1.001 | ||D theta||_1 1.084 | Delta^2 1.164
+  chain gap |est1 - est2| / band half-width: median 0.91 | max 3.85
+  ESS (sum of 2 chains): null 12/8/10 | modes 4-10 7/13/4/8/6/207/11 | theta med 11 + 13, min 2 / 2 | complement med 12 / 14 min 3 / 2 | Delta^2 122 | ||D theta||_1 215 | log lambda 243
+  MSE of the posterior mean vs truth: 2.689e-03 / 2.958e-03 | mean Delta^2 3.168e-03 / 3.396e-03
+  modes 41-80 ESS (chain 1): min 4 median 14
+st_e10_rec_c1 + st_e10_rec_c2 | n 2000 | sweeps 20000 burn 8000 | seconds 1674 / 1084 | acc 0.500 / 0.499 | delta 3.73e-02 / 3.72e-02
+  lambda median 6.78e+04 / 6.91e+04  [2.5%, 97.5%] = [4.99e+04, 9.09e+04] / [4.84e+04, 9.28e+04]
+  theta split R-hat over all 2000 coordinates: median 1.002 | 90% 1.006 | max 1.015 | share > 1.1: 0.000
+  mode-coordinate split R-hat: null 1.00/1.00/1.00 | modes 4-10 1.00/1.00/1.00/1.00/1.00/1.00/1.00 | modes 11-40 max 1.04
+  split R-hat: log lambda 1.002 | sigma 1.000 | ||D theta||_1 1.002 | Delta^2 1.000
+  chain gap |est1 - est2| / band half-width: median 0.03 | max 0.15
+  ESS (sum of 2 chains): null 18060/14386/15376 | modes 4-10 14559/13518/15968/15283/16090/16616/14848 | theta med 1026 + 1085, min 444 / 435 | complement med 925 / 960 min 418 / 372 | Delta^2 2856 | ||D theta||_1 434 | log lambda 444
+  MSE of the posterior mean vs truth: 1.656e-03 / 1.646e-03 | mean Delta^2 3.348e-03 / 3.340e-03
+  modes 41-80 ESS (chain 1): min 16 median 23

@@ -1,0 +1,4 @@
+Warning messages:
+1: Unable to parse C++ default value 'R_NegInf' for argument lo of function line_draw_c 
+2: Unable to parse C++ default value 'R_PosInf' for argument hi of function line_draw_c 
+base_fixed:fixed:1e8:none:0:30000:10000 | 606 s | acc 0.494 | delta 1.19e-02 | lam med 1.76e+04 [1.17e+04, 2.57e+04] | ESS: null 15/18/13 | modes 4-10 12/12/9/18/18/13/25 | comp med 23 min 11 | theta med 22 min 11 | SD 575 | d2 101 | loglam 570

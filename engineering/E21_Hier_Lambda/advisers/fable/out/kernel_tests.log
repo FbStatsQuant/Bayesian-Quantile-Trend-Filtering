@@ -1,0 +1,51 @@
+== K1: square-root factor = Cholesky factor (n = 200, k = 2, c = 50) ==
+   max |LL' - P| / max |P| = 6.2e-16 | max |L - chol(P)'| / max |L| = 1.0e-15 | bandwidth ok TRUE
+== K2: pmala_move_qr vs branch pmala_move (run_tests test-5 problem: n = 200, lambda = 300, kappa = 3) ==
+   |dT| 1.2e-08 | |dprop| 1.2e-08 | |dT*| 2.1e-08 | rel dq_fwd 1.4e-14 | rel dq_rev 3.0e-09 | q_fwd vs delta |xi|^2: 1.8e-14
+== K3: extreme conditioning (n = 1000, heavy-tailed a, c = kappa lambda^2 / 2) ==
+   lambda 1e+04 (c 1.5e+08, range a [1.5e+00, 9.1e+03]): rel. error of Q'PQ from the factor: square-root 1.7e-13 | assembled Cholesky (LAPACK) 5.9e-09 | noise norm by formula vs |xi|^2: 5.6e-15
+   lambda 1e+06 (c 1.5e+12, range a [1.5e+00, 9.1e+03]): rel. error of Q'PQ from the factor: square-root 5.6e-11 | assembled Cholesky (LAPACK) 3.0e-05 | noise norm by formula vs |xi|^2: 2.2e-13
+   lambda 3e+06 (c 1.4e+13, range a [1.5e+00, 9.1e+03]): rel. error of Q'PQ from the factor: square-root 1.2e-10 | assembled Cholesky (LAPACK) 5.6e-04 | noise norm by formula vs |xi|^2: 8.8e-13
+   lambda 1e+07 (c 1.5e+14, range a [1.5e+00, 9.1e+03]): rel. error of Q'PQ from the factor: square-root 4.2e-10 | assembled Cholesky (LAPACK) 2.5e-03 | noise norm by formula vs |xi|^2: 6.4e-13
+   lambda 1e+08 (c 1.5e+16, range a [1.5e+00, 9.1e+03]): rel. error of Q'PQ from the factor: square-root 5.7e-09 | assembled Cholesky (LAPACK) 1.1e+00 | noise norm by formula vs |xi|^2: 6.5e-12
+== K4: branch run_tests() with pmala_move := pmala_move_qr ==
+== test 1: augmentation reproduces the ALD(0, sigma, tau) ==
+   max |ecdf - F_ALD| = 0.0013  (MC sd ~ 0.0011)  P(eps<0) = 0.2995 vs tau = 0.30
+== test 2: z conditional (InvGauss on 1/z) matches the GIG kernel ==
+   E z: sample 0.37855 vs GIG 0.37800
+== test 3: prox_U returns the minimiser of the weighted objective ==
+   perturbations with larger objective: 300 / 300 | ||ADMM - glmgen|| = 2.10e-05
+== test 3b: metric prox (c > 0) is the minimiser of U + ||.||_M^2/(2 gamma) ==
+   perturbations with larger objective: 300 / 300
+== test 4a: lambda = 0, c = 20 -> conditional is N(r_i, 1/a_i) exactly; prox and metric non-trivial ==
+   acc 0.89 | max |mean z| = 0.89 | max |sd z| = 2.29 | max |sd ratio - 1| = 0.088
+== test 4b: lambda > 0, c = 5, n = 4, first differences -> P-MALA vs exact grid integration of U ==
+   P-MALA acc 0.71 | max |mean z| = 0.91 | max |sd z| = 0.41 | exact sd ~ 0.503 | max |sd ratio - 1| = 0.003
+== test 4c: same target, curvature metric P = diag(a) + 3 lambda^2/2 D'D (kappa = 3), delta = 1 ==
+   P-MALA acc 0.74 | max |mean z| = 1.57 | max |sd z| = 1.37 | max |sd ratio - 1| = 0.012
+== test 5: fused pmala_move reproduces the separate proxes (tol = 0) and the early exit matches to 1e-6 ==
+   fused vs separate: 1.2e-08 1.2e-08 2.1e-08 5.7e-13 1.5e-07 | early exit at 11/11 its, ||T - T_ref(20k)|| = 1.2e-08 (150 its: 8.9e-16)
+   *** CHECK FAILED: stopifnot(max(d1, d2, d3) < 1e-10, max(d4, d5) < 1e-06, max(abs(mv2$p -  
+== test 6: ASIS-interwoven (theta, lambda) Gibbs vs grid integration of the lambda-marginalised target, n = 4 ==
+   acc 0.74 | max |mean z| = 1.82 | max |sd z| = 0.95 | E lambda: chain 3.300 (se 0.010) vs exact 3.287
+== test 6b: generalised ASIS (enlarged held-fixed subspace) vs the same grid reference; a wrong Jacobian must fail ==
+   subspace lin  q = 2, Jacobian q = 2 (correct) | max |mean z| 1.34 | max |sd z| 2.71 | E lambda z 3.65
+   subspace bump q = 3, Jacobian q = 3 (correct) | max |mean z| 1.21 | max |sd z| 2.55 | E lambda z 1.88
+   subspace bump q = 3, Jacobian q = 1 (WRONG) | max |mean z| 11.97 | max |sd z| 52.75 | E lambda z 118.29
+== test 6c: banded B-spline projector = dense projection, reproduces quadratics, O(n) cost ==
+   |P - dense| = 2.0e-14 | |P quad - quad| = 7.1e-15 | per call: n = 2000 0.10 ms, n = 20000 0.42 ms (ratio 4.2 for 10x n, q = n/25)
+== test 6d: theta block move (spline subspace, q = 5, n = 7, k = 1) + P-MALA vs importance sampling; a wrong ratio must fail ==
+   block mala correct | block acc 0.52 | IS ESS 546 | max |mean z| 1.42 | max |sd z| 1.56 | max |sd ratio - 1| 0.037
+   block rw   correct | block acc 0.43 | IS ESS 546 | max |mean z| 1.57 | max |sd z| 1.76 | max |sd ratio - 1| 0.042
+   block rw   WRONG   | block acc 0.85 | IS ESS 546 | max |mean z| 4.00 | max |sd z| 11.70 | max |sd ratio - 1| 0.306
+== test 7 (E-21): learned prior rate b -- prior-only beta-prime check; (theta, lambda, b) Gibbs + ASIS at the current b vs grid ==
+   prior-only: KS D = 0.0135, p = 0.476 (n = 3900 thinned draws) vs Beta(2, 3)
+   ASIS at current b     | max |mean z| 2.35 | max |sd z| 1.81 | E lambda 3.037 vs 2.999 (z 2.36) | E b 0.936 vs 0.936 (z 0.23)
+   ASIS at fixed b = 20  | max |mean z| 23.26 | max |sd z| 132.99 | E lambda 0.593 vs 2.999 (z 1380.05) | E b 1.257 vs 0.936 (z 177.01)
+== test 8 (E-21, Block 1c): exact null-space draw -- block vs its Gaussian conditional; joint (theta, lambda, b) chain vs grid ==
+   block correct | max |D theta change| 1.2e-14 | max |mean z| 0.82 | max |var z| 1.47 | cov(1,2) z 0.03
+   block WRONG   | max |D theta change| 1.2e-14 | max |mean z| 170.24 | max |var z| 14.96 | cov(1,2) z 20.31
+   joint + 1c | mean z 2.39/1.21/2.72 | sd z 1.66/0.64/0.05 | E lambda 3.022 vs 2.999 (z 2.01) | E b 0.937 vs 0.936 (z 0.38)
+all tests passed
+K4: 1 failed check(s)
+[1] "stopifnot(max(d1, d2, d3) < 1e-10, max(d4, d5) < 1e-06, max(abs(mv2$p - "

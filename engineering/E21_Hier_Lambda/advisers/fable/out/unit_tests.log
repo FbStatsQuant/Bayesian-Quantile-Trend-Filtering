@@ -1,0 +1,13 @@
+== L1: collapsed line draws alone vs lattice integration (n = 3, k = 0, tau = 0.3) ==
+   correct | max |mean z| 0.81 | max |sd z| 0.94 | exact sd 0.811/0.747/0.886
+   WRONG   | max |mean z| 42.77 | max |sd z| 43.80 | exact sd 0.811/0.747/0.886
+== L1b: collapsed line draws alone vs importance sampling (n = 4, k = 1: second differences, 2-d null space) ==
+   correct | IS ESS 352435 | max |mean z| 2.80 | max |sd z| 1.15
+   WRONG   | IS ESS 352435 | max |mean z| 26.93 | max |sd z| 28.86
+== L2: P-MALA + collapsed line draws + z + lambda + ASIS vs importance sampling of the (z, lambda)-marginalised target (n = 4, k = 0) ==
+   correct     | IS ESS 72529 | max |mean z| 1.25 | max |sd z| 1.03 | E lambda 2.836 vs 2.830 (z 0.49)
+   WRONG order | IS ESS 72529 | max |mean z| 2.37 | max |sd z| 3.17 | E lambda 3.100 vs 2.830 (z 10.15)
+== L3: truncated line draws (box on theta) vs a midpoint grid on the box (n = 3, k = 0) ==
+   correct   | max |mean z| 1.80 | max |sd z| 1.72
+   WRONG box | max |mean z| 131.05 | max |sd z| 89.46
+all line-draw tests passed

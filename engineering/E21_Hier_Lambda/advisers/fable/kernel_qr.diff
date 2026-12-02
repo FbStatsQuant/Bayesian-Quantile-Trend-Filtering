@@ -1,0 +1,180 @@
+117a118,160
+> // ---- FABLE (E-21 adviser): square-root factorisation -----------------------------------------------------------------------
+> // Cholesky factor L of  diag(dg) + coef * D'D  computed as the R factor (L = R') of the stacked (n + m) x n matrix
+> // [diag(sqrt(dg)); sqrt(coef) D] by Givens rotations, rows inserted in column order (diag row c, then D row c).  Each inserted row
+> // is chased through at most p + 1 rows of R, so the cost is O(n p^2), the same order as the banded Cholesky.  Unlike the Cholesky of
+> // the assembled matrix, no pivot can become non-positive and the rounding error is eps * sqrt(cond), not eps * cond: the pivots of
+> // the Cholesky of coef * D'D decay like coef * j^-(2p-1), so its rounding error eps * coef swamps diag(dg) once coef > ~1e12.
+> // Same band layout as band_chol: L.B[q][i] = L(i + q, i) = R(i, i + q), so band_solve / band_solve_Lt apply unchanged.
+> static Band band_sqrt_factor(int n, int p, const std::vector<double>& dg, double coef, const std::vector<double>& st) {
+>   Band L(n, p); int m = n - p; double sc = std::sqrt(coef); std::vector<double> w(p + 1);
+>   auto insert = [&](int j) {                              // w[t] = entry of the new row at column j + t
+>     for (int col = j; col < n; ++col) {
+>       double x = w[0];
+>       if (x != 0.0) {
+>         double r0 = L.B[0][col];
+>         if (r0 == 0.0) {                                  // empty row of R: the remainder becomes that row (positive diagonal)
+>           double sg = x < 0 ? -1.0 : 1.0;
+>           for (int q = 0; q <= p && col + q < n; ++q) L.B[q][col] = sg * w[q];
+>           return;
+>         }
+>         double h = std::hypot(r0, x), cs = r0 / h, sn = x / h;
+>         for (int q = 0; q <= p && col + q < n; ++q) { double a = L.B[q][col], b = w[q]; L.B[q][col] = cs * a + sn * b; w[q] = cs * b - sn * a; }
+>       }
+>       bool any = false;
+>       for (int q = 0; q < p; ++q) { w[q] = w[q + 1]; any = any || (w[q] != 0.0); }
+>       w[p] = 0.0;
+>       if (!any) return;                                   // support exhausted: the row is annihilated (exact zeros)
+>     }
+>   };
+>   for (int c = 0; c < n; ++c) {
+>     std::fill(w.begin(), w.end(), 0.0); w[0] = std::sqrt(dg[c]); insert(c);
+>     if (c < m) { for (int t = 0; t <= p; ++t) w[t] = sc * st[t]; insert(c); }
+>   }
+>   return L;
+> }
+> // Test hook: the factor as a dense lower-triangular matrix.
+> // [[Rcpp::export]]
+> NumericMatrix sqrt_factor_dense(NumericVector dg, double coef, int k) {
+>   int n = dg.size(), p = k + 1; std::vector<double> st = diff_stencil(p), d(dg.begin(), dg.end());
+>   Band L = band_sqrt_factor(n, p, d, coef, st); NumericMatrix out(n, n);
+>   for (int i = 0; i < n; ++i) for (int q = 0; q <= p && i + q < n; ++q) out(i + q, i) = L.B[q][i];
+>   return out;
+> }
+> 
+163,166c206,207
+<   Band DtD = DtD_band(n, st);
+<   for (int q = 0; q <= p; ++q) for (int i = 0; i < n; ++i) A.B[q][i] = (c / gamma + rho) * DtD.B[q][i];
+<   for (int i = 0; i < n; ++i) A.B[0][i] += a[i] + d[i] / gamma;
+<   band_chol_ridge(A, "ADMM system");
+---
+>   std::vector<double> dg(n); for (int i = 0; i < n; ++i) dg[i] = a[i] + d[i] / gamma;      // FABLE: square-root factor, no ridge
+>   A = band_sqrt_factor(n, p, dg, c / gamma + rho, st);
+180c221
+< List pmala_move(NumericVector theta, NumericVector a, NumericVector r, double lambda, double gamma,
+---
+> List pmala_move_qr(NumericVector theta, NumericVector a, NumericVector r, double lambda, double gamma,
+190,192c231,232
+<   Band M = DtD_band(n, st);
+<   for (int q = 0; q <= p; ++q) for (int i = 0; i < n; ++i) M.B[q][i] *= c;
+<   for (int i = 0; i < n; ++i) M.B[0][i] += d[i];
+---
+>   std::vector<double> dv(d.begin(), d.end());
+>   Band Mc = band_sqrt_factor(n, p, dv, c, st);                             // FABLE: P = L L' in square-root form
+194c234
+<   { Band Mc = M; band_chol(Mc, "metric P"); band_solve_Lt(Mc, z); }        // z = L^{-T} xi ~ N(0, P^{-1})
+---
+>   band_solve_Lt(Mc, z);                                                    // z = L^{-T} xi ~ N(0, (L L')^{-1})
+200,204c240,245
+<   auto pnorm2 = [&](const std::vector<double>& v) {
+<     std::vector<double> Dv(m); apply_D(v, st, Dv); double s1 = 0, s2 = 0;
+<     for (int i = 0; i < n; ++i) s1 += d[i] * v[i] * v[i];
+<     for (int j = 0; j < m; ++j) s2 += Dv[j] * Dv[j];
+<     return s1 + c * s2; };
+---
+>   auto pnorm2 = [&](const std::vector<double>& v) {                           // FABLE: ||L' v||^2 with the factor used for the noise, so the
+>     double s = 0;                                                             // Hastings term and the noise law N(0, delta (L L')^{-1}) agree
+>     for (int i = 0; i < n; ++i) { double t = 0;
+>       for (int q = 0; q <= p && i + q < n; ++q) t += Mc.B[q][i] * v[i + q];
+>       s += t * t; }
+>     return s; };
+212,310d252
+< // [[Rcpp::export]]
+< NumericVector prox_admm_metric(NumericVector x, NumericVector a, NumericVector r,
+<                                double lambda, double gamma, NumericVector d, double c, int k,
+<                                double rho, int max_iter, double tol = 0.0) {
+<   int n = x.size(), p = k + 1, m = n - p;
+<   if (m < 1) stop("n too small for the difference order");
+<   std::vector<double> st = diff_stencil(p);
+<   Band A(n, p); build_system(n, p, st, a, d, c, gamma, rho, A);
+<   std::vector<double> xv(x.begin(), x.end()), Dx(m), b(n), theta(n);
+<   build_rhs(n, st, a, r, d, c, gamma, xv, Dx, b);
+<   admm_core(A, st, b, xv, Dx, lambda, rho, max_iter, tol, theta);
+<   return NumericVector(theta.begin(), theta.end());
+< }
+< 
+< // E-13a (burn-in warm start only): the same prox as prox_admm_metric, plus whether the residual-based exit (tol > 0) was met within
+< // max_iter.  The warm start uses it to decide when to fall back to the interior-point solver of prox_box_metric.cpp.
+< // [[Rcpp::export]]
+< List prox_admm_metric_conv(NumericVector x, NumericVector a, NumericVector r, double lambda, double gamma, NumericVector d, double c,
+<                            int k, double rho, int max_iter, double tol) {
+<   int n = x.size(), p = k + 1, m = n - p;
+<   if (m < 1) stop("n too small for the difference order");
+<   if (!(tol > 0)) stop("prox_admm_metric_conv: tol must be > 0");
+<   std::vector<double> st = diff_stencil(p);
+<   Band A(n, p); build_system(n, p, st, a, d, c, gamma, rho, A);
+<   std::vector<double> xv(x.begin(), x.end()), Dx(m), b(n), theta(n);
+<   build_rhs(n, st, a, r, d, c, gamma, xv, Dx, b);
+<   bool conv = false;
+<   int its = admm_core(A, st, b, xv, Dx, lambda, rho, max_iter, tol, theta, &conv);
+<   return List::create(_["theta"] = NumericVector(theta.begin(), theta.end()), _["iters"] = its, _["converged"] = conv);
+< }
+< 
+< // [[Rcpp::export]]
+< NumericVector minv_sqrt_noise(NumericVector xi, NumericVector d, double c, int k) {
+<   int n = xi.size(), p = k + 1;
+<   std::vector<double> st = diff_stencil(p);
+<   Band M = DtD_band(n, st);
+<   for (int q = 0; q <= p; ++q) for (int i = 0; i < n; ++i) M.B[q][i] *= c;
+<   for (int i = 0; i < n; ++i) M.B[0][i] += d[i];
+<   band_chol(M, "metric P");
+<   std::vector<double> z(xi.begin(), xi.end());
+<   band_solve_Lt(M, z);                                 // z = L^{-T} xi  ~ N(0, M^{-1})
+<   return NumericVector(z.begin(), z.end());
+< }
+< 
+< 
+< // log det P for P = diag(d) + c D'D (from the banded Cholesky): needed when a proposal's metric differs between forward and reverse.
+< // [[Rcpp::export]]
+< double metric_logdet(NumericVector d, double c, int k) {
+<   int n = d.size(), p = k + 1;
+<   std::vector<double> st = diff_stencil(p);
+<   Band M = DtD_band(n, st);
+<   for (int q = 0; q <= p; ++q) for (int i = 0; i < n; ++i) M.B[q][i] *= c;
+<   for (int i = 0; i < n; ++i) M.B[0][i] += d[i];
+<   band_chol(M, "metric P");
+<   double s = 0; for (int i = 0; i < n; ++i) s += std::log(M.B[0][i]);
+<   return 2.0 * s;
+< }
+< 
+< // [[Rcpp::export]]
+< double mnorm2(NumericVector v, NumericVector d, double c, int k) {
+<   int n = v.size(), p = k + 1, m = n - p;
+<   std::vector<double> st = diff_stencil(p), vv(v.begin(), v.end()), Dv(m);
+<   apply_D(vv, st, Dv);
+<   double s = 0, t = 0;
+<   for (int i = 0; i < n; ++i) s += d[i] * vv[i] * vv[i];
+<   for (int j = 0; j < m; ++j) t += Dv[j] * Dv[j];
+<   return s + c * t;
+< }
+< 
+< // ---- plain .Call entry points (for a manual g++ build without Rtools; sourceCpp ignores these) ----
+< extern "C" SEXP C_prox_admm_metric(SEXP x, SEXP a, SEXP r, SEXP lambda, SEXP gamma, SEXP d, SEXP c, SEXP k, SEXP rho, SEXP max_iter, SEXP tol) {
+<   BEGIN_RCPP
+<   return wrap(prox_admm_metric(as<NumericVector>(x), as<NumericVector>(a), as<NumericVector>(r),
+<                                as<double>(lambda), as<double>(gamma), as<NumericVector>(d), as<double>(c), as<int>(k),
+<                                as<double>(rho), as<int>(max_iter), as<double>(tol)));
+<   END_RCPP
+< }
+< extern "C" SEXP C_pmala_move(SEXP theta, SEXP a, SEXP r, SEXP lambda, SEXP gamma, SEXP d, SEXP c, SEXP k, SEXP rho, SEXP max_iter, SEXP tol, SEXP xi, SEXP delta) {
+<   BEGIN_RCPP
+<   return wrap(pmala_move(as<NumericVector>(theta), as<NumericVector>(a), as<NumericVector>(r), as<double>(lambda), as<double>(gamma),
+<                          as<NumericVector>(d), as<double>(c), as<int>(k), as<double>(rho), as<int>(max_iter), as<double>(tol),
+<                          as<NumericVector>(xi), as<double>(delta)));
+<   END_RCPP
+< }
+< extern "C" SEXP C_minv_sqrt_noise(SEXP xi, SEXP d, SEXP c, SEXP k) {
+<   BEGIN_RCPP
+<   return wrap(minv_sqrt_noise(as<NumericVector>(xi), as<NumericVector>(d), as<double>(c), as<int>(k)));
+<   END_RCPP
+< }
+< extern "C" SEXP C_metric_logdet(SEXP d, SEXP c, SEXP k) {
+<   BEGIN_RCPP
+<   return wrap(metric_logdet(as<NumericVector>(d), as<double>(c), as<int>(k)));
+<   END_RCPP
+< }
+< extern "C" SEXP C_mnorm2(SEXP v, SEXP d, SEXP c, SEXP k) {
+<   BEGIN_RCPP
+<   return wrap(mnorm2(as<NumericVector>(v), as<NumericVector>(d), as<double>(c), as<int>(k)));
+<   END_RCPP
+< }

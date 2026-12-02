@@ -1,0 +1,4 @@
+Warning messages:
+1: Unable to parse C++ default value 'R_NegInf' for argument lo of function line_draw_c 
+2: Unable to parse C++ default value 'R_PosInf' for argument hi of function line_draw_c 
+/home/fb31/.config/bvs-hq/owls/owls_run: line 70: 680916 Killed                  nice -n 19 ionice -c3 taskset -c "$CPUS" "${CMD[@]}"

@@ -1,0 +1,19 @@
+== L0: line_sweep_c (one C++ scan) = the R loop over line_draw_c, draw for draw ==
+   max |difference| over 200 scans of 12 directions: 1.6e-13
+Warning messages:
+1: Unable to parse C++ default value 'R_NegInf' for argument lo of function line_draw_c 
+2: Unable to parse C++ default value 'R_PosInf' for argument hi of function line_draw_c 
+line-draw implementation under test: cpp 
+== L1: collapsed line draws alone vs lattice integration (n = 3, k = 0, tau = 0.3) ==
+   correct | max |mean z| 0.77 | max |sd z| 0.31 | exact sd 0.811/0.747/0.886
+   WRONG   | max |mean z| 43.20 | max |sd z| 41.39 | exact sd 0.811/0.747/0.886
+== L1b: collapsed line draws alone vs importance sampling (n = 4, k = 1: second differences, 2-d null space) ==
+   correct | IS ESS 352435 | max |mean z| 1.14 | max |sd z| 1.00
+   WRONG   | IS ESS 352435 | max |mean z| 23.93 | max |sd z| 26.38
+== L2: P-MALA + collapsed line draws + z + lambda + ASIS vs importance sampling of the (z, lambda)-marginalised target (n = 4, k = 0) ==
+   correct     | IS ESS 72529 | max |mean z| 1.86 | max |sd z| 2.20 | E lambda 2.832 vs 2.830 (z 0.19)
+   WRONG order | IS ESS 72529 | max |mean z| 2.23 | max |sd z| 4.75 | E lambda 3.105 vs 2.830 (z 12.06)
+== L3: truncated line draws (box on theta) vs a midpoint grid on the box (n = 3, k = 0) ==
+   correct   | max |mean z| 1.48 | max |sd z| 1.08
+   WRONG box | max |mean z| 126.35 | max |sd z| 114.44
+all line-draw tests passed

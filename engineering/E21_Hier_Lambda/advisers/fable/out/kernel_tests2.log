@@ -1,0 +1,5 @@
+== K5: uncapped curvature metric at lambda = 2e+04 (kappa lambda^2/2 = 6.0e+08, cap 1e8), n = 5, k = 2; exact sd of lambda * D theta: 1.414 / 1.414 ==
+   square-root kernel (correct)       | acc 0.68 | theta: max |mean z| 1.59, max |sd z| 2.56 | D theta: max |mean z| 0.24, max |sd z| 0.76, sd ratio 0.992 / 0.998
+   WRONG: norms from the capped metric | acc 0.59 | theta: max |mean z| 1.06, max |sd z| 1.88 | D theta: max |mean z| 0.88, max |sd z| 94.74, sd ratio 0.608 / 0.606
+   branch kernel at the same c        | acc 0.68 | theta: max |mean z| 1.62, max |sd z| 2.47 | D theta: max |mean z| 0.20, max |sd z| 0.78, sd ratio 0.992 / 0.997
+K5 passed (correct variant within 4 se of the exact reference; wrong variant rejected)
