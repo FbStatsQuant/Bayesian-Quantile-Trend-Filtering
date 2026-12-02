@@ -5,6 +5,8 @@
 # Usage, from the run snapshot's code/ folder:  Rscript capdiag_run.R CODE OUT CASE CF [SPOD_RDS]
 #   CASE  spod_t01_s001 : E-18 Stage 2' SPod, tau = 0.01, a0 = 8640, b0 = 1e-2, chain A (seed 1, chain seed 1001)
 #         S_Beta_t05_s001 : E-14 interior, S signal, Beta noise, tau = 0.05, data seed 1, b0 = 5e-4, chain seed 10001 + index
+#         VS_Normal_t50_s001_n4000 : E-14 VS Normal tau = 0.5 seed 1 settings at n = 4000 (b0 = 1e-3), where the cap binds
+#         (spod_t01_s001 is CANCELLED under HQ rule E0, 12-02: testing uses the VS and S designs only)
 #   CF    0 = current metric (cap 1e8), 1 = cap fix
 # The CODE snapshot holds method/ from 73dd7d4 and engineering/E14_Inner_Rerun/ from origin (e14_run.R loader, e14_data.R).
 args <- commandArgs(trailingOnly = TRUE)
@@ -29,6 +31,14 @@ if (case == "spod_t01_s001") {
   denv <- new.env(parent = globalenv()); source(file.path(code, "engineering", "E14_Inner_Rerun", "e14_data.R"), local = denv)
   dat <- denv$e14_make_data("S", "Beta", 1L, 0.05); y <- dat$y; truth <- dat$truth
   tau <- 0.05; a0 <- 1; b0 <- 5e-4; chain_seed <- 10001L + task$index
+} else if (case == "VS_Normal_t50_s001_n4000") {   # HQ 12-02 (rule E0): a VS cell where the cap binds; E-14 settings except n
+  tasks <- env$e14_tasks(); task <- tasks[tasks$signal == "VS" & tasks$noise == "Normal" & tasks$tau == 0.50 & tasks$seed == 1L, ]
+  stopifnot(nrow(task) == 1L)
+  denv <- new.env(parent = globalenv()); source(file.path(code, "engineering", "E14_Inner_Rerun", "e14_data.R"), local = denv)
+  sim <- get("simulate_data", envir = environment(denv$e14_make_data))
+  dat <- sim(seed = 1L, n = 4000L, tau = 0.50, baseline_id = "VS", noise_id = "Normal"); y <- dat$y; truth <- dat$truth
+  stopifnot(length(y) == 4000L, length(truth) == 4000L)
+  tau <- 0.50; a0 <- 1; b0 <- 1e-3; chain_seed <- 10001L + task$index
 } else stop("unknown CASE")
 
 RNGkind("Mersenne-Twister", "Inversion", "Rejection"); set.seed(chain_seed)
