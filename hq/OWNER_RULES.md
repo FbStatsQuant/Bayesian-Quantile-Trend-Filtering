@@ -149,6 +149,7 @@ Every theory and engineering decision is judged against this goal.
 | E20 | **Felipe's MSE bar: text UNKNOWN** (§8 item 7, resolved by HQ 12-02). The text is lost or unrecorded, and rules 1 and 3 of the σ-sprint are unknown with it. Moot, because E-07 is closed (E10). | 12-02 | engineering/E07_Tuning_Free/sigma_sprint/README_INTERNAL.md:7 |
 | E21 | **b0 = 1e-5 coverage tables and the extreme-table decision: closed** (§8 item 8, resolved by HQ 12-02) by W-06, NOT ADOPTED (11-26). | 12-02 | W6; writing/W06_E17/README.md:1 |
 | E22 | **E-16 is still postponed** (§8 item 9, resolved by HQ 12-02). It is folded into the rerun plan of T15. | 12-02 | E14; hq/STATUS_2026-12-02.md:303 |
+| E23 | **NOTS compute cap through Thu 12-03:** 18 core-h, raised to **21.5 core-h** by Felipe on 12-02. The extra 3.5 covers the F.3 ALD pilot cells (≈2.6), D1 (≈0.6) and the B1 exactness tests (≈0.1). Engineering stops before the cap and reports actuals. Any compute after Thursday needs Felipe's OK through HQ. | 12-02 | Felipe to HQ ("go ahead", 2026-12-02) |
 
 ## 7. Lean
 
