@@ -253,7 +253,7 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
 | Role | Model / provider | Thread id | Status |
 |---|---|---|---|
 | Fable adviser | Fable 5.2, `claudeAgent_claude_third` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3A33359856-43b1-4f65-9c7c-1b3b0dbaeaf8` | RUNNING: WRITEUP finalisation (R0 fixes) |
-| Astra adviser | Astra 6.2, `codex` `gpt-6.2-astra` | `thread:delegated-task:command%3Amcp%3A534683e6-5903-4670-9cf2-df8ff263c36f%3Adelegate-task%3Af914464e-fdd2-4f68-bea7-533ea9ebeeae` | Designated standing adviser. On the PC it wrote THEOREM_SHEET_v2, as the adviser role. IDLE; its next task is the R1 proposal. |
+| Astra adviser | Astra 6.2, `codex` `gpt-6.2-astra` | `thread:delegated-task:command%3Amcp%3A534683e6-5903-4670-9cf2-df8ff263c36f%3Adelegate-task%3Af914464e-fdd2-4f68-bea7-533ea9ebeeae` | **CONFIRMED by HQ (2026-12-02)** as THE Astra adviser. On the PC it wrote THEOREM_SHEET_v2. IDLE; its next tasks are the sheet resync (S1–S5) and the R1 proposal. It is separate from Reviewer 3: advisers and reviewers stay apart. |
 | Reviewer 1 | Fable 5.2, `claudeAgent_claude_third` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3Af74b6f29-c376-48b7-978a-1c6964ae51a6` | RUNNING: R1 review |
 | Reviewer 2 | Neon, `antigravity` `gemini-4-neon` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3A4f07c96e-dfa3-4274-8943-2e92bb86cdb7` | RUNNING: R1 review |
 | Reviewer 3 | Astra 6.2, `codex` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3A03d15558-95ad-45d8-a863-204bffea7214` | R1 review DONE (6 claims) |
