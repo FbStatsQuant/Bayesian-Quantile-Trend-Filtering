@@ -348,3 +348,7 @@ Also predicted:
   - Refining the grid from 45 to 80 points moves E λ up onto the IS values.
   - The max normalised weight is about 3–6e-5, and the IS ESS is 1.9–8.4e5.
   - Every chain sits inside the A/B/grid-80 band. Theory's conditions are now met with explicit diagnostics. The ~07:40Z sign-offs stand, conditional on 3038003.
+- 2026-12-03 ~10:00Z: **D0 is running with δ FROZEN** (job 3038268; VS n = 4000, same data and seed as e8a6c0f, cap fix, asis_q = "n_prop"). Against the e8a6c0f fix arm (adapted δ, q = "fixed") it differs in two factors. Theory's reading rule:
+  - A large gain (λ and ‖Dθ‖₁ ESS ≥ 3× the fix arm's 354 and 272) is read as mainly the q effect. Freezing δ alone is not expected to give a large gain.
+  - A marginal result needs the single-factor baseline: frozen δ with asis_q = "fixed", one fit, ≈ 0.6 core-h, which needs HQ's OK. Frozen δ is the adopted default, so that baseline is the right comparison going forward.
+  - Theory's earlier request to run D0 with adapt_all = TRUE is withdrawn.
