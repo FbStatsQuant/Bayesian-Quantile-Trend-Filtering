@@ -1,0 +1,19 @@
+# S0 (HQ-approved 12-02): smoke test of the line rule (sampler and runner ee8e9d0; NOTS run folder E21-linerule-20261202).
+# VS Normal tau = .5 seed 1, n = 250, G prior, cap fix, delta frozen, asis_q fixed. NOTS job 3042645: 8:01 elapsed (3 fits of ~148 s).
+# (1) line_c = 0: the final sampler reproduces the recovered-sampler V-e run (lamscale out/, 73dd7d4 snapshot) bit for bit.
+# (2) line_c = 1.1, chains 0 and 1: q set once at the end of burn-in to the rule's value (40 -> 38 at lambda~ ~ 409); split-R-hat ~ 1.002.
+# C1 (3042646) and C2 (3042647) were queued afterok on this job.
+VS_Normal_t50_s001_n250 cf=1 adapt_all=FALSE asis_q=fixed lines=40 (burn 40, c 0, lambda~burn NA) | 149 s | acc 0.481 | delta 0.174 | lambda~ 397 | theta ESS thin med 634.7 p05 421.1 | full med 4391 p05 1968 | ||Dth|| ESS 829 | loglik ESS 1407 | lambda ESS 726 | mse 0.00932
+[2026-12-02T16:07:42-06:00] S0 step 2: line_c = 1.1 chain 0
+VS_Normal_t50_s001_n250 cf=1 adapt_all=FALSE asis_q=fixed lines=38 (burn 40, c 1.1, lambda~burn 410) | 147 s | acc 0.489 | delta 0.174 | lambda~ 417 | theta ESS thin med 666.0 p05 507.9 | full med 4613 p05 2285 | ||Dth|| ESS 959 | loglik ESS 1785 | lambda ESS 1137 | mse 0.00926
+[2026-12-02T16:10:16-06:00] S0 step 2: line_c = 1.1 chain 1
+VS_Normal_t50_s001_n250 cf=1 adapt_all=FALSE asis_q=fixed lines=38 (burn 40, c 1.1, lambda~burn 408) | 147 s | acc 0.506 | delta 0.163 | lambda~ 406 | theta ESS thin med 666.0 p05 394.8 | full med 4383 p05 2119 | ||Dth|| ESS 694 | loglik ESS 2182 | lambda ESS 919 | mse 0.00934
+S0 regression: max|est diff| 0 | lambda~ new 396.624 ref 396.624 | line_q 40 burn 40 c 0
+S0 rule chain 0: line_q 38 burn 40 lambda~burn 409.8 (expected q 38) | theta ESS med 4613 | mse 0.00926
+S0 rule chain 1: line_q 38 burn 40 lambda~burn 407.8 (expected q 38) | theta ESS med 4383 | mse 0.00934
+S0 PASS
+VS_Normal_t50_s001_n250 | chains 0,1 | split-R-hat lambda 1.0024 | log lambda 1.0024 | ||Dth||_1 1.0024 | loglik 1.0010
+  chain 0: line_q 38 (burn 40), lambda~burn 409.8 | lambda~ 416.9 | theta ESS med 4613 p05 2285 | ||Dth|| ESS 959 | lambda ESS 1137 | mse 0.00926 | 147 s | theta ESS/core-h 113091
+  chain 1: line_q 38 (burn 40), lambda~burn 407.8 | lambda~ 405.7 | theta ESS med 4383 p05 2119 | ||Dth|| ESS 694 | lambda ESS 919 | mse 0.009341 | 147 s | theta ESS/core-h 107258
+[2026-12-02T16:12:53-06:00] exit=0
+
