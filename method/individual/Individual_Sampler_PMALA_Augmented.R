@@ -90,6 +90,8 @@ a0 <- 1;  b0 <- 1e-3      # Gamma prior on lambda: Gamma(1, 1e-3), the VS value 
 hyper_lambda <- "fixed"   # E-21: "fixed": lambda ~ Gamma(a0, b0) | "gamma_rate": lambda | b ~ Gamma(a0, b), b ~ Gamma(hyper_alpha, hyper_beta)
 hyper_alpha <- 1; hyper_beta <- 1000   # E-21 Theory default (a0, alpha, beta) = (1, 1, 1000): E[b] = 1e-3; alternative (1, 1, 1)
 b_init <- NULL            # E-21: starting value of b under "gamma_rate"; NULL -> b0
+p4_v <- 1; p4_kappa <- 1e-2; p4_beta <- NULL   # E-21 P4 prior (Theory Cor A2L, hyper_lambda = "p4"): K = n lambda^(-1/r) ~ Gamma(v, beta_n)
+                          # truncated to lambda >= ell_n = kappa n^(r - 1/2), r = order + 1; beta_n = log n when NULL
 null_gibbs <- FALSE       # E-21 (HQ 12-01, branch test): exact Gibbs draw of the order+1 null-space (polynomial) coefficients of D given
                           # the rest of theta, z, sigma (Block 1c). FALSE = off: no extra RNG calls, draws identical to main
 a_sigma <- 0.1; b_sigma <- 0.1     # IG prior on sigma (paper value; 0.01/0.01 gives identical results at n = 500)
@@ -318,12 +320,14 @@ pmala_step <- function(theta, y, z, lambda, sigma, delta, cst, order, metric = "
 # With q = k + 1, D p = 0 and this is the original move (a0 eta - b0 e^eta - data term).  The stepping-out/shrinkage slice sampler
 # and its RNG call pattern are unchanged.  O(n) per density evaluation.  Returns the new lambda and the rescaled theta.
 # P is an asis_projector (below); q_jac is a test hook only (a deliberately wrong Jacobian for the power check).
-asis_step <- function(theta, lambda, a, r, a0, b0, P, order, w = 1, max_steps = 30L, q_jac = attr(P, "q")) {
+asis_step <- function(theta, lambda, a, r, a0, b0, P, order, w = 1, max_steps = 30L, q_jac = attr(P, "q"), lprior = NULL, eta_lo = -Inf) {
+  # lprior(eta): log prior density of eta = log lambda incl. the d lambda/d eta Jacobian; NULL = Gamma(a0, b0): a0 eta - b0 e^eta (E-21 P4)
   th_par <- P(theta); th_perp <- theta - th_par; k <- order
   if (isTRUE(attr(P, "poly"))) { Dp <- 0; Dv <- 0 }      # D p = 0 exactly; lambda ||D v||_1 is then a constant in eta
   else { Dp <- diff(th_par, differences = k + 1L); Dv <- diff(th_perp, differences = k + 1L) }
-  logf <- function(eta) { lam <- exp(eta); th <- th_par + (lambda / lam) * th_perp
-    (a0 + q_jac - k - 1) * eta - b0 * lam - sum(abs(lam * Dp + lambda * Dv)) - sum(a * (th - r)^2) / 2 }
+  logf <- function(eta) { if (eta < eta_lo) return(-Inf); lam <- exp(eta); th <- th_par + (lambda / lam) * th_perp
+    (if (is.null(lprior)) (a0 + q_jac - k - 1) * eta - b0 * lam else lprior(eta) + (q_jac - k - 1) * eta) -
+      sum(abs(lam * Dp + lambda * Dv)) - sum(a * (th - r)^2) / 2 }                # NULL branch: the pre-E-21 expression, bit for bit
   eta0 <- log(lambda); y0 <- logf(eta0) - rexp(1)
   L <- eta0 - runif(1) * w; U <- L + w; j <- floor(runif(1) * max_steps); kk <- max_steps - 1 - j
   while (j > 0 && logf(L) > y0) { L <- L - w; j <- j - 1 }
@@ -424,6 +428,28 @@ null_gibbs_step <- function(theta, a, r, Q) {
   mu <- backsolve(R, forwardsolve(t(R), crossprod(Q, a * (r - v))))
   as.numeric(v + Q %*% (mu + backsolve(R, rnorm(ncol(Q)))))
 }
+# E-21 P4 prior: pi(lambda) ∝ lambda^(-v/r - 1) exp(-beta n lambda^(-1/r)) on lambda >= ell = kappa n^(r - 1/2), r = order + 1.
+p4_floor <- function(n, order, kappa) kappa * n^(order + 0.5)
+p4_logw  <- function(lambda, n, order, beta) -beta * n * lambda^(-1 / (order + 1))
+p4_lprior_eta <- function(n, order, v, beta) { r <- order + 1; function(eta) -(v / r) * eta - beta * n * exp(-eta / r) }
+rtgamma_lower <- function(sh, rate, ell) {        # one draw of Gamma(sh, rate) truncated to [ell, Inf), exact
+  if (sh >= 1 && ell > (sh - 1) / rate) {        # log-concave and ell past the mode: exponential envelope = tangent at ell
+    s <- rate - (sh - 1) / ell
+    repeat { x <- ell + rexp(1, s); if (log(runif(1)) < (sh - 1) * (log(x) - log(ell)) - (sh - 1) / ell * (x - ell)) return(x) }
+  }
+  lp <- pgamma(ell, sh, rate, lower.tail = FALSE, log.p = TRUE)
+  max(ell, qgamma(lp + log(runif(1)), sh, rate, lower.tail = FALSE, log.p = TRUE))
+}
+# lambda | theta under P4: ∝ lambda^(m - v/r - 1) e^(-lambda S) w(lambda) on [ell, Inf), w = exp(-beta n lambda^(-1/r)).
+# Independence MH, no tuning: propose Gamma(m - v/r, S) truncated to [ell, Inf), accept w(new)/w(old). wrong_w: test control only.
+p4_lambda_step <- function(lambda, m, S, n, order, v, beta, ell, wrong_w = FALSE) {
+  lam1 <- rtgamma_lower(m - v / (order + 1), S, ell)
+  la <- if (wrong_w) 0 else p4_logw(lam1, n, order, beta) - p4_logw(lambda, n, order, beta)
+  acc <- log(runif(1)) < la
+  list(lambda = if (acc) lam1 else lambda, accept = acc)
+}
+draw_p4_prior <- function(N, n, order, v, beta, ell) {   # direct: K = n lambda^(-1/r) ~ Gamma(v, beta) truncated to K <= n ell^(-1/r)
+  r <- order + 1; K <- qgamma(runif(N) * pgamma(n * ell^(-1 / r), v, beta), v, beta); (n / K)^r }
 
 # ---- Gibbs sampler -----------------------------------------------------------
 gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
@@ -434,9 +460,13 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
                             prior_scale = "sigma", cmap = FALSE, kappa = 1, adapt_all = TRUE, K = 1L, asis = FALSE,
                             tol = 0, asis_q = "auto", block = 0L, block_mode = "mala",
                             verbose = TRUE, warm_lam = warm_lambda, guard = sigma_guard,
-                            hyper = "fixed", h_alpha = 1, h_beta = 1000, b_init = NULL, null_gibbs = FALSE) {
+                            hyper = "fixed", h_alpha = 1, h_beta = 1000, b_init = NULL, null_gibbs = FALSE,
+                            p4v = 1, p4kappa = 1e-2, p4beta = NULL) {
   hier <- identical(hyper, "gamma_rate")                                       # E-21: learned rate b of the lambda prior
-  stopifnot(hier || identical(hyper, "fixed"))
+  p4 <- identical(hyper, "p4")                                                 # E-21 P4 prior (Theory Cor A2L)
+  stopifnot(hier || p4 || identical(hyper, "fixed"))
+  if (p4) { p4beta <- p4beta %||% log(length(y)); p4ell <- p4_floor(length(y), order, p4kappa)
+            p4lp <- p4_lprior_eta(length(y), order, p4v, p4beta) } else { p4ell <- 0; p4lp <- NULL }
   b <- if (hier) (b_init %||% b0) else b0                                      # current rate of the lambda prior (fixed: b0)
   Qnull <- if (isTRUE(null_gibbs)) null_basis(length(y), order) else NULL      # E-21 Block 1c basis (built once)
   q_grid <- asis_q_grid(length(y), order, asis_q)
@@ -475,8 +505,10 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
     z      <- draw_z(y - theta, tau, sigma)
     lambda <- rgamma(1, shape = a0 + m, rate = b + sum(abs(Dtheta(theta, order))) / (if (ps) sigma else 1))
   }
+  if (p4) lambda <- max(lambda, p4ell)                                          # P4: start on the support
   delta  <- delta_init
   keep <- gibbs_iter - gibbs_burn
+  lam_acc_s <- rep(NA, gibbs_iter)
   theta_s  <- matrix(NA_real_, keep, n); cmap_sum <- numeric(n)
   lambda_s <- sigma_s <- delta_s <- acc_s <- SD_s <- b_s <- numeric(gibbs_iter)
   n_acc <- 0L
@@ -512,10 +544,12 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
     z      <- draw_z(y - theta, tau, sigma)                                     # Block 2
     SD     <- sum(abs(Dtheta(theta, order)))
     if (it > hold)                                                              # E-13a: lambda held at its start until sweep `hold`
+      if (p4) { s3 <- p4_lambda_step(lambda, m, if (ps) SD / sigma else SD, length(y), order, p4v, p4beta, p4ell)   # Block 3 under P4
+                lambda <- s3$lambda; lam_acc_s[it] <- s3$accept } else
       lambda <- rgamma(1, shape = a0 + m, rate = b + if (ps) SD / sigma else SD)   # Block 3 (sufficient parameterisation); b = b0 unless E-21
     if (asis && it > max(warm, hold) && !ps) {                                              # Block 3b: ancillary redraw, theta rescales
       a_ <- 1 / (cst$t2 * sigma * z); r_ <- y - cst$psi * z
-      as_ <- asis_step(theta, lambda, a_, r_, a0, b, Ps[[(it - 1L) %% length(Ps) + 1L]], order); lambda <- as_$lambda; theta <- as_$theta
+      as_ <- asis_step(theta, lambda, a_, r_, a0, b, Ps[[(it - 1L) %% length(Ps) + 1L]], order, lprior = p4lp, eta_lo = log(p4ell)); lambda <- as_$lambda; theta <- as_$theta
       SD <- sum(abs(Dtheta(theta, order)))                                       # ASIS target: prior Gamma(a0, b) at the CURRENT b
     }
     if (hier && it > hold) b <- draw_b_hyper(lambda, a0, h_alpha, h_beta)      # Block 3c (E-21): b | lambda; held with lambda
@@ -540,7 +574,8 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
                   it, n_acc / it, delta, lambda, sigma, proc.time()[["elapsed"]] - t0))
   }
   list(theta = theta_s, theta_cmap = if (cmap) cmap_sum / keep else NULL,
-       lambda = lambda_s, b = b_s, hyper = hyper, null_gibbs = isTRUE(null_gibbs), sigma = sigma_s, delta = delta_s, acc = acc_s, SD = SD_s,
+       lambda = lambda_s, b = b_s, hyper = hyper, null_gibbs = isTRUE(null_gibbs), lambda_acc = mean(lam_acc_s[(gibbs_burn + 1):gibbs_iter]),
+       p4_floor = if (p4) p4ell else NA_real_, p4_beta = if (p4) p4beta else NA_real_, sigma = sigma_s, delta = delta_s, acc = acc_s, SD = SD_s,
        acc_post = mean(acc_s[(gibbs_burn + 1):gibbs_iter]), delta_final = delta,
        asis_q_grid = if (asis) q_grid else NULL,
        acc_block = acc_blk, acc_block_post = if (block > 0L) mean(acc_blk[(gibbs_burn + 1):gibbs_iter]) else NA, s_block = s_blk,
@@ -812,7 +847,75 @@ run_tests <- function() {
   cat(sprintf("   joint + 1c | mean z %s | sd z %s | E lambda %.3f vs %.3f (z %.2f) | E b %.3f vs %.3f (z %.2f)\n",
               paste(sprintf("%.2f", zm8), collapse = "/"), paste(sprintf("%.2f", zs8), collapse = "/"), mean(L1), lam_ex, zl8, mean(B1), b_ex, zb8))
   stopifnot(max(zm8, zs8, zl8, zb8) < 4)
+  test_p4()
   cat("all tests passed\n")
+}
+
+# E-21 test 9: P4 prior (Theory Cor A2L). Self-contained so it can run alone: load the preamble, load_prox_cpp(), test_p4().
+test_p4 <- function() {
+  bm_se <- function(v, nb = 50) { b <- floor(length(v) / nb); sd(colMeans(matrix(v[1:(b * nb)], b, nb))) / sqrt(nb) }
+  cat("== test 9 (E-21): P4 lambda prior -- direct prior vs density; lambda kernel vs density (free / floor binding); n = 3 joint chain vs grid ==\n")
+  gcdf <- function(logf, lo, hi, N = 200001L) {            # CDF in lambda from a log-density in eta = log lambda on [lo, hi]
+    e <- seq(lo, hi, length.out = N); l <- logf(e); w <- exp(l - max(l)); cw <- cumsum((w[-1] + w[-N]) / 2); cw <- c(0, cw / cw[N - 1])
+    f <- approxfun(e, cw, yleft = 0, yright = 1); function(x) f(log(x)) }
+  # (a) direct prior draws vs the stated density lambda^(-v/r - 1) exp(-beta n lambda^(-1/r)) on [ell, Inf)
+  set.seed(91); n9 <- 1000; o9 <- 2L; r9 <- o9 + 1; v9 <- 1; be9 <- log(n9); el9 <- p4_floor(n9, o9, 1e-2)
+  X <- draw_p4_prior(20000, n9, o9, v9, be9, el9); lp9 <- p4_lprior_eta(n9, o9, v9, be9)
+  F <- gcdf(lp9, log(el9), log(el9) + 40 * r9); ks <- suppressWarnings(ks.test(X, F))
+  cat(sprintf("   prior: ell = %.3g, min draw / ell = %.4f, KS p = %.3f\n", el9, min(X) / el9, ks$p.value))
+  stopifnot(min(X) >= el9, ks$p.value > 1e-3)
+  # (b) lambda kernel at fixed (m, S): target eta-density (m - v/r) eta - S e^eta - beta n e^(-eta/r), eta >= log ell
+  m9 <- 997
+  for (cs in list(list(S = m9 / 1e5, kap = 1e-4, lab = "floor free", w = 8), list(S = m9 / 1e5, kap = 1e-2, lab = "floor binds", w = 0.01))) {
+    el <- p4_floor(n9, o9, cs$kap); lt <- function(e) (m9 - v9 / r9) * e - cs$S * exp(e) - be9 * n9 * exp(-e / r9)
+    F <- gcdf(lt, log(el), log(el) + cs$w); res <- c()
+    for (wrong in c(FALSE, TRUE)) {
+      lam <- rtgamma_lower(m9 - v9 / r9, cs$S, el); M <- 60000L; L <- numeric(M); A <- logical(M)   # start inside the target (a start far in the w-tail strands an independence MH)
+      for (i in seq_len(M)) { st <- p4_lambda_step(lam, m9, cs$S, n9, o9, v9, be9, el, wrong_w = wrong); lam <- st$lambda; L[i] <- lam; A[i] <- st$accept }
+      ks <- suppressWarnings(ks.test(L[seq(2001, M, by = 20)], F))
+      cat(sprintf("   kernel %-11s %-7s | ell %.3g | median %.3g | acc %.2f | KS p = %.2g\n", cs$lab, if (wrong) "WRONG" else "correct", el, median(L), mean(A), ks$p.value))
+      if (!wrong) stopifnot(min(L) >= el, ks$p.value > 1e-3) else if (cs$kap < 1e-3) stopifnot(ks$p.value < 1e-8)
+      # floor binds: w varies ~1.6% over the target's support, so the unweighted proposal is nearly exact there and no wrong control can fail
+    }
+  }
+  # (c) n = 3, k = 0 (r = 1), m = 2, v = 1.9, beta = log 3, kappa = 0.5: target exp(-sum a (th-r)^2/2) lam^m e^(-lam ||D th||_1) pi_P4(lam).
+  #     The theta-marginal behaves like ||D th||_1^-(m - v/r) near 0 and E[lambda | theta] like 1/||D th||_1; v = 1.9 (proposal shape 0.1) keeps
+  #     the spike mild. Chain: P-MALA + Block 1c + P4 lambda MH + P4 ASIS; wrong control: lambda MH without the weight w.
+  set.seed(22); nn <- 3; ord <- 0L; mm <- nn - 1; sg <- 0.5; tt <- 0.3; cst <- ald_const(tt)
+  yy <- cumsum(rnorm(nn, 0, 0.3)); zz <- rexp(nn, 1 / sg); a <- 1 / (cst$t2 * sg * zz); r <- yy - cst$psi * zz
+  vv <- 1.9; bb3 <- log(nn); ell <- p4_floor(nn, ord, 0.5); lp3 <- p4_lprior_eta(nn, ord, vv, bb3)
+  # Reference: theta = c 1 + (0, d1, d1 + d2). Given d the level c is Gaussian (precision A = sum a), so it is integrated out exactly;
+  # (d1, d2) on a midpoint grid in t with d = s t^3, which clusters nodes at the ||D th||_1 = d -> 0 spike (where e^(-lambda ||d||_1) is
+  # far narrower than any uniform grid) and never puts a node at 0; the t^2 Jacobian makes the integrands bounded there.
+  Tn <- 400L; tg <- (seq_len(Tn) - (Tn + 1) / 2) / ((Tn - 1) / 2); dg <- 8 * max(1 / sqrt(a)) * tg^3; jg <- tg^2
+  D1 <- rep(dg, Tn); D2 <- rep(dg, each = Tn); Jd <- rep(jg, Tn) * rep(jg, each = Tn)
+  O <- cbind(0, D1, D1 + D2); A <- sum(a); mu <- as.vector((rep(r, each = nrow(O)) - O) %*% a) / A
+  lth <- -(as.vector((rep(r, each = nrow(O)) - O)^2 %*% a) - A * mu^2) / 2; SDg <- abs(D1) + abs(D2)
+  u <- seq(log(ell), log(1e9), length.out = 3000L); Z <- ZL <- ZE <- ZI <- ZP <- numeric(nrow(O))
+  for (uj in u) { w <- exp(mm * uj - exp(uj) * SDg + lp3(uj)); Z <- Z + w; ZL <- ZL + w * exp(uj); ZE <- ZE + w * uj; ZI <- ZI + w * exp(-uj); ZP <- ZP + w * (uj < log(2)) }
+  wt <- exp(lth - max(lth)) * Z * Jd; wt <- wt / sum(wt)
+  TH <- mu + O; m_ex <- colSums(TH * wt); s_ex <- sqrt(colSums(TH^2 * wt) + 1 / A - m_ex^2)
+  ref <- c(lam = sum(wt * ZL / Z), llam = sum(wt * ZE / Z), ilam = sum(wt * ZI / Z), p2 = sum(wt * ZP / Z))
+  P1 <- asis_projector(nn, ord + 1L, ord); Q1 <- null_basis(nn, ord); M2 <- 80000L
+  for (wrong in c(FALSE, TRUE)) {
+    set.seed(93); th <- r; lam <- 2 * ell; S <- matrix(NA, M2, nn); L <- numeric(M2); acc <- 0
+    for (i in seq_len(M2)) {
+      st <- pmala_step(th, yy, zz, lam, sg, 1.0, cst, ord, "curv", 0, iters = 300L, kappa = 3); th <- st$theta
+      th <- null_gibbs_step(th, a, r, Q1)
+      s3 <- p4_lambda_step(lam, mm, sum(abs(diff(th))), nn, ord, vv, bb3, ell, wrong_w = wrong); lam <- s3$lambda; acc <- acc + s3$accept
+      as_ <- asis_step(th, lam, a, r, 0, 0, P1, ord, lprior = lp3, eta_lo = log(ell)); lam <- as_$lambda; th <- as_$theta
+      S[i, ] <- th; L[i] <- lam
+    }
+    S1 <- S[-(1:5000), ]; L1 <- L[-(1:5000)]
+    m1 <- colMeans(S1); se1 <- apply(S1, 2, bm_se); s1 <- apply(S1, 2, sd); se_s1 <- apply(S1, 2, function(v) bm_se((v - mean(v))^2)) / (2 * s1)
+    fs <- list(lam = L1, llam = log(L1), ilam = 1 / L1, p2 = as.numeric(L1 < 2)); zl <- sapply(names(fs), function(f) abs(mean(fs[[f]]) - ref[[f]]) / bm_se(fs[[f]]))
+    zz_ <- c(max(abs(m1 - m_ex) / se1), max(abs(s1 - s_ex) / se_s1), zl)
+    cat(sprintf("   joint %-7s | lambda acc %.2f | max |mean z| %.2f | max |sd z| %.2f | E lam %.3f vs %.3f, E log lam %.4f vs %.4f, E 1/lam %.4f vs %.4f, P(lam<2) %.4f vs %.4f | lambda z %s\n",
+                if (wrong) "WRONG" else "correct", acc / M2, zz_[1], zz_[2], mean(L1), ref[["lam"]], mean(log(L1)), ref[["llam"]], mean(1 / L1), ref[["ilam"]],
+                mean(L1 < 2), ref[["p2"]], paste(sprintf("%.2f", zl), collapse = "/")))
+    if (!wrong) stopifnot(max(zz_) < 4) else stopifnot(max(zz_) > 8)
+  }
+  invisible(TRUE)
 }
 
 # ---- Main --------------------------------------------------------------------
@@ -829,7 +932,8 @@ fit <- gibbs_pmala_aug(dat$y, tau, order, a0, b0, a_sigma, b_sigma,
                        mh = mh_correct, adapt = adapt_delta, init = theta_init, warm = warm_sweeps, gamma_warm = gamma_warm,
                        K = K_theta, asis = asis_lambda, tol = admm_tol,
                        prior_scale = prior_scale, cmap = FALSE, kappa = kappa_metric, adapt_all = adapt_all, asis_q = asis_q, block = block_theta, block_mode = block_mode,
-                       hyper = hyper_lambda, h_alpha = hyper_alpha, h_beta = hyper_beta, b_init = b_init, null_gibbs = null_gibbs)
+                       hyper = hyper_lambda, h_alpha = hyper_alpha, h_beta = hyper_beta, b_init = b_init, null_gibbs = null_gibbs,
+                       p4v = p4_v, p4kappa = p4_kappa, p4beta = p4_beta)
 
 est  <- colMeans(fit$theta)
 lo   <- apply(fit$theta, 2, quantile, 0.025); hi <- apply(fit$theta, 2, quantile, 0.975)
@@ -837,6 +941,7 @@ post <- (gibbs_burn + 1):gibbs_iter
 res <- data.frame(
   baseline = baseline_id, noise = noise_id, tau = tau, n = n, seed = seed, metric = metric, kappa = kappa_metric, prior_scale = prior_scale, a0 = a0, b0 = b0,
   hyper_lambda = hyper_lambda, hyper_alpha = hyper_alpha, hyper_beta = hyper_beta, null_gibbs = null_gibbs,
+  p4_v = p4_v, p4_kappa = p4_kappa, p4_floor = fit$p4_floor %||% NA, p4_beta = fit$p4_beta %||% NA, lambda_acc = fit$lambda_acc %||% NA,
   theta_init = theta_init, warm_sweeps = warm_sweeps, admm_iter = admm_iter,
   mh_correct = mh_correct, adapt_delta = adapt_delta,
   mse = mean((est - dat$truth)^2), mad = mean(abs(est - dat$truth)),
