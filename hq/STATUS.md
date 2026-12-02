@@ -18,6 +18,7 @@ Kept by the HQ scribe. Last updated: 2026-12-02, after commit 800c91a. Every lin
 - Rulebook: 13 items in `OWNER_RULES` §8 await HQ's confirm or drop (2026-12-02).
 - Push state: by the local `origin/main` ref, only `800c91a` is unpushed (2026-12-02). That ref suggests `8e69a59` is already on origin. HQ to confirm.
 - Uncommitted in `hq/OWNER_RULES.md`: an HQ edit adding a goals table (G1 and others), 2026-12-02. The scribe has not touched it.
+- 2026-12-02 · HQ Astra audit (`hq/audit_2026-12-02/astra.md`, not yet committed): release verdict "hold the empirical headline and the SPod posterior claim until two checks pass". Two BLOCKERs: the interior competitor rows (Tables 1–2) have lost their data lineage; the SPod curves are a finite run with unresolved trend mixing (median R-hat 3.0–4.1). One MAJOR: the metric cap is active in the SPod fits. Engineering and Writing to answer in their own logs.
 
 ## Theory (T-11 and T01–T10), 2026-12-02
 
