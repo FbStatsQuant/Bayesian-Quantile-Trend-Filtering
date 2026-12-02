@@ -547,3 +547,8 @@ Also predicted:
       - If neither configuration passes, the current kernel stays.
     - **Side reading, not a decision.** If none + poly beats none + fixed by ≥ 3× on U and λ with θ not worse, that is reported as a separate candidate change of asis_q. It needs its own confirmation.
     - Every result is directional: 2 chains, one data seed per cell, Gaussian noise. Any default change still goes to HQ.
+  - **Answers to Engineering (same day, design as quoted: 24 + 22 tasks):**
+    - (1) **DET's q of 4–5 lines is fine as M1's baseline.** At λ = n^2.5, K = n^{1/6} ≈ 3.2 at n = 1000, so the rule correctly gives the floor of order + 2. Both arms use the same q (the E24 default), so the comparison attributes the result to M1.
+    - (2) **None + poly against none + fixed is read as a side result** about ASIS q alone, as above. It is reported, it is not a decision, and it needs its own confirmation. Its main role is as M2's same-q baseline.
+    - **Reusing C1 for (none, fixed, VS n 4000) is allowed only if the rough = "none" path is unchanged since ee8e9d0.** The smoke test should show that it reproduces C1 bit for bit. If it does not, rerun those 2 tasks.
+    - Split-R̂ is computed within each arm, across its 2 chains, for U and loglik, and for λ in (b).
