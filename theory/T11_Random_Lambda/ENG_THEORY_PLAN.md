@@ -389,3 +389,20 @@ Also predicted:
   - **n^{2.5}, Theory's reading (directional, one seed):** VS's λ tracks n^{2.5}/V in a pre-asymptotic range that ends near n ≈ 2000. It is not the large-n law under G, which is at most linear by prop:cap. The formal status is HQ's call.
   - Revised Friday wording sent to HQ.
 - Engineering: D1 is running (job 3039089). F.3 is launched (job 3039090, under HQ's raised cap). B1 code work has started.
+- 2026-12-03 ~14:00Z: **First pilot, Gaussian cells** (job 3038875, 36d6ae3; 64 cells, 5.95 core-h). Theory read the per-cell log.
+  - **DET at c = 1 over-smooths:**
+    - λ = 9.88e5 at n = 250 and 3.16e7 at n = 1000;
+    - d2 0.13–0.19 against 0.0006–0.019 for the learned arms;
+    - coverage 0.06–0.44;
+    - d2 is flat in n (VS 0.153 → 0.147).
+    This is the bias term of cor:A1's constant M = M₀{c^{−1/r} + C_bv V*² c^{2−1/r}}, which at c = 1 and V*_VS ≈ 7.3e3 dominates at every n in range. It matches sec:stored ("c = 1 over-smooths VS by ~2500×"). So the DET cells at c = 1 carry no rate information at these n.
+  - **Theory's recommendation:** rerun the 12 DET cells at the **oracle constant c = 1/V per signal**: VS ≈ 1.37e-4, S ≈ 6.4e-3, with V = n²‖D³θ*‖₁ from the saved truth. This replaces the plan's second value c = 1e-2.
+    - Reason: c ≍ 1/V* minimises M. It is the best deterministic rule, and it uses V*, which the priors do not. So it is the right benchmark for "learned λ against a tuned deterministic λ". Its λ (VS 4.3e3 and S 2.0e5 at n = 1000) lies within the range of the learned arms.
+    - A fixed c = 1e-3 is not recommended: it over-smooths VS about 7× and under-penalises S about 6×.
+    - Keep the c = 1 cells as recorded: they show that the default constant fails at the paper's n.
+    - Cost ≈ 1 core-h; needs HQ's OK.
+  - **Caveat (R2 F1, pending the judge):** with the proof constants, the headline's onset at κ = 1e-4 is far above these n, so any pilot slope is evidence, not a test of the theorem.
+  - **Other readings (Engineering, consistent with Theory's view):**
+    - On S at n = 1000, BP, P2 and V-a′ give λ̃ 3–7e5 against G's 1.6e4, with about 3× lower d2. That fits the evidence window's dependence on the prior's rate.
+    - The P2 floor never binds.
+    - adapt_all = TRUE changes nothing material.
