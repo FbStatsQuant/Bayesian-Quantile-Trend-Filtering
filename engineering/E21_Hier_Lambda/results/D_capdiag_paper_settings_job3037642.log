@@ -1,0 +1,13 @@
+# Cap diagnostic with the published settings (adapt_all = TRUE, paper priors): E-14 S Beta tau=.05 seed 1 (n=500, b0=5e-4) and VS Normal tau=.5 seed 1 at n=4000 (b0=1e-3); cap (cf=0) vs cap fix (cf=1); recovered sampler 73dd7d4, runner capdiag_run.R (32548eb). NOTS array 3037642.
+# Slurm: S cap 2:49 CPU, S fix 4:37, VS4000 cap 20:45, VS4000 fix 37:03 (1.08 core-h total); MaxRSS 0.61-2.79 GB.
+S_Beta_t05_s001 cf=0 | 148 s | acc 0.503 | delta 0.00923 | lambda~ 2.75e+04 | theta ESS thin med 16.2 p05 7.9 | full med 18 p05 9 | ||Dth|| ESS 445 | lambda ESS 552 | mse 0.000106
+S_Beta_t05_s001 cf=1 | 257 s | acc 0.499 | delta 0.0965 | lambda~ 2.83e+04 | theta ESS thin med 666.0 p05 384.8 | full med 3355 p05 1945 | ||Dth|| ESS 3150 | lambda ESS 3013 | mse 7.24e-05
+VS_Normal_t50_s001_n4000 cf=0 | 1172 s | acc 0.505 | delta 0.000671 | lambda~ 5.02e+04 | theta ESS thin med 5.8 p05 2.0 | full med 10 p05 3 | ||Dth|| ESS 685 | lambda ESS 807 | mse 0.00343
+VS_Normal_t50_s001_n4000 cf=1 | 2148 s | acc 0.505 | delta 0.0228 | lambda~ 4.64e+04 | theta ESS thin med 74.6 p05 31.4 | full med 119 p05 51 | ||Dth|| ESS 272 | lambda ESS 354 | mse 0.0022
+# Shift test (capdiag_shift.R, job 3037821; each arm's own band sd):
+S_Beta_t05_s001 | n 500 | ESS cap 18 fix 3355 | shift/bandwidth med 0.047 p95 0.167 max 0.196 | MC z med 0.83 p99 2.81 max 2.86 | share z>3 0.0000 (Gaussian 0.0027) | bandwidth ratio fix/cap med 1.065 | mse cap 0.000106 fix 7.24e-05 | cover cap 0.938 fix 0.948
+VS_Normal_t50_s001_n4000 | n 4000 | ESS cap 10 fix 119 | shift/bandwidth med 0.144 p95 0.462 max 0.652 | MC z med 2.33 p99 8.61 max 10.59 | share z>3 0.3822 (Gaussian 0.0027) | bandwidth ratio fix/cap med 1.944 | mse cap 0.00343 fix 0.0022 | cover cap 0.561 fix 0.902
+# Shift test, fix-arm sd for both (job 3037912):
+S_Beta_t05_s001 | z using the FIX arm's sd for both: med 0.77 p99 3.79 max 3.89 | share z>3 0.0480 | shift in fix-sd units med 0.182 max 0.915
+VS_Normal_t50_s001_n4000 | z using the FIX arm's sd for both: med 1.28 p99 5.68 max 6.12 | share z>3 0.1800 | shift in fix-sd units med 0.422 max 2.015
+# Verdict: VS n=4000 fails HQ's no-material-shift condition (b); the lambda-vs-n study was not submitted.
