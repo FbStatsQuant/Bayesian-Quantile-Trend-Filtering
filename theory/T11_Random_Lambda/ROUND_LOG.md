@@ -270,3 +270,10 @@ Sol never rules on correctness and never replaces the Fable judge.
     - Ne3's advisory is adopted.
 - **~16:10Z: R4 adviser phase for R2 started.** Task: `rounds/R2/PROPOSAL_TASK.md`, on the base `rounds/R2/base/WRITEUP_671e0c6.tex`. It covers Fixes 1–11, H2, H3, and quoted empirical status updates (pilot, DET at c = 1 against the oracle arm, F.3, V-e), with no n^{2.5} correction. The Fable and Astra advisers each write a blind proposal. Then Sol rates the divergence, then unification, then R3.
 - HEADLINE_STATEMENT_TENTATIVE.md was updated with the F1 onset caveat and the Fix 8 wording.
+- **~17:30Z: both blind R2 proposals are in.**
+  - **Astra:** 126 pp, 288c86a. All fixes made; lem:grow(c) PROVED (pre-review); VS's B_S left uncomputed.
+  - **Fable:** 135 pp, 51f5661; 0 errors and 0 warnings. All fixes are recorded in its App. D.
+    - Fable confirmed the judge's ‖f‴‖₂ ≈ 1.95e4 for VS by hand, so row (a)'s onset does not bind on VS at κ = 1e-4.
+    - The interval wording of Fix 8 occurred in 11 places.
+    - The new lem:grow(c) shifted the old (c),(d) to (d),(e). The head keeps (c) as tasked; references to the old letters in older files are historical.
+  - **The standing Sol is briefed** for the R2 divergence check, writing `rounds/R2/divergence_sol.md`.
