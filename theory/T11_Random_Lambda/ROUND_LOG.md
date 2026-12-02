@@ -156,3 +156,14 @@ Sol never rules on correctness and never replaces the Fable judge.
   - N9's "does not yet bind at the paper's sizes" is now also PROVISIONAL. It is a heuristic comparison of rates without constants, read alongside the stored λ.
   - N2's κ ≲ 3/V* stays PROVISIONAL.
   - A second steer went to the Fable adviser.
+
+### R1 reviews: all three in (2026-12-02 ~23:00Z)
+
+| Reviewer | File | Claims | Verdict on the headline results |
+|---|---|---|---|
+| Astra | `rounds/R1/review_astra.md` | 6: 0 fatal, 2 major, 4 minor | The core inequalities stand. Majors: L2 is not necessary in general (a mixture prior under exact ALD); B1's same-law fixed-σ contrast holds for every floored prior at the polynomial truth. |
+| Fable | `rounds/R1/review_fable.md` | 5: 0 fatal, 2 major, 3 minor | AL and A2L hold as displayed (independent re-derivation). Majors: "oracle-free" in A2L(ii) only moves the noise constants into an onset of about 2.6e11 (≈ HQ N4); cor:A2's PROVED (L4a) branch is vacuous under its own density hypothesis. |
+| Neon | `rounds/R1/review_neon.md` | 4: 0 fatal, 2 major, 2 minor | AL and A2L hold as displayed. Majors: cor:A2's vacuous (L4a) branch (same as Fable's); the Summary's row (b) omits κV* ≤ 1/4 (≈ HQ N2). |
+
+- **Headline:** no reviewer found a fatal error or a broken theorem in the core subset.
+- **Next:** the standing Fable judge rules on all three (`rounds/R1/rulings.md`), with the R0 and HQ N/S lists as "already known".
