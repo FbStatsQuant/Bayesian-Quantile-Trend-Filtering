@@ -295,3 +295,4 @@ Also predicted:
   - **The n^{2.5} recollection** would be slope 2.5, which prop:cap excludes asymptotically under G.
   - A measured slope near 3/4 confirms the reading. A slope near 2.5 would contradict prop:cap and must be flagged to Theory.
   - n^{2.5} stays OPEN until this lands (HQ).
+- 2026-12-03 ~04:40Z: F.3 is costed: 24 fits, ≈2.3 core-h. Theory approves σ* = 0.118. At τ = .5 the ALD is Laplace with scale 2σ*, so its sd is 2√2σ* ≈ 0.334, which equals the mean sd 1/3 of the paper's Gaussian design, (1 + u²)/4 on [0, 1]. The truth is the VS/S baseline (the ALD median), with raw λ.
