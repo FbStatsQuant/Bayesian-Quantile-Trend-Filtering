@@ -76,3 +76,4 @@ The head's comparison, as sent to HQ:
     - F4 FALSE for the C/(nR_n) tail under (M): one outlier with probability ~1/(2d_r).
     - Radius-only under (M) with a vanishing tail: OPEN at the 2-try cap.
   - Ledger statuses moved: two E5 sub-items went OPEN → FALSE.
+- 2026-12-02: Sol role tightened (Felipe via HQ). Sol judges divergence of CLAIMS only, never correctness or which proposal is right. Its output is never cited as evidence. All math judgment stays with Fable and Astra. Added to the ledger §Merge gate with a verbatim Sol brief template.

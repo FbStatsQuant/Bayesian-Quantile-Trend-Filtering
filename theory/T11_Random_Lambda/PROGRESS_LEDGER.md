@@ -129,6 +129,15 @@ The gate fires whenever Fable and Astra each produce their own proposals that mu
 4. **The divergence rule still applies.** A contradiction about truth goes to the council as a disputed item and is never settled by discarding. A choice about what ships or what is claimed goes to HQ, and Felipe decides.
 5. **Logging.** Each gate is logged here and in ROUND_LOG: the Sol verdict, the path taken, and anything discarded with its reason.
 
+**Sol role limits (Felipe via HQ, 2026-12-02, binding):** "Sol 6.2 job is only to judge how divergent they are, the math is way too complicated and I only trust either Fable or Astra with it."
+- Sol compares only what each proposal CLAIMS: the main theorem, the prior, the assumptions and the proof route, and where these overlap or differ. If one proposal states something true and the other states it false, Sol records that they say opposite things and does not say which is right.
+- Sol never judges whether a proof, lemma, step or constant is correct, never recommends a proposal on the math, and never edits anything.
+- Sol output is never cited as evidence about correctness: not here, not in ROUND_LOG, not to the council.
+- All mathematical judgment stays with Fable and Astra (the advisers, the CW unifier, the reviewers and the judge). Any discard on mathematical grounds is decided by the CW Fable, never by Sol.
+
+**Sol brief template (used verbatim in every gate):**
+> You are the divergence checker for two proposals. Your ONLY job is to say how far apart they are, as MERGEABLE or TOO DIVERGENT, with one paragraph of reasons. Compare only what each proposal CLAIMS: the main theorem, the prior, the assumptions and the proof route. Say where these agree, where they differ, and where one asserts something the other denies; in that case record that they say opposite things and do NOT say which is right. Do NOT judge whether any proof, lemma, step or constant is correct. Do NOT recommend either proposal on mathematical grounds. Do NOT edit any file except your output file rounds/R<k>/divergence_sol.md. Read ~/.config/bvs-hq/owls/POLICY.md; no compute.
+
 **Scope note (confirmed by HQ 2026-12-02).** Round 1 is exempt. The gate also fires when both advisers produce separate fixes to the same council finding. That covers the A1/A2 drafts, Fable's merge and Astra's audit, plus the R0 finalise and the A2e/A2f fold-ins, which are single-author additions folded into the existing merge and are not competing proposals.
 
 | Gate | Round | Proposals | Sol verdict | Path | Discarded (reason) |
