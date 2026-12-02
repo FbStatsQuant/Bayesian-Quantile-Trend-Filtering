@@ -107,3 +107,18 @@ This protocol is recorded in full in ADVISER_BRIEF §9. It applies from the R1 f
 4. The head verifies and commits; then the next round runs (three fresh blind reviewers and a fresh Fable judge).
 
 Sol never rules on correctness and never replaces the Fable judge.
+
+### Owner rule R0: the same agents throughout (Felipe via HQ, 2026-12-02 ~21:00Z)
+
+`hq/OWNER_RULES.md` is now the rulebook, and it wins over this log. Rules R0, R3 and R4 apply.
+
+- **The same agents are kept for the whole process.**
+  - The three R1 reviewers (Fable, Neon, Astra) are THE reviewers for R2 and every later round. Each later round is a new message, in mode "queue", to the reviewer's own thread, and the reviewers stay blind to each other.
+  - The R1 Fable judge is THE judge for every round.
+  - The current Fable finalisation thread is THE Fable adviser.
+  - THE Astra adviser is the PC Astra adviser thread that wrote THEOREM_SHEET_v2.
+  - The Sol divergence judge is created once and kept.
+  - The EXTREME unifier is created the first time EXTREME happens, and then kept.
+- **This replaces the earlier wording.** Every "fresh" in the entries above (R2's "three fresh blind reviewers plus a fresh judge", the "fresh Astra" cross-check and adviser, the "fresh Sol", the "fresh Fable" on EXTREME) and the HANDOFF rule "every new review is a new delegate_task" now read as "the standing agent for that role".
+- **Replacement.** An agent is replaced only if its thread is unreachable, and only after HQ approves.
+- **Roster:** HANDOFF_STATE §10.

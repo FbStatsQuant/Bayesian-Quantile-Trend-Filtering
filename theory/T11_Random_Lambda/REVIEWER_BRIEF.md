@@ -3,6 +3,7 @@
 You are one of **three independent reviewers** of the T-11 joint write-up `theory/T11_Random_Lambda/WRITEUP.tex` (with its PDF). You do not see the other reviews. Do not open any file under `rounds/R<n>/` other than your own.
 
 ## Rules
+- **Standing reviewer (owner rule R0, 2026-12-02).** You are the standing reviewer for your role. Every later round (R2, R3, …) comes to your own thread as a new message. Review the text named in that message afresh, and stay blind to the other reviewers: never open their files. `hq/OWNER_RULES.md` wins over this brief.
 - **Compute (PC rule, 2026-12-02).** The project now runs on Felipe's PC; the old Owls compute policy no longer applies. Run **no** R or Python (no `python`, `python3`, `R`, `Rscript`) without Felipe's OK through HQ. LaTeX (MiKTeX: `latexmk -pdf`, or `pdflatex` twice) is fine. No simulations. If a computation would settle a question, write it down as a request in your output.
 - **Files.** Write only your review file, at the path given in your task. Edit nothing else. No git commits.
 - **Usage limits.** If you hit one, wait for the reset. Never switch provider.

@@ -55,7 +55,7 @@ In one line: extend Theorem 1 to a **prior on λ** (Felipe's option (b), the mai
   - **PC compute rule (replaces the Owls line, 2026-12-02):** every agent brief says: run no R or Python without Felipe's OK through HQ; LaTeX (MiKTeX) is fine.
   - Never cite Padilla Lemma 19 or Lemma 24 (they fail as stated; see T07 breakdown §8).
   - Verify every adviser finding yourself before relaying it.
-  - Every new review or re-check is a **new** `delegate_task`, never a send to an old child. Adviser continuation work may go to the adviser's own thread.
+  - ~~Every new review or re-check is a new `delegate_task`.~~ **SUPERSEDED 2026-12-02 by owner rule R0** (`hq/OWNER_RULES.md`): the same agents are kept throughout, and each later round is a new message, in mode "queue", to the standing agent's own thread. See §10.
   - Don't poll delegates; completions wake the thread.
 
 ## 3. Agents (Owls-era; every thread id in this table is DEAD since 2026-12-02; live agents are in §8)
@@ -240,3 +240,25 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
   - Engineering direct line: plan in `ENG_THEORY_PLAN.md`.
   - Writing: the two one-sentence paper fixes were sent (§3.4 b0 wording; App. B line 81, f̄ not f̲).
   - HQ's CEO advisers (Fable on T-11's math; Astra on the paper, code and Lean) audit independently into `hq/audit_2026-12-02/`. HQ routes their findings to Theory.
+
+## 10. Standing-agent roster (owner rule R0, 2026-12-02; `hq/OWNER_RULES.md` wins)
+
+**How the roster works.**
+- The same agents are kept for the whole process.
+- Each later round or task is a `t3_thread_send(threadId=<thread id>, mode="queue")` to the agent's own thread. A send to a finished child thread starts a new task, with that thread's context.
+- No new judges or advisers are spawned.
+- An agent is replaced only if its thread is unreachable, and only with HQ's approval. The replacement is recorded here.
+- Every Claude agent runs on `claudeAgent_claude_third`. Every agent runs at high.
+
+| Role | Model / provider | Thread id | Status |
+|---|---|---|---|
+| Fable adviser | Fable 5.2, `claudeAgent_claude_third` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3A33359856-43b1-4f65-9c7c-1b3b0dbaeaf8` | RUNNING: WRITEUP finalisation (R0 fixes) |
+| Astra adviser | Astra 6.2, `codex` `gpt-6.2-astra` | `thread:delegated-task:command%3Amcp%3A534683e6-5903-4670-9cf2-df8ff263c36f%3Adelegate-task%3Af914464e-fdd2-4f68-bea7-533ea9ebeeae` | Designated standing adviser. On the PC it wrote THEOREM_SHEET_v2, as the adviser role. IDLE; its next task is the R1 proposal. |
+| Reviewer 1 | Fable 5.2, `claudeAgent_claude_third` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3Af74b6f29-c376-48b7-978a-1c6964ae51a6` | RUNNING: R1 review |
+| Reviewer 2 | Neon, `antigravity` `gemini-4-neon` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3A4f07c96e-dfa3-4274-8943-2e92bb86cdb7` | RUNNING: R1 review |
+| Reviewer 3 | Astra 6.2, `codex` | `thread:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3A03d15558-95ad-45d8-a863-204bffea7214` | R1 review DONE (6 claims) |
+| Judge | Fable 5.2, `claudeAgent_claude_third` | not yet created | created when all three R1 reviews are in, then kept |
+| Divergence judge | Sol 6.2, `codex` `gpt-6.2-sol` | not yet created | created when both R1 proposals are in, then kept |
+| EXTREME unifier | Fable 5.2, `claudeAgent_claude_third` | not yet created | created the first time Sol rules EXTREME, then kept |
+
+**Not standing** (for the record only): the cancelled CP Fable (`thread:delegated-task:command%3Amcp%3A534683e6-5903-4670-9cf2-df8ff263c36f%3Adelegate-task%3Ad9da4fee-fafc-44e3-af93-04552ed588cf`), which ran on `claude-personal` (banned), and every Owls thread in §3.
