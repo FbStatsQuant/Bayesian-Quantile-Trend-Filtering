@@ -48,6 +48,7 @@ Negative results ("X fails", with a proof) are positive items. Their status is t
 | E5 (k too high, A/B + (M), tail C/(nR_n)) | the full expected-tail form | Y | FALSE (A2f F4; (M) allows a tail of order 1/d_r at any truth) | pre (A2f) | – |
 | E5 (k too high, A/B + (M), radius MR_n, vanishing tail) | remaining question | Y | OPEN, closed at the cap: 2 tries (A2e, A2f), no third without HQ. Obstruction: lem:local needs V* at the working order | pre (A2f) | 2 |
 | E6 | exact sampler conditionals | Y | DRAFTED | pre | 0 |
+| PAPER_STATEMENT.tex | compact main-text block (assumptions → prior → verification → theorem + corollary + remark), about 2 pp | Y | not started (Fable, after the fold-in) | pre | 0 |
 | E7 | arbitrary ψ priors without dilation | S | OPEN | pre | 1 |
 | E8 | one prior with both certificates over all margins | S | FALSE (proved) | pre | – |
 

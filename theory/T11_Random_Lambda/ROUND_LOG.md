@@ -77,3 +77,4 @@ The head's comparison, as sent to HQ:
     - Radius-only under (M) with a vanishing tail: OPEN at the 2-try cap.
   - Ledger statuses moved: two E5 sub-items went OPEN → FALSE.
 - 2026-12-02: Sol role tightened (Felipe via HQ). Sol judges divergence of CLAIMS only, never correctness or which proposal is right. Its output is never cited as evidence. All math judgment stays with Fable and Astra. Added to the ledger §Merge gate with a verbatim Sol brief template.
+- 2026-12-02: Felipe on FORM, binding for the paper-facing deliverable: a compact PAPER_STATEMENT.tex (about 2 pp), Large Prior structure. Fable writes it after the fold-in. REVIEWER_BRIEF item 7 added; ledger row added.
