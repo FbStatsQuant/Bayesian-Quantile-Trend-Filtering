@@ -354,3 +354,10 @@ Sol never rules on correctness and never replaces the Fable judge.
     - It applied the judge's §4 notes at l.521, 694 and 1460.
   - **Astra:** 144 pp; every displayed block unchanged.
   - **Sol is briefed,** with the P12(d) difference flagged.
+- **~06:00Z (12-04): Sol's R5 verdict: COMPATIBLE** (b90ed3c; 9 LOW, 4 COMPATIBLE). Both proposals narrow displayed prop:P12(d) the same way. The own sweeps differ: 11 edits unique to Fable and 28 unique to Astra.
+  - **The head's rulings:**
+    - P12(d) reads "with V* ≤ V̄ (the class of Theorem 1)";
+    - take the union of both sweeps, each edit checked against its displayed statement;
+    - on shared lines, use the more exact wording;
+    - consolidate the L2, (M) and O4 wording.
+  - The Fable adviser is briefed to unify. R6 follows.
