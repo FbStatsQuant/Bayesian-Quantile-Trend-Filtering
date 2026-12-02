@@ -1,7 +1,7 @@
 # Exact moves for the roughness / λ direction (G2) · Theory draft · PRE-REVIEW
 
 Requested by HQ on 2026-12-03, after the VS n = 4000 shift test (e8a6c0f) failed. This is a proposal only. Nothing is built or run until HQ approves.
-Status: Theory draft v0, sent to Engineering for a feasibility and cost check. The final version goes to HQ after their reply.
+Status: v1, final for HQ, costed by Engineering on 2026-12-03 ~09:40Z (§6). Nothing is built.
 
 ## 1. What the data say
 
@@ -21,6 +21,7 @@ Reading:
 - **Block 3:** the conjugate λ | θ draw (truncated for P1/P2).
 - **Block 3b, generalised ASIS** (`asis_step`, E-10). It holds p = Pθ fixed, where P projects onto a q-dimensional cubic-spline space S that contains the degree-≤k polynomials, and rescales v = θ − p with λ (θ → p + (λ/λ′)v). This is a 1-D slice draw. The default q grid is `"fixed"` = {10, 20, 40}, cycled one q per sweep, and **does not grow with n**.
 - Off by default: `block_step` (spline-subspace move), `line_sweep_c` (fix L, exact line draws on fixed smooth directions) and `null_gibbs`.
+- **The e8a6c0f n = 4000 diagnostic ran** with `asis_q = "fixed"` (q ∈ {10, 20, 40}), `block = 0`, **`line_q = 40` in the cap-fix arm** (0 in the cap arm), and adapted δ (`adapt_all = TRUE`, the published setting). E-10 never finished a large-n q calibration: it ran n = 500 and 2000, and n = 5000 did not complete. The line draws already move amplitude along the 40 smoothest directions at fixed λ, yet ‖Dθ‖₁ stays slow. That supports a single scale move on all of v as the complement.
 
 ASIS moves along λ·v = const, and the conjugate draw moves λ at fixed v. **No move changes the roughness amplitude at fixed λ**, and that is exactly the direction R2 shows to be slow.
 
@@ -44,13 +45,15 @@ where Q is the regularised upper incomplete gamma (Q ≡ 1 when there is no floo
 - **What it needs.** The closed-form λ marginal and log Q, which Engineering already uses in the job 3037870 IS weights. P4 has no closed form, so it keeps its current moves; P4 is gated anyway.
 - **Sanity check.** When q = k + 1 we have D p = 0. If also b* ≪ W, then log g₂ ≈ −a0 s − lik, so the **amplitude of the whole non-polynomial signal is set by the data alone**. That direction is not slow. The gain should come from a **large q**, where v is mostly prior-dominated roughness.
 
+**Placement and normaliser (confirmed with Engineering).** M1 and M2 use the z-conditional Gaussian likelihood Σ a(θ − r)²/2, so each leaves π(θ, λ | z, σ) invariant. They can therefore sit anywhere in the sweep; only the collapsed line draws must sit before the z refresh. Recommended position: after Block 1, before Blocks 3/3b, which are kept. A variant with the collapsed ALD likelihood Σ ρ_τ(y − θ(s))/σ is also exact, but it needs the z refresh afterwards. Try it only if E1 points to θ–z coupling. M2 uses the same A = a0 + m (the λ^m Laplace normaliser of θ | λ) and the same b* as Block 3.
+
 **Choice of q.** It should grow with n, so that the complement carries little signal. The candidate is the existing `asis_q_grid` rule `"n_prop"` = {n/50, n/25, n/12.5}, cycled. Cycling fixed projections on a deterministic schedule composes π-invariant kernels, so it stays exact. The `"fixed"` default {10, 20, 40} probably leaves signal in v at n = 4000, which pins the existing ASIS move through the likelihood.
 
 **M3 · Local amplitude moves** (optional, only if needed). M1 restricted to windows: θ ↦ θ + (e^s − 1)·1_window·v, Jacobian e^{s·|window|}, with an exact MH or slice draw. Use these only if D2 shows the slow mode is spatially local rather than global.
 
 ## 4. Sequence (each step needs HQ's OK for compute)
 
-- **D0 · Zero build.** Rerun the n = 4000 λ-learned diagnostic with `asis_q = "n_prop"`, which is already implemented and was tested in test 6b. This shows how much of the λ/U problem a q that grows with n removes on its own.
+- **D0 · Zero build (HQ-APPROVED).** Rerun the n = 4000 λ-learned diagnostic with `asis_q = "n_prop"` (q = 80/160/320), which is already implemented and was tested in test 6b. **Match e8a6c0f in everything except q**, including `line_q = 40`. HQ's order says δ frozen, but e8a6c0f adapted δ, so a frozen-δ D0 changes two things at once. Theory recommends `adapt_all = TRUE` for D0 so that q is the only change (HQ to confirm). This shows how much of the λ/U problem a q that grows with n removes on its own.
 - **D1 · Diagnostic.** n = 4000 with λ fixed at the fix arm's posterior median. This separates n-scaling of θ mixing from λ coupling.
 - **B1 · Build M1 and M2.** About 40 lines that reuse `asis_step` and `rtgamma_lower`. Exactness tests:
   - small n (6–8) with a fixed basis (the `asis_projector(basis = …)` hook), against the refcheck-style sharp IS reference (θ from its exact Gaussian factor, λ in closed form);
@@ -66,3 +69,18 @@ where Q is the regularised upper incomplete gamma (Q ≡ 1 when there is no floo
 - These are sampler changes only. All T-11 theorems concern the posterior, so exact moves do not touch them.
 - Whether published results are rerun is HQ's decision (G2).
 - The expected gains are a hypothesis from the mechanism in §1, not a computation.
+
+## 6. Engineering's costing (2026-12-03 ~09:40Z)
+
+| Item | Code | Compute | Needs |
+|---|---|---|---|
+| D0: n = 4000, `n_prop` | none | ≈ 0.65 core-h | HQ-approved |
+| D1: n = 4000, λ fixed at the posterior median (≈ 4.6e4) | none | ≈ 0.6 core-h | HQ OK |
+| B1: M1 (≈ 25–35 lines) + M2 (≈ 40 lines), with small-n IS exactness tests and WRONG controls | ≈ 0.5 day | ≈ 0.1 core-h | HQ OK |
+| E1: efficiency at n ∈ {1000, 4000}, VS, current kernel against M1/M2 | none beyond B1 | ≈ 2–3 core-h (one chain per arm and n; estimate) | HQ OK after B1 |
+
+- **Overhead per sweep:** each slice draw makes about 5–10 O(n) evaluations, against 150 ADMM iterations in P-MALA, so roughly +3–8% per sweep.
+- **Theory's recommendation:**
+  1. Run D0 now, matched to e8a6c0f.
+  2. Approve D1 together with B1, so the build is justified by evidence: D1 says whether θ mixing degrades with n at fixed λ, and B1 is cheap and fully tested before any use.
+  3. Decide on E1 after D0, D1 and B1.
