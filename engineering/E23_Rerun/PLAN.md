@@ -13,7 +13,7 @@ HQ has decided the sampler version: the cap fix is IN, and δ is frozen after bu
   - (1) Add P1/P2 to both samplers.
   - (4) Write the missing generators.
   - (3) Freeze the sampler commit and set the gates: 2 chains on a 10% subset of each campaign, plus a θ-ESS floor on every fit.
-- Row 3b (six-level VS joint run): Writing confirms whether the paper cites it separately from row 3. If not, it is dropped.
+- Row 3b (six-level VS joint run): **DROPPED** (2026-12-02). Writing confirmed that no number in the current paper comes from it; the joint rows and crossings of Tables 3–4 are the October 7 run, which row 3 reruns.
 - Rows 6 (air) and 7 (SPod): **held, owner decision deferred (12-02)**. Felipe will decide later, after the theorem and the interior rerun are done; both rows stay in the plan until then.
 - New finding, 2026-12-02 (cap diagnostic, `engineering/E21_Hier_Lambda/results/D_capdiag_paper_settings_job3037642.log`): at VS n = 4000 the cap fix gives only about 12× the θ ESS, 119 per 20k draws. The ‖Dθ‖₁ and λ ESS do not improve. Rows with n ≥ 2000 may need longer chains or a better roughness move; size them from a mixing pilot before costing.
 
@@ -33,7 +33,7 @@ Sources: HQ requests of 2026-12-02; Adviser F audit `hq/audit_2026-12-02/fable.m
 | 1c | Tables 1, 2, 10, 11, interior, COMPETITOR rows (Astra finding 1, blocker) | First, try to recover the October per-seed competitor arrays and data hashes. If recovery fails, refit ADMM (eBIC grid), Onizuka Laplace and Onizuka HS on the E-14 seeds, and publish paired metrics with denominators and solver failures | none for competitors in the repo | ≈ 150–250 (estimate, no measurement: ADMM ~1 min per fit, Onizuka 8k sweeps ~1–2 min per fit; pilot first) |
 | 2 | Tables 3, 4 (individual rows) and 12, 13 (individual crossings) | 3,600 individual fits, τ .90–.99, the same grid. The published runs used 10k/3k at target .55; the rerun aligns with the interior settings | E-15: 162 | ≈ 280 |
 | 3 | Tables 3, 4 (joint rows) and 12, 13 (joint crossings) | 600 joint fits: VS, S × 3 noises × 100, six levels fitted, four reported | Oct-7 joint run: 626 (≈ 67 min per fit) | ≈ 1,100 if the individual factor carries over; measure first |
-| 3b | Six-level VS joint run (`experiments/joint_upper_levels`) | Probably redundant with the VS half of row 3; Writing to confirm whether the paper cites it | 331 | ≈ 560, only if cited |
+| 3b | Six-level VS joint run (`experiments/joint_upper_levels`) | DROPPED: not cited by the paper (Writing, 2026-12-02) | 331 | 0 |
 | 4 | Table 5, Figures 1–2 (`scal_time`, `scal_breakdown`) (Astra finding 9, rank 7) | The original timing inputs are missing. Write a new benchmark on one documented NOTS node: time per sweep and θ ESS per second at n = 250–4,000. Replace the table and both figures | – | ≈ 2–5 |
 | 5 | Figures 4, 6, growth PMALA and LMS (Astra finding 9, rank 8) | The individual age-grouped sampler, the plotter and the LMS fits are missing. Write a generator, refit 5 levels × 2 sexes, refit LMS, and save the unrounded curves | joint growth fit ≈ 40 min per sex | ≈ 6–10 |
 | 6 | Table 6, Table 14, air simulation | 300 PMALA fits at the chosen prior; Laplace reused (per-seed records exist). The horseshoe has aggregates only, so a refit of 300 HS fits is needed for paired metrics. Air is excluded from TESTING by E0, but the paper reports it: Felipe decides between rerun and drop | E-18 | ≈ 25 PMALA + ≈ 10 HS |
