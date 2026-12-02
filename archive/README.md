@@ -9,6 +9,7 @@ Superseded material kept for the record. Heavy data is either archived on the PC
 | `scratch_2026/air_lap_previews/` | two page-render previews (`p17-17.png`, `p17nose-17.png`) from the Onizuka-Laplace air-simulation build, 2026-10-23 |
 | `nile_figures/` | the five `nile_*` figures (4 png and `nile_individual_sampler.pdf`) that no section of the paper includes; moved from `paper/figures/` on 2026-12-02 (HQ-organizer M1). The Nile data and the generators are not in the repo |
 | `scratch_2026/scalability/` | a `.tex.bak` placeholder (2026-09-16) and a compile log (2026-09-17) that sat in `experiments/scalability/`; moved 2026-12-02 (HQ-organizer M4) |
+| `pilots/` | small pilot runs at n = 500, seed 1 (default prior, individual, joint, lambda mixing); moved from `experiments/pilots/` on 2026-12-02 (HQ-organizer M2). The scripts name their own folder as `archive/pilots/`; they ran on Owls and are records. `engineering/E14_Inner_Rerun/DATA_MATCH.md` still quotes the old path inside a dated record |
 | `archived_campaigns.md` | index of the NOTS `~/projects/Quant_Reg` tree and the loose `/scratch/fb31` campaign files, archived to the PC on 2026-11-22 |
 
 Deleted without archive (throwaway): the NOTS array exercise (`Temp/NOTS_Exercise`; its pattern is in `engineering/E03_Repo_Organization/NOTS_EXERCISE_PATTERN.md`) and the extreme-table page previews.

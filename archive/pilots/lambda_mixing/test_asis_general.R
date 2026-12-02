@@ -3,7 +3,7 @@
 src <- "method/individual/Individual_Sampler_PMALA_Augmented.R"
 lines <- readLines(src); main_at <- grep("^# ---- Main", lines)[1]
 setwd(dirname(src)); eval(parse(text = lines[seq_len(main_at - 1)]), envir = globalenv()); setwd("../..")
-source("experiments/pilots/lambda_mixing/asis_general.R")
+source("archive/pilots/lambda_mixing/asis_general.R")
 load_prox_cpp(cpp_src)
 bm_se <- function(v, nb = 50) { b <- floor(length(v) / nb); sd(colMeans(matrix(v[1:(b * nb)], b, nb))) / sqrt(nb) }   # as in run_tests()
 set.seed(13); nn <- 4; ord <- 0L; mm <- nn - 1; a0_ <- 1; b0_ <- 0.5; sg <- 0.5; tt <- 0.3; cst <- ald_const(tt)

@@ -31,4 +31,4 @@ Convention: each experiment has a `results/` (or `summary/`) folder with small s
 | `joint_upper_levels/` | joint six-level package and run `VS_upper6_100seeds_Rdefaults_b001_20261002`; the 10.8 MB monitor log is on the PC (`MONITOR_LOG_POINTER.md`) |
 | `air_simulation/` | Brantley-style air-quality simulation: drivers, Onizuka-Laplace add-on |
 | [`scalability/`](scalability/README.md) | historical time-per-sweep benchmark and unused figures |
-| `pilots/` | small local pilot runs (n = 500, seed 1) |
+| (`pilots/`) | moved to `../archive/pilots/` on 2026-12-02 (HQ-organizer M2): small pilot runs (n = 500, seed 1) that no table or figure of the paper uses |

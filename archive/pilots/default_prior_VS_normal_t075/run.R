@@ -1,7 +1,7 @@
 # Single-seed diagnostic run of the individual Bayesian-PMALA sampler (Felipe, 2026-11-25).
 # Settings: order = 2 (k = 2, third differences), lambda ~ Gamma(1, 1e-5), sigma ~ IG(0.1, 0.1),
 # baseline VS, Normal noise, tau = 0.75, n = 500, seed 1; every other setting = the canonical sampler's settings block.
-# Run from the repo root:  owls_run -j 1 -- Rscript experiments/pilots/default_prior_VS_normal_t075/run.R
+# Run from the repo root:  owls_run -j 1 -- Rscript archive/pilots/default_prior_VS_normal_t075/run.R
 
 suppressPackageStartupMessages(library(coda))
 src     <- "method/individual/Individual_Sampler_PMALA_Augmented.R"
@@ -10,7 +10,7 @@ src     <- "method/individual/Individual_Sampler_PMALA_Augmented.R"
 lines <- readLines(src)
 main_at <- grep("^# ---- Main", lines)[1]
 setwd(dirname(src)); eval(parse(text = lines[seq_len(main_at - 1)]), envir = globalenv()); setwd("../..")
-out_dir <- "experiments/pilots/default_prior_VS_normal_t075"   # after the eval, which defines its own out_dir
+out_dir <- "archive/pilots/default_prior_VS_normal_t075"   # after the eval, which defines its own out_dir
 
 # Requested settings
 order <- 2L; a0 <- 1; b0 <- 1e-5; a_sigma <- 0.1; b_sigma <- 0.1

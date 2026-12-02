@@ -1,6 +1,6 @@
 # lambda-mixing variant runner (HQ, 2026-11-25). Same data and settings as ../default_prior_VS_normal_t075/run.R
 # (VS, Normal, tau 0.75, n 500, seed 1, order 2, lambda ~ Gamma(1, 1e-5), sigma ~ IG(0.1, 0.1)), with overrides.
-# Usage (repo root): owls_run -j 1 -- Rscript experiments/pilots/lambda_mixing/run_variant.R <name> [key=value ...]
+# Usage (repo root): owls_run -j 1 -- Rscript archive/pilots/lambda_mixing/run_variant.R <name> [key=value ...]
 #   keys: any setting of the canonical settings block (K_theta, asis_lambda, gibbs_iter, gibbs_burn, lambda_init, ...)
 #   plus chain_seed (RNG seed of the chain; the data seed stays 1).
 suppressPackageStartupMessages(library(coda))
@@ -10,13 +10,13 @@ if (any(sub("=.*", "", kv) %in% c("lamjump", "lamjump_s")))
 src  <- "method/individual/Individual_Sampler_PMALA_Augmented.R"
 lines <- readLines(src); main_at <- grep("^# ---- Main", lines)[1]
 setwd(dirname(src)); eval(parse(text = lines[seq_len(main_at - 1)]), envir = globalenv()); setwd("../..")
-out_dir <- "experiments/pilots/lambda_mixing/results"; dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+out_dir <- "archive/pilots/lambda_mixing/results"; dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
 order <- 2L; a0 <- 1; b0 <- 1e-5; a_sigma <- 0.1; b_sigma <- 0.1
 baseline_id <- "VS"; noise_id <- "Normal"; tau <- 0.75; seed <- 1; n <- 500L; chain_seed <- seed + 1000
 for (s in kv) { k <- sub("=.*", "", s); v <- sub("^[^=]*=", "", s); assign(k, eval(parse(text = v)), envir = globalenv()) }
 if (exists("asis_q") && asis_q > order + 1) {          # generalised ASIS: hold a q-dim cubic-spline part fixed (asis_general.R)
-  source("experiments/pilots/lambda_mixing/asis_general.R")
+  source("archive/pilots/lambda_mixing/asis_general.R")
   null_basis <- function(n, order) spline_basis(n, asis_q)
   asis_step  <- function(theta, lambda, a, r, a0, b0, Q, w = 1, max_steps = 30L) asis_step_g(theta, lambda, a, r, a0, b0, Q, order, w, max_steps)
 }
