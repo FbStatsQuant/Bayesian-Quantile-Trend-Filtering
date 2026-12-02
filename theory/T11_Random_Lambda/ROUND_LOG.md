@@ -197,3 +197,8 @@ Sol never rules on correctness and never replaces the Fable judge.
   2. Sol rates the divergence.
   3. Unification.
   4. R2.
+- **Fix 6, equation numbers confirmed by the Theory head** (2026-12-03 ~02:30Z) against the local Padilla PDF, **arXiv 2007.07472v8 (28 Aug 2021)**, printed pp. 30–32. Cite this version explicitly, because Biometrika numbering may differ.
+  - Step 1 of Theorem 3 is **Proposition 3** (App. C.2, the restricted set).
+  - Its proof (**App. C.3**) fixes the event **(37)**, sup over x ∈ row(D^{(r)}) with ‖D^{(r)}x‖₁ ≤ 1 of (u^⊤x − A)/Δ(x) ≤ B, using B from **Lemma 24**. It then derives **(40)** from (39) "and Lemma 24".
+  - Lemma 24's own proof invokes **Lemmas 17 and 19** for Δ(x) ≥ C̃_r^{−1/2}‖x‖. Lemma 19 is one of the two lemmas that fail as stated (T07 breakdown §8).
+  - So the judge's reading of Fix 6 ("Prop. 3, eq. (37) relies on Lemma 24") is CONFIRMED, and (40) does too.
