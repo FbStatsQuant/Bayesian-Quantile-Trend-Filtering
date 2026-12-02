@@ -148,7 +148,15 @@ HQ's list of 2026-12-02 (as extended during the day). In these areas a README or
 - Sealed Engineering run records that a paper table cites (any `RUN_LEDGER`, `valid_reps.csv`, `results_*/`) unless the move map updates every citation.
 - Every path that a runner, Slurm file, Makefile, `.bat` or the H-RW build names.
 
-The unfrozen remainder, where Phase B can act: `paper/figures/nile_*`, `paper/history/` (but it is build-bound, see below), the other `writing/` folders, most of `engineering/` (not E21, not H-RW), `experiments/`, `applications/`, `archive/`, and `examples/` except the hero image.
+- **Added by HQ from Engineering, 2026-12-02 (after M1, M2, M4):**
+  - `engineering/E14_Inner_Rerun/`, `E15_Extreme_Individual/`, `E17_b0_1e5/`, `E18_Air_Refit/`, `E19_Default_Prior/`, `E20_Showcase/` (at least `curves.csv`), `H_RW/`, `.githooks/`, and `engineering/README.md`.
+  - **All of `experiments/`**: sealed packages, `SHA256SUMS` and the manifests that the H-RW build resolves.
+  - `applications/Air Quality/S08_2018-06-15.csv` and **all of `applications/Growth/`**.
+  - `ops/`, `runs/`, `tmp/` (git-ignored, machine-local): the names only.
+
+**Still movable, with every reference updated in the same commit:** `engineering/E02` to `E13` (historical). No further moves are proposed today. Phase B ends after M3, which waits for Engineering's OK on the `remove-paths.txt` change (`REORG_MOVE_MAP.md`).
+
+The unfrozen remainder before this addition (now narrowed by the list above): `paper/figures/nile_*` (done, M1), `paper/history/` (M3, pending, build-bound), the other `writing/` folders, `engineering/E02`–`E13`, and `archive/`.
 
 **Paths the H-RW public build pins** (from `engineering/H_RW/remove-paths.txt`, `public_build.py`, `audit.py`, `build.sh`). Treat each as frozen until Engineering updates the build:
 
