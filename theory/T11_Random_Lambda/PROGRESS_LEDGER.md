@@ -127,7 +127,7 @@ The gate fires whenever Fable and Astra each produce their own proposals that mu
 4. **The divergence rule still applies.** A contradiction about truth goes to the council as a disputed item and is never settled by discarding. A choice about what ships or what is claimed goes to HQ, and Felipe decides.
 5. **Logging.** Each gate is logged here and in ROUND_LOG: the Sol verdict, the path taken, and anything discarded with its reason.
 
-**Scope note.** Round 1 is exempt, as HQ ruled. That covers the A1/A2 drafts, Fable's merge and Astra's audit, plus the R0 finalise and the A2e/A2f fold-ins, which are single-author additions folded into the existing merge and are not competing proposals.
+**Scope note (confirmed by HQ 2026-12-02).** Round 1 is exempt. The gate also fires when both advisers produce separate fixes to the same council finding. That covers the A1/A2 drafts, Fable's merge and Astra's audit, plus the R0 finalise and the A2e/A2f fold-ins, which are single-author additions folded into the existing merge and are not competing proposals.
 
 | Gate | Round | Proposals | Sol verdict | Path | Discarded (reason) |
 |---|---|---|---|---|---|
