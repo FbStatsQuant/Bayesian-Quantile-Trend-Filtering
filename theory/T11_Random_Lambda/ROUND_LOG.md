@@ -318,3 +318,8 @@ Sol never rules on correctness and never replaces the Fable judge.
 - **~22:15Z: HQ ruling on A2–A4:** parked. None enters the WRITEUP before R4 closes. They are recorded in OWNER_RULES T21 as the first candidates for the natural-prior track. Whether A2 is taken up right after R4 is Felipe's call. The R3 tally is adopted for the note.
 - **~23:00Z: both R3 proposals are in.** Astra: 138 pp, 9a94874. Fable: 140 pp, 7099269; its R3 record is in a new App. F. It adds one figure of its own in the A5 paragraph ("unless C_sb^{5/4} ≳ 10⁶"); the head will have it dropped at unification (no new figures). Sol is briefed for the R3 divergence check.
 - **~23:20Z: Sol's R3 verdict: LOW** (d5cb307; 9 LOW, 1 COMPATIBLE: the A5 onset-table notation). **The Fable adviser is briefed to unify**, using Astra's crossover notation for A5, dropping Fable's new 10⁶ figure, and keeping App. F. Round R4 follows.
+- **~23:55Z: R3 unification in** (Fable adviser; 141 pp; clean; App. F). The head ruled on A5's notation and dropped the new figure.
+  - **The head's own one-sentence edit (l.1219):** "closes the gap" → "largely closes the gap", with the c = 1 gap stated as about 11–150× in mean d2.
+  - Checked against the per-cell logs. The earlier "30–130×" in ENG_THEORY_PLAN and in the head's message to HQ left out VS n = 250, where it is 11×. Both are corrected.
+  - Committed as 3a720ee.
+- **R4 launched** on the frozen copy `rounds/R4/base/WRITEUP_3a720ee.tex`, with task `rounds/R4/R4_TASK.md` (36348de). It goes to the three standing reviewers. The scope is the changed lines, then whether the R3 fixes held, then the whole document, since this round can close the cycle (R2, R5). The judge follows.
