@@ -53,6 +53,7 @@ if (case == "spod_t01_s001") {
 # TRUE reproduces the published runs (diminishing adaptation for the whole run). Recorded in the result.
 adapt_all_run <- as.logical(Sys.getenv("CAPDIAG_ADAPT_ALL", "FALSE")); stopifnot(!is.na(adapt_all_run))
 asis_q_run <- Sys.getenv("CAPDIAG_ASIS_Q", "fixed")   # Theory D0 (12-02): "n_prop" = q in n / {50, 25, 12.5}; default "fixed" = {10, 20, 40}
+line_q_run <- as.integer(Sys.getenv("CAPDIAG_LINE_Q", "40")); stopifnot(!is.na(line_q_run))   # Theory D3 (12-02): number of line-draw directions
 RNGkind("Mersenne-Twister", "Inversion", "Rejection"); set.seed(chain_seed)
 t0 <- proc.time()[["elapsed"]]
 fit <- gibbs_pmala_aug(
@@ -65,7 +66,7 @@ fit <- gibbs_pmala_aug(
   gamma_warm = gamma_warm, prior_scale = prior_scale, cmap = FALSE,
   kappa = kappa_metric, adapt_all = adapt_all_run, K = K_theta, asis = TRUE,
   tol = admm_tol, asis_q = asis_q_run, block = 0L, block_mode = block_mode, verbose = FALSE,
-  metric_sqrt = cf, line_q = if (use_lines) 40L else 0L)
+  metric_sqrt = cf, line_q = if (use_lines) line_q_run else 0L)
 secs <- proc.time()[["elapsed"]] - t0
 
 post <- 10001:30000
@@ -77,7 +78,7 @@ band <- apply(fit$theta, 2L, quantile, probs = c(.025, .975), type = 7L)
 rho_chk <- function(u) u * (tau - (u < 0))
 chk <- apply(fit$theta, 1L, function(th) sum(rho_chk(y - th)))            # check loss per retained draw
 sg <- fit$sigma[post]; ll <- -chk / sg - length(y) * log(sg)                # ALD working log-likelihood per draw (constants dropped)
-res <- list(case = case, cf = cf, cf_mode = cfm, line_q = if (use_lines) 40L else 0L, chain_seed = chain_seed, tau = tau, a0 = a0, b0 = b0, n = length(y),
+res <- list(case = case, cf = cf, cf_mode = cfm, line_q = if (use_lines) line_q_run else 0L, chain_seed = chain_seed, tau = tau, a0 = a0, b0 = b0, n = length(y),
   lambda_median = median(fit$lambda[post]), lambda_q = quantile(fit$lambda[post], c(.025, .975)),
   ess_log_lambda_thin = as.numeric(coda::effectiveSize(log(fit$lambda[thin]))),
   ess_lambda_full = as.numeric(coda::effectiveSize(fit$lambda[post])),
@@ -94,6 +95,6 @@ res <- list(case = case, cf = cf, cf_mode = cfm, line_q = if (use_lines) 40L els
   peak_rss_mb = tryCatch(as.numeric(gsub("[^0-9]+", "", grep("VmHWM", readLines("/proc/self/status"), value = TRUE))) / 1024, error = function(e) NA))
 f <- file.path(out, sprintf("%s_cf%d.rds", case, cfm))
 saveRDS(res, paste0(f, ".tmp")); file.rename(paste0(f, ".tmp"), f)
-cat(sprintf("%s cf=%d adapt_all=%s | %.0f s | acc %.3f | delta %.3g | lambda~ %.3g | theta ESS thin med %.1f p05 %.1f | full med %.0f p05 %.0f | ||Dth|| ESS %.0f | loglik ESS %.0f | lambda ESS %.0f | mse %.3g\n",
-  case, cfm, adapt_all_run, secs, res$acc_post, res$delta_final, res$lambda_median, median(ess_thin), res$ess_theta_thin_p05,
+cat(sprintf("%s cf=%d adapt_all=%s asis_q=%s lines=%d | %.0f s | acc %.3f | delta %.3g | lambda~ %.3g | theta ESS thin med %.1f p05 %.1f | full med %.0f p05 %.0f | ||Dth|| ESS %.0f | loglik ESS %.0f | lambda ESS %.0f | mse %.3g\n",
+  case, cfm, adapt_all_run, asis_q_run, res$line_q, secs, res$acc_post, res$delta_final, res$lambda_median, median(ess_thin), res$ess_theta_thin_p05,
   median(ess_full), res$ess_theta_full_p05, res$ess_SD_full, res$ess_loglik_full, res$ess_lambda_full, res$mse))
