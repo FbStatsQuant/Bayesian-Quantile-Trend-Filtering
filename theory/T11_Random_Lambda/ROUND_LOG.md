@@ -146,3 +146,9 @@ Sol never rules on correctness and never replaces the Fable judge.
   - The Friday note and the Meng answer follow the auditor's §5. "Oracle-free" is dropped as a headline. The note states what the prior needs and what the guarantee assumes (V* ≤ V̄ at the working k), the single-level scope, and the onset caveat.
   - The n^{2.5} correction goes into the Friday note.
   - The prior choice, options (a)–(d), is with Felipe as a direction question. P4 stays gated.
+- **HQ correction (~21:55Z).** The stored posterior-λ values (STORED_LAMBDA_FACTS) may be a sampler mixing artefact: in the recovered pilots, θ mixes poorly at λ ≳ 1e4, and with the cap fix λ reaches 1e6–4e7. Therefore:
+  - the Friday note must NOT assert the n^{2.5} correction. It says instead that the stored values are under re-examination, and that the n^{2.5} question is open until the diagnostic;
+  - anything calibrated on stored λ is PROVISIONAL: N2's "κ ≲ 3/V*", and any claim that the stored λ "agrees" with prop:fg (N9);
+  - N9's rate comparison itself does not rest on stored λ and stands.
+
+  A correcting steer went to the Fable adviser.
