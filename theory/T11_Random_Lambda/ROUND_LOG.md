@@ -152,3 +152,7 @@ Sol never rules on correctness and never replaces the Fable judge.
   - N9's rate comparison itself does not rest on stored λ and stands.
 
   A correcting steer went to the Fable adviser.
+- **HQ correction, restated (~22:40Z).** The required wording for the WRITEUP and the Friday note is: "the stored posterior-λ values are under re-examination for a sampler mixing issue; the n^{2.5} question stays open until Engineering's cap diagnostic."
+  - N9's "does not yet bind at the paper's sizes" is now also PROVISIONAL. It is a heuristic comparison of rates without constants, read alongside the stored λ.
+  - N2's κ ≲ 3/V* stays PROVISIONAL.
+  - A second steer went to the Fable adviser.
