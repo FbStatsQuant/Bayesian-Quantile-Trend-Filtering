@@ -159,3 +159,21 @@ Also predicted:
   - Units are confirmed raw for every plan arm. The Owls `p4eff` and `fit.R` use "sigma" scaling and are not carried over.
   - The earliest pilot is about a day out, after the exactness tests and HQ's OK.
   - DET is fixed at c ∈ {1, 1e-2}, which adds 12 fits to the first pilot. Correction: a first wording said c ∈ {1, 1e-3}, "matched to the cap-fixed posteriors". That was wrong: those λ̃ values (n = 4000) come from the non-mixing pilot, and the cap-fixed zero-truth posterior gives c ≈ 0.4.
+- 2026-12-02 ~21:45Z: **Theory review of the cap-fix derivation** (`engineering/E21_Hier_Lambda/CAPFIX_DERIVATION.md`), checked by the Theory head personally. **(a)–(c) all hold, subject to condition C1, and pending tests 10(a)–(g).**
+  - **(a) The MH ratio is exact for any SPD metric fixed within the θ step.** P = diag(d) + c DᵀD depends only on (z, λ, σ), which are fixed during θ | z, λ, σ.
+    - log q(θ | θ*) − log q(θ* | θ) = [‖θ* − T(θ)‖²_P − ‖θ − T(θ*)‖²_P] / (2δ), and the |P|^{1/2} factors cancel. With U(θ) the exact negative log-target given z, the displayed log α is the exact Hastings ratio.
+    - The cap affects efficiency only; its removal does not affect exactness.
+    - The norms must use the same L as the noise draw. This is covered by the 10(d) control.
+  - **(b) The partially collapsed sweep order is valid.** Write it as θ | z (MH), then fixed-direction draws from π(θ | λ, σ), then z | θ, λ, σ.
+    - If (θ, z) ~ π(· | λ, σ) after the MH step, then θ ~ π(θ | λ, σ).
+    - A Gibbs draw along a fixed direction u (the conditional of the u-coordinate, in an orthonormal basis containing u, under Lebesgue measure on t) preserves π(θ | λ, σ). So does a systematic scan.
+    - Redrawing z ~ π(z | θ′) restores the joint law, and the old z is discarded.
+    - The order is essential (10(f)). The directions must not depend on the state. The eigenvectors of DᵀD and the null(D) basis do not depend on λ or the data, so this holds.
+  - **(c) The line density is right.** log f(t) = −σ⁻¹Σρ_τ(eᵢ − tuᵢ) − λₑΣ|dⱼ + twⱼ| is the z-marginal target restricted to the line.
+    - The ALD integrates out to σ⁻¹ρ_τ. The prior density is ∝ exp(−λₑ‖Dθ‖₁) with respect to Lebesgue measure, and its constants cancel.
+    - The slope drops are |uᵢ|/σ at eᵢ/uᵢ (the check loss's slope jumps by τ + (1 − τ) = 1) and 2λₑ|wⱼ| at −dⱼ/wⱼ.
+    - It is concave and piecewise linear, hence piecewise exponential, and integrable for u ≠ 0 because ρ_τ grows linearly. Exact inversion is valid.
+    - Under **either** prior scale this holds with λₑ equal to the exact coefficient of ‖Dθ‖₁ in the log density given (λ, σ). Under "none", λₑ = λ (raw). Under "sigma", λₑ is whatever coefficient that convention puts on ‖Dθ‖₁. The σ-dependent prior normaliser does not enter a θ move.
+  - **C1 (condition).** The derivation says δ "adapts to keep acceptance near 0.5". Any adaptation of δ, or of κ, must stop at the end of burn-in, or satisfy diminishing adaptation. Otherwise the retained chain is not exact. Engineering confirms which applies in the code.
+  - **C2 (minor).** The z | θ draw after the line draws must condition on the new θ and the current σ. The λ and σ updates that follow use the refreshed state.
+  - **Sign-off.** Theory signs off the cap fix for every E-21 arm once tests 10(a)–(g), 7, 8 and 9 pass on NOTS and C1 is confirmed.
