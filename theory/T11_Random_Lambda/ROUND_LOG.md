@@ -329,3 +329,8 @@ Sol never rules on correctness and never replaces the Fable judge.
   - **Astra:** A1–A6 (1 major, 5 minor). The major is about the summary of the learned-scale result, which omits a law-of-large-numbers assumption that the displayed proposition includes.
   - The judge is briefed.
 - HQ rule added to all briefs (5cf7072): delegates never push and never commit to origin. fe1db60 reached origin from an unknown clone with this PC's identity.
+- **~01:10Z (12-04): R4 rulings** (`rounds/R4/rulings.md`): **1 substantiated (A3, minor) / 6 nitpick / 0 already known. R4 is NOT clean.**
+  - A3: the claim table (l.159) and the label of prop:scaleid (l.519) omit the law-of-large-numbers hypothesis that the proposition states. The judge checked Astra's counterexample. The proposition and its proof are right, and HQ ruling 3 is unaffected. This text predates R1.
+  - F1/A2 (the head's stale ratio) was ruled a nitpick.
+  - The head adopts all the one-clause corrections.
+- **R4 adviser phase started** (`rounds/R4/PROPOSAL_TASK.md`): surgical, both advisers blind, with the no-push line. Then Sol, unification, R5.
