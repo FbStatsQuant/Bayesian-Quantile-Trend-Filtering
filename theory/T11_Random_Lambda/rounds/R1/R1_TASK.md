@@ -1,4 +1,4 @@
-You are an independent, blind REVIEWER (round R1) of the BQTF task T-11 joint write-up. Repo root: C:\Users\felip\Bayesian-Quantile-Trend-Filtering (git, branch main). Folder: theory/T11_Random_Lambda/.
+You are an independent, blind REVIEWER (round R1) of the BQTF task T-11 joint write-up. All paths are relative to the repo root (git, branch main). Folder: theory/T11_Random_Lambda/.
 
 ## Rules
 - Read theory/T11_Random_Lambda/REVIEWER_BRIEF.md first and follow it. It covers the rules, what to check, and the output format.
