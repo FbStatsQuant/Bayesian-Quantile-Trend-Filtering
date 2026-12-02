@@ -133,7 +133,7 @@ Also predicted:
 
 **First pilot (after steps 1–2; it gives the cost estimate):**
 - arms G, BP and DET, exact ALD, τ = 0.5;
-- truths: smooth and jump in θ″;
+- truths: smooth, jump in θ″, and **zero** (added v3.3, so that G and BP can be compared at the zero truth with the cap fix);
 - n ∈ {250, 1000}, three reps;
 - plus S1 at n = 250 (σ = 1, BP; one rep).
 
@@ -188,3 +188,4 @@ Also predicted:
     - The slope-study arms may keep `adapt_all = TRUE`, to match the paper's sampler (G2). Each report includes the δ and acceptance traces, and one cell per arm is rerun with `adapt_all = FALSE` as a sensitivity check.
   - **(c) The paper's fits.** Using continued adaptation is not an error, and it does not by itself change any result. The paper's sentence (appendix_pmala.tex:77) names only the diminishing-adaptation condition; the second condition, containment, is omitted. Suggested one-clause fix, routed through HQ to Writing: "…satisfies the diminishing-adaptation condition of \citet{roberts2007coupling}; their second condition, containment, is assumed and not verified here." Engineering confirms that the published fits used `adapt_all = TRUE` with adapt_kappa = 0.6.
 - 2026-12-02 ~23:20Z: Engineering marked the plan AGREED (v3.1 onward), with no further edits. Engineering found that the published SPod chains have a recorded θ ESS of 4–5 per 666 thinned draws, at λ̃ ≈ 8–9e4. This is further evidence that the stored-λ facts at large λ are suspect, and they stay provisional. Tests 1–10 and the HQ item-5 cap diagnostic are staged on NOTS, awaiting HQ's OK.
+- 2026-12-02 ~23:35Z: v3.3. The zero truth is added to the first pilot for G, BP and DET (Engineering: +18 fits, ≈ +1.2 core-h). With DET at both c values, the pilot is about 54 fits plus 12 DET fits for the second c, ≈ 5 core-h plus S1. Engineering costs it to HQ.
