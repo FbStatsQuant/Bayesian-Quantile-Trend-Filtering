@@ -5,7 +5,7 @@
 # Usage, from the run snapshot's code/ folder:  Rscript capdiag_run.R CODE OUT CASE CF [SPOD_RDS]
 #   CASE  spod_t01_s001 : E-18 Stage 2' SPod, tau = 0.01, a0 = 8640, b0 = 1e-2, chain A (seed 1, chain seed 1001)
 #         S_Beta_t05_s001 : E-14 interior, S signal, Beta noise, tau = 0.05, data seed 1, b0 = 5e-4, chain seed 10001 + index
-#         VS_Normal_t50_s001_n4000 : E-14 VS Normal tau = 0.5 seed 1 settings at n = 4000 (b0 = 1e-3), where the cap binds
+#         {VS,S}_Normal_t50_s001_n<N> : E-14 Normal tau = 0.5 seed 1 settings at n = N (b0 VS 1e-3, S 5e-4); n4000 VS is the cap cell
 #         (spod_t01_s001 is CANCELLED under HQ rule E0, 12-02: testing uses the VS and S designs only)
 #   CF    0 = current metric (cap 1e8), 1 = cap fix
 # The CODE snapshot holds method/ from 73dd7d4 and engineering/E14_Inner_Rerun/ from origin (e14_run.R loader, e14_data.R).
@@ -31,14 +31,20 @@ if (case == "spod_t01_s001") {
   denv <- new.env(parent = globalenv()); source(file.path(code, "engineering", "E14_Inner_Rerun", "e14_data.R"), local = denv)
   dat <- denv$e14_make_data("S", "Beta", 1L, 0.05); y <- dat$y; truth <- dat$truth
   tau <- 0.05; a0 <- 1; b0 <- 5e-4; chain_seed <- 10001L + task$index
-} else if (case == "VS_Normal_t50_s001_n4000") {   # HQ 12-02 (rule E0): a VS cell where the cap binds; E-14 settings except n
-  tasks <- env$e14_tasks(); task <- tasks[tasks$signal == "VS" & tasks$noise == "Normal" & tasks$tau == 0.50 & tasks$seed == 1L, ]
+} else if (grepl("^(VS|S)_Normal_t50_s001_n[0-9]+(_fix[0-9.e+]+)?$", case)) {   # HQ 12-02 (rule E0): VS/S cells at a given n, E-14 settings except n
+  # Optional _fix<L> (HQ 12-02, R2): lambda held at L via a0 = 1e9, b0 = a0 / L. The Gamma(a0 + m, b0 + ||D theta||_1) draw and the ASIS
+  # target then concentrate at L (relative sd ~3e-5), so only the theta kernel differs between the cap and the cap fix.
+  fixlam <- if (grepl("_fix", case)) as.numeric(sub(".*_fix", "", case)) else NA_real_
+  base <- sub("_fix.*", "", case)
+  sig <- sub("_.*", "", base); nn <- as.integer(sub(".*_n", "", base)); stopifnot(nn >= 100L)
+  tasks <- env$e14_tasks(); task <- tasks[tasks$signal == sig & tasks$noise == "Normal" & tasks$tau == 0.50 & tasks$seed == 1L, ]
   stopifnot(nrow(task) == 1L)
   denv <- new.env(parent = globalenv()); source(file.path(code, "engineering", "E14_Inner_Rerun", "e14_data.R"), local = denv)
   sim <- get("simulate_data", envir = environment(denv$e14_make_data))
-  dat <- sim(seed = 1L, n = 4000L, tau = 0.50, baseline_id = "VS", noise_id = "Normal"); y <- dat$y; truth <- dat$truth
-  stopifnot(length(y) == 4000L, length(truth) == 4000L)
-  tau <- 0.50; a0 <- 1; b0 <- 1e-3; chain_seed <- 10001L + task$index
+  dat <- sim(seed = 1L, n = nn, tau = 0.50, baseline_id = sig, noise_id = "Normal"); y <- dat$y; truth <- dat$truth
+  stopifnot(length(y) == nn, length(truth) == nn)
+  tau <- 0.50; a0 <- 1; b0 <- c(VS = 1e-3, S = 5e-4)[[sig]]; chain_seed <- 10001L + task$index
+  if (is.finite(fixlam)) { a0 <- 1e9; b0 <- a0 / fixlam; lambda_init <- fixlam }
 } else stop("unknown CASE")
 
 RNGkind("Mersenne-Twister", "Inversion", "Rejection"); set.seed(chain_seed)
@@ -62,6 +68,9 @@ th_thin <- fit$theta[thin - 10000L, , drop = FALSE]
 ess_thin <- coda::effectiveSize(th_thin)
 ess_full <- coda::effectiveSize(fit$theta)
 band <- apply(fit$theta, 2L, quantile, probs = c(.025, .975), type = 7L)
+rho_chk <- function(u) u * (tau - (u < 0))
+chk <- apply(fit$theta, 1L, function(th) sum(rho_chk(y - th)))            # check loss per retained draw
+sg <- fit$sigma[post]; ll <- -chk / sg - length(y) * log(sg)                # ALD working log-likelihood per draw (constants dropped)
 res <- list(case = case, cf = cf, chain_seed = chain_seed, tau = tau, a0 = a0, b0 = b0, n = length(y),
   lambda_median = median(fit$lambda[post]), lambda_q = quantile(fit$lambda[post], c(.025, .975)),
   ess_log_lambda_thin = as.numeric(coda::effectiveSize(log(fit$lambda[thin]))),
@@ -69,13 +78,15 @@ res <- list(case = case, cf = cf, chain_seed = chain_seed, tau = tau, a0 = a0, b
   ess_theta_thin = summary(ess_thin), ess_theta_thin_p05 = unname(quantile(ess_thin, .05)),
   ess_theta_full = summary(ess_full), ess_theta_full_p05 = unname(quantile(ess_full, .05)),
   ess_SD_full = as.numeric(coda::effectiveSize(fit$SD[post])),
+  ess_checkloss_full = as.numeric(coda::effectiveSize(chk)), ess_loglik_full = as.numeric(coda::effectiveSize(ll)),
+  fixed_lambda = if (exists("fixlam")) fixlam else NA_real_,
   acc_post = fit$acc_post, delta_final = fit$delta_final, n_sigma_guard = fit$n_sigma_guard,
   est = colMeans(fit$theta), lo = band[1, ], hi = band[2, ], truth = truth,
   mse = if (!is.null(truth)) mean((colMeans(fit$theta) - truth)^2) else NA_real_,
   seconds = secs, host = Sys.info()[["nodename"]],
-  peak_rss_mb = tryCatch(as.numeric(sub("[^0-9]+", "", grep("VmHWM", readLines("/proc/self/status"), value = TRUE))) / 1024, error = function(e) NA))
+  peak_rss_mb = tryCatch(as.numeric(gsub("[^0-9]+", "", grep("VmHWM", readLines("/proc/self/status"), value = TRUE))) / 1024, error = function(e) NA))
 f <- file.path(out, sprintf("%s_cf%d.rds", case, as.integer(cf)))
 saveRDS(res, paste0(f, ".tmp")); file.rename(paste0(f, ".tmp"), f)
-cat(sprintf("%s cf=%d | %.0f s | acc %.3f | delta %.3g | lambda~ %.3g | theta ESS thin med %.1f p05 %.1f | full med %.0f p05 %.0f | ||Dth|| ESS %.0f | lambda ESS %.0f | mse %.3g\n",
+cat(sprintf("%s cf=%d | %.0f s | acc %.3f | delta %.3g | lambda~ %.3g | theta ESS thin med %.1f p05 %.1f | full med %.0f p05 %.0f | ||Dth|| ESS %.0f | loglik ESS %.0f | lambda ESS %.0f | mse %.3g\n",
   case, as.integer(cf), secs, res$acc_post, res$delta_final, res$lambda_median, median(ess_thin), res$ess_theta_thin_p05,
-  median(ess_full), res$ess_theta_full_p05, res$ess_SD_full, res$ess_lambda_full, res$mse))
+  median(ess_full), res$ess_theta_full_p05, res$ess_SD_full, res$ess_loglik_full, res$ess_lambda_full, res$mse))
