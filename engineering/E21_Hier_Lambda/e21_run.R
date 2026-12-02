@@ -37,6 +37,8 @@ e21_tasks <- function(grid = "cost") {
                         noise = "normal", KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),   # HQ 12-01 P4 quick look (paper S / VS, Normal noise)
     quick_eff = expand.grid(arm = "p4eff", truth = c("sine", "VS"), n = 1000L, seed = 1L, tau = 0.5, chain = 1L, ng = TRUE,
                         noise = "normal", KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),   # same, Effective P4 (same data as quick)
+    units = expand.grid(arm = c("fixed", "p4_km3", "p4eff"), truth = "VS", n = 1000L, seed = 1L, tau = 0.5, chain = 1L, ng = TRUE,
+                        noise = "normal", yscale = 1000, KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),   # HQ 12-01 units check: y -> 1000 y
     p4floor = expand.grid(arm = c("p4_km3", "p4_km2", "p4_km1", "p4_k0"), truth = c("zero", "sine"), n = 1000L, seed = 1L, tau = 0.5, chain = 1L,
                         ng = TRUE, KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),           # HQ 12-01 P4 step 2: does the floor bind (ALD noise)
     tier1 = t1(1L),                                                                 # 720 fits, chain 1
@@ -46,9 +48,11 @@ e21_tasks <- function(grid = "cost") {
   rownames(t) <- NULL
   if (is.null(t$ng)) t$ng <- FALSE                                                  # Block 1c switch (sampler default off)
   if (is.null(t$noise)) t$noise <- "ald"
+  if (is.null(t$yscale)) t$yscale <- 1
   t$index <- seq_len(nrow(t)) - 1L
   t$id <- sprintf("%s_%s_n%04d_t%02d_s%03d_c%d", t$truth, t$arm, t$n, round(100 * t$tau), t$seed, t$chain)
   t$id[t$noise == "normal"] <- paste0(t$id[t$noise == "normal"], "_N")
+  t$id[t$yscale != 1] <- paste0(t$id[t$yscale != 1], sprintf("_y%g", t$yscale[t$yscale != 1]))
   t$id[t$ng] <- paste0(t$id[t$ng], "_ng")
   t
 }
@@ -75,6 +79,7 @@ e21_load_sampler <- function(code) {
 e21_fit <- function(task, sweeps = 30000L, burn = 10000L) {
   arm <- e21_arms[[task$arm]]; noise <- if (is.null(task$noise)) "ald" else task$noise
   dat <- e21_make_data(task$truth, task$n, task$seed, task$tau, noise = noise)
+  ysc <- if (is.null(task$yscale)) 1 else task$yscale; dat$y <- ysc * dat$y; dat$truth <- ysc * dat$truth   # units check (same data, other units)
   RNGkind("Mersenne-Twister", "Inversion", "Rejection"); set.seed(20001L + task$seed + 13L * task$n + 7919L * (task$chain - 1L))   # same chain seed across arms; chain 2 differs
   fit <- gibbs_pmala_aug(
     dat$y, task$tau, order = 2L, a0 = arm$a0, b0 = arm$b0, a_sigma = 0.1, b_sigma = 0.1,
