@@ -267,3 +267,9 @@ Also predicted:
     - **P4 (test 9):** the floor-binding kernel sub-test has no power. P4 stays gated anyway.
     - **The floored P1/P2 moves** (truncated-Gamma conjugate draw and floored ASIS) have **no test yet**. The test specified at ~00:45Z (an n = 4–5 reference with a binding floor, plus a WRONG control without the ASIS truncation) is REQUIRED before V-a or V-a′ runs.
   - C1 was already ruled: δ frozen, HQ-adopted ~01:55Z.
+- 2026-12-03 ~02:45Z: **Engineering on C1′.**
+  - Tests 7, 8, 9 and 10(a)–(f) already ran at a fixed δ = 1.0, so those passes are δ-frozen results.
+  - Only 10(g) used the full sampler with adaptation. It is being rerun with adapt = FALSE (job 3037697).
+  - **The sign-off for G, BP and DET now waits only on that 10(g) rerun.**
+  - The published fits all used adapt_all = TRUE, gain 1, adapt_kappa = 0.6 and δ ∈ [1e-8, 100]. The acceptance target is 0.50, except the October extreme-individual package, which uses 0.55 (as in tab:pmala_settings). κ = 3 is fixed.
+  - The slope arms run frozen δ, per the HQ adoption, plus one adapt_all = TRUE cell per arm.
