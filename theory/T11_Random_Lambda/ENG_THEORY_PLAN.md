@@ -273,3 +273,4 @@ Also predicted:
   - **The sign-off for G, BP and DET now waits only on that 10(g) rerun.**
   - The published fits all used adapt_all = TRUE, gain 1, adapt_kappa = 0.6 and δ ∈ [1e-8, 100]. The acceptance target is 0.50, except the October extreme-individual package, which uses 0.55 (as in tab:pmala_settings). κ = 3 is fixed.
   - The slope arms run frozen δ, per the HQ adoption, plus one adapt_all = TRUE cell per arm.
+- 2026-12-03 ~03:00Z: HQ approved the §13 structure, and **V-a′ is APPROVED as part of the first pilot**. The first pilot is now the §F.1 set (48 fits), plus V-a′ (12 fits), plus the F.3 exact-ALD arm (24 fits). It runs after the powered floor-binding test (ordered) and the frozen 10(g) rerun (job 3037697).
