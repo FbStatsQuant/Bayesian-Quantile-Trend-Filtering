@@ -167,3 +167,9 @@ Sol never rules on correctness and never replaces the Fable judge.
 
 - **Headline:** no reviewer found a fatal error or a broken theorem in the core subset.
 - **Next:** the standing Fable judge rules on all three (`rounds/R1/rulings.md`), with the R0 and HQ N/S lists as "already known".
+
+### Felipe's ruling on empirical checks (E0, e4fadb4; 2026-12-03 ~00:10Z)
+
+- Only exact-ALD noise on VS and S is allowed beyond the paper's own noise. It is used to test thm:V1 and prop:fg (ENG_THEORY_PLAN §F.3).
+- Zero, polynomial, kink and step truths, uniform ±40, the B1 law and Cauchy are theory only.
+- **Friday note requirement:** prop:B's contrast (deterministic λ stuck at −5/6, against adaptive priors) is shown **by proof only**. VS and S cannot separate −0.833 from −0.857.

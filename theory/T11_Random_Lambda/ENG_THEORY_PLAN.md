@@ -1,6 +1,6 @@
 # T-11 ⇄ E-21: the Engineering–Theory plan
 
-**Status:** v4, 2026-12-02 ~23:50Z (§F, VS and S only, overrides §B–§D where they conflict; v3 HQ-approved ~20:00Z), between the Theory head (PC) and the Engineering head (PC), who work on a direct line by Felipe's order of 12-02. It merges Theory's proposal with Engineering's questions and hand-off proposal of the same hour. Any later change goes through this file, with a log entry in §E.
+**Status:** v4.1, 2026-12-03 ~00:10Z (exact-ALD arm F.3 added; v4 ~23:50Z) (§F, VS and S only, overrides §B–§D where they conflict; v3 HQ-approved ~20:00Z), between the Theory head (PC) and the Engineering head (PC), who work on a direct line by Felipe's order of 12-02. It merges Theory's proposal with Engineering's questions and hand-off proposal of the same hour. Any later change goes through this file, with a log entry in §E.
 
 **Scope of the evidence.** Every T-11 result cited here is **PRE-REVIEW**.
 - The finalised WRITEUP, with the R0 fixes, is still being written.
@@ -48,6 +48,23 @@ It runs after the cap diagnostic and the frozen-δ exactness tests (HQ v3 sequen
 | F.2-d | **uniform ±40 noise, θ* = 0, σ = 1** | it is the exact law of the counterexample | prop:C(a) (why a floor is needed); cor:A1 contrast | medium (illustration of a FALSE claim) |
 | F.2-e | **the B1 heavy-tailed law, θ* = 0** | it is the exact law of the counterexample | prop:B1 (learned σ needs a moment) | low |
 | F.2-f | **Cauchy** | no theorem applies | — | drop |
+
+**Felipe's ruling on §F.2 (OWNER_RULES E0, e4fadb4):** F.2-a is **ALLOWED**. F.2-b, -c, -d, -e and -f are **NOT ALLOWED**: they are theory only and are never run.
+- Consequence for Meng: prop:B's contrast (a deterministic λ stuck at −5/6, against adaptive priors) gets **no empirical test**. It is shown by proof only. On VS and S the two slopes, −0.833 and −0.857, cannot be separated.
+
+### F.3 v4.1: exact-ALD arm on VS and S (Felipe-approved F.2-a)
+
+- **Design.** The truths are VS and S. The noise is exact ALD at the fitted τ = 0.5, with one common scale σ*; Engineering picks σ* to match the scale of the paper's Gaussian design. σ is learned with the sampler's IG prior. The arms are G (Gamma(1, 1e-3)) and BP (1, 1, 1000). The cap fix is in both, once signed off. Report in raw λ units.
+- **Predictions.**
+  - **BP (thm:V1, PROVED, pre-review).** Slope about −5/6 on VS and about −6/7 on S (S is in W^{3,2}). |σ − σ*| contracts.
+  - **G (prop:fg, PROVED, pre-review).** The squared error is at least about c₀(b0/n)^{1/4} at every truth with ‖D^{(3)}θ*‖₁ bounded, which includes VS and S. So G's slope flattens toward −1/4 as n grows.
+    - Heuristic with constants omitted: on S, the rates separate visibly by n = 4000, with (b0/n)^{1/4} ≈ 0.022 against V*^{1/3}n^{−5/6} ≈ 0.0054.
+    - On VS they do not separate at feasible n (≈ 0.022 against ≈ 0.019).
+    - **So S is the informative signal for prop:fg.**
+- **Counts against.** At n ≥ 2000 on S:
+  - a BP slope clearly shallower than −5/6 counts against thm:V1;
+  - a G slope clearly steeper than −1/4, with G's error not exceeding BP's, counts against prop:fg.
+- **Pilot, for the cost.** Arms G and BP; truths VS and S; n ∈ {250, 1000}; 3 reps; 24 fits. A slope campaign would extend it to n ∈ {250, 500, 1000, 2000, 4000} with about 10 reps, and that needs HQ's OK after the pilot.
 
 **Superseded by §F:** §B Part A as an Engineering design (it becomes F.2-a, -b and -c), the S1/S2/S3 stress tests (now F.2-d, -e, -f) and the §D first pilot. §A (samplers), §A.1 (recovered code, cap fix) and the §D protocol are unchanged.
 
@@ -228,3 +245,4 @@ Also predicted:
 - 2026-12-02 ~23:20Z: Engineering marked the plan AGREED (v3.1 onward), with no further edits. Engineering found that the published SPod chains have a recorded θ ESS of 4–5 per 666 thinned draws, at λ̃ ≈ 8–9e4. This is further evidence that the stored-λ facts at large λ are suspect, and they stay provisional. Tests 1–10 and the HQ item-5 cap diagnostic are staged on NOTS, awaiting HQ's OK.
 - 2026-12-02 ~23:35Z: v3.3. The zero truth is added to the first pilot for G, BP and DET (Engineering: +18 fits, ≈ +1.2 core-h). With DET at both c values, the pilot is about 54 fits plus 12 DET fits for the second c, ≈ 5 core-h plus S1. Engineering costs it to HQ.
 - 2026-12-02 ~23:50Z: v4. Felipe's direction: testing uses VS and S only, and the air model is excluded. Added §F: the checks possible on VS and S (cor:A1L for P1–P3, Theorem 1 via DET, cor:A2L for P4 when ungated, evidence for G and BP), a revised first pilot (48 fits), and the checks needing other truths or noise laws (F.2-a to F.2-f), listed for Felipe via HQ and not run.
+- 2026-12-03 ~00:10Z: v4.1. Felipe ruled on §F.2: (a) exact-ALD noise on VS and S is ALLOWED; (b)–(f) are NOT ALLOWED and stay theory only. Added §F.3, the exact-ALD arm: G and BP on VS and S, σ learned. Predictions: BP −5/6 (VS) and −6/7 (S); G flattens toward −1/4, visibly so on S by n = 4000. The pilot is 24 fits. prop:B's contrast is proof-only.
