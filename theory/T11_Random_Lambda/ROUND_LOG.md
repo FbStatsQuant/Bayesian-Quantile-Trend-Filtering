@@ -343,3 +343,7 @@ Sol never rules on correctness and never replaces the Fable judge.
   - Fable: F1. The prop:high row (l.185) and O4 (l.2728) say "a floor prior" where prop:high needs the floor-order window. It is an R0-F7 fix that was never carried to these two places.
   - Astra: A1–A5, minor.
   - **The judge is briefed.** It is also asked to list, as advisory, any other summary rows that drop a hypothesis, so that the next pass can sweep them all at once.
+- **~04:00Z (12-04): R5 rulings** (`rounds/R5/rulings.md`): **3 substantiated (F1, A3, A4; all minor, 2 fixes) / 3 nitpick / 0 already known. R5 is NOT clean.**
+  - No proof, displayed statement or label is touched. All three are in text older than R1.
+  - At the head's request, the judge added a §3 sweep list: 4 items it would expect to rule substantiated, and 3 acceptable abbreviations.
+- **R5 adviser phase started** (`rounds/R5/PROPOSAL_TASK.md`). It makes the 2 fixes, the whole sweep list, and a systematic sweep of every claim-table row, Summary item and open item against its displayed statement. The aim is to stop the one-per-round drip. Then Sol, unification, R6.
