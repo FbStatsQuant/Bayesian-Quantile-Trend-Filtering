@@ -1,6 +1,6 @@
 # T-11 ⇄ E-21: the Engineering–Theory plan
 
-**Status:** v2, 2026-12-02 ~19:45Z (v1 ~19:15Z), between the Theory head (PC) and the Engineering head (PC), who work on a direct line by Felipe's order of 12-02. It merges Theory's proposal with Engineering's questions and hand-off proposal of the same hour. Any later change goes through this file, with a log entry in §E.
+**Status:** v3, HQ-approved, 2026-12-02 ~20:00Z (v1 ~19:15Z, v2 ~19:45Z), between the Theory head (PC) and the Engineering head (PC), who work on a direct line by Felipe's order of 12-02. It merges Theory's proposal with Engineering's questions and hand-off proposal of the same hour. Any later change goes through this file, with a log entry in §E.
 
 **Scope of the evidence.** Every T-11 result cited here is **PRE-REVIEW**.
 - The finalised WRITEUP, with the R0 fixes, is still being written.
@@ -35,9 +35,9 @@
 
 Caution: the prior cost β_K·K pushes toward over-smoothing. At n = 500, a K near 40 costs about 250 nats under P4-log, so expect visible over-smoothing of rough truths at small n.
 
-**P4 gate.** The P4 campaign waits for two things:
-1. R1 rules on thm:AL / cor:A2L.
-2. HQ confirms that ARS meets the samplability rule ("conjugate or at least samplable", no MH tuning). Theory's reading is that it does: ARS is an exact draw with no tuning.
+**P4 gate.** The P4 campaign waits for R1's ruling on thm:AL / cor:A2L.
+
+**ARS meets the samplability rule (HQ ruling, 2026-12-02).** Felipe's rule is "the rest is conjugate or at least samplable". An exact draw from a log-concave conditional, with no tuning and no MH, qualifies. This is also recorded in ADVISER_BRIEF §5.
 
 Building and testing P4 may proceed now.
 
@@ -126,7 +126,12 @@ Also predicted:
 5. **Compute.** All compute needs **HQ's OK with a measured pilot cost**. Pilots come first; campaigns follow on approval. Theory runs no compute.
 6. **Labels.** Simulations never change a PROVED or FALSE label. A conflict re-opens review.
 
-**Suggested first pilot (for the cost estimate):**
+**Sequencing (HQ ruling, 2026-12-02).** These steps run in order:
+1. **The cap diagnostic comes first, before any E-21 pilot.** This is Engineering's item 5. The recovered log shows a θ ESS of 2–9 per 20k at λ̃ ≳ 1e4, and the suspected cause is the 1e8 metric cap. Every arm that drives λ large (BP, DET, P3, P4) would hit it. A slope study on a chain that does not mix tests the sampler, not the theorem.
+2. **Fix the sampler version for E-21.** This includes the cap fix, if it passes the §A.1 exactness tests and Theory's check of the derivation.
+3. **Then the first pilot below runs.** Engineering sends HQ the pilot cost.
+
+**First pilot (after steps 1–2; it gives the cost estimate):**
 - arms G, BP and DET, exact ALD, τ = 0.5;
 - truths: smooth and jump in θ″;
 - n ∈ {250, 1000}, three reps;
@@ -137,3 +142,4 @@ Also predicted:
 - 2026-12-02 ~18:50Z: Theory sent its proposal. Engineering sent its questions Q1–Q5 at the same time.
 - 2026-12-02 ~19:45Z: v2. Engineering reported recovered Owls E-21 code and pilots, now in `engineering/E21_Hier_Lambda/`. Added §A.1, which rules on gamma_rate, p4, p4eff ("A2e": not in the repo, not citable) and the cap fix (no Theory sign-off; exactness tests required; if it passes, it applies to all arms). The κ guidance is revised: the stored λ is probably a mixing artefact. The mixing issue was flagged to HQ.
 - 2026-12-02 ~19:15Z: v1 written by Theory. It merges both, corrects Theory's off-by-one in the kink-truth labels, adds the S1/S2 direct tests of prop:C(a) and prop:B1, and drops S4. Engineering is to confirm or propose edits.
+- 2026-12-02 ~20:00Z: v3. HQ rulings: ARS meets the samplability rule (also recorded in ADVISER_BRIEF §5); P4 stays gated on R1's ruling on AL/A2L; sequencing changed so that the cap diagnostic comes first, then the sampler version for E-21 is fixed, then the G/BP/DET pilot runs. The rest of the plan is approved as written.

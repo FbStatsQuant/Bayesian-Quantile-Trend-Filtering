@@ -82,7 +82,7 @@ The owner wants this as soon as possible. The hard cap is Thursday 12-03 evening
 - **The n^2.5 lead is dropped.** Felipe: "forget about the 2.5 if needed". The stored values in `STORED_LAMBDA_FACTS.md` are the record. Keep any reconciliation with them short.
 - **Samplability (hard constraint).** Felipe: "Fine by me as long as the proof works and as long as we can keep the same fast Gibbs sampler where theta is sampled via Proximal step and the rest is conjugate or at least samplable." For every candidate prior:
   - the θ block stays the P-MALA proximal step, unchanged;
-  - every new hyperparameter block is conjugate or directly samplable inside the same Gibbs sweep, with no extra MH tuning;
+  - every new hyperparameter block is conjugate or directly samplable inside the same Gibbs sweep, with no extra MH tuning. **HQ ruling, 2026-12-02:** an exact draw from a log-concave conditional by adaptive rejection sampling (ARS) qualifies as "samplable": it has no tuning and no MH step. This covers P4's log-λ conditional.
   - the write-up states all full conditionals;
   - the write-up states whether the λ conditional given θ keeps the form the ASIS rescaling relies on, or says what changes.
 
