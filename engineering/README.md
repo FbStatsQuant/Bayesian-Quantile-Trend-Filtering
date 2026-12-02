@@ -44,6 +44,10 @@ No absolute paths. Write paths relative to the repository root, or use `$HOME` o
 
 Enable the hook once per clone: `git config core.hooksPath .githooks`. It refuses staged files over 5 MB. Anything larger than 5 MB needs HQ's OK; approved exceptions are listed in `.githooks/size_allowlist.txt`. Chains, raw draws, monitor logs and raw data go to the PC through E-01, never to git. Note (2026-12-02): E-01 ran from Owls. Owls down since 2026-12-02; this is not running on the PC.
 
+## Staged code and inputs (added 2026-12-02, HQ)
+
+Never modify a staged script or input while a job reads it. Stage changed code under a new name or in a new run directory. Rscript reads its script as it executes, so a running task picks up the new bytes. On 2026-12-02, pilot tasks 69 and 70 (job 3039090) exited 1 this way after their results were saved; see `E21_Hier_Lambda/results/pilot1_F3_ald_job3039090.log`.
+
 ## Departments and task IDs
 
 Work is tracked as `T-xx` (Theory, `theory/T0x_*`), `E-xx` (Engineering, `engineering/E0x_*`) and `W-xx` (Writing, `writing/W0x_*`); the Lean formalization is in `lean/`. Commit messages start with the task ID (for example `E-18: ...`, `W-08: ...`). Reports are `MEMO.md`, `REPORT.md`, `README.md` in the task folder.

@@ -1,0 +1,12 @@
+# D0 (Theory ROUGHNESS_MOVE_PROPOSAL v1 §4, HQ-approved 12-02): VS Normal tau = .5 seed 1, n = 4000, G prior (b0 = 1e-3), cap fix (cf_mode 1,
+# 40 lines), asis_q = "n_prop" (q = 80/160/320), delta FROZEN (adapt_all = FALSE). Same data and seed as the e8a6c0f VS n = 4000 pair.
+# Runner capdiag_run.R (5287ee6, CAPDIAG_ASIS_Q = n_prop); NOTS job 3038268: 31:53 elapsed, 31:33 CPU, MaxRSS 2.76 GB; output out_d0/.
+VS_Normal_t50_s001_n4000 cf=1 adapt_all=FALSE | 1832 s | acc 0.523 | delta 0.0214 | lambda~ 4.56e+04 | theta ESS thin med 59.2 p05 25.6 | full med 96 p05 42 | ||Dth|| ESS 27 | loglik ESS 59 | lambda ESS 29 | mse 0.00226
+# Against the e8a6c0f fix arm (asis_q = "fixed" = {10, 20, 40}, adapt_all = TRUE; D_capdiag_paper_settings_job3037642.log):
+#   theta ESS full med 119 -> 96, p05 51 -> 42; ||D theta||_1 ESS 272 -> 27; lambda ESS 354 -> 29; seconds 2148 -> 1832; lambda~ 4.64e4 -> 4.56e4;
+#   mse 0.0022 -> 0.00226; final delta 0.0228 -> 0.0214.
+# Reading (TWO-FACTOR caveat: q and the delta freezing changed together; HQ ruled no matched rerun, 12-02): the large-q ASIS is about 10x WORSE
+# for U and lambda. Theory's reading rule (ENG_THEORY_PLAN 1f6a2ea) asked for >= 3x better; this is clearly not marginal. Mechanism (Engineering's
+# reading, for Theory): ASIS holds p = P theta fixed and rescales only v = theta - P theta; with q in the hundreds, most of the roughness sits in p,
+# so the move barely changes ||D theta||_1 and lambda loses its fast direction. The delta difference (0.0214 frozen vs 0.0228 adapted) is small,
+# so the q change is the likely cause. One chain each; ESS of 27-29 is itself noisy.
