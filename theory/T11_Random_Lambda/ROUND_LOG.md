@@ -80,3 +80,4 @@ The head's comparison, as sent to HQ:
 - 2026-12-02: Felipe on FORM, binding for the paper-facing deliverable: a compact PAPER_STATEMENT.tex (about 2 pp), Large Prior structure. Fable writes it after the fold-in. REVIEWER_BRIEF item 7 added; ledger row added.
 - 2026-12-02 ~03:20Z: R0-verify (Astra): 12 CLOSED, 3 PARTIAL (F6, F7, F16), 3 REGRESSION (F8, F13, F18). The head re-derived F8, F18 and F13 and accepted all 6 (rounds/R0/head_rulings_verify.md). Net open 18 → 6. Fable got the targeted fixes. HQ was told about a possible stall rule (a) on F6, F7 and F16.
 - 2026-12-02: HQ ruling: stall (a) confirmed for F6, F7 and F16 (tries = 2); one more failure goes to Felipe. Fix-scope rule added. F16 confirmed off the shipped chain.
+- 2026-12-02: JUDGE_BRIEF now has the FIX/RESTART round verdict (Felipe via HQ). HQ order: do not stall; send decisions to HQ and keep working.
