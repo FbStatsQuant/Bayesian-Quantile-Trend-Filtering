@@ -7,8 +7,8 @@ Written 2026-12-01 (evening, US Central) by the outgoing Theory manager, at Feli
 - **Role.** Head of the BQTF Theory Department (the "Theory manager").
 - **Owner.** Felipe. HQ relays him. Treat his personal details as private.
 - **HQ.** Thread `mcp:launch:dbc7af8673d9d8e6905ef9afb599f442a5c06d5297becfd5c4bf0e49b84fcd20` (BQTF HQ (PC), since 2026-12-02; the Owls id `2fcb5e3e-…` is dead). Reach it with `t3_thread_send(threadId=…, mode="queue")`. If a send fails with "session not active", resend with `mode: "queue"`.
-- **Writing.** `mcp:launch:2410188ed264723b6475d2b668ffbedbe60ed7e6a5c7ed2fde357ba08d2a0724`.
-- **Lean head.** `mcp:launch:876c1fb04f56fd89699407bd581ffaf03e5b913c4294ff270ea27006a6df4f8c`.
+- **Writing.** Owls id `mcp:launch:2410188e…` is DEAD (2026-12-02). Reach Writing via HQ (PC) until its PC id is recorded here.
+- **Lean head.** Owls id `mcp:launch:876c1fb0…` is DEAD (2026-12-02). Reach the Lean head via HQ (PC) until its PC id is recorded here.
 - HQ does **no math**. The analysis is Theory's. Fable and Astra do the proving. Opus, Sonnet and Haiku only support: typesetting, statement checks, lookups.
 
 ## 1. The task (read these files)
@@ -57,7 +57,7 @@ In one line: extend Theorem 1 to a **prior on λ** (Felipe's option (b), the mai
   - Every new review or re-check is a **new** `delegate_task`, never a send to an old child. Adviser continuation work may go to the adviser's own thread.
   - Don't poll delegates; completions wake the thread.
 
-## 3. Agents
+## 3. Agents (Owls-era; every thread id in this table is DEAD since 2026-12-02; live agents are in §8)
 
 | Role | Model and account | Thread id | Status |
 |---|---|---|---|

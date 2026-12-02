@@ -1,10 +1,11 @@
 # Theorem index: the reference for the statement-fidelity check
 
-*Theory Department, 2026-11-23. Each row gives the authoritative file, its audit, and the hypotheses and rate as audited. INTERNAL.*
+*Theory Department, 2026-11-23; last updated 2026-12-02 (T-11 section added, PC move). Each row gives the authoritative file, its audit, and the hypotheses and rate as audited. INTERNAL.*
 
 **Status vocabulary.**
 - **AUDITED:** proved and cross-family audited, with the fixes applied or applied by reference.
 - **PROVED-UNAUDITED:** proved in one pass, with no cross-family audit yet.
+- **PRE-REVIEW (T-11):** proved in the T-11 joint write-up and checked by one internal audit (R0), but no blind review round has come back clean yet. Do not cite outside Theory.
 - **SKETCH** and **OPEN** have their usual meaning.
 
 Throughout: noise (A1); (A2) is the local margin with constants (L, f, f̄); (A3) is TV⁽³⁾(θ\*) ≤ V. "Learned σ" means σ ~ IG(a, b) with the penalty free of σ.
@@ -42,6 +43,26 @@ These are the statements the paper now carries. Under the owner's policy of 2026
 - **Files:** `T10_gr_positivity/NOTE.md`. In the paper since Writing's 906be2b.
 - **Statement:** g_r = inf_{w≥r} λ_min(G_w) ∈ (0, 1], depending only on r. It is used in Lemmas `pf:lem:smooth` and `pf:lem:interp`.
 - **Status:** PROVED. The Theory head checked it; the Lean target is `BQTF.gr_pos`.
+
+## T-11: a prior on λ (2026-12-01 onward; PRE-REVIEW, NOT in the paper)
+
+Theorem 1 extended to a random λ, plus Meng's oracle-information questions. **Authoritative file:** `T11_Random_Lambda/WRITEUP.tex` (merge 82b7bb0; finalisation per the R0 audit in progress). **Statements only:** `T11_Random_Lambda/THEOREM_SHEET.tex` (v1, 9470c7c; v2 in progress). **Audit:** `T11_Random_Lambda/rounds/R0/` (Astra, 18 findings, all accepted; the headline theorems survive). **Review state:** `T11_Random_Lambda/ROUND_LOG.md`. All labels below are the write-up's, and every row is **PRE-REVIEW**.
+
+| Label | Result | Write-up label |
+|---|---|---|
+| `thm:AL` (headline) | A/B, σ learned (IG), prior supported above the floor κn^{r−1/2}, moment condition (M): oracle inequality at (1+B)e_o² | PROVED |
+| `cor:A2L` | as AL with prior P4 (Gamma on K(λ)=nλ^{−1/r}): Sobolev rate n^{−2r/(2r+1)}, V\*-adaptive rate, near-1/n on polynomials. Oracle-free with growing rate β_n, at a factor β_n | PROVED |
+| `thm:A`, `cor:A1`, `cor:A2` | σ fixed, A/B, floor: same oracle inequality with no moment condition | PROVED under L4a or vacuous L4; CONDITIONAL under L4b |
+| `cor:A1L` | σ learned, (M), any prior above the floor with mass at the floor order: the Theorem 1 rate at every τ | PROVED |
+| `thm:V1` | exact ALD, σ learned, no floor, any prior with L1–L2 (incl. beta-prime): adaptive rates for s ≤ r | PROVED (hypothesis: exact ALD) |
+| `thm:V2p` | A/B, σ fixed, no floor, L1–L2: adaptive rates | CONDITIONAL on (EM) |
+| `prop:B` | a prior concentrated at the floor order (incl. deterministic λ = c n^{r−1/2}) gains nothing on smoother truths | PROVED |
+| `prop:B1`, `prop:C`, `prop:D` | necessity: learned σ under A/B alone fails above every floor; no growing floor fails with σ fixed or learned | FALSE (the positive claims), counterexamples proved |
+| `prop:fg` | the sampler's fixed Gamma(a0,b0): squared rate exactly (b0/n)^{1/(r+1)} under exact ALD | PROVED |
+| `prop:centre` | centre of a near-smallest posterior ball of mass ½ inherits every contraction rate | PROVED |
+| O1–O7 | open list (weakest floor, floored beta-prime adaptation with learned σ, full-BV Padilla rate, L2 necessity, MAP rate, …) | OPEN |
+
+Meng's story ("deterministic λ uses oracle info via k; random λ adapts without it") is **partly true** in the write-up; see its Summary. This section is updated when a review round comes back clean.
 
 ## Earlier program (2026-11-23; NOT in the current paper)
 
@@ -151,7 +172,7 @@ The entries below record the learned-σ and learned-λ program and older drafts.
 
 - **L2:** bounded λ. See `FABLE_B_DC.md`.
 - **L4a:** [ℓ₀, n^{3/2}]. Stated as a named assumption: `L4a_assumption.md`.
-- **L4b:** [n^{3/2}, n^{2.30}]. See `FABLE_A_gap4.md`; a CT Fable is on it.
+- **L4b:** [n^{3/2}, n^{2.30}]. See `FABLE_A_gap4.md`. (The 11-23 "CT Fable" on it is no longer running; this floor-free A-rule program is superseded by T-11, whose necessity results, `prop:C` and `prop:D`, bear on it.)
 - **Not to be written anywhere:**
   - "floor-free theorem";
   - an A-rule rate without (LT);
