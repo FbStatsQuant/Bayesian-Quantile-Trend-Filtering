@@ -46,6 +46,7 @@ NOTS run directory: `/projects/ml75/fb31/BQTF/runs/E10-lambdamix-20261125` (writ
 ### 3. Calibration chains
 
 - n = 500 and n = 2000 are complete; n = 5000 is running (see Queued).
+  Note (2026-12-02): the n = 5000 chains never completed. E-10 was stopped by Felipe on 2026-11-25 (see the title).
 - Design: VS/S/PC × τ ∈ {0.5, 0.75, 0.95}, 2 chains, seed 1.
 - Variants: poly (current sampler), fixed, n_prop, n16, geo.
 
