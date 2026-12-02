@@ -114,7 +114,7 @@ Everything here is a record of a finished campaign. The packages carry `SHA256SU
 | `joint_upper_levels/` | Six-level joint run, 100 seeds, and its package | DONE (paper six-level results) | `README.md`, `runs/VS_upper6_100seeds_Rdefaults_b001_20261002/`, `paper_reference/` | `86e9292` | none |
 | `air_simulation/` | Brantley-style air-quality simulation drivers and the Onizuka-Laplace add-on | DONE (Onizuka column of Table 6) | `drivers/`, `onizuka_laplace_20261023/` | `4fceea8` | PMALA and ADMM columns: `engineering/E18_Air_Refit/` |
 | `scalability/` | Time-per-sweep benchmark and unused figures | SUPERSEDED (historical record; the paper's cost table is authoritative; generators broken) | `README.md`, `timings.csv`, `figures_unused/` | `f18727f` | `paper/sections/scalability.tex` |
-| `pilots/` | Small pilot runs at n = 500, seed 1 (default prior, individual, joint, λ mixing) | DONE (internal) | `lambda_mixing/README.md`, `joint_results_joint/` | `86e9292` | none |
+| `pilots/` (moved to `archive/pilots/`, M2, `60477b1`) | Small pilot runs at n = 500, seed 1 (default prior, individual, joint, λ mixing) | DONE (internal) | `lambda_mixing/README.md`, `joint_results_joint/` | `86e9292` | none |
 
 ## 6. Applications, archive, examples, literature, method, paper, lean
 
@@ -161,8 +161,9 @@ The unfrozen remainder, where Phase B can act: `paper/figures/nile_*`, `paper/hi
 - `engineering/E18_Air_Refit/e18_prepare_spod.R`, `engineering/H_RW/export_spod.R`.
 - `lean/SHA256SUMS.txt`, `paper/main.tex`, `paper/main.pdf`.
 
-## 8. Clutter list (Phase A finding; nothing has been moved)
+## 8. Clutter list (Phase A finding, as of the map; see 8.0 for what has moved since)
 
+**8.0 Moves done in Phase B (2026-12-02; see `REORG_MOVE_MAP.md`).** M1 `25976fe`: the five `paper/figures/nile_*` files are now in `archive/nile_figures/`. M4 `326375d`: the `.tex.bak` and the compile log of `experiments/scalability/` are now in `archive/scratch_2026/scalability/`. M2 `60477b1`: `experiments/pilots/` is now `archive/pilots/`. M3 (`paper/history/` to `archive/paper/history/`) waits for Engineering's OK on the `remove-paths.txt` change. Root README: `b82821d`. Rows below that name the old paths of M1, M2 and M4 describe the state before these moves.
 Reference checks use `git grep -F` on the path or file name, run on 2026-12-02.
 
 **8.1 Stray LaTeX build products.** The `.gitignore` excludes `paper/*.aux` and friends and `**/history/**/build/`, but six build products are tracked anyway:
@@ -231,5 +232,5 @@ Folders whose README is missing and that Phase A fills. The scribe fills the tas
 | Scribe, theory | `theory/T01_Prior_Art`, `T02_Syring_Martin`, `T03_Feasibility`, `T04_Template_Sweep`, `T05_Proofs`, `T06_Alignment`, `T07_Bayes_Thm3`, `T08_Joint_Feasibility`, `T09_Joint_Theorem`, `T10_gr_positivity`, `T11_Random_Lambda` (add only; the folder is frozen) |
 | Scribe, engineering | `engineering/E02_Rate_Sims`, `E03_Repo_Organization`, `E04_Sampler_Check`, `E05_PMALA_Fix`, `E06_Rate_Validation`, `E07_Tuning_Free`, `E10_Lambda_Mixing`, `E15_Extreme_Individual`, `H_RW` |
 | Scribe, writing | `writing/W01_Statements`, `W02_Theorems`, `W03_Theorem`, `W04_Paper`, `W07_Appendix`, `W08_Repo`, `W09_Thm1_Guide` |
-| Scribe, experiments and applications | `experiments/air_simulation`, `extreme_quantiles`, `interior_quantiles`, `pilots`; `applications/Growth`, `applications/Air Quality` |
+| Scribe, experiments and applications | `experiments/air_simulation`, `extreme_quantiles`, `interior_quantiles`, (and `archive/pilots`); `applications/Growth`, `applications/Air Quality` |
 | Scribe, archive, paper, lean | `archive/munich_rent`, `archive/scratch_2026`, `paper/figures`, `paper/sections`, `paper/history`, `lean/notes` |
