@@ -36,6 +36,7 @@ Every theory and engineering decision is judged against this goal.
 | O9 | HQ does no math. The analysis belongs to Theory and to the advisers. | standing | HANDOFF_STATE §0 |
 | O10 | Treat Felipe's personal details as private. | standing | all briefs |
 | O11 | Report progress at every milestone, unprompted and short. Never stay silent for hours while work is running. Never overclaim. Label results PRE-REVIEW until a round comes back clean. | 12-01 | T-11 BRIEF §6; HANDOFF_STATE §2 |
+| O13 | The whole repo must be fully organised: "it must be a faceless mass of files right now, I want it fully organized". The work is led by an HQ Sonnet organiser, with the Haiku scribe on mechanical work. Every browsable folder gets a README, and `hq/REPO_MAP.md` indexes everything. Moves follow an HQ-approved move map (`hq/REORG_MOVE_MAP.md`). Active areas are frozen until their work ends. | 12-02 | Felipe to HQ |
 | O12 | The E-19 default-prior question was delegated to HQ by the owner: HQ pre-registered the design before any fit, and no E-19 fit ran before that. | 11-26 | engineering/E19_Default_Prior/README.md:3 |
 
 ## 2. Providers, models and effort
