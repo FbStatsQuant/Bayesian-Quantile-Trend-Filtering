@@ -1,0 +1,20 @@
+# V-e lambda-vs-n (HQ-approved 12-02): VS and S Normal tau = .5, data seed 1, n in {250, 500, 1000, 2000}, prior G (Gamma(1, 1e-3)),
+# cap fix (cf_mode 1, 40 lines), delta frozen (adapt_all = FALSE), asis_q "fixed", 30k/10k. Runner capdiag_run.R; NOTS arrays 3038056
+# (n <= 1000) and 3038165 (n = 2000); 2.4 core-h elapsed in all. Read-only summary of the saved .rds files (login node).
+# Columns: lambda~ = posterior median; 95% = posterior 2.5-97.5% quantiles of lambda; ESS per 20k draws; V = n^2 ||D^3 theta*||_1
+# (total variation of f''); oracle ratio = lambda~ / (n^2.5 / V); evidence ratio = lambda~ / (n / b0)^(3/4), b0 = 1e-3.
+signal |    n | lambda~  | 95% posterior      | lambda ESS | ||Dth|| ESS | V     | oracle ratio | evidence ratio | s/fit
+VS     |  250 |    396.6 | 255.4 - 625.1      |  726       |  829        | 7255  | 2.912        | 0.035          |  141
+VS     |  500 |   2028   | 1345 - 2951        |  709       |  679        | 7276  | 2.640        | 0.108          |  221
+VS     | 1000 |   9887   | 6927 - 13870       |  691       |  688        | 7281  | 2.276        | 0.313          |  446
+VS     | 2000 |  24220   | 17690 - 32790      |  386       |  370        | 7282  | 0.986        | 0.455          | 1186
+S      |  250 |   8304   | 3871 - 15680       | 1884       | 1874        | 154.9 | 1.302        | 0.743          |  144
+S      |  500 |  15720   | 8576 - 27600       | 2787       | 2317        | 156.4 | 0.440        | 0.836          |  222
+S      | 1000 |  29430   | 18650 - 45010      | 2608       | 2287        | 157.2 | 0.146        | 0.931          |  448
+S      | 2000 |  44220   | 30580 - 62670      | 1049       |  932        | 157.5 | 0.039        | 0.831          | 1188
+# Slope of log lambda~ on log n (OLS over the 4 n; 95% CI with t(2); one data seed, so the CI reflects curvature, not seed variation):
+#   VS 2.008 (se 0.180; CI 1.233 - 2.783); step slopes 2.354 / 2.285 / 1.293
+#   S  0.814 (se 0.057; CI 0.570 - 1.059); step slopes 0.921 / 0.905 / 0.587
+# No cell has lambda ESS < 200, so none is flagged mixing-limited. The MC SE of log lambda~ is about 0.01, small against the steps.
+# Reading: VS follows the oracle penalty up to n = 1000 and bends at n = 2000 (step 1.29), as Theory predicted (bend near n ~ 2000).
+# S follows the evidence window (ratio 0.74 - 0.93) and flattens at n = 2000 (step 0.59). Directional only: one seed per cell.
