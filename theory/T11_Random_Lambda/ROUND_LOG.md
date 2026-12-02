@@ -108,3 +108,7 @@ The head's comparison, as sent to HQ:
   - Fold-in: 5 errors, 5 imprecisions, all HOLD. The shipped E2/E3 bounds are intact.
   - Escalated to HQ: (1) the F6/F16 stall at tries = 2; (2) A-FI1, the "price of adaptivity" wording overclaims E4.
   - Next: the batched Fable fix pass after PAPER_STATEMENT, pending HQ on the two items.
+- 2026-12-02 ~10:35 CT:
+  - PAPER_STATEMENT committed (629b568). Astra fidelity audit: 0 fatal, 3 major, 4 minor, all HOLD (03b56ec).
+  - Fable's batched fix pass committed (8103737): A-FI2..10, A-PS1..7 and the editorial items. WRITEUP is 107 pp, the sheet 7 pp, PAPER_STATEMENT 4 pp. A-FI1, F6 and F16 are held for HQ.
+  - Astra verify3 is running.
