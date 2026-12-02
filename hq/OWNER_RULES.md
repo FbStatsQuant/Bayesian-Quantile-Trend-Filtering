@@ -56,7 +56,7 @@ Every theory and engineering decision is judged against this goal.
 
 | # | Rule | Set | Source |
 |---|---|---|---|
-| P1 | Every Claude agent runs on Claude Third (`claudeAgent_claude_third`) only. This includes Fable (`claude-fable-5-2`) and Haiku. `claude-personal` and Claude Work are banned. Astra and Sol (`codex`) and Neon (`antigravity`) are not Claude and keep their own providers. | 12-02 | Felipe to HQ |
+| P1 | **Every manager and every Claude agent runs on Claude Work (`claudeAgent`).** That covers Opus managers, Fable (`claude-fable-5-2`), Sonnet and Haiku. Claude Third (`claudeAgent_claude_third`) and `claude-personal` are no longer used. Standing agents keep their threads (R0): they are reconfigured, not replaced. Astra and Sol (`codex`) and Neon (`antigravity`) are not Claude and keep their own providers. | 12-02 (later; this replaces the earlier Claude-Third-only rule of the same day) | Felipe to HQ |
 | P2 | Every Theory agent runs at **high** effort and nothing above it: Claude effort high, Codex reasoningEffort high, Neon thought_level high. This also covers HQ's advisers. | 12-01 | ADVISER_BRIEF §7 |
 | P3 | On a usage limit, pause until the reset. Never switch provider or account. | standing | all briefs |
 | P4 | Opus, Sonnet and Haiku only support the work: typesetting, statement checks, lookups, records. They prove nothing. Fable and Astra do the proving. | 12-01 | T-11 BRIEF §7 |
