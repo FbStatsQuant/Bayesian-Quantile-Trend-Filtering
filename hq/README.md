@@ -20,7 +20,9 @@ When two files disagree, this order decides:
 | `STATUS.md` | Live threads, each department's current work and latest commits, the T-11 round state, open decisions, what was lost with Owls | Living (scribe) |
 | `STATUS_2026-12-02.md` | The 2026-12-02 HQ synthesis and the four department analyses, copied verbatim | Frozen snapshot. Do not edit |
 | `audit_2026-12-02/fable.md` | HQ's Fable adviser audit of 2026-12-02: no theorem broken; N1–N9 framing findings; S1–S5 sheet findings | Committed in `cf40a26`. Do not edit |
-| `audit_2026-12-02/astra.md` | HQ's Astra audit of 2026-12-02 of the empirical claims: release verdict "hold the empirical headline and the SPod posterior claim until two checks pass" | Present, not yet committed when this index was written. HQ to commit or drop |
+| `audit_2026-12-02/astra.md` | HQ's Astra audit of 2026-12-02 of the empirical claims: release verdict "hold the empirical headline and the SPod posterior claim until two checks pass" | Pending. The Astra audit is still being written (committed in `fb0d4ac`; the verdict may change). Do not edit; HQ to finalise |
+| `REPO_MAP.md` | Where everything is: every top-level folder and every task folder, with status, owner and key files; §9 is the README queue | Living (Sonnet organiser, O13; the scribe writes the README queue items on HQ's instruction) |
+| `REORG_MOVE_MAP.md` | The proposed moves of the repository reorganisation (O13). Status: PROPOSED, nothing executed; moves need HQ's approval | Proposed (Sonnet organiser). Not authoritative for where files are now; `REPO_MAP.md` is |
 
 ## Where the other authorities are (outside hq/)
 
