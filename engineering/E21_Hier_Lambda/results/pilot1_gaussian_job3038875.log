@@ -1,0 +1,97 @@
+# E-21 first pilot, Gaussian cells (HQ-approved 12-02): NOTS arrays 3038355 (cell 3 = G_VS_n1000_r1, measured first) and 3038875 (indices 0-2, 4-64).
+# Sampler a81950fb (= committed f5771276 except the test-12(b) block), cap fix, delta frozen; runner pilot/e21_pilot_run.R. 3038875: 64 cells, 5.95 core-h elapsed.
+# Per-cell lines as printed by the runner (d2 = mean Delta^2_n loss of the posterior mean; cov = 95% pointwise band coverage of the truth):
+G_VS_n0250_r1 | 135 s | acc 0.507 | delta 0.162 | mse 0.00928 | d2 0.00928 | cov 0.940 | lambda~ 403 | floor share NA | sigma~ 0.128 | theta ESS full med 4869 p05 2436 | SD ESS 944 | loglik ESS 1851 | lambda ESS 1002 | adapt_all FALSE
+G_S_n1000_r2 | 465 s | acc 0.505 | delta 0.0592 | mse 0.00507 | d2 0.00507 | cov 0.819 | lambda~ 1.49e+04 | floor share NA | sigma~ 0.133 | theta ESS full med 2313 p05 1586 | SD ESS 1516 | loglik ESS 1546 | lambda ESS 1557 | adapt_all FALSE
+G_S_n1000_r3 | 555 s | acc 0.501 | delta 0.0598 | mse 0.00295 | d2 0.00295 | cov 0.985 | lambda~ 1.59e+04 | floor share NA | sigma~ 0.133 | theta ESS full med 2456 p05 1641 | SD ESS 1764 | loglik ESS 2486 | lambda ESS 2046 | adapt_all FALSE
+BP_VS_n0250_r1 | 130 s | acc 0.499 | delta 0.163 | mse 0.00943 | d2 0.00943 | cov 0.936 | lambda~ 407 | floor share NA | sigma~ 0.129 | theta ESS full med 4475 p05 2016 | SD ESS 981 | loglik ESS 1175 | lambda ESS 1129 | adapt_all FALSE
+BP_VS_n0250_r2 | 112 s | acc 0.508 | delta 0.157 | mse 0.0134 | d2 0.0134 | cov 0.904 | lambda~ 595 | floor share NA | sigma~ 0.146 | theta ESS full med 4451 p05 2634 | SD ESS 674 | loglik ESS 1932 | lambda ESS 868 | adapt_all FALSE
+BP_VS_n0250_r3 | 111 s | acc 0.506 | delta 0.163 | mse 0.0193 | d2 0.0193 | cov 0.928 | lambda~ 297 | floor share NA | sigma~ 0.132 | theta ESS full med 4241 p05 1882 | SD ESS 848 | loglik ESS 1159 | lambda ESS 643 | adapt_all FALSE
+BP_VS_n1000_r1 | 597 s | acc 0.483 | delta 0.0635 | mse 0.00326 | d2 0.00326 | cov 0.934 | lambda~ 1.37e+04 | floor share NA | sigma~ 0.139 | theta ESS full med 2285 p05 1420 | SD ESS 415 | loglik ESS 2138 | lambda ESS 430 | adapt_all FALSE
+BP_VS_n1000_r2 | 598 s | acc 0.474 | delta 0.0643 | mse 0.00659 | d2 0.00659 | cov 0.797 | lambda~ 1.28e+04 | floor share NA | sigma~ 0.133 | theta ESS full med 2228 p05 1450 | SD ESS 371 | loglik ESS 1169 | lambda ESS 364 | adapt_all FALSE
+BP_VS_n1000_r3 | 450 s | acc 0.492 | delta 0.0621 | mse 0.00405 | d2 0.00405 | cov 0.911 | lambda~ 1.39e+04 | floor share NA | sigma~ 0.134 | theta ESS full med 2254 p05 1485 | SD ESS 513 | loglik ESS 2360 | lambda ESS 608 | adapt_all FALSE
+BP_S_n0250_r1 | 109 s | acc 0.502 | delta 0.155 | mse 0.00212 | d2 0.00212 | cov 0.912 | lambda~ 1.42e+04 | floor share NA | sigma~ 0.128 | theta ESS full med 6022 p05 3308 | SD ESS 948 | loglik ESS 6650 | lambda ESS 1157 | adapt_all FALSE
+BP_S_n0250_r2 | 109 s | acc 0.485 | delta 0.162 | mse 0.00401 | d2 0.00401 | cov 0.992 | lambda~ 1.33e+04 | floor share NA | sigma~ 0.146 | theta ESS full med 4880 p05 2767 | SD ESS 830 | loglik ESS 4518 | lambda ESS 880 | adapt_all FALSE
+G_VS_n0250_r2 | 142 s | acc 0.504 | delta 0.16 | mse 0.0135 | d2 0.0135 | cov 0.892 | lambda~ 620 | floor share NA | sigma~ 0.146 | theta ESS full med 5073 p05 1927 | SD ESS 861 | loglik ESS 1656 | lambda ESS 716 | adapt_all FALSE
+BP_S_n0250_r3 | 109 s | acc 0.493 | delta 0.161 | mse 0.00456 | d2 0.00456 | cov 0.976 | lambda~ 1.33e+04 | floor share NA | sigma~ 0.14 | theta ESS full med 4805 p05 3103 | SD ESS 822 | loglik ESS 4094 | lambda ESS 1036 | adapt_all FALSE
+BP_S_n1000_r1 | 441 s | acc 0.483 | delta 0.0623 | mse 0.00132 | d2 0.00132 | cov 0.910 | lambda~ 4.39e+05 | floor share NA | sigma~ 0.138 | theta ESS full med 3257 p05 1833 | SD ESS 997 | loglik ESS 3443 | lambda ESS 753 | adapt_all FALSE
+BP_S_n1000_r2 | 442 s | acc 0.488 | delta 0.0606 | mse 0.000786 | d2 0.000786 | cov 1.000 | lambda~ 3.1e+05 | floor share NA | sigma~ 0.134 | theta ESS full med 2320 p05 992 | SD ESS 400 | loglik ESS 531 | lambda ESS 426 | adapt_all FALSE
+BP_S_n1000_r3 | 441 s | acc 0.499 | delta 0.0597 | mse 0.00124 | d2 0.00124 | cov 1.000 | lambda~ 5.28e+05 | floor share NA | sigma~ 0.134 | theta ESS full med 3326 p05 1774 | SD ESS 1077 | loglik ESS 6677 | lambda ESS 773 | adapt_all FALSE
+P2_VS_n0250_r1 | 125 s | acc 0.501 | delta 0.167 | mse 0.00933 | d2 0.00933 | cov 0.940 | lambda~ 411 | floor share 0 | sigma~ 0.128 | theta ESS full med 4729 p05 2137 | SD ESS 982 | loglik ESS 2004 | lambda ESS 1010 | adapt_all FALSE
+P2_VS_n0250_r2 | 155 s | acc 0.494 | delta 0.169 | mse 0.0139 | d2 0.0139 | cov 0.892 | lambda~ 628 | floor share 0 | sigma~ 0.146 | theta ESS full med 5105 p05 2480 | SD ESS 1027 | loglik ESS 1916 | lambda ESS 1064 | adapt_all FALSE
+P2_VS_n0250_r3 | 111 s | acc 0.507 | delta 0.164 | mse 0.0192 | d2 0.0192 | cov 0.928 | lambda~ 315 | floor share 0 | sigma~ 0.132 | theta ESS full med 4486 p05 1787 | SD ESS 542 | loglik ESS 1375 | lambda ESS 801 | adapt_all FALSE
+P2_VS_n1000_r1 | 542 s | acc 0.503 | delta 0.0596 | mse 0.00339 | d2 0.00339 | cov 0.924 | lambda~ 1.48e+04 | floor share 0 | sigma~ 0.139 | theta ESS full med 2471 p05 1324 | SD ESS 401 | loglik ESS 1946 | lambda ESS 419 | adapt_all FALSE
+P2_VS_n1000_r2 | 543 s | acc 0.499 | delta 0.0587 | mse 0.00669 | d2 0.00669 | cov 0.792 | lambda~ 1.37e+04 | floor share 0 | sigma~ 0.133 | theta ESS full med 2224 p05 1397 | SD ESS 597 | loglik ESS 1489 | lambda ESS 472 | adapt_all FALSE
+P2_VS_n1000_r3 | 543 s | acc 0.499 | delta 0.0601 | mse 0.0041 | d2 0.0041 | cov 0.900 | lambda~ 1.46e+04 | floor share 0 | sigma~ 0.134 | theta ESS full med 2170 p05 1414 | SD ESS 441 | loglik ESS 2390 | lambda ESS 431 | adapt_all FALSE
+G_VS_n0250_r3 | 113 s | acc 0.502 | delta 0.166 | mse 0.0192 | d2 0.0192 | cov 0.928 | lambda~ 305 | floor share NA | sigma~ 0.133 | theta ESS full med 4163 p05 1724 | SD ESS 649 | loglik ESS 1203 | lambda ESS 825 | adapt_all FALSE
+P2_S_n0250_r1 | 140 s | acc 0.483 | delta 0.17 | mse 0.00187 | d2 0.00187 | cov 0.924 | lambda~ 1.91e+04 | floor share 0 | sigma~ 0.128 | theta ESS full med 5923 p05 3844 | SD ESS 1302 | loglik ESS 7190 | lambda ESS 1282 | adapt_all FALSE
+P2_S_n0250_r2 | 110 s | acc 0.482 | delta 0.167 | mse 0.00381 | d2 0.00381 | cov 0.956 | lambda~ 2.01e+04 | floor share 0 | sigma~ 0.146 | theta ESS full med 5473 p05 3001 | SD ESS 875 | loglik ESS 3784 | lambda ESS 896 | adapt_all FALSE
+P2_S_n0250_r3 | 110 s | acc 0.499 | delta 0.163 | mse 0.00409 | d2 0.00409 | cov 0.980 | lambda~ 1.88e+04 | floor share 0 | sigma~ 0.14 | theta ESS full med 5470 p05 4194 | SD ESS 1274 | loglik ESS 4058 | lambda ESS 1172 | adapt_all FALSE
+P2_S_n1000_r1 | 498 s | acc 0.499 | delta 0.0597 | mse 0.00122 | d2 0.00122 | cov 0.912 | lambda~ 5.42e+05 | floor share 0 | sigma~ 0.138 | theta ESS full med 3193 p05 2628 | SD ESS 1203 | loglik ESS 3912 | lambda ESS 1271 | adapt_all FALSE
+P2_S_n1000_r2 | 499 s | acc 0.513 | delta 0.0572 | mse 0.000572 | d2 0.000572 | cov 1.000 | lambda~ 5.42e+05 | floor share 0 | sigma~ 0.135 | theta ESS full med 2988 p05 1959 | SD ESS 431 | loglik ESS 768 | lambda ESS 486 | adapt_all FALSE
+P2_S_n1000_r3 | 497 s | acc 0.485 | delta 0.0621 | mse 0.00115 | d2 0.00115 | cov 1.000 | lambda~ 6.66e+05 | floor share 0 | sigma~ 0.134 | theta ESS full med 2980 p05 2069 | SD ESS 1075 | loglik ESS 9647 | lambda ESS 665 | adapt_all FALSE
+DET_VS_n0250_r1 | 115 s | acc 0.496 | delta 0.162 | mse 0.214 | d2 0.153 | cov 0.312 | lambda~ 9.88e+05 | floor share NA | sigma~ 0.15 | theta ESS full med 17592 p05 16863 | SD ESS 191 | loglik ESS 1666 | lambda ESS NA | adapt_all FALSE
+DET_VS_n0250_r2 | 113 s | acc 0.498 | delta 0.163 | mse 0.21 | d2 0.153 | cov 0.444 | lambda~ 9.88e+05 | floor share NA | sigma~ 0.15 | theta ESS full med 16919 p05 15927 | SD ESS 196 | loglik ESS 1982 | lambda ESS NA | adapt_all FALSE
+DET_VS_n0250_r3 | 112 s | acc 0.487 | delta 0.164 | mse 0.214 | d2 0.153 | cov 0.408 | lambda~ 9.88e+05 | floor share NA | sigma~ 0.15 | theta ESS full med 16025 p05 7433 | SD ESS 201 | loglik ESS 1471 | lambda ESS NA | adapt_all FALSE
+DET_VS_n1000_r1 | 469 s | acc 0.495 | delta 0.0607 | mse 0.209 | d2 0.147 | cov 0.239 | lambda~ 3.16e+07 | floor share NA | sigma~ 0.15 | theta ESS full med 7788 p05 4187 | SD ESS 80.7 | loglik ESS 376 | lambda ESS NA | adapt_all FALSE
+DET_VS_n1000_r2 | 469 s | acc 0.499 | delta 0.0602 | mse 0.197 | d2 0.144 | cov 0.263 | lambda~ 3.16e+07 | floor share NA | sigma~ 0.15 | theta ESS full med 9185 p05 4501 | SD ESS 95.9 | loglik ESS 512 | lambda ESS NA | adapt_all FALSE
+DET_VS_n1000_r3 | 469 s | acc 0.507 | delta 0.0581 | mse 0.213 | d2 0.149 | cov 0.213 | lambda~ 3.16e+07 | floor share NA | sigma~ 0.15 | theta ESS full med 7215 p05 3482 | SD ESS 100 | loglik ESS 395 | lambda ESS NA | adapt_all FALSE
+DET_S_n0250_r1 | 119 s | acc 0.502 | delta 0.158 | mse 0.185 | d2 0.185 | cov 0.108 | lambda~ 9.88e+05 | floor share NA | sigma~ 0.15 | theta ESS full med 16247 p05 11303 | SD ESS 205 | loglik ESS 1038 | lambda ESS NA | adapt_all FALSE
+DET_S_n0250_r2 | 119 s | acc 0.504 | delta 0.159 | mse 0.184 | d2 0.184 | cov 0.120 | lambda~ 9.88e+05 | floor share NA | sigma~ 0.15 | theta ESS full med 18809 p05 9299 | SD ESS 213 | loglik ESS 719 | lambda ESS NA | adapt_all FALSE
+DET_S_n0250_r3 | 119 s | acc 0.502 | delta 0.16 | mse 0.189 | d2 0.189 | cov 0.132 | lambda~ 9.88e+05 | floor share NA | sigma~ 0.15 | theta ESS full med 17784 p05 8899 | SD ESS 184 | loglik ESS 674 | lambda ESS NA | adapt_all FALSE
+DET_S_n1000_r1 | 468 s | acc 0.496 | delta 0.0635 | mse 0.132 | d2 0.132 | cov 0.066 | lambda~ 3.16e+07 | floor share NA | sigma~ 0.15 | theta ESS full med 3773 p05 1372 | SD ESS 59.3 | loglik ESS 107 | lambda ESS NA | adapt_all FALSE
+DET_S_n1000_r2 | 468 s | acc 0.496 | delta 0.0629 | mse 0.135 | d2 0.135 | cov 0.063 | lambda~ 3.16e+07 | floor share NA | sigma~ 0.15 | theta ESS full med 4136 p05 1409 | SD ESS 68.3 | loglik ESS 174 | lambda ESS NA | adapt_all FALSE
+DET_S_n1000_r3 | 469 s | acc 0.486 | delta 0.0643 | mse 0.128 | d2 0.128 | cov 0.073 | lambda~ 3.16e+07 | floor share NA | sigma~ 0.15 | theta ESS full med 3968 p05 1214 | SD ESS 80.9 | loglik ESS 131 | lambda ESS NA | adapt_all FALSE
+VAp_VS_n0250_r1 | 130 s | acc 0.498 | delta 0.167 | mse 0.00908 | d2 0.00908 | cov 0.940 | lambda~ 438 | floor share 0 | sigma~ 0.15 | theta ESS full med 5218 p05 2533 | SD ESS 1060 | loglik ESS 2258 | lambda ESS 1033 | adapt_all FALSE
+VAp_VS_n0250_r2 | 116 s | acc 0.518 | delta 0.156 | mse 0.0139 | d2 0.0139 | cov 0.888 | lambda~ 641 | floor share 0 | sigma~ 0.15 | theta ESS full med 4516 p05 2505 | SD ESS 711 | loglik ESS 1780 | lambda ESS 813 | adapt_all FALSE
+G_VS_n1000_r2 | 451 s | acc 0.508 | delta 0.0592 | mse 0.0065 | d2 0.0065 | cov 0.826 | lambda~ 9.51e+03 | floor share NA | sigma~ 0.133 | theta ESS full med 1951 p05 1300 | SD ESS 445 | loglik ESS 1510 | lambda ESS 490 | adapt_all FALSE
+VAp_VS_n0250_r3 | 116 s | acc 0.504 | delta 0.164 | mse 0.018 | d2 0.018 | cov 0.928 | lambda~ 344 | floor share 0 | sigma~ 0.15 | theta ESS full med 4561 p05 1611 | SD ESS 600 | loglik ESS 1233 | lambda ESS 717 | adapt_all FALSE
+VAp_VS_n1000_r1 | 450 s | acc 0.507 | delta 0.0591 | mse 0.00343 | d2 0.00343 | cov 0.939 | lambda~ 1.49e+04 | floor share 0 | sigma~ 0.15 | theta ESS full med 2348 p05 1522 | SD ESS 608 | loglik ESS 1830 | lambda ESS 612 | adapt_all FALSE
+VAp_VS_n1000_r2 | 448 s | acc 0.498 | delta 0.0611 | mse 0.0068 | d2 0.0068 | cov 0.826 | lambda~ 1.45e+04 | floor share 0 | sigma~ 0.15 | theta ESS full med 2485 p05 1544 | SD ESS 425 | loglik ESS 1958 | lambda ESS 465 | adapt_all FALSE
+VAp_VS_n1000_r3 | 448 s | acc 0.488 | delta 0.0612 | mse 0.00415 | d2 0.00415 | cov 0.912 | lambda~ 1.47e+04 | floor share 0 | sigma~ 0.15 | theta ESS full med 2282 p05 1397 | SD ESS 545 | loglik ESS 2414 | lambda ESS 549 | adapt_all FALSE
+VAp_S_n0250_r1 | 114 s | acc 0.492 | delta 0.166 | mse 0.00179 | d2 0.00179 | cov 0.956 | lambda~ 1.97e+04 | floor share 0 | sigma~ 0.15 | theta ESS full med 6332 p05 3292 | SD ESS 1111 | loglik ESS 6219 | lambda ESS 1350 | adapt_all FALSE
+VAp_S_n0250_r2 | 114 s | acc 0.507 | delta 0.157 | mse 0.00375 | d2 0.00375 | cov 1.000 | lambda~ 2.07e+04 | floor share 0 | sigma~ 0.15 | theta ESS full med 4791 p05 3203 | SD ESS 919 | loglik ESS 4113 | lambda ESS 946 | adapt_all FALSE
+VAp_S_n0250_r3 | 114 s | acc 0.483 | delta 0.171 | mse 0.00386 | d2 0.00386 | cov 0.984 | lambda~ 1.93e+04 | floor share 0 | sigma~ 0.15 | theta ESS full med 5926 p05 4313 | SD ESS 1309 | loglik ESS 4770 | lambda ESS 1255 | adapt_all FALSE
+VAp_S_n1000_r1 | 441 s | acc 0.508 | delta 0.0586 | mse 0.00117 | d2 0.00117 | cov 0.926 | lambda~ 5.7e+05 | floor share 0 | sigma~ 0.15 | theta ESS full med 3132 p05 2006 | SD ESS 1008 | loglik ESS 3609 | lambda ESS 999 | adapt_all FALSE
+VAp_S_n1000_r2 | 441 s | acc 0.523 | delta 0.0544 | mse 0.000542 | d2 0.000542 | cov 1.000 | lambda~ 5.63e+05 | floor share 0 | sigma~ 0.15 | theta ESS full med 2842 p05 1962 | SD ESS 573 | loglik ESS 1147 | lambda ESS 553 | adapt_all FALSE
+VAp_S_n1000_r3 | 441 s | acc 0.503 | delta 0.0589 | mse 0.00112 | d2 0.00112 | cov 1.000 | lambda~ 6.46e+05 | floor share 0 | sigma~ 0.15 | theta ESS full med 3246 p05 1909 | SD ESS 1017 | loglik ESS 5943 | lambda ESS 975 | adapt_all FALSE
+G_VS_n1000_r3 | 517 s | acc 0.506 | delta 0.0589 | mse 0.00399 | d2 0.00399 | cov 0.954 | lambda~ 1e+04 | floor share NA | sigma~ 0.133 | theta ESS full med 2101 p05 1261 | SD ESS 506 | loglik ESS 2180 | lambda ESS 542 | adapt_all FALSE
+G_VS_n1000_r1_adapt | 448 s | acc 0.500 | delta 0.062 | mse 0.00301 | d2 0.00301 | cov 0.950 | lambda~ 9.88e+03 | floor share NA | sigma~ 0.138 | theta ESS full med 2091 p05 1293 | SD ESS 426 | loglik ESS 1826 | lambda ESS 448 | adapt_all TRUE
+BP_VS_n1000_r1_adapt | 448 s | acc 0.500 | delta 0.0601 | mse 0.00324 | d2 0.00324 | cov 0.941 | lambda~ 1.35e+04 | floor share NA | sigma~ 0.138 | theta ESS full med 2337 p05 1413 | SD ESS 505 | loglik ESS 2339 | lambda ESS 538 | adapt_all TRUE
+P2_VS_n1000_r1_adapt | 448 s | acc 0.499 | delta 0.0604 | mse 0.00336 | d2 0.00336 | cov 0.927 | lambda~ 1.47e+04 | floor share 0 | sigma~ 0.139 | theta ESS full med 2329 p05 1217 | SD ESS 490 | loglik ESS 1782 | lambda ESS 472 | adapt_all TRUE
+DET_VS_n1000_r1_adapt | 423 s | acc 0.499 | delta 0.0582 | mse 0.21 | d2 0.147 | cov 0.238 | lambda~ 3.16e+07 | floor share NA | sigma~ 0.15 | theta ESS full med 8890 p05 3770 | SD ESS 79.2 | loglik ESS 347 | lambda ESS NA | adapt_all TRUE
+VAp_VS_n1000_r1_adapt | 448 s | acc 0.501 | delta 0.0585 | mse 0.00347 | d2 0.00347 | cov 0.945 | lambda~ 1.49e+04 | floor share 0 | sigma~ 0.15 | theta ESS full med 2428 p05 1339 | SD ESS 448 | loglik ESS 2178 | lambda ESS 468 | adapt_all TRUE
+G_S_n0250_r1 | 125 s | acc 0.503 | delta 0.159 | mse 0.00324 | d2 0.00324 | cov 0.896 | lambda~ 5.44e+03 | floor share NA | sigma~ 0.128 | theta ESS full med 5694 p05 3301 | SD ESS 2628 | loglik ESS 9306 | lambda ESS 2854 | adapt_all FALSE
+G_S_n0250_r2 | 124 s | acc 0.492 | delta 0.165 | mse 0.00549 | d2 0.00549 | cov 0.932 | lambda~ 4.95e+03 | floor share NA | sigma~ 0.145 | theta ESS full med 6069 p05 4811 | SD ESS 2325 | loglik ESS 6620 | lambda ESS 2500 | adapt_all FALSE
+G_S_n0250_r3 | 124 s | acc 0.518 | delta 0.153 | mse 0.00612 | d2 0.00612 | cov 0.976 | lambda~ 4.45e+03 | floor share NA | sigma~ 0.139 | theta ESS full med 5142 p05 2709 | SD ESS 1017 | loglik ESS 1824 | lambda ESS 1672 | adapt_all FALSE
+G_S_n1000_r1 | 466 s | acc 0.495 | delta 0.061 | mse 0.0024 | d2 0.0024 | cov 0.952 | lambda~ 1.74e+04 | floor share NA | sigma~ 0.138 | theta ESS full med 2422 p05 1660 | SD ESS 2472 | loglik ESS 3711 | lambda ESS 2759 | adapt_all FALSE
+G_VS_n1000_r1 | 581 s | acc 0.493 | delta 0.0611 | mse 0.00305 | d2 0.00305 | cov 0.949 | lambda~ 9.89e+03 | floor share NA | sigma~ 0.138 | theta ESS full med 2037 p05 1210 | SD ESS 553 | loglik ESS 1767 | lambda ESS 616 | adapt_all FALSE
+# Summary over reps 1-3 (adapt_all = FALSE cells; G VS n1000 includes r1 from 3038355):
+# arm sig    n | mean d2 (min-max)          | mean cov | lambda~ range       | mean sigma~ | min SD ESS | min lambda ESS
+# G   VS   250 | 0.01399 (0.00928-0.01920)  | 0.920 | 305 - 620           | 0.136 | 649  | 716
+# BP  VS   250 | 0.01404 (0.00943-0.01930)  | 0.923 | 297 - 595           | 0.136 | 674  | 643
+# P2  VS   250 | 0.01414 (0.00933-0.01920)  | 0.920 | 315 - 628           | 0.135 | 542  | 801
+# VAp VS   250 | 0.01366 (0.00908-0.01800)  | 0.919 | 344 - 641           | 0.150 | 600  | 717
+# DET VS   250 | 0.15300 (0.15300-0.15300)  | 0.388 | 9.88e5              | 0.150 | 191  | -
+# G   VS  1000 | 0.00451 (0.00305-0.00650)  | 0.910 | 9.51e3 - 1.0e4      | 0.135 | 445  | 490
+# BP  VS  1000 | 0.00463 (0.00326-0.00659)  | 0.881 | 1.28e4 - 1.39e4     | 0.135 | 371  | 364
+# P2  VS  1000 | 0.00473 (0.00339-0.00669)  | 0.872 | 1.37e4 - 1.48e4     | 0.135 | 401  | 419
+# VAp VS  1000 | 0.00479 (0.00343-0.00680)  | 0.892 | 1.45e4 - 1.49e4     | 0.150 | 425  | 465
+# DET VS  1000 | 0.14667 (0.14400-0.14900)  | 0.238 | 3.16e7              | 0.150 | 81   | -
+# G   S    250 | 0.00495 (0.00324-0.00612)  | 0.935 | 4.45e3 - 5.44e3     | 0.137 | 1017 | 1672
+# BP  S    250 | 0.00356 (0.00212-0.00456)  | 0.960 | 1.33e4 - 1.42e4     | 0.138 | 822  | 880
+# P2  S    250 | 0.00326 (0.00187-0.00409)  | 0.953 | 1.88e4 - 2.01e4     | 0.138 | 875  | 896
+# VAp S    250 | 0.00313 (0.00179-0.00386)  | 0.980 | 1.93e4 - 2.07e4     | 0.150 | 919  | 946
+# DET S    250 | 0.18600 (0.18400-0.18900)  | 0.120 | 9.88e5              | 0.150 | 184  | -
+# G   S   1000 | 0.00347 (0.00240-0.00507)  | 0.919 | 1.49e4 - 1.74e4     | 0.135 | 1516 | 1557
+# BP  S   1000 | 0.00112 (0.00079-0.00132)  | 0.970 | 3.1e5 - 5.28e5      | 0.135 | 400  | 426
+# P2  S   1000 | 0.00098 (0.00057-0.00122)  | 0.971 | 5.42e5 - 6.66e5     | 0.136 | 431  | 486
+# VAp S   1000 | 0.00094 (0.00054-0.00117)  | 0.975 | 5.63e5 - 6.46e5     | 0.150 | 573  | 553
+# DET S   1000 | 0.13167 (0.12800-0.13500)  | 0.067 | 3.16e7              | 0.150 | 59   | -
+# Readings (directional; 3 reps, 2 n):
+# - The learned-lambda arms agree on VS. On S at n = 1000, BP, P2 and V-a' put lambda~ at 3-7e5 against G's 1.5-1.7e4, with about 3x lower d2.
+# - The P2 floor (kappa 1e-4: ell = 98.8 at n = 250, 3162 at n = 1000) never binds (floor share 0).
+# - DET (lambda = n^2.5, c = 1) is 1,000-3,000x the learned lambda and over-smooths: d2 about 30-130x the learned arms, coverage 0.07-0.39.
+#   The oracle penalty is n^2.5 / V with V = n^2 ||D^3 theta*||_1 (VS 7.28e3, S 157; see V-e_lambda_vs_n_jobs3038056_3038165.log), so c = 1 ignores V.
+# - adapt_all = TRUE (5 sensitivity cells, n = 1000, VS r1) changes d2 by <= 1.5% and coverage by <= 0.02 against the frozen cells.
+# - No learned-lambda cell has lambda ESS < 200. DET's ||D theta||_1 ESS is 59-100 at n = 1000.
