@@ -8,7 +8,7 @@ Convention: each experiment has a `results/` (or `summary/`) folder with small s
 
 | Paper item (label) | In | Produced by |
 |---|---|---|
-| Table `tab:vs_int_mse` (VS, interior levels, MSE) | `simulations.tex` | `interior_quantiles/individual_nots_20261003/` (VS_b0001/, S_b0001/ sub-packages; `paper_reference/`); table builder `deployment/paper_mse_tables.py`. Joint reference: `interior_quantiles/joint_nots/paper_reference/{interior_tables_long.csv, provenance.txt}` |
+| Table `tab:vs_int_mse` (VS, interior levels, MSE) | `simulations.tex` | Bayesian-PMALA rows: the E-14 rerun, `../engineering/E14_Inner_Rerun/` (runner `e14_run.R`, table builder `e14_tables.R`, fragments `out/*_int_*.tex`; inserted into the paper in 1a4149e from a9bcabe). Competitor rows are copied from the published campaign: `interior_quantiles/individual_nots_20261003/` (`paper_reference/`; builder `deployment/paper_mse_tables.py`). Joint reference: `interior_quantiles/joint_nots/paper_reference/{interior_tables_long.csv, provenance.txt}` |
 | Table `tab:s_int_mse` (S, interior levels, MSE) | `simulations.tex` | same as above |
 | Tables `tab:vs_int_mad`, `tab:vs_int_mciw`, `tab:s_int_mad`, `tab:s_int_mciw` | `appendix_simulations.tex` | same as above |
 | Tables `tab:vs_ext_upper_mse`, `tab:s_ext_upper_mse` (extreme upper levels, MSE) | `simulations.tex` | `extreme_quantiles/packages/{Extreme_Individual, Extreme_Joint_Sampler, Extreme_Onizuka, Extreme_admm}`; tables `extreme_quantiles/tables_20261008/`, `tables_20261023/` (`mse_consolidated_oct7.*`, `gen_tex.R`), `tables_4lev_20261023/` (4-level vs 6-level) |
@@ -18,7 +18,8 @@ Convention: each experiment has a `results/` (or `summary/`) folder with small s
 | Table `tab:cost_scaling`, Figures `fig:cost_scaling`, `fig:cost_breakdown` (`scal_time.pdf`, `scal_breakdown.pdf`) | `scalability.tex` | [Historical benchmark record](scalability/README.md). The [paper's cost table](../paper/sections/scalability.tex) is authoritative. Generators of `scal_*.pdf` are not in the repo (open item) |
 | Table `tab:pmala_variants` | `appendix_pmala.tex` | `interior_quantiles/individual_nots_20261003/paper_reference/appendix_pmala.tex` (and the 2026-09 variant study in `paper/history/`) |
 | Figures `growth_pmala_*`, `growth_lms_*` | `data_application.tex`, appendix | data and fits in `applications/Growth/` (the `growth_joint_*` figures there are the generated ones; the `growth_pmala_*`/`growth_lms_*` generators are missing) |
-| Figures `spod_*`, `nile_*` | `data_application.tex`, appendix | no generator or Nile data in the repo; see `applications/README.md` |
+| Figures `spod_detrended_pmala.png`, `spod_quantiles_pmala.png` | `data_application.tex` | `../paper/figures/make_spod_pmala_figure.R`, from the E-18 curves `../engineering/E18_Air_Refit/results_a0_n/spod_curves.csv` |
+| Figures `spod_detrended_admm.png`, `spod_quantiles_admm.png`; `nile_*` (not used by the paper) | `data_application.tex` | no generator in the repo, and no Nile data; see `applications/README.md` |
 
 ## Folders
 
