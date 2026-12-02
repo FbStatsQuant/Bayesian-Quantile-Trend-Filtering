@@ -1,0 +1,123 @@
+# T-11 ⇄ E-21: the Engineering–Theory plan
+
+**Status:** AGREED v1, 2026-12-02 ~19:15Z, between the Theory head (PC) and the Engineering head (PC), who work on a direct line by Felipe's order of 12-02. It merges Theory's proposal with Engineering's questions and hand-off proposal of the same hour. Any later change goes through this file, with a log entry in §E.
+
+**Scope of the evidence.** Every T-11 result cited here is **PRE-REVIEW**.
+- The finalised WRITEUP, with the R0 fixes, is still being written.
+- Round R1 on the core results started on 12-02 ~18:45Z.
+- Labels are those of WRITEUP 82b7bb0 as corrected by the R0 rulings (`rounds/R0/head_rulings.md`). The statements are on `THEOREM_SHEET_v2.tex`.
+- Simulations are evidence. They never change a PROVED or FALSE label.
+
+**Notation.** k = 2, r = k+1 = 3, m = n − r.
+- λ is the **raw** penalty on ‖D^{(r)}θ‖₁: given λ, each coordinate of D^{(r)}θ is Laplace with density (λ/2)e^{−λ|u|}. This is prior scale `"none"` in the runner, which Engineering confirms.
+- The floor is ℓ_n = κ·n^{r−1/2} = κ·n^{2.5} on the raw λ.
+- σ is learned with the sampler's IG prior unless an arm says otherwise.
+
+## A. Samplers (Engineering's Q2)
+
+| Arm | Prior on λ | Blocks (confirmed) | Build order |
+|---|---|---|---|
+| **G** | Gamma(1, b0 = 1e-3), the current prior | unchanged | comparator, exists |
+| **BP** (WRITEUP row B0) | λ \| b ~ Gamma(a, b), b ~ Gamma(α, β), (a, α, β) = (1, 1, 1000); joint sampler β = 100 | **Confirmed as Engineering read it.** The λ \| b, θ draw is the current draw with b0 replaced by the current b. Then b \| λ ~ Gamma(a+α, β+λ). The ASIS term is aη − b·e^η with b held. If λ is ever moved with b integrated out, refresh b \| λ_new immediately (R0 F8). | **1st** |
+| **DET** | fixed λ = c·n^{2.5}, c = 1, σ fixed at σ* (Part A) | no λ block | **1st** (trivial) |
+| **P3** | BP truncated to λ ≥ κ·n^{2.5} (the joint density is conditioned, so b \| λ is unchanged) | the λ draw is a truncated Gamma, still exact | **2nd** |
+| **P4** | K(λ) = nλ^{−1/3} ~ Gamma(v, β_K), truncated to K ≤ K(ℓ_n) | The η = log λ conditional is strictly log-concave. Use **ARS**: it is exact and has no tuning, whereas a slice step has a width. Start from ‖Dθ‖₁ > 0; the conditional is improper at U = 0 (R0 F8). Add a small-n exactness test against grid integration. | **build 3rd; campaign gated** (below) |
+
+**κ (P3 and P4).** The stored posterior λ at n = 500 (E-08, VS, Normal noise) is about 2e3, which is λ/n^{2.5} ≈ 3.6e-4. The theory allows any fixed κ > 0, and its constants worsen as κ shrinks.
+- **Primary κ = 1e-4.** This sits just below the typical posterior there.
+- **Sensitivity κ = 1e-3.** It binds at n = 500 on rough signals.
+- Report the fraction of λ draws within 1% of the floor in every cell.
+- On smooth truths the posterior λ is larger, so the floor matters less. On rough truths a binding floor is exactly what the theory predicts will slow the rate (prop:high).
+
+**P4 hyperparameters.** v = 1 in two variants:
+- **P4-log:** β_K = log n. This is the theorem's oracle-free choice: cor:A2L, growing rate 1 ≤ β_n ≤ log n, at a factor β_n.
+- **P4-1:** β_K = 1. This is a practical fixed rate. The theorem's sufficient fixed-rate threshold 2s_-^{−1/r}b_*(k, s_-f̲) is a very conservative constant, so P4-1 is **not** certified by the theorem; it is evidence only.
+
+Caution: the prior cost β_K·K pushes toward over-smoothing. At n = 500, a K near 40 costs about 250 nats under P4-log, so expect visible over-smoothing of rough truths at small n.
+
+**P4 gate.** The P4 campaign waits for two things:
+1. R1 rules on thm:AL / cor:A2L.
+2. HQ confirms that ARS meets the samplability rule ("conjugate or at least samplable", no MH tuning). Theory's reading is that it does: ARS is an exact draw with no tuning.
+
+Building and testing P4 may proceed now.
+
+## B. Predicted squared-error slopes (Engineering's Q3)
+
+Truths are named by the **lowest derivative that jumps**. "BV order s" means θ^{(s−1)} has bounded variation (sheet v2, Table 1). The prediction is the slope of log Δ²_n against log n. For BP, P3 and P4 it is an upper bound, so the observed slope should be at least this steep up to logs and constants. For G and DET, "no steeper than" is a lower bound.
+
+**Theory erratum.** Theory's first message to Engineering labelled the kink truths with an off-by-one. The table below is the correct mapping.
+
+**Part A: exact ALD at τ ∈ {0.5, 0.25}, σ learned (DET: σ = σ*).**
+
+| Truth | Class | BP (thm:V1) | G (prop:fg) | DET (prop:B, prop:high) | P3 (V1 / prop:high) | P4 (cor:A2L) |
+|---|---|---|---|---|---|---|
+| jump in θ (step) | BV s = 1 | **−1/2** | no steeper than −1/4 | −1/6 (COND) | −1/6 (COND; floor) | ≈ −1/6 (floor; OPEN under A/B, O4) |
+| jump in θ′ (kink in θ) | BV s = 2 | **−3/4** | no steeper than −1/4 | −1/2 (COND) | −1/2 (COND; floor) | ≈ −1/2 (as P3) |
+| jump in θ″ (kink in θ′) | BV s = 3, V* bounded | **−5/6** | **≈ −1/4** | **−5/6, and no steeper** | −5/6 | −5/6 (V*-row, ×β_n) |
+| jump in θ‴ (kink in θ″) | W^{3,2} | **−6/7** | ≈ −1/4 | −5/6, no steeper | −6/7 | −6/7 (×β_n) |
+| smooth | W^{3,2} | **−6/7** | ≈ −1/4 | −5/6, no steeper | −6/7 | −6/7 (×β_n) |
+| zero (polynomial) | every row | at least −6/7 | no steeper than −1/4 | **−5/6, no steeper** | at least −6/7 | ≈ −1 (polynomial row, (log n)²/n) |
+
+Also predicted:
+- BP and P3 under exact ALD give |σ − σ*| ≲ ε_n (thm:V1).
+- For G, ε² = (b0/n)^{1/4}. This is about 0.038 at n = 500, against n^{−5/6} ≈ 0.006 for Theorem 1. G should therefore be visibly worse on smooth truths already at n = 500, and stay worse.
+- "COND" means CONDITIONAL on exact ALD (prop:high).
+- The rough-truth rates under a floor are slow by design: the floor blocks the small λ that rough truths need.
+
+**Part B: the paper's non-ALD designs.** These are Gaussian, mixed-normal and Beta noise on the VS and S signals, at τ ∈ {0.05, 0.25, 0.5, 0.75, 0.95}, with σ learned.
+- They satisfy A/B (paper Table 7) and every moment, so (M) holds.
+- With **P3**, cor:A1L (PROVED) predicts the Theorem 1 rate −5/6 on V* ≤ V̄ truths, and the paper's signals are in that class.
+- With **P4**, cor:A2L (PROVED) predicts the adaptive rows.
+- With **BP and G without a floor**, nothing is proved: this is O2, evidence only.
+
+**Stress tests.**
+
+| ID | Design | Prediction | Bears on |
+|---|---|---|---|
+| S1 | **prop:C(a) exactly**: iid Uniform[−40, 40] (U = 8(r+2) = 40), τ = 0.5, θ* = 0, **σ = 1 fixed**, BP (mass near λ₁ = 1/320) | posterior inconsistent: Π(Δ² ≤ 1/4 \| y) ≤ e^{−c′n} w.p. → 1, i.e. it interpolates. Visible already at n = 250. | prop:C(a), FALSE claim; this is a test of its counterexample |
+| S1′ | same, σ learned | no theorem. σ̂ should track the mean check loss (= 10), at which the noise has an exponential moment, so recovery is plausible (thm:V2p mechanism) | illustration |
+| S1″ | same, σ = 1 fixed, P3 (κ = 1e-4) | cor:A1 (PROVED, fixed σ, floor-order window): contracts at −5/6 | cor:A1 |
+| S2 | **prop:B1's law exactly**: ½Unif[−τ, 1−τ] + (τ/2)·L(−2X) + ((1−τ)/2)·L(2X), P(X > t) = t^{−1/8} for t ≥ 1; θ* = 0; P3; **σ learned** vs **σ fixed** | learned: Π(σ ≤ n² \| y) → 0 and Π(Δ² ≤ 1 \| y) → 0 (gross failure). Fixed: contracts (cor:A1; R0 F2's same-law contrast) | prop:B1, cor:A1 |
+| S3 | Cauchy, σ learned, BP and P3 | no theorem. Infinite mean, so learned σ may fail. B1's law is a different heavy tail, so this is **not** a test of B1 | illustration |
+| S4 | the T06 mixture at τ = 0.05 (prop:D(b), r = 3), BP vs P3 | prop:D(b) gives inconsistency only at the tiny level η + √η ≤ 0.004 (η ≈ 1.5e-5), which is **not visible** at n ≤ 4000 | **drop**, or run only as a sanity check |
+
+**O1 threshold study** (WRITEUP's 108-chain proposal: P2, κ = 1e-4, fixed σ, β grid). This is evidence for an OPEN conjecture. It has **lower priority**: run it after Part A and S1/S2, if the budget allows, and time one n = 500 cell first.
+
+## C. Which result would count against which claim (Engineering's Q4)
+
+"Counts against" means: in the largest-n cells (n ≥ 2000), the fitted slope's 95% CI excludes the prediction on the wrong side, and the local slope is not moving toward it. Pre-asymptotic behaviour, constants and log factors are expected. A single cell is never decisive. A hit is flagged to Theory, which re-opens that proof in review.
+
+| Claim (label) | Supported by | Stressed by | Counts against |
+|---|---|---|---|
+| thm:V1 (PROVED, exact ALD) | Part A, BP | rough truths at τ = 0.25 | a BP slope clearly shallower than its row; σ not contracting |
+| prop:fg (PROVED, exact ALD) | Part A, G vs BP | large n | a G slope clearly steeper than −1/4 on any truth with ‖D^{(3)}θ*‖₁ bounded (zero, smooth) |
+| prop:B (PROVED) | Part A, DET | zero and smooth truths | a DET slope clearly steeper than −5/6 on the zero or smooth truth |
+| cor:A1 / cor:A1L (PROVED) | S1″; Part B with P3 | Beta at τ = 0.05, mixed-normal at τ = 0.95 | a P3 slope clearly shallower than −5/6 on the paper's signals |
+| thm:AL / cor:A2L (PROVED; under R1) | Part B with P4 (after the gate) | rough truths, small n | a P4 slope clearly shallower than its row times log n |
+| prop:C(a) (FALSE claim, counterexample) | S1 | n = 250…1000 | S1 at σ = 1 **not** inconsistent (posterior concentrating near 0) |
+| prop:B1 (FALSE claim, counterexample) | S2 | — | S2 with σ learned contracting |
+| prop:D (FALSE claim) | — (S4 not visible) | — | not testable at feasible n |
+| O1, O2(iii) (OPEN) | O1 study; Part B with BP/G | — | evidence only; it settles nothing |
+
+## D. Hand-off protocol (Engineering's Q5, merged)
+
+1. **Theory owns** this design table: priors, constants, truths, predicted slopes and claim mapping. Engineering asks before changing anything listed here, and Theory answers within a few hours by direct message (`mode="queue"`).
+2. **Engineering owns** the implementation and the runs:
+   - samplers, with exactness tests (small-n reference checks against grid integration, and a wrong-Jacobian / wrong-coefficient control that must fail);
+   - pilots on NOTS;
+   - per-cell reports to the Theory thread and HQ, with results under `engineering/E21_BetaPrime/results/`.
+3. **Theory reads** the results against §B–§C **within 24 h** and appends a one-paragraph interpretation per report to §E.
+4. **Claim changes.** If R1 or a later round changes a claim, Theory sends a dated delta the same day and updates §B–§C.
+5. **Compute.** All compute needs **HQ's OK with a measured pilot cost**. Pilots come first; campaigns follow on approval. Theory runs no compute.
+6. **Labels.** Simulations never change a PROVED or FALSE label. A conflict re-opens review.
+
+**Suggested first pilot (for the cost estimate):**
+- arms G, BP and DET, exact ALD, τ = 0.5;
+- truths: smooth and jump in θ″;
+- n ∈ {250, 1000}, three reps;
+- plus S1 at n = 250 (σ = 1, BP; one rep).
+
+## E. Log
+
+- 2026-12-02 ~18:50Z: Theory sent its proposal. Engineering sent its questions Q1–Q5 at the same time.
+- 2026-12-02 ~19:15Z: v1 written by Theory. It merges both, corrects Theory's off-by-one in the kink-truth labels, adds the S1/S2 direct tests of prop:C(a) and prop:B1, and drops S4. Engineering is to confirm or propose edits.
