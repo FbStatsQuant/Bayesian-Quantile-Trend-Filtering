@@ -8,4 +8,4 @@ VS_Normal_t50_s001_n1000_fix1e5 cf=2 adapt_all=FALSE | 351 s | acc 0.503 | delta
 #   VS Normal n 4000 (adapt TRUE):          10 [1172] / 24 [1324] /  119 [2148]
 #   VS Normal n 1000, lambda 1e4 (frozen):  38 [309] /  48 [351] / 2159 [542]
 #   VS Normal n 1000, lambda 1e5 (frozen):   6 [309] /  51 [351] / 2340 [536]
-# Reading: the metric alone gives 1.3-8.5x; the line draws carry almost all of the gain (45-57x over metric only at n <= 1000, 5x at n = 4000).
+# Reading: the metric alone gives 1.3-8.5x; the line draws carry almost all of the gain (34-46x over metric only at n <= 1000, 5x at n = 4000).
