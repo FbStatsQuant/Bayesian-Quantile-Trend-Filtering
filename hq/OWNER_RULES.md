@@ -18,6 +18,11 @@ Every theory and engineering decision is judged against this goal.
 
 **Clarification (Felipe, 12-02):** "what I want is an algorithm that is represented by the theorem for the most part". The method the paper runs should be, for the most part, the model the theorem covers: the same λ prior with the same constraints, σ learned, and the same likelihood. Any remaining gap between the two, such as MCMC error, adaptation, or a moment condition on the noise, must be small and stated.
 
+**What Felipe does NOT want (12-02):** "a theorem that lives in a bubble and has no empirical, working algorithm". This has three consequences:
+1. No theorem result is a headline unless its prior is implemented in the sampler, runs, mixes, and has been checked on the VS/S designs.
+2. Results about priors that are not implemented are secondary at most. Today that means P4 and the "oracle-free" corollary.
+3. The theorem and the algorithm are developed together: Engineering implements the candidate prior while Theory proves it.
+
 | # | Goal |
 |---|---|
 | G1 | **A contraction-rate theorem**, stated under assumptions on the prior of λ that lead to contraction. Plus **a specific choice of prior**, ideally close to the sampler structure we have now, with a **mathematical proof that it satisfies those assumptions**. Constraining some parameters is acceptable if needed, as Felipe did in his Large Prior paper. |
