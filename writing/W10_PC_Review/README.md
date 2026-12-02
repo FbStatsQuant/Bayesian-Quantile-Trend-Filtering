@@ -34,6 +34,7 @@ MiKTeX builds the paper once the `bbold` font is fixed at 10.95 and 14.4 pt. The
   - W-04 #28: the data model is displayed twice;
   - W-04 #29: the title, keywords and table of contents.
 - **Astra's audit** (HQ adviser): HQ is holding the rest of action 4 (qualifying the 1.22 headline, SPod diagnostic magnitudes, air tuning disclosure) until the cap diagnostic and the rerun decision. Expect possible rewrites of §4.3, §4.4 and the interior S discussion.
+- **Step-size wording after the rerun (Theory, HQ ruling; do NOT apply before HQ says the rerun has landed).** The rerun sampler freezes δ after burn-in (adapt_all = FALSE). The step-size text in Appendix C.5 and methodology.tex (lines ≈102 and ≈165) should then say that δ is adapted by Robbins–Monro during burn-in only and then held fixed, so the retained chain is an exact fixed MH kernel. The containment caveat from 6b1a10e is then dropped for the retained draws.
 - **PIQP scope.** The solver for the τ = 0.90/0.93 rows labeled ADMM is not yet confirmed (Engineering). Once it is, the sentence widens to all six levels.
 - **T-11 (random λ)** stays out of the paper until a clean review round. Theory notes that the pre-review `prop:fg` sits uneasily with §3.4's remark on b₀; Theory will route it through HQ if R1 confirms it.
 - **ADMM rerun.** HQ approved rerunning the timed-out ADMM fit (NOTS job 3037628). Once the n = 100 numbers land, the "99 replications" sentence in §4.3 is replaced, on HQ's instruction.
