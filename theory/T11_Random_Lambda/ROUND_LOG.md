@@ -403,3 +403,4 @@ Sol never rules on correctness and never replaces the Fable judge.
   - **The head's own edit:** the l.1393 row heading "Noise assumption needed" becomes "Noise assumptions under which the results are proved", since the cells say "suffice".
   - Committed as cf5d81e.
 - **R7 launched** on the frozen copy `rounds/R7/base/WRITEUP_cf5d81e.tex` (task bf709b7). It can close the cycle.
+- **~14:00Z (12-04): all three R7 reviews are in.** **Fable: no claims. Neon: no claims.** Astra: A1–A6, all minor ("interpretation and attribution"). All three report the displayed bounds intact. The judge is briefed, with the same substantiated/nitpick line as R1–R6.
