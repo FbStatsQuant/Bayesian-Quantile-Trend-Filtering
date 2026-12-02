@@ -18,6 +18,12 @@ Every theory and engineering decision is judged against this goal.
 
 **Clarification (Felipe, 12-02):** "what I want is an algorithm that is represented by the theorem for the most part". The method the paper runs should be, for the most part, the model the theorem covers: the same λ prior with the same constraints, σ learned, and the same likelihood. Any remaining gap between the two, such as MCMC error, adaptation, or a moment condition on the noise, must be small and stated.
 
+**The template is Felipe's Large Prior paper (literature/Large Prior.pdf).** Its theorem assumes σ known and a Horseshoe whose global scale τ_n is deterministic and satisfies strong prior conditions (WG3–WG5). The algorithm is the ordinary Gibbs sampler: on data σ is unknown and sampled, and even τ is sampled (half-Cauchy) instead of being fixed. The paper says the numerical illustrations "use practical implementations and are interpreted separately from these guarantees." For BQTF this means:
+- The theorem may hold σ FIXED. It states conditions on the λ prior and proves that one specific prior meets them, with constraints such as a floor, n-scaling or restricted hyperparameters.
+- The sampler uses that same prior family with σ sampled, and may relax the constraints in practice.
+- A learned-σ theorem is NOT required for the headline.
+- "Pretty close, for the most part", not a perfect representation.
+
 **What Felipe does NOT want (12-02):** "a theorem that lives in a bubble and has no empirical, working algorithm". This has three consequences:
 1. No theorem result is a headline unless its prior is implemented in the sampler, runs, mixes, and has been checked on the VS/S designs.
 2. Results about priors that are not implemented are secondary at most. Today that means P4 and the "oracle-free" corollary.
