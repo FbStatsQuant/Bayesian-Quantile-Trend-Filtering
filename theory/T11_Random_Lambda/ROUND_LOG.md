@@ -277,3 +277,12 @@ Sol never rules on correctness and never replaces the Fable judge.
     - The interval wording of Fix 8 occurred in 11 places.
     - The new lem:grow(c) shifted the old (c),(d) to (d),(e). The head keeps (c) as tasked; references to the old letters in older files are historical.
   - **The standing Sol is briefed** for the R2 divergence check, writing `rounds/R2/divergence_sol.md`.
+- **~18:00Z: Sol's R2 verdict: COMPATIBLE** (`rounds/R2/divergence_sol.md`, c64a6ac; 14 LOW, 6 COMPATIBLE, 0 EXTREME). Both proposals reletter lem:grow identically, with no internal mismatch.
+  - **The six conflicts, as the head ruled:**
+    1. P4 rates in unit coordinates, converted once.
+    2. Headline onset kept separate from row (a)'s window onset. Fable's VS B_S is kept (hand-checked twice). The oracle-c estimates are labelled unreviewed. The "binding step" ranking is kept only with C_sb visible.
+    3. The no-lower-bound wording is scoped to the floored general-noise rows, and the expectation is kept in lem:grow(c) summaries.
+    4. The DET cell is updated to the completed DET-oracle read.
+    5. Letters: new (c); old (c),(d) become (d),(e).
+    6. "Exactly, with no logarithm" becomes an upper-bound wording.
+  - **The Fable adviser is briefed to unify:** WRITEUP.tex and `rounds/R2/unification.md`. R3 follows.
