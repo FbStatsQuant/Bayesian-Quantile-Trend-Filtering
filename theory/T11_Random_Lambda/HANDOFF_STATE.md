@@ -209,6 +209,7 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
   - **Compute budget (owner rule E23, 2026-12-02):** no NOTS core-hour cap (the earlier 18 and 21.5 core-h caps are superseded). Limits: ≤ 600 concurrent tasks and nothing IT could flag. Compute requests still go through HQ with a pilot cost. The no-R/Python rule on this PC is unchanged.
   - **No interpreters at all (HQ, 2026-12-02, after two python3 slips).** Do not invoke python, python3, Rscript or R on this PC for any reason, including version checks. LaTeX only.
   - **Delegates and git (HQ, 2026-12-02):** every delegate task must say "never run git push; commit nothing to origin; send changes to the Theory head". fe1db60 reached origin from an unknown clone with this PC's identity, probably a delegate.
+  - **Queue state (2026-12-02 CT, after 2af8035).** C1/C2 PASSED, and Theory recommends the line_q burn-in rule as the E-23/SPod default (ENG_THEORY_PLAN, last entry). Waiting on: HQ on the narrowed E1; Felipe on the v1 sign-off and A2; Engineering's MC-SE inclusion table. **T-12 (natural-prior scoping memo) was dispatched and then STOPPED by HQ the same day (Felipe: "not now"; brainstorm, not a go).** Nothing was written. Felipe's framing is recorded by HQ under T21 (0684024): identify the key property the λ prior needs, in the Large Prior / Ghosal style, provable for several priors. Start it only on an explicit go.
 - **All other §2 rules stand.**
 - **Agents spawned on the PC (17:40Z) via `delegate_task`:**
 

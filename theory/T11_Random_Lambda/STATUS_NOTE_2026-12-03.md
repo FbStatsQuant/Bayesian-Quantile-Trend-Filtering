@@ -54,12 +54,12 @@ Sections 1 and 3 below are as first sent, and their content is unchanged in v1. 
   - The binding large-n problem is per-coordinate θ mixing, about 20× slower at n = 4000 than at n = 1000.
   - **D3 CONFIRMED the effective-dimension mechanism (update).** Matching the exact line draws to K(λ) = nλ^{−1/r} (line_q 120 against 40) raised θ ESS from 108 to 1787. That is 8.7× per core-hour (p05: 9.4×), at 1.9× the time per fit, so θ mixing at n = 4000 is back to the n = 1000 level. One chain.
   - **The rule** is line_q = ⌈1.1·K(λ̃)⌉, with λ̃ taken from burn-in and then frozen, like δ. Theory checked exactness; it is implemented as 89bb832.
-  - **C1/C2 (2 chains each) are running** under E23, as confirmation before E-23/SPod adoption.
-- **Friday line (updated):** "a first attempt to speed up the slow λ/roughness direction at n = 4000 made it about 10× worse and was dropped; the frozen step size is safe at n = 4000; the remaining large-n bottleneck (per-coordinate mixing) was fixed in a first test by scaling the number of exact line draws with the effective dimension (about 9× more effective samples per core-hour), now being confirmed on two more settings."
+  - **C1/C2 PASSED (update, 2af8035).** They ran with 2 chains each, on VS at n 4000 and n 2000. At n 4000 θ ESS per core-hour rose 9.8× and 8.4×, with split-R̂(λ) 1.005. At n 2000 it rose 2.1× and 2.2×, with split-R̂(λ) 1.002. Neither λ̃ nor mse shifted. Theory recommends the rule as the E-23/SPod default, with σ̃ and q logged in every cell (see ENG_THEORY_PLAN).
+- **Friday line (updated):** "a first attempt to speed up the slow λ/roughness direction at n = 4000 made it about 10× worse and was dropped; the frozen step size is safe at n = 4000; the remaining large-n bottleneck (per-coordinate mixing) was fixed in a first test by scaling the number of exact line draws with the effective dimension (about 9× more effective samples per core-hour), confirmed on two further settings, with two chains each."
 
 ## 5. Next
 
 - **T-11 v1** is frozen (cf5d81e, reviewed clean, R7). A v1.1 from `ERRATA_v1.1.md` is reviewed only when HQ says so.
-- **C1/C2:** read them against the logged rule, then recommend (or not) the line_q rule as the E-23/SPod default. Then bring the narrowed E1 to HQ: M1 on the fixed-λ arms, M2 against the current kernel with q ∈ {poly, fixed}, n_prop dropped.
+- **C1/C2:** done; both pass, and the rule is recommended as the default. For HQ to decide next: the narrowed E1, with M1 on the fixed-λ arms, M2 against the current kernel with q ∈ {poly, fixed}, n_prop dropped.
 - **T21** (natural prior; A2–A4 are the first candidates) starts after Felipe signs off v1.
 - **Compute:** no core-hour cap under E23 (≤ 600 concurrent tasks). Requests still go through HQ with a pilot cost.

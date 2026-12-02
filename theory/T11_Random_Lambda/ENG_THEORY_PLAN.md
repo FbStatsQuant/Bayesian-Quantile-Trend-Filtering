@@ -503,3 +503,24 @@ Also predicted:
     - The gain expected at C2 is modest (40 lines already cover about 58% of K).
     - If both pass, Theory recommends the burn-in rule as the E-23/SPod default.
 - 2026-12-02 ~13:00Z: **Owner rule E23 (HQ): there is NO NOTS core-hour cap.** The only limits are ≤ 600 concurrent tasks and nothing IT could flag. Compute still goes through HQ, with a pilot cost, but there is no budget ceiling. The 18 and 21.5 core-h caps cited in earlier entries are superseded; the entries stay as history. **C1/C2 (line-rule confirmation, 2 chains each) are APPROVED and launching.** Reading rule as at ~09:00Z.
+- 2026-12-02 CT (after Engineering's 2af8035): **C1/C2 read by the Theory head: both PASS the reading rule. Theory recommends the line_q burn-in rule as the E-23/SPod default.** I checked the numbers myself from `engineering/E21_Hier_Lambda/results/C1_line_rule_n4000_job3042646.log` and `C2_line_rule_n2000_job3042647.log`, as R6 requires.
+  - **Setup:** sampler ee8e9d0. Each cell ran 2 chains on the same data, with 30000 sweeps (10000 burn-in). δ was frozen. 40 lines were used in burn-in; q was then frozen from the burn-in median λ with c = 1.1.
+  - **C1** (VS n 4000, against D0b):
+    - q came out at 126 and 125, against the expected 123. The burn-in λ median (4.35e4, 4.46e4) sits slightly below the posterior median, as expected and harmless.
+    - θ ESS: 1720 and 1774 (needed ≥ 330).
+    - θ ESS per core-hour: 1720/0.930 h = 1850 and 1774/1.124 h = 1579, against D0b's 110/0.582 h = 189. That is 9.8× and 8.4× (needed ≥ 2×). On Slurm TotalCPU, chain 1 gives 1774/1.15 = 1543, still 8.2×.
+    - U ESS: 645 and 964. λ ESS: 679 and 1007 (needed ≥ 118).
+    - λ̃: 4.61e4 and 4.65e4, against 4.66e4. mse: 0.00215 and 0.00214, against 0.00216.
+    - Split-R̂(λ) = 1.0048.
+  - **C2** (VS n 2000, against V-e n 2000):
+    - q came out at 77 and 76, against the expected 77.
+    - θ ESS: 1991 and 2066 (needed ≥ 950).
+    - θ ESS per core-hour: 1991/0.426 h = 4672 and 2066/0.424 h = 4869, against 728/0.329 h = 2210. That is 2.1× and 2.2× (needed ≥ 1.0×). This is more than the modest gain expected.
+    - U ESS: 906 and 862, against 370. λ ESS: 889 and 915, against 386.
+    - λ̃: 2.48e4 and 2.46e4, inside the reference 95% interval of 1.77e4–3.28e4. mse: 0.00226 and 0.00229, against 0.0023.
+    - Split-R̂(λ) = 1.0017.
+  - **Recommendation:** make the rule the E-23/SPod default, as run here: line_c = 1.1, 40 lines in burn-in, q frozen at burn-in end, δ frozen. It is exact, by the ruling above. Three conditions go with it:
+    - (i) Log σ̃ and q at burn-in end in every cell. The σ̃ caveat (the c shift of about (σ/0.13)^{−1/3}) is untested off σ ≈ 0.13–0.15. That includes SPod, whose σ̃ Theory has not seen. At λ̃ ≈ 8.5e4 and n = 8640, the rule gives K ≈ 196 and q ≈ 216, about 5× the lines and correspondingly more time per sweep.
+    - (ii) Scope: the evidence is one VS design with Gaussian noise and one data seed, at n = 2000 and 4000, with 2 chains each. S under the rule (expected q 63) has not been run. This is directional evidence, not a guarantee across designs.
+    - (iii) The Friday line can now say "confirmed on two further settings (two chains each)".
+  - **Next, for HQ to decide (not a request to Engineering):** the narrowed E1. It has two arms: M1 on the fixed-λ arms, where ‖Dθ‖₁ ESS is 32; and M2 against the current kernel (now with the line rule), with q ∈ {poly, fixed}. n_prop is dropped. The pilot cost is to be quoted by Engineering if HQ approves.
