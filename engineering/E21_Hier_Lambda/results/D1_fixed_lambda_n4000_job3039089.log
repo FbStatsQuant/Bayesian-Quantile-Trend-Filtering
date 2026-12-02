@@ -1,0 +1,12 @@
+# D1 (Theory ROUGHNESS_MOVE_PROPOSAL v1 §4, HQ-approved 12-02): VS Normal tau = .5 seed 1, n = 4000, lambda FIXED at 4.64e4 (the e8a6c0f fix arm's
+# posterior median; a0 = 1e9, b0 = a0 / L), cap fix (cf_mode 1, 40 lines), asis_q = "fixed", delta FROZEN. Same data and seed as D0 / e8a6c0f.
+# Runner capdiag_run.R (5287ee6); NOTS job 3039089: 38:51 elapsed; output out_d1/.
+VS_Normal_t50_s001_n4000_fix4.64e4 cf=1 adapt_all=FALSE | 2242 s | acc 0.496 | delta 0.0229 | lambda~ 4.64e+04 | theta ESS thin med 71.2 p05 34.3 | full med 108 p05 57 | ||Dth|| ESS 43 | loglik ESS 95 | lambda ESS 20000 | mse 0.00224
+# Comparison, theta ESS full med / p05 | ||D theta||_1 ESS | loglik ESS (per 20k draws):
+#   n = 1000, lambda fixed 1e4, cap fix, frozen (R2, 3037681):   2159 / 1339 | 98  | 1795
+#   n = 4000, lambda fixed 4.64e4, cap fix, frozen (D1):          108 / 57   | 43  | 95
+#   n = 4000, lambda learned, cap fix, adapt_all TRUE (e8a6c0f):  119 / 51   | 272 | (n/a)
+# Reading: at fixed lambda, theta mixing drops about 20x from n = 1000 to n = 4000, and learning lambda costs almost nothing in theta ESS at
+# n = 4000 (108 vs 119). The large-n theta problem is n-scaling of the theta kernel itself, not lambda coupling (the case the proposal's §5
+# calls a separate problem). ||D theta||_1 ESS is low with lambda fixed (43; 56-97 in the n = 1000 DET-oracle cells), the slow roughness
+# amplitude that M1 targets. Caveat: one chain; e8a6c0f also differs in delta adaptation (D0b, running, isolates that).
