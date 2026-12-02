@@ -6,39 +6,53 @@
 e21_arms <- list(
   fixed    = list(hyper = "fixed",      a0 = 1, b0 = 1e-3, h_alpha = NA, h_beta = NA),    # current Gamma(1, 1e-3)
   hier_def = list(hyper = "gamma_rate", a0 = 1, b0 = 1e-3, h_alpha = 1,  h_beta = 1000),  # Theory default (1, 1, 1000), E b = 1e-3
-  hier_alt = list(hyper = "gamma_rate", a0 = 1, b0 = 1e-3, h_alpha = 1,  h_beta = 1))     # Theory alternative (1, 1, 1)
+  hier_alt = list(hyper = "gamma_rate", a0 = 1, b0 = 1e-3, h_alpha = 1,  h_beta = 1),     # Theory alternative (1, 1, 1)
+  # P4 (Theory Cor A2L): pi(lambda) ∝ lambda^(-v/r-1) exp(-beta_n n lambda^(-1/r)) on lambda >= kappa n^(r-1/2), r = k+1, v = 1, beta_n = log n
+  p4_km3 = list(hyper = "p4", a0 = 1, b0 = 1e-3, h_alpha = NA, h_beta = NA, p4v = 1, p4kappa = 1e-3),
+  p4_km2 = list(hyper = "p4", a0 = 1, b0 = 1e-3, h_alpha = NA, h_beta = NA, p4v = 1, p4kappa = 1e-2),
+  p4_km1 = list(hyper = "p4", a0 = 1, b0 = 1e-3, h_alpha = NA, h_beta = NA, p4v = 1, p4kappa = 1e-1),
+  p4_k0  = list(hyper = "p4", a0 = 1, b0 = 1e-3, h_alpha = NA, h_beta = NA, p4v = 1, p4kappa = 1))
 e21_truths <- list(
   zero  = function(x) 0 * x,                      # (v)
   kink2 = function(x) pmax(x - 0.5, 0)^2,         # (ii)
-  sine  = function(x) sin(2 * pi * x))            # (i)
+  sine  = function(x) sin(2 * pi * x),            # (i) = the paper's S
+  VS    = function(x) 2 + sin(4 * x - 2) + 2 * exp(-30 * (4 * x - 2)^2))   # the paper's VS (simulate_data), x = i/n
 sigma_star <- 0.1                                 # ALD scale (noise sd 2*sqrt(2)*0.1 = 0.28 at tau = 0.5)
 
 e21_tasks <- function(grid = "cost") {
-  t1 <- function(chain) expand.grid(arm = names(e21_arms), truth = names(e21_truths), n = c(500L, 1000L, 2000L, 4000L), seed = 1:20,
+  a3 <- c("fixed", "hier_def", "hier_alt"); t3 <- c("zero", "kink2", "sine")                  # the pre-P4 arms and truths (grids below unchanged)
+  t1 <- function(chain) expand.grid(arm = a3, truth = t3, n = c(500L, 1000L, 2000L, 4000L), seed = 1:20,
                                     tau = 0.5, chain = chain, KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE)
   t <- switch(grid,
-    cost  = expand.grid(arm = names(e21_arms), truth = names(e21_truths), n = c(1000L, 4000L), seed = 1L, tau = 0.5, chain = 1L,
+    cost  = expand.grid(arm = a3, truth = t3, n = c(1000L, 4000L), seed = 1L, tau = 0.5, chain = 1L,
                         KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),
-    diag  = expand.grid(arm = names(e21_arms), truth = "zero", n = 1000L, seed = 1L, tau = 0.5, chain = 1L,
+    diag  = expand.grid(arm = a3, truth = "zero", n = 1000L, seed = 1L, tau = 0.5, chain = 1L,
                         KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),          # HQ 12-01 (b): step-size direction diagnostic
-    diag_ng = expand.grid(arm = names(e21_arms), truth = "zero", n = 1000L, seed = 1L, tau = 0.5, chain = 1L, ng = TRUE,
+    diag_ng = expand.grid(arm = a3, truth = "zero", n = 1000L, seed = 1L, tau = 0.5, chain = 1L, ng = TRUE,
                         KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),          # HQ 12-01: same, Block 1c (null-space Gibbs) on
+    quick = expand.grid(arm = c("fixed", "p4_km3", "p4_k0"), truth = c("sine", "VS"), n = 1000L, seed = 1L, tau = 0.5, chain = 1L, ng = TRUE,
+                        noise = "normal", KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),   # HQ 12-01 P4 quick look (paper S / VS, Normal noise)
+    p4floor = expand.grid(arm = c("p4_km3", "p4_km2", "p4_km1", "p4_k0"), truth = c("zero", "sine"), n = 1000L, seed = 1L, tau = 0.5, chain = 1L,
+                        ng = TRUE, KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),           # HQ 12-01 P4 step 2: does the floor bind (ALD noise)
     tier1 = t1(1L),                                                                 # 720 fits, chain 1
     tier1_c2_sub = subset(t1(2L), n == 4000L | truth == "zero"),                    # HQ 12-01 (a): 2nd chain, n = 4000 and zero truth (360)
     tier1_c2_all = t1(2L),                                                          # 2nd chain everywhere (720)
     stop("unknown grid ", grid))
   rownames(t) <- NULL
   if (is.null(t$ng)) t$ng <- FALSE                                                  # Block 1c switch (sampler default off)
+  if (is.null(t$noise)) t$noise <- "ald"
   t$index <- seq_len(nrow(t)) - 1L
   t$id <- sprintf("%s_%s_n%04d_t%02d_s%03d_c%d", t$truth, t$arm, t$n, round(100 * t$tau), t$seed, t$chain)
+  t$id[t$noise == "normal"] <- paste0(t$id[t$noise == "normal"], "_N")
   t$id[t$ng] <- paste0(t$id[t$ng], "_ng")
   t
 }
 
-e21_make_data <- function(truth, n, seed, tau, sigma = sigma_star) {
+e21_make_data <- function(truth, n, seed, tau, sigma = sigma_star, noise = "ald") {
   RNGkind("Mersenne-Twister", "Inversion", "Rejection")
-  set.seed(100000L + 1000L * match(truth, names(e21_truths)) + seed + 7L * n)  # same data across arms (paired)
+  set.seed(100000L + 1000L * match(truth, names(e21_truths)) + seed + 7L * n + if (noise == "normal") 1000000L else 0L)  # same data across arms (paired)
   x <- seq_len(n) / n; th <- e21_truths[[truth]](x)
+  if (noise == "normal") { s <- (1 + x^2) / 4; return(list(x = x, y = th + rnorm(n, 0, s), truth = th + qnorm(tau) * s)) }   # the paper's Normal noise
   u <- sigma * (rexp(n) / tau - rexp(n) / (1 - tau))                            # ALD(0, sigma, tau): P(u < 0) = tau
   list(x = x, y = th + u, truth = th)
 }
@@ -54,7 +68,8 @@ e21_load_sampler <- function(code) {
 }
 
 e21_fit <- function(task, sweeps = 30000L, burn = 10000L) {
-  arm <- e21_arms[[task$arm]]; dat <- e21_make_data(task$truth, task$n, task$seed, task$tau)
+  arm <- e21_arms[[task$arm]]; noise <- if (is.null(task$noise)) "ald" else task$noise
+  dat <- e21_make_data(task$truth, task$n, task$seed, task$tau, noise = noise)
   RNGkind("Mersenne-Twister", "Inversion", "Rejection"); set.seed(20001L + task$seed + 13L * task$n + 7919L * (task$chain - 1L))   # same chain seed across arms; chain 2 differs
   fit <- gibbs_pmala_aug(
     dat$y, task$tau, order = 2L, a0 = arm$a0, b0 = arm$b0, a_sigma = 0.1, b_sigma = 0.1,
@@ -65,7 +80,7 @@ e21_fit <- function(task, sweeps = 30000L, burn = 10000L) {
     prior_scale = prior_scale, cmap = FALSE, kappa = kappa_metric, adapt_all = TRUE, K = K_theta, asis = TRUE,
     tol = admm_tol, asis_q = "fixed", block = 0L, block_mode = block_mode, verbose = FALSE,
     hyper = arm$hyper, h_alpha = if (is.na(arm$h_alpha)) 1 else arm$h_alpha, h_beta = if (is.na(arm$h_beta)) 1000 else arm$h_beta,
-    null_gibbs = isTRUE(task$ng))
+    null_gibbs = isTRUE(task$ng), p4v = if (is.null(arm$p4v)) 1 else arm$p4v, p4kappa = if (is.null(arm$p4kappa)) 1e-2 else arm$p4kappa)
   post <- seq.int(burn + 1L, sweeps); th <- fit$theta
   est <- colMeans(th); q <- apply(th, 2L, quantile, probs = c(0.025, 0.975)); lo <- q[1, ]; hi <- q[2, ]
   d2_draw <- rowMeans((th - rep(dat$truth, each = nrow(th)))^2)              # Delta^2_n(theta - theta*) per kept draw
@@ -91,8 +106,9 @@ e21_fit <- function(task, sweeps = 30000L, burn = 10000L) {
        coverage = mean(dat$truth >= lo & dat$truth <= hi), band_width = mean(hi - lo),
        lambda_median = median(fit$lambda[post]), lambda_q = quantile(fit$lambda[post], c(0.025, 0.975)),
        b_median = median(fit$b[post]), b_q = quantile(fit$b[post], c(0.025, 0.975)),
-       sigma_median = sq[[2]], sigma_ci = sq[c(1, 3)], sigma_covered = sq[[1]] <= sigma_star && sigma_star <= sq[[3]],
-       lambda_ess = ess(fit$lambda[post]), b_ess = if (arm$hyper == "fixed") NA_real_ else ess(fit$b[post]), sigma_ess = ess(s_post),
+       sigma_median = sq[[2]], sigma_ci = sq[c(1, 3)], sigma_covered = if (noise == "ald") sq[[1]] <= sigma_star && sigma_star <= sq[[3]] else NA,
+       noise = noise, lambda_acc = fit$lambda_acc, p4_floor = fit$p4_floor, y = dat$y,
+       lambda_ess = ess(fit$lambda[post]), b_ess = if (arm$hyper == "gamma_rate") ess(fit$b[post]) else NA_real_, sigma_ess = ess(s_post),
        theta_ess_min = min(th_ess), theta_ess_median = median(th_ess),
        acc_post = fit$acc_post, guard_burn = guard_burn, guard_post = guard_post,
        n_ipm_fallback = fit$n_ipm_fallback, seconds = fit$seconds,
@@ -116,7 +132,8 @@ if (sys.nframe() == 0L) {
   cat(sprintf("%s | %.0f s | acc %.3f | d2 %.2e | lam_med %.3g | b_med %.3g | sigma %.4f [%.4f, %.4f] vs %.2f | ESS lam %.0f sig %.0f th_min %.0f\n",
               task$id, r$seconds, r$acc_post, r$d2_postmean, r$lambda_median, r$b_median, r$sigma_median, r$sigma_ci[1], r$sigma_ci[2],
               sigma_star, r$lambda_ess, r$sigma_ess, r$theta_ess_min))
-  cat(sprintf("  peak RSS %.0f MB | wall %.0f s\n", r$peak_rss_mb, r$wall_seconds))
+  cat(sprintf("  peak RSS %.0f MB | wall %.0f s | lambda acc %.3f | P4 floor %.3g | cov %.3f | width %.4f\n", r$peak_rss_mb, r$wall_seconds,
+              r$lambda_acc, r$p4_floor, r$coverage, r$band_width))
 }
 if (sys.nframe() == 0L) with(r$dirdiag, cat(sprintf(
   "  dir: null ESS %s | null move/sd %s | comp ESS med %.0f min %.0f | comp move/sd %.3f | ||D th||_1 ESS %.0f move/sd %.3f | worst theta[%d] ESS %.1f | delta %.2e\n",
