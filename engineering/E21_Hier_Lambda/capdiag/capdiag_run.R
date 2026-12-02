@@ -56,6 +56,8 @@ asis_q_run <- Sys.getenv("CAPDIAG_ASIS_Q", "fixed")   # Theory D0 (12-02): "n_pr
 line_q_run <- as.integer(Sys.getenv("CAPDIAG_LINE_Q", "40")); stopifnot(!is.na(line_q_run))   # Theory D3 (12-02): number of line-draw directions
 line_c_run <- as.numeric(Sys.getenv("CAPDIAG_LINE_C", "0")); stopifnot(is.finite(line_c_run), line_c_run >= 0)   # Theory 12-02 line rule:
 # > 0 sets q = min(n - r - 1, ceil(c n lambda~^(-1/r))) once at the end of burn-in (CAPDIAG_LINE_Q is then the burn-in count); 0 = off
+chain_off <- as.integer(Sys.getenv("CAPDIAG_CHAIN", "0")); stopifnot(!is.na(chain_off), chain_off >= 0L)   # extra chains: seed + 1e5 * chain (0 = the
+chain_seed <- chain_seed + 100000L * chain_off                                                            # published chain; data unchanged)
 RNGkind("Mersenne-Twister", "Inversion", "Rejection"); set.seed(chain_seed)
 t0 <- proc.time()[["elapsed"]]
 fit <- gibbs_pmala_aug(
