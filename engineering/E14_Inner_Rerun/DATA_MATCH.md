@@ -166,7 +166,7 @@ VS and S campaigns was found in the checkout, Git history, or the sealed
 NOTS archive file list. This verifies the aggregation rule at code level
 and the published transcription. Independently reproducing the 90 means
 would require the campaign outputs.
-[October TeX snapshot](../../paper/history/extreme_six_levels_20261023/before/sections/simulations.tex) ·
+[October TeX snapshot](../../archive/paper/history/extreme_six_levels_20261023/before/sections/simulations.tex) ·
 [Sealed file list](../../engineering/E09_NOTS_Cleanup/quant_reg_archive/MANIFEST.sha256)
 
 ### Legacy campaign search on 2026-11-25
@@ -194,7 +194,7 @@ search yielded no timing estimate for the historical grid.
 
 The next evidence source is the original per-seed files alongside the
 comparison workbooks in Felipe's PC OneDrive. The September
-[table script](../../paper/history/simulation_revision_20260914/revise.py#L7)
+[table script](../../archive/paper/history/simulation_revision_20260914/revise.py#L7)
 points to `NOTS Data/BQTF/Individual Comparisons/Individual_Comparison_n500_v2.xlsx`.
 That workbook revision is a lead to the original records. A recovered mask
 should reproduce the current ADMM, Laplace, and horseshoe means at the
@@ -255,7 +255,7 @@ in that September cell.
 
 As a provenance check, the same inputs reproduce all 240 displayed
 competitor entries in the September
-[workbook extract](../../paper/history/simulation_revision_20260914/table_source.json)
+[workbook extract](../../archive/paper/history/simulation_revision_20260914/table_source.json)
 when each method uses its own valid seeds. The ADMM-valid rule reproduces
 115 of those 240 entries. This identifies the September competitor
 dataset. E-14 uses the October PMALA replication rule above.

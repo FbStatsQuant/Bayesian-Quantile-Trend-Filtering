@@ -95,7 +95,7 @@ All 56 items above, numbered in order, were checked against the current `paper/s
 
 **Open (9):**
 - 13: the air table's ADMM entries at τ = 0.05 average over 99 replications, and no sentence says why. Owner: Writing, with the reason from Engineering.
-- 15: the development log in the scalability.tex header comments. It is not rendered; remove it before submission (Writing). Its pointer is now `paper/history/scalability_rewrite_20261001/`.
+- 15: the development log in the scalability.tex header comments. It is not rendered; remove it before submission (Writing). Its pointer is now `archive/paper/history/scalability_rewrite_20261001/`.
 - 25 and 42: Section 3.4 says b₀ matters only for nearly polynomial trends and that "no penalty has to be selected". Section 4.1 sets b₀ per signal, and Section 4.3 chose b₀ over a grid by a pre-set rule. One sentence should reconcile these. This is main-text wording in Section 3, so it goes to HQ.
 - 26: one optional sentence in Section 2 linking the augmented σ conditional to the collapsed IG(n + a_σ, S(θ) + b_σ) of Section 3.4 (Writing).
 - 28: the data model is displayed twice, in the Introduction and Section 2 (style; Writing).
