@@ -122,3 +122,27 @@ Sol never rules on correctness and never replaces the Fable judge.
 - **This replaces the earlier wording.** Every "fresh" in the entries above (R2's "three fresh blind reviewers plus a fresh judge", the "fresh Astra" cross-check and adviser, the "fresh Sol", the "fresh Fable" on EXTREME) and the HANDOFF rule "every new review is a new delegate_task" now read as "the standing agent for that role".
 - **Replacement.** An agent is replaced only if its thread is unreachable, and only after HQ approves.
 - **Roster:** HANDOFF_STATE §10.
+
+### HQ Adviser F audit (hq/audit_2026-12-02/fable.md, cf40a26), and the head's verification (2026-12-02 ~21:20Z)
+
+- **Verdict: no theorem is broken.** HQ's adviser re-derived AL and A2L independently of their author and found nothing beyond R0's F12. It judges 16 of the 18 R0 findings real and correctly ruled, and marks the other two partly unverified (F16, and F18's subcase).
+- **New framing findings N1–N9 and sheet findings S1–S5.** The head checked each against WRITEUP 82b7bb0 and THEOREM_SHEET_v2:
+  - **N1:** V* ≤ V̄ is still in AL. It is used in the localization onset n ≥ (κV̄/2)². CONFIRMED.
+  - **N2:** row (b) needs κV* ≤ 1/4, and sec:stored's κ ≲ 3/V*. CONFIRMED.
+  - **N3/N4:** the head re-did the arithmetic: c_S = 1/32768 ≈ 3.05e-5, s_- ≈ 3.7e-7, U ≈ 7.5e15, b_* ≈ 2.4e8, s_-^{−1/3} ≈ 139, so the threshold is β_n ≈ 7e10 and n₀ ≳ e^{7e10}. CONFIRMED, with the qualification that these constants are sufficient-proof artefacts.
+  - **N5:** CONFIRMED.
+  - **N6:** CONFIRMED. Nuance: the recovered Owls code has a raw-λ P4 arm, but no result of it exists.
+  - **N7:** CONFIRMED.
+  - **N8:** CONFIRMED.
+  - **N9:** CONFIRMED, as a heuristic comparison of rates (0.038 against 0.11 for VS and 0.030 for S at n = 500).
+  - **S1 (asymmetric Meng paragraph):** CONFIRMED.
+  - **S3:** CONFIRMED. prop:moment(c) is proved for sup-UI; the averaged version is a one-line extension that is not yet written.
+  - **S4:** CONFIRMED. The F18 subcase has no written proof.
+  - **S2 and S5:** CONFIRMED.
+- **Actions.**
+  - N1–N9, the auditor's §5 Meng wording, the stored-λ correction and S3 were steered into the Fable adviser's running finalisation, as scope, label and wording fixes only, with no proof changes.
+  - S1–S5 go to the Astra adviser (owner of the sheet) as the THEOREM_SHEET_v2 resync, once the finalised WRITEUP lands.
+- **HQ rulings.**
+  - The Friday note and the Meng answer follow the auditor's §5. "Oracle-free" is dropped as a headline. The note states what the prior needs and what the guarantee assumes (V* ≤ V̄ at the working k), the single-level scope, and the onset caveat.
+  - The n^{2.5} correction goes into the Friday note.
+  - The prior choice, options (a)–(d), is with Felipe as a direction question. P4 stays gated.
