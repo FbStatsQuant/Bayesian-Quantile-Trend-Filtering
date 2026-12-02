@@ -457,3 +457,13 @@ Also predicted:
     - Test: rerun D1 with line_q = 120, everything else unchanged, about 0.6–1 core-h plus the line-draw cost (Engineering to cost it). It needs HQ's OK.
     - If the prediction holds, the production rule becomes line_q = c·K(λ̂).
 - ~18:50Z: **D3 costed by Engineering.** The line draws are about 38% of the sweep at 40 lines (about 21 s per line per fit, linear in q). D1 with line_q = 120 is ≈ 1.1 core-h (stop at 1.6). The sampler's limit is order + 1 < line_q ≤ n. The basis is built from a dense eigendecomposition, costing the same at any q. It needs a one-line runner override (CAPDIAG_LINE_Q, a new runner file). Ledger ≈ 20.3 of 21.5 worst case. **Requested from HQ.** Reading rule against D1's θ ESS of 108: ≥ 3× confirms the mechanism, so propose line_q ≈ K(λ̂) for n ≥ 2000; under 1.5× means line coverage is not the bottleneck.
+- 2026-12-03 ~21:00Z: **D0b read** (job 3039733, cd7aa57; VS n = 4000, λ learned, q fixed, δ frozen; one chain). θ ESS 110 (p05 52), U ESS 235, λ ESS 235, loglik 124, λ̃ 4.66e4, mse 0.00216.
+  - **The frozen-δ default is SAFE at n = 4000.** U/λ ESS of 235/235 sit near e8a6c0f's 272/354, not near D0's 27/29. λ's 235 against 354 is within one-chain noise.
+  - **D0's 10× loss is the large q (n_prop).** The single-factor attribution is now confirmed, and proposal §7 is no longer provisional.
+  - **Learning λ costs nothing in θ ESS** (D1 against D0b, the clean pair: 108 against 110).
+  - **U mixes much better with λ learned (235) than with λ fixed (43).** The λ moves (conjugate draw plus ASIS) carry the amplitude. So M1's natural use is the fixed-λ arms (DET and DET-oracle: U ESS 43–97). In the learned arms, U is adequate with the current kernel, and **the binding large-n problem is per-coordinate θ** (D3, running as job 3040285).
+  - **Revised E1 scope** (for HQ when D3 lands):
+    - M1 on the fixed-λ arms (DET-oracle at n = 1000 and 4000);
+    - M2 against the current kernel on the learned arms, with the q scan {poly, fixed};
+    - n_prop dropped for ASIS;
+    - the M1-in-sampled-λ test only if M1 is used there.
