@@ -41,12 +41,21 @@ e21_tasks <- function(grid = "cost") {
                         noise = "normal", yscale = 1000, KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),   # HQ 12-01 units check: y -> 1000 y
     p4floor = expand.grid(arm = c("p4_km3", "p4_km2", "p4_km1", "p4_k0"), truth = c("zero", "sine"), n = 1000L, seed = 1L, tau = 0.5, chain = 1L,
                         ng = TRUE, KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),           # HQ 12-01 P4 step 2: does the floor bind (ALD noise)
+    # E-21 cap fix (12-02): uncapped square-root metric + collapsed line draws (q = 40), null-space Gibbs off (line basis contains null(D))
+    nots_cf = rbind(
+      expand.grid(arm = c("fixed", "p4eff"), truth = c("sine", "VS"), n = 1000L, seed = 1L, tau = 0.5, chain = 1L, ng = FALSE, cf = TRUE,
+                  noise = "normal", KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),       # Effective P4 quick look vs current Gamma
+      expand.grid(arm = c("hier_def", "hier_alt"), truth = "zero", n = 1000L, seed = 1L, tau = 0.5, chain = 1L, ng = FALSE, cf = TRUE,
+                  noise = "ald", KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE),          # hier-arm zero-truth check
+      expand.grid(arm = "p4eff", truth = "VS", n = c(500L, 2000L), seed = 1L, tau = 0.5, chain = 1L, ng = FALSE, cf = TRUE,
+                  noise = "normal", KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE)),      # pilot cost n = 500 / 2000 (n = 1000 above)
     tier1 = t1(1L),                                                                 # 720 fits, chain 1
     tier1_c2_sub = subset(t1(2L), n == 4000L | truth == "zero"),                    # HQ 12-01 (a): 2nd chain, n = 4000 and zero truth (360)
     tier1_c2_all = t1(2L),                                                          # 2nd chain everywhere (720)
     stop("unknown grid ", grid))
   rownames(t) <- NULL
   if (is.null(t$ng)) t$ng <- FALSE                                                  # Block 1c switch (sampler default off)
+  if (is.null(t$cf)) t$cf <- FALSE                                                  # cap fix switches (metric_sqrt, line_q = 40)
   if (is.null(t$noise)) t$noise <- "ald"
   if (is.null(t$yscale)) t$yscale <- 1
   t$index <- seq_len(nrow(t)) - 1L
@@ -54,6 +63,7 @@ e21_tasks <- function(grid = "cost") {
   t$id[t$noise == "normal"] <- paste0(t$id[t$noise == "normal"], "_N")
   t$id[t$yscale != 1] <- paste0(t$id[t$yscale != 1], sprintf("_y%g", t$yscale[t$yscale != 1]))
   t$id[t$ng] <- paste0(t$id[t$ng], "_ng")
+  t$id[t$cf] <- paste0(t$id[t$cf], "_cf")
   t
 }
 
@@ -90,7 +100,7 @@ e21_fit <- function(task, sweeps = 30000L, burn = 10000L) {
     prior_scale = if (is.null(arm$prior_scale)) prior_scale else arm$prior_scale, cmap = FALSE, kappa = kappa_metric, adapt_all = TRUE, K = K_theta, asis = TRUE,
     tol = admm_tol, asis_q = "fixed", block = 0L, block_mode = block_mode, verbose = FALSE,
     hyper = arm$hyper, h_alpha = if (is.na(arm$h_alpha)) 1 else arm$h_alpha, h_beta = if (is.na(arm$h_beta)) 1000 else arm$h_beta,
-    null_gibbs = isTRUE(task$ng), p4v = if (is.null(arm$p4v)) 1 else arm$p4v, p4kappa = if (is.null(arm$p4kappa)) 1e-2 else arm$p4kappa)
+    null_gibbs = isTRUE(task$ng), metric_sqrt = isTRUE(task$cf), line_q = if (isTRUE(task$cf)) 40L else 0L, p4v = if (is.null(arm$p4v)) 1 else arm$p4v, p4kappa = if (is.null(arm$p4kappa)) 1e-2 else arm$p4kappa)
   post <- seq.int(burn + 1L, sweeps); th <- fit$theta
   est <- colMeans(th); q <- apply(th, 2L, quantile, probs = c(0.025, 0.975)); lo <- q[1, ]; hi <- q[2, ]
   d2_draw <- rowMeans((th - rep(dat$truth, each = nrow(th)))^2)              # Delta^2_n(theta - theta*) per kept draw
@@ -114,7 +124,10 @@ e21_fit <- function(task, sweeps = 30000L, burn = 10000L) {
   list(task = task, arm = arm, sigma_star = sigma_star, sweeps = sweeps, burn = burn,
        d2_postmean = mean((est - dat$truth)^2), d2_post_expected = mean(d2_draw), d2_ess = ess(d2_draw),
        coverage = mean(dat$truth >= lo & dat$truth <= hi), band_width = mean(hi - lo),
-       lambda_median = median(fit$lambda[post]), lambda_q = quantile(fit$lambda[post], c(0.025, 0.975)),
+       lambda_median = median(fit$lambda[post]),
+       K_median = if (arm$hyper == "p4eff") median(task$n * fit$lambda[post]^(-1 / 3)) else NA_real_,      # p4eff: fit$lambda is psi; K = n psi^(-1/r), r = 3
+       K_q = if (arm$hyper == "p4eff") quantile(task$n * fit$lambda[post]^(-1 / 3), c(0.025, 0.975)) else c(NA_real_, NA_real_),
+       psi_or_lameff_median = median(if (arm$hyper == "p4eff") fit$lambda[post] else fit$lambda[post] * fit$sigma[post]),   # unit-free psi = lambda sigma (fixed/hier: lambda is the raw coefficient of ||D theta||_1) lambda_q = quantile(fit$lambda[post], c(0.025, 0.975)),
        b_median = median(fit$b[post]), b_q = quantile(fit$b[post], c(0.025, 0.975)),
        sigma_median = sq[[2]], sigma_ci = sq[c(1, 3)], sigma_covered = if (noise == "ald") sq[[1]] <= sigma_star && sigma_star <= sq[[3]] else NA,
        noise = noise, lambda_acc = fit$lambda_acc, p4_floor = fit$p4_floor, y = dat$y,
@@ -144,6 +157,8 @@ if (sys.nframe() == 0L) {
               sigma_star, r$lambda_ess, r$sigma_ess, r$theta_ess_min))
   cat(sprintf("  peak RSS %.0f MB | wall %.0f s | lambda acc %.3f | P4 floor %.3g | cov %.3f | width %.4f\n", r$peak_rss_mb, r$wall_seconds,
               r$lambda_acc, r$p4_floor, r$coverage, r$band_width))
+  cat(sprintf("  psi (= lambda sigma) median %.3g | K median %.3g [%.3g, %.3g] | cap fix %s\n", r$psi_or_lameff_median, r$K_median, r$K_q[1], r$K_q[2],
+              isTRUE(task$cf)))
 }
 if (sys.nframe() == 0L) with(r$dirdiag, cat(sprintf(
   "  dir: null ESS %s | null move/sd %s | comp ESS med %.0f min %.0f | comp move/sd %.3f | ||D th||_1 ESS %.0f move/sd %.3f | worst theta[%d] ESS %.1f | delta %.2e\n",

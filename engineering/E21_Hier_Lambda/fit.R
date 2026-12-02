@@ -10,7 +10,9 @@ FIT_SETTINGS <- list(
   # sampler (FIT_DESIGN.md section 3; algorithmic unless noted)
   a_sigma = 0.1, b_sigma = 0.1,                    # theorem (A2e)
   delta_init = 0.2, adapt_target = 0.5, adapt_gain = 1.0, adapt_kappa = 0.6, delta_bounds = c(1e-8, 100),
-  metric = "curv", kappa_metric = 3, admm_iter = 150L, warm = 200L, gamma_warm = 1e4, asis_q = "fixed")
+  metric = "curv", kappa_metric = 3, admm_iter = 150L, warm = 200L, gamma_warm = 1e4, asis_q = "fixed",
+  metric_sqrt = TRUE, line_q = 40L)                # E-21 cap fix (12-02): uncapped square-root metric + collapsed exact line draws along the
+                                                   # 40 smoothest directions (null(D) first); replaces the null-space Gibbs draw
 
 # Fixed internal rescaling (Felipe 2e1066b): centre at median(y), scale by a robust noise scale MAD(diff(y)) / sqrt(2) (first differences remove
 # the trend to first order; MAD resists outliers), falling back to MAD(y), then sd(y). Centring is exact (the prior is flat on polynomials of
@@ -35,7 +37,7 @@ fit_core <- function(X, y, tau, k, rescale = TRUE) {
   if (n < 4L * (k + 1L)) stop(sprintf("too few observations (%d) for a trend of order %d", n, k))
   if (anyDuplicated(X)) stop("repeated X values are not supported yet (open item for Theory)")
   dx <- diff(X); if (max(abs(dx - mean(dx))) > 1e-6 * mean(dx))
-    msg <- c(msg, "X is not equally spaced; this version uses only the order of X (open item).")
+    stop("X must be equally spaced (this version supports equally spaced designs only)")   # Felipe 12-02: even spacing only
   sc <- if (rescale) fit_scale(y) else list(center = 0, scale = 1)
   ys <- signif((y - sc$center) / sc$scale, 10)   # 10 significant digits: y and c*y then give the identical internal data (not just equal up to
                                                  # round-off), so the whole fit is exactly scale-equivariant; far below any real data precision
@@ -45,7 +47,7 @@ fit_core <- function(X, y, tau, k, rescale = TRUE) {
                     S$delta_bounds, tf_control, metric = S$metric, c_fixed = 1e4, rho = NULL, iters = S$admm_iter, mh = TRUE, adapt = TRUE,
                     init = init, warm = warm, gamma_warm = S$gamma_warm, prior_scale = "sigma", cmap = FALSE, kappa = S$kappa_metric,
                     adapt_all = TRUE, K = 1L, asis = TRUE, tol = 0, asis_q = S$asis_q, block = 0L, verbose = FALSE,
-                    hyper = "p4eff", null_gibbs = TRUE)
+                    hyper = "p4eff", null_gibbs = FALSE, metric_sqrt = S$metric_sqrt, line_q = min(S$line_q, n))
   }
   par_lapply <- function(X, f) if (.Platform$OS.type == "unix" && S$chains > 1L) parallel::mclapply(X, f, mc.cores = S$chains) else lapply(X, f)
   fits <- par_lapply(seq_len(S$chains), function(ch) run(ch, S$sweeps, S$burn))

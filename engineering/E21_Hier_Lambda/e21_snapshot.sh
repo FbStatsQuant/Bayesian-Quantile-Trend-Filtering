@@ -15,6 +15,9 @@ files=(
     method/joint/prox_box_metric.cpp
     engineering/E21_Hier_Lambda/e21_run.R
     engineering/E21_Hier_Lambda/e21.slurm
+    engineering/E21_Hier_Lambda/fit.R
+    engineering/E21_Hier_Lambda/fit_units_one.R
+    engineering/E21_Hier_Lambda/fit_units.slurm
 )
 git archive "$commit" "${files[@]}" | tar -xf - -C "$snapshot"
 for f in "${files[@]}"; do

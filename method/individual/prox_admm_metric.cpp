@@ -411,26 +411,34 @@ static double line_core(const double* e, const double* u, int n, const double* d
   int nb = (int)(i1 - i0), K = nb + 1;                       // K intervals cut by the kept breakpoints
   bool flo = R_finite(lo), fhi = R_finite(hi);
   if (nb == 0 && !flo && !fhi) stop("line_draw: improper line conditional (u = 0 and D u = 0?)");
-  std::vector<double> x0(K), x1(K), sl(K), f0(K), lm(K);
-  double s = sL, f = 0, mx = R_NegInf;
+  // Interval i = [P_i, P_{i+1}], P_0 = lo, P_K = hi; slope sl[i] is decreasing in i (concavity).  Astra audit 12-02 (finding 1): the log
+  // density F at the interval ends is ANCHORED AT THE MODE (F = 0 there) and accumulated outward.  Accumulating from the leftmost breakpoint
+  // (previous version) builds |F| ~ slope x distance, which is huge when a breakpoint e_i / u_i sits far out (tiny u_i), and then the O(1)
+  // log-width / log-slope terms of the intervals near the mode are lost to cancellation (P(-1 < t < 1) came out 1/3 instead of 0.487).
+  std::vector<double> P(K + 1), sl(K), F(K + 1, 0.0), lm(K), x0(K), x1(K);
+  P[0] = lo; P[K] = hi; for (int i = 1; i < K; ++i) P[i] = bp[i0 + i - 1].first;
+  { double s = sL; for (int i = 0; i < K; ++i) { sl[i] = s; if (i < K - 1) s -= bp[i0 + i].second; } }
+  int ja = K; for (int i = 0; i < K; ++i) if (sl[i] <= 0) { ja = i; break; }        // mode at P[ja]
+  if ((ja == 0 && !flo) || (ja == K && !fhi)) stop("line_draw: non-integrable tail");
+  for (int jj = ja + 1; jj <= K; ++jj) if (jj < K || fhi) F[jj] = F[jj - 1] + sl[jj - 1] * (P[jj] - P[jj - 1]);
+  for (int jj = ja - 1; jj >= 0; --jj) if (jj > 0 || flo) F[jj] = F[jj + 1] - sl[jj] * (P[jj + 1] - P[jj]);
+  double mx = R_NegInf;
   for (int i = 0; i < K; ++i) {
-    x0[i] = i == 0 ? lo : bp[i0 + i - 1].first; x1[i] = i == K - 1 ? hi : bp[i0 + i].first; sl[i] = s; f0[i] = f;
+    x0[i] = P[i]; x1[i] = P[i + 1]; double s = sl[i];
     bool b0 = i > 0 || flo, b1 = i < K - 1 || fhi;
     if (b0 && b1) { double dx = x1[i] - x0[i], sd = s * dx;
-      lm[i] = std::fabs(sd) < 1e-12 ? f + std::log(dx) : f + std::max(sd, 0.0) + std::log(-std::expm1(-std::fabs(sd))) - std::log(std::fabs(s));
-      f += sd;
+      lm[i] = std::fabs(sd) < 1e-12 ? F[i] + std::log(dx) : F[i] + std::max(sd, 0.0) + std::log(-std::expm1(-std::fabs(sd))) - std::log(std::fabs(s));
     } else {
       if ((!b0 && s <= 0) || (b0 && !b1 && s >= 0)) stop("line_draw: non-integrable tail");
-      lm[i] = f - std::log(std::fabs(s));
+      lm[i] = (b0 ? F[i] : F[i + 1]) - std::log(std::fabs(s));
     }
     if (lm[i] > mx) mx = lm[i];
-    if (i < K - 1) s -= bp[i0 + i].second;
   }
   double tot = 0; for (int i = 0; i < K; ++i) { lm[i] = std::exp(lm[i] - mx); tot += lm[i]; }
   double U1 = unif_rand() * tot, acc = 0; int sel = K - 1;
   for (int i = 0; i < K; ++i) { acc += lm[i]; if (U1 < acc) { sel = i; break; } }
   while (sel > 0 && lm[sel] == 0.0) --sel;                   // guard: never return a zero-mass interval
-  double U2 = unif_rand(); s = sl[sel];
+  double U2 = unif_rand(); double s = sl[sel];
   bool b0 = sel > 0 || flo, b1 = sel < K - 1 || fhi;
   if (b0 && b1) { double dx = x1[sel] - x0[sel], sd = s * dx;
     if (std::fabs(sd) < 1e-12) return x0[sel] + U2 * dx;
