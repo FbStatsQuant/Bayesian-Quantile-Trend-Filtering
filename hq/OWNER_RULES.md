@@ -14,6 +14,8 @@ Last updated: 2026-12-02 (scribe, after HQ's b7923d7; rules O12, R11–R13, T11�
 
 Every theory and engineering decision is judged against this goal.
 
+**Bottom line (Felipe):** "a worked out contraction rate theorem, with a specific sampler that satisfies the most important requirements, especially the prior on lambda".
+
 | # | Goal |
 |---|---|
 | G1 | **A contraction-rate theorem**, stated under assumptions on the prior of λ that lead to contraction. Plus **a specific choice of prior**, ideally close to the sampler structure we have now, with a **mathematical proof that it satisfies those assumptions**. Constraining some parameters is acceptable if needed, as Felipe did in his Large Prior paper. |
