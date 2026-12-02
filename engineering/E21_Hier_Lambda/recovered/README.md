@@ -1,6 +1,6 @@
 # E-21 code and pilot logs recovered from NOTS (2026-12-02)
 
-**Status: recovered as found. Not reviewed, not rerun, not adopted.** The Owls Engineering thread built this code on the branch `e21-hier-lambda` (commits `7658d08`, `15c510d`, `73dd7d4`). None of those commits reached origin, and Owls is down. NOTS kept the run snapshots that the Owls side copied there for each pilot. This folder is the latest of them.
+**Recovered from NOTS snapshots, 2026-12-02; Owls commits not on origin.** Recovered as found: not reviewed, not rerun, not adopted. The five runner files are also at the top of `engineering/E21_Hier_Lambda/`, at their original Owls paths. The Owls Engineering thread built this code on the branch `e21-hier-lambda` (commits `7658d08`, `15c510d`, `73dd7d4`). None of those commits reached origin, and Owls is down. NOTS kept the run snapshots that the Owls side copied there for each pilot. This folder is the latest of them.
 
 ## Provenance
 
@@ -25,7 +25,7 @@ These changes are relative to `method/` at origin. They are read from the diff, 
   - `metric_sqrt` and `line_q`, labelled the "cap fix": a square-root metric kernel with the 1e8 cap on κλ²/2 removed, and collapsed exact line draws.
   - With every new option at its default, the code comments claim the pre-E-21 path is reproduced bit for bit. **This is unverified.**
 - `prox_admm_metric.cpp` adds the square-root kernel (`pmala_move_sqrt`) and the line draws (`line_sweep_c`).
-- `engineering/E21_Hier_Lambda/` holds the runner `e21_run.R`, `fit.R` and the Slurm scripts.
+- `engineering/E21_Hier_Lambda/` in the snapshot holds the runner `e21_run.R`, `fit.R` and the Slurm scripts, copied to the top of this task folder.
 
 ## Pilot results (one seed each, τ = 0.5; read from the logs, which do not state the noise law. They print each fit's σ against 0.10. The `cf` runs carry an `_N` suffix in their names.)
 

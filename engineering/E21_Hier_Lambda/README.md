@@ -1,4 +1,12 @@
-# E-21 beta-prime λ hierarchy (pilot design record)
+# E-21 hierarchical λ priors (E21_Hier_Lambda)
+
+> **Folder layout (2026-12-02).** This folder keeps the original Owls name so that the unpushed Owls commits `7658d08`, `15c510d` and `73dd7d4` (branch `e21-hier-lambda`) can reconcile if Owls returns.
+> - The runner files here (`e21_run.R`, `fit.R`, `e21.slurm`, `fit_units.slurm`, `fit_units_one.R`) are **recovered from NOTS snapshots, 2026-12-02; Owls commits not on origin**. They are byte-identical to snapshot `73dd7d4`.
+> - The Owls changes to `method/` are kept only in `recovered/snapshot_73dd7d4/method/`, not applied to `method/`. See [recovered/README.md](recovered/README.md).
+> - **The current design is `theory/T11_Random_Lambda/ENG_THEORY_PLAN.md` (v1, d708659).** The design record below (moved here from `engineering/E21_BetaPrime/`, 6ecba52) is kept as the pre-plan reconstruction.
+> - Raw fits and code bundles stay on NOTS under `runs/E21-*`.
+
+## Pre-plan design record (2026-12-02, superseded by ENG_THEORY_PLAN.md)
 
 > **PROVISIONAL.** This is a design record only. No E-21 fit has run from this file.
 > T-11 is still pre-review. The merged write-up `theory/T11_Random_Lambda/WRITEUP.tex` (82b7bb0) is under round-0 audit: all 18 findings in `rounds/R0/audit_astra.md` (7ba2b69) were accepted, and the finalized write-up has not landed yet.
@@ -8,7 +16,7 @@
 ## Status and history
 
 - **Reconstructed 2026-12-02** on the PC by the Engineering head, from repository files only. Sources: `theory/T11_Random_Lambda/HANDOFF_STATE.md` §4 item 9 and §5 item 6, `ADVISER_BRIEF.md` §§6 and 8, and `WRITEUP.tex` at 82b7bb0.
-- **The Owls pilot is lost.** Engineering piloted E-21 on Owls at (a, α, β) = (1, 1, 1000) and (1, 1, 1) against Gamma(1, 1e-3). No runner, output or record of it ever reached git or origin, and Owls is unreachable. Nothing from that pilot can be cited. Its settings, cost and results are unknown.
+- **The Owls pilot was thought lost** when this record was written. Its code and pilot logs were later recovered from NOTS (see the note at the top and `recovered/`).
 - **Frozen.** By the owner's priority order (`ADVISER_BRIEF.md` §8), sampler and simulation work waits for the theorem. A launch needs HQ's go, Felipe's OK and a measured pilot cost (PC compute rule). At reconstruction, this PC lacks the R packages `coda` and `clarabel`, and no compile or smoke test has run on it.
 
 ## Question
