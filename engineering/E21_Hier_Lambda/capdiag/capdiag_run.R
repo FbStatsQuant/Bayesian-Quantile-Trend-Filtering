@@ -58,6 +58,7 @@ line_c_run <- as.numeric(Sys.getenv("CAPDIAG_LINE_C", "0")); stopifnot(is.finite
 # > 0 sets q = min(n - r - 1, ceil(c n lambda~^(-1/r))) once at the end of burn-in (CAPDIAG_LINE_Q is then the burn-in count); 0 = off
 chain_off <- as.integer(Sys.getenv("CAPDIAG_CHAIN", "0")); stopifnot(!is.na(chain_off), chain_off >= 0L)   # extra chains: seed + 1e5 * chain (0 = the
 chain_seed <- chain_seed + 100000L * chain_off                                                            # published chain; data unchanged)
+rough_run <- Sys.getenv("CAPDIAG_ROUGH", "none"); stopifnot(rough_run %in% c("none", "m1", "m2"))   # E1 (HQ 12-02): Block 1d roughness move
 RNGkind("Mersenne-Twister", "Inversion", "Rejection"); set.seed(chain_seed)
 t0 <- proc.time()[["elapsed"]]
 fit <- gibbs_pmala_aug(
@@ -70,7 +71,7 @@ fit <- gibbs_pmala_aug(
   gamma_warm = gamma_warm, prior_scale = prior_scale, cmap = FALSE,
   kappa = kappa_metric, adapt_all = adapt_all_run, K = K_theta, asis = TRUE,
   tol = admm_tol, asis_q = asis_q_run, block = 0L, block_mode = block_mode, verbose = FALSE,
-  metric_sqrt = cf, line_q = if (use_lines) line_q_run else 0L, line_c = if (use_lines) line_c_run else 0)
+  metric_sqrt = cf, line_q = if (use_lines) line_q_run else 0L, line_c = if (use_lines) line_c_run else 0, rough = rough_run)
 secs <- proc.time()[["elapsed"]] - t0
 
 post <- 10001:30000
@@ -93,7 +94,7 @@ res <- list(case = case, cf = cf, cf_mode = cfm, line_q = fit$line_q, line_q_bur
   ess_SD_full = as.numeric(coda::effectiveSize(fit$SD[post])),
   ess_checkloss_full = as.numeric(coda::effectiveSize(chk)), ess_loglik_full = as.numeric(coda::effectiveSize(ll)),
   fixed_lambda = if (exists("fixlam")) fixlam else NA_real_,
-  adapt_all = adapt_all_run, asis_q = asis_q_run,
+  adapt_all = adapt_all_run, asis_q = asis_q_run, rough = rough_run,
   acc_post = fit$acc_post, delta_final = fit$delta_final, n_sigma_guard = fit$n_sigma_guard,
   est = colMeans(fit$theta), lo = band[1, ], hi = band[2, ], truth = truth,
   mse = if (!is.null(truth)) mean((colMeans(fit$theta) - truth)^2) else NA_real_,
@@ -102,6 +103,6 @@ res <- list(case = case, cf = cf, cf_mode = cfm, line_q = fit$line_q, line_q_bur
   peak_rss_mb = tryCatch(as.numeric(gsub("[^0-9]+", "", grep("VmHWM", readLines("/proc/self/status"), value = TRUE))) / 1024, error = function(e) NA))
 f <- file.path(out, sprintf("%s_cf%d%s.rds", case, cfm, if (chain_off > 0L) sprintf("_ch%d", chain_off) else ""))   # chain 0 keeps the old name
 saveRDS(res, paste0(f, ".tmp")); file.rename(paste0(f, ".tmp"), f)
-cat(sprintf("%s cf=%d adapt_all=%s asis_q=%s lines=%d (burn %d, c %.2g, lambda~burn %.3g, sigma~burn %.3g) | %.0f s | acc %.3f | delta %.3g | lambda~ %.3g | sigma~ %.3g | theta ESS thin med %.1f p05 %.1f | full med %.0f p05 %.0f | ||Dth|| ESS %.0f | loglik ESS %.0f | lambda ESS %.0f | mse %.3g\n",
-  case, cfm, adapt_all_run, asis_q_run, res$line_q, res$line_q_burn, res$line_c, res$line_lambda_tilde, res$line_sigma_tilde, secs, res$acc_post, res$delta_final, res$lambda_median, res$sigma_median, median(ess_thin), res$ess_theta_thin_p05,
+cat(sprintf("%s cf=%d adapt_all=%s asis_q=%s rough=%s lines=%d (burn %d, c %.2g, lambda~burn %.3g, sigma~burn %.3g) | %.0f s | acc %.3f | delta %.3g | lambda~ %.3g | sigma~ %.3g | theta ESS thin med %.1f p05 %.1f | full med %.0f p05 %.0f | ||Dth|| ESS %.0f | loglik ESS %.0f | lambda ESS %.0f | mse %.3g\n",
+  case, cfm, adapt_all_run, asis_q_run, rough_run, res$line_q, res$line_q_burn, res$line_c, res$line_lambda_tilde, res$line_sigma_tilde, secs, res$acc_post, res$delta_final, res$lambda_median, res$sigma_median, median(ess_thin), res$ess_theta_thin_p05,
   median(ess_full), res$ess_theta_full_p05, res$ess_SD_full, res$ess_loglik_full, res$ess_lambda_full, res$mse))
