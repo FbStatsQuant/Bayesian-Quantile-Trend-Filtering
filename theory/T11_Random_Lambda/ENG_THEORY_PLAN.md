@@ -300,3 +300,9 @@ Also predicted:
   - The theorems concern trend loss. The predicted slopes are read from posterior means and balls of θ, which mix well with the fix.
   - ‖Dθ‖₁ feeds the conjugate λ draw. A slow roughness direction therefore matters for any λ-level readout (V-e, the floor-binding fraction).
   - Report λ ESS and ‖Dθ‖₁ ESS in every cell, and flag any cell with λ ESS < 200 per 20k. Such a cell's λ summaries are provisional.
+- 2026-12-03 ~05:10Z: **P1 and P2 implementation forms CONFIRMED to Engineering.**
+  - λ-block: truncated Gamma(a0 + m, b* + U), by an upper-tail inverse CDF or the exact rtgamma_lower rejection.
+  - ASIS: support restriction only, with the same b*.
+  - Warm-up: start at max(λ_init, ℓn).
+  - Defaults: a0 = 1, κ = 1e-4. P1 b0 = 1e-3 (the current prior plus a floor). P2 b0 = 1 (b_n = n^{−3}), as Theory recommends, since any fixed b0 is covered and b_n ≪ U at these n.
+  - The rtgamma_lower path is included in the powered floor test.
