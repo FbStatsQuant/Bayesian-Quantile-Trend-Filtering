@@ -224,3 +224,19 @@ Sol never rules on correctness and never replaces the Fable judge.
 - **2026-12-03 ~08:15Z: HQ ruling for the R1 unification (binding on whichever unifier Sol's verdict selects).** The unified WRITEUP must state explicitly, in the G1/G2 section and wherever P2's adaptive rows appear, that **P2's faster adaptive rows hold at a fixed σ₀ ≈ 0.3–0.5**, which is not the σ the algorithm settles at (≈ 0.13 for the paper's Gaussian designs at the median). **Only the −5/6 headline (thm:A / cor:A1) describes the algorithm as run.** The source is Fable's proposal, from hand arithmetic on uncertified f̲ estimates, so state it with that caveat. This goes in the unification brief and in the Friday note.
 - **~08:25Z: Sol's verdict: COMPATIBLE** (`rounds/R1/divergence_sol.md`, b9f09ca; 27 LOW, 9 COMPATIBLE, 0 EXTREME). No EXTREME, so the standing Fable unifier stays uncreated. The top three items for the unifier: (1) Fix 1/P4 numbering and the density-prior calibrated/vacuous split; (2) one documented cap-fix sweep with the z refresh, plus V-a′/F.3 sequencing; (3) VS/S calibration and floor-window checks stated as independent conditions, with the P1 tail and growing-shape wording tightened. All HQ rulings are kept in both proposals, and neither cites Padilla Lemma 19/24.
 - **~08:30Z: the Fable adviser was briefed to unify** (on CW, high), with Sol's five conflicts, current test statuses and HQ ruling 3 (σ₀ caveat). Output: `WRITEUP.tex` and `rounds/R1/unification.md`. R2 follows, with the three standing reviewers and the standing Fable judge.
+- **2026-12-03 ~11:30Z: the unified WRITEUP is in** (Fable adviser, CW; 124 pp; 0 errors, 0 LaTeX warnings, no undefined references; record in `rounds/R1/unification.md`). It is built on the Fable proposal, with Astra's contributions marked. The unification changed no label; the R1 changes are those both proposals made (the cor:A2 split, O6, and the new prop:L2nn, prop:P12, cor:A1(b), cor:A2P4, lem:grow). Sol's five points are resolved. HQ ruling 3 appears in the Summary, the claim table, par:hq3 after cor:A2, and throughout sec:g1g2.
+  - **The head's verification:**
+    - compiles clean;
+    - Padilla Lemmas 19/24 are named only as failing;
+    - prop:cap carries its asymptotic scope note, with no finite-n slope;
+    - the ruling 3 caveat is present;
+    - the cor:A2 split label checks out against its proof;
+    - every label is PRE-REVIEW.
+  - **The head's fix:** the adviser read the plan's log only up to 08:15Z, so it treated the V-a′ gate (test 12, job 3038016) as pending. Theory signed it off at 09:00Z. The head changed three places: (Qb), the V-a′ cell of tab:pairing, and the Conflict 5 row of App. C. No label changed. Recompiled clean.
+  - **The adviser's rule slip:** a shell line ran `python3 --version`, with no compute. Reported to HQ.
+  - Committed as 671e0c6.
+- **~11:40Z: R2 launched** on the frozen copy `rounds/R2/base/WRITEUP_671e0c6.tex`, with task `rounds/R2/R2_TASK.md` (80509bd).
+  - **Scope:** what is new or changed since R1, then the R1 core re-checked, then the framing (no finite-n prediction from an asymptotic bound).
+  - **Known issues:** the R0 issues and the R1 rulings. A known issue is reported only if its fix fails.
+  - **Reviewers:** the three standing reviewers, sent to their own threads (R0): Fable Reviewer 1 (CW) → `review_fable.md`, Neon → `review_neon.md`, Astra Reviewer 3 → `review_astra.md`. The standing Fable judge follows when all three land.
+  - **In parallel:** the Astra adviser is resyncing THEOREM_SHEET_v2 to the WRITEUP at 671e0c6. It edits only the sheet and must list any disagreement of substance.
