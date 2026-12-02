@@ -443,11 +443,21 @@ rtgamma_lower <- function(sh, rate, ell) {        # one draw of Gamma(sh, rate) 
 # lambda | theta under P4: ∝ lambda^(m - v/r - 1) e^(-lambda S) w(lambda) on [ell, Inf), w = exp(-beta n lambda^(-1/r)).
 # Independence MH, no tuning: propose Gamma(m - v/r, S) truncated to [ell, Inf), accept w(new)/w(old). wrong_w: test control only.
 p4_lambda_step <- function(lambda, m, S, n, order, v, beta, ell, wrong_w = FALSE) {
+  if (!(S > 0)) stop("P4: ||D theta||_1 = 0, so lambda's full conditional is improper (Theory audit F8); theta must not be a degree-k polynomial")
   lam1 <- rtgamma_lower(m - v / (order + 1), S, ell)
   la <- if (wrong_w) 0 else p4_logw(lam1, n, order, beta) - p4_logw(lambda, n, order, beta)
   acc <- log(runif(1)) < la
   list(lambda = if (acc) lam1 else lambda, accept = acc)
 }
+# Theory audit F8: under P4 lambda's conditional is improper when theta is exactly a degree-k polynomial (D theta = 0). Start and leave the
+# warm-up with ||D theta||_1 > 0: if theta is a polynomial (up to round-off: ||D theta||_1 <= 1e-9 ||theta||_1), move it 1e-3 of the way to the data (D theta becomes 1e-3 D y, nonzero unless the
+# data are themselves a degree-k polynomial, which is refused). The null-space draw never changes D theta (test 8a), P-MALA adds a continuous
+# perturbation, and ASIS rescales the non-polynomial part, so ||D theta||_1 > 0 then holds for the rest of the chain (p4_lambda_step checks).
+is_poly_k <- function(v, order) sum(abs(Dtheta(v, order))) <= 1e-9 * sum(abs(v))   # polynomial up to round-off (unit-free tolerance)
+p4_init_guard <- function(theta, y, order) {
+  if (!is_poly_k(theta, order)) return(theta)
+  if (is_poly_k(y, order)) stop("the data lie exactly on a polynomial of degree k: there is no trend to fit")
+  theta + 1e-3 * (y - theta) }
 p4_beta_eff <- function(n) max(1, log(log(max(3, n))))                       # Effective P4 rate beta_n (Theory A2e)
 # Effective P4 ASIS (Theory A2e): hold sigma, P theta and (psi / sigma) D theta; theta -> P theta + (psi / psi')(theta - P theta). This is the
 # raw move in the effective penalty lambda_e = psi / sigma with the psi-prior shifted by log sigma: eta_psi = eta_e + log sigma, floor psi >= ell.
@@ -514,7 +524,7 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
     z      <- draw_z(y - theta, tau, sigma)
     lambda <- rgamma(1, shape = a0 + m, rate = b + sum(abs(Dtheta(theta, order))) / (if (ps) sigma else 1))
   }
-  if (p4) lambda <- max(lambda, p4ell)                                          # P4: start on the support
+  if (p4) { lambda <- max(lambda, p4ell); theta <- p4_init_guard(theta, y, order) }   # P4: start on the support, ||D theta||_1 > 0 (F8)
   delta  <- delta_init
   keep <- gibbs_iter - gibbs_burn
   lam_acc_s <- rep(NA, gibbs_iter)
@@ -547,6 +557,7 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
         acc_blk[it] <- ab
       }
     }
+    if (p4 && it == warm) theta <- p4_init_guard(theta, y, order)               # F8: the warm-up MAP can be exactly polynomial at a large penalty
     if (!is.null(Qnull) && it > warm)                                          # Block 1c (E-21, off by default): exact null-space draw
       theta <- null_gibbs_step(theta, 1 / (cst$t2 * sigma * z), y - cst$psi * z, Qnull)
     n_acc <- n_acc + if (is.na(st$accept)) 0 else st$accept
@@ -938,6 +949,18 @@ test_p4 <- function() {
   ks <- suppressWarnings(ks.test(XE, gcdf(p4_lprior_eta(1000, 2L, 1, bE), log(elE), log(elE) + 60, N = 400001L)))
   cat(sprintf("   Effective P4 prior: beta_n = %.3f, ell = %.3g, median psi %.3g, KS p = %.3f\n", bE, elE, median(XE), ks$p.value))
   stopifnot(min(XE) >= elE, ks$p.value > 1e-3)
+  # (e) Theory audit F8: never start at, or leave the warm-up at, a degree-k polynomial; refuse lambda's step at ||D theta||_1 = 0
+  set.seed(95); ne <- 60L; xe <- seq_len(ne) / ne; ye <- sin(2 * pi * xe) + rnorm(ne, 0, 0.2); pe <- 1 + 2 * xe - 3 * xe^2
+  g1 <- p4_init_guard(pe, ye, 2L); g2 <- p4_init_guard(ye, ye, 2L)
+  er1 <- tryCatch({ p4_lambda_step(100, ne - 3L, 0, ne, 2L, 1, 1, 1); FALSE }, error = function(e) TRUE)
+  er2 <- tryCatch({ p4_init_guard(pe, pe, 2L); FALSE }, error = function(e) TRUE)
+  Qe <- null_basis(ne, 2L); th_ng <- null_gibbs_step(g1, rep(1, ne), ye, Qe)
+  fe <- gibbs_pmala_aug(ye, 0.5, 2L, 1, 1e-3, 0.1, 0.1, 400L, 200L, 0.2, NULL, 0.5, 1.0, 0.6, c(1e-8, 100), tf_control, metric = "curv",
+                        iters = 150L, init = list(theta = pe, sigma = 0.2, lambda = 50), warm = 20L, gamma_warm = 1e4, prior_scale = "sigma",
+                        kappa = 3, asis = TRUE, asis_q = "fixed", verbose = FALSE, hyper = "p4eff", null_gibbs = TRUE)
+  cat(sprintf("   F8 guard: ||D th||_1 polynomial -> %.2e (unchanged non-poly: %s) | lambda step at 0 refused: %s | polynomial data refused: %s | null draw keeps ||D th||_1: %s | p4eff chain from a polynomial start: min ||D th||_1 %.2e over the %d post-warm-up sweeps\n",
+              sum(abs(Dtheta(g1, 2L))), identical(g2, ye), er1, er2, isTRUE(all.equal(sum(abs(Dtheta(th_ng, 2L))), sum(abs(Dtheta(g1, 2L))))), min(fe$SD[-(1:20)]), length(fe$SD) - 20L))
+  stopifnot(sum(abs(Dtheta(g1, 2L))) > 0, identical(g2, ye), er1, er2, isTRUE(all.equal(sum(abs(Dtheta(th_ng, 2L))), sum(abs(Dtheta(g1, 2L))))), min(fe$SD[-(1:20)]) > 0)
   invisible(TRUE)
 }
 
