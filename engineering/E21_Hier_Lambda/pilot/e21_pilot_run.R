@@ -14,7 +14,11 @@ e21_pilot_tasks <- function() {
   # indices of the first 65 tasks are unchanged.
   ald <- expand.grid(rep = 1:3, n = c(250L, 1000L), signal = c("VS", "S"), arm = c("G", "BP"), KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE)
   ald$adapt_all <- FALSE; ald$noise <- "ALD"
-  g <- rbind(g, sens, ald)
+  # Oracle-tuned DET (Theory 5b2e6d0; HQ-approved 12-02 as an ADDED arm): lambda = n^(r - 1/2) / V, V = n^2 ||D^3 theta*||_1 from the
+  # generator's truth at that n (c = 1/V minimises cor:A1's constant; it uses V*). Appended so that the indices of the first 89 tasks are unchanged.
+  dto <- expand.grid(rep = 1:3, n = c(250L, 1000L), signal = c("VS", "S"), arm = "DETo", KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE)
+  dto$adapt_all <- FALSE; dto$noise <- "Normal"
+  g <- rbind(g, sens, ald, dto)
   g$index <- seq_len(nrow(g)) - 1L
   g$id <- sprintf("%s_%s_n%04d_r%d%s%s", g$arm, g$signal, g$n, g$rep, ifelse(g$noise == "ALD", "_ald", ""), ifelse(g$adapt_all, "_adapt", ""))
   g
@@ -48,9 +52,11 @@ if (sys.nframe() == 0L) {
     y <- dat$baseline + SIGMA_ALD * (rexp(n) / 0.5 - rexp(n) / 0.5); truth <- dat$baseline
   }
   arm <- task$arm
-  hyper <- switch(arm, G = "fixed", BP = "gamma_rate", P2 = "p2", DET = "fixed", VAp = "p2")
-  sig_fix <- if (arm %in% c("DET", "VAp")) SIGMA0 else NULL
-  lam_fix <- if (arm == "DET") C_DET * n^(r - 0.5) else NULL
+  hyper <- switch(arm, G = "fixed", BP = "gamma_rate", P2 = "p2", DET = "fixed", DETo = "fixed", VAp = "p2")
+  sig_fix <- if (arm %in% c("DET", "DETo", "VAp")) SIGMA0 else NULL
+  V_true <- n^(r - 1) * sum(abs(diff(truth, differences = r)))                # V = n^2 ||D^3 theta*||_1 (r = 3), the oracle variation
+  c_det <- if (arm == "DETo") 1 / V_true else C_DET                            # DETo: oracle-tuned c = 1/V ("uses V*")
+  lam_fix <- if (arm %in% c("DET", "DETo")) c_det * n^(r - 0.5) else NULL
   RNGkind("Mersenne-Twister", "Inversion", "Rejection"); chain_seed <- 10001L + task$index; set.seed(chain_seed)
   t0 <- proc.time()[["elapsed"]]
   b0_arm <- if (hyper == "p2") 1 else 1e-3   # Theory 12-02: P2 uses b0 = 1 (rate b_n = n^-3, unit-free); G and BP's start use 1e-3
@@ -78,7 +84,7 @@ if (sys.nframe() == 0L) {
   chk <- apply(th, 1L, function(v) { u <- y - v; sum(u * (0.5 - (u < 0))) }); sg <- fit$sigma[post]
   ll <- -chk / sg - n * log(sg)
   esz <- function(v) if (length(unique(v)) > 1L) as.numeric(coda::effectiveSize(v)) else NA_real_
-  res <- list(task = task, chain_seed = chain_seed, hyper = hyper, sigma_fixed = sig_fix, lambda_fixed = lam_fix,
+  res <- list(task = task, chain_seed = chain_seed, hyper = hyper, sigma_fixed = sig_fix, lambda_fixed = lam_fix, c_det = c_det, V_true = V_true,
     floor = fit$p4_floor, prior_rate = fit$prior_rate, adapt_all = fit$adapt_all, metric_sqrt = fit$metric_sqrt, line_q = fit$line_q,
     mse = mean((est - truth)^2), d2_postmean = mean(H(est - truth)), d2_post_expected = mean(d2_draws), d2_ess = esz(d2_draws),
     d2_post_expected_bm_se = bm(d2_draws), d2_postmean_jk_se = d2_pm_jk_se,
