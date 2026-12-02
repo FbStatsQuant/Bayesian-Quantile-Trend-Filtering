@@ -347,3 +347,10 @@ Sol never rules on correctness and never replaces the Fable judge.
   - No proof, displayed statement or label is touched. All three are in text older than R1.
   - At the head's request, the judge added a §3 sweep list: 4 items it would expect to rule substantiated, and 3 acceptable abbreviations.
 - **R5 adviser phase started** (`rounds/R5/PROPOSAL_TASK.md`). It makes the 2 fixes, the whole sweep list, and a systematic sweep of every claim-table row, Summary item and open item against its displayed statement. The aim is to stop the one-per-round drip. Then Sol, unification, R6.
+- **~05:30Z (12-04): both R5 sweep proposals are in** (91bc0f0).
+  - **Fable:** 145 pp, clean, record in App. H.
+    - Own sweep: thm:V1 summaries in six places (L2 on every row); the HQ-ruling-3 citations of prop:scaleid(b); the prop:tlg row; seven more prop:fg places; settings dropped in several rows.
+    - It narrowed the last clause of displayed prop:P12(d) to V* ≤ V̄, per Group A item 1.
+    - It applied the judge's §4 notes at l.521, 694 and 1460.
+  - **Astra:** 144 pp; every displayed block unchanged.
+  - **Sol is briefed,** with the P12(d) difference flagged.
