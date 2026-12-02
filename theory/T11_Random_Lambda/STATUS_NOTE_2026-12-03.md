@@ -1,8 +1,14 @@
-# T-11 Theory · status note for HQ (Thu 2026-12-03 evening CT), for Felipe's Fri 12-04 update · PRE-REVIEW
+# T-11 Theory · status note for HQ (first sent Thu 2026-12-03 evening CT; updated 2026-12-04), for Felipe's update
 
-Everything below is PRE-REVIEW. No round has been clean yet (T12): never write "reviewed clean". The quoted wordings are the ones HQ has already adopted; this note collects them in one place.
+**Update, 2026-12-04: T-11 v1 is REVIEWED CLEAN (R7).** The review cycle closed on WRITEUP **cf5d81e** (154 pp), which is frozen as T-11 v1 (OWNER_RULES T22; `COVER_NOTE_v1.md`).
+- **Coverage sentence (always quote it with "reviewed clean"):** every claim filed in R1–R7 was ruled on and checked against the text, and the reviewers re-derived the proofs across the rounds. Not re-derived by anyone in this cycle: the paper-appendix constants F3/F4/F6, the Lean files, and the mixed-normal and Beta columns of the calibration table.
+- **Inside v1:** the "pre-review" marks stay, because the text is frozen; the cover note supersedes them.
+- **Errata:** six optional one-clause edits are in `ERRATA_v1.1.md`. They are not applied; a v1.1 would get a short confirmation round, only when HQ says so.
+- **Companion files:** `SUMMARY_FOR_FELIPE.md` (plain language) and `HEADLINE_STATEMENT_TENTATIVE.md` (aligned with cf5d81e).
 
-## 1. The theorem (WRITEUP 52474ba; `HEADLINE_STATEMENT_TENTATIVE.md`)
+Sections 1 and 3 below are as sent on 12-03, and their content is unchanged in v1. Sections 2 and 4 are updated.
+
+## 1. The theorem (as first sent from WRITEUP 52474ba; unchanged in v1 cf5d81e except summary wording; `HEADLINE_STATEMENT_TENTATIVE.md`)
 
 - **Headline:** thm:A / cor:A1 with prop:P12.
   - **Setting:** a fixed working scale σ₀, Assumptions A and B on the noise only, and V* ≤ V̄.
@@ -21,8 +27,12 @@ Everything below is PRE-REVIEW. No round has been clean yet (T12): never write "
 - **R1:** 8 substantiated (7 fixes).
 - **R2:** "17 substantiated (11 distinct fixes), 0 fatal; not clean".
 - **R3:** "3 substantiated (minor, wording), 0 fatal; not clean; R4 pending". The three are five sentences in all, and no proof, displayed statement or label is touched.
-- **R4:** the adviser pass is under way (owner rule R4: two blind proposals, Sol, unification). Then round R4. It adds no new statements, so R4 can be clean.
-- **Candidate result, not yet in the text (HQ decision pending):** the unfloored growing-shape Gamma with σ **sampled** would get the Theorem 1 rate on the paper's three designs (R3 claim A2; the judge checked it step by step). It needs a full proof and a blind round, and bears on G1/G2 and T21.
+- **R4:** "1 substantiated (minor), 0 fatal; not clean". The claim table omitted a hypothesis of prop:scaleid(b).
+- **R5:** "3 substantiated (minor), 0 fatal; not clean". All were summaries dropping a hypothesis, which led to a systematic summary sweep.
+- **R6:** "5 substantiated (minor), 0 fatal; not clean". All were in sections not yet re-read, and the sweep was finished across the whole document.
+- **R7: "0 substantiated, 6 nitpicks; CLEAN".** Fable and Neon filed no claims. The cycle closes on cf5d81e (T-11 v1), with the coverage sentence above.
+- Across R3–R7 no proof was found wrong. Every fix was a summary, label or scope change, apart from one narrowed displayed clause, prop:P12(d) ("at any truth with V* ≤ V̄").
+- **Candidate result, not in v1:** the unfloored growing-shape Gamma with σ **sampled** would get the Theorem 1 rate on the paper's three designs (R3 claim A2; the judge checked it step by step). HQ parked it, with A3 and A4, under OWNER_RULES T21 as the first candidates for the natural-prior track. When it is taken up is Felipe's call. It needs a full proof and a blind round.
 
 ## 3. Empirical (all directional, small pilots)
 
@@ -42,13 +52,14 @@ Everything below is PRE-REVIEW. No round has been clean yet (T12): never write "
   - The larger interweaving subspace made λ/roughness mixing about 10× worse (D0), so it is dropped.
   - Learning λ costs nothing in θ mixing (D1 against D0b).
   - The binding large-n problem is per-coordinate θ mixing, about 20× slower at n = 4000 than at n = 1000.
-  - D3 is running. It tests whether line draws matched to the effective dimension K(λ) = nλ^{−1/r} (line_q ≈ 120) fix it. The verdict will be given in ESS and in ESS per core-hour.
-- **Possible Friday line:** "a first attempt to speed up the slow λ/roughness direction at n = 4000 made it about 10× worse and was dropped; the frozen step size is safe at n = 4000, and the remaining large-n bottleneck (per-coordinate mixing) is being tested with a zero-build change."
+  - **D3 CONFIRMED the effective-dimension mechanism (updated 12-04).** Matching the exact line draws to K(λ) = nλ^{−1/r} (line_q 120 against 40) raised θ ESS from 108 to 1787. That is 8.7× per core-hour (p05: 9.4×), at 1.9× the time per fit, so θ mixing at n = 4000 is back to the n = 1000 level. One chain.
+  - **The rule** is line_q = ⌈1.1·K(λ̃)⌉, with λ̃ taken from burn-in and then frozen, like δ. Theory checked exactness; it is implemented as 89bb832.
+  - **C1/C2 (2 chains each) are running** under E23, as confirmation before E-23/SPod adoption.
+- **Friday line (updated):** "a first attempt to speed up the slow λ/roughness direction at n = 4000 made it about 10× worse and was dropped; the frozen step size is safe at n = 4000; the remaining large-n bottleneck (per-coordinate mixing) was fixed in a first test by scaling the number of exact line draws with the effective dimension (about 9× more effective samples per core-hour), now being confirmed on two more settings."
 
 ## 5. Next
 
-- **R4:** the adviser pass, then Sol, unification and round R4.
-- **D3:** read it, then bring the narrowed E1 to HQ: M1 on the fixed-λ arms; M2 against the current kernel with q ∈ {poly, fixed}; n_prop dropped.
-- **Candidate results:** HQ to decide on A2–A4.
-- **T21** (natural prior) is not started.
-- **Compute:** about 20.3 of 21.5 core-h worst case, by Engineering's ledger, including D3.
+- **T-11 v1** is frozen (cf5d81e, reviewed clean, R7). A v1.1 from `ERRATA_v1.1.md` is reviewed only when HQ says so.
+- **C1/C2:** read them against the logged rule, then recommend (or not) the line_q rule as the E-23/SPod default. Then bring the narrowed E1 to HQ: M1 on the fixed-λ arms, M2 against the current kernel with q ∈ {poly, fixed}, n_prop dropped.
+- **T21** (natural prior; A2–A4 are the first candidates) starts after Felipe signs off v1.
+- **Compute:** no core-hour cap under E23 (≤ 600 concurrent tasks). Requests still go through HQ with a pilot cost.

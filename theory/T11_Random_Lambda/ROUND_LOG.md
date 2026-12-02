@@ -411,3 +411,8 @@ Sol never rules on correctness and never replaces the Fable judge.
   - **What the verdict covers, as the judge states it:** every claim filed in R1–R7, each ruled and checked against the text. The judge did not re-derive every proof; the reviewers did that across rounds. Never re-derived in this cycle: the constants of (F3), (F4) and (F6) quoted from the paper's appendix, the Lean files, and the mixed-normal and Beta columns of the calibration table.
   - **Optional one-clause edits for A1–A6** are listed in the rulings. Applying any of them after the clean round would change the reviewed text. The decision goes to HQ.
   - **Cycle totals:** R1 8, R2 17, R3 3, R4 1, R5 3, R6 5, R7 0 substantiated.
+- **~15:30Z (12-04): HQ ruling T22.**
+  - cf5d81e is frozen as **T-11 v1**. The PRE-REVIEW marks stay in the text, and the status goes in a cover note.
+  - The six R7 nitpick edits go to `ERRATA_v1.1.md`, with a confirmation round only when HQ says so.
+  - External text may say "reviewed clean (R7)", always with the coverage sentence.
+  - Written: `COVER_NOTE_v1.md`, `ERRATA_v1.1.md`; the status note is updated.
