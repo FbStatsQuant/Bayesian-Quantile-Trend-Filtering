@@ -78,3 +78,4 @@ The head's comparison, as sent to HQ:
   - Ledger statuses moved: two E5 sub-items went OPEN → FALSE.
 - 2026-12-02: Sol role tightened (Felipe via HQ). Sol judges divergence of CLAIMS only, never correctness or which proposal is right. Its output is never cited as evidence. All math judgment stays with Fable and Astra. Added to the ledger §Merge gate with a verbatim Sol brief template.
 - 2026-12-02: Felipe on FORM, binding for the paper-facing deliverable: a compact PAPER_STATEMENT.tex (about 2 pp), Large Prior structure. Fable writes it after the fold-in. REVIEWER_BRIEF item 7 added; ledger row added.
+- 2026-12-02 ~03:20Z: R0-verify (Astra): 12 CLOSED, 3 PARTIAL (F6, F7, F16), 3 REGRESSION (F8, F13, F18). The head re-derived F8, F18 and F13 and accepted all 6 (rounds/R0/head_rulings_verify.md). Net open 18 → 6. Fable got the targeted fixes. HQ was told about a possible stall rule (a) on F6, F7 and F16.

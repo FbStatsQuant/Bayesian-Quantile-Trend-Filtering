@@ -99,7 +99,8 @@ Negative results ("X fails", with a proof) are positive items. Their status is t
 
 Format: substantiated | NEW | REPEATS | closed | net open.
 
-- **R0 (internal pre-council audit, Astra, 7ba2b69):** 18 substantiated | 18 NEW | 0 REPEATS | 18 closed (Fable finalise, head-checked; WRITEUP §10.6) | net open 0. No statuses moved up; the findings were scope and precision fixes.
+- **R0 (internal pre-council audit, Astra, 7ba2b69):** 18 substantiated | 18 NEW | 0 REPEATS | 18 claimed closed by the Fable finalise.
+- **R0-verify (Astra re-check of 1bb3069, same round):** 12 closed | 3 PARTIAL (F6, F7, F16: repeats of R0 findings) | 3 REGRESSION (F8, F13, F18: new errors introduced by the fixes) | net open 6 (down from 18). Fixes queued to Fable; Astra re-verifies only these 6.
 EOF
 
 ## Divergences and owner decisions (HQ divergence rule, 2026-12-02)
