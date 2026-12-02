@@ -1,0 +1,43 @@
+[2026-12-02T10:33:54-06:00] host=bb2u19c1 grid=nots_cf tasks=0 1 2 3 4 5 6 7
+libs ok
+[2026-12-02T10:51:18-06:00] done, failed tasks: 0
+sine_fixed_n1000_t50_s001_c1_N_cf | 539 s | acc 0.497 | d2 2.02e-03 | lam_med 1.75e+04 | b_med 0.001 | sigma 0.1296 [0.1219, 0.1381] vs 0.10 | ESS lam 2854 sig 9870 th_min 1223
+  peak RSS 946 MB | wall 556 s | lambda acc NA | P4 floor NA | cov 0.951 | width 0.1886
+  psi (= lambda sigma) median 2.27e+03 | K median NA [NA, NA] | cap fix TRUE
+  dir: null ESS 10667/8918/8984 | null move/sd 0.998/0.937/0.940 | comp ESS med 2177 min 1207 | comp move/sd 1.020 | ||D th||_1 ESS 2648 move/sd 0.529 | worst theta[277] ESS 1204.5 | delta 5.80e-02
+sine_p4eff_n1000_t50_s001_c1_N_cf | 538 s | acc 0.500 | d2 5.37e-04 | lam_med 1.63e+05 | b_med 0.001 | sigma 0.1315 [0.1238, 0.1401] vs 0.10 | ESS lam 958 sig 3902 th_min 1586
+  peak RSS 940 MB | wall 560 s | lambda acc 0.797 | P4 floor 31.6 | cov 1.000 | width 0.1064
+  psi (= lambda sigma) median 1.63e+05 | K median 18.3 [16.2, 21] | cap fix TRUE
+  dir: null ESS 14635/11729/10529 | null move/sd 1.045/0.984/0.984 | comp ESS med 2154 min 590 | comp move/sd 0.974 | ||D th||_1 ESS 1053 move/sd 0.518 | worst theta[480] ESS 1568.3 | delta 6.22e-02
+VS_fixed_n1000_t50_s001_c1_N_cf | 538 s | acc 0.500 | d2 4.85e-03 | lam_med 8.19e+03 | b_med 0.001 | sigma 0.1295 [0.1215, 0.1381] vs 0.10 | ESS lam 465 sig 9619 th_min 873
+  peak RSS 941 MB | wall 556 s | lambda acc NA | P4 floor NA | cov 0.929 | width 0.2175
+  psi (= lambda sigma) median 1.06e+03 | K median NA [NA, NA] | cap fix TRUE
+  dir: null ESS 15098/12748/11413 | null move/sd 1.043/1.024/1.044 | comp ESS med 1636 min 824 | comp move/sd 1.001 | ||D th||_1 ESS 398 move/sd 0.297 | worst theta[353] ESS 842.3 | delta 5.99e-02
+VS_p4eff_n1000_t50_s001_c1_N_cf | 547 s | acc 0.499 | d2 7.07e-03 | lam_med 4.99e+03 | b_med 0.001 | sigma 0.1379 [0.1292, 0.1472] vs 0.10 | ESS lam 487 sig 1480 th_min 856
+  peak RSS 944 MB | wall 567 s | lambda acc 0.402 | P4 floor 31.6 | cov 0.817 | width 0.1797
+  psi (= lambda sigma) median 4.99e+03 | K median 58.5 [53.3, 63.9] | cap fix TRUE
+  dir: null ESS 14598/15417/14894 | null move/sd 1.050/1.063/1.067 | comp ESS med 2157 min 759 | comp move/sd 1.008 | ||D th||_1 ESS 499 move/sd 0.392 | worst theta[502] ESS 810.2 | delta 6.20e-02
+zero_hier_def_n1000_t50_s001_c1_cf | 487 s | acc 0.505 | d2 4.23e-05 | lam_med 1.28e+07 | b_med 1.19e-07 | sigma 0.1022 [0.0961, 0.1087] vs 0.10 | ESS lam 126 sig 10015 th_min 944
+  peak RSS 951 MB | wall 504 s | lambda acc NA | P4 floor NA | cov 1.000 | width 0.0541
+  psi (= lambda sigma) median 1.31e+06 | K median NA [NA, NA] | cap fix TRUE
+  dir: null ESS 18998/19099/18476 | null move/sd 1.107/1.114/1.108 | comp ESS med 841 min 347 | comp move/sd 0.818 | ||D th||_1 ESS 317 move/sd 0.091 | worst theta[560] ESS 936.6 | delta 5.87e-02
+zero_hier_alt_n1000_t50_s001_c1_cf | 532 s | acc 0.501 | d2 4.30e-05 | lam_med 1.26e+07 | b_med 1.11e-07 | sigma 0.1023 [0.0961, 0.1088] vs 0.10 | ESS lam 233 sig 10045 th_min 630
+  peak RSS 947 MB | wall 557 s | lambda acc NA | P4 floor NA | cov 1.000 | width 0.0548
+  psi (= lambda sigma) median 1.3e+06 | K median NA [NA, NA] | cap fix TRUE
+  dir: null ESS 18620/19243/17321 | null move/sd 1.111/1.116/1.102 | comp ESS med 605 min 288 | comp move/sd 0.784 | ||D th||_1 ESS 181 move/sd 0.112 | worst theta[545] ESS 627.2 | delta 5.78e-02
+VS_p4eff_n0500_t50_s001_c1_N_cf | 277 s | acc 0.499 | d2 9.70e-03 | lam_med 890 | b_med 0.001 | sigma 0.1383 [0.1264, 0.1525] vs 0.10 | ESS lam 598 sig 987 th_min 818
+  peak RSS 605 MB | wall 290 s | lambda acc 0.319 | P4 floor 5.59 | cov 0.858 | width 0.2415
+  psi (= lambda sigma) median 890 | K median 52 [45.8, 58.4] | cap fix TRUE
+  dir: null ESS 9006/9097/5886 | null move/sd 0.979/0.964/0.951 | comp ESS med 2681 min 753 | comp move/sd 0.979 | ||D th||_1 ESS 692 move/sd 0.334 | worst theta[255] ESS 799.8 | delta 9.86e-02
+VS_p4eff_n2000_t50_s001_c1_N_cf | 997 s | acc 0.500 | d2 3.47e-03 | lam_med 2.27e+04 | b_med 0.001 | sigma 0.1335 [0.1275, 0.1397] vs 0.10 | ESS lam 399 sig 1719 th_min 620
+  peak RSS 1648 MB | wall 1030 s | lambda acc 0.449 | P4 floor 179 | cov 0.794 | width 0.1294
+  psi (= lambda sigma) median 2.27e+04 | K median 70.6 [65.8, 76.2] | cap fix TRUE
+  dir: null ESS 15163/13346/17712 | null move/sd 1.053/1.049/1.085 | comp ESS med 1691 min 564 | comp move/sd 1.016 | ||D th||_1 ESS 346 move/sd 0.367 | worst theta[929] ESS 495.4 | delta 3.73e-02
+$BQTF/runs/E21-cf-20261202/logs/task_0.log:  peak RSS 946 MB | wall 556 s | lambda acc NA | P4 floor NA | cov 0.951 | width 0.1886
+$BQTF/runs/E21-cf-20261202/logs/task_1.log:  peak RSS 940 MB | wall 560 s | lambda acc 0.797 | P4 floor 31.6 | cov 1.000 | width 0.1064
+$BQTF/runs/E21-cf-20261202/logs/task_2.log:  peak RSS 941 MB | wall 556 s | lambda acc NA | P4 floor NA | cov 0.929 | width 0.2175
+$BQTF/runs/E21-cf-20261202/logs/task_3.log:  peak RSS 944 MB | wall 567 s | lambda acc 0.402 | P4 floor 31.6 | cov 0.817 | width 0.1797
+$BQTF/runs/E21-cf-20261202/logs/task_4.log:  peak RSS 951 MB | wall 504 s | lambda acc NA | P4 floor NA | cov 1.000 | width 0.0541
+$BQTF/runs/E21-cf-20261202/logs/task_5.log:  peak RSS 947 MB | wall 557 s | lambda acc NA | P4 floor NA | cov 1.000 | width 0.0548
+$BQTF/runs/E21-cf-20261202/logs/task_6.log:  peak RSS 605 MB | wall 290 s | lambda acc 0.319 | P4 floor 5.59 | cov 0.858 | width 0.2415
+$BQTF/runs/E21-cf-20261202/logs/task_7.log:  peak RSS 1648 MB | wall 1030 s | lambda acc 0.449 | P4 floor 179 | cov 0.794 | width 0.1294

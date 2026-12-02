@@ -1,0 +1,3 @@
+[2026-12-02T10:33:54-06:00] host=bb2u21c1
+Error in library(posterior) : there is no package called ‘posterior’
+Execution halted

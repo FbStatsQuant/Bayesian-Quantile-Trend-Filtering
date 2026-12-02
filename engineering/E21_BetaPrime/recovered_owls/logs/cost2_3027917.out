@@ -1,0 +1,43 @@
+[2026-12-01T16:54:52-06:00] host=bb3u18c1 grid=cost tasks=0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17
+libs ok
+[2026-12-01T17:18:32-06:00] done, failed tasks: 8
+zero_fixed_n1000_t50_s001_c1 | 386 s | acc 0.504 | d2 8.99e-04 | lam_med 1.79e+04 | b_med 0.001 | sigma 0.1020 [0.0960, 0.1086] vs 0.10 | ESS lam 362 sig 6632 th_min 9
+  peak RSS 936 MB | wall 408 s
+  dir: null ESS 14/10/11 | null move/sd 0.030/0.024/0.027 | comp ESS med 21 min 10 | comp move/sd 0.069 | ||D th||_1 ESS 391 move/sd 0.501 | worst theta[412] ESS 9.2 | delta 1.35e-02
+zero_hier_def_n4000_t50_s001_c1 | 1265 s | acc 0.300 | d2 2.06e-04 | lam_med 1.79e+07 | b_med 9.61e-08 | sigma 0.1003 [0.0973, 0.1035] vs 0.10 | ESS lam 255 sig 10959 th_min 36
+  peak RSS 2972 MB | wall 1332 s
+  dir: null ESS 1/4/1 | null move/sd 0.004/0.010/0.004 | comp ESS med 472 min 32 | comp move/sd 0.181 | ||D th||_1 ESS 477 move/sd 0.331 | worst theta[71] ESS 15.3 | delta 1.00e-08
+kink2_fixed_n4000_t50_s001_c1 | 1304 s | acc 0.512 | d2 1.26e-03 | lam_med 5.52e+04 | b_med 0.001 | sigma 0.1003 [0.0972, 0.1034] vs 0.10 | ESS lam 215 sig 9582 th_min 2
+  peak RSS 2972 MB | wall 1402 s
+  dir: null ESS 7/3/2 | null move/sd 0.021/0.009/0.009 | comp ESS med 11 min 2 | comp move/sd 0.074 | ||D th||_1 ESS 215 move/sd 0.426 | worst theta[2196] ESS 1.3 | delta 5.87e-04
+kink2_hier_def_n4000_t50_s001_c1 | 1298 s | acc 0.035 | d2 1.79e-04 | lam_med 3.79e+07 | b_med 4.55e-08 | sigma 0.1004 [0.0974, 0.1035] vs 0.10 | ESS lam 210 sig 10236 th_min 26
+  peak RSS 2968 MB | wall 1364 s
+  dir: null ESS 1/4/7 | null move/sd 0.002/0.003/0.005 | comp ESS med 213 min 25 | comp move/sd 0.195 | ||D th||_1 ESS 510 move/sd 0.370 | worst theta[2361] ESS 25.2 | delta 1.00e-08
+sine_fixed_n4000_t50_s001_c1 | 1305 s | acc 0.508 | d2 1.40e-03 | lam_med 6.02e+04 | b_med 0.001 | sigma 0.1004 [0.0974, 0.1035] vs 0.10 | ESS lam 161 sig 10097 th_min 2
+  peak RSS 2969 MB | wall 1404 s
+  dir: null ESS 2/3/5 | null move/sd 0.010/0.008/0.017 | comp ESS med 14 min 3 | comp move/sd 0.092 | ||D th||_1 ESS 152 move/sd 0.431 | worst theta[2333] ESS 2.0 | delta 4.93e-04
+sine_hier_def_n4000_t50_s001_c1 | 1269 s | acc 0.205 | d2 6.53e-04 | lam_med 9.77e+05 | b_med 1.52e-06 | sigma 0.0999 [0.0968, 0.1030] vs 0.10 | ESS lam 85 sig 9416 th_min 8
+  peak RSS 2969 MB | wall 1334 s
+  dir: null ESS 6/5/12 | null move/sd 0.010/0.009/0.014 | comp ESS med 37 min 8 | comp move/sd 0.094 | ||D th||_1 ESS 64 move/sd 0.137 | worst theta[883] ESS 6.8 | delta 1.32e-07
+zero_hier_def_n1000_t50_s001_c1 | 342 s | acc 0.499 | d2 5.13e-04 | lam_med 1.23e+06 | b_med 1.38e-06 | sigma 0.1020 [0.0960, 0.1086] vs 0.10 | ESS lam 431 sig 10133 th_min 3
+  peak RSS 986 MB | wall 367 s
+  dir: null ESS 1/2/2 | null move/sd 0.007/0.008/0.006 | comp ESS med 30 min 5 | comp move/sd 0.121 | ||D th||_1 ESS 516 move/sd 0.431 | worst theta[727] ESS 2.2 | delta 2.75e-06
+kink2_hier_def_n1000_t50_s001_c1 | 338 s | acc 0.491 | d2 6.06e-04 | lam_med 7.12e+05 | b_med 2.38e-06 | sigma 0.1010 [0.0950, 0.1075] vs 0.10 | ESS lam 228 sig 9982 th_min 3
+  peak RSS 955 MB | wall 366 s
+  dir: null ESS 2/5/2 | null move/sd 0.010/0.013/0.008 | comp ESS med 20 min 5 | comp move/sd 0.103 | ||D th||_1 ESS 270 move/sd 0.454 | worst theta[990] ESS 2.4 | delta 5.52e-06
+sine_fixed_n1000_t50_s001_c1 | 337 s | acc 0.502 | d2 7.53e-04 | lam_med 1.9e+04 | b_med 0.001 | sigma 0.0929 [0.0874, 0.0989] vs 0.10 | ESS lam 416 sig 8673 th_min 7
+  peak RSS 948 MB | wall 362 s
+  dir: null ESS 10/15/9 | null move/sd 0.024/0.030/0.024 | comp ESS med 20 min 9 | comp move/sd 0.071 | ||D th||_1 ESS 375 move/sd 0.507 | worst theta[577] ESS 7.1 | delta 1.01e-02
+sine_hier_alt_n1000_t50_s001_c1 | 342 s | acc 0.497 | d2 7.55e-04 | lam_med 3.06e+05 | b_med 5.53e-06 | sigma 0.0929 [0.0874, 0.0989] vs 0.10 | ESS lam 442 sig 9825 th_min 2
+  peak RSS 983 MB | wall 367 s
+  dir: null ESS 2/2/2 | null move/sd 0.006/0.008/0.011 | comp ESS med 30 min 4 | comp move/sd 0.096 | ||D th||_1 ESS 500 move/sd 0.437 | worst theta[16] ESS 1.5 | delta 3.55e-05
+$BQTF/runs/E21-cost2-20261201/logs/task_0.log:  peak RSS 936 MB | wall 408 s
+$BQTF/runs/E21-cost2-20261201/logs/task_10.log:  peak RSS 2972 MB | wall 1332 s
+$BQTF/runs/E21-cost2-20261201/logs/task_12.log:  peak RSS 2972 MB | wall 1402 s
+$BQTF/runs/E21-cost2-20261201/logs/task_13.log:  peak RSS 2968 MB | wall 1364 s
+$BQTF/runs/E21-cost2-20261201/logs/task_15.log:  peak RSS 2969 MB | wall 1404 s
+$BQTF/runs/E21-cost2-20261201/logs/task_16.log:  peak RSS 2969 MB | wall 1334 s
+$BQTF/runs/E21-cost2-20261201/logs/task_1.log:  peak RSS 986 MB | wall 367 s
+$BQTF/runs/E21-cost2-20261201/logs/task_4.log:  peak RSS 955 MB | wall 366 s
+$BQTF/runs/E21-cost2-20261201/logs/task_6.log:  peak RSS 948 MB | wall 362 s
+$BQTF/runs/E21-cost2-20261201/logs/task_8.log:  peak RSS 983 MB | wall 367 s
