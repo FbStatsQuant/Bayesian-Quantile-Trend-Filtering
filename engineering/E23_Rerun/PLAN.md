@@ -1,6 +1,21 @@
 # E-23 paper rerun, top to bottom: plan (not started)
 
-Status: plan only, 2026-12-02. Nothing runs until (i) the prior is chosen (P1 or P2, floored Gamma, exact truncated draw, σ learned; OWNER_RULES §0), and (ii) one sampler commit is frozen: the cap fix if validated, and δ frozen after burn-in (Theory C1′, final ruling). Every campaign gets a measured pilot of about 6 tasks and goes to HQ for approval with its cost. Task ID E-23 is provisional, pending HQ.
+Status: plan only, 2026-12-02. HQ assigned task E-23 and approved prerequisites 1–4 as code work. No campaign runs until two things hold:
+- the prior is chosen (P1 or P2, a floored Gamma by exact truncated draw, σ learned; OWNER_RULES §0);
+- the sampler commit is frozen.
+
+HQ has decided the sampler version: the cap fix is IN, and δ is frozen after burn-in. Every campaign gets a measured pilot of about 6 tasks, and HQ approves its cost before launch.
+
+## HQ rulings (2026-12-02)
+
+- Prerequisite order:
+  - (2) Port the cap fix to the joint sampler, with test 10 for the joint and a one-fit joint cost measurement (both pre-approved as tests).
+  - (1) Add P1/P2 to both samplers.
+  - (4) Write the missing generators.
+  - (3) Freeze the sampler commit and set the gates: 2 chains on a 10% subset of each campaign, plus a θ-ESS floor on every fit.
+- Row 3b (six-level VS joint run): Writing confirms whether the paper cites it separately from row 3. If not, it is dropped.
+- Rows 6 (air) and 7 (SPod): ON HOLD. HQ is asking Felipe whether to rerun or drop them.
+- New finding, 2026-12-02 (cap diagnostic, `engineering/E21_Hier_Lambda/results/D_capdiag_paper_settings_job3037642.log`): at VS n = 4000 the cap fix gives only about 12× the θ ESS, 119 per 20k draws. The ‖Dθ‖₁ and λ ESS do not improve. Rows with n ≥ 2000 may need longer chains or a better roughness move; size them from a mixing pilot before costing.
 
 Sources: HQ requests of 2026-12-02; Adviser F audit `hq/audit_2026-12-02/fable.md` §8; Adviser A audit `hq/audit_2026-12-02/astra.md`, findings 1–9 and the ranked plan; Engineering measurements E-14, E-15, E-18, and the E-21 cap diagnostic (`engineering/E21_Hier_Lambda/results/`).
 
