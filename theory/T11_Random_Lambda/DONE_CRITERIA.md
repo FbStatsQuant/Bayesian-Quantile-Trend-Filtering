@@ -7,6 +7,8 @@ Set by Felipe. T-11 is complete only when BOTH hold. Neither alone counts.
 - The council (3 blind reviewers + judge) clears the whole proof: every lemma, every assumption, every corollary the final theorem uses, not just the headline statement.
 - "Cleared" = a full round with zero substantiated claims (stop rule in BRIEF.md §5).
 
+- **Verification of the shipped prior is part of the proof** (Felipe, 12-02; Large Prior template: assumptions → choice → verification → theorem). The theorem assumes conditions on the λ prior (and on the σ prior). There must be a proposition, with a full proof, showing that the exact prior in the algorithm, at its shipped constants, satisfies every one of those conditions. The council reviews that proposition like any other lemma. Checking only "a member of the family" or "for suitable constants" does not count.
+
 ## 2. A tuning-free algorithm the user can run
 
 - **User inputs:** X, y, the quantile τ, and optionally the order k. Nothing else.
