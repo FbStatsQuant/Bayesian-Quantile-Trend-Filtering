@@ -286,3 +286,13 @@ Sol never rules on correctness and never replaces the Fable judge.
     5. Letters: new (c); old (c),(d) become (d),(e).
     6. "Exactly, with no logarithm" becomes an upper-bound wording.
   - **The Fable adviser is briefed to unify:** WRITEUP.tex and `rounds/R2/unification.md`. R3 follows.
+- **~19:30Z: unified R2 WRITEUP in** (Fable adviser; 138 pp; 0 errors, 0 LaTeX warnings, no undefined references; ends at `\end{document}`). Committed as 52474ba, with `rounds/R2/unification.md`. All six conflicts were resolved as the head ruled, and no label or statement was added by the unification.
+  - **The head's checks:**
+    - no old σ₀ interval wording;
+    - no "conditional on 3038003";
+    - "nothing is relaxed" is gone;
+    - Lemmas 19/24 are named only as failing;
+    - PRE-REVIEW throughout;
+    - coverage is quoted at n = 1000 as 0.87–0.91. That is correct for n = 1000; 0.92 is at n = 250.
+  - **Points from the adviser:** the C_sb ranking cannot be settled without the paper's value of C_sb, and it affects no conclusion. The raw P4 restriction reads 1 ≤ σ₀^{1/r}·b_raw ≤ log n. The sheet needs a resync.
+- **~19:40Z: R3 launched** on the frozen copy `rounds/R3/base/WRITEUP_52474ba.tex`, with task `rounds/R3/R3_TASK.md` (daa8c5c). It goes to the three standing reviewers; the judge follows. In parallel, the Astra adviser is resyncing THEOREM_SHEET_v2 to 52474ba.
