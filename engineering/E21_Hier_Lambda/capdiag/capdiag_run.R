@@ -47,6 +47,9 @@ if (case == "spod_t01_s001") {
   if (is.finite(fixlam)) { a0 <- 1e9; b0 <- a0 / fixlam; lambda_init <- fixlam }
 } else stop("unknown CASE")
 
+# Step adaptation (HQ 12-02, Theory C1): CAPDIAG_ADAPT_ALL = FALSE freezes delta at the end of burn-in (the default here);
+# TRUE reproduces the published runs (diminishing adaptation for the whole run). Recorded in the result.
+adapt_all_run <- as.logical(Sys.getenv("CAPDIAG_ADAPT_ALL", "FALSE")); stopifnot(!is.na(adapt_all_run))
 RNGkind("Mersenne-Twister", "Inversion", "Rejection"); set.seed(chain_seed)
 t0 <- proc.time()[["elapsed"]]
 fit <- gibbs_pmala_aug(
@@ -57,7 +60,7 @@ fit <- gibbs_pmala_aug(
   metric = metric, c_fixed = c_metric, rho = admm_rho, iters = admm_iter,
   mh = mh_correct, adapt = adapt_delta, init = theta_init, warm = 200L,
   gamma_warm = gamma_warm, prior_scale = prior_scale, cmap = FALSE,
-  kappa = kappa_metric, adapt_all = TRUE, K = K_theta, asis = TRUE,
+  kappa = kappa_metric, adapt_all = adapt_all_run, K = K_theta, asis = TRUE,
   tol = admm_tol, asis_q = "fixed", block = 0L, block_mode = block_mode, verbose = FALSE,
   metric_sqrt = cf, line_q = if (cf) 40L else 0L)
 secs <- proc.time()[["elapsed"]] - t0
@@ -80,6 +83,7 @@ res <- list(case = case, cf = cf, chain_seed = chain_seed, tau = tau, a0 = a0, b
   ess_SD_full = as.numeric(coda::effectiveSize(fit$SD[post])),
   ess_checkloss_full = as.numeric(coda::effectiveSize(chk)), ess_loglik_full = as.numeric(coda::effectiveSize(ll)),
   fixed_lambda = if (exists("fixlam")) fixlam else NA_real_,
+  adapt_all = adapt_all_run,
   acc_post = fit$acc_post, delta_final = fit$delta_final, n_sigma_guard = fit$n_sigma_guard,
   est = colMeans(fit$theta), lo = band[1, ], hi = band[2, ], truth = truth,
   mse = if (!is.null(truth)) mean((colMeans(fit$theta) - truth)^2) else NA_real_,
@@ -87,6 +91,6 @@ res <- list(case = case, cf = cf, chain_seed = chain_seed, tau = tau, a0 = a0, b
   peak_rss_mb = tryCatch(as.numeric(gsub("[^0-9]+", "", grep("VmHWM", readLines("/proc/self/status"), value = TRUE))) / 1024, error = function(e) NA))
 f <- file.path(out, sprintf("%s_cf%d.rds", case, as.integer(cf)))
 saveRDS(res, paste0(f, ".tmp")); file.rename(paste0(f, ".tmp"), f)
-cat(sprintf("%s cf=%d | %.0f s | acc %.3f | delta %.3g | lambda~ %.3g | theta ESS thin med %.1f p05 %.1f | full med %.0f p05 %.0f | ||Dth|| ESS %.0f | loglik ESS %.0f | lambda ESS %.0f | mse %.3g\n",
-  case, as.integer(cf), secs, res$acc_post, res$delta_final, res$lambda_median, median(ess_thin), res$ess_theta_thin_p05,
+cat(sprintf("%s cf=%d adapt_all=%s | %.0f s | acc %.3f | delta %.3g | lambda~ %.3g | theta ESS thin med %.1f p05 %.1f | full med %.0f p05 %.0f | ||Dth|| ESS %.0f | loglik ESS %.0f | lambda ESS %.0f | mse %.3g\n",
+  case, as.integer(cf), adapt_all_run, secs, res$acc_post, res$delta_final, res$lambda_median, median(ess_thin), res$ess_theta_thin_p05,
   median(ess_full), res$ess_theta_full_p05, res$ess_SD_full, res$ess_loglik_full, res$ess_lambda_full, res$mse))
