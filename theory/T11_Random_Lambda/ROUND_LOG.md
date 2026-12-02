@@ -390,3 +390,10 @@ Sol never rules on correctness and never replaces the Fable judge.
     - the longtable is accepted;
     - the title date stays in the round style (2026-12-04).
   - Sol is briefed.
+- **~11:40Z (12-04): Sol's R6 verdict: COMPATIBLE** (020ff54; 27 LOW, 6 COMPATIBLE). The own sweeps differ: 28 lines unique to Fable, 21 unique to Astra. Fable's l.729 edit still lacked the upper cutoff.
+  - **The head's rulings:**
+    - reverse the l.622 display edit and use Astra's preceding sentence (no displayed statement changes);
+    - correct the label texts, adding the upper cutoff at 729;
+    - take the union of the sweeps, checked against their statements, keeping moment sufficiency apart from necessity and not extending the window to results with exceptions;
+    - longtable and App. I accepted.
+  - The Fable adviser is briefed to unify. R7 follows.
