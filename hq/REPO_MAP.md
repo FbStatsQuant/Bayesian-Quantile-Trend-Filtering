@@ -171,7 +171,7 @@ The unfrozen remainder before this addition (now narrowed by the list above): `p
 
 ## 8. Clutter list (Phase A finding, as of the map; see 8.0 for what has moved since)
 
-**8.0 Moves done in Phase B (2026-12-02; see `REORG_MOVE_MAP.md`).** M1 `25976fe`: the five `paper/figures/nile_*` files are now in `archive/nile_figures/`. M4 `326375d`: the `.tex.bak` and the compile log of `experiments/scalability/` are now in `archive/scratch_2026/scalability/`. M2 `60477b1`: `experiments/pilots/` is now `archive/pilots/`. M3 (`paper/history/` to `archive/paper/history/`) waits for Engineering's OK on the `remove-paths.txt` change. Root README: `b82821d`. Rows below that name the old paths of M1, M2 and M4 describe the state before these moves.
+**8.0 Moves done in Phase B (2026-12-02; see `REORG_MOVE_MAP.md`).** M1 `25976fe`: the five `paper/figures/nile_*` files are now in `archive/nile_figures/`. M4 `326375d`: the `.tex.bak` and the compile log of `experiments/scalability/` are now in `archive/scratch_2026/scalability/`. M2 `60477b1`: `experiments/pilots/` is now `archive/pilots/`. M3 `3a52b98`: `paper/history/` (262 files) is now `archive/paper/history/`, and `remove-paths.txt` lines 3 and 5 carry the new prefix (Engineering OK). Phase B is complete. Root README: `b82821d`. Rows below that name the old paths of M1 to M4 describe the state before these moves.
 Reference checks use `git grep -F` on the path or file name, run on 2026-12-02.
 
 **8.1 Stray LaTeX build products.** The `.gitignore` excludes `paper/*.aux` and friends and `**/history/**/build/`, but six build products are tracked anyway:
