@@ -221,3 +221,9 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
     - Fable folds A2e into WRITEUP and sheet v2 after the R0 finalise, and cross-audits A2e.
     - Astra audits Fable's changes.
     - Then round 1.
+- **2026-12-02 ~01:55Z, Felipe via HQ: "it will take as long as it has to."**
+  - No deadline. Don't compress rounds, skip reviewers or soften findings. Council rounds repeat until one is clean.
+  - The Thursday 12-03 evening note is a status snapshot for Felipe's Friday update to Meng, not a finish line.
+  - Keep agents busy; rigor wins every trade-off.
+  - Astra Phase 2f started (output `drafts/A2f_astra.tex`). It expands the E2 and E4 proofs to referee level, with each WRITEUP lemma hypothesis verified, then attacks E5's open case (k too high under A/B). Astra must not touch WRITEUP or sheet v2.
+  - Fable is queued for the A2e fold-in and audit after the R0 finalise.
