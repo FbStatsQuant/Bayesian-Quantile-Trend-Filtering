@@ -432,3 +432,18 @@ Also predicted:
     - **M1** is signed off for fixed-λ runs (λ_fixed, DET).
     - **Before M1 is used inside a sampled-λ sweep** (for example, in E1): one short full-sampler test like (c) with rough = "m1" and σ learned. M1 there is a composition of tested kernels, but the λ hand-off in the sweep is untested. That run is about 0.05 core-h.
     - Production use still needs E1 and HQ's ruling. Default rough = "none" leaves the sweep and the RNG stream unchanged.
+- 2026-12-03 ~17:00Z: **DET-oracle read** (job 3039457, b195204; c = 1/V per cell; σ₀ = 0.15; 12 cells). Theory checked the summary means against the per-cell lines.
+  - **The oracle constant closes the DET gap.** Mean d2 for DET-oracle against the learned arms:
+    - VS 250: 0.0161 against 0.0137–0.0141;
+    - VS 1000: 0.00464 against 0.0045–0.0048;
+    - S 250: 0.00456 against 0.0031–0.0050;
+    - S 1000: 0.00133 against 0.0009–0.0035.
+    DET at c = 1 is 30–130× worse.
+  - **Paired by rep** (same data seeds across arms):
+    - P2 against DET-oracle is essentially equal on VS 1000 (0.0034/0.0067/0.0041 against 0.0031/0.0069/0.0039).
+    - P2 is better on S 1000 in all three reps, by 20–40% (0.0012/0.0006/0.0012 against 0.0016/0.0010/0.0014).
+    - G is worse than DET-oracle on S 1000 in every rep.
+    - Rep-to-rep variation (for example VS 1000, 0.003–0.007) is larger than the arm differences on VS.
+  - **Reading for T3 (directional; 3 reps, two n, no theorem at these n):** priors that do not use V (P2, V-a′, BP) reach the error of the deterministic rule tuned with the true V. The fixed Gamma G does so on VS but not on S.
+  - **Coverage:** on VS at n = 1000 the learned arms cover 0.87–0.91, against DET-oracle's 0.95, with λ̃ about 2–3× the oracle λ.
+  - **‖Dθ‖₁ ESS at fixed λ** is 56–97 at n = 1000 (θ ESS 1361–3132). This is the M1 target, and it is consistent with R2 (fixed-λ diagnostic).
