@@ -438,7 +438,7 @@ Also predicted:
     - VS 1000: 0.00464 against 0.0045–0.0048;
     - S 250: 0.00456 against 0.0031–0.0050;
     - S 1000: 0.00133 against 0.0009–0.0035.
-    DET at c = 1 is 30–130× worse.
+    DET at c = 1 is about 11–150× worse (corrected ~23:50Z; earlier "30–130×" omitted VS n = 250, where it is 11×).
   - **Paired by rep** (same data seeds across arms):
     - P2 against DET-oracle is essentially equal on VS 1000 (0.0034/0.0067/0.0041 against 0.0031/0.0069/0.0039).
     - P2 is better on S 1000 in all three reps, by 20–40% (0.0012/0.0006/0.0012 against 0.0016/0.0010/0.0014).
