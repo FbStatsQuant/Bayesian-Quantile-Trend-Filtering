@@ -1,0 +1,33 @@
+# E-21 C1 (Theory line-rule confirmation = D0b + rule), job 3042646_[0-1], NOTS commons, 2026-12-02 CT
+# Cell VS_Normal_t50_s001_n4000, cf=1, adapt_all=FALSE, asis_q=fixed, 30000 sweeps (10000 burn-in, 20000 retained)
+# Sampler ee8e9d0 (89bb832 rule). CAPDIAG_LINE_Q=40 (burn-in q), CAPDIAG_LINE_C=1.1; q frozen at end of burn-in
+# from the median lambda over the 2nd half of the post-hold burn-in (prior_scale "none" -> rule on lambda).
+# Chains: CAPDIAG_CHAIN = 0, 1 (seed offset only; same data). Comparator: D0b (job 3039733, q = 40 fixed, delta frozen).
+
+== raw job lines ==
+VS_Normal_t50_s001_n4000 cf=1 adapt_all=FALSE asis_q=fixed lines=126 (burn 40, c 1.1, lambda~burn 4.35e+04) | 3347 s | acc 0.492 | delta 0.0237 | lambda~ 4.61e+04 | theta ESS thin med 499.7 p05 226.2 | full med 1720 p05 1007 | ||Dth|| ESS 645 | loglik ESS 1238 | lambda ESS 679 | mse 0.00215
+VS_Normal_t50_s001_n4000 cf=1 adapt_all=FALSE asis_q=fixed lines=125 (burn 40, c 1.1, lambda~burn 4.46e+04) | 4045 s | acc 0.513 | delta 0.0219 | lambda~ 4.65e+04 | theta ESS thin med 525.9 p05 291.0 | full med 1774 p05 1060 | ||Dth|| ESS 964 | loglik ESS 1277 | lambda ESS 1007 | mse 0.00214
+D0b reference:
+VS_Normal_t50_s001_n4000 cf=1 adapt_all=FALSE | 2096 s | acc 0.483 | delta 0.0237 | lambda~ 4.66e+04 | theta ESS thin med 69.6 p05 33.2 | full med 110 p05 52 | ||Dth|| ESS 235 | loglik ESS 124 | lambda ESS 235 | mse 0.00216
+
+== rhat_chains.R (PC, post-processing only) ==
+VS_Normal_t50_s001_n4000 | chains 0,1 | split-R-hat lambda 1.0048 | log lambda 1.0049 | ||Dth||_1 1.0051 | loglik 1.0032
+  chain 0: line_q 126 (burn 40), lambda~burn 4.346e+04 | lambda~ 4.607e+04 | theta ESS med 1720 p05 1007 | ||Dth|| ESS 645 | lambda ESS 679 | mse 0.002146 | 3347 s | theta ESS/core-h 1850
+  chain 1: line_q 125 (burn 40), lambda~burn 4.458e+04 | lambda~ 4.645e+04 | theta ESS med 1774 p05 1060 | ||Dth|| ESS 964 | lambda ESS 1007 | mse 0.002142 | 4045 s | theta ESS/core-h 1579
+
+== Slurm accounting (actual core-h, 1 core each) ==
+3042646_0 COMPLETED elapsed 00:57:03 TotalCPU 56:49.854 -> 0.95 core-h, MaxRSS 3.0 GB
+3042646_1 COMPLETED elapsed 01:09:16 TotalCPU 01:08:51 -> 1.15 core-h, MaxRSS 3.0 GB (same work, slower node draw: 4045 s vs 3347 s)
+C1 total 2.10 core-h
+
+== Theory reading rule (C1 vs D0b: theta ESS full med 110, 2096 s, ~189/core-h; ||Dth|| ESS 235; lambda ESS 235; lambda~ 4.66e4; mse 0.00216)
+theta ESS >= 330 each chain:             1720, 1774                -> PASS (15.6x, 16.1x)
+theta ESS/core-h >= 2x each chain:       1850, 1579 vs 189         -> PASS (9.8x, 8.4x)
+||Dth|| (U) ESS >= 0.5x (118):           645, 964 vs 235           -> PASS (2.7x, 4.1x)
+lambda ESS >= 0.5x (118):                679, 1007 vs 235          -> PASS (2.9x, 4.3x)
+lambda~ no shift:                        4.61e4, 4.65e4 vs 4.66e4  -> PASS (-1%, -0.2%)
+mse no shift:                            0.00215, 0.00214 vs 0.00216 -> PASS
+split-R-hat(lambda) < 1.05:              1.0048                    -> PASS
+q rule check: Theory expected ~123 (from D0b lambda~ 4.66e4); got 126 / 125, because the burn-in median lambda (4.35e4 / 4.46e4)
+is a little under the posterior median. Expected and harmless (q only sets the line count). sigma-tilde caveat N/A (prior_scale "none").
+VERDICT C1: PASS

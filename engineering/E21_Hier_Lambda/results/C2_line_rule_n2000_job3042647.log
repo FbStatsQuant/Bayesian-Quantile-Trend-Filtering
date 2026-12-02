@@ -1,0 +1,30 @@
+# E-21 C2 (Theory line-rule confirmation), job 3042647_[0-1], NOTS commons, 2026-12-02 CT
+# Cell VS_Normal_t50_s001_n2000, cf=1, adapt_all=FALSE, asis_q=fixed, 30000 sweeps (10000 burn-in, 20000 retained)
+# Sampler ee8e9d0 (89bb832 rule). CAPDIAG_LINE_Q=40 (burn-in q), CAPDIAG_LINE_C=1.1; q frozen at end of burn-in
+# from the median lambda over the 2nd half of the post-hold burn-in (prior_scale "none" -> rule on lambda).
+# Chains: CAPDIAG_CHAIN = 0, 1 (seed offset only; same data). Comparator: V-e n2000 (job 3038165, recovered sampler, q = 40 fixed).
+
+== raw job lines ==
+VS_Normal_t50_s001_n2000 cf=1 adapt_all=FALSE asis_q=fixed lines=77 (burn 40, c 1.1, lambda~burn 2.39e+04) | 1535 s | acc 0.490 | delta 0.0382 | lambda~ 2.48e+04 | theta ESS thin med 518.4 p05 302.4 | full med 1991 p05 1292 | ||Dth|| ESS 906 | loglik ESS 1447 | lambda ESS 889 | mse 0.00226
+VS_Normal_t50_s001_n2000 cf=1 adapt_all=FALSE asis_q=fixed lines=76 (burn 40, c 1.1, lambda~burn 2.45e+04) | 1527 s | acc 0.490 | delta 0.0381 | lambda~ 2.46e+04 | theta ESS thin med 578.0 p05 315.8 | full med 2066 p05 1222 | ||Dth|| ESS 862 | loglik ESS 1306 | lambda ESS 915 | mse 0.00229
+
+== rhat_chains.R (PC, post-processing only) ==
+VS_Normal_t50_s001_n2000 | chains 0,1 | split-R-hat lambda 1.0017 | log lambda 1.0018 | ||Dth||_1 1.0019 | loglik 1.0060
+  chain 0: line_q 77 (burn 40), lambda~burn 2.387e+04 | lambda~ 2.479e+04 | theta ESS med 1991 p05 1292 | ||Dth|| ESS 906 | lambda ESS 889 | mse 0.002264 | 1535 s | theta ESS/core-h 4672
+  chain 1: line_q 76 (burn 40), lambda~burn 2.454e+04 | lambda~ 2.459e+04 | theta ESS med 2066 p05 1222 | ||Dth|| ESS 862 | lambda ESS 915 | mse 0.002293 | 1527 s | theta ESS/core-h 4869
+
+== Slurm accounting (actual core-h, 1 core each) ==
+3042647_0 COMPLETED elapsed 00:26:29 TotalCPU 26:15.857 -> 0.44 core-h
+3042647_1 COMPLETED elapsed 00:26:19 TotalCPU 26:09.693 -> 0.44 core-h
+C2 total 0.88 core-h
+
+== Theory reading rule (C2 vs V-e n2000: theta ESS full med 728, 1186 s, ~2210/core-h; ||Dth|| ESS 370; lambda ESS 386; lambda~ 2.42e4 (95% 17690-32790); mse 0.0023)
+theta ESS >= 950 (1.3x) each chain:      1991, 2066                -> PASS (2.7x, 2.8x)
+theta ESS/core-h >= 1.0x each chain:     4672, 4869 vs 2210        -> PASS (2.1x, 2.2x)
+||Dth|| (U) ESS >= 0.5x:                 906, 862 vs 370           -> PASS (2.4x, 2.3x)
+lambda ESS >= 0.5x:                      889, 915 vs 386           -> PASS (2.3x, 2.4x)
+lambda~ no shift:                        2.48e4, 2.46e4 vs 2.42e4  -> PASS (inside the reference 95% interval; +2%)
+mse no shift:                            0.00226, 0.00229 vs 0.0023 -> PASS
+split-R-hat(lambda) < 1.05:              1.0017                    -> PASS
+q rule check: Theory expected ~77; got 77 / 76. sigma-tilde caveat N/A (prior_scale "none": rule uses lambda).
+VERDICT C2: PASS
