@@ -456,3 +456,4 @@ Also predicted:
     - Prediction: `line_q` ≈ K(λ), about 110–120, restores most of θ ESS at n = 4000.
     - Test: rerun D1 with line_q = 120, everything else unchanged, about 0.6–1 core-h plus the line-draw cost (Engineering to cost it). It needs HQ's OK.
     - If the prediction holds, the production rule becomes line_q = c·K(λ̂).
+- ~18:50Z: **D3 costed by Engineering.** The line draws are about 38% of the sweep at 40 lines (about 21 s per line per fit, linear in q). D1 with line_q = 120 is ≈ 1.1 core-h (stop at 1.6). The sampler's limit is order + 1 < line_q ≤ n. The basis is built from a dense eigendecomposition, costing the same at any q. It needs a one-line runner override (CAPDIAG_LINE_Q, a new runner file). Ledger ≈ 20.3 of 21.5 worst case. **Requested from HQ.** Reading rule against D1's θ ESS of 108: ≥ 3× confirms the mechanism, so propose line_q ≈ K(λ̂) for n ≥ 2000; under 1.5× means line coverage is not the bottleneck.
