@@ -323,3 +323,9 @@ Sol never rules on correctness and never replaces the Fable judge.
   - Checked against the per-cell logs. The earlier "30–130×" in ENG_THEORY_PLAN and in the head's message to HQ left out VS n = 250, where it is 11×. Both are corrected.
   - Committed as 3a720ee.
 - **R4 launched** on the frozen copy `rounds/R4/base/WRITEUP_3a720ee.tex`, with task `rounds/R4/R4_TASK.md` (36348de). It goes to the three standing reviewers. The scope is the changed lines, then whether the R3 fixes held, then the whole document, since this round can close the cycle (R2, R5). The judge follows.
+- **~00:40Z (12-04): all three R4 reviews are in.** 7 claims: 0 fatal, 1 major, 6 minor.
+  - **Neon:** no claims, its second clean review in a row.
+  - **Fable:** F1 (minor). A stale "30 to 130 times worse" at l.1219, plus a matching omission in App. F. **This was the head's own error:** the post-unification edit of l.1219 updated the first sentence and not the last. Confirmed in the frozen copy. Fable also re-read 12 further proofs, all of which check.
+  - **Astra:** A1–A6 (1 major, 5 minor). The major is about the summary of the learned-scale result, which omits a law-of-large-numbers assumption that the displayed proposition includes.
+  - The judge is briefed.
+- HQ rule added to all briefs (5cf7072): delegates never push and never commit to origin. fe1db60 reached origin from an unknown clone with this PC's identity.
