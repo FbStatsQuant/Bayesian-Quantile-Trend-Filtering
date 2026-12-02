@@ -252,3 +252,21 @@ Sol never rules on correctness and never replaces the Fable judge.
   - All three find the new statements and the core theorems sound.
   - Fable used a line-number-only git diff against its own R1 base to locate changes. The head ruled that within the blindness rule.
   - **The standing Fable judge is briefed** (output `rounds/R2/rulings.md`). The brief includes the head's queued findings H1–H3 for dedupe, and asks for a hand check of F1's thresholds.
+- **2026-12-03 ~16:00Z: R2 rulings** (standing Fable judge, `rounds/R2/rulings.md`): **17 substantiated (11 distinct fixes) / 1 nitpick (Ne3) / 0 already known. R2 is NOT clean.**
+  - None fatal; no displayed inequality overturned. All fixes are statement, label or scope changes.
+  - Ne2 and A1 duplicate the head's H1. H2 and H3 stay with the head.
+  - **Key fixes:**
+    - F1: the headline onset in κ is far above the plan's n (lem:local n ≳ 2.5e9 for V-a′; cor:A1L ~1e16; the paper's Thm 1 at c = 1 gives ~2.4e4). The head re-checked the localization arithmetic.
+    - tab:pairing becomes a benchmark table.
+    - VS is in the Sobolev class (−6/7 under exact ALD).
+    - Saturation is not proved (Meng Q2).
+    - (M) is only needed for the floor-order tail.
+    - The calibration is a lower threshold (σ₀ > 0.32 / 0.46). This rewords HQ ruling 3 and leaves its conclusion intact.
+    - Gg does have a lower bound under exact ALD.
+  - **The head's decisions:**
+    - Fix 10's Gg bound enters as a new lem:grow(c) with full proof.
+    - Fix 3's B_S(VS) estimate is used only if confirmed by hand.
+    - Fix 11's polynomial-truth note goes in as a remark only.
+    - Ne3's advisory is adopted.
+- **~16:10Z: R4 adviser phase for R2 started.** Task: `rounds/R2/PROPOSAL_TASK.md`, on the base `rounds/R2/base/WRITEUP_671e0c6.tex`. It covers Fixes 1–11, H2, H3, and quoted empirical status updates (pilot, DET at c = 1 against the oracle arm, F.3, V-e), with no n^{2.5} correction. The Fable and Astra advisers each write a blind proposal. Then Sol rates the divergence, then unification, then R3.
+- HEADLINE_STATEMENT_TENTATIVE.md was updated with the F1 onset caveat and the Fix 8 wording.

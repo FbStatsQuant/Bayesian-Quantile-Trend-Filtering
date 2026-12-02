@@ -2,6 +2,8 @@
 
 **Status: TENTATIVE, PRE-REVIEW.** This file is taken from `WRITEUP.tex` at 671e0c6, the text unified after R1, which round R2 is now reviewing blind. Labels are the WRITEUP's `\label` names. Every result here may change after review. Proofs are in the WRITEUP (§9); this note adds nothing.
 
+**Update after R2 (2026-12-03).** R2 upheld 17 claims, none fatal, and no displayed inequality failed. Two of its fixes change this note: the onset (§6, first bullet) and the calibration threshold (§6, second bullet). The WRITEUP itself is being revised (R4 adviser phase), and round R3 follows.
+
 ## 1. Model and notation (sec:setting)
 
 - **Data.** Fix τ ∈ (0,1), a working order k ≥ 1, r = k+1, and n > r. The y_i are independent, with distribution functions F_i and τ-quantiles θ*_i on an equally spaced grid.
@@ -36,7 +38,7 @@ M₀ and C₀ depend only on (k, L, f̲, f̄, q, A, C_G). Label: PROVED under (L
 
 **cor:A1(a) (the headline rate).** Assume A/B, V* ≤ V̄, L1, L3 and the floor-order window. Then
   E Π(Δ_n²(θ−θ*) > M n^{−1+1/(2r)} | y) ≤ C n^{−1/(2r)}.
-This is the rate of the paper's Theorem 1: n^{−5/6} at k = 2. L4 is not needed. For the point mass λ = cn^{r−1/2}, it is the paper's Theorem 1. Label: **PROVED**.
+This is the rate of the paper's Theorem 1: n^{−5/6} at k = 2. It is an upper bound that holds for n ≥ n₀(κ); see §6 for the onset. L4 is not needed. For the point mass λ = cn^{r−1/2}, it is the paper's Theorem 1. Label: **PROVED**.
 - cor:A1(b): if Dθ* = 0, the bound holds for *every* G_n satisfying L1 and L3, with no window needed.
 
 **prop:P12 (P1 and P2 meet the conditions).** Let P1 be λ ~ Gamma(a₀, b₀) given λ ≥ ℓ_n, and P2 be λ ~ Gamma(a₀, b₀n^{−r}) given λ ≥ ℓ_n.
@@ -61,7 +63,13 @@ Neither L4 nor (L4a′) is needed. It covers P1, P2 and P3. Label: **PROVED**. U
 
 ## 6. What the theorem does not give
 
-- **The faster rows of P2 are CONDITIONAL** (cor:A2: CONDITIONAL on (L4b) where (L4) is triggered, PROVED where it is vacuous). In original units, (L4b) is σ₀f̲ > τ(1−τ). On the paper's designs this needs a fixed σ₀ of about 0.3–0.5. The sampled σ settles near 0.13 (Gaussian noise, median). This is hand arithmetic on uncertified grid estimates of f̲ (HQ ruling 3, par:hq3). **Only the −5/6 headline (thm:A / cor:A1, with cor:A1L) describes the algorithm as run.** Separately, on VS at κ = 10⁻⁴, κV* ≈ 0.73 fails row (b) whatever σ₀ is. P1 gains nothing over the deterministic rule at a fixed scale (prop:B, prop:P12(d)).
+- **No statement at the paper's sample sizes (R2, F1, upheld; checked by the judge and the head).** The rate is asymptotic: n₀ grows as κ decreases. With the constants of the proof, at the plan's κ = 10⁻⁴ (σ₀ = 0.15):
+  - the localization step (lem:local) needs n ≳ 2.5×10⁹;
+  - lem:den needs n ≥ 2.7×10⁵;
+  - the learned-σ corollary (cor:A1L) needs n ≳ 10¹⁶.
+
+  The same localization step gives the paper's own Theorem 1 an onset of n ≳ 2.4×10⁴ at c = 1, σ₀ = 0.15. The constants are sufficient, not necessary: they are proof artefacts and were not optimised. So, as proved, the headline says nothing quantitative at n = 250–4000, and −5/6 is the asymptotic slope of an upper bound.
+- **The faster rows of P2 are CONDITIONAL** (cor:A2: CONDITIONAL on (L4b) where (L4) is triggered, PROVED where it is vacuous). In original units, (L4b) is σ₀f̲ > τ(1−τ), a *lower* threshold on σ₀. On the paper's designs it needs a fixed σ₀ above about 0.32 (Gaussian design) or 0.46 (mixed-normal design) at the median (R2 Fix 8; previously written "about 0.3–0.5"). The sampled σ settles near 0.13 (Gaussian noise, median). This is hand arithmetic on uncertified grid estimates of f̲ (HQ ruling 3, par:hq3). **Only the −5/6 headline (thm:A / cor:A1, with cor:A1L) describes the algorithm as run.** Separately, on VS at κ = 10⁻⁴, κV* ≈ 0.73 fails row (b) whatever σ₀ is. P1 gains nothing over the deterministic rule at a fixed scale (prop:B, prop:P12(d)).
 - **There is no statement about the posterior of λ.** The results bound the trend loss Δ_n². The targets λ* index the bounds, and nothing is asserted about where λ's posterior sits. prop:cap bounds E(λ | y) ≤ (a₀ + n − r)/b₀ under a fixed Gamma prior. That bound is asymptotic and gives no finite-n slope.
 - **The minimal floor is OPEN** (O5). Nothing is proved for floors between a_r log n and n^{r−1/2} (sec:openlist (1), sec:constfloor).
 - **Also not given:**
