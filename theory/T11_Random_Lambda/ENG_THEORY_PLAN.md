@@ -327,3 +327,11 @@ Also predicted:
   - The VS n = 4000 cell is a **diagnostic run at the paper's settings, not a published result**. The paper's simulations are n = 500. What it shows: the published sampler would understate uncertainty at large n. The paper's only large-n result is SPod (n = 8640), which is held. The ~06:10Z line "the published VS n = 4000 intervals" is withdrawn in favour of this wording.
   - **V-e runs** on the fix sampler at n ≤ 2000, as directional evidence, with any fit below λ ESS 200 flagged (HQ accepted Theory's recommendation).
   - **The n = 4000 mixing study is ordered before the slope campaign.**
+- 2026-12-03 ~07:40Z: **P1/P2 SIGNED OFF for the pilot; BP b-block sign-off REINSTATED** (refcheck job 3037870, 531db56).
+  - The chains match the sharp IS reference: block only z 1.73, ASIS only z 1.73, block + ASIS z 2.32, with min λ = ℓ exactly. The floor binds (untruncated P(λ < ℓ) = 0.547). WRONG ASIS-unfloored gives z = 221 with min λ = 0.109 < ℓ. Test 7(b) BP chains: z 1.95 and 0.13. The 45-point grid references were biased low by 0.6–1.1%.
+  - Theory's three conditions:
+    - (1) Same target law: the IS draws θ from its exact Gaussian factor and integrates λ in closed form for the same n = 4 target.
+    - (2) Weights: the λ-integrated weight (b0 + U)^{−A} Q(A, (b0 + U)ℓ) is bounded above by b0^{−A}, so the IS estimator has finite variance and its se is valid. The IS ESS is 2.9e5–2.1e6 of 2e7. The max weight is still requested for the record; it does not block.
+    - (3) Second method: the reference agrees with the unchanged plain-Gamma code (test 6, z 1.70) and with two BP seeds. The grid's low bias has the predicted sign, since E λ = E[A/(b + U)] is convex in U.
+  - The sign-off covers the code that the clean-record suite (job 3037948, tests 1–12, final sampler) runs. It lapses if that job fails any test.
+  - **V-e correction to Engineering:** HQ has ruled (~07:10Z) that V-e RUNS on the fix sampler at n ≤ 2000, as directional evidence, with fits below λ ESS 200 flagged. The n = 4000 point waits for the mixing study. With heteroscedastic Gaussian noise the 3/4 prediction is heuristic (no theorem); only ≤ 1 (prop:cap) is proved.
