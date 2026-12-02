@@ -201,3 +201,22 @@ Felipe: "I don't want a fucking theorem that lives in a bubble and has no empiri
    - The Summary, the claim-table order, the owner paragraph and the Meng paragraph follow this order.
 2. **Every claim in the "G1/G2 candidate prior" section is paired with its empirical check** in `ENG_THEORY_PLAN.md` §F: which arm, which slope, and its status (pending, consistent, inconsistent, or "proof only, by owner rule E0").
 3. **"Not yet tested" is an honest status.** Never imply an empirical confirmation that has not run.
+
+## 13. CORRECTION to §11 and §12.1: the Large Prior template (Felipe, OWNER_RULES §0, a2ea5b1). This supersedes the σ-learned headline.
+
+The template is Felipe's Large Prior paper (`literature/Large Prior.pdf` §§2–3).
+- Its THEOREM holds σ known/fixed, and puts a Horseshoe with a deterministic global scale τ_n under strong prior conditions (WG3–WG5).
+- Its ALGORITHM is a plain Gibbs sampler in which σ, and even τ, are sampled. The numerics "use practical implementations and are interpreted separately from these guarantees".
+- Felipe: "is it 100% identical to the theorem? no. is it arguable it accurately represents my whole theorem? yes it is."
+
+**Required structure of the WRITEUP, in the R1 proposals and onward:**
+1. **Headline theorem: σ FIXED, A/B alone, no moment condition.** It has two parts:
+   - conditions on the λ prior: L1, the floor L3, and the floor-order window (plus L4 for any adaptive rows);
+   - ONE SPECIFIC PRIOR proved to meet them: **P1 or P2** (floored Gamma, P2 with rate b0·n^{−r}).
+
+   The natural statements are thm:A and cor:A1 (the Theorem 1 rate) for P1 and P2. Add the adaptive rows that hold at fixed σ, with their R1-ruled labels: P2 and P3 are CONDITIONAL on (L4b), σ₀f̲ > τ(1−τ); P4 is PROVED via (L4a). Add the R1 advisory A2a: at a polynomial truth, the floor-order bound holds for every prior on [ℓ_n, ∞). Hyperparameter constraints (the floor, n-scaling) play the role of τ_n's constraints in Large Prior.
+2. **The algorithm and its stated deviations** (as in Large Prior §3). This is the Gibbs sampler with σ SAMPLED (IG) and λ drawn from the same prior family (the truncated-Gamma draw and the ASIS move with the floor). State explicitly which theorem constraints the practical sampler relaxes, if any (for example the value of κ), and that σ is sampled although the theorem fixes it.
+3. **Supporting results, secondary.** cor:A1L (σ learned under (M), the Theorem 1 rate) is the bridge between the fixed-σ theorem and the σ-sampled algorithm. thm:AL, cor:A2L, P4, (M) and the "oracle-free" material go in a secondary section. None is a headline.
+4. **The empirical checks on VS/S** (ENG_THEORY_PLAN §F), each paired with the claim it bears on, with an honest status.
+
+§12 items 2 and 3 (claim–check pairing; "not yet tested" is honest) stand. §12 item 1 (headline = cor:A1L, σ learned) is **replaced** by item 1 above.

@@ -62,3 +62,27 @@ The headline is now the theorem for a prior that is implemented and runs: **cor:
 | prop:B, PROVED: a deterministic λ cannot exploit smoothness | DET against adaptive priors | none | −0.833 against −0.857 on VS/S is not separable | **proof only** (owner rule E0) |
 | prop:C, prop:D, prop:B1: FALSE claims, with proved counterexamples | — | none | — | **theory only** (owner rule E0) |
 | O2, OPEN: the paper's configuration (no floor, σ learned, paper noise) | G, BP | V-d | none proved | evidence only, pending |
+
+## CORRECTION 2026-12-03 (Felipe, OWNER_RULES §0, a2ea5b1): the Large Prior template. This supersedes the σ-learned headline above.
+
+The headline theorem may and should hold **σ FIXED**, as the Large Prior paper does with σ known and a deterministic τ_n. A learned-σ theorem is not required for the headline.
+
+**Headline (pre-review).** thm:A and cor:A1 at fixed σ₀, under **A/B alone, with no moment condition**, for the specific priors **P1** (Gamma(a0, b0) floored at κn^{r−1/2}) and **P2** (Gamma(a0, b0·n^{−r}) floored). Both get the Theorem 1 rate.
+- Adaptive rows at fixed σ, as labelled by R1: CONDITIONAL on (L4b), σ₀f̲ > τ(1−τ), for P2 and P3; PROVED via (L4a) for P4, which is not implemented.
+- P1 adds nothing beyond the Theorem 1 rate (prop:B).
+- With a conservative (large) fixed σ₀, (L4b) is a checkable inequality given f̲ (HQ audit, Adviser F §2.3). For the paper's designs, f̲ comes from Table 7 as corrected; those values are estimates, see `theory/T07_Bayes_Thm3/TABLE7_MARGINS_FIX.md`.
+
+**The algorithm.** The Gibbs sampler with σ sampled (IG), θ on P-MALA with the cap fix, and λ by the truncated-Gamma draw plus the floored ASIS move, all from the same prior family. The deviations, stated as in Large Prior §3:
+- σ is sampled, while the theorem fixes it. cor:A1L covers learned σ under (M) at the Theorem 1 rate, as a supporting result.
+- κ is chosen in practice.
+- Diminishing step-size adaptation applies, unless frozen (C1′).
+- MCMC approximation.
+
+**Secondary.** thm:AL, cor:A2L, P4, (M) and the "oracle-free" corollary.
+
+**Pairing with checks (ENG_THEORY_PLAN §F).**
+- **V-a** (P1/P2 with σ sampled, on VS/S, slope ≈ −5/6) is the practical-implementation check of the headline. Its theorem link at learned σ is cor:A1L.
+- **V-b** (DET at fixed σ) checks Theorem 1.
+- A fixed-σ P2 arm on VS/S would check thm:A/cor:A1 directly. Proposed to Engineering as optional (V-a′).
+
+Every status is pending until Engineering reports.
