@@ -2,6 +2,34 @@
 
 These are the rules the departments follow when they work in this repository. They were on the front page until the public README replaced it (task W-08). Engineering owns this file.
 
+## Status and index (added by the HQ organiser, 2026-12-02; the map of the whole repository is `hq/REPO_MAP.md`)
+
+**Status:** ACTIVE (E-21, H-RW). **Owner:** Engineering. One folder per E-xx task. There is no folder `E11_*` (E-11 was recorded only inside `E10_Lambda_Mixing/STATUS.md`) and none for E-22 (a documentation refresh, commits `86e9292`, `2a11e15`, `d34a38b`). A paper table's source is named in `experiments/README.md`; whether a run was adopted is in `hq/OWNER_RULES.md` §6.
+
+| Folder | What | Status |
+|---|---|---|
+| `E01_Ops_Watchdog/` | Watchdog and runner fix for the ops pipeline (Owls only) | down with Owls |
+| `E02_Rate_Sims/` | Contraction-rate simulations for Theory | DONE |
+| `E03_Repo_Organization/` | The 2026-11-22 repository reorganisation (migration scripts keep old paths on purpose) | DONE |
+| `E04_Sampler_Check/` | Fitness check of the samplers | DONE |
+| `E05_PMALA_Fix/` | Cheap P-MALA fix at b0 = n⁻² | DONE, negative |
+| `E06_Rate_Validation/` | Rate validation by Gibbs | DONE, not in the paper |
+| `E07_Tuning_Free/` | Tuning-free sampler search; Route B closed | DONE, negative |
+| `E08_Lambda_Prior/` | λ prior b0 = 1e-5 vs 1e-3, quick look | DONE |
+| `E09_NOTS_Cleanup/` | NOTS cleanup and legacy archive | DONE |
+| `E10_Lambda_Mixing/` | Spline-held λ move | STOPPED by Felipe |
+| `E12_Disk_Reorg/` | One BQTF folder per machine | DONE |
+| `E13_Joint_b0/` | Joint sampler, b0 and the warm-start fixes | DONE |
+| `E14_Inner_Rerun/` | Interior rerun (source of the Bayesian-PMALA table rows) | ADOPTED |
+| `E15_Extreme_Individual/` | Extreme upper quantiles, individual | NOT ADOPTED |
+| `E16_n2000_b0/` | b0 at n = 2000 | POSTPONED |
+| `E17_b0_1e5/` | Everything at b0 = 1e-5 | NOT ADOPTED |
+| `E18_Air_Refit/` | Air-quality refit (Table 6, SPod figure) | ADOPTED |
+| `E19_Default_Prior/` | Air prior as interior default | FAIL |
+| `E20_Showcase/` | Fits behind the README figure | DONE |
+| `E21_Hier_Lambda/` | Hierarchical λ priors (T-11 pilot) | ACTIVE, frozen |
+| `H_RW/` | Public-repository build kit | ACTIVE, every path in it is pinned |
+
 ## Committing (all departments share one working tree and git index)
 
 - Commit with explicit paths, staging and committing in ONE command: `git add <your paths> && git commit -m "..."`, or, for files already tracked, `git commit -m "..." -- <your paths>`.
