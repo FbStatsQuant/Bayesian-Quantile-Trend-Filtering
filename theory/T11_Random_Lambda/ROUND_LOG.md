@@ -103,3 +103,8 @@ The head's comparison, as sent to HQ:
   - Astra re-sent verify2 + fold-in audit, redone from the start.
   - Fable: finish PAPER_STATEMENT.tex from the 143-line partial.
   - Both have a 12:40 CT hard stop.
+- 2026-12-02 ~10:35 CT: Astra verify2 + fold-in audit landed (87ad883); head rulings in rounds/R0/head_rulings_foldin.md.
+  - verify2: 5 CLOSED, 2 PARTIAL (F6, F16), 0 REGRESSION. F7 closed.
+  - Fold-in: 5 errors, 5 imprecisions, all HOLD. The shipped E2/E3 bounds are intact.
+  - Escalated to HQ: (1) the F6/F16 stall at tries = 2; (2) A-FI1, the "price of adaptivity" wording overclaims E4.
+  - Next: the batched Fable fix pass after PAPER_STATEMENT, pending HQ on the two items.
