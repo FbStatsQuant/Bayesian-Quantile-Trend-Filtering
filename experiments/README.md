@@ -19,7 +19,7 @@ Convention: each experiment has a `results/` (or `summary/`) folder with small s
 | Table `tab:pmala_variants` | `appendix_pmala.tex` | `interior_quantiles/individual_nots_20261003/paper_reference/appendix_pmala.tex` (and the 2026-09 variant study in `paper/history/`) |
 | Figures `growth_pmala_*`, `growth_lms_*` | `data_application.tex`, appendix | data and fits in `applications/Growth/` (the `growth_joint_*` figures there are the generated ones; the `growth_pmala_*`/`growth_lms_*` generators are missing) |
 | Figures `spod_detrended_pmala.png`, `spod_quantiles_pmala.png` | `data_application.tex` | `../paper/figures/make_spod_pmala_figure.R`, from the E-18 curves `../engineering/E18_Air_Refit/results_a0_n/spod_curves.csv` |
-| Figures `spod_detrended_admm.png`, `spod_quantiles_admm.png`; `nile_*` (not used by the paper) | `data_application.tex` | no generator in the repo, and no Nile data; see `applications/README.md` |
+| Figures `spod_detrended_admm.png`, `spod_quantiles_admm.png`; `nile_*` (not used by the paper; now in `../archive/nile_figures/`) | `data_application.tex` | no generator in the repo, and no Nile data; see `applications/README.md` |
 
 ## Folders
 

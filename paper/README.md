@@ -26,7 +26,7 @@ TeX Live needs none of this.
 |---|---|
 | `main.tex`, `sections/` | 15 section files: `main.tex` inputs 11 (abstract, five main sections, five appendices), and `numerical.tex` inputs the other 4 (`simulations`, `scalability`, `air_simulation`, `data_application`) |
 | `references.bib` | the bibliography actually used (the stale `sections/references.bib` was removed after merging its 3 unique keys) |
-| `figures/` | the 10 figures that the paper includes (`growth_*` 4, `scal_*` 2, `spod_*` 4); five `nile_*` files that no section includes any more (left in place pending an Engineering decision on moving them); and `make_spod_pmala_figure.R`, which draws `spod_detrended_pmala.png` and `spod_quantiles_pmala.png` from the E-18 export `engineering/E18_Air_Refit/results_a0_n/spod_curves.csv` |
+| `figures/` | the 10 figures that the paper includes (`growth_*` 4, `scal_*` 2, `spod_*` 4); the five `nile_*` files that no section includes were moved to `archive/nile_figures/` (HQ-organizer M1); and `make_spod_pmala_figure.R`, which draws `spod_detrended_pmala.png` and `spod_quantiles_pmala.png` from the E-18 export `engineering/E18_Air_Refit/results_a0_n/spod_curves.csv` |
 | `history/` | dated edit-session notes (`*_2026MMDD/`), `noncrossing_review/`, `TODO_2026-03.txt`. Old-paper PDF snapshots were removed (they are in git history only if the history was not rewritten) |
 
 Unreferenced figures moved: `munich_*` to `archive/munich_rent/figures/`, `cost_scaling.*`, `scal_speedup`, `scal_pmala_per_obs` to `experiments/scalability/figures_unused/`.
