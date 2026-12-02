@@ -316,3 +316,4 @@ Sol never rules on correctness and never replaces the Fable judge.
     - adopt the cheap advisories F3, A7, A5 and A6.
 - **R4 adviser phase for R3 started** (`rounds/R3/PROPOSAL_TASK.md`): a small, surgical pass, with both advisers blind. Then Sol, unification, R4.
 - **~22:15Z: HQ ruling on A2–A4:** parked. None enters the WRITEUP before R4 closes. They are recorded in OWNER_RULES T21 as the first candidates for the natural-prior track. Whether A2 is taken up right after R4 is Felipe's call. The R3 tally is adopted for the note.
+- **~23:00Z: both R3 proposals are in.** Astra: 138 pp, 9a94874. Fable: 140 pp, 7099269; its R3 record is in a new App. F. It adds one figure of its own in the A5 paragraph ("unless C_sb^{5/4} ≳ 10⁶"); the head will have it dropped at unification (no new figures). Sol is briefed for the R3 divergence check.
