@@ -65,3 +65,4 @@ The head's comparison, as sent to HQ:
 - 2026-12-02 ~02:15Z: HQ divergence rule received; it is now in PROGRESS_LEDGER §Divergences.
   - V1 (floor versus beta-prime) recorded retroactively as type 2, already closed by the merge.
   - V2 (E8, adaptivity versus base rate) recorded as type 3, awaiting Felipe. The head's recommendation is option 1, Effective P4.
+- 2026-12-02: V2 DECIDED by Felipe: OPTION 1, Effective P4 (adaptive, log log n factor). Option 2 is not started. E4 and E8 stay in WRITEUP as proved negatives, the price of adaptivity. Engineering validates option 1.

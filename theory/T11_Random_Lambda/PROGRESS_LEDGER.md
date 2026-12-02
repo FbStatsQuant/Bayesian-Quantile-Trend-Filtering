@@ -110,4 +110,4 @@ The rule:
 | # | Type | Item | Fable | Astra | Resolution | Status |
 |---|---|---|---|---|---|---|
 | V1 | 2 (routes) | prior on λ under A/B | floor λ ≥ c₀n^{(2k+1)/2} (A1) | beta-prime, k-free, needs a noise condition (A2) | Merge (82b7bb0): the floor route is the chain (Y); beta-prime is a side result (thm:V2p, prop:tlg). Retroactive entry. | closed (pre) |
-| V2 | 3 (owner choice) | E8: adaptivity versus pure base rate | – | E4 and E8 proved | Escalated to HQ ~01:45Z 12-02. Option 1: Effective P4, adaptive at a β_n ≈ log log n factor (head recommends). Option 2: a floor-concentrated prior, base rate d_r/n at a constant factor, not adaptive. | AWAITING FELIPE |
+| V2 | 3 (owner choice) | E8: adaptivity versus pure base rate | – | E4 and E8 proved | Escalated to HQ ~01:45Z 12-02. Option 1: Effective P4, adaptive at a β_n ≈ log log n factor (head recommends). Option 2: a floor-concentrated prior, base rate d_r/n at a constant factor, not adaptive. | DECIDED (Felipe via HQ, 2026-12-02): OPTION 1, Effective P4 (adaptive, log log n factor). Option 2 not started. E4 and E8 stay in WRITEUP as proved negatives: the log log n cost is the price of adaptivity. |
