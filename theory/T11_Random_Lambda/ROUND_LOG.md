@@ -62,3 +62,15 @@ The head's comparison, as sent to HQ:
 - 17:40Z: fresh advisers spawned at high.
   - Fable 5.2 (CP, `claude-personal`) finalises `WRITEUP.tex` with all 18 R0 fixes, plus an implementation-record appendix.
   - Astra 6.2 (`codex`) writes `THEOREM_SHEET_v2.tex` from the merge plus the R0 rulings, in parallel. It uses the WRITEUP labels so the head can cross-check the two.
+
+## Freeze and resume (2026-12-02)
+
+- ~18:00Z: Felipe banned `claude-personal`, and the CP Fable finalisation was cancelled before it had made any source edits. A freeze followed; HQ committed the pending files (1bb08d5).
+- ~18:40Z: the freeze was lifted. The finalisation was relaunched on Fable (`claudeAgent_claude_third`, high).
+
+## Round 1 (core subset; started 2026-12-02 ~18:45Z)
+
+- Base: `rounds/R1/base/WRITEUP_82b7bb0.tex` (frozen; it is byte-identical to the 82b7bb0 source). Task: `rounds/R1/R1_TASK.md`.
+- Scope: thm:AL, cor:A2L, thm:A, cor:A1, cor:A1L, thm:V1, prop:B, prop:B1, prop:C, prop:D, prop:fg, prop:tlg, plus their Summary and claim-table rows. The R0 findings are excluded as already known.
+- Reviewers, blind and at high: Fable (CT), Neon and a fresh Astra. Fable and Neon were asked to scrutinise AL/A2L explicitly, since Astra authored their sources and did the only prior audit.
+- Judge: a fresh Fable (CT), after all three reviews land.

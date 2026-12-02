@@ -7,8 +7,9 @@ Written 2026-12-01 (evening, US Central) by the outgoing Theory manager, at Feli
 - **Role.** Head of the BQTF Theory Department (the "Theory manager").
 - **Owner.** Felipe. HQ relays him. Treat his personal details as private.
 - **HQ.** Thread `mcp:launch:dbc7af8673d9d8e6905ef9afb599f442a5c06d5297becfd5c4bf0e49b84fcd20` (BQTF HQ (PC), since 2026-12-02; the Owls id `2fcb5e3e-…` is dead). Reach it with `t3_thread_send(threadId=…, mode="queue")`. If a send fails with "session not active", resend with `mode: "queue"`.
-- **Writing.** Owls id `mcp:launch:2410188e…` is DEAD (2026-12-02). Reach Writing via HQ (PC) until its PC id is recorded here.
-- **Lean head.** Owls id `mcp:launch:876c1fb0…` is DEAD (2026-12-02). Reach the Lean head via HQ (PC) until its PC id is recorded here.
+- **Writing (PC).** `thread:mcp:8ab5815c-bb19-409b-a4e1-52781f0b8fae:bqtf-pc-depts-2026-12-02:2` (direct line, mode="queue"). The Owls id `mcp:launch:2410188e…` is dead.
+- **Lean head (PC).** `thread:mcp:8ab5815c-bb19-409b-a4e1-52781f0b8fae:bqtf-pc-depts-2026-12-02:3`. The Owls id `mcp:launch:876c1fb0…` is dead.
+- **Engineering (PC).** `thread:mcp:8ab5815c-bb19-409b-a4e1-52781f0b8fae:bqtf-pc-depts-2026-12-02:1` (direct line by Felipe's order, 12-02; agreement in `ENG_THEORY_PLAN.md`).
 - HQ does **no math**. The analysis is Theory's. Fable and Astra do the proving. Opus, Sonnet and Haiku only support: typesetting, statement checks, lookups.
 
 ## 1. The task (read these files)
@@ -197,15 +198,15 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
 
 - **What happened.** Owls went down and is unreachable. The Owls Theory thread and its children are gone: Fable (sheet v2 and WRITEUP finalisation, both unpushed, so lost) and Astra. Every thread id in §0 and §3, except HQ's new one, is an Owls id and is **dead**, including Writing and the Lean head. The repo at origin/main 8e8b214 is the record.
 - **New home.** A Theory head was restarted on Felipe's PC (DESKTOP-955G53S) on 2026-12-02 ~17:30Z. HQ is now `mcp:launch:dbc7af8673d9d8e6905ef9afb599f442a5c06d5297becfd5c4bf0e49b84fcd20` ([BQTF HQ (PC)]).
-- **Providers on the PC.** CP is `claude-personal` (it was `claudeAgent_personal`). Astra is `codex` / `gpt-6.2-astra`. Neon is `antigravity` / `gemini-4-neon` (thought_level high). Every agent runs at high, nothing above it.
+- **Providers on the PC.** **Every Claude agent runs on Claude Third, `claudeAgent_claude_third`, only (Felipe order 12-02). `claude-personal` (CP) is BANNED.** "Fable CP" anywhere in these files now means Fable on `claudeAgent_claude_third`. Astra is `codex` / `gpt-6.2-astra`. Neon is `antigravity` / `gemini-4-neon` (thought_level high). Every agent runs at high, nothing above it.
 - **Compute.** The Owls policy is unreachable. Run no R or Python without Felipe's OK through HQ; LaTeX (MiKTeX) is fine. The briefs were updated to match.
 - **All other §2 rules stand.**
 - **Agents spawned on the PC (17:40Z) via `delegate_task`:**
 
 | Role | Model | Task id (childThreadId) | Job | Status |
 |---|---|---|---|---|
-| Adviser 1 | Fable 5.2, `claude-personal`, effort high | `node:delegated-task:command%3Amcp%3A534683e6-5903-4670-9cf2-df8ff263c36f%3Adelegate-task%3Ad9da4fee-fafc-44e3-af93-04552ed588cf` | finalise `WRITEUP.tex` with F1–F18 per `rounds/R0/head_rulings.md`, plus an implementation-record appendix | RUNNING |
-| Adviser 2 | Astra 6.2, `codex`, reasoningEffort high | `node:delegated-task:command%3Amcp%3A534683e6-5903-4670-9cf2-df8ff263c36f%3Adelegate-task%3Af914464e-fdd2-4f68-bea7-533ea9ebeeae` | `THEOREM_SHEET_v2.tex` (ADVISER_BRIEF §8 order, R0 fixes applied, WRITEUP labels) | RUNNING |
+| Adviser 1 | Fable 5.2, `claude-personal`, effort high | `node:delegated-task:command%3Amcp%3A534683e6-5903-4670-9cf2-df8ff263c36f%3Adelegate-task%3Ad9da4fee-fafc-44e3-af93-04552ed588cf` | finalise `WRITEUP.tex` with F1–F18 per `rounds/R0/head_rulings.md`, plus an implementation-record appendix | CANCELLED (Felipe order: CP banned). Made no source edits. |
+| Adviser 2 | Astra 6.2, `codex`, reasoningEffort high | `node:delegated-task:command%3Amcp%3A534683e6-5903-4670-9cf2-df8ff263c36f%3Adelegate-task%3Af914464e-fdd2-4f68-bea7-533ea9ebeeae` | `THEOREM_SHEET_v2.tex` (ADVISER_BRIEF §8 order, R0 fixes applied, WRITEUP labels) | DONE (6 pp; committed by HQ in 1bb08d5; cross-check pending) |
 
   The thread id is the task id with the `node:` prefix replaced by `thread:`.
 - **Next for the head.**
@@ -214,3 +215,28 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
   3. Then round 1: three fresh blind reviewers (Fable CP, Neon, Astra) per REVIEWER_BRIEF, writing to `rounds/R1/review_{fable,neon,astra}.md`; then a fresh Fable CP judge per JUDGE_BRIEF, writing to `rounds/R1/rulings.md`. Advisers fix; iterate until a round is clean.
 - **Deadline.** Thu 12-03 evening CT: status note to HQ, whatever stands.
 - **ETAs given to HQ (17:30Z).** Advisers ~21:00Z; commit ~22:00Z; R1 rulings ~02:00Z 12-03.
+
+## 9. Freeze, then resume (2026-12-02)
+
+- **~18:00Z, freeze.** Felipe ordered a freeze, and the CP Fable task was cancelled. HQ's analysis request was answered; the analysis is in `hq/STATUS_2026-12-02.md`.
+- **~18:40Z, freeze lifted.** HQ committed the pending files in 1bb08d5; origin/main is 882ec27. HQ is now CEO and decides everything except direction.
+- **Agents (resume), all at high:**
+
+| Role | Model | Task id | Output | Status |
+|---|---|---|---|---|
+| Adviser 1 | Fable 5.2, `claudeAgent_claude_third` | `node:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3Adelegate-task%3A33359856-43b1-4f65-9c7c-1b3b0dbaeaf8` | finalised `WRITEUP.tex` (F1–F18 plus implementation record) | RUNNING |
+| R1 reviewer 1 | Fable 5.2, `claudeAgent_claude_third` | `node:…delegate-task%3Af74b6f29-c376-48b7-978a-1c6964ae51a6` | `rounds/R1/review_fable.md` (AL/A2L scrutiny) | RUNNING |
+| R1 reviewer 2 | Neon, `antigravity` `gemini-4-neon`, thought_level high | `node:…delegate-task%3A4f07c96e-dfa3-4274-8943-2e92bb86cdb7` | `rounds/R1/review_neon.md` (AL/A2L scrutiny) | RUNNING |
+| R1 reviewer 3 | Astra 6.2 fresh, `codex`, high | `node:…delegate-task%3A03d15558-95ad-45d8-a863-204bffea7214` | `rounds/R1/review_astra.md` | RUNNING |
+
+  The task-id prefix of every row is `node:delegated-task:command%3Amcp%3Abcae625d-df22-4164-adf7-6a2a317ff165%3A`.
+- **R1 design (HQ-approved).**
+  - **Scope:** the core subset only: AL, A2L, A, A1/A1L, V1, B, B1, C, D, fg, tlg, plus the Summary rows for these.
+  - **Frozen base:** `rounds/R1/base/WRITEUP_82b7bb0.tex/.pdf`, so the reviewers are not disturbed by the finalisation running in parallel.
+  - **Known issues:** the R0 findings are known and are not re-reported.
+  - **Task text:** `rounds/R1/R1_TASK.md`.
+  - **Judge:** next, a fresh Fable judge on `claudeAgent_claude_third` per JUDGE_BRIEF. It rules against the finalised WRITEUP where an R0 fix already covers a claim.
+- **Other HQ orders.**
+  - Engineering direct line: plan in `ENG_THEORY_PLAN.md`.
+  - Writing: the two one-sentence paper fixes were sent (§3.4 b0 wording; App. B line 81, f̄ not f̲).
+  - HQ's CEO advisers (Fable on T-11's math; Astra on the paper, code and Lean) audit independently into `hq/audit_2026-12-02/`. HQ routes their findings to Theory.
