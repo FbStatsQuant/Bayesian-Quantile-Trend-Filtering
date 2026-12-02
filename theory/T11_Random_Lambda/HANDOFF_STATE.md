@@ -227,3 +227,15 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
   - Keep agents busy; rigor wins every trade-off.
   - Astra Phase 2f started (output `drafts/A2f_astra.tex`). It expands the E2 and E4 proofs to referee level, with each WRITEUP lemma hypothesis verified, then attacks E5's open case (k too high under A/B). Astra must not touch WRITEUP or sheet v2.
   - Fable is queued for the A2e fold-in and audit after the R0 finalise.
+- **2026-12-02 ~02:05Z, Felipe via HQ: "don't let them work in circles."** Binding rules:
+  - Keep PROGRESS_LEDGER.md: per-item status plus a round line (substantiated / NEW / REPEATS / closed / net open).
+  - Every round must close something.
+  - Stall rules; escalate to HQ at once if:
+    - (a) the same finding is substantiated in two rounds;
+    - (b) net open does not fall;
+    - (c) two failed attempts on one item, after which the item is recorded OPEN or FALSE. No third attempt without HQ's go.
+  - No scope beyond DONE_CRITERIA without HQ's go.
+  - Every milestone report quotes the round line.
+  - Ledger v1 is written.
+  - Astra was steered: E5 under A/B is try 2 of 2.
+  - Fable's queued task now confirms the chain mapping.

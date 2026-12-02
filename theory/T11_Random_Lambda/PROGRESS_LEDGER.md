@@ -1,0 +1,100 @@
+# T-11 Progress Ledger
+
+These rules are binding (Felipe via HQ, 2026-12-02): "don't let them work in circles, make sure they are actually making progress."
+
+**Statuses:**
+- **PROVED-CLEARED** — a council round cleared it with zero substantiated claims against it.
+- **PROVED-IN-REVIEW** — proved, and currently before a council round.
+- **DRAFTED** — proved in a draft or in WRITEUP, but not yet before the council.
+- **OPEN** — no proof and no counterexample.
+- **FALSE** — the claim is refuted; the counterexample is cited.
+
+Negative results ("X fails", with a proof) are positive items. Their status is the status of that proof.
+
+**Columns:**
+- **Chain:** whether the item is on the full chain DONE_CRITERIA requires for the shipped theorem.
+  - **Y** = on the chain.
+  - **S** = supporting or side result: the answers to Meng and the necessity results. These are still reviewed.
+  - The chain mapping is the head's v1. Fable confirms it in the A2e fold-in, and any change is logged here.
+- **Last change:** the round in which the status last changed. "pre" = before any review round.
+- **Tries:** failed proof attempts on that item (stall rule (c)). After 2 failed attempts the item is recorded as OPEN or FALSE. A 3rd attempt needs HQ's go.
+
+## Items
+
+### Assumptions and conditions
+
+| Item | Content | Chain | Status | Last change | Tries |
+|---|---|---|---|---|---|
+| A/B | local CDF margins (L, f̲, f̄) | Y | assumption (stated) | pre | – |
+| (M) | P(Q*/n > H) ≤ C/d_r (noise) | Y | assumption (stated) | pre | – |
+| L1 | prior proper and data-free | Y | assumption (stated) | pre | – |
+| L2 | window mass near the target | Y | assumption (stated) | pre | – |
+| L3 | floor ℓ_n = κn^{r−1/2} | Y | assumption (stated) | pre | – |
+| L4a′ | exponential tail on K beyond Ax | Y | assumption (stated) | pre | – |
+| Dilation comparison (A2e) | J⁻¹G_u ≤ G_t ≤ JG_l; G_t ≥ J⁻¹G_1 | Y | assumption (stated) | pre | – |
+| L4b / Lemma lr | σ₀f̲ > τ(1−τ) calibration route | S | DRAFTED | pre | – |
+
+### Shipped default (A2e, ψ = λσ)
+
+| Item | Content | Chain | Status | Last change | Tries |
+|---|---|---|---|---|---|
+| E1 Verification Prop | Effective P4 at the shipped constants satisfies L1–L3, L4a′, dilation, IG | Y | DRAFTED | pre | 0 |
+| E2 | ψ-form learned-σ oracle inequality | Y | DRAFTED (being expanded to referee level, A2f) | pre | 0 |
+| E3 | rows with a β_n multiplier for the default | Y | DRAFTED | pre | 0 |
+| E4 | pure Cor A1L rate for Effective P4 | Y | FALSE (proved, single knot, exact ALD) | pre | – |
+| E5 (k too low, smoother truth) | rate at the working order | Y | DRAFTED | pre | 0 |
+| E5 (k too high, ALD or global LR) | slower rate e² = n^{−(2s−1)/(2r)} | Y | DRAFTED | pre | 0 |
+| E5 (k too high, under A/B) | same, under A/B with learned σ | Y | OPEN | pre | 1 (A2e); A2f is try 2 of 2 |
+| E6 | exact sampler conditionals | Y | DRAFTED | pre | 0 |
+| E7 | arbitrary ψ priors without dilation | S | OPEN | pre | 1 |
+| E8 | one prior with both certificates over all margins | S | FALSE (proved) | pre | – |
+
+### Main statements (WRITEUP labels)
+
+| Item | Content | Chain | Status | Last change | Tries |
+|---|---|---|---|---|---|
+| thm:AL | headline, learned σ, raw λ | Y (ψ-form via E2) | DRAFTED | pre | 0 |
+| thm:A | fixed-σ base case | Y | DRAFTED (L4a route); L4b route conditional | pre | 0 |
+| cor:A1 | Thm-1 rate, fixed σ | Y | DRAFTED | pre | 0 |
+| cor:A2 | adaptation, fixed σ | Y | DRAFTED | pre | 0 |
+| cor:A1L | Thm-1 rate, learned σ | Y | DRAFTED | pre | 0 |
+| cor:A2L | P4 adaptive rows, learned σ | Y | DRAFTED | pre | 0 |
+| prop:moment | (M) from a 1+1/(2r) moment | Y | DRAFTED | pre | 0 |
+| prop:B1 | learned σ under A/B alone fails | S | DRAFTED (negative) | pre | – |
+| prop:sharp | moment order sharp | S | DRAFTED (negative) | pre | – |
+| prop:scaleid | scale tracks mean check loss | S | DRAFTED | pre | 0 |
+| prop:B | no adaptation at the floor order | S | DRAFTED (negative) | pre | – |
+| prop:C, prop:D | necessity counterexamples | S | DRAFTED (negative) | pre | – |
+| thm:V1 | exact ALD, no floor | S | DRAFTED | pre | 0 |
+| thm:V2p | fixed σ, no floor, under (em) | S | DRAFTED (conditional) | pre | 0 |
+| prop:tlg, cor:rates | two-level Gamma | S | DRAFTED | pre | 0 |
+| prop:centre (B3) | ball-centre estimator | S | DRAFTED | pre | 0 |
+| prop:map, prop:station | MAP results | S | DRAFTED | pre | 0 |
+| prop:em, prop:high, prop:fg, prop:minimax, prop:knot, prop:cap, prop:bv, prop:q1 | further results | S | DRAFTED | pre | 0 |
+| prop:gibbs | full conditionals (raw λ) | S (superseded by E6 for shipping) | DRAFTED | pre | 0 |
+| rem:kappaV, rem:relaxed | removes κV* ≤ 1/4; relaxed size | Y | DRAFTED | pre | 0 |
+
+### Proof lemmas (WRITEUP §Proofs)
+
+| Item | Chain | Status | Last change | Tries |
+|---|---|---|---|---|
+| lem:bias, lem:jc, lem:lc, lem:den, lem:local, lem:shell, lem:lr, lem:under, lem:trans, lem:mass | Y | DRAFTED | pre | 0 |
+| lem:num, lem:stencil, lem:scaleloc, lem:cden | Y | DRAFTED | pre | 0 |
+| lem:evid, lem:contrast, lem:rsb, lem:crit | S (no-floor and negatives; lem:contrast also used by E4) | DRAFTED | pre | 0 |
+
+### Open list (OPEN items not on the chain; no work without HQ's go)
+
+| Item | Status | Tries |
+|---|---|---|
+| D5 floored beta-prime adaptation, learned σ | OPEN | 1 (A2d) |
+| B6 Padilla full-BV rate for the centre | OPEN | 1 (A2b) |
+| O2 paper designs, learned σ, no floor | OPEN | 0 |
+| O6 necessity of L2 | OPEN | 0 |
+| Rigorous cover of the internal y-rescaling | OPEN; optional, needs HQ's go plus a cost estimate | 0 |
+
+## Round lines
+
+Format: substantiated | NEW | REPEATS | closed | net open.
+
+- **R0 (internal pre-council audit, Astra, 7ba2b69):** 18 substantiated | 18 NEW | 0 REPEATS | 0 closed (Fable finalising) | net open 18.
+EOF
