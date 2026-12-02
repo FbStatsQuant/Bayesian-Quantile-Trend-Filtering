@@ -96,3 +96,14 @@ The head's comparison, as sent to HQ:
 ### Fixed rule: the judge is always Fable (Felipe, restated by HQ 2026-12-02)
 
 Every round's judge is a fresh Fable on `claudeAgent_claude_third` / `claude-fable-5-2` at effort high. No other model judges. If Fable hits a usage limit, the round waits for the reset. This rule is also recorded in JUDGE_BRIEF.md.
+
+### Standing protocol for the adviser phase between rounds (Felipe via HQ, 2026-12-02 ~20:30Z)
+
+This protocol is recorded in full in ADVISER_BRIEF §9. It applies from the R1 fixes onward and replaces the "Fable primary + fresh Astra cross-check" ruling above. In short:
+
+1. The original Fable adviser and a fresh Astra adviser write blind, independent proposals: `rounds/R<n>/proposal_{fable,astra}.tex`.
+2. A fresh Sol 6.2 (codex, high) rates only how far they diverge (LOW, COMPATIBLE or EXTREME), in `rounds/R<n>/divergence_sol.md`.
+3. The original Fable unifies on LOW or COMPATIBLE; a fresh Fable unifies on EXTREME. Output: `WRITEUP.tex` plus `rounds/R<n>/unification.md`.
+4. The head verifies and commits; then the next round runs (three fresh blind reviewers and a fresh Fable judge).
+
+Sol never rules on correctness and never replaces the Fable judge.

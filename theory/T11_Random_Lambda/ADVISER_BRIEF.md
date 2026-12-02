@@ -134,3 +134,28 @@ Assignments:
 - **Fable:** the merge, restructured as in item 3, plus the frequentist section as an outline.
 - **Astra (Phase 2b, now):** σ learned under A/B with a floor, and the frequentist corollaries. Output `drafts/A2b_astra.tex` and `.pdf`.
 - **Cross-audit:** Astra audits Fable's merge, and Fable audits Astra's 2b. Then round 1.
+
+## 9. Standing protocol for the adviser phase between rounds (Felipe, via HQ, 2026-12-02)
+
+It applies to every round, starting with the fixes after R1, and replaces the earlier "Fable primary + fresh Astra cross-check" ruling.
+
+1. **Two independent proposals.** After the Fable judge rules round R<n>, the base is the current WRITEUP plus `rounds/R<n>/rulings.md`.
+   - The **original Fable adviser**, continued on its own thread on `claudeAgent_claude_third` at high, and a **fresh Astra adviser** (`codex` / `gpt-6.2-astra`, reasoningEffort high) each write their **own** full proposal.
+   - Each proposal contains the fixes for every substantiated claim, the changed statements and proofs, and the labels.
+   - The two work **blind to each other**.
+   - Outputs: `rounds/R<n>/proposal_fable.tex` and `rounds/R<n>/proposal_astra.tex` (or a diff/patch plus a change list), each with a one-page change summary.
+2. **Divergence judge.** A fresh **Sol 6.2** (`codex` / `gpt-6.2-sol`, reasoningEffort high) compares the two proposals.
+   - It does **not** rule on correctness. It measures **how much** they diverge, in statements, hypotheses, labels (PROVED, CONDITIONAL, FALSE, OPEN), proof strategy and conclusions.
+   - It rules item by item, then gives one overall verdict: **LOW**, **COMPATIBLE** (somewhat divergent but reconcilable) or **EXTREME**.
+   - Output: `rounds/R<n>/divergence_sol.md`.
+3. **Unification.**
+   - **LOW or COMPATIBLE:** the original Fable adviser unifies both proposals into one.
+   - **EXTREME:** a **fresh** Fable (`claudeAgent_claude_third` / `claude-fable-5-2`, high) unifies. It may disregard one proposal entirely if that proposal is much worse or flatly incorrect, and it must say why in writing.
+   - Output in either case: the updated `WRITEUP.tex` plus `rounds/R<n>/unification.md`, which says what was taken from each proposal, what was dropped, and why.
+4. **Verify and review.** The Theory head verifies, commits and reports to HQ. Then the next round runs: three fresh blind reviewers and a fresh Fable judge.
+
+**Standing rules.**
+- Every Claude agent runs on `claudeAgent_claude_third`.
+- Effort is high for all agents.
+- The judge is always Fable.
+- Sol's role is divergence only: it never rules on correctness, and it never replaces the Fable judge.
