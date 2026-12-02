@@ -1,0 +1,6 @@
+# Reference check 2 (refcheck2.R), NOTS job 3038054, 2026-12-02: independent confirmation of the sharp E lambda references (test 6 / 11(b) data). A: IS with the exact Gaussian-factor proposal; B: IS with a multivariate t3 proposal; C: theta grid 45 vs 80 points per axis. 1:20 CPU, MaxRSS 5.5 GB.
+[2026-12-02T13:08:54-06:00] refcheck2: independent confirmation (IS t3 proposal, 80-point grid)
+[ell = 0] E lambda | A (Gaussian proposal): 3.3138 (se 0.0024; IS ESS 835150 of 2e+07; max weight x N 342.4) | B (multivariate t3): 3.3073 (se 0.0029; IS ESS 537221; max weight x N 613.8) | A - B z 1.73 | grid 45: 3.2875 | grid 80: 3.3202
+[ell = 3] E lambda | A (Gaussian proposal): 5.1676 (se 0.0026; IS ESS 291411 of 2e+07; max weight x N 702.9) | B (multivariate t3): 5.1613 (se 0.0032; IS ESS 190787; max weight x N 1258.9) | A - B z 1.55 | grid 45: 5.1305 | grid 80: 5.1758
+refcheck2 done
+# Verdict: A and B agree (z 1.7, 1.6); the 80-point grid moves onto them; the 45-point grid biased E lambda low. Chains of job 3037870 lie within the A/B/grid-80 band.
