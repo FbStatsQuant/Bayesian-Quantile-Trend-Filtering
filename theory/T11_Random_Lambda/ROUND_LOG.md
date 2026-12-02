@@ -366,3 +366,9 @@ Sol never rules on correctness and never replaces the Fable judge.
   - The L2, (M) and O4 wording is now uniform.
   - Displayed prop:P12(d) reads "at any truth with V* ≤ V̄ (the class of Theorem 1)". The sheet got the matching clause from the head (255bb5c); the head's first sed targeted the wrong line, and that was caught and redone.
 - **R6 launched** on the frozen copy `rounds/R6/base/WRITEUP_6cbcd46.tex`, with task `rounds/R6/R6_TASK.md` (b98d4f7). Each changed summary is checked against its statement in both directions. It can close the cycle.
+- **~08:30Z (12-04): all three R6 reviews are in.** 9 claims, all minor.
+  - Fable: 2. Neon: 3, overlapping Fable on l.824 and Q2. Astra: 4.
+  - All three confirm every line the sweep changed matches its statement, and that both R5 fixes hold.
+  - Every claim sits in the parts App. H says the sweep did not re-read sentence by sentence: the trade-off table, "Meng's question" (l.824, the unswept twin of l.132), the answers (Q2, l.1467/1469) and the record.
+  - **The judge is briefed,** and asked for an advisory sweep list covering those sections specifically.
+- D3 confirmed the K(λ) line rule (8a648c7). HQ was asked for 2 confirmation fits (about 4.8 core-h, beyond the cap, so Felipe decides).
