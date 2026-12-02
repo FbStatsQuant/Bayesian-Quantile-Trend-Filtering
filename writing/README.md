@@ -16,8 +16,8 @@ Writing edits the paper only on HQ's instruction. Theory results reach the paper
 | W-06 | `W06_E17/` | E-17 paper patch (b₀ = 10⁻⁵) | Closed, NOT ADOPTED (11-26). The patch must not be applied |
 | W-07 | `W07_Appendix/` | Rebuild of Appendices C, D and E | Done (last 66094be). The main-text items in `C_REPORT.md` were resolved later, as checked on 2026-12-02 |
 | W-08 | `W08_Repo/` | Public-repo arrangement and the root `README.md` | Done (9ed57f5). Later prose fixes are under W-10 |
-| W-09 | `W09_Thm1_Guide/` | Reading guide to the proof of Theorem 1 (19 pp) | Done (b05be37). In step with the paper: Section 3 and Appendices A and B have not changed since its check at 9ed57f5 |
-| W-10 | `W10_PC_Review/` | PC review round and audit fixes (2026-12-02): build check, Lean corrections, theorem index, README prose, `CITATION.cff`, HQ-approved paper fixes | Paper fixes done (8e69a59 … f8407f7). Open items are listed in its README |
+| W-09 | `W09_Thm1_Guide/` | Reading guide to the proof of Theorem 1 (19 pp) | Done (b05be37). Statements still in step: Theorems 1–2 and Appendix A are unchanged since its check at 9ed57f5. The 12-02 wording changes in §3.4 and Appendix B (W-10) touch only its §3.4 paraphrase, which was updated on 12-02 |
+| W-10 | `W10_PC_Review/` | PC review round and audit fixes (2026-12-02): build check, Lean corrections, theorem index, README prose, `CITATION.cff`, HQ-approved paper fixes | Paper fixes done (8e69a59 … 0f03379). Open items are listed in its README |
 
 ## Waiting for HQ
 

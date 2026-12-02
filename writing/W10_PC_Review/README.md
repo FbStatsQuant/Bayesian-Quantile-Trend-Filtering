@@ -1,6 +1,6 @@
 # W-10: PC review round and audit fixes (2026-12-02)
 
-On 2026-12-02 the Writing department moved to the project PC, after Owls went down. Each change below was ordered or approved by HQ. Every paper commit rebuilt `paper/main.pdf`: 53 pp, no errors, no undefined references, no overfull boxes.
+On 2026-12-02 the Writing department moved to the project PC, after Owls went down. Each change below was ordered or approved by HQ. Every paper commit rebuilt `paper/main.pdf` with no errors, no undefined references and no overfull boxes: 53 pp until 0f03379, 54 pp after it.
 
 ## Build on the PC
 
@@ -16,12 +16,15 @@ MiKTeX builds the paper once the `bbold` font is fixed at 10.95 and 14.4 pt. The
 | 15c297f | Theory's wording (HQ items i and ii). §3.4: b₀ is fixed per experiment, not selected. Appendix B: f̄ is large for Beta noise at τ = 0.05 |
 | 2099a74 | HQ rulings F1, F3 and F4 (findings from the re-read of §4 and Appendices C–E). F1: the 1.22 claim is scoped to the five levels 0.05, 0.25, 0.50, 0.75 and 0.95, because Table 3 gives 1.25–1.26 at τ = 0.90/0.93. F3: Algorithm 1 adapts δ only for t > H, as the code does (`method/individual/Individual_Sampler_PMALA_Augmented.R` line 498). F4: the §4.3 pointer now goes to C.7, and the Appendix D captions are fixed. The W-04 log typo is fixed |
 | f8407f7 | F2: §4.1 states the replication counts. Interior: 100 per configuration, all used for Bayesian-PMALA. Extreme: 100 for every method |
+| 98c6baa | Astra audit (`hq/audit_2026-12-02/astra.md`), approved factual fixes. The joint sampler beats the individual one in 35 of 36 extreme configurations; VS/Beta/0.99 is a display tie only. At τ = 0.96–0.99 the column labeled ADMM is solved as a linear program with PIQP |
+| 6b1a10e | Appendix C.5: containment (Roberts–Rosenthal) is assumed and not verified (Theory C1). Engineering confirmed that every published run used adapt_all = TRUE. PIQP citation `schwan2023piqp`, verified |
+| 0f03379 | Theory's Table 7 / Appendix B package (Astra finding 7): four f̄ cells now hold the analytic suprema, rounded up; the table is relabeled as grid estimates; analytic admissibility; wording on Assumption B, exclusions, the good-data event and V*. §3.4: the law-of-large-numbers condition for σ. The paper is now 54 pp |
 
 **Checks that found no discrepancy.**
 - Every prose number in §4 and Appendices C–E against its table, and the settings against Table C.6. Checked by hand from the `.tex` files.
 - The Lean corrections C-01 to C-11 are in `appendix_theory.tex`.
 - The statements of Theorems 1 and 2 match `theory/THEOREM_INDEX.md`.
-- `writing/W09_Thm1_Guide` is still in step: Section 3 and Appendices A and B are unchanged since 9ed57f5.
+- `writing/W09_Thm1_Guide`: its statements are still in step, since Theorems 1–2 and Appendix A are unchanged. Its paraphrase of §3.4 was updated after 0f03379, and the PDF was rebuilt.
 
 ## Open
 
@@ -30,9 +33,10 @@ MiKTeX builds the paper once the `bbold` font is fixed at 10.95 and 14.4 pt. The
   - W-04 #26: one sentence linking the two σ conditionals;
   - W-04 #28: the data model is displayed twice;
   - W-04 #29: the title, keywords and table of contents.
-- **Astra's number audit** (HQ adviser): its findings are routed through HQ.
+- **Astra's audit** (HQ adviser): HQ is holding the rest of action 4 (qualifying the 1.22 headline, SPod diagnostic magnitudes, air tuning disclosure) until the cap diagnostic and the rerun decision. Expect possible rewrites of §4.3, §4.4 and the interior S discussion.
+- **PIQP scope.** The solver for the τ = 0.90/0.93 rows labeled ADMM is not yet confirmed (Engineering). Once it is, the sentence widens to all six levels.
 - **T-11 (random λ)** stays out of the paper until a clean review round. Theory notes that the pre-review `prop:fg` sits uneasily with §3.4's remark on b₀; Theory will route it through HQ if R1 confirms it.
-- **Optional, HQ's call.** Engineering can rerun the timed-out ADMM fit (about 20 or more minutes on 1 core) to bring τ = 0.05 to n = 100.
+- **ADMM rerun.** HQ approved rerunning the timed-out ADMM fit (NOTS job 3037628). Once the n = 100 numbers land, the "99 replications" sentence in §4.3 is replaced, on HQ's instruction.
 - **Engineering items:**
   - five `nile_*` figures in `paper/figures/` are not included anywhere;
   - `applications/README.md` and `experiments/README.md` still say `spod_*` has no generator;
