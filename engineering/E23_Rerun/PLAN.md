@@ -36,6 +36,15 @@ HQ has decided the sampler version: the cap fix is IN, and δ is frozen after bu
   - **SPod re-cost (row 7).** Theory expects q ≈ 216 at n = 8,640. That is 176 lines over the 40 in the earlier estimate, at about 54 s per line per 30k sweeps (scaled linearly in n from n = 4000), so about +2.6 core-h per chain. Estimate: about 3.9 core-h per chain instead of 1.3, so about 115 core-h for 30 chains, or about 47 for 12 (3 τ × 4). This is extrapolated and must be confirmed by a one-chain pilot. Also measure the one-time line basis: `line_basis` does a dense `eigen` of D′D, which at n = 8,640 means 8,640² matrices (about 0.6 GB each) and an O(n³) decomposition. Expect several GB and possibly tens of minutes. A partial or banded eigensolver for the q smallest eigenvectors would remove that cost, if the pilot shows it matters.
   - Not yet ported to the joint sampler. Row 3 needs the cap-fix port first (prerequisite 2), then the rule.
   - Not a launch: E-23 and SPod each need their own plan and HQ's go.
+  - SPod plan, per HQ: replace the dense `eigen` with a partial eigensolver that finds only the q smallest eigenvectors of D′D (Lanczos or shift-invert, using the banded structure), and measure it in the SPod pilot.
+- **E1 rulings (OWNER_RULES E25, HQ, 2026-12-02; `engineering/E21_Hier_Lambda/results/E1_m1_m2_jobs3044031-3044174.log`, Theory 9a0c66e).**
+  - M2 is not adopted. Learned-λ arms keep the current kernel, and asis_q stays "fixed".
+  - M1 is available for DET/DETo but is not the default.
+  - No fixed-λ result at n ≥ 4000 from the current sampler may be used. At DET VS n = 4000 (λ = n^2.5), the current kernel does not mix: U ESS 1.5, R̂ 2.3.
+  - No E-23 or SPod row uses DET or DETo, at any n.
+  - **Deferred prerequisite.** If a slope campaign at n ≥ 2000 ever includes DET, first run Theory's DET q diagnostic: DET VS n = 4000, M1 on, q ∈ {5, 8, 40}, 2 chains each. q = 5 is reusable from E1. The 4 new tasks were quoted at about 2.2 core-h (2.6 with margin).
+    - Caveat: DET at n = 2000 has the same exposure. There K = n^{1/6} ≈ 3.5, so the rule gives q = 4.
+    - Nothing to run now.
 
 Sources: HQ requests of 2026-12-02; Adviser F audit `hq/audit_2026-12-02/fable.md` §8; Adviser A audit `hq/audit_2026-12-02/astra.md`, findings 1–9 and the ranked plan; Engineering measurements E-14, E-15, E-18, and the E-21 cap diagnostic (`engineering/E21_Hier_Lambda/results/`).
 
