@@ -69,3 +69,11 @@ This file records Theory's statement-level sign-offs on Engineering prototype co
   - **Far-breakpoint regression:** the patched kernel matches the exact interval probabilities. The old formula fails it: 0.226 against an exact 0.150 for P(t < −2).
   - **v1 posterior-mean states:** 0 of 23,100 paired draws differ.
   - **Verdict.** The fix is confirmed numerically, and the G1, G2 and cap-fix sign-offs stand unchanged.
+- **H03 rerun for G1/P4** (ED, job 3051904; `engineering/E_T21_Proto/P4/LOG.md`, 07ab6bd).
+  - **Reference.** The sampler-level test now uses a direct accept–reject reference: exact iid draws, about 1.05M per regime, on the H01-patched kernel. It replaces the IS reference, which had infinite variance.
+  - **Results.** All 3 pre-registered checks pass:
+    - floor binding, correct kernel: z ≤ 2.53, with λ ≥ ℓ_n throughout;
+    - floor binding, WRONG unfloored-ASIS control: min λ/ℓ_n = 0.153 and z between 57 and 65, so it fails as required;
+    - floor free, correct kernel: z ≤ 1.70.
+  - **The earlier IS reference agrees with the exact one** (E λ 4.558 against 4.553).
+  - **Verdict.** The G1 test record is now calibrated, and the sign-off stands.
