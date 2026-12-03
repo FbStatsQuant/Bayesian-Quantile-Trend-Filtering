@@ -1380,7 +1380,8 @@ test_floor <- function() {
   cat("test 11 passed\n")
 }
 
-# E-T21 test 14 (P3 lead, 12-03): the two-level Gamma with the floor on the JOINT law (WRITEUP tab:sampler row P3, remark (ii)):
+# E-T21 test 14 (P3 lead, 12-03; v2 reference after Astra-H H02): the two-level Gamma with the floor on the JOINT law (WRITEUP tab:sampler
+# row P3, remark (ii)):
 #   p(b, lambda) ∝ b^(a + alpha - 1) e^(-b (beta + lambda)) lambda^(a - 1) 1{lambda >= ell}, so b | lambda ~ Gamma(a + alpha, beta + lambda)
 #   (unchanged) and lambda | b, theta ~ Gamma(a + m, b + U) on [ell, Inf), U = ||D theta||_1; the lambda marginal is beta-prime on [ell, Inf).
 # WRONG controls (each must fail where the floor binds): (1) the lambda block untruncated; (2) the ASIS move ignoring the floor; (3) the
@@ -1389,26 +1390,45 @@ test_floor <- function() {
 # MH from Gamma(a + alpha, beta + lambda) with acceptance Q(a, b ell) / Q(a, b' ell). Where the floor is free (P(lambda < ell) ~ 0) the
 # three laws coincide, so the controls must PASS there: that shows their failure where it binds is the floor's doing.
 #   (a) prior only (no data): (lambda, b) Gibbs; lambda / (beta + lambda) must be Beta(a, alpha) truncated to [ell / (beta + ell), 1]. KS.
-#   (b) (theta, lambda, b) Gibbs + ASIS (b held, eta >= log ell), n = 4, k = 0, fixed (z, sigma), against importance sampling of the
-#       lambda-integrated target with the exact Gaussian factor N(r, 1/a) for theta and Gamma(a + alpha, beta) for b as the proposal;
-#       weight (b + U)^-(a + m) Q(a + m, (b + U) ell). Binding regime: ell at the posterior median of lambda under the UNfloored law.
-#       Free regime: ell at 1e-3 of it.
-#   (c) the sampler itself, gibbs_pmala_aug(hyper = "p3", cap fix on, delta frozen), n = 4, k = 0, sigma learned (IG(5, 2)), against IS
-#       as in test 11(c) with b in the proposal; binding and free regimes; WRONG = test_asis_unfloored (binding regime).
+#   (b) (theta, lambda, b) Gibbs + ASIS (b held, eta >= log ell), n = 4, k = 0, fixed (z, sigma), against an EXACT accept-reject reference
+#       (Astra-H H02; replaces the importance-sampling reference, whose weights have infinite variance near b + U = 0): propose (lambda, b)
+#       from the jointly floored prior (lambda / (beta + lambda) from the truncated Beta by inverse CDF on the log upper tail, then
+#       b | lambda), the n - 1 differences iid Laplace(lambda) (k = 0: lambda^m e^(-lambda U) is their joint density up to 2^m), theta_1 from
+#       its own Gaussian factor N(r_1, 1 / a_1); accept with prob exp(-sum_{i >= 2} a_i (theta_i - r_i)^2 / 2) <= 1. Accepted draws are iid
+#       from the target, so the reference standard errors are sd / sqrt(N) (sd of the sd from the 4th central moment).
+#       Binding regime: ell at the posterior median of lambda under the UNfloored law (from an unfloored accept-reject run). Free: 1e-3 of it.
+#   (c) the sampler itself, gibbs_pmala_aug(hyper = "p3", cap fix on, delta frozen), n = 4, k = 0, sigma learned (IG(as, bs)), against the
+#       accept-reject reference of the z-marginal (ALD) target: sigma ~ IG(as + n - 1, bs), theta_1 = y_1 - eps with eps ~ ALD(0, sigma, tau),
+#       (lambda, b) and the differences as in (b); accept with prob exp(-sum_{i >= 2} rho_tau(y_i - theta_i) / sigma) <= 1 (the sigma^-(n-1)
+#       of the remaining ALD normalisers is absorbed by the IG proposal). Binding and free regimes; WRONG = test_asis_unfloored (binding).
 test_p3 <- function() {
   RNGkind("Mersenne-Twister", "Inversion", "Rejection")
   bm_se <- function(v, nb = 50) { b <- floor(length(v) / nb); sd(colMeans(matrix(v[1:(b * nb)], b, nb))) / sqrt(nb) }
   lQ <- function(s, x) pgamma(x, s, lower.tail = FALSE, log.p = TRUE)          # log Q(s, x)
   b_wrong <- function(b, lam, a, al, be, ell) {                                  # WRONG 3: b | lambda under the "truncate lambda | b" law
     b1 <- rgamma(1, a + al, be + lam); if (log(runif(1)) < lQ(a, b * ell) - lQ(a, b1 * ell)) b1 else b }
-  is_ref <- function(G, lw) { w <- exp(lw - max(lw)); w <- w / sum(w); m <- colSums(G * w); C <- G - rep(m, each = nrow(G)); v <- colSums(C^2 * w)
-    list(m = m, s = sqrt(v), se_m = sqrt(colSums(w^2 * C^2)), se_s = sqrt(colSums(w^2 * (C^2 - rep(v, each = nrow(G)))^2)) / (2 * sqrt(v)), ess = 1 / sum(w^2), w = w) }
-  wmean <- function(w, f) { mu <- sum(w * f); c(mu, sqrt(sum(w^2 * (f - mu)^2))) }  # IS mean and its standard error
+  rbp_floor <- function(N, a, al, be, ell) {                                      # (lambda, b) from the jointly floored prior, exact
+    lp0 <- pbeta(ell / (be + ell), a, al, lower.tail = FALSE, log.p = TRUE)
+    u <- qbeta(lp0 + log(runif(N)), a, al, lower.tail = FALSE, log.p = TRUE); lam <- be * u / (1 - u)
+    list(lam = lam, b = rgamma(N, a + al, be + lam)) }
+  rtheta <- function(N, th1, lam, nn) {                                           # k = 0: theta_1, then iid Laplace(lambda) differences
+    TH <- matrix(th1, N, nn)
+    for (j in 2:nn) TH[, j] <- TH[, j - 1] + rexp(N, lam) * ifelse(runif(N) < 0.5, -1, 1)
+    TH }
+  ar_ref <- function(gen, need = 200000L, batch = 1000000L, max_prop = 3e8) {    # accept-reject: iid draws from the target
+    out <- list(); nacc <- 0; nprop <- 0
+    while (nacc < need) { x <- gen(batch); keep <- log(runif(batch)) < x$logacc
+      out[[length(out) + 1L]] <- x$draws[keep, , drop = FALSE]; nacc <- nacc + sum(keep); nprop <- nprop + batch
+      if (nprop >= max_prop) stop(sprintf("test 14: accept-reject acceptance too low (%d of %.0f)", nacc, nprop)) }
+    D <- do.call(rbind, out); m <- colMeans(D); C <- D - rep(m, each = nrow(D)); s <- sqrt(colMeans(C^2))
+    list(D = D, acc = nacc / nprop, N = nrow(D), m = m, s = s, se_m = s / sqrt(nrow(D)),
+         se_s = sqrt(apply(C^2, 2, var) / nrow(D)) / (2 * s)) }
+  sub_ref <- function(ref, j) list(m = ref$m[j], s = ref$s[j], se_m = ref$se_m[j], se_s = ref$se_s[j])
   zsf <- function(S, ref) { m1 <- colMeans(S); se1 <- apply(S, 2, bm_se); s1 <- apply(S, 2, sd)
     se_s1 <- apply(S, 2, function(v) bm_se((v - mean(v))^2)) / (2 * s1)
     c(mean = max(abs(m1 - ref$m) / sqrt(se1^2 + ref$se_m^2)), sd = max(abs(s1 - ref$s) / sqrt(se_s1^2 + ref$se_s^2))) }
   zsc <- function(v, mu_se) abs(mean(v) - mu_se[1]) / sqrt(bm_se(v)^2 + mu_se[2]^2)
-  cat("== test 14 (E-T21 P3): two-level Gamma, floor on the JOINT law -- prior-only Gibbs vs truncated Beta; (theta, lambda, b) Gibbs + ASIS vs IS; sampler (p3) vs IS ==\n")
+  cat("== test 14 (E-T21 P3): two-level Gamma, floor on the JOINT law -- prior-only Gibbs vs truncated Beta; (theta, lambda, b) Gibbs + ASIS vs an exact accept-reject reference; sampler (p3) vs accept-reject ==\n")
 
   # (a) prior only: (a, alpha, beta) = (2, 3, 5); binding ell at the unfloored prior median of lambda, free ell at 1e-3 of it
   ah <- 2; al <- 3; be <- 5; u_med <- qbeta(0.5, ah, al); ell_b <- be * u_med / (1 - u_med)
@@ -1429,19 +1449,16 @@ test_p3 <- function() {
   # (b) (theta, lambda, b) chain, n = 4, k = 0, fixed (z, sigma); (a, alpha, beta) = (2, 5, 5) as test 7(b) (E lambda finite)
   set.seed(142); nn <- 4; ord <- 0L; mm <- nn - 1; a0_ <- 2; al <- 5; be <- 5; sg <- 0.5; tt <- 0.3; cst <- ald_const(tt); sh <- mm + a0_
   yy <- cumsum(rnorm(nn, 0, 0.3)); zz <- rexp(nn, 1 / sg); a <- 1 / (cst$t2 * sg * zz); r <- yy - cst$psi * zz
-  Nis <- 4e6; set.seed(143)
-  G <- matrix(rnorm(Nis * nn), Nis, nn) * rep(1 / sqrt(a), each = Nis) + rep(r, each = Nis); SDg <- rowSums(abs(G[, -1] - G[, -nn]))
-  Bg <- rgamma(Nis, a0_ + al, be)
-  lw0 <- -sh * log(Bg + SDg); w0 <- exp(lw0 - max(lw0)); w0 <- w0 / sum(w0)    # UNfloored (gamma_rate) posterior
-  ell_med <- uniroot(function(l) sum(w0 * pgamma(l, sh, Bg + SDg)) - 0.5, c(1e-6, 1e4), tol = 1e-10)$root; rm(lw0)
+  gen_b <- function(ell) function(N) { pr <- rbp_floor(N, a0_, al, be, ell); TH <- rtheta(N, r[1] + rnorm(N) / sqrt(a[1]), pr$lam, nn)
+    list(draws = cbind(TH, pr$lam, pr$b), logacc = -colSums(t((TH[, -1, drop = FALSE] - rep(r[-1], each = N))^2) * a[-1]) / 2) }
+  set.seed(143); ref0 <- ar_ref(gen_b(0)); ell_med <- median(ref0$D[, nn + 1L])    # UNfloored posterior median of lambda
   P1 <- asis_projector(nn, ord + 1L, ord); M2 <- 80000L
   for (rg in list(list(lab = "binding", ell = ell_med), list(lab = "free", ell = 1e-3 * ell_med))) {
-    ell <- rg$ell; p_bind <- sum(w0 * pgamma(ell, sh, Bg + SDg))
-    ref <- is_ref(G, -sh * log(Bg + SDg) + lQ(sh, (Bg + SDg) * ell))
-    fl <- sh / (Bg + SDg) * exp(lQ(sh + 1, (Bg + SDg) * ell) - lQ(sh, (Bg + SDg) * ell))
-    lam_ex <- wmean(ref$w, fl); b_ex <- wmean(ref$w, Bg)
-    cat(sprintf("   (b) %-7s ell = %.4g | untruncated P(lambda < ell) = %.3g | reference E lambda %.4f (se %.4f), E b %.4f (se %.4f), IS ESS %.0f\n",
-                rg$lab, ell, p_bind, lam_ex[1], lam_ex[2], b_ex[1], b_ex[2], ref$ess))
+    ell <- rg$ell; p_bind <- mean(ref0$D[, nn + 1L] < ell); set.seed(143 + (rg$lab == "free")); ref <- ar_ref(gen_b(ell))
+    lam_ex <- c(ref$m[nn + 1L], ref$se_m[nn + 1L]); b_ex <- c(ref$m[nn + 2L], ref$se_m[nn + 2L]); rth <- sub_ref(ref, 1:nn)
+    stopifnot(min(ref$D[, nn + 1L]) >= ell)
+    cat(sprintf("   (b) %-7s ell = %.4g | unfloored P(lambda < ell) = %.3g | accept-reject: %d iid draws, acceptance %.3f | reference E lambda %.4f (se %.4f), E b %.4f (se %.4f)\n",
+                rg$lab, ell, p_bind, ref$N, ref$acc, lam_ex[1], lam_ex[2], b_ex[1], b_ex[2]))
     for (variant in c("block only", "ASIS only", "block + ASIS", "WRONG untruncated lambda", "WRONG ASIS unfloored", "WRONG truncate lambda | b")) {
       set.seed(144); th <- r; lam <- ell * 1.5; bb <- 1; S <- matrix(NA, M2, nn); L <- B <- Lb <- numeric(M2)
       use_blk <- variant != "ASIS only"; use_asis <- variant != "block only"; blk_trunc <- variant != "WRONG untruncated lambda"
@@ -1454,29 +1471,24 @@ test_p3 <- function() {
         bb <- if (wrong_b) b_wrong(bb, lam, a0_, al, be, ell) else draw_b_hyper(lam, a0_, al, be)
         S[i, ] <- th; L[i] <- lam; B[i] <- bb }
       keep <- -(1:5000); L1 <- L[keep]; B1 <- B[keep]; mn <- min(L1, Lb[keep])
-      z <- c(zsf(S[keep, ], ref), lam = zsc(L1, lam_ex), b = zsc(B1, b_ex))
+      z <- c(zsf(S[keep, ], rth), lam = zsc(L1, lam_ex), b = zsc(B1, b_ex))
       cat(sprintf("   (b) %-7s %-26s | min lambda / ell %.4f | at-floor share %.3f | max |mean z| %.2f | max |sd z| %.2f | E lambda %.4f vs %.4f (z %.2f) | E b %.4f vs %.4f (z %.2f)\n",
                   rg$lab, variant, mn / ell, mean(L1 < ell * 1.01), z[1], z[2], mean(L1), lam_ex[1], z[3], mean(B1), b_ex[1], z[4]))
       if (!startsWith(variant, "WRONG") || rg$lab == "free") stopifnot(mn >= ell || rg$lab == "free", max(z) < 4)
       else stopifnot(max(z) > 8 || mn < ell) } }
-  rm(G, SDg, Bg, w0, fl)
 
   # (c) the sampler, hyper = "p3", sigma learned (IG(as_s, bs_s)), cap fix on, delta frozen; (a0, alpha, beta) = (2, 5, 5), b starts at b0 = 1
   set.seed(145); nn <- 4; ord <- 0L; mm <- nn - 1; tt <- 0.3; as_s <- 5; bs_s <- 2; a0_ <- 2; al <- 5; be <- 5; sh <- mm + a0_
   yy <- cumsum(rnorm(nn, 0, 0.5))
-  Nis <- 4e6; nu <- 3; Sig <- 0.49 * diag(nn) + 1; Rs <- chol(Sig); Si <- chol2inv(Rs); set.seed(146)
-  Tn <- (matrix(rnorm(Nis * nn), Nis, nn) %*% Rs) / sqrt(rchisq(Nis, nu) / nu); G <- rep(yy, each = Nis) + Tn
-  lq <- -((nu + nn) / 2) * log1p(rowSums((Tn %*% Si) * Tn) / nu); rm(Tn)
-  rs <- rowSums(rho_tau(rep(yy, each = Nis) - G, tt)); SDg <- rowSums(abs(G[, -1] - G[, -nn])); Bg <- rgamma(Nis, a0_ + al, be)
-  lw0 <- -(nn + as_s) * log(bs_s + rs) - sh * log(Bg + SDg) - lq; w0 <- exp(lw0 - max(lw0)); w0 <- w0 / sum(w0); rm(lw0)
-  ell_med <- uniroot(function(l) sum(w0 * pgamma(l, sh, Bg + SDg)) - 0.5, c(1e-6, 1e4), tol = 1e-10)$root
-  fs <- (bs_s + rs) / (nn + as_s - 1)
+  gen_c <- function(ell) function(N) { pr <- rbp_floor(N, a0_, al, be, ell); sig <- 1 / rgamma(N, as_s + nn - 1, bs_s)
+    eps <- sig * (rexp(N) / tt - rexp(N) / (1 - tt)); TH <- rtheta(N, yy[1] - eps, pr$lam, nn)   # eps ~ ALD(0, sigma, tau)
+    list(draws = cbind(TH, pr$lam, pr$b, sig), logacc = -rowSums(rho_tau(rep(yy[-1], each = N) - TH[, -1, drop = FALSE], tt)) / sig) }
+  set.seed(146); ref0 <- ar_ref(gen_c(0)); ell_med <- median(ref0$D[, nn + 1L])
   for (cs in list(list(lab = "binding", ell = ell_med, wrong = FALSE), list(lab = "binding", ell = ell_med, wrong = TRUE),
                   list(lab = "free", ell = 1e-3 * ell_med, wrong = FALSE))) {
-    ell <- cs$ell; kap <- ell / nn^(ord + 0.5); p_bind <- sum(w0 * pgamma(ell, sh, Bg + SDg))
-    ref <- is_ref(G, -(nn + as_s) * log(bs_s + rs) - sh * log(Bg + SDg) + lQ(sh, (Bg + SDg) * ell) - lq)
-    fl <- sh / (Bg + SDg) * exp(lQ(sh + 1, (Bg + SDg) * ell) - lQ(sh, (Bg + SDg) * ell))
-    lam_ex <- wmean(ref$w, fl); b_ex <- wmean(ref$w, Bg); sig_ex <- wmean(ref$w, fs); rm(fl)
+    ell <- cs$ell; kap <- ell / nn^(ord + 0.5); p_bind <- mean(ref0$D[, nn + 1L] < ell)
+    set.seed(146 + (cs$lab == "free")); ref <- ar_ref(gen_c(ell)); stopifnot(min(ref$D[, nn + 1L]) >= ell)
+    lam_ex <- c(ref$m[nn + 1L], ref$se_m[nn + 1L]); b_ex <- c(ref$m[nn + 2L], ref$se_m[nn + 2L]); sig_ex <- c(ref$m[nn + 3L], ref$se_m[nn + 3L])
     set.seed(147); Mg <- 200000L
     fit <- gibbs_pmala_aug(yy, tt, ord, a0_, 1, as_s, bs_s, Mg, 5000L, delta_init, NULL, adapt_target, adapt_gain, adapt_kappa, delta_bounds, tf_control,
                            metric = "curv", iters = 300L, init = "y", warm = 0L, prior_scale = "none", kappa = 3, asis = TRUE, asis_q = "poly",
@@ -1484,12 +1496,11 @@ test_p3 <- function() {
                            floor_kappa = kap, test_asis_unfloored = cs$wrong)
     stopifnot(isTRUE(all.equal(fit$p4_floor, ell)), isTRUE(all.equal(fit$floor_kappa, kap)), fit$hyper == "p3")
     post <- 5001:Mg; Lg <- fit$lambda[post]; Bgc <- fit$b[post]; Sgc <- fit$sigma[post]
-    z <- c(zsf(fit$theta, ref), lam = zsc(Lg, lam_ex), b = zsc(Bgc, b_ex), sig = zsc(Sgc, sig_ex))
-    cat(sprintf("   (c) gibbs_pmala_aug(hyper = \"p3\"), n = 4, %-7s ell = %.4g (P untrunc < ell %.3g): %-20s | IS ESS %.0f | acc %.2f | min lambda / ell %.4f | at-floor %.3f | max |mean z| %.2f | max |sd z| %.2f | E lambda %.4f vs %.4f (z %.2f) | E b %.4f vs %.4f (z %.2f) | E sigma %.4f vs %.4f (z %.2f)\n",
-                cs$lab, ell, p_bind, if (cs$wrong) "WRONG ASIS unfloored" else "correct", ref$ess, fit$acc_post, min(Lg) / ell, mean(Lg < 1.01 * ell),
+    z <- c(zsf(fit$theta, sub_ref(ref, 1:nn)), lam = zsc(Lg, lam_ex), b = zsc(Bgc, b_ex), sig = zsc(Sgc, sig_ex))
+    cat(sprintf("   (c) gibbs_pmala_aug(hyper = \"p3\"), n = 4, %-7s ell = %.4g (unfloored P(lambda < ell) %.3g): %-20s | accept-reject %d iid, acceptance %.3f | acc %.2f | min lambda / ell %.4f | at-floor %.3f | max |mean z| %.2f | max |sd z| %.2f | E lambda %.4f vs %.4f (z %.2f) | E b %.4f vs %.4f (z %.2f) | E sigma %.4f vs %.4f (z %.2f)\n",
+                cs$lab, ell, p_bind, if (cs$wrong) "WRONG ASIS unfloored" else "correct", ref$N, ref$acc, fit$acc_post, min(Lg) / ell, mean(Lg < 1.01 * ell),
                 z[1], z[2], mean(Lg), lam_ex[1], z[3], mean(Bgc), b_ex[1], z[4], mean(Sgc), sig_ex[1], z[5]))
     if (!cs$wrong) stopifnot(cs$lab == "free" || min(fit$lambda) >= ell, max(z) < 4) else stopifnot(max(z) > 8 || min(Lg) < ell) }
-  rm(G, rs, SDg, Bg, w0, lq, fs)
   cat("test 14 passed\n")
 }
 
