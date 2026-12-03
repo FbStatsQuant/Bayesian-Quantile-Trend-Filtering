@@ -163,3 +163,9 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Defer:** the X5 arbitrary-fraction generalisation and the X12 every-H coverage.
   - **Extras beyond the fixes, both sides:** listed by Sol.
 - **R2 merge sent** to the standing Fable proposer with `rounds/R2/MERGE_TASK.md` and `MERGE_NOTES.md` items 1–3.
+- **R2 merge in** (standing Fable proposer). `rounds/R2/merged.{tex,pdf}` (31 pp, sheet on p. 1) and `unification.md`.
+  - **Kept** (fix-introduced): Lemma 2(f), Lemma R2.1, Prop. 16(b)(f), Prop. R2.2, Prop. R2.3, the X2 early branch, α = 1, and the X18 sketch (unchecked, not claimed).
+  - **Deferred.** Seven items in §13, unreviewed and not claimed.
+  - **X1.** The convention is t_n ∈ [0, ∞).
+  - **D4.** HQ's learned-σ clause is quoted verbatim.
+  - **Scope.** The changed line ranges are in unification §4, and they define the R2 council's scope.
