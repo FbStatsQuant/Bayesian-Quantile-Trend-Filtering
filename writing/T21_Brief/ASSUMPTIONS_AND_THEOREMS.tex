@@ -1,0 +1,231 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Roman{theorem}}
+
+% macros copied from theory/T21_Natural_Prior/rounds/R1/merged.tex
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pr}{\mathbb{P}}
+\newcommand{\fl}{\underline f}
+\newcommand{\fu}{\overline f}
+\newcommand{\Vb}{\overline V}
+\newcommand{\Vs}{V^*}
+\newcommand{\ts}{\theta^*}
+\newcommand{\Nl}{N_\lambda}
+\newcommand{\elln}{\ell_n}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Gam}{\mathrm{Gamma}}
+\newcommand{\De}{\Delta_n^2(\theta-\ts)}
+\newcommand{\Qs}{Q_*}
+\newcommand{\at}{a_\tau}
+\newcommand{\dn}{d_n}
+\newcommand{\PROVED}{\textbf{PROVED}}
+\newcommand{\FALSE}{\textbf{FALSE}}
+\newcommand{\OPEN}{\textbf{OPEN}}
+\newcommand{\EXI}{\textsc{existing}}
+\newcommand{\NEW}{\textsc{new}}
+\newcommand{\LzS}{$\Lambda3\mathrm S$}
+\newcommand{\LzH}{$\Lambda3\mathrm H$}
+\newcommand{\Tc}{\textup{(T)}}
+\newcommand{\tl}[1]{\texttt{#1}}
+% local
+\newcommand{\cond}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\newcommand{\means}{\par\noindent\emph{Meaning.}\enspace}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-1.6ex plus -.4ex}{.8ex}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.2ex plus -.3ex}{.5ex}{\normalfont\normalsize\bfseries}}
+\g@addto@macro\normalsize{\abovedisplayskip=5pt plus 2pt minus 2pt \belowdisplayskip=5pt plus 2pt minus 2pt \abovedisplayshortskip=2pt plus 1pt \belowdisplayshortskip=4pt plus 1pt minus 1pt}
+\makeatother
+\setlength{\parskip}{0pt plus 1pt}
+\emergencystretch=3em
+
+\begin{document}
+
+\begin{center}\vspace*{-1.5\baselineskip}
+{\Large\textbf{The T21 natural-prior result: assumptions and theorems}}\\[2pt]
+{\small Brief for Felipe \enspace$\cdot$\enspace Writing Department \enspace$\cdot$\enspace 2026-12-03}
+\end{center}
+
+\noindent\textbf{What this is.} The two theorems on priors for the penalty $\lambda$, and every assumption they use. \textbf{Source.} The T21 round-1 merged document (\tl{rounds/R1/merged.tex}), with the wording corrections ordered by the round-1 judge (\tl{rulings.md}, fixes X1--X18). Round 2 is still writing those corrections into the theory document.
+\textbf{Status.} Theorem~I (hard floor) is \PROVED\ in T-11 and restated here: \EXI. Theorem~II (soft floor) is \NEW, \PROVED\ and council-checked, at a \emph{fixed} scale $\sigma$ only.
+
+\section{Setting}\label{sec:setting}
+
+Fix a quantile level $\tau\in(0,1)$ and a working order $k\ge1$; put $r=k+1$ and let $n>r$. The observations $y_1,\dots,y_n$ are independent. $F_i$ is the distribution function of $y_i$, and $\ts_i$ is its $\tau$-quantile; the vector $\ts$ is the truth. $\E$ and $\pr$ always refer to the true law of $y$.
+
+\emph{Working likelihood.} The model gives $y_i$ the asymmetric Laplace density (ALD)
+\[
+\tau(1-\tau)\,\sigma_0^{-1}\exp\{-\rho_\tau(y_i-\theta_i)/\sigma_0\},\qquad \rho_\tau(u)=u\,(\tau-\ind\{u<0\}),
+\]
+where $\rho_\tau$ is the check loss and $\sigma_0>0$ is a fixed scale. This is a working likelihood only. It is not the law of the data: the data are never assumed to be ALD.
+
+\emph{Prior on $\theta$ given the penalty.} $D$ is the forward difference matrix of order $r$ on the equally spaced grid. Given the raw penalty $\lambda_{\rm raw}>0$, the coordinates of $D\theta$ are independent Laplace with density $(\lambda_{\rm raw}/2)e^{-\lambda_{\rm raw}|u|}$, and the polynomial part of $\theta$ carries a flat measure. A large penalty forces smooth fits; a small one allows rough fits.
+
+\emph{Unit-scale coordinates.} Divide $y$, $\theta$ and $\ts$ by $\sigma_0$ and write $\lambda=\sigma_0\lambda_{\rm raw}$. All conditions and both theorems are stated in these coordinates. The prior under study, $G_n$, is the law of the unit-scale penalty $\lambda$. We write
+\[
+\Vs=n^{r-1}\|D\ts\|_1,\qquad \Delta_n^2(v)=\frac1n\sum_{i=1}^n\min\{|v_i|,v_i^2\},\qquad \elln=\kappa\,n^{r-1/2},\qquad \dn=n^{1/(2r)},
+\]
+\[
+p_n=G_n\bigl((0,\elln)\bigr),\qquad \Qs=\frac1{\sigma_0}\sum_{i=1}^n\rho_\tau(y_i-\ts_i),\qquad \at=\min(\tau,1-\tau).
+\]
+$\Vs$ measures the roughness of the truth at order $k$. $\Delta_n^2$ is the loss: quadratic for small errors, linear for large ones. $\elln$ is the \emph{floor}: penalties below it are ``sub-floor'', and $p_n$ is the prior mass there. $\Qs$ (written here in the original coordinates) is the check loss of the data at the truth, in units of $\sigma_0$. The target is the \emph{headline rate} $\dn/n=n^{-1+1/(2r)}$, the rate of the paper's Theorem~1. The constant $\kappa>0$ is fixed, and both theorems hold for every fixed $\kappa$. The product default is $\kappa=10^{-4}$, set on the raw penalty (judge's ruling Q5); at a fixed $\sigma_0$ this is the same prior with unit-scale constant $\sigma_0\cdot10^{-4}$.
+
+\section{The assumptions}\label{sec:ass}
+
+\subsection{On the noise and on the truth}
+
+\cond{Assumptions A and B (local bounds near the quantile).} There are fixed constants $L>0$, $\fl>0$ and $\fu<\infty$ such that, for all $n$, all $i$ and all $|z|\le L$,
+\[
+\fl\,|z|\ \le\ \bigl|F_i(\ts_i+z)-F_i(\ts_i)\bigr|\ \le\ \fu\,|z| .
+\]
+A is the lower bound and B is the upper bound. Nothing else is assumed about the noise: no moment, no density, and no relation to the working likelihood.
+\means Within distance $L$ of its $\tau$-quantile, each distribution function rises at least linearly (A) and at most linearly (B: no atom at the quantile). Both conditions are local: they say nothing about the tails, so heavy-tailed noise is allowed. ``The A/B class'' is the set of laws that satisfy them with the same $(L,\fl,\fu)$; ``uniformly over A/B'' means one bound, with the same constants, for the whole class.
+
+\cond{The class of truths.} $\Vs\le\Vb$ for a fixed $\Vb<\infty$.
+\means The truth is smooth at the working order: its scaled differences of order $r$ have bounded total size. Both theorems are uniform over this class.
+
+\subsection{On the prior of the penalty}
+
+\cond{$\Lambda0$ (proper, data-free).} For every $n>r$, $G_n$ is a probability law on $(0,\infty)$ that does not depend on the data.
+\means $G_n$ may change with $n$ and $k$, but it never looks at $y$. The proof swaps integrals over $\lambda$ and over the data and uses Jensen's inequality under $G_n$; both steps need a data-free probability measure. Rescaling $y$ from the data would make the prior data-dependent and break $\Lambda0$.
+
+\cond{$\Lambda1$ (the window).} There are fixed $\kappa'\ge\kappa$, $B_1\ge0$ and $n_1$ such that for every $n\ge n_1$
+\[
+G_n\bigl([\elln,\ \kappa'n^{r-1/2}]\bigr)\ \ge\ \exp(-B_1\dn).
+\]
+\means The prior must not ignore the penalties of the right order, $n^{r-1/2}$. The demand is weak: the mass may be as small as $e^{-B_1n^{1/(2r)}}$. This is the only place where the prior enters a \emph{lower} bound: the posterior is a ratio, and the proof bounds its denominator (the total evidence) from below through the prior mass of this window. No claim is made that $\Lambda1$ is necessary.
+
+\cond{\LzH\ (hard floor).} $G_n((0,\elln))=0$ for every $n>r$; that is, $p_n=0$.
+
+\cond{\LzS$(H)$ (soft floor at level $H\in[0,\infty)$).} There are $C_R<\infty$ and $n_S$ such that for every $n\ge n_S$
+\[
+p_n\,\exp\bigl\{Hn+D_0\,\dn\bigr\}\ \le\ \frac{C_R}{\dn},\qquad D_0=B_1+4C_DC_1',
+\]
+where $\kappa'$ and $B_1$ are those of $\Lambda1$ and
+\[
+C_D=\tfrac54C_1+\tfrac32+C_{sb}\Bigl(1+\frac{\kappa'}{\kappa}\Bigr),\qquad C_1=\max\{\fu/2,\,1/L\},\qquad C_1'=\kappa'^{-1/r}+C_{bv}\Vb^2\kappa'^{\,2-1/r};
+\]
+$C_{sb}$, $C_{bv}$ depend only on $r$. The margins and $\Vb$ are the unit-scale ones, so $D_0$ also depends on $\sigma_0$.
+
+\cond{\LzS$^\infty$ (the default soft floor).} $-\log p_n/n\to\infty$, with $-\log0=\infty$.
+
+\smallskip\noindent\emph{How the three forms relate.}
+\begin{itemize}[leftmargin=1.5em,itemsep=0pt,topsep=2pt]
+\item \LzH\ implies \LzS$(H)$ for every $H$ (with $C_R=0$).
+\item If $p_n\le e^{-(H+\eta)n}$ for some $\eta>0$ and all large $n$, then \LzS$(H)$ holds (with $C_R=1/e$). More generally, $(-\log p_n-Hn)/\dn\to\infty$ implies \LzS$(H)$ with $C_R=1/e$. This last form can be checked from the prior alone (verified by the judge; round 2 adds it to the theory document).
+\item \LzS$(H)$ implies $\liminf_n(-\log p_n)/n\ge H$.
+\item \LzS$^\infty$ holds if and only if \LzS$(H)$ holds for every $H<\infty$ (with $C_R=1$ and $n_S=n_S(H)$).
+\end{itemize}
+
+\means \emph{Why a floor is needed: the evidence can be inflated.} The posterior of $\lambda$ is proportional to $G_n(d\lambda)\,\Nl(\R^n)$, where $\Nl(\R^n)$ is the evidence (marginal likelihood) of the data at penalty $\lambda$, relative to the truth. At a small penalty the prior lets $\theta$ follow the data, and the working likelihood rewards that. The reward is bounded as follows (Lemma~5 of the merged document): for every data vector and every $\lambda>0$,
+\[
+0<\Nl(\R^n)\ \le\ C_{ev}\,e^{\Qs},\qquad C_{ev}=r!\,V_r\,\at^{-r},
+\]
+with $V_r$ the volume of the unit ball of $\R^r$. Because the ALD is not the law of the data, nothing ties $\Qs$ to the working scale: A and B are local and do not control it. So the evidence at a small penalty can be inflated by a factor of up to $C_{ev}e^{\Qs}$, and $e^{\Qs}=e^{Hn}$ when the realised average check loss $\Qs/n$ is $H$. The inflation does occur: at the median (unit scale, zero truth), a step in T-11's proof of \tl{prop:C} shows that a window $[c,2c]$ of small constants collects evidence at least $e^{(1-2^{r+2}c)\Qs-Cn}$ times its prior mass ($C$ depends only on $c$ and $r$).
+
+\emph{What goes wrong without a floor} (T-11 \tl{prop:C}; all at $\tau=\frac12$, fixed unit scale, zero truth).
+\begin{itemize}[leftmargin=1.5em,itemsep=0pt,topsep=2pt]
+\item Part (b). For every constant $c>0$ there is one bounded noise law, satisfying A and B, on which \emph{every} prior with $\Lambda0$ and $G_n([c,2c])\ge e^{-o(n)}$ gives an inconsistent posterior: $\pr\bigl(\Pi(\Delta_n^2(\theta-\ts)\le\frac14\mid y)\le e^{-n/2}\bigr)\to1$. The usual unfloored priors are of this kind (Section~\ref{sec:table}).
+\item Part (c). If a posterior is consistent uniformly over the A/B class with margin constants $(1,\frac14,\frac14)$, then $G_n((0,a_r\log n])=0$ for all large $n$, where $a_r=2^{-(r+5)}/\log4$.
+\end{itemize}
+
+\emph{Hard and soft.} A hard floor removes the dangerous penalties, so A and B are enough. A soft floor leaves mass $p_n$ there, and $p_n$ must beat the inflation: \LzS$(H)$ asks that $p_ne^{Hn}$ be small (the terms $D_0\dn$ and $1/\dn$ are of lower order). The level $H$ comes from the noise, through \Tc\ below. Under \LzS$^\infty$ the mass $p_n$ beats $e^{Hn}$ for every $H$, so the prior contains no constant that refers to the noise.
+
+\emph{Sufficient, not necessary.} \LzS$(H)$ is a sufficient condition and is not claimed to be minimal: the proof drops a polynomial factor of order $\dn^{-r/2}$. A decay of $p_n$ at a prescribed floor is not necessary either. The judge's example: $G_n=\frac12\delta_{\elln/2}+\frac12\delta_{\elln}$ has $p_n=\frac12$ for every $n$ and still attains the headline rate uniformly over A/B (Theorem~I at floor constant $\kappa/2$). The level $n^{r-1/2}$ is itself only sufficient: for prior mass at orders between $\log n$ and $n^{r-1/2}$ nothing is proved (open problem O5).
+
+\subsection{The noise exceedance level \Tc, used only with a soft floor}
+
+\cond{\Tc$(H,t)$.} Let $H\in[0,\infty)$ and let $t=(t_n)_{n>r}$ be a sequence in $[0,1]$ with $t_n\to0$. A sequence of laws of $y$ satisfies \Tc$(H,t)$ at the fixed scale $\sigma_0$ if, for every $n>r$,
+\[
+\pr\Bigl(\sum_{i=1}^n\rho_\tau(y_i-\ts_i)>H\,\sigma_0\,n\Bigr)\ \le\ t_n ,\qquad\text{that is,}\qquad \pr(\Qs>Hn)\le t_n .
+\]
+The class A/B $\cap$ \Tc$(H,t)$ is the set of laws that satisfy A and B with the fixed margin constants and \Tc$(H,t)$, with the same $H$ and the same sequence $t$ for the whole class.
+\means The realised average check loss at the truth, in units of $\sigma_0$ (that is, $\Qs/n$), exceeds the level $H$ with probability at most $t_n$. $H$ has no units. \Tc\ bounds an exceedance probability, \emph{not a mean}: it can hold while the expected check loss is very large. $H$ depends on the noise and on $\sigma_0$: a $\sigma_0$ that is too small raises $H$, and a larger $\sigma_0$ lowers it. \Tc\ is not implied by A and B, which are local, and it does not ask the working likelihood to be correct.
+
+\noindent\emph{Why it is needed.} With a soft floor, the evidence of the sub-floor penalties is at most $p_nC_{ev}e^{\Qs}$. \Tc\ says that $\Qs\le Hn$ outside an event of probability at most $t_n$, and \LzS$(H)$ then pays the factor $e^{Hn}$. At $\tau=\frac12$, A and B alone are not enough for a prior with mass at or below $a_r\log n$ (\tl{prop:C}(c)). No claim is made that \Tc\ itself is necessary.
+
+\noindent\emph{Examples} (Lemma~4 of the merged document, with the judge's correction $t_n\le1$).
+\begin{itemize}[leftmargin=1.5em,itemsep=0pt,topsep=2pt]
+\item \emph{\textup{(M)} implies \Tc.} (M) is the condition of T-11's learned-scale corollary: $\pr\bigl(n^{-1}\sum_i\rho_\tau(y_i-\ts_i)>H_M\bigr)\le C_Hn^{-1/(2r)}$ for every $n$. Then \Tc$(H,t)$ holds at every fixed $\sigma_0$ with $H=H_M/\sigma_0$ and $t_n=\min\{1,C_H/\dn\}$.
+\item \emph{Bounded errors.} If $|y_i-\ts_i|\le U$ almost surely for all $i$ and $n$, then \Tc$(H,t)$ holds with $H=(1-\at)U/\sigma_0$ and $t_n=0$. A bounded law is never the ALD.
+\end{itemize}
+
+\subsection{What ``tuning-free'' and ``natural'' mean (plan item D4)}
+
+\emph{Tuning-free.} The prior is stated on the unit-scale penalty $\sigma_0\lambda_{\rm raw}$, or on $K(\lambda)=n\lambda^{-1/r}$. In those units it contains no constant that depends on the noise law or on $\Vs$. It may depend on $n$ and $k$ only through explicit, fixed, known functions, such as the scale $n^r$, the floor order $n^{r-1/2}$, or a shape like $n\log(en)$. Its default constants are fixed numbers, as $\kappa=10^{-4}$ is, and the user never sets them. The floor constant cannot be removed; it is accepted as a fixed default.
+\emph{Learned-$\sigma$ clause.} When $\sigma$ is learned there is no $\sigma_0$. The product then states its prior on the raw penalty, independent of $\sigma$: the only form a theorem covers. That theorem is T-11 \tl{cor:A1L}: with an inverse-gamma prior on $\sigma$ it covers the hard-floor priors (rows 1--4 of Table~1) under (M), with constants that depend on the $H$ of (M); it does not cover the soft-floor priors. $\kappa=10^{-4}$ applies to the raw penalty. HQ accepts this as a pragmatic gap between theory and practice (``type~1'') on two conditions: the units of $y$ are fixed by a convention that does not use the data, and the write-up says that the default is not unit-equivariant. A prior on $\psi=\sigma\lambda$ stays \OPEN.
+
+\emph{Natural.} A standard family, stated on $\sigma_0\lambda_{\rm raw}$ or on $K(\lambda)$, that can be read as a prior on the amount of smoothing, and that is conjugate or one-dimensional to sample.
+
+
+\section{The theorems}\label{sec:thm}
+
+\begin{theorem}[hard floor; \EXI, T-11 \tl{cor:A1}(a)]\label{thm:I}
+Fix $\tau$, $k\ge1$, the margin constants $(L,\fl,\fu)$, $\Vb$, $\sigma_0$ and $\kappa>0$, and work in the unit-scale coordinates. Let $G_n$ satisfy $\Lambda0$, \LzH\ and $\Lambda1$ with constants $(\kappa',B_1)$. Then there are $M$, $C_I$ and $n_I$ such that for every $n\ge n_I$, every law of the data that satisfies A and B, and every truth with $\Vs\le\Vb$,
+\[
+\E\,\Pi\bigl(\De>M\,n^{-1+1/(2r)}\bigm|y\bigr)\ \le\ C_I\,n^{-1/(2r)} .
+\]
+$M$, $C_I$ depend only on $(k,L,\fl,\fu,\Vb,\kappa,\kappa',B_1)$ in the unit-scale coordinates; $n_I$ may also depend on $n_1$.
+\end{theorem}
+
+\noindent\emph{Label.} \PROVED\ in T-11 v1; \EXI; the judge found the restatement faithful. \emph{Reading.} Apart from posterior mass that vanishes in expectation, $\theta$ is within $Mn^{-1+1/(2r)}$ of the truth in the loss $\Delta_n^2$. No moment or tail condition on the noise is used. The guarantee is asymptotic: with the constants of the proof, the onset $n_I$ is far above practical sample sizes at $\kappa=10^{-4}$.
+
+\begin{theorem}[soft floor; \NEW]\label{thm:II}
+Fix $\tau$, $k\ge1$, the margin constants $(L,\fl,\fu)$, $\Vb$, $\sigma_0$, $\kappa>0$ and $H\in[0,\infty)$, and work in the unit-scale coordinates. Let $G_n$ satisfy $\Lambda0$, $\Lambda1$ with constants $(\kappa',B_1,n_1)$, and \LzS$(H)$ with constants $(C_R,n_S)$ at the same $\kappa$, $\kappa'$, $B_1$. Let $M$ and $C_I$ be the constants of Theorem~\ref{thm:I} for $(\kappa,\kappa',B_1)$, and let
+\[
+C_-=\tfrac5{16}\,\kappa'^{1/r}+\frac{r!}{\at^{\,r}}\,C_R .
+\]
+Then there is $n_0$ such that for every $n\ge n_0$, every law of the data that satisfies A and B, and every truth with $\Vs\le\Vb$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item sub-floor penalties have small posterior probability:
+$\displaystyle\E\,\Pi(\lambda<\elln\mid y)\ \le\ C_-\,n^{-1/(2r)}+\pr(\Qs>Hn)$;
+\item the headline rate:
+$\displaystyle\E\,\Pi\bigl(\De>M\,n^{-1+1/(2r)}\bigm|y\bigr)\ \le\ (C_I+C_-)\,n^{-1/(2r)}+\pr(\Qs>Hn)$.
+\end{enumerate}
+\textup{(i)} \emph{Fixed-level form.} Uniformly over the class A/B $\cap$ \Tc$(H,t)$ and over $\Vs\le\Vb$, the right sides are at most $C_-n^{-1/(2r)}+t_n$ and $(C_I+C_-)n^{-1/(2r)}+t_n$. If $t_n\le C_T\,n^{-1/(2r)}$, the right side of \textup{(b)} is at most $(C_I+C_-+C_T)\,n^{-1/(2r)}$, the form of Theorem~\ref{thm:I}.
+
+\textup{(ii)} \emph{Default form.} If $G_n$ satisfies $\Lambda0$, $\Lambda1$ and \LzS$^\infty$, then \textup{(a)}, \textup{(b)} and \textup{(i)} hold for every $H\in[0,\infty)$ and every $t$, with $C_R=1$, the same $M$, $C_I$ and $C_-$ for all $H$, and an onset $n_0=n_0(H)$.
+
+$M$ and $C_I$ do not depend on $H$, on $t$ or on $p_n$; $C_-$ depends on the prior only through $\kappa'$ and $C_R$. The onset $n_0$ depends on the prior only through $(\kappa,\kappa',B_1,n_1,n_S)$, and on $H$ only through $n_S$. Under \LzH\ the statement is Theorem~\ref{thm:I}: then $\Pi(\lambda<\elln\mid y)=0$ and the term $\pr(\Qs>Hn)$ can be dropped. Form \textup{(ii)} is not uniform over $H$. At $\tau=\frac12$, for priors with $G_n((0,a_r\log n])>0$ infinitely often, it cannot be: such a posterior is not consistent uniformly over the A/B class with margins $(1,\frac14,\frac14)$.
+\end{theorem}
+
+\noindent\emph{Label.} \NEW, \PROVED, council-checked (all seven proof steps, by three reviewers and the judge); a statement at a fixed $\sigma_0$ only. \emph{Reading.} In form (ii) the prior contains no noise constant: one prior serves every $H$, and only the onset (the $n$ from which the bound holds) depends on $H$. \emph{Idea of the proof.} The posterior probability of a set is at most its probability under the prior conditioned on $\lambda\ge\elln$ (bounded by Theorem~I) plus the posterior mass below the floor (bounded by the evidence bound of Section~\ref{sec:ass}, \Tc\ and \LzS$(H)$).
+
+\section{Which priors are covered, and what is open}\label{sec:table}
+
+\noindent\textbf{Table 1.} All priors are laws for the unit-scale penalty, at a fixed $\sigma_0$. Here $a_n=n\log(en)$ and $\psi(\frac12)=\log2-\frac12>0.193$; ``TF'' is tuning-free and ``Nat.'' is natural (D4). All hyperparameters are fixed numbers. Every \NEW\ item in rows 3--6 is council-checked.
+
+\begin{center}
+{\footnotesize
+\begin{tabular}{@{}r>{\raggedright\arraybackslash}p{0.365\textwidth}>{\raggedright\arraybackslash}p{0.125\textwidth}>{\raggedright\arraybackslash}p{0.165\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}@{}}\toprule
+\# & Prior & $p_n$ & TF; Nat. & Label\\\midrule
+\multicolumn{5}{@{}l}{\emph{Hard floor: $\Lambda0$, $\Lambda1$, \LzH\ hold. Theorem~I, uniformly over A/B.}}\\
+1 & P2: $\Gam(a_0,b_0n^{-r})$ given $\lambda\ge\elln$; $a_0,b_0>0$ & $0$ & yes; yes & \PROVED, \EXI\ (\tl{prop:P12})\\
+2 & P3: two-level Gamma (beta-prime marginal), joint law floored at $\elln$; $a,\alpha,\beta>0$ & $0$ & yes; yes & \PROVED, \EXI\ (\tl{prop:tlg}(b), \tl{cor:A1}(a))\\
+3 & P4: $K(\lambda)\sim\Gam(s_K,b_K)$ given $K\le K(\elln)$; $s_K,b_K>0$ & $0$ & yes, any fixed $b_K$; yes (not conjugate) & \PROVED; conclusion \EXI, window \NEW\\
+4 & Log-uniform on $[\elln,n^r]$: density $\{\lambda\log(\sqrt n/\kappa)\}^{-1}$, for $n>\kappa^2$ & $0$ & yes; yes & \PROVED; conclusion \EXI, window \NEW\\\midrule
+\multicolumn{5}{@{}l}{\emph{Soft floor: $\Lambda0$, $\Lambda1$, \LzS$^\infty$ hold; \LzH\ fails. Theorem~II(ii), on A/B $\cap$ \Tc$(H,t)$ for each $H$.}}\\
+5 & $\Gam$, shape $a_n$, mean $2\elln$; no floor & $\le e^{-\psi(1/2)\,a_n}$ & yes; weak & \PROVED, \NEW\\
+6 & Ramp-Pareto: knee $2\elln$, ramp exponent $a_n$, tail index $\alpha>0$ (optional) & $\le2^{-a_n}$ & yes once $\alpha$ has a default; non-standard & \PROVED, \NEW\\\midrule
+\multicolumn{5}{@{}l}{\emph{Negative controls: T-11 \tl{prop:C}, at $\tau=\frac12$, fixed scale and zero truth.}}\\
+-- & No floor and $G_n([c,2c])\ge e^{-o(n)}$ for every fixed $c>0$: fixed or rescaled Gamma, beta-prime, half-Cauchy & -- & -- & ``The headline rate holds under A/B'': \FALSE\ (parts (a), (b)), \EXI\\
+-- & $G_n((0,a_r\log n])>0$ infinitely often (rows 5--6 included) & $>0$ & -- & ``Consistent uniformly over A/B'': \FALSE\ (part (c)), \EXI\\\bottomrule
+\end{tabular}}
+\end{center}
+
+\noindent\emph{Notes on the rows.}
+\begin{itemize}[leftmargin=1.5em,itemsep=0pt,topsep=2pt]
+\item \emph{Rows 1--4.} Row 2: the product default is $(a,\alpha,\beta)=(1,1,1000)$ on the raw penalty (ruling Q3). Row 3: the headline rate only. Row 4: the formula defines a law only for $n>\kappa^2$; for $r<n\le\kappa^2$ the judge asks for a convention, such as a point mass at $\elln$ (fix X2); the default $\kappa$ is not affected.
+\item \emph{Rows 5--6.} Row 5 is natural only in a weak sense: it is close to the deterministic rule $\lambda=2\elln$; its value is to show that a hard floor is not needed. Row 6 is a non-standard family with a one-dimensional draw. A Laplace law centred at $2\elln$ with spread $1$ ($p_n\le e^{-\elln}$) is covered too; the judge keeps it only as a witness for the tuning-free question, not as a product candidate.
+\item \emph{Negative controls.} The first covers the unfloored $\Gam(a_0,b_0)$, $\Gam(a_0,b_0n^{-r})$, beta-prime, and half-Cauchy with a fixed or polynomial scale; each fails on a bounded law in A/B. The second (margins $(1,\frac14,\frac14)$) is a failure of uniformity over A/B, not of \LzS: rows 5--6 are in it and are still covered by Theorem~II on A/B $\cap$ \Tc.
+\end{itemize}
+
+\noindent\textbf{What is open.} (1) Learned $\sigma$ with a soft floor (rows 5--6): \OPEN; soft-floor prototypes run at fixed $\sigma$ only. (2) A prior on $\psi=\sigma\lambda$: \OPEN. (3) The minimal floor (O5): nothing is proved for prior mass at orders between $\log n$ and $n^{r-1/2}$. (4) Faster rates: not in round~1. (5) Necessity away from $\tau=\frac12$: nothing is proved for the sub-floor results (\tl{prop:C}). T-11 \tl{prop:B} (\EXI, \PROVED) holds at every $\tau$, but it is a lower bound on the posterior spread, not a necessity statement: for hard-floor priors with a thin upper tail the posterior is not tighter than $c_0n^{-1+1/(2r)}$. It puts no upper-tail requirement on Theorems~I and~II.
+
+\end{document}
