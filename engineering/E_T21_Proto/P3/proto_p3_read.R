@@ -11,6 +11,7 @@
 #   (4) sanity: 4 chains present, every summary finite. Floor share is reported, not judged.
 # ARM "works well" iff it passes all four Block A cells. The same R-hat and ESS checks are printed for G (no verdict).
 # P3 only: R-hat and ESS of b are printed (reported, not judged: b is not in the frozen rule).
+# Cross-arm checks (as the P4 reader): identical truth in G and ARM per case (stop otherwise); a NOTE when the chain seeds are not paired.
 # Block B (seeds 2, 3 at n = 1000, 2 chains) and seed 1 from Block A: per-seed MSE ratio ARM / G, no pass/fail.
 MSE_TOL <- 1.05; RHAT_MAX <- 1.01; ESS_MIN <- 400; N_CHAIN_A <- 4L
 args <- commandArgs(TRUE); stopifnot(length(args) %in% 3:4)
@@ -42,7 +43,7 @@ arm_stats <- function(g) {
   rth <- vapply(seq_along(tr), function(j) rhat(lapply(g, function(r) r$theta_trace[, j])), 0)
   essT <- Reduce(`+`, lapply(g, `[[`, "ess_theta"))
   hasb <- all(vapply(g, function(r) !is.null(r$b_post), NA))
-  list(n_ch = length(g), chains = vapply(g, `[[`, 0L, "chain"), coreh = ch,
+  list(n_ch = length(g), chains = vapply(g, `[[`, 0L, "chain"), seeds = vapply(g, function(r) as.integer(r$chain_seed), 0L), coreh = ch, truth = truth,
        mse = mean((est - truth)^2), mse_ch = getv("mse"), cov = mean(getv("coverage")), width = mean(getv("band_width")),
        eU = sum(getv("ess_SD_full")), eLL = sum(getv("ess_loglik_full")), eL = sum(getv("ess_lambda_full")), eS = sum(getv("ess_sigma_full")),
        eTm = median(essT), eTp = unname(quantile(essT, .05)),
@@ -80,6 +81,8 @@ for (cc in sort(cases[grepl("_s1$", cases)])) {
   for (k in c(kG, kP)) if (k %in% names(S)) show_arm(sub(".* ", "", k), S[[k]])
   if (!all(c(kG, kP) %in% names(S))) { cat("  (incomplete pair)\n"); verdA[cc] <- FALSE; next }
   g <- S[[kG]]; p <- S[[kP]]
+  stopifnot(identical(g$truth, p$truth))                                           # cross-arm: the same data in both arms
+  if (!identical(g$chains, p$chains) || !identical(g$seeds, p$seeds)) cat("  NOTE: chain seeds differ between the arms (not paired)\n")
   j <- c(`1 MSE<=1.05xG` = p$mse <= MSE_TOL * g$mse, `2 R-hat<=1.01` = mix_checks(p)[["R-hat"]], `3 ESS>=400` = mix_checks(p)[["ESS"]],
          `4 sanity` = p$n_ch == N_CHAIN_A && g$n_ch == N_CHAIN_A && finite_ok(p) && finite_ok(g))
   j[is.na(j)] <- FALSE
@@ -93,7 +96,11 @@ cat(sprintf("\n== Decision: %s passes %d of %d Block A cells -> %s\n", ARM, sum(
 cat(sprintf("\n== Block B with seed 1 (n = 1000): MSE ratio %s / G per data seed (no pass/fail)\n", ARM))
 for (sgl in c("VS", "S")) {
   rr <- vapply(1:3, function(s) { cc <- sprintf("%s_n1000_s%d", sgl, s); kG <- paste(cc, "G"); kP <- paste(cc, ARM)
-    if (all(c(kG, kP) %in% names(S))) S[[kP]]$mse / S[[kG]]$mse else NA_real_ }, 0)
+    if (!all(c(kG, kP) %in% names(S))) return(NA_real_)
+    stopifnot(identical(S[[kG]]$truth, S[[kP]]$truth))                             # cross-arm: the same data in both arms
+    if (!identical(S[[kG]]$chains, S[[kP]]$chains) || !identical(S[[kG]]$seeds, S[[kP]]$seeds))
+      cat(sprintf("  NOTE: %s chain seeds differ between the arms (not paired)\n", cc))
+    S[[kP]]$mse / S[[kG]]$mse }, 0)
   ms <- vapply(1:3, function(s) { cc <- sprintf("%s_n1000_s%d", sgl, s)
     sprintf("G %s %s %s", if (paste(cc, "G") %in% names(S)) format(S[[paste(cc, "G")]]$mse, digits = 4) else "NA", ARM,
             if (paste(cc, ARM) %in% names(S)) format(S[[paste(cc, ARM)]]$mse, digits = 4) else "NA") }, "")

@@ -20,6 +20,17 @@ NOTS run folder: `~/BQTF/runs/E-T21-P3-20261203/`. Job-name prefix `bqtf-t21-p3`
 - `code/method/individual/Individual_Sampler_PMALA_Augmented.R` replaced by the patched copy, sha256 `6c588d59…97cb`.
 - `proto_p3_run.R` staged as `proto_p3_run_v1.R` (`c474e91f…d98b`); all staged files equal their b1dc6ea blobs.
 
+## Units and coordinates (alignment register R2)
+
+- y is used in its native units: the paper's generator output, with **no rescaling** anywhere in the sampler or the runner.
+- The prior is on **raw λ**, independent of σ (D4 learned-σ clause): (a, α, β) = (1, 1, 1000) and κ = 1e-4, both on raw λ.
+- **This default is not unit-equivariant.** If y → cy, the equivalent raw penalty is λ/c, but ℓ_n = κn^{r−1/2} and β stay where they are. With σ learned, the unit-scale floor is σκ, which moves with σ (σ̃ ≈ 0.139 here). In unit scale, β is σ₀β ≈ 139.
+
+## Note on the rulings' "at the pilot sizes ℓ_n < β" (alignment register R17)
+
+- That remark (rulings §4.4, Q3 note) describes the earlier **n = 250** pilots (ℓ_n = 98.8 < β = 1000). It does **not** carry over to these runs.
+- At the E26 sizes, ℓ_n = 3162 (n = 1000) and 1.01e5 (n = 4000), both ≥ β = 1000. So the β-free window bound of prop:tlg(b) applies at both pilot sizes.
+
 ## Slot use
 
 | Job | Script | Indices | Tasks | Purpose |
@@ -27,6 +38,8 @@ NOTS run folder: `~/BQTF/runs/E-T21-P3-20261203/`. Job-name prefix `bqtf-t21-p3`
 | 3051497 | p3_check.slurm tests | – | 1 | test 11 + test 14 on the patched sampler |
 | 3051498 | p3_check.slurm repro | – | 1 | fixed / gamma_rate / p1 / p2 identical to 9f2476f (n = 250) |
 | 3051499 | p3_n1000.slurm | 0 | 1 | smoke: P3 VS n1000 chain 0 |
+| 3051596 | p3_n1000.slurm | 1-3, 8-11, 16-23 | 15 | rest of n1000 (Block A + B), after the ED head's GO (diff approved; smoke 0.75x quote) |
+| 3051597 | p3_n4000.slurm | 4-7, 12-15 | 8 | n4000 Block A |
 
 ## 2026-12-03: results of the checks and the smoke (all on node bb2u16c1)
 
