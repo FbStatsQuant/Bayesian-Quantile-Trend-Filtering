@@ -117,4 +117,4 @@ Roster ok: 20 sets, 60 files, chain ids and seeds as specified. All 60 tasks exi
 
 ## 2026-12-03: VS pilot v2 spec (HQ P8)
 
-`VS_PILOT_V2_SPEC.md` and the runner `proto2_run.R` are in this folder. Not launched. The launch waits for the ED head's confirmation and the approved line_core patch (hash placeholder). The reader `proto2_read.R` will be committed before launch.
+`VS_PILOT_V2_SPEC.md`, the runner `proto2_run.R` and the reader `proto2_read.R` (parse-checked; a NOTS fixture test comes before launch) are in this folder. Not launched. The launch waits for the ED head's confirmation and the approved line_core patch (hash placeholder).

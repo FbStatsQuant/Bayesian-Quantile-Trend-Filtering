@@ -119,7 +119,7 @@ An arm passes a Block A cell (VS, n, seed 1, 4 chains) if all of the following h
 | Item | Content |
 |---|---|
 | Runner (G, P2) | `proto2_run.R` (this folder). P3 and P4 copy `proto2_tasks()`, `v2_start()`, `BURN`, `KEEP`, `SEED0`, `LAM_START`, `WIN_MULT` and `SIG_MULT` unchanged into their own runners. They keep the saved field names, including `y`, `lambda_all`, `SD_all`, `sigma_all`, `eq_ratio`, `start`, `lambda_start` and `lambda_start_eff`. |
-| Reader | `proto2_read.R` (this folder), parameterised by arm, reading G from lead P2's v2 output read-only. It implements §5 and the H07–H11 fixes. It will be committed before launch, and its hash sent with the launch note. |
+| Reader | `proto2_read.R` (this folder), parameterised by arm, reading G from lead P2's v2 output read-only. It implements §5 and the H07–H11 fixes. It passes a parse check and is not yet run on any data. A fixture test on NOTS runs before launch. |
 | Snapshot | The E1 code snapshot (sampler 9f2476f) with the **patched `line_core`**: file `method/individual/prox_admm_metric.cpp`, hash **TBD (placeholder: HQ / ED H01 fix, not yet approved)**. Every lead checks its snapshot against the approved hash before launch. Without the approved patch, v2 does not launch. |
 | NOTS | Lead P2's run folder `~/BQTF/runs/E-T21-P2-V2-<date>/`. G outputs go to its `out/G_*.rds` for P3 and P4 to read. |
 | Slurm | n = 1000: 4G, 1:30:00. n = 4000: 6G, 4:00:00. |
