@@ -209,3 +209,9 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - §13 and X18 are unchanged.
   - Every edit sits inside an existing line, so line numbers match R2 merged.
   - **Next:** the support sweep on the changed lines.
+- **B2 R1 Astra proposal in.** `rounds/B2/R1/proposal_astra.{tex,pdf}`, 8 pp. Self-labels, unreviewed:
+  - **Theorem IV:** NEW, PROVED. Headline radius, tail C n^{−1/(2r)}, under A/B + (M), for ψ ⊥ σ with Λ0/Λ1/Λ3H on ψ. The proof uses log-grid cells, Hoeffding for the denominator, and convexity reducing the numerator to the endpoints.
+  - **Menu:** all four priors qualify.
+  - **Equivariance** is exact only if the IG scale b_σ is carried to c·b_σ. A fixed numerical b_σ is FALSE even at y = 0.
+  - **Augmented σ draw:** shape + m, scale + ψ‖Dθ‖₁.
+  - The B2 Fable proposal is pending and stays blind.

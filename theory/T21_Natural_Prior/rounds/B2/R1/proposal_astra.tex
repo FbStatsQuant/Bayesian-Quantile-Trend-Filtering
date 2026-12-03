@@ -1,0 +1,532 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tabularx,microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\lhead{T21 \quad Natural priors}\rhead{Track B2 \quad Astra \quad Round 1}\cfoot{\thepage}
+\setlength{\headheight}{13pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\IG}{\operatorname{IG}}
+\newcommand{\Ga}{\operatorname{Gamma}}
+\newcommand{\ts}{\theta^*}
+\newcommand{\den}{\mathcal D}
+\newcommand{\elln}{\ell_n}
+\newcommand{\dn}{d_n}
+\newcommand{\AB}{\mathrm{A/B}}
+\newcommand{\lab}[1]{\texttt{#1}}
+\newcommand{\Gset}{\mathcal B}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\LL}{\widehat L}
+\newcommand{\vol}{V_r}
+\newcommand{\ttl}[1]{\section*{#1}}
+\newcommand{\para}[1]{\par\smallskip\textbf{#1}\enspace}
+\newcommand{\proved}{\textnormal{\textsc{proved}}}
+\begin{document}
+\begin{center}
+{\Large\bfseries A prior on the effective penalty with a learned scale}\\[4pt]
+{\large Decision sheet for Felipe}\\[3pt]
+3 December 2026 \quad$\cdot$\quad Independent proposal \quad$\cdot$\quad PRE-REVIEW
+\end{center}
+
+\para{Theorem IV. NEW, \proved\ (pre-review).}
+Put the prior on $\psi=\sigma\lambda$ independently of the inverse-Gamma scale.
+For a single quantile at working order $r=k+1\ge2$, let $d_n=n^{1/(2r)}$.
+Assume independent A/B observations, $V^*\le\bar V$, and the check-loss tail condition (M).
+A proper data-free prior above $\ell_n=\kappa n^{r-1/2}$ that assigns at least
+$e^{-B_1d_n}$ to $[\ell_n,\kappa'n^{r-1/2}]$ gives
+\[
+  \E\,\Pi\{\Delta_n^2(\theta-\ts)>M d_n/n\mid y\}\le C/d_n .
+\]
+This is a bound on the exact posterior in the original observation coordinates.
+It is uniform at fixed class and prior-condition constants for all sufficiently large $n$.
+
+\para{What $\kappa=10^{-4}$ means.}
+On the proposed coordinates it sets a dimensionless minimum for the coefficient
+of $\|D\theta\|_1$ in the objective $Q_y(\theta)+\psi\|D\theta\|_1$.
+It sets the raw floor to $\ell_n/\sigma$ at each draw. Changing units by $c>0$
+preserves the law of $\psi$ and its window. The inverse-Gamma scale parameter
+$b_\sigma$ has the units of $y$ and converts to $cb_\sigma$. Keeping its
+numerical value fixed in both units breaks exact posterior equivariance.
+
+\para{Comparison with today's raw default.}
+The product puts $10^{-4}$ on raw $\lambda$, independently of $\sigma$.
+Applying that number to $cy$ acts as $c\,10^{-4}$ on $y$.
+T-11 \lab{cor:A1L} gives the raw model the same exponents under (M).
+HQ's ruled D4 accepts the raw convention as a type-1 gap with stated,
+data-free units. The proposed theorem and scale conversion are for review
+before any product decision by HQ and Felipe.
+
+\begin{center}\small
+\begin{tabularx}{.96\linewidth}{@{}lXl@{}}\toprule
+Prior on $\psi$ & Floor-window mass at $q=\kappa'/\kappa>1$ & Theorem IV\\\midrule
+P2, truncated rescaled Gamma & $\gtrsim n^{-a_0/2}$ & \proved\\
+P3, jointly floored hierarchy & $\gtrsim 1-q^{-\alpha}$ & \proved\\
+P4, capped Gamma on $K(\psi)$ & $\gtrsim \exp(-b_K\kappa^{-1/r}d_n)$, fixed $b_K>0$ & \proved\\
+Log-uniform & $\log q/\log(\sqrt n/\kappa)$ eventually & \proved\\\bottomrule
+\end{tabularx}
+\end{center}
+All four learned-$\psi$ conclusions are NEW, PRE-REVIEW. The mass calculations
+are Phase A results in the same scalar argument.
+
+\para{Gaps for the decision.}
+Theorem IV supplies a hard-floor headline guarantee. Faster learned-$\psi$
+rows, learned-scale soft floors and necessity of (M) for this hierarchy
+remain open here. The constants and onset depend on the floor and noise
+class. The theorem supplies neither a practical sample-size threshold nor a
+finite-chain error or coverage guarantee. A raw-penalty run targets a
+different posterior. Engineering validation of the effective-coordinate
+sweep, including its scale block, is a separate product decision.
+\newpage
+\ttl{1 \quad Model, reference measures and coordinate changes}
+Fix $\tau\in(0,1)$, $k\ge1$, $r=k+1$, $n>r$, $m=n-r$. On the equally spaced
+grid $D=D^{(r)}$ is the forward difference matrix. Write
+$U(\theta)=\|D\theta\|_1$, $V^*=n^{r-1}U(\ts)$,
+$\Delta_n^2(v)=n^{-1}\sum_i\min(|v_i|,v_i^2)$,
+$\rho_\tau(z)=z(\tau-\ind_{\{z<0\}})$, $Q_y(\theta)=\sum_i\rho_\tau(y_i-\theta_i)$,
+$Q_*=Q_y(\ts)$ and $\LL(\theta)=Q_y(\theta)-Q_*$. Only the working likelihood is
+$[\tau(1-\tau)]^n\sigma^{-n}\exp(-Q_y(\theta)/\sigma)$.
+Write $\pi_b(ds)=b^a s^{-a-1}e^{-b/s}ds/\Gamma(a)$, with
+$a=a_\sigma>0,\ b=b_\sigma>0$. Draw $s=\sigma\sim\pi_b$ independently of
+$p=\psi\sim G_n$ and put $\lambda=p/s$.
+
+Take orthonormal columns $N$ spanning $\ker D$ and a right inverse $S$ of $D$.
+In $\theta=Nv+Su$, $u=D\theta$, the prior is flat $dv$ on $\R^r$ and has
+independent Laplace coordinates in $u$. For raw rate $h>0$ its measure is
+\[
+ \nu_h(d\theta)= (h/2)^m e^{-hU(\theta)}dv\,du
+ = J_n(h/2)^m e^{-hU(\theta)}d\theta,\quad
+ d\theta=J_n^{-1}dv\,du,\quad J_n=\sqrt{\det(DD^\top)} .
+\]
+The common flat measure is part of the definition. The conditional prior
+is $\nu_{p/s}$; its normalizing power $s^{-m}$ matters for learning $s$.
+The map $(\lambda,s)\mapsto(p,s)=(s\lambda,s)$ has determinant $s$.
+If $G_n(dp)=g_n(p)dp$, the prior in raw coordinates is
+$\pi_b(ds)\,s g_n(s\lambda)d\lambda$; for atoms use the image of $G_n$
+under $p\mapsto p/s$. In particular $t=1/s$ has
+$|ds/dt|=t^{-2}$ and prior $\Ga(a,b)$ in shape--rate convention.
+
+\para{Exact mixture.}
+Define $N_{t,h}(E)=\int_E e^{-t\LL(\theta)}\nu_h(d\theta)$,
+$Z_t(E)=\int N_{t,tp}(E)G_n(dp)$ and
+$w(ds)=\pi_b(ds)s^{-n}e^{-Q_*/s}$. Then
+\[
+ \Pi(\theta\in E,\sigma\in I,\psi\in A\mid y)=
+ \frac{\int_I w(ds)\int_A G_n(dp)N_{1/s,p/s}(E)}
+ {\int_0^\infty w(ds)\,Z_{1/s}(\R^n)} .
+\]
+The component posterior and its mixing law are, respectively,
+\[
+ \frac{N_{1/s,p/s}(E)}{N_{1/s,p/s}(\R^n)},\qquad
+ \frac{w(ds)G_n(dp)N_{1/s,p/s}(\R^n)}
+ {\int_0^\infty w(dv)Z_{1/v}(\R^n)} .
+\]
+By T-11 \lab{E:flat}, the uncentered likelihood integral at each $h,s$
+is at most $r!V_r(s/a_\tau)^r$, $a_\tau=\min(\tau,1-\tau)$,
+$V_r$ the Euclidean unit ball volume in $\R^r$. The positive joint
+denominator is finite since $\int s^{r-n}\pi_b(ds)<\infty$.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}\toprule
+& Raw model, \lab{cor:A1L} & Effective-penalty model\\\midrule
+Independent draws & $(s,h)\sim\pi_b\otimes G_n$ & $(s,p)\sim\pi_b\otimes G_n$\\
+Prior on $\theta$ & $\nu_h$ & $\nu_{p/s}$\\
+Raw floor & $h\ge\ell_n$ & $h=p/s\ge\ell_n/s$\\
+Centered integrand & $e^{-t\LL}\nu_hG_n(dh)$ & $e^{-t\LL}\nu_{tp}G_n(dp)$\\
+Unit-scale rate at $s$ & $sh$ with law of $s h$ & $p$ with law $G_n$\\
+Scale weight & $w$ & $w$ for normalized $\nu_{tp}$\\\bottomrule
+\end{tabularx}
+\end{center}
+Indeed $\theta=s\theta'$ gives $d\theta=s^n d\theta'$,
+$U(\theta)=sU(\theta')$ and $\nu_h(d\theta)=s^r\nu_{sh}(d\theta')$.
+For $y/s$, margins become $(L/s,s\underline f,s\bar f)$ and variation
+is $V^*/s$ (T-11 \lab{sec:sigma}).
+\newpage
+\ttl{2 \quad Theorem IV and localization of the scale}
+\para{Hypotheses.}
+Under A/B the $y_i$ are independent with $\tau$-quantiles $\theta_i^*$ and,
+for every $n,i$ and $|z|\le L$,
+$\underline f|z|\le |F_i(\theta_i^*+z)-F_i(\theta_i^*)|\le\bar f|z|$,
+with $L,\underline f>0$, $\bar f<\infty$. Fix $V^*\le\bar V<\infty$.
+$\Lambda0$ requires a data-free probability $G_n$ on $(0,\infty)$ for
+every $n>r$. Write $h_n=n^{r-1/2}$, $d_n=n^{1/(2r)}$ and
+$W=[\kappa h_n,\kappa'h_n]$. $\Lambda3\mathrm H$ requires
+$G_n((0,\kappa h_n))=0$ for every $n>r$, for fixed $\kappa>0$.
+$\Lambda1$ requires $G_n(W)\ge e^{-B_1d_n}$ for $n\ge n_1$, for fixed
+$\kappa'\ge\kappa,\ B_1\ge0$. Endpoints and atoms are included.
+
+\para{Theorem IV (NEW, \proved, PRE-REVIEW).}
+For the model in Section 1 under these hypotheses and every fixed $H>0$,
+there exist finite $M,C,n_0$ such that, uniformly over this class for $n\ge n_0$,
+\begin{equation}
+ \E\,\Pi\{\Delta_n^2(\theta-\ts)>M d_n/n\mid y\}
+ \le C/d_n+\Prb(Q_*>Hn).                                      \tag{1}
+\end{equation}
+Constants may depend on $(r,\tau,L,\underline f,\bar f,\bar V,\kappa,\kappa',
+B_1,a,b,H)$ and the onset on $n_1$. Under (M), namely
+$\Prb(Q_*>Hn)\le C_H/d_n$ for all $n$ with fixed $H,C_H$, the bound is
+$(C+C_H)/d_n$ (enlarge $H$ to a positive value if necessary).
+
+\para{A deterministic small set from T-11.}
+For any fixed $0<l\le u<\infty$, take comparison penalty $\lambda^*=u h_n$,
+floor $l h_n$ and $q=u/l$. Put $x=4n[(\lambda^*)^{-1/r}+
+\mathfrak b_n^2(\ts;\lambda^*)]$, where $\mathfrak b_n^2$ is the minimum
+of $(\|\theta-\ts\|_2^2+(\lambda^*)^2\|D\theta\|_2^2)/n$ over $\theta$.
+T-11 \lab{lem:bias}(a,b) gives $4u^{-1/r}d_n\le x\le
+4(u^{-1/r}+C_{bv}\bar V^2u^{2-1/r})d_n$ for large $n$.
+The deterministic set in the proof of \lab{lem:den} thus satisfies
+\begin{equation}
+ \sup_{\Gset}\|\theta-\ts\|_2^2\le5x/4,\qquad
+ \inf_{l h_n\le h\le u h_n}\nu_h(\Gset)
+ \ge V_r(\sqrt{x}/2)^r e^{-[C_{sb}(1+q)+1/2]x}.                 \tag{2}
+\end{equation}
+All uses are at fixed positive $l,u$, including $q=1$.
+
+\para{Coarse evidence and tails.}
+When $1\le s\le2$ and $p\in W$, apply (2) with
+$(l,u)=(\kappa/2,\kappa')$. On $\Gset$,
+$|\LL|\le\sqrt{5nx/4}\le n$ eventually. The prior mass on this set and
+window is at least $e^{-n}$ eventually. On $Q_*\le Hn$ the uncentered
+evidence (omitting the common working-likelihood constant) is at least
+$\pi_b([1,2])e^{-(H+3)n}$.
+T-11 \lab{lem:stencil} gives $c_S>0$ and an event with complement of
+probability $\le e^{-a_\tau^2 n/[16(r+1)]}$. On that event every $\theta$ has
+$Q_y(\theta)\ge c_Sn$ or $U(\theta)\ge c_Sn$.
+Take $s_+=e^{H+6}$ and $0<s_-<\min(1,c_S/2)$ so small that
+$s_-^{-1}e^{-c_S/(2s_-)}\le e^{-(H+6)}$.
+Above $s_+$ the evidence is $\le C s_+^{r-n}$ by \lab{E:flat}.
+Below $s_-$ on the large-loss part use half the likelihood for \lab{E:flat}
+to obtain $\le C\sup_{s\le s_-}s^{r-n}e^{-c_Sn/(2s)}
+\le C e^{-(H+6)n}$. On the large-$U$ part, under the product Laplace law,
+$(p/s)U\sim\Ga(m,1)$, so the contribution is
+$\le C2^m\sup_{s\le s_-}s^{r-n}e^{-c_S n\ell_n/(2s)}
+\le C2^m e^{-c_S n\ell_n/2}$ eventually. Here $s^r\le1$ and
+$s^{-1}e^{-A/s}$ increases up to $s=A$, with $c_S\ell_n/2\ge1$ eventually.
+Dividing by the coarse evidence gives, for $I=[s_-,s_+]$,
+\[
+ \E\,\Pi(s\notin I\mid y)\le\Prb(Q_*>Hn)+e^{-c n}+e^{-n}.       \tag{3}
+\]
+\newpage
+\ttl{3 \quad A denominator common to a continuum of scales}
+Let $T=[t_L,t_R]=[1/s_+,1/s_-]$. The new difficulty is that the reference
+prior in $Z_t$ varies with $t$. Phase A's X18 observation is correct:
+$t^{-m}Z_t(E)$ integrates $e^{-t(\LL+pU)}$ against the fixed measure
+$(p/2)^m G_n(dp)\,dv\,du$, hence is finite and convex for $t>0$.
+The corresponding scale weight is $w(ds)t^m$. Comparing that convex
+numerator at one end directly with its infimum denominator at the other
+can spend $(t_R/t_L)^m$. We keep the normalized $\nu_{tp}$ in the
+evidence throughout.
+
+\para{Bracketing the prior.}
+Take $t_0=t_L<\cdots<t_J=t_R$, equally spaced on the log scale, with
+$J=\lceil m\log(t_R/t_L)\rceil$. Each adjacent ratio is at most $e^{1/m}$.
+For $t_j\le t\le t_{j+1}$ and every $p>0$, the Laplace density gives the
+following inequalities of measures:
+\begin{equation}
+ e^{-1}\nu_{t_{j+1}p}\ \le\ \nu_{tp}\ \le\ e\,\nu_{t_jp}.
+                                                                  \tag{4}
+\end{equation}
+For example the lower ratio equals
+$(t/t_{j+1})^m\exp((t_{j+1}-t)pU)\ge e^{-1}$.
+The grid is deterministic, $J=O(n)$, and (4) is pointwise even for
+discrete or singular $G_n$.
+
+\para{Strengthening the Jensen event.}
+Apply (2) with $(l,u)=(t_L\kappa,t_R\kappa')$ and denote its set and size
+by $\Gset,x$. For each grid point $v=t_j$ let $P_v$ be the probability
+obtained by restricting $G_n(dp)\nu_{vp}(d\theta)$ to $W\times\Gset$
+and dividing by its mass $A_v$. Then $A_v\ge e^{-C_0d_n}$ by (2)
+and $\Lambda1$. These probabilities depend on the truth and on the
+specified priors, and are deterministic under the sampling law.
+Let $B_v=\int\LL\,dP_v$. By T-11 \lab{F:check} (also \lab{lem:jc}),
+$\E B_v\le (5/4)C_1x$, $C_1=\max(\bar f/2,1/L)$.
+We need better failure probability than the Chebyshev bound in
+\lab{lem:cden}. Write $B_v=\sum_i b_{vi}(y_i)$ where
+$b_{vi}=\int[\rho_\tau(y_i-\theta_i)-\rho_\tau(y_i-\theta_i^*)]dP_v$.
+For fixed $\delta_i=\theta_i-\theta_i^*$ the summand inside the integral
+has range length at most $|\delta_i|$ as $y_i$ varies (the two extreme
+slopes of $\rho_\tau$ differ by one). Thus $b_{vi}$ has range length at most
+$h_i=\int|\delta_i|dP_v$ and
+$\sum_i h_i^2\le\int\|\theta-\ts\|_2^2dP_v\le5x/4$.
+Independence and Hoeffding's inequality now give
+\[
+ \Prb\{ B_v>[(5/4)C_1+1]x\}\le e^{-8x/5}.
+\]
+The union over $J+1$ grid points has failure $O(n)e^{-8x/5}=O(1/d_n)$
+since $x\asymp d_n$ at fixed $r$. Denote its complement by $\Omega_D$.
+
+\para{Uniform lower bound.}
+On $\Omega_D$, take any $t\in[t_j,t_{j+1}]$ and $v=t_{j+1}$.
+By (4), Jensen's inequality for $P_v$, and $t\le t_R$,
+\begin{equation}
+ Z_t(\R^n)\ge e^{-1}A_v\int e^{-t\LL}dP_v
+ \ge e^{-1}A_v e^{-tB_v}\ge e^{-D_0d_n}\equiv\den_n .          \tag{5}
+\end{equation}
+Here $D_0$ is a fixed finite constant absorbing $C_0$,
+$t_R[(5/4)C_1+1]x/d_n$ and $1/d_n$. This establishes a common denominator
+at the headline order for the original weight $w$, including both
+endpoints. Jensen's measure may vary with the grid point. The proof uses
+one simultaneous event and places no density or smoothness requirement
+on $G_n$.
+\newpage
+\ttl{4 \quad Two likelihood endpoints control the numerator}
+Let $E=\{\Delta_n^2(\theta-\ts)>M d_n/n\}$. On each cell, (4) and
+convexity of $e^{-t\LL}$ at fixed $\theta$ give
+\begin{align}
+ \sup_{t\in T}Z_t(E)
+ &\le e J\sum_{s\in\{s_-,s_+\}}
+       \int N_{1/s,h}(E)\,\bar G(dh),                              \tag{6}\\
+ \bar G&=J^{-1}\sum_{j=0}^{J-1}\mathcal L(t_j\psi).
+ \nonumber
+\end{align}
+Indeed, on the $j$th cell the positive integral is bounded by $e$ times
+the sum of the two endpoint likelihood integrals with raw rate $t_jp$.
+Bound its maximum over $j$ by the sum. The probability law $\bar G$ is
+data-free with raw floor $t_L\kappa h_n$. The price $J$ in (6) multiplies
+an exponentially small numerator; no grid union of polynomial-probability
+events is used in this step.
+
+\para{Verification of T-11 \lab{lem:num} at each endpoint.}
+At a fixed $s\in\{s_-,s_+\}$ use $\theta'=\theta/s$ and $y'=y/s$.
+The integral in (6) becomes $s^r\int N^{(s)}_{h'}(E/s)\,\bar G_s(dh')$
+with $\bar G_s=\mathcal L(sh),\ h\sim\bar G$ and $N^{(s)}$ the unit-scale
+centered numerator. Its floor is $\gamma_s h_n$, $\gamma_s=s t_L\kappa$.
+The margins and variation are as in Section 1. Take the auxiliary
+comparison rate $h_n$ and size $x_s=4n[h_n^{-1/r}+
+\mathfrak b_n^2(\ts/s;h_n)]$, so $4d_n\le x_s\le C_s d_n$ by
+\lab{lem:bias}. Write $u^*=D(\ts/s)$, $P^\perp=I-NN^\top$ and
+let $u^\circ$ minimize the bias criterion. T-11 \lab{eq:ucirc} yields
+\[
+ \|P^\perp S(u^*-u^\circ)\|_2\le\sqrt{x_s}/2,\qquad
+ \|u^\circ\|_2\le\sqrt{x_s}/(2h_n)\le
+ (\sqrt{x_s}/2)(x_s/(4n))^r .
+\]
+These are precisely \lab{eq:Hx}. Choose
+$A_s\ge\max\{r,2,c_{op}^{1/r},\gamma_s^{-1/r}/4\}$. Then every supported
+$h'$ has $K(h')=n(h')^{-1/r}\le\gamma_s^{-1/r}d_n\le A_s x_s$.
+Write $f_s=s\underline f$. Choose a fixed $m_s\ge1$ meeting the three
+lower bounds in \lab{lem:num} with $(f_s,A_s)$ and so large that
+$f_s m_s/16\ge D_0+3+r$. The size condition $m_s x_s\le C'_s d_n\log n$
+holds eventually. Thus \lab{lem:num} applies to this one probability law
+and floor. Choose $M\ge\max_s\max(s,s^2)m_s C_s$. Since
+$\Delta_n^2(sv)\le\max(s,s^2)\Delta_n^2(v)$, the rescaled event is contained
+in the localization complement and the dyadic shells in \lab{lem:num}(d).
+
+\para{Exponential slack before averaging.}
+The two endpoint events $\Omega_s$ have total failure probability
+$\le\sum_s C_N/x_s$. On $\Omega_s$, part (a) bounds the contribution
+outside its localization set by $C n^{C}\exp(-c_s n\rho_n^2)$,
+uniformly over the supported rates, with $n\rho_n^2=n^{2/(2r+1)}\log n$.
+Even after multiplication by $J/\den_n$ this is $O(1/d_n)$.
+By part (b) the expected shell numerator on $\Omega_s$, divided by $\den_n$,
+is bounded, uniformly in $h'$, by the sum over $a_j=2^j m_s$, $j\ge0$, of
+\[
+ V_r(2a_j x_s)^{r/2}
+ \exp\{-f_sa_j x_s/8+2x_s+D_0d_n\}.
+\]
+Since $x_s\ge4d_n$, the exponential is at most $e^{-f_s a_jx_s/16}$.
+The dyadic sum is $O(e^{-c'_s d_n})$ by absorbing the polynomial prefactor
+in half the exponent and summing a geometric series. This absorbs $J s^r$.
+Tonelli applies to $\bar G_s$. Part (c) has empty penalty set at this radius.
+Finally, on $\Omega_D\cap\bigcap_s\Omega_s$ the mixture ratio bounds
+$\Pi(E\mid y)$ by $\Pi(s\notin I\mid y)+\sup_{t\in T} Z_t(E)/\den_n$.
+Pay each event failure once, then use (3), (5) and (6) in expectation.
+This proves (1) and its (M) conclusion. \hfill$\square$
+\newpage
+\ttl{5 \quad Proof ledger and change of units}
+\begin{tabularx}{\linewidth}{@{}p{.18\linewidth}X@{}}\toprule
+T-11 step & Verdict for $\psi\perp\sigma$\\\midrule
+Convexity in $1/s$ &
+Modified. X18 gives convexity after extracting $t^m$.
+For the normalized ratio, (4) freezes the reference law within each grid cell.
+The ordinary convex likelihood is then bounded at the two global endpoints in (6).\\[3pt]
+Scale localization &
+Modified. \lab{lem:stencil} and the flat-integral bounds carry verbatim.
+In \lab{lem:scaleloc}'s evidence use raw rates in $[\ell_n/2,\kappa'h_n]$.
+Below $s_-$ the Gamma tail uses the rate $p/s\ge\ell_n/s$. Equation (3)
+gives the required compact interval.\\[3pt]
+Denominator &
+Modified. The single deterministic Jensen law of \lab{lem:cden} varies
+with the scale. Equation (2), the lower half of (4), and Hoeffding for
+the restricted averages yield (5) on one event.\\[3pt]
+Trend localization &
+Fixed-scale \lab{lem:num}(a,d) carries verbatim after the two endpoint
+changes of variables with floor constants $\gamma_s$. Only two good events
+are needed. The exponential bound absorbs the grid cost.\\[3pt]
+Shells &
+\lab{lem:num}(b) carries verbatim for the endpoint priors. Integrate the
+uniform bounds against $\bar G_s$ and retain exponential decay until after
+multiplying by $J$. No part (c) or prior upper-tail hypothesis is needed.\\[3pt]
+(M) &
+Verbatim. (M) bounds the probability of the original $Q_*>Hn$ in (3).
+The proof uses neither a true scale parameter nor a working-law identity
+for the data.\\\bottomrule
+\end{tabularx}
+
+\para{What is inherited.}
+T-11 at \lab{cf5d81e} gives \lab{thm:AL} and \lab{cor:A1L} (\proved)
+for independent raw rates. \lab{cor:A2L} (\proved) concerns faster P4
+rows under its stated rate or growing-rate hypotheses in that model.
+\lab{prop:moment}(a,b) is noise-only: a uniform $1+1/(2r)$ absolute moment
+or its stated averaged weak-tail condition suffices for (M).
+\lab{prop:B1}'s A/B counterexample and \lab{prop:sharp}'s sharpness examples
+use the raw prior; Theorem IV asserts sufficiency for its new hierarchy.
+Phase A Theorem I is the existing hard-floor result at fixed scale;
+Theorem II treats a soft floor at fixed scale with its matched tail condition.
+Q1/Q5 and X18 had left the present learned-$\psi$ theorem open.
+
+\para{Equivariance (\proved, pre-review).}
+For a unit change by $c>0$ map $(y,\theta,s,\lambda,p,b)$ to
+$(cy,c\theta,cs,\lambda/c,p,cb)$. The IG density times $d(cs)=c\,ds$
+pulls back to $\pi_b(ds)$. The likelihood gains $c^{-n}$.
+The prior in the new coordinates pulls back to $c^r\nu_{p/s}$ since
+$d(c\theta)=c^n d\theta$ and the raw rate changes by $c^{-1}$.
+The product gains only $c^{r-n}$, which cancels in the ratio. Hence
+$\Pi_{cb,G_n}(\theta\in cE\mid cy)=\Pi_{b,G_n}(\theta\in E\mid y)$,
+for every Borel $E$; the same change maps the full posterior.
+The penalty law and all its numerical constants are identical in both units.
+The claim with the \emph{numerical} $b>0$ held fixed for all $c$ is
+\textsc{false}: at $y=0$ it would require a proper absolutely continuous
+posterior equal to its own dilation, which for $c>1$ forces all mass to be
+at the origin (iterate the ball probabilities).
+
+\para{Why raw $\lambda$ also needs its own unit conversion.}
+Even converting $b$ correctly, a fixed raw floored law fails. At $y=0$ its
+posterior density is proportional to $H_G(U)(b+Q_0(\theta))^{-a-n}$,
+$H_G(u)=\int h^m e^{-hu}G_n(dh)$. Pulling back the law at $cb$
+and $c\theta$ replaces $H_G(U)$ by $H_G(cU)$ up to constants.
+Both are positive finite for $U>0$. Their ratio is at most
+$e^{-(c-1)\ell_n U}$ for $c>1$, so cannot be a positive constant a.e.:
+$U$ takes arbitrarily large values on open sets. The raw law would have
+to be transported by $h\mapsto h/c$ as well. This proves the marginal
+failure for the raw default, including atomic window laws.
+\newpage
+\ttl{6 \quad Window masses in the effective penalty}
+Write $q=\kappa'/\kappa>1$. All four priors are proper and data-free on
+their indicated supports for every $n>r$. Each places exactly zero mass
+below $\ell_n$, which verifies $\Lambda0$ and $\Lambda3\mathrm H$.
+All Gamma parameters below are shape and rate. The scalar verifications
+reproduce Phase A \lab{prop:v1}--\lab{prop:v4}; each application to the
+learned-$\psi$ posterior is NEW, \proved, PRE-REVIEW.
+
+\para{P2. Floored rescaled Gamma.}
+Condition $\Ga(a_0,b_0n^{-r})$ on $p\ge\ell_n$, with fixed
+$a_0,b_0>0$. For $F_\alpha$ the unit-rate Gamma CDF and
+$z=b_0\kappa/\sqrt n$, the window mass is
+\[
+ \frac{F_{a_0}(qz)-F_{a_0}(z)}{1-F_{a_0}(z)}
+ \ \ge\ e^{-b_0q\kappa}(b_0\kappa)^{a_0}
+ (q^{a_0}-1)n^{-a_0/2}/\Gamma(a_0+1).
+\]
+Integrate $t^{a_0-1}e^{-t}$ on $[z,qz]$ using its minimum exponential
+factor. At $a_0=b_0=1$ the exact mass is $1-e^{-(q-1)\kappa/\sqrt n}$.
+Thus $\Lambda1$ holds eventually with $B_1=1$. T-11 \lab{prop:P12}(b)
+gives the scalar lower bound. \textbf{P2: \proved.}
+
+\para{P3. Jointly floored two-level Gamma.}
+Before flooring let $b_h\sim\Ga(\alpha,\beta)$,
+$p\mid b_h\sim\Ga(a_0,b_h)$ with fixed positive hyperparameters.
+Condition the joint distribution on $p\ge\ell_n$. Integrating $b_h$ out
+gives density proportional to $p^{a_0-1}(\beta+p)^{-(a_0+\alpha)}$
+on that support. The window mass is its integral on $[\ell_n,q\ell_n]$
+divided by its integral on $[\ell_n,\infty)$. Once $\ell_n\ge\beta$,
+the integrands are bounded below and above by $2^{-(a_0+\alpha)}p^{-\alpha-1}$
+and $p^{-\alpha-1}$ respectively. The mass is at least
+$2^{-(a_0+\alpha)}(1-q^{-\alpha})$. At $a_0=\alpha=1$ it equals
+$(q-1)\ell_n/(\beta+q\ell_n)$ for any $\beta>0$. Any $B_1>0$ works
+eventually. T-11 \lab{prop:tlg}(b) gives the general scalar bound.
+\textbf{P3: \proved.}
+
+\para{P4. Capped Gamma on effective dimension.}
+Set $K(p)=np^{-1/r}$, $K_0=\kappa^{-1/r}d_n$, $K_1=q^{-1/r}K_0$.
+Take $K\sim\Ga(v,b_K)$ conditioned on $K\le K_0$, fixed $v,b_K>0$.
+The mass equals $[F_v(b_KK_0)-F_v(b_KK_1)]/F_v(b_KK_0)$.
+Integrating the Gamma density using $e^{-b_KK_0}$ as a lower bound yields
+\[
+ \frac{(b_KK_0)^v(1-q^{-v/r})}{\Gamma(v+1)}\,e^{-b_KK_0}.
+\]
+This expression is a lower bound. For $b_KK_0\ge1$ it gives
+$B_1=b_K\kappa^{-1/r}+1$ eventually. At $v=b_K=1$ the exact mass is
+$(e^{-K_1}-e^{-K_0})/(1-e^{-K_0})$. Every fixed positive rate is
+covered for the headline. The floor-window computation comes from Phase A;
+\lab{cor:A2L} is a different statement. \textbf{P4: \proved.}
+
+\para{Log-uniform.}
+For $n>\max(r,\kappa^2)$ take density $1/[p\log(\sqrt n/\kappa)]$ on
+$[\ell_n,n^r]$. The window mass equals
+$\min\{1,\log(q)/\log(\sqrt n/\kappa)\}$ by direct integration.
+For $r<n\le\kappa^2$ use the atom $\delta_{\ell_n}$, with mass one
+in the window. Any $B_1>0$ works for sufficiently large $n$.
+\textbf{Log-uniform: \proved.}
+\newpage
+\ttl{7 \quad Gibbs and interweaving conditionals}
+The effective-coordinate formulas below are NEW, \proved, PRE-REVIEW.
+Hold $p=\psi$ in the scale block. With $z$ integrated out the centered
+blocks are
+\[
+ \Pi(dp\mid\theta,s,y)\ \propto\ p^m e^{-pU/s}G_n(dp),\qquad
+ s\mid\theta,p,y\sim\IG(a+n+m,\ b+Q_y(\theta)+pU).
+\]
+Here and below $U=U(\theta)$. In the working-likelihood augmentation set
+$d_\tau=(1-2\tau)/[\tau(1-\tau)]$, $\omega^2=2/[\tau(1-\tau)]$,
+$z_i\mid s\sim\operatorname{Exp}(1/s)$ (rate), and working
+$y_i\mid z_i,\theta_i,s\sim N(\theta_i+d_\tau z_i,\omega^2sz_i)$.
+Define $R_z=\sum_i[z_i+(y_i-\theta_i-d_\tau z_i)^2/(2\omega^2 z_i)]$,
+$\tilde y_i=y_i-d_\tau z_i$, $w_i=(\omega^2s z_i)^{-1}$. Then
+\[
+ \boxed{\ s\mid\theta,p,z,y\sim\IG(a+3n/2+m,\ b+R_z+pU)\ },\qquad
+ \pi(\theta\mid p,s,z,y)\propto
+ e^{-\sum_iw_i(\tilde y_i-\theta_i)^2/2-(p/s)U(\theta)} .
+\]
+Relative to T-11 \lab{prop:gibbs}, the new factor in either scale draw
+is $s^{-m}e^{-pU/s}$. After drawing $s$, set $\lambda=p/s$.
+Alternatively, if a density $g_n$ is used and \emph{raw $\lambda$ is held}
+in the augmented scale update, its exact density in $s$ is
+$s\,g_n(s\lambda)\,s^{-a-1-3n/2}e^{-(b+R_z)/s}$ up to normalization,
+including the support $s\lambda\ge\ell_n$. At fixed $s$ the raw penalty
+block is proportional to $\lambda^m e^{-\lambda U}s\,g_n(s\lambda)d\lambda$.
+The two parameterizations therefore require different scale conditionals.
+
+The $z_i$ block is T-11 \lab{prop:gibbs} verbatim: at a nonzero residual
+$1/z_i$ is inverse Gaussian with mean $1/[\tau(1-\tau)|y_i-\theta_i|]$
+and shape $1/[2\tau(1-\tau)s]$; at zero residual
+$z_i\sim\Ga(1/2,1/[4\tau(1-\tau)s])$. Refresh $z$ after any
+collapsed line or scale move before using the augmented conditional that
+requires its joint law.
+
+\para{The four centered penalty draws.}
+For P2 use $\Ga(a_0+m,b_0 n^{-r}+U/s)$ restricted to $p\ge\ell_n$.
+For P3 use $\Ga(a_0+m,b_h+U/s)$ on that interval and
+$b_h\mid p\sim\Ga(a_0+\alpha,\beta+p)$.
+For P4 the Jacobian $|dK/dp|=(n/r)p^{-1/r-1}$ gives the log-penalty
+density in $\eta=\log p$ proportional to
+$\exp[(m-v/r)\eta-(U/s)e^\eta-b_Kn e^{-\eta/r}]$ on
+$\eta\ge\log\ell_n$. This is a scalar log-concave draw. For $U=0$ it is
+proper only if $m<v/r$; initialize with $U>0$, which holds posterior-a.s.
+For log-uniform use density proportional to $p^{m-1}e^{-pU/s}$ on
+$[\ell_n,n^r]$, a truncated $\Ga(m,U/s)$ for $U>0$ and the stated power
+law for $U=0$; on the early-index branch set $p=\ell_n$.
+For P3 the centered draw at $U=0$ remains proper given $b_h>0$.
+
+\para{ASIS at fixed scale.}
+Hold $s,z$, $P\theta$ with $P=NN^\top$, and $(p/s)(I-P)\theta$ fixed.
+For trial $p'=e^\eta$ set
+$\theta'=P\theta+(p/p')(\theta-P\theta)$. The inverse Jacobian on the
+$m$-dimensional complement is $(s/p')^m$, which cancels $(p'/s)^m$;
+$(p'/s)U(\theta')=(p/s)U(\theta)$. With $dp'=e^\eta d\eta$, sample
+\[
+ \pi(\eta\mid-)\ \propto\
+ \exp[-\tfrac12\sum_i w_i(\tilde y_i-\theta'_i)^2]\,
+ e^\eta g_n(e^\eta),\qquad \eta\in\log\operatorname{supp}G_n .
+\]
+For P3 use the joint density in $p'$ at fixed $b_h$. The additive log-prior
+terms for P2, P3, P4 and log-uniform, respectively, are
+$a_0\eta-b_0n^{-r}e^\eta$, $a_0\eta-b_he^\eta$,
+$-(v/r)\eta-b_Kn e^{-\eta/r}$, and $0$, on their stated supports.
+At acceptance retain $(\theta',p',p'/s)$. For an atom the ASIS law is
+the corresponding prior measure tilted by the working likelihood at
+$\theta'$, so the early log-uniform move is the identity.
+\end{document}
