@@ -21,3 +21,34 @@ This file records Theory's statement-level sign-offs on Engineering prototype co
 **Notes, not gaps.**
 - The window bound of prop:tlg(b) needs ℓ_n ≥ β. At κ = 10⁻⁴, k = 2 this holds from about n ≈ 631 (ℓ_n = 10⁻⁴ n^{2.5}; n = 1000 gives ℓ_n ≈ 3162 ≥ 1000). At n = 250 or n = 500 it does not hold (ℓ_n ≈ 99 or 559). The exact mass formula, with onsets, is in R2 merged H2 Q3. In every case the theorem is asymptotic, and pilot accuracy is a separate empirical question.
 - Test 14 used (a, α, β) = (2, 3, 5). The law and the code paths are generic in (a, α, β), so the defaults exercise the same paths.
+
+## G1: P4 prototype, `hyper = "p4"` in the unmodified shared sampler (ED request, Thu 2026-12-03). SIGNED OFF.
+
+**Code and records.**
+- Code: `engineering/E21_Hier_Lambda/sampler/Individual_Sampler_PMALA_Augmented.R` at 9f2476f.
+- Runner: `engineering/E_T21_Proto/P4/proto_p4_run.R`.
+- Tests: `engineering/E_T21_Proto/P4/LOG.md`, "gate G1 tests" (ca271c1); scripts at 7441a3e; job 3051687.
+
+**Target.** R1 merged item 3 (Phase A): K = nλ^{−1/r} ~ Gamma(v, β), conditioned on K ≤ K(ℓ_n), i.e. λ ≥ ℓ_n. The headline rate only, as ruled (P4 headline only, PLAN_FINAL §4b). Its conclusion is EXISTING (cor:A1(a) at fixed σ₀; cor:A1L with σ learned, on raw λ). Its window is NEW and council-checked.
+
+**Head's check.**
+1. **Prior density.** By the change of variables, π(λ) ∝ (nλ^{−1/r})^{v−1} e^{−βnλ^{−1/r}} · λ^{−1/r−1} ∝ λ^{−v/r−1} e^{−βnλ^{−1/r}} on λ ≥ ℓ_n. In η = log λ, including the Jacobian, the log density is −(v/r)η − βn e^{−η/r}. This matches `p4_lprior_eta` (l.491). ✓
+2. **λ | θ (raw λ, prior_scale "none").** The target is ∝ λ^{m−v/r−1} e^{−λU} e^{−βnλ^{−1/r}} on [ℓ_n, ∞), with U = ‖Dθ‖₁ and m = n − r.
+   - **Proposal.** Gamma(m − v/r, U) truncated to [ℓ_n, ∞) (`rtgamma_lower`, l.508). It is proper because m − v/r > 0 and U > 0.
+   - **Weight.** Target/proposal ∝ w(λ) = e^{−βnλ^{−1/r}} ≤ 1.
+   - **Acceptance.** The independence-MH acceptance min{1, w(λ′)/w(λ)} (l.509) is exact, with no tuning. ✓
+   - This is the one departure from tab:sampler's exact draw: a different exact kernel with the same invariant law. It is not a theory gap.
+3. **ASIS.** `asis_step` with `lprior = p4_lprior_eta` and η ≥ log ℓ_n (l.683) targets the floored P4 law in η, Jacobian included. The F8 guard (‖Dθ‖₁ > 0) acts only at the start and in the warm-up, where U = 0 would make λ | θ improper. ✓
+4. **Settings and coordinates.**
+   - The runner passes v = 1, β = 1 and κ = 1e-4 explicitly. The code defaults (β = log n, κ = 1e-2) are not used.
+   - The runner asserts prior_scale "none", so the prior is on raw λ independent of σ: cor:A1L's object, R1 Q1 and Q5. Learned σ is the D4 type-1 gap.
+   - Fixed β = 1 on K is a fixed number, so P4 is tuning-free for the headline (D4).
+5. **Tests.**
+   - Test 9 v2 checks the λ kernel against the exact density, with thresholds fixed in advance and a WRONG unweighted-proposal control.
+   - The sampler-level importance-sampling test includes a WRONG unfloored-ASIS control.
+   - Together they cover the two places where an error could hide.
+
+**Notes, not gaps.**
+- The shared sampler does not refuse `p4` under prior_scale "sigma" (register R16). The runner's assertion is what keeps P4 on raw λ, so any other runner must assert the same.
+- The code defaults (κ = 1e-2, β = log n) differ from the ruled defaults. Changing them in the shared sampler, or passing them explicitly as done here, is ED's choice.
+- The faster rows for P4 (cor:A2P4, which needs a noise-dependent threshold at fixed rate) are not claimed. Track B1 is studying them.
