@@ -148,3 +148,11 @@ The v1 read was held until these were fixed. The frozen rule is unchanged; only 
 - **Pending on NOTS, unread:** 3051907, the H02 test-14 rerun on `code_h01/`. Read it after the all-clear; it goes to TD for G2.
 - **Not built or launched:** the P3 arm of VS pilot v2. It waits for P2's spec; A4 and I1 are adopted for its runner.
 - **Merge items:** I6, I7, I9.
+
+## 2026-12-03: H02 rerun read (job 3051907, after the NOTS all-clear): PASS
+
+- Test 14 passes with the accept–reject reference on `code_h01/` (H01-patched kernel). 0.083 core-h.
+- Correct variants: max |z| ≤ 2.43 in (b) and ≤ 2.14 in (c); KS p ≥ 0.32 in (a).
+- Every WRONG control fails where the floor binds (z 37–93, or a draw below the floor). Every variant passes where the floor is free.
+- The result is appended to TEST14_RESULT.md, for TD (G2 qualification).
+- H01: the ED head reports the kernel fix passed (740032f), and none of 23,100 paired draws at the v1 states differed. v1 is unaffected.
