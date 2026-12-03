@@ -85,5 +85,7 @@ bash "$ops/collect.sh" extreme E17-extreme-20261125 "$PWD/runs/E17-extreme-20261
 Send results to the Engineering head only. The collection script uses
 `E17_RESULTS.sha256` for integrity checking. NOTS pilot and production
 outputs live under `$HOME/BQTF/tmp/e17-results/`, outside the automatic
-E-01 pickup. The staged private Slurm entry point changes only the
+E-01 pickup. (Update 2026-12-03, E-27: the results are now in
+`runs/E17-*`, and each old path `tmp/e17-results/<name>` is a symlink to
+its folder, so the paths above still resolve.) The staged private Slurm entry point changes only the
 allowed run directory from the bundle's original Slurm script.

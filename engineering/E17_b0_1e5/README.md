@@ -23,7 +23,7 @@ The corresponding pilot runs use a `-pilot` suffix and the full
 production sweep counts. The runner inherits both original generators
 and preserves the existing E-14 and E-15 prior defaults.
 
-> Note (2026-12-02): Owls down since 2026-12-02; this is not running on the PC. The Owls run directories above are unreachable. The NOTS copies of the production results are in the git-ignored `tmp/e17-results/` on NOTS (`E17-interior-20261125`: 3,000 RDS; `E17-extreme-20261125`: 3,600 RDS; checked 2026-12-02).
+> Note (2026-12-02): Owls down since 2026-12-02; this is not running on the PC. The Owls run directories above are unreachable. The NOTS copies of the production results are in the git-ignored `tmp/e17-results/` on NOTS (`E17-interior-20261125`: 3,000 RDS; `E17-extreme-20261125`: 3,600 RDS; checked 2026-12-02). Update (2026-12-03, E-27): the four folders (`E17-interior-20261125`, `E17-extreme-20261125` and the two `-pilot-` folders) are now in `runs/E17-*` on NOTS, and each old path `tmp/e17-results/<name>` is a symlink to it, so the scripts below still work. They are not sealed.
 
 ## Pilot and budget
 
