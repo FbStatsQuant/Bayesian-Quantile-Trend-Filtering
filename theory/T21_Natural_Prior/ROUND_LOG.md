@@ -97,3 +97,11 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
     - Q5: κ = 10⁻⁴ on raw λ. Its D4 status is left to the judge.
     - Q3: keep (1, 1, 1000) on raw λ.
   - **Independent-check list.** C1–C7 plus S1–S14.
+- **Pre-council sweep in.** `rounds/R1/sweep.md`, by a fresh Opus on CW at high (support role, P4).
+  - **Table A** (summary vs statement): 15 findings. 3 must-fix (A-1 to A-4), 3 should-fix, 9 minor.
+  - **Table B** (cf5d81e check): every label exists at cf5d81e. One summary is partly faithful (cor:A1L drops "M, C, n₀ all depending on H"); the other 5 findings are nits.
+  - **Head's verification (R6).** I confirmed three items directly in the text:
+    - A-1, at l.276: "form (ii) cannot be uniform over H (N3)", although N3 is median-only;
+    - A-3, at l.73: the −C_N(c)n term is dropped;
+    - A-4, at l.574: cor:A1L(a) is stated with M, C, n₀ depending on H.
+  - **Decision.** A short correction pass by the merger, confined to the sweep's findings, before the council.
