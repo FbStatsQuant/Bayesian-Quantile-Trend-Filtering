@@ -184,3 +184,9 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Phase status: SETTLED.** The judge declares the R1 assumption set (Λ0, Λ1, Λ3H, Λ3S in three forms, (T), (M) ⇒ (T)) and the menu verifications settled for the headline rate at fixed σ. R3-1 touches no assumption, theorem, proof or menu verification.
   - **Still open, not blocking:** G-L, ψ = σλ, O5, τ ≠ ½, the faster rows.
   - **For HQ:** how to apply R3-1 (a full T23 round or the close-out pass).
+
+## Phase A close-out and Phase B scoping
+
+- **HQ (CEO).** R3-1 takes option (a): apply it verbatim in the close-out pass, with no round. Phase A close-out: `PHASE_A_FINAL.tex` from R2 merged, with R3-1 and close-out item 1 (check-status labels), then a support sweep on the changed lines. This is not a review round.
+- **Close-out sent** to the standing Fable proposer. Outputs: `PHASE_A_FINAL.{tex,pdf}` and `PHASE_A_CLOSEOUT.md`.
+- **Phase B memo written:** `PHASE_B_OPTIONS.md` (head memo, no proposers). Recommended order: (i) KP and the faster rows at fixed σ; (iii) ψ = σλ, in parallel if capacity allows; (v) τ ≠ ½; (ii) G-L only if a soft-floor prior is wanted in the product; (iv) O5 parked as open research.
