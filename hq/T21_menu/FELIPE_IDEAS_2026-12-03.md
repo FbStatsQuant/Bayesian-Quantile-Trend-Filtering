@@ -192,3 +192,9 @@ HQ sent the stop to TD, ED, WD, LD and CD, telling each to cancel its subagents,
   - The candidate prior comes from Saturday's choice.
   - Joint extreme-quantile fits (paper levels τ ∈ {0.90, 0.93, 0.96, 0.97, 0.98, 0.99}) are added as extra cycle days after the six-day inner/air cycle.
 **Joint decision (Felipe, 12-03 night)** supersedes HQ's proposed timing above. The joint running horse is set **during the three VS/S inner-quantile days** by a separate, independent Opus lead (CW). The inner-quantile cycle has its own Opus lead. Each lead may spawn workers and helpers. See OWNER_RULES E30. BQTF keeps one NOTS batch in flight at a time, at most 500 tasks.
+**Joint extreme-quantile refit (Felipe, 12-03 night):** "for the joint quantile we will keep n=500. so the table stays, we only update the individual and joint sampler results, both can be done the next day after air data."
+
+- The extreme-quantile experiment stays at **n = 500 only**, at the paper's levels τ ∈ {0.90, 0.93, 0.96, 0.97, 0.98, 0.99}.
+- The paper's extreme-quantile table **stays**. Its Onizuka and ADMM rows are not refit.
+- Only **our two rows** are refit: the individual sampler with the chosen horse, and the joint sampler with the joint horse.
+- Both run on **cycle day 7**, the day after the air-data candidate day.
