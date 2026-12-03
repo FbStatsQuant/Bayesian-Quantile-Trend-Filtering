@@ -56,3 +56,16 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **Owner clarifications recorded in the README.**
   - T23 (e58a84f): both proposers write blind in every round, fix rounds included.
   - P7 (2f71fc4): HQ spawns only its private advisers. The R1 set-up stays.
+- **Fable proposal in.** `rounds/R1/proposal_fable.{tex,pdf}`, 18 pp, with the decision sheet on p. 1. It did not open `H2_QUESTIONS.md`, so the H2 questions reach round 1 through the merge or arbiter step. Self-labels, all pre-review and unreviewed:
+  - **Theorems.** Theorem I is EXISTING, PROVED. Theorem II is NEW, PROVED.
+  - **Λ3S(H).** −log p_n ≥ Hn + C_S n^{1/(2r)}. Λ3S^∞ is −log p_n/n → ∞.
+  - **(T)(H,t).** (M) ⇒ (T), and bounded errors give t_n = 0.
+  - **Answer to the head's flag.** Exponential sub-floor mass is not tuning-free. Λ3S^∞ is tuning-free for every H, at the cost of the onset.
+  - **New necessity result, prop:N** (median). The first-order rate e^{−Hn} is sharp for mass at small constants.
+  - **Ramp-Pareto (item 6).** PROVED as row 5.
+  - **D4.** Its D4 question is already settled by HQ's revised D4.
+  - **Checks.** Remark 7 lists seven steps (C1–C7) of Theorem II for an independent check. Fable must not check its own steps.
+- **Head's read (R6, not a review).** I checked the C1–C7 chain:
+  - Theorem II has the same structure as Astra's: evidence envelope C_ev = r! V_r a_τ^{−r}, the split Π ≤ Π⁺ + π⁻, and Theorem I applied to G_n⁺.
+  - The Step 5 exponent arithmetic is consistent with C_S = B_1 + 4C_D C_1′ + 1.
+  - The proof of prop:N(a) from eq:evcomp, with θ̃ = y, is consistent.
