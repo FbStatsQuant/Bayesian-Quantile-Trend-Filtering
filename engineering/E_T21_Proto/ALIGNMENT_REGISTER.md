@@ -27,6 +27,8 @@ frozen T-11 text. No Astra check was spawned: every identity used is a displayed
 
 Changes in v2: G1 closed with its review (§2); rows R2, R5, R12, R13, R14, R16 and R17 updated; §3 items 13–15 added; §4 rewritten on the finished runs. No row was added or relabelled.
 
+**Third pass (v3, 2026-12-03).** Role clarified by Felipe through HQ: the reviewers advise, and the leads own their priors and decide. §6 lists the suggestions for P2, P3 and P4, each labelled "alignment" (with its type) or "improvement (advisory)", with file, function, change and expected gain. Nothing else changed.
+
 ## 0. Result
 
 | Label | Count | Rows |
@@ -195,4 +197,34 @@ Why, as far as the logs show:
 
 ## 5. Independent check
 
-None spawned. Had a derivation in §3 disagreed with T-11, or had the P3 joint-floor argument rested on something not displayed in `tab:sampler`, one Astra check would have been used.
+None spawned. Had a derivation in §3 disagreed with T-11, or had the P3 joint-floor argument rested on something not displayed in `tab:sampler`, one Astra check would have been used. HQ has since added a separate Astra reviewer, blind to this register (`ALIGNMENT_REVIEW_ASTRA.md`); I have not read or edited that file, and the two are to be reconciled on the ED head's call.
+
+## 6. Advisory suggestions (v3, 2026-12-03)
+
+The adviser advises; the leads own their priors and decide. Each lead records what it adopts, and why, in its LOG. Nothing here is mandatory: this register has no MISALIGNMENT and no type-2 item. "Gain" says what the change should buy; where it is a hypothesis it says so. None of these changes the frozen rule or the current pilots unless a lead and the ED head decide so.
+
+**Alignment items (all type 1).**
+
+| id | Owner | File, function | Change | Expected gain |
+|---|---|---|---|---|
+| A1 | ED head, at merge | Shared sampler, `gibbs_pmala_aug` signature and l.561–566; script settings l.89, 93 | Apply M1–M5 (§1 checklist). Give `e21_run.R` an explicit `p4beta` first. | The code defaults equal the ruled values (R16; HQ precondition). |
+| A2 | ED head, at merge | Shared sampler, new `test_ruled_defaults()` in `run_tests()` | Assert `formals(gibbs_pmala_aug)` against the ruled values, and assert that `hyper = "p4"` with `prior_scale = "sigma"` stops. | M1–M5 cannot regress silently (R16). |
+| A3 | P2 | `P2/proto1_read_p2.R` | Add the HQ spread lines and the G5 ratios, printed after the verdict as in the P3 and P4 readers. A working-tree edit of this file is in progress. | All three readings have the format HQ ruled (R14). |
+| A4 | P2, P3, P4 | Each runner, the `res` list; each reader, the cross-arm check | Store `y` in the result file and assert `identical(y)` across arms. Today the readers compare `truth`, which is the same for every noise draw. | The "same data" claim is checked on the data itself (§3, item 10). |
+
+**Improvements (advisory).**
+
+| id | Owner | File, function | Change | Expected gain |
+|---|---|---|---|---|
+| I1 | P2, P3, P4 | Each runner, the `res` list | Save a thinned burn-in trace, `lambda_burn = fit$lambda[seq(1, 10000, by = 10)]`, and the ratio `line_lambda_tilde / median(lam)`. Readers print the ratio. | **Mixing diagnosis at no compute cost.** The VS n = 4000 transient (ratio 1.5–1.8 in all 12 chains) was visible only by comparing two log fields by hand. A ratio outside about [0.8, 1.25] flags a cell before the reader is run. |
+| I2 | SF-G spec owner and ED head, next spec | Each runner, the `gibbs_pmala_aug` call | Dispersed starts through the existing argument: `lambda_init = c(1.01, 10, 100, 1000)[chain + 1] * ell_n`. λ is held there for the 200 warm sweeps, so θ₀ differs too. | Split-R̂ becomes a between-chain check (R12; HQ ruled it for the next spec). The values are data-free multiples of the floor. |
+| I3 | P2, P3, P4 | Each runner, `gibbs_burn` at n = 4000 | Next spec: raise burn-in at n = 4000 (for example 20,000), or keep 10,000 and let I1's ratio decide a rerun. | Removes the shared transient from the retained draws at VS n = 4000. It also sets q from a stationary window (R5): 52–60 lines instead of 45–51. |
+| I4 | One lead, as a 2-chain side pilot through HQ | Runner only: `asis_q = c(25, 50, 100)` in place of `"fixed"` (= 10, 20, 40), VS n = 4000 | Test an ASIS grid that brackets the effective dimension K(λ̃) ≈ 50 of that cell. `asis_q` already accepts a numeric grid. | **Hypothesis, not a result.** λ ESS at VS n = 4000 is 43–102 per chain for the test arms against about 880 per chain for G. The fixed grid was calibrated at smaller n and all its q are below K there. Against the hypothesis: G mixes well with the same grid at K ≈ 110, probably because its prior pins λ, so the grid may not be the bottleneck. About 2 core-h would settle it. If λ ESS moves, tie the grid to K(λ̃) at the end of burn-in, as the line rule does. |
+| I5 | P4, at merge | Shared sampler, Block 3 under P4 (l.674) | Repeat `p4_lambda_step` 3–5 times per sweep. Each step is O(1) at fixed ‖Dθ‖₁. | The λ block becomes nearly an exact draw, as P2's and P3's is. Small: the acceptance is already 0.79–0.96, and λ mixing is limited by the θ–λ coupling, not by this step. A composition of invariant kernels, so exactness is unchanged. |
+| I6 | P3, P4, at merge | Shared sampler, `run_tests()` | Add a P3 and a P4 row in the style of test 13(c): n = 7, k = 1, `asis_q = 4`, floor at the posterior median, against importance sampling. Fold `p4_test9_v2.R` and `p4_sampler_test.R` into the suite. | Sampler-level coverage at r ≠ 1 with a spline projector, which only P2 has today (§2, residual). |
+| I7 | ED head, at merge | Shared sampler, `asis_step` (l.341) | With a finite `eta_lo`, return `max(exp(eta1), exp(eta_lo))`. | A stored λ can no longer sit one ulp below ℓ_n, so `min(lambda) >= ell` assertions cannot fail on rounding (R7). |
+| I8 | ED head, at merge | Shared sampler: the variable `p4ell`; the output `prior_rate`; the comment at l.90; the P4 start at l.622 | Rename `p4ell` to a neutral floor name; return `prior_rate = NA` under P4, where b is inert; list all `hyper` values in the comment; start P4 at 1.01ℓ_n like P2 and P3. | Clarity. Today the P4 result files carry `b0 = 1e-3` and `prior_rate = 1e-3` for a parameter the prior does not use. |
+| I9 | ED head | `P2/`, `P3/`, `P4/` runners and readers | One parameterised runner with an arm table (as `e21_run.R` has) and one reader with ARM and comparator arguments (P4's reader is already that). | Stops drift. There are four runner copies and three reader copies, and they have already diverged: P2's reader lacks lines the other two print (A3). |
+| I10 | SF-G spec owner and ED head, next spec | Readers, `rhat()` | Compute split-R̂ and ESS for λ on log λ, and add the rank-normalised split-R̂. Keep the BDA3 value alongside. | λ is right-skewed and spans decades between cells, so the plain R̂ is driven by a few large draws. This changes a judged statistic, so it belongs in the next pre-registered rule, not in the current reading. |
+
+Not suggested: any change to a ruled constant in response to the VS n = 1000 ratios or to P4's over-smoothing. Those are the priors as ruled; a different constant goes through HQ and Theory.
