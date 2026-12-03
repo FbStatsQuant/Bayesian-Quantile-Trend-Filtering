@@ -23,6 +23,8 @@ Every step is reported to HQ, which updates `hq/T21_menu/ASSUMPTION_TRACKER.md`.
 
 Sol, the arbitration Fable, the council and the judge are fresh each round (T23, D7). They are recorded here when spawned.
 
+| R1 Sol (divergence) | gpt-6.2-sol, high | codex (spawned by Theory, P7) | `thread:delegated-task:command%3Amcp%3A20252643-a369-413c-a274-f86ca3b1aa80%3Adelegate-task%3A48cbc1e0-ffef-471a-8b37-95987ba3c1ab` |
+
 ## Round 1: the assumption round
 
 **Thu 2026-12-03.** Felipe gave the go, via HQ's kickoff.
@@ -69,3 +71,4 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - Theorem II has the same structure as Astra's: evidence envelope C_ev = r! V_r a_τ^{−r}, the split Π ≤ Π⁺ + π⁻, and Theorem I applied to G_n⁺.
   - The Step 5 exponent arithmetic is consistent with C_S = B_1 + 4C_D C_1′ + 1.
   - The proof of prop:N(a) from eq:evcomp, with θ̃ = y, is consistent.
+- **Sol spawned** by Theory (P7): a fresh gpt-6.2-sol at high. Output: `rounds/R1/divergence_sol.md`. Sol also maps Fable's C1–C7 against Astra's proof, so the council knows which steps remain unchecked.
