@@ -198,3 +198,8 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **(ii) G-L** is queued next: it starts when B2 closes, or earlier if B1 stalls. HQ has an ED soft-floor prototype lead running.
 - **(iv) O5** is parked.
 - **Tasks written:** `rounds/B1/R1/PROPOSAL_TASK.md` and `rounds/B2/R1/PROPOSAL_TASK.md`. Both are exhaustive R1 rounds under T23.
+- **B1 R1 launched.** The task went to the standing proposers. Astra started at once. Fable's run is queued behind the Phase A close-out.
+- **B2 standing proposers spawned** (P7):
+  - Fable on CP, high: `thread:delegated-task:command%3Amcp%3Abee7945d-1db3-4bda-8e44-efda89d5d8a4%3Adelegate-task%3A1d36ed52-f504-4e5a-95d1-79509fc37bc9`
+  - Astra on codex, high: `thread:delegated-task:command%3Amcp%3Abee7945d-1db3-4bda-8e44-efda89d5d8a4%3Adelegate-task%3A47c46b28-635e-4571-9cb2-efe3fd9f3795`
+  - They started B2 R1.

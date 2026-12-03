@@ -34,3 +34,8 @@ The plan is `hq/T21_menu/PLAN_FINAL.md` (7a953b8). The status board is `hq/T21_m
 
 **Close-out items (done in the write-up pass at phase close, not in a review round).**
 1. **Check-status labels** (HQ, 12-03). Update every one of them to match the judge rulings. Example: C4, C5 and the `tab:sp` rows are still labelled "unchecked" in R2, although R1 rulings §3 records them as council-checked. This is bookkeeping only.
+
+**Phase B tracks (HQ, 12-03).**
+- **B1 (`rounds/B1/`):** KP and the faster rows at fixed σ. Run by the first standing pair; τ ≠ ½ is slotted between its rounds.
+- **B2 (`rounds/B2/`):** ψ = σλ with σ learned. Run by a second standing pair (Fable on CP, Astra on codex). Thread ids are in ROUND_LOG.
+- **G-L** is queued next. **O5** is parked.
