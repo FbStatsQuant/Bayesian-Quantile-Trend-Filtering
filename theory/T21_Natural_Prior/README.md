@@ -31,3 +31,6 @@ The plan is `hq/T21_menu/PLAN_FINAL.md` (7a953b8). The status board is `hq/T21_m
 - **The one exception:** an error introduced by the fix text itself. It is confined to the changed lines and labelled "fix-introduced".
 - **The judge** rules only on issues the council flagged, and adds none of its own.
 - **Briefs.** `COUNCIL_BRIEF.md` and `JUDGE_BRIEF.md`.
+
+**Close-out items (done in the write-up pass at phase close, not in a review round).**
+1. **Check-status labels** (HQ, 12-03). Update every one of them to match the judge rulings. Example: C4, C5 and the `tab:sp` rows are still labelled "unchecked" in R2, although R1 rulings §3 records them as council-checked. This is bookkeeping only.
