@@ -299,3 +299,14 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Neon:** N1–N7 (2 major: undefined constants in the recursion, and the gap in Prop D12/D14; 5 minor: rounding direction and the summary causality).
   - **Overlaps:** N2, F5 and A2 (the gap in the (T) level); N7 and F7 (summary causality); N3–N6 and F4 (rounding); N1 and A7 (the recursion constants).
   - **Next:** the judge.
+- **APPX-1 R1 judge ruled** (`rounds/R1/rulings.md`).
+  - **Tally:** 30 of 31 claim IDs SUBSTANTIATED, 1 NITPICK, 0 fatal. All 66-cell verdicts stand.
+  - **Upheld as major:**
+    - A1: four printed mixed-normal upper margins are too small; the exact supremum is known;
+    - N2/F5/A2: the gap in the (T) level is closed, and the boundary level fails.
+  - **Fixes:** X1–X20.
+  - **C1–C19:** each recomputed by at least 2 non-authors.
+  - **WD notes:** W3 and W6 must change.
+  - **READY for WD after a fixes-only R2.**
+  - **Still OPEN:** the sharp mixed-normal V* addend; the admissible side of six printed mixed-normal lower margins; the sharp addend at k = 3; and the paper's own configuration, which is EXISTING and unchanged.
+- **APPX-1 R2 started.** `rounds/R2/FIX_TASK.md`: both proposers fix blind, X1–X20 only.
