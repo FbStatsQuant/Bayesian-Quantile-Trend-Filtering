@@ -17,6 +17,7 @@
 | 6 (A6) | 2740 | Both simulation predictions would be unproved even if O1 held. | "the two orders below the threshold would be unproved even if O1 held; the branch β > 6 is O1's own conjecture" | Wrong for the branch β > 6. It is cautious, and sits in a proposal. |
 | 7 | 125, 1477 | "gains nothing" / "gets nothing faster" (Fable R7 note) | "its posterior contracts no faster at any truth of the class of Theorem 1", as elsewhere | Consistency with the sweep wording; each is true as it stands. |
 | 8 | App. I, entry for l.1412 | (Neon R7 note) | As in Neon's R7 review | Record wording. |
+| 9 | 226 | "The floor is ℓ_n = κn^{(2k+1)/2} = κn^{r−1/2} for a user constant κ > 0." | "… for a fixed constant κ > 0. In the product κ is a fixed default (κ = 10⁻⁴ on raw λ) that the user never sets." | Wording item, from the HQ ruling of Thu 2026-12-03. The T21 R1 judge noted it (rulings §6), and PLAN_FINAL D4 says the user never sets κ. The v1 text calls κ "a user constant". Item 2's "the user supplies κ" should be read the same way if v1.1 is applied. |
 
 **Process if applied:**
 1. One adviser applies items 1–8 verbatim and records them in an App. J.
