@@ -1,0 +1,695 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,float}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Roman{theorem}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pr}{\mathbb{P}}
+\newcommand{\fl}{\underline f}
+\newcommand{\fu}{\overline f}
+\newcommand{\Vb}{\overline V}
+\newcommand{\Vs}{V^*}
+\newcommand{\ts}{\theta^*}
+\newcommand{\Lh}{\widehat L}
+\newcommand{\Ql}{Q_\lambda}
+\newcommand{\nul}{\nu_\lambda}
+\newcommand{\Nl}{N_\lambda}
+\newcommand{\elln}{\ell_n}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Gam}{\mathrm{Gamma}}
+\newcommand{\De}{\Delta_n^2(\theta-\ts)}
+\newcommand{\Qs}{Q_*}
+\newcommand{\at}{a_\tau}
+\newcommand{\dn}{d_n}
+\newcommand{\PROVED}{\textbf{PROVED}}
+\newcommand{\FALSE}{\textbf{FALSE}}
+\newcommand{\COND}{\textbf{COND}}
+\newcommand{\OPEN}{\textbf{OPEN}}
+\newcommand{\EXI}{\textsc{existing}}
+\newcommand{\NEW}{\textsc{new}}
+\newcommand{\LzS}{$\Lambda3\mathrm S$}
+\newcommand{\LzH}{$\Lambda3\mathrm H$}
+\newcommand{\Tc}{\textup{(T)}}
+\newcommand{\lab}[1]{\par\smallskip\noindent\emph{Label.} #1\par\smallskip}
+\newcommand{\tl}[1]{\texttt{#1}}
+
+\emergencystretch=3em
+\begin{document}
+\newgeometry{top=0.35in,bottom=0.5in,left=0.6in,right=0.6in}
+\begin{center}{\small T21 \enspace$\cdot$\enspace Round 1 \enspace$\cdot$\enspace merged document (Fable and Astra blind proposals) \enspace$\cdot$\enspace PRE-REVIEW \enspace$\cdot$\enspace 2026-12-03}\\[3pt]
+{\Large Conditions on the prior for the penalty:\\ a hard-floor theorem (existing) and a soft-floor theorem (new)}\end{center}
+
+\section*{Decision sheet (item 7 of the plan, placed first; one page)}
+
+{\small\noindent\textbf{Scope.} The scale is fixed at $\sigma_0$; the prior $G_n$ is a law for the unit-scale penalty $\sigma_0\lambda$. Truths with $\Vs\le\Vb$ at the working order $k$, $r=k+1$. Noise: Assumptions A and B only for Theorem~I; Theorem~II adds \Tc; the data are never assumed to follow the working likelihood. Target rate $n^{-1+1/(2r)}$. Floor level $\elln=\kappa n^{r-1/2}$, $\kappa$ a fixed default; $p_n=G_n((0,\elln))$; $\dn=n^{1/(2r)}$.
+
+\smallskip
+{\footnotesize
+\noindent\begin{tabular}{@{}lp{0.87\textwidth}@{}}\toprule
+$\Lambda0$ & $G_n$ is a probability law on $(0,\infty)$ that does not depend on the data.\\
+$\Lambda1$ & Window: $G_n([\elln,\kappa'n^{r-1/2}])\ge\exp(-B_1\dn)$ for fixed $\kappa'\ge\kappa$, $B_1\ge0$, from some $n_1$ on.\\
+\LzH & Hard floor: $p_n=0$.\\
+\LzS$(H)$ & $p_n e^{Hn+D_0\dn}\le C_R/\dn$ eventually. $D_0=B_1+4C_DC_1'$ uses the unit-scale margins and radius, hence $\sigma_0$. Prior-only sufficient test at fixed $H$: $(-\log p_n-Hn)/\dn\to\infty$.\\
+\LzS$^\infty$ & $-\log p_n/n\to\infty$. It is \LzS$(H)$ for every $H<\infty$, and it has no noise constant.\\
+\Tc$(H,t)$ & On the noise, used only with \LzS: $\pr\bigl(\sum_i\rho_\tau(y_i-\ts_i)>H\sigma_0n\bigr)\le t_n$, $t_n\to0$. Bounded errors: $t_n=0$. The moment condition of T-11's learned-scale corollary: $t_n=C_T/\dn$.\\\bottomrule
+\end{tabular}}
+
+\smallskip
+\noindent\textbf{Theorem I (hard floor; \EXI, T-11 \tl{cor:A1}(a)).} Under $\Lambda0$, $\Lambda1$, \LzH, uniformly over A/B: $\E\,\Pi(\De>M\dn/n\mid y)\le C/\dn$. \PROVED\ in T-11 v1.
+
+\noindent\textbf{Theorem II (soft floor; \NEW; proof in Section~\ref{sec:II}).} \emph{Fixed level:} under $\Lambda0$, $\Lambda1$, \LzS$(H)$, on every law in A/B: the same $M$, and tail $C/\dn+\pr(\sum_i\rho_\tau(y_i-\ts_i)>H\sigma_0n)$, hence $C/\dn+t_n$ uniformly over A/B $\cap$ \Tc$(H,t)$; the same bound for the posterior probability of penalties below $\elln$. \emph{Default form:} under \LzS$^\infty$, for every fixed $H$, with $M$, $C$ free of $H$; only the onset depends on $H$. \PROVED, pre-review; two of its seven steps have no second derivation yet (Section~\ref{sec:check}).
+
+\noindent\textbf{Necessity} (median only). \EXI\ \tl{prop:C}: mass $e^{-o(n)}$ on a constant window is fatal on one bounded law; uniformly over the A/B class with margins $(1,\frac14,\frac14)$ any mass below $a_r\log n$ is fatal. \NEW, single-proposer (Fable), Proposition~\ref{prop:N}: for $c<2^{-(r+2)}$, $\gamma=2^{r+2}c$, on a bounded law with mean check loss $\bar H$, mass above $e^{-[(1-\gamma)(\bar H-\epsilon)-C_N(c)]n}$ on $[c,2c]$ is fatal; $C_N(c)\approx\log(1/c)$. Here ``fatal'' means that consistency fails. Necessary decay of $p_n$ at a prescribed floor: \FALSE\ (Section~\ref{sec:nec}). \textbf{Upper tail} (every $\tau$): \EXI\ \tl{prop:B}, a spread lower bound, with no necessity claim.
+
+\smallskip
+{\footnotesize
+\noindent\begin{tabular}{@{}r>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.1\textwidth}>{\raggedright\arraybackslash}p{0.125\textwidth}>{\raggedright\arraybackslash}p{0.425\textwidth}@{}}\toprule
+\# & Prior (on $\sigma_0\lambda$, or on $K=n(\sigma_0\lambda)^{-1/r}$) & Theorem, class & $p_n$ & Label (all pre-review) and provenance\\\midrule
+1 & P2: floored $\Gam(a_0,b_0n^{-r})$ & I, A/B & $0$ & \PROVED, \EXI\ (\tl{prop:P12})\\
+2 & P3: floored two-level Gamma & I, A/B & $0$ & \PROVED, \EXI\ (\tl{prop:tlg}(b), \tl{cor:A1}(a))\\
+3 & P4: capped $\Gam(s_K,b_K)$ on $K$ & I, A/B & $0$ & \PROVED; \EXI\ conclusion (\tl{cor:A1}(a)), \NEW\ window (general bound single-proposer, Fable)\\
+4 & Log-uniform on $[\elln,n^r]$ when $n>\kappa^2$ & I, A/B & $0$ & \PROVED; \EXI\ conclusion, \NEW\ window (both)\\
+5 & $\Gam$, shape $n\log(en)$, mean $2\elln$ & II, A/B$\,\cap\,$\Tc & $\le e^{-0.193\,n\log(en)}$ & \PROVED, \NEW\ (both); \EXI\ Chernoff bounds (\tl{lem:grow})\\
+6 & Ramp-Pareto, knee $2\elln$ (optional, $\alpha=1$ default) & II, A/B$\,\cap\,$\Tc & $\le2^{-n\log(en)}$ & \PROVED, \NEW, single-proposer (Fable)\\
+7 & Laplace at $2\elln$, spread $1$ (witness) & II, A/B$\,\cap\,$\Tc & $\le e^{-\elln}$ & \PROVED, \NEW, single-proposer (Astra)\\\midrule
+-- & No floor, $G_n([c,2c])\ge e^{-o(n)}$: fixed or rescaled Gamma, beta-prime, half-Cauchy & A/B, median & -- & ``The headline rate holds'': \FALSE\ (\tl{prop:C}(a),(b)), \EXI; half-Cauchy mass line \NEW\ (polynomial scale: single-proposer, Fable)\\
+-- & $G_n((0,a_r\log n])>0$ infinitely often (rows 5--7 included) & A/B, median & $>0$ & ``Consistent uniformly over A/B'': \FALSE\ (\tl{prop:C}(c)), \EXI\\\bottomrule
+\end{tabular}}
+
+\smallskip
+\noindent\textbf{The head's flag and D4.} $H$ is an exceedance level for the realised $\Qs/n$ in scale units, with no mean bound. Rows 5--7 satisfy \LzS$^\infty$. At a named floor with finite exponent $b(\kappa)$, \LzS$(H)$ holds for $H<b(\kappa)$, fails for $H>b(\kappa)$, and either outcome is possible at equality. Rows 1--7 are tuning-free. Natural: yes for 1--4, weak on (vi) for 5, non-standard with a scalar draw for 6, unassessed for witness 7.
+
+\noindent\textbf{H2 rulings} (Section~\ref{sec:H2}). Q1: with $\sigma$ learned, use raw $\lambda$ independent of $\sigma$: \tl{cor:A1L} covers rows 1--4 under (M), with $M$, $C$, $n_0$ depending on the $H$ of (M) (rows 3--4: conclusion \EXI, window \NEW); a prior on $\sigma\lambda$ has no theorem (\OPEN). Q5: $\kappa$ is on $\sigma_0\lambda$ in Theorems I--II and on raw $\lambda$ in \tl{cor:A1L}; each holds for every fixed $\kappa$; raw default $10^{-4}$, a learned-scale type-1 gap with data-free units. Q3: \tl{prop:tlg} covers every fixed $\beta$, label unchanged; keep $\beta=1000$ on raw $\lambda$. Learned $\sigma$ with a soft floor: \OPEN.\par}
+
+\restoregeometry
+{\sloppy\noindent\textbf{Status and method.} This is the round-1 merge under OWNER\_RULES T23. Sol rated the two blind proposals COMPATIBLE, with six conflicts; Section~\ref{sec:conf} resolves each. The base text is the Fable proposal. From the Astra proposal it takes: the residual form of the sub-floor condition, which both proofs use after dropping a polynomial factor; the convention for the conditioned prior at early indices; the sharper constants for the moment form of \Tc; the exact masses at the menu defaults; the Laplace witness; and the distinction between a fixed leakage exponent and a noise-dependent constant. The fixed-floor necessity and coverage rulings appear in Sections~\ref{sec:nec} and \ref{sec:flag}. D4 is used as revised by HQ on 12-03 and is quoted in Section~\ref{sec:flag}, without its dated revision note. Every T-11 statement was read in the working copy of \tl{theory/T11\_Random\_Lambda/WRITEUP.tex}, which has an empty \tl{git diff} against \tl{cf5d81e}, and is cited by its label. \EXI\ means restated from T-11; \NEW\ means proved in one or both proposals. \emph{Single-proposer} means that only one proposer proved the claim; such claims keep their proposer's label and go to the council through the list of Section~\ref{sec:check}. As the merger I have not marked any step of mine as checked. Labels are \PROVED, \COND, \OPEN, \FALSE, all pre-review. No R or Python was run; the few numbers are hand arithmetic. No lemma of Madrid Padilla and Chatterjee is used.\par}
+
+\tableofcontents
+
+\section{Setting and notation}\label{sec:setting}
+
+This is the setting of T-11 (\tl{sec:setting}), restated; both proposals use it.
+
+\paragraph{Data and noise.} Fix $\tau\in(0,1)$, a working order $k\ge1$, $r=k+1$ and $n>r$. The observations $y_i$ are independent, with distribution functions $F_i$ and $\tau$-quantiles $\ts_i$. $D=D^{(r)}$ is the forward difference matrix on the equally spaced grid, $m=n-r$, $\Vs=n^{r-1}\|D\ts\|_1$, and $\Delta_n^2(v)=n^{-1}\sum_i\min\{|v_i|,v_i^2\}$. Assumptions A and B: there are fixed $L,\fl>0$ and $\fu<\infty$ with $\fl|z|\le|F_i(\ts_i+z)-F_i(\ts_i)|\le\fu|z|$ for all $n$, $i$ and $|z|\le L$. Nothing else is assumed about the noise: no moment, no density, and no relation to the working likelihood. Expectations are under the true law of $y$.
+
+\paragraph{Working model.} The working density of $y_i$ is $\tau(1-\tau)\sigma_0^{-1}\exp\{-\rho_\tau(y_i-\theta_i)/\sigma_0\}$ with $\rho_\tau(u)=u(\tau-\ind\{u<0\})$ and $\sigma_0>0$ fixed. Given the raw penalty $\lambda_{\rm raw}$, the coordinates of $D\theta$ are independent Laplace with density $(\lambda_{\rm raw}/2)e^{-\lambda_{\rm raw}|u|}$, and the polynomial coordinates carry a flat measure.
+
+\paragraph{Unit-scale coordinates (T-11, \tl{sec:Lambda} and \tl{sec:sigma}).} Divide $y$, $\theta$, $\ts$ by $\sigma_0$ and write $\lambda=\sigma_0\lambda_{\rm raw}$. \emph{From here to the end of Section~\ref{sec:verif} every symbol denotes these coordinates, and $G_n$ is the law of $\lambda=\sigma_0\lambda_{\rm raw}$.} The margin constants become $(L/\sigma_0,\sigma_0\fl,\sigma_0\fu)$, the class radius becomes $\Vb/\sigma_0$, and $\Delta_n^2(\sigma_0v)\le\max\{\sigma_0,\sigma_0^2\}\Delta_n^2(v)$, so a bound on the radius converts with that factor. A law for $\lambda$ with density $g$ is the law for $\lambda_{\rm raw}$ with density $\sigma_0g(\sigma_0\,\cdot)$. Section~\ref{sec:H2} returns to the raw coordinates.
+
+\paragraph{Notation.} $Z_i=y_i-\ts_i$, $\delta=\theta-\ts$, $\at=\min(\tau,1-\tau)$, $\dn=n^{1/(2r)}$,
+\[
+\Lh(\delta)=\sum_i\{\rho_\tau(Z_i-\delta_i)-\rho_\tau(Z_i)\},\qquad \Qs=\sum_{i=1}^n\rho_\tau(Z_i),\qquad \elln=\kappa n^{r-1/2},\qquad K(\lambda)=n\lambda^{-1/r}.
+\]
+$\Qs$ is the check loss of the data at the truth; in the original coordinates it is $\sigma_0^{-1}\sum_i\rho_\tau(y_i-\ts_i)$. $V_r$ is the volume of the unit ball of $\R^r$. The comparison window is $W=[\elln,\kappa'n^{r-1/2}]$ with $\kappa'\ge\kappa$; the Astra proposal writes $q=\kappa'/\kappa$ and uses $\kappa=10^{-4}$, $q=4$ for the menu, and so does Section~\ref{sec:verif} where a number is needed. The target radius is $\dn/n=n^{-1+1/(2r)}$. \emph{Two symbols differ from T-11's.} $D_0$ of Definition~\ref{def:Lambda} is not the $D_0$ of T-11 \tl{thm:AL}, and $C_I$, the tail constant of Theorem~\ref{thm:I}, is not T-11's interpolation constant $C_I$.
+
+\paragraph{The posterior as a mixture (T-11 \tl{eq:mix}).} Write $\theta=Nc+Su$ with $N$ an orthonormal basis of $\ker D$ and $DS=I_m$. $\Ql$ is the product Laplace law of $u=D\theta$, a probability measure for every $\lambda>0$, and $\nul$ is the image of $\mathrm{Leb}_r\otimes\Ql$ under $(c,u)\mapsto Nc+Su$. Then
+\begin{equation}\label{eq:mix}
+\Pi(B\mid y)=\frac{\int G_n(d\lambda)\,\Nl(B)}{\int G_n(d\lambda)\,\Nl(\R^n)},\qquad \Nl(B)=\int_Be^{-\Lh(\theta-\ts)}\,d\nul(\theta),
+\end{equation}
+and the posterior of $\lambda$ is proportional to $G_n(d\lambda)\Nl(\R^n)$. The posterior is proper for every probability law $G_n$ (T-11, \tl{sec:setting}).
+
+\section{Ledger: what each step of the proof of \tl{thm:A} uses from the prior}\label{sec:ledger}
+
+T-11 proves \tl{thm:A} from one lower bound (the denominator) and three or four upper bounds on parts of the numerator. Table~\ref{tab:ledger} lists the only properties of $G_n$ each step uses. Here $x=4ne_o^2$ at the comparison penalty $\lambda^*$, $W'=[\lambda^*/q,\lambda^*]\cap[\elln,\infty)$, $K_n$ is the localization set, and $\lambda_A$ is defined by $K(\lambda_A)=Ax$. The two proposals' ledgers agree (Sol, item 1).
+
+\begin{table}[H]
+\caption{Ledger of the proof of T-11 \tl{thm:A}}\label{tab:ledger}
+\smallskip
+{\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.13\textwidth}@{}}\toprule
+Step (T-11 label) & What it gives & Property of $G_n$ used & Penalties covered\\\midrule
+Mixture, \tl{eq:mix} & The posterior is the $G_n$-mixture of the $\Nl$ & $\Lambda0$ (data-free probability: Tonelli in every numerator) & all $\lambda>0$\\
+Denominator, \tl{lem:den} (with \tl{lem:jc}) & On $\Omega_E$, $\pr(\Omega_E^c)\le5/(4x)$: $\int G_n(d\lambda)\Nl(\R^n)\ge G_n(W')V_r(\sqrt x/2)^re^{-C_Dx}$ & $\Lambda0$ (Jensen under a data-free measure) and the mass of $W'$, which is $\Lambda1$. The lemma assumes L1 only; L3 serves only to write $G_n(W')=G_n(W)$ & $\lambda\in W'$\\
+Localization, \tl{lem:local}(b) & On $\Omega_G$, for every $\lambda\ge\elln$: $\Nl(K_n^c)$ is at most a bound of order $e^{-cn\rho_n^2}$ & None for a given $\lambda$. The bound exists only for $\lambda\ge\elln$ (the set $K_n$ is built from $T_n=4n^r/\elln$). To integrate it over $G_n$ the proof needs $G_n((0,\elln))=0$: \emph{this is where L3 is used} & $\lambda\ge\elln$\\
+Shells, \tl{lem:shell}(b) as used in the proof of \tl{thm:A} & $\E[\Nl(E_a)\ind_\Omega]\le V_r(2ax)^{r/2}e^{-(\fl/8)ax+2x}$, uniformly in $\lambda\ge\lambda_A$ & $\Lambda0$ only (Tonelli, total mass at most one) & $\lambda\ge\lambda_A$\\
+Under-smoothing, \tl{lem:under}(ii) & $\E[\ind_{\Omega_u}\int_{\Lambda_u}G_n(d\lambda)\Nl(K_n)]\le Ce^{-(b/2)Ax}$ & (L4a): $G_n\{K(\lambda)>z\}\le C_Ge^{-bz}$ for $z\ge Ax$, with $b\ge b_*(k,\fl)$. The lemma also assumes L1 and L3 & $\elln\le\lambda<\lambda_A$\\
+Local likelihood ratio, \tl{lem:lr}(c) & $\E\,\Nl(\{\|\delta\|_\infty\le s_1,\|\delta\|_2^2>a\})\le Ce^{-c_Ha/2}$ for every $\lambda>0$ & $\Lambda0$ only. The condition (L4b) is on the noise & every $\lambda$, but only inside the sup-norm ball, that is after localization\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Reading.}
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt]
+\item The prior enters a lower bound in one place, through the mass of one window ($\Lambda1$).
+\item A floor is needed for the \emph{numerator} only. Below $\elln$ there is no localization bound, so the shell and likelihood-ratio bounds, which need $\|\delta\|_\infty$ small, are not available. The denominator lemma is already stated without a floor.
+\item At the floor-order target of this round, $\lambda^*=\kappa'n^{r-1/2}$, T-11 takes $A\ge\kappa'/\kappa$ and then $\lambda_A\le\elln$: the under-smoothing step is empty and neither (L4a) nor (L4b) is used (\tl{cor:A1}).
+\item Theorem~II keeps every step for $\lambda\ge\elln$ and replaces the missing numerator bound for $\lambda<\elln$ by the crude bound $\Nl(\R^n)\le Ce^{\Qs}$ (Lemma~\ref{lem:ev}). The price is a factor $e^{Hn}$, which the prior pays with $p_n$.
+\end{enumerate}
+In the template (Wei and Ghosal's conditions (3) to (6), and Section 2 of Large Prior), the window plays the part of the prior-mass conditions WG4 and WG5 and the excess complexity that of WG3 (Astra's ledger). The prior tail (L4a), which is $\Lambda2$ in the tracker, and the key property KP belong to the faster rows and are left to round 2 (D2).
+
+\section{The assumption set}\label{sec:ass}
+
+Fix $\kappa>0$. All statements are in the unit-scale coordinates, so $G_n$ is the law of $\sigma_0\lambda_{\rm raw}$ and $\elln=\kappa n^{r-1/2}$ is a level for $\sigma_0\lambda_{\rm raw}$.
+
+\begin{definition}[conditions on the prior]\label{def:Lambda}
+\begin{description}[leftmargin=1.6em,itemsep=2pt]
+\item[$\Lambda0$] For every $n>r$, $G_n$ is a probability law on $(0,\infty)$ that does not depend on the data. \emph{(T-11: L1.)}
+\item[$\Lambda1$] \emph{Floor-order window.} There are fixed $\kappa'\ge\kappa$, $B_1\ge0$ and $n_1$ such that for every $n\ge n_1$
+\[
+G_n\bigl([\elln,\kappa'n^{r-1/2}]\bigr)\ \ge\ \exp\bigl(-B_1\dn\bigr).
+\]
+\emph{(T-11: the hypothesis of \tl{cor:A1}(a); it is L2 at $\lambda^*=\kappa'n^{r-1/2}$ with $q=\kappa'/\kappa$.)}
+\item[\LzH] \emph{Hard floor.} $G_n((0,\elln))=0$ for every $n>r$. \emph{(T-11: L3.)}
+\item[\LzS$(H)$] \emph{Soft floor at level $H\in[0,\infty)$.} Let $p_n=G_n((0,\elln))$. There are $C_R<\infty$ and $n_S$ such that for every $n\ge n_S$
+\begin{equation}\label{eq:L3S}
+p_n\,\exp\bigl\{Hn+D_0\,\dn\bigr\}\ \le\ \frac{C_R}{\dn},\qquad D_0=B_1+4C_DC_1' .
+\end{equation}
+Here $\kappa'$ and $B_1$ are those of $\Lambda1$, and
+\[
+C_D=\tfrac54C_1+\tfrac32+C_{sb}\Bigl(1+\frac{\kappa'}{\kappa}\Bigr),\qquad C_1=\max\{\fu/2,1/L\},\qquad C_1'=\kappa'^{-1/r}+C_{bv}\Vb^2\kappa'^{2-1/r}
+\]
+are the constants of T-11 \tl{lem:den} (at $q=\kappa'/\kappa$) and of the proof of \tl{cor:A1}; $C_{sb}$ and $C_{bv}$ depend only on $r$.
+\item[\LzS$^\infty$] $-\log p_n/n\to\infty$, with $-\log0=\infty$.
+\end{description}
+\end{definition}
+
+\begin{lemma}[the forms of the soft floor]\label{lem:forms}
+\textup{(a)} \LzH\ implies \LzS$(H)$ for every $H$, with $C_R=0$.
+\textup{(b)} If $-\log p_n\ge Hn+(D_0+1)\dn$ for all large $n$, then \LzS$(H)$ holds with $C_R=1/e$.
+\textup{(c)} If $\liminf_n(-\log p_n)/n>H$, in particular if $p_n\le e^{-(H+\eta)n}$ for some $\eta>0$ and all large $n$, then \LzS$(H)$ holds with $C_R=1/e$.
+\textup{(d)} \LzS$(H)$ implies $\liminf_n(-\log p_n)/n\ge H$.
+\textup{(e)} \LzS$^\infty$ holds if and only if \LzS$(H)$ holds for every $H<\infty$; under \LzS$^\infty$ one may take $C_R=1$ at every $H$, with $n_S=n_S(H)$.
+\textup{(f)} At fixed $H$, the prior condition $(-\log p_n-Hn)/\dn\to\infty$ implies \LzS$(H)$ with $C_R=1/e$ for any fixed $D_0$. The hypothesis of (c) implies this condition. \emph{\NEW, \PROVED, pre-review.}
+\end{lemma}
+\begin{proof}
+(a) $p_n=0$. (b) Then $p_ne^{Hn+D_0\dn}\le e^{-\dn}\le1/(e\,\dn)$, because $ve^{-v}\le1/e$. (c) If $-\log p_n\ge(H+\eta)n$ for large $n$, the hypothesis of (b) holds once $\eta n\ge(D_0+1)\dn$. (d) If $p_n>0$, \eqref{eq:L3S} gives $-\log p_n\ge Hn+D_0\dn+\log\dn-\log C_R\ge Hn-\log C_R$. (e) If $-\log p_n/n\to\infty$ then for each $H$, $-\log p_n-Hn-D_0\dn-\log\dn\to\infty$, so \eqref{eq:L3S} holds with $C_R=1$ from some $n_S(H)$ on; the converse is (d).
+(f) The displayed quotient eventually exceeds $D_0+1$, so (b) applies. Under (c), the quotient is at least $\eta n/\dn\to\infty$ eventually for some $\eta>0$.
+\end{proof}
+
+\paragraph{Which draft form this is (Sol's conflict 1, first half).} The tracker records two drafts: $p_n\le e^{-(H+\eta)n}$ and $-\log p_n/n\to\infty$. Both proofs use the sufficient residual condition \eqref{eq:L3S} after bounding $(2/\sqrt x)^r$ by one. Keeping the factor in Step~5 gives $(2/\sqrt x)^r\le\kappa'^{1/2}\dn^{-r/2}$ by \eqref{eq:x}. This leaves polynomial slack and no minimality claim. The Fable proposal's hypothesis is (b), the first draft is (c), and the second draft is \LzS$^\infty$, which is \eqref{eq:L3S} at every $H$ by (e). So the three earlier forms are sufficient forms of one condition. The fixed-level form carries the noise constant $H$. In the residual form \eqref{eq:L3S}, and in (b), it also depends on the unit-scale margin constants $(L,\fu)$ and radius $\Vb$, hence also on $\sigma_0$ through $D_0$; that dependence is of lower order, $D_0\dn=o(n)$, and is absent from (c) and (f). \LzS$^\infty$ carries no noise constant (Section~\ref{sec:flag}).
+
+\begin{definition}[the tail condition \Tc\ on the noise]\label{def:T}
+Let $H\in[0,\infty)$ and let $t=(t_n)_{n>r}$ be a sequence in $[0,\infty)$ with $t_n\to0$. A sequence of laws of $y=(y_1,\dots,y_n)$ satisfies \Tc$(H,t)$ at the fixed scale $\sigma_0$ if, in the original coordinates, for every $n>r$,
+\[
+\pr\Bigl(\sum_{i=1}^n\rho_\tau(y_i-\ts_i)>H\sigma_0\,n\Bigr)\ \le\ t_n .
+\]
+In unit-scale coordinates this reads $\pr(\Qs>Hn)\le t_n$. The class A/B $\cap$ \Tc$(H,t)$ consists of the laws that satisfy A and B with the fixed margin constants and \Tc$(H,t)$, with the same $H$ and the same sequence $t$ for the whole class. $H$ has no units: it sets the exceedance threshold for the realised average $\Qs/n$. Condition \Tc\ imposes no bound on its mean.
+\end{definition}
+
+\Tc\ is a condition on the noise beyond A and B, used only with a soft floor. It is not implied by A and B, which are local. It does not ask for the working likelihood to be correct. \emph{The rate-calibrated case.} The Astra proposal states \Tc\ with $t_n=C_T/\dn$ for $n\ge n_T$. That is Definition~\ref{def:T} with $t_n=\min\{1,C_T/\dn\}$ for $n\ge n_T$ and $t_n=1$ before; it is the case in which Theorem~II has the tail of Theorem~I, and it is T-11's (M) read at a fixed scale. The general $t_n$ is kept because the proof gives the term $\pr(\Qs>Hn)$ as it stands.
+
+\begin{lemma}[what implies \Tc]\label{lem:T}
+\textup{(a)} \emph{T-11's \textup{(M)} is \Tc.} If \textup{(M)} holds with constants $(H_M,C_H)$, that is $\pr(n^{-1}\sum_i\rho_\tau(y_i-\ts_i)>H_M)\le C_Hn^{-1/(2r)}$ for every $n$ in the original coordinates, then \Tc$(H,t)$ holds at every fixed $\sigma_0$ with $H=H_M/\sigma_0$ and $t_n=C_H/\dn$.
+
+\textup{(b)} \emph{The moment form.} Let $p=1+\frac1{2r}$. If $\sup_{i,n}\E|y_i-\ts_i|^{p}\le H_0$ in the original coordinates, put $J=H_0/\sigma_0^{p}$. Then \Tc$(H,t)$ holds with $H=1+J^{1/p}$ and $t_n=2J/\dn$.
+
+\textup{(c)} \emph{Bounded errors.} If $|y_i-\ts_i|\le U$ almost surely for all $i$ and $n$, then \Tc$(H,t)$ holds with $H=(1-\at)U/\sigma_0$ and $t_n=0$.
+
+\textup{(d)} \emph{Uniform integrability.} If the check losses $X_i=\rho_\tau(y_i-\ts_i)$ are uniformly integrable with $\sup\E X_i\le H_0$, then \Tc$(H,t)$ holds with $H=(H_0+1)/\sigma_0$ and some $t_n\to0$.
+\end{lemma}
+\begin{proof}
+(a) The two events are the same event. (c) $\rho_\tau(z)\le\max(\tau,1-\tau)|z|=(1-\at)|z|$, so $\sum_i\rho_\tau(y_i-\ts_i)\le(1-\at)Un$ surely.
+
+(b) In unit-scale coordinates let $X_i=\rho_\tau(Z_i)\le|Z_i|$, so $\E X_i^p\le J$, and $X_i'=X_i\ind\{X_i\le n\}$. First, $\pr(\max_iX_i>n)\le\sum_i\E X_i^p/n^p\le Jn^{1-p}$. Next, $\E X_i'\le(\E X_i^p)^{1/p}\le J^{1/p}$, and $X_i'^2\le n^{2-p}X_i^p$ gives $\mathrm{Var}(X_i')\le Jn^{2-p}$. The $X_i'$ are independent, so by Chebyshev's inequality $\pr(\sum_iX_i'>(1+J^{1/p})n)\le\pr(\sum_i(X_i'-\E X_i')>n)\le nJn^{2-p}/n^2=Jn^{1-p}$. On $\{\max_iX_i\le n\}$ the two sums agree, and $1-p=-\frac1{2r}$. Hence $\pr(\Qs>(1+J^{1/p})n)\le2J/\dn$.
+
+(d) This is T-11 \tl{prop:moment}(c), which gives $\pr(n^{-1}\sum_iX_i>H_0+1)\to0$.
+\end{proof}
+\lab{\PROVED. Part (b) is the truncation argument of T-11 \tl{prop:moment}(a), \EXI; both proposals reproduce it. The constants here are the Astra proposal's, computed in the unit-scale coordinates; \tl{prop:moment}(a) with (a) gives $H=(2+H_0)/\sigma_0$ and $t_n=2H_0/\dn$ instead, as in the Fable proposal, and either pair is valid. Part (d) is \EXI\ (\tl{prop:moment}(c)); (a) and (c) are one line each. A bounded error law is never the working law, whose support is the whole line; the Astra proposal states (c) with the coarser $H=U/\sigma_0$. Part (a) is why \Tc\ has this form (D1). It is not a statement about a learned scale: whether a soft floor works with $\sigma$ learned is \OPEN\ and out of round 1 (Section~\ref{sec:H2}, G-L).}
+
+\section{Theorem I: the hard floor (existing)}\label{sec:I}
+
+\begin{theorem}[hard floor; \EXI, T-11 \tl{cor:A1}(a)]\label{thm:I}
+Fix $\tau$, $k\ge1$, the margin constants $(L,\fl,\fu)$, $\Vb$, $\sigma_0$ and $\kappa>0$, and work in the unit-scale coordinates. Let $G_n$ satisfy $\Lambda0$, \LzH\ and $\Lambda1$ with constants $(\kappa',B_1)$. Then there are $M$, $C_I$ and $n_I$ such that for every $n\ge n_I$, every law of the data that satisfies A and B, and every truth with $\Vs\le\Vb$,
+\[
+\E\,\Pi\bigl(\De>Mn^{-1+1/(2r)}\bigm|y\bigr)\ \le\ C_I\,n^{-1/(2r)} .
+\]
+$M$ and $C_I$ depend only on $(k,L,\fl,\fu,\Vb,\kappa,\kappa',B_1)$ in the unit-scale coordinates; $n_I$ may also depend on $n_1$.
+\end{theorem}
+\lab{\PROVED\ in T-11 v1; \EXI. Both proposals restate it in the same way (Sol, item 6). It is \tl{cor:A1}(a), which is \tl{thm:A} at the comparison penalty $\lambda^*=\kappa'n^{r-1/2}$ with $q=\kappa'/\kappa$, where condition (L4) is not triggered. \emph{What was compared with \tl{cf5d81e}.} \tl{cor:A1}(a) reads: in the unit-scale coordinates, under A/B, L1 and L3, for $\Vs\le\Vb$, if $G_n([\elln,\kappa'n^{r-1/2}])\ge e^{-B_1n^{1/(2r)}}$ for some fixed $\kappa'\ge\kappa$, $B_1\ge0$, then $\E\,\Pi(\De>Mn^{-1+1/(2r)}\mid y)\le Cn^{-1/(2r)}$ ``with fixed $M,C>0$ for all sufficiently large $n$''; L4 is unnecessary. The hypotheses and the display above are those. \emph{What is added, and where it comes from.} The words ``every law that satisfies A and B'' and the list of what $M$, $C_I$ depend on are not in the display of \tl{cor:A1}. They are read from \tl{thm:A}, which says that its constants depend only on $(k,L,\fl,\fu,q,A,C_G)$ and that $n_0$ may also depend on $\kappa$, $\Vb$, $\Upsilon$ and the onset of the hypotheses, and from the proof of \tl{cor:A1}, which takes $B=B_1\kappa'^{1/r}$, $A=\max\{r,2,c_{op}^{1/r},q\}$ and uses $ne_o^2\le C_1'n^{1/(2r)}$. No moment or tail condition on the noise is involved. The onset $n_I$ grows as $\kappa$ decreases and, with the constants of the proof, is far above practical sample sizes at $\kappa=10^{-4}$ (T-11, label of \tl{prop:P12}).}
+
+\paragraph{The floor is tuning-free in the sense of D4.} The floor is $\sigma_0\lambda_{\rm raw}\ge\kappa n^{r-1/2}$. Its constant $\kappa$ is the constant $c$ of the paper's Theorem~1, a fixed default; it involves neither the noise nor $\Vs$, and its order $n^{r-1/2}$ is an explicit known function of $n$ and $k$. Section~\ref{sec:H2} (Q5) says what this constant is when the scale is learned. The general oracle form is T-11 \tl{thm:A}; it is not needed for the headline and is not restated.
+
+\section{Theorem II: the soft floor (new)}\label{sec:II}
+
+\subsection{The evidence envelope}
+
+\begin{lemma}[evidence envelope; \NEW]\label{lem:ev}
+In the unit-scale coordinates, for every data vector $y\in\R^n$ and every $\lambda>0$,
+\[
+0<\Nl(\R^n)\ \le\ C_{ev}\,e^{\Qs},\qquad C_{ev}=r!\,V_r\,\at^{-r}.
+\]
+There is no exceptional event, and no assumption on the law of $y$.
+\end{lemma}
+\begin{proof}
+Write $Q_y(\theta)=\sum_i\rho_\tau(y_i-\theta_i)$. Since $Z_i-\delta_i=y_i-\theta_i$, $\Lh(\theta-\ts)=Q_y(\theta)-\Qs$, so
+\[
+\Nl(\R^n)=e^{\Qs}\int e^{-Q_y(\theta)}\,d\nul(\theta)=e^{\Qs}\int\Bigl\{\int_{\R^r}e^{-Q_y(Nc+Su)}\,dc\Bigr\}\,d\Ql(u),
+\]
+because $\nul$ is the image of $\mathrm{Leb}_r\otimes\Ql$ under $(c,u)\mapsto Nc+Su$. Fix $u$ and put $v=y-Su$. Since $\rho_\tau(z)\ge\at|z|$, and $N$ has orthonormal columns,
+\[
+Q_y(Nc+Su)\ \ge\ \at\|v-Nc\|_1\ \ge\ \at\|v-Nc\|_2\ \ge\ \at\|N^\top(v-Nc)\|_2=\at\|N^\top v-c\|_2 .
+\]
+Hence the inner integral is at most $\int_{\R^r}e^{-\at\|c-N^\top v\|_2}dc=rV_r\int_0^\infty s^{r-1}e^{-\at s}ds=r!\,V_r\at^{-r}$, for every $u$. $\Ql$ is a probability measure, so the outer integral is at most $C_{ev}$. The integrand is positive, so $\Nl(\R^n)>0$.
+\end{proof}
+\lab{\PROVED, pre-review; \NEW. The two proposers derived it independently, with the same constant (Sol: steps C1 to C3 independently established). The inequality $Q_y(\theta)\ge\at\|N^\top(y-Su)-c\|_2$ and the value of the flat integral are T-11's elementary fact (E3), which T-11 uses to show that the posterior is proper. Its use as a bound on the evidence at every penalty is new.}
+
+\begin{remark}[how sharp the envelope is]\label{rem:sharp}
+At the median, unit scale and zero truth, the denominator calculation in T-11's proof of \tl{eq:evcomp}, restricted to $[c,2c]$ with $\tilde\theta=y$, gives relative evidence at least $G_n([c,2c])\exp\{(1-2^{r+2}c)\Qs-C(c,r)n\}$ for fixed small $c>0$ and a constant $C(c,r)$. The proof of T-11 \tl{lem:under}(ii), under its hypotheses and onsets, bounds $\E[\ind_{\Omega_u}\Nl(K_n)]$ by a constant times $e^{(C_3+1)K(\lambda)}$ on $\{\lambda\ge\elln:K(\lambda)>Ax\}$. That set is empty at the headline target. The sharpness of the envelope just below the floor and at intermediate orders remains \OPEN\ (O5). Necessary decay of the total mass at a prescribed floor is \FALSE\ (Section~\ref{sec:nec}).
+\end{remark}
+
+\subsection{Statement}
+
+\begin{theorem}[soft floor; \NEW]\label{thm:II}
+Fix $\tau$, $k\ge1$, the margin constants $(L,\fl,\fu)$, $\Vb$, $\sigma_0$, $\kappa>0$ and $H\in[0,\infty)$, and work in the unit-scale coordinates. Let $G_n$ satisfy $\Lambda0$, $\Lambda1$ with constants $(\kappa',B_1,n_1)$, and \LzS$(H)$ with constants $(C_R,n_S)$ at the same $\kappa$, $\kappa'$, $B_1$. Let $M$ and $C_I$ be the constants of Theorem~\ref{thm:I} for $(\kappa,\kappa',B_1)$, and let
+\[
+C_-=\tfrac5{16}\kappa'^{1/r}+\frac{r!}{\at^{\,r}}\,C_R .
+\]
+Then there is $n_0$ such that for every $n\ge n_0$, every law of the data that satisfies A and B, and every truth with $\Vs\le\Vb$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+\item \emph{sub-floor penalties have small posterior probability:}
+$\displaystyle\E\,\Pi(\lambda<\elln\mid y)\ \le\ C_-\,n^{-1/(2r)}+\pr(\Qs>Hn)$;
+\item \emph{the rate of Theorem~1:}
+$\displaystyle\E\,\Pi\bigl(\De>Mn^{-1+1/(2r)}\bigm|y\bigr)\ \le\ (C_I+C_-)\,n^{-1/(2r)}+\pr(\Qs>Hn)$.
+\end{enumerate}
+\textup{(i)} \emph{Fixed-level form.} Uniformly over the class A/B $\cap$ \Tc$(H,t)$ and over $\Vs\le\Vb$, the right sides are at most $C_-n^{-1/(2r)}+t_n$ and $(C_I+C_-)n^{-1/(2r)}+t_n$. If $t_n\le C_T\,n^{-1/(2r)}$, the tail in \textup{(b)} is at most $(C_I+C_-+C_T)\,n^{-1/(2r)}$, the form of Theorem~\ref{thm:I}.
+
+\textup{(ii)} \emph{Default form.} If $G_n$ satisfies $\Lambda0$, $\Lambda1$ and \LzS$^\infty$, then \textup{(a)}, \textup{(b)} and \textup{(i)} hold for every $H\in[0,\infty)$ and every $t$, with $C_R=1$, the same $M$, $C_I$ and $C_-$ for all $H$, and an onset $n_0=n_0(H)$.
+
+$M$ and $C_I$ do not depend on $H$, on $t$ or on $p_n$; $C_-$ depends on the prior only through $\kappa'$ and $C_R$. The onset $n_0$ depends on the prior only through $(\kappa,\kappa',B_1,n_1,n_S)$ and on $H$ only through $n_S$. A bound that is uniform over a family of priors therefore needs common constants $(\kappa,\kappa',B_1,C_R)$ and common onsets $(n_1,n_S)$. Under \LzH\ the statement is Theorem~\ref{thm:I}: then $\Pi(\lambda<\elln\mid y)=0$ and the term $\pr(\Qs>Hn)$ can be dropped. Form \textup{(ii)} is not uniform over $H$. At $\tau=\frac12$, for priors with $G_n((0,a_r\log n])>0$ infinitely often, it cannot be: such a posterior is not consistent uniformly over the A/B class with margin constants $(1,\frac14,\frac14)$ (Section~\ref{sec:nec}, N3).
+\end{theorem}
+\lab{\PROVED, pre-review; \NEW. The statement covers both proposals (Sol's conflict 1): form (i) with general $t_n$ is the Fable statement, with its hypothesis weakened to the residual form \eqref{eq:L3S}; form (ii) on classes with $t_n=C_T/\dn$ is the Astra statement. The proof below is complete given three T-11 results, used as stated: \tl{cor:A1}(a) (Theorem~\ref{thm:I}), \tl{lem:den}, and \tl{lem:bias}(b). By D7 the proposers do not check their own steps. Sol's coverage: five of the seven steps were derived independently by the two proposers; C4 and C5 were not (Section~\ref{sec:check}).}
+
+\subsection{Proof}
+
+\paragraph{Step 0: the objects.} Let $n\ge n_1$, so that $G_n([\elln,\infty))>0$ by $\Lambda1$. Let
+\[
+D^+=\int_{[\elln,\infty)}G_n(d\lambda)\,\Nl(\R^n),\qquad D^-=\int_{(0,\elln)}G_n(d\lambda)\,\Nl(\R^n) .
+\]
+Both are finite and $D^+>0$, by Lemma~\ref{lem:ev}. By \eqref{eq:mix} the posterior probability of the sub-floor penalties is
+\[
+\pi_n^-(y):=\Pi(\lambda<\elln\mid y)=\frac{D^-}{D^++D^-} .
+\]
+Let $G_n^+=G_n(\,\cdot\cap[\elln,\infty))/(1-p_n)$, the prior conditioned on $\lambda\ge\elln$. At an index $n<n_1$ at which $p_n=1$, put $G_n^+=\delta_{\elln}$ (the Astra proposal's convention; these indices play no part below). Let $\Pi^+(\cdot\mid y)$ be the posterior \eqref{eq:mix} with $G_n^+$ in place of $G_n$. For $n\ge n_1$ and a Borel set $B$, $\Pi^+(B\mid y)=A^+/D^+$ with $A^+=\int_{[\elln,\infty)}G_n(d\lambda)\Nl(B)$, because the factor $1-p_n$ cancels.
+
+\paragraph{Step 1: the posterior is a mixture of the floored posterior and a remainder.} Let $A^-=\int_{(0,\elln)}G_n(d\lambda)\Nl(B)$, so $0\le A^-\le D^-$ because $\Nl(B)\le\Nl(\R^n)$. For every data vector and every Borel set $B\subset\R^n$,
+\begin{equation}\label{eq:split}
+\Pi(B\mid y)=\frac{A^++A^-}{D^++D^-}=\frac{D^+}{D^++D^-}\cdot\frac{A^+}{D^+}+\frac{A^-}{D^++D^-}\ \le\ \Pi^+(B\mid y)+\pi_n^-(y) .
+\end{equation}
+
+\paragraph{Step 2: Theorem~\ref{thm:I} for the conditioned prior.} $G_n^+$ is a probability law that does not depend on the data, so it satisfies $\Lambda0$. It is carried by $[\elln,\infty)$ for every $n>r$, so it satisfies \LzH. And $G_n^+([\elln,\kappa'n^{r-1/2}])=G_n([\elln,\kappa'n^{r-1/2}])/(1-p_n)\ge e^{-B_1\dn}$ for $n\ge n_1$, so it satisfies $\Lambda1$ with the same $(\kappa',B_1,n_1)$. Theorem~\ref{thm:I} applies to $G_n^+$: for $n\ge n_I$, every law satisfying A and B and every truth with $\Vs\le\Vb$,
+\begin{equation}\label{eq:plus}
+\E\,\Pi^+\bigl(\De>Mn^{-1+1/(2r)}\bigm|y\bigr)\le C_I\,n^{-1/(2r)},
+\end{equation}
+with $M$, $C_I$, $n_I$ depending on the prior only through $(\kappa,\kappa',B_1,n_1)$, hence not on $p_n$.
+
+\paragraph{Step 3: the denominator.} Take the comparison penalty $\lambda^*=\kappa'n^{r-1/2}$ and $q=\kappa'/\kappa$, as in T-11's proof of \tl{cor:A1}, and let $e_o^2=(\lambda^*)^{-1/r}+\min_g\{n^{-1}\|\ts-g\|_2^2+n^{-1}(\lambda^*)^2\|Dg\|_2^2\}$ and $x=4ne_o^2$. By the definition of $e_o^2$ for the lower bound and by T-11 \tl{lem:bias}(b) for the upper bound, as in the proof of \tl{cor:A1}, for $n\ge2r+2$ and $r^r\le\lambda^*\le(n/2)^r$,
+\begin{equation}\label{eq:x}
+\kappa'^{-1/r}\,\dn\ \le\ ne_o^2\ \le\ C_1'\,\dn,\qquad\text{so}\qquad 4\kappa'^{-1/r}\dn\le x\le4C_1'\dn .
+\end{equation}
+In particular $ne_o^2\ge1$ once $n\ge\kappa'^2$. The window of \tl{lem:den} is $W=[\lambda^*/q,\lambda^*]=[\elln,\kappa'n^{r-1/2}]$, and $W'=W\cap[\elln,\infty)=W$. T-11 \tl{lem:den} assumes L1, that is $\Lambda0$, and no floor. It gives $n_D(\kappa,r)$ and, for $n\ge n_D$, an event $\Omega_E$ with $\pr(\Omega_E^c)\le5/(4x)$ on which
+\begin{equation}\label{eq:den}
+D^++D^-=\int G_n(d\lambda)\,\Nl(\R^n)\ \ge\ G_n(W)\,V_r\Bigl(\frac{\sqrt x}2\Bigr)^{r}e^{-C_Dx} .
+\end{equation}
+\emph{Where the frozen proof uses the floor (trace for the checker of step C4).} The proof of \tl{lem:den} fixes $\lambda\in W'$ and uses $\lambda\ge\elln$ there, to apply the quadratic shift (F5) to the small ball: this gives $\nul(\mathcal G)\ge v_0$ for every $\lambda\in W'$. It then applies \tl{lem:jc}, whose conclusion is a lower bound on $\int G_n(d\lambda)\int e^{-\Lh}d\nul$ over \emph{all} $\lambda$ by its restriction to $W'$ and to the set $\mathcal G$; the integrand is nonnegative, and Jensen's inequality is applied to the data-free probability measure proportional to $\ind_{W'}(\lambda)\ind_{\mathcal G}(\theta)G_n(d\lambda)\nul(d\theta)$. Mass of $G_n$ outside $W'$, below the floor included, enters neither step.
+
+\paragraph{Step 4: the sub-floor numerator.} By Lemma~\ref{lem:ev}, for every data vector,
+\begin{equation}\label{eq:num}
+D^-\ \le\ p_n\,C_{ev}\,e^{\Qs}=p_n\,r!\,V_r\,\at^{-r}\,e^{\Qs} .
+\end{equation}
+
+\paragraph{Step 5: the posterior probability of the sub-floor penalties.} On $\Omega_E\cap\{\Qs\le Hn\}$, by \eqref{eq:num}, \eqref{eq:den}, $\Lambda1$, and $(2/\sqrt x)^r\le1$ (as $x\ge4$),
+\begin{align*}
+\pi_n^-(y)=\frac{D^-}{D^++D^-}&\le\frac{r!}{\at^{\,r}}\Bigl(\frac2{\sqrt x}\Bigr)^{r}p_n\exp\bigl\{Hn+B_1\dn+C_Dx\bigr\}\\
+&\le\frac{r!}{\at^{\,r}}\,p_n\exp\bigl\{Hn+(B_1+4C_DC_1')\dn\bigr\}=\frac{r!}{\at^{\,r}}\,p_n\exp\bigl\{Hn+D_0\dn\bigr\},
+\end{align*}
+using $x\le4C_1'\dn$ from \eqref{eq:x}. This is the residual $R_n$ of the Astra proposal, with the same $D_0$. By \LzS$(H)$, for $n\ge n_S$ it is at most $r!\,\at^{-r}C_R/\dn$. Since $0\le\pi_n^-\le1$,
+\[
+\E\,\pi_n^-(y)\le\pr(\Omega_E^c)+\pr(\Qs>Hn)+\frac{r!}{\at^{\,r}}\frac{C_R}{\dn}\le\Bigl\{\frac5{16}\kappa'^{1/r}+\frac{r!}{\at^{\,r}}C_R\Bigr\}\frac1{\dn}+\pr(\Qs>Hn),
+\]
+by $5/(4x)\le\frac5{16}\kappa'^{1/r}/\dn$ from \eqref{eq:x}. This is (a).
+
+\paragraph{Step 6: conclusion.} Apply \eqref{eq:split} to $B=\{\theta:\De>Mn^{-1+1/(2r)}\}$, take expectations, and use \eqref{eq:plus} and (a). This is (b), for
+\[
+n\ \ge\ n_0:=\max\bigl\{n_I,\ n_1,\ n_D(\kappa,r),\ n_S,\ \kappa'^2,\ 2r+2,\ n_b\bigr\},
+\]
+where $n_b$ makes $r^r\le\kappa'n^{r-1/2}\le(n/2)^r$. Form (i) follows from Definition~\ref{def:T}, and form (ii) from Lemma~\ref{lem:forms}(e). \qed
+
+\begin{remark}[what the proof does not show]\label{rem:not}
+It does not localize the posterior at sub-floor penalties. It shows that they carry little posterior mass, and uses nothing about the fit at those penalties. So it says nothing for a prior whose sub-floor mass is larger than $e^{-Hn}$; that needs an envelope sharper than Lemma~\ref{lem:ev} (Remark~\ref{rem:sharp}, O5).
+\end{remark}
+
+\begin{remark}[tightness is enough under \LzS$^\infty$; pointwise, so outside D1; Fable proposal only]\label{rem:tight}
+Under \LzS$^\infty$ Theorem~\ref{thm:II} holds at every $H$ with the same $M$ and $C$. Hence, for a sequence of laws satisfying A and B with $\lim_{H\to\infty}\limsup_n\pr(\Qs>Hn)=0$, for instance with $\sup_{i,n}\E\rho_\tau(y_i-\ts_i)<\infty$ (Markov), $\E\,\Pi(\De>Mn^{-1+1/(2r)}\mid y)\to0$. This is a statement law by law, without a rate, and it is not a round-1 claim.
+\end{remark}
+
+\begin{remark}[the oracle form; round 2, not claimed here; Fable proposal only]\label{rem:oracle}
+Steps 0 to 5 do not use the floor order of the target. If $G_n^+$ satisfies the hypotheses of T-11 \tl{thm:A} at a comparison penalty $\lambda^*$ with window constant $B$, and $p_n\exp\{Hn+(C_D+B)x\}=O(1/x)$, the same argument gives the bound of \tl{thm:A} plus $O(1/x)+\pr(\Qs>Hn)$. I do not claim it in this round (D2).
+\end{remark}
+
+\section{The head's flag, and D4 as revised}\label{sec:flag}
+
+\paragraph{D4, as revised by HQ on 12-03 (quoted; the dated note on the revision is omitted).} ``Tuning-free. The prior is stated on the unit-scale penalty $\sigma_0\lambda$, or on $K(\lambda)$. In those units it contains no constant that depends on the noise law or on $V^*$. It may depend on $n$ and $k$ only through explicit, fixed, known functions, such as the $n^r$ scale, the floor order $n^{r-1/2}$, or a shape like $n\log(en)$. This mirrors Large Prior's dimension-dependent deterministic scale. Its default constants are fixed numbers, as $\kappa=10^{-4}$ is today, and the user never sets them. The floor constant is Theorem~1's $c$: it cannot be removed, and it is accepted as a fixed default.'' Both proposals audited the priors against the earlier wording; this document uses the revised one and proposes no other.
+
+\paragraph{The rate involves $H$, and $H$ depends on the noise.} In \eqref{eq:L3S}, $H$ is the level of \Tc: the noise law and the fixed $\sigma_0$ determine the probability that the realised $\Qs/n$ exceeds $H$. A bound on this probability does not bound the mean. The residual form \eqref{eq:L3S} also contains $D_0$, which depends on the unit-scale margins $(L,\fu)$ and radius $\Vb$, hence on $\sigma_0$; that term is of lower order and is absent from Lemma~\ref{lem:forms}(c),(f) and from \LzS$^\infty$. The answer to the flag has two cases. The two proposals agree on both; they differed on the wording of the first (Sol's conflict 2), and the resolution is the one the merge task prescribes.
+
+\paragraph{(i) The leakage exponent at a named floor.} Write $b(\kappa)=\liminf_n(-\log p_n)/n$, using the mass $p_n$ below $\kappa n^{r-1/2}$. For the Gamma law with shape $c_an$ and mean $2\elln$, $b(\kappa)=c_a\psi(1/2)<\infty$ by the two-sided estimate in Proposition~\ref{prop:v5}(b).
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item \emph{Fixed-floor trichotomy (\NEW, \PROVED, pre-review).} Suppose $b=b(\kappa)<\infty$. If $H<b$, Lemma~\ref{lem:forms}(c) gives \LzS$(H)$; if $H>b$, (d) rules it out at this floor. At $H=b$ the exponent alone leaves both outcomes possible. Indeed, for $b>0$ put mass $p_n$ at $\elln/2$ and $1-p_n$ at $\elln$. Both choices $p_n=e^{-bn-\sqrt n}$ and $p_n=e^{-bn}$ have exponent $b$ and window mass at least $1/2$ eventually. At $H=b$ the residual times $\dn$ is respectively $\dn e^{D_0\dn-\sqrt n}\to0$ and $\dn e^{D_0\dn}\to\infty$, since $r\ge2$. At $b=0$ the same examples with each choice of $p_n$ multiplied by $1/2$ also give these two outcomes.
+\item \emph{D4.} A preassigned exponent needs no noise input. Tuning-free status also requires fixed, data-free specifications for the other constants and coordinates. Selecting an exponent against the noise is excluded by D4.
+\item \emph{Label at this floor.} \COND\ on the sufficient test $H<b(\kappa)$. For bounded errors, $|y_i-\ts_i|\le U$ gives $H=(1-\at)U/\sigma_0$ (Lemma~\ref{lem:T}(c)), so $U<b(\kappa)\sigma_0/(1-\at)$ suffices at this floor.
+\emph{Linear-shape Gamma at a movable floor (\NEW, \PROVED, pre-review).} Fix the prior with $a_n=c_an$, $c_a>0$, and mean $\mu_n=2\kappa n^{r-1/2}$. At floor $x\mu_n$, $0<x<1$, Proposition~\ref{prop:v5}(b)'s Gamma bound gives exponent $c_a\psi(x)$; the window $[x\mu_n,2\mu_n]$ has mass at least $1-e^{-c_an\psi(x)}-e^{-c_an\psi(2)}\to1$ by Chernoff, hence satisfies $\Lambda1$ with $B_1=1$ eventually. For each finite $H$, choose a fixed $x$ with $c_a\psi(x)>H$ (since $\psi(x)\to\infty$ as $x\downarrow0$). The prior is unchanged and satisfies $\Lambda0$. Lemma~\ref{lem:forms}(c) and Theorem~\ref{thm:II}(i) yield the headline bound on A/B $\cap$ \Tc$(H,t)$, with constants and onset allowed to depend on $H$ through the analysis floor. This is form (i).
+\item \emph{The restriction is not an artefact when the mass sits at constants (single-proposer).} By Proposition~\ref{prop:N}(b), at $\tau=\frac12$, $\sigma_0=1$ and zero truth: if $G_n([c,2c])\ge e^{-b'n}$ for a constant $c<2^{-(r+2)}$, the posterior is inconsistent on a fixed bounded law, with margin constants $(1,\frac14,\frac14)$, whose average check loss is any $\bar H\ge\frac12$ with $\bar H>(b'+C_N(c))/(1-\gamma_c)$. Here $b'$ is the exponent of the mass of the window $[c,2c]$, not the $b$ of the total sub-floor mass above, and $\gamma_c=2^{r+2}c$ and $C_N(c)$ are as in that proposition.
+\end{itemize}
+
+\paragraph{(ii) Super-exponentially small sub-floor mass: one prior for every $H$.} If $-\log p_n/n\to\infty$ (\LzS$^\infty$), then \LzS$(H)$ holds for every $H<\infty$ (Lemma~\ref{lem:forms}(e)). The prior contains no constant that refers to the noise. Theorem~\ref{thm:II}(ii) then holds uniformly over A/B $\cap$ \Tc$(H,t)$ for every pair $(H,t)$, with the same $M$ and the same tail constant; only the onset $n_0=n_0(H)$ depends on $H$, as it already depends on $\kappa$ and $\Vb$. Items 5, 6 and the Laplace witness of Section~\ref{sec:verif} are of this kind.
+
+\paragraph{What cannot be had.} At the median, uniformity over all $H$ together, that is over A/B alone, is impossible for any prior with $G_n((0,a_r\log n])>0$ infinitely often: T-11 \tl{prop:C}(c), which is at $\tau=\frac12$, unit scale and zero truth, for the A/B class with margin constants $(1,\frac14,\frac14)$. Nothing of the kind is proved at $\tau\ne\frac12$. There is no conflict with (ii): the laws of \tl{prop:C}(c) are bounded, with bound $T_n+1$ where $T_n\ge8\cdot4^{\ell_c}|\log p_n'|/n$ and $p_n'$ is the mass of the constant window. Under \LzS$^\infty$, $|\log p_n'|/n\to\infty$, so their average check loss tends to infinity and they leave every class \Tc$(H,t)$. The Astra proposal makes the same point: each adverse row is bounded, but the rows have no common bound.
+
+\paragraph{The cost of (ii) is the onset.} Write $b_n=-\log p_n/n$. To leading order the prior covers the levels $H<b_n$ at sample size $n$. For the three soft-floor priors of Section~\ref{sec:verif} (hand arithmetic; the third row is at $r=3$, $\kappa=10^{-4}$):
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}\toprule
+Prior & $b_n\ge$ & $n=10^2$ & $n=10^3$ & $n=10^4$\\\midrule
+Item 5: $\Gam$, shape $n\log(en)$, mean $2\elln$ & $0.193\log(en)$ & $1.08$ & $1.53$ & $1.97$\\
+Item 6: ramp-Pareto, ramp exponent $n\log(en)$, knee $2\elln$ & $0.693\log(en)$ & $3.9$ & $5.5$ & $7.1$\\
+Laplace witness, centre $2\elln$, spread $1$ & $\kappa n^{r-3/2}$ & $0.1$ & $3.2$ & $100$\\\bottomrule
+\end{tabular}
+\end{center}
+\emph{Minimal onset for item~5 (\NEW, \PROVED, pre-review).} Fix $0<C_R<\infty$, $D_0$ and the half-mean floor. Let $N=n_S^{\min}(H)$ be the least $N>r$ for which \eqref{eq:L3S} holds at every $n\ge N$. Then, as $H\to\infty$, $N\ge\exp\{H/\psi(1/2)-1-o(1)\}$. Indeed Lemma~\ref{lem:forms}(e) at $H+1$ gives $\dn p_ne^{Hn+D_0\dn}\le e^{-n}\le C_R$ eventually. Thus $N$ exists, and $N\to\infty$ since $p_n>0$ at each fixed $n$. At $n=N$, the log inequality in the proof of Lemma~\ref{lem:forms}(d) gives $H\le(-\log p_N+\log C_R)/N$. Proposition~\ref{prop:v5}(b) bounds this above by $\psi(1/2)\log(eN)+O(\log a_N/N)$, proving the claim.
+When the realised average concentrates around a finite mean, a level just above that mean in units of $\sigma_0$ gives a vanishing exceedance probability. Reducing $\sigma_0$ tenfold multiplies a corresponding $H$ by ten. \emph{Two cautions.} The table ignores the term $D_0\dn/n$; with the constants of the proof and a small $\kappa$ it is not small at practical $n$, because $D_0$ contains $\kappa'^{-1/r}$ and the constants of \tl{lem:den}. And this onset comes on top of the onset $n_I$ of Theorem~\ref{thm:I}, which every prior on the menu shares and which is already far above practical sample sizes with the constants of T-11. The numbers show how the priors compare; they are not a guarantee at a given $n$.
+
+\section{Necessity (D3)}\label{sec:nec}
+
+Each statement is restated with its class, its quantifiers and its scope in $\tau$. No statement here says that an assumption is individually necessary for the theorem, and none concerns the window $\Lambda1$. N1 to N4 are in both proposals in the same form (Sol, items 9a and 9b).
+
+\paragraph{N1. T-11 \tl{prop:C}(a) (\EXI).} \emph{Setting:} $r\ge1$, $\tau=\frac12$, $\sigma=1$, $\ts=0$; i.i.d.\ errors uniform on $[-B_U,B_U]$, $B_U=8(r+2)$; A/B hold with $L=B_U$, $\fl=\fu=1/(2B_U)$. \emph{Quantifiers:} one law; every prior with L1 and $G_n([\lambda_1,2\lambda_1])\ge e^{-o(n)}$, $\lambda_1=2^{-r}/B_U$. \emph{Conclusion:} there is $c'>0$ with $\pr(\Pi(\De\le\frac14\mid y)\le e^{-c'n})\to1$.
+
+\paragraph{N2. T-11 \tl{prop:C}(b) (\EXI).} \emph{Setting:} as N1, but for a fixed $c>0$ and $T\ge T_0(c,r)$ the errors are i.i.d., uniform on $[-1,1]$ with probability $\frac12$, on $[T,T+1]$ with probability $\frac14$ and on $[-T-1,-T]$ with probability $\frac14$; A/B hold with $(L,\fl,\fu)=(1,\frac14,\frac14)$ whatever $c$ and $T$. Here $\ell_c=\max\{1,\lceil2^{r+3}c\rceil\}$, $C(c,r)=\log(1+2^{r+2}c)+|\log\min(1,c)|$, $T_0(c,r)=8\cdot4^{\ell_c}\{C(c,r)+1\}$. \emph{Quantifiers:} for every constant $c$, one law that does not depend on $n$; every prior with L1 and $G_n([c,2c])\ge e^{-o(n)}$. \emph{Conclusion:} $\pr(\Pi(\De\le\frac14\mid y)\le e^{-n/2})\to1$.
+
+\paragraph{N3. T-11 \tl{prop:C}(c) (\EXI).} \emph{Setting:} as N2, with $c_n>0$ such that $\lceil2^{r+3}c_n\rceil\le\frac12\log_4n$, $p_n'=G_n([c_n,2c_n])>0$, and $P_n$ the law of N2 with $c=c_n$ and $T=T_n=8\cdot4^{\ell_{c_n}}\{C(c_n,r)+1+|\log p_n'|/n\}$. \emph{Conclusion:} $P_n(\Pi(\De\le\frac14\mid y)\le e^{-n/2})\to1$. \emph{Consequence, uniform over the class:} if $\sup\E\,\Pi(\De>\frac14\mid y)\to0$, the supremum over all laws with $\tau=\frac12$, $\Vs=0$ and margin constants $(1,\frac14,\frac14)$, then $G_n((0,a_r\log n])=0$ for all large $n$, with $a_r=2^{-(r+5)}/\log4$.
+
+\lab{The three claims refuted are those of T-11's label of \tl{prop:C}; in particular ``consistency uniform over the A/B class is compatible with prior mass at or below $a_r\log n$'' is \FALSE. \emph{Scope:} fixed scale, the median only; T-11 proves nothing here for $\tau\ne\frac12$. All the laws are bounded, and none is the working law. Between $a_r\log n$ and $n^{r-1/2}$ nothing is proved (\OPEN, O5).}
+
+\begin{corollary}[how small the mass at constants must be under \Tc; \NEW, single-proposer (Fable), from \tl{prop:C}(c)]\label{cor:N}
+Let $r\ge1$, $\tau=\frac12$, $\sigma_0=1$, $\ts=0$, and let $G_n$ satisfy $\Lambda0$. Fix $H<\infty$ and a constant $c>0$, and put
+\[
+b(H,c)=\frac{2H-1}{8\cdot4^{\ell_c}}-C(c,r)-1 .
+\]
+Suppose $b(H,c)>0$, $G_n([c,2c])>0$, and $-\log G_n([c,2c])\le b(H,c)\,n$ along a subsequence. Then along that subsequence there are laws $P_n$ of i.i.d.\ errors that satisfy A and B with margin constants $(1,\frac14,\frac14)$ and $|y_i|\le2H$ surely, hence $\Qs\le Hn$ surely, which is \Tc$(H,t)$ with $t_n=0$, and for which
+\[
+P_n\bigl(\Pi(\De\le\tfrac14\mid y)\le e^{-n/2}\bigr)\to1 .
+\]
+So if a posterior is consistent uniformly over A/B $\cap$ \Tc$(H,0)$ at $\tau=\frac12$, $\sigma_0=1$, zero truth, with margin constants $(1,\frac14,\frac14)$, then for every constant $c>0$ with $b(H,c)>0$, $\liminf_n-\log G_n([c,2c])/n\ge b(H,c)$.
+\end{corollary}
+\begin{proof}
+Take $P_n$ as in N3 with $c_n=c$; the constraint $\lceil2^{r+3}c\rceil\le\frac12\log_4n$ holds for large $n$. Along the subsequence, $T_n=8\cdot4^{\ell_c}\{C(c,r)+1+|\log G_n([c,2c])|/n\}\le8\cdot4^{\ell_c}\{C(c,r)+1+b(H,c)\}=2H-1$. The errors under $P_n$ lie in $[-T_n-1,T_n+1]\subset[-2H,2H]$, and $\rho_{1/2}(z)=|z|/2$, so $\Qs\le Hn$ surely. The convergence is N3, applied along the subsequence as in the last paragraph of T-11's proof of \tl{prop:C}: the bounds of that proof hold for each large $n$ separately.
+\end{proof}
+\lab{\PROVED, pre-review; \NEW; single-proposer (Fable); for the council (Section~\ref{sec:check}). It adds nothing to \tl{prop:C}(c) except the observation that its laws are bounded by $T_n+1$. Median only. \emph{Distance from Theorem~II (the question of D6).} Under $P_n$ the average check loss is $(T_n+1)/4\le H/2=:H'$. In terms of $H'$ the necessary exponent is $b=(4H'-1)/(8\cdot4^{\ell_c})-C(c,r)-1$, which is $H'/8$ up to a constant when $\ell_c=1$; Theorem~II asks for $H'$. So \tl{prop:C}(c) alone leaves a factor $8$, or $2\cdot4^{\ell_c}$ in general. For small $c$ the mechanism of \tl{prop:C}(a) does better:}
+
+\begin{proposition}[necessity at small constants, in terms of the check loss; \NEW, single-proposer (Fable)]\label{prop:N}
+Let $r\ge1$, $\tau=\frac12$, $\sigma_0=1$, $\ts=0$, and let $G_n$ satisfy $\Lambda0$. Let $0<c<2^{-(r+2)}$, $\gamma_c=2^{r+2}c\in(0,1)$ and $C_N(c)=C(c,r)+\frac12-\log2$, with $C(c,r)$ as in N2.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+\item For every data vector $y$ and every $n$ with $g_n=G_n([c,2c])>0$, with $\Qs=\frac12\|y\|_1$,
+\[
+\Pi\bigl(\Delta_n^2(\theta)\le\tfrac14\bigm|y\bigr)\ \le\ \frac{V_rn^r}{g_n}\exp\bigl\{C_N(c)\,n-(1-\gamma_c)\,\Qs\bigr\}.
+\]
+\item Fix $\bar H\ge\frac12$ and let the errors be i.i.d.\ with the law of N2 at $T=4\bar H-1$. This law does not depend on $n$ or on the prior. It satisfies A and B with margin constants $(1,\frac14,\frac14)$, has $|y_i|\le4\bar H$ and $\E\rho_{1/2}(y_i)=\bar H$, and $\pr(|n^{-1}\Qs-\bar H|>\epsilon)\le4\bar H^2/(\epsilon^2n)$ for every $\epsilon>0$; so it satisfies \Tc$(\bar H+\epsilon,t)$ with $t_n=4\bar H^2/(\epsilon^2n)$. If, for some $\epsilon>0$, $-\log g_n\le bn$ along a subsequence with
+\[
+b<(1-\gamma_c)(\bar H-\epsilon)-C_N(c),
+\]
+then $\E\,\Pi(\Delta_n^2(\theta)\le\frac14\mid y)\to0$ along that subsequence.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) The display \tl{eq:evcomp} in T-11's proof of \tl{prop:C} says: for every data vector $y$, every $\tilde\theta\in\R^n$ and all $0<\lambda_a\le\lambda_b$ with $g=G_n([\lambda_a,\lambda_b])>0$,
+\[
+\Pi(U\mid y)\le\frac{V_rn^r}{g}\exp\Bigl\{n\Bigl[\frac12+\log\frac{1+2^{r+1}\lambda_b}2+|\log\min(1,\lambda_a)|\Bigr]-\frac{\|y\|_1}2+\frac{\|y-\tilde\theta\|_1}2+\lambda_b\|D\tilde\theta\|_1\Bigr\},
+\]
+where $U=\{\theta:\|\theta\|_1\le n\}$ contains $\{\Delta_n^2(\theta)\le\frac14\}$. Take $\tilde\theta=y$, $\lambda_a=c$, $\lambda_b=2c$. The bracket is $C_N(c)$. And $\|Dy\|_1\le2^r\|y\|_1$ (T-11, fact (E2)), so $-\frac12\|y\|_1+2c\|Dy\|_1\le-(1-2^{r+2}c)\frac12\|y\|_1$.
+
+(b) For $T\ge1$ the law of N2 satisfies A and B with $(1,\frac14,\frac14)$ (T-11, proof of \tl{prop:C}(b)). $|y_i|\le T+1=4\bar H$. $\E|y_i|=\frac12\cdot\frac12+\frac12(T+\frac12)=\frac{T+1}2$, so $\E\rho_{1/2}(y_i)=\frac{T+1}4=\bar H$; and $\rho_{1/2}(y_i)\le2\bar H$ gives the variance bound $4\bar H^2$ and Chebyshev's inequality. On the event $\{\Qs\ge(\bar H-\epsilon)n\}$, (a) gives $\Pi(\Delta_n^2(\theta)\le\frac14\mid y)\le V_rn^r\exp\{-n[(1-\gamma_c)(\bar H-\epsilon)-C_N(c)-b]\}\to0$; the complement has probability at most $4\bar H^2/(\epsilon^2n)$.
+\end{proof}
+\lab{\PROVED, pre-review; \NEW; single-proposer (Fable); not checked by anyone else; for the council (Section~\ref{sec:check}). It rests on the display \tl{eq:evcomp} of T-11's reviewed proof, with the choice $\tilde\theta=y$ that T-11 makes in \tl{prop:C}(a). Median only, fixed scale, zero truth.}
+
+\paragraph{Sufficient and necessary, with their scopes (Sol's conflict 3; stretch goal of D6).} Constant windows and the total mass below a prescribed floor give different conclusions.
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \emph{Mass on a fixed small window $[c,2c]$, at the median: \PROVED, \NEW, single-proposer (Fable).} Take a level $H$. Theorem~\ref{thm:II} is the sufficient side, at every $\tau$; Proposition~\ref{prop:N}(b) with $\bar H=H-\epsilon$ is the necessary side, for any class that contains that one law:
+\begin{align*}
+\text{sufficient:}\quad&\liminf_n\frac{-\log G_n((0,\elln))}{n}>H;\\
+\text{necessary:}\quad&\liminf_n\frac{-\log G_n([c,2c])}{n}\ \ge\ (1-\gamma_c)(H-2\epsilon)-C_N(c).
+\end{align*}
+The leading constants differ by the factor $1-\gamma_c=1-2^{r+2}c$, at the price of the additive constant $C_N(c)\approx\log(1/c)$. For instance $c=2^{-(r+5)}$ gives $\gamma_c=\frac18$ and $C_N(c)=\log\frac98+(r+4)\log2+\frac12$, about $5.5$ at $r=3$. So the rate $e^{-Hn}$ cannot be relaxed to $e^{-\vartheta Hn}$ with a fixed $\vartheta<1$ for priors that keep that much mass at small constants, once $H$ is large. It says something only when $H>C_N(c)/(1-\gamma_c)$, a level of several units.
+\item \emph{Necessary decay of the total prior mass below a prescribed floor for headline trend contraction: \FALSE, \NEW, pre-review.} Fix $\elln=\kappa n^{r-1/2}$ and take $G_n=(\delta_{\elln/2}+\delta_{\elln})/2$. Its mass below $\elln$ is $1/2$ at every $n$ and its mass at $\elln$ is $1/2$, so even the original window condition holds eventually with $B_1=1$. At analysis floor $\elln/2$ the data-free probability law satisfies \LzH\ and its window $[\elln/2,\elln]$ has mass one ($B_1=0$). Theorem~\ref{thm:I} gives the headline rate uniformly over A/B.
+\emph{Floor-free counterexample (\NEW, \PROVED, pre-review).} Put $\epsilon_n=e^{-n^2}$ and take $(1-\epsilon_n)G_n+\epsilon_n\,\mathrm{Exp}(1)$. Its support is $(0,\infty)$ and its mass below $\elln$ tends to $1/2$. Below $\elln/2$ its mass is at most $\epsilon_n$, so \LzS$^\infty$ holds there. The window $[\elln/2,\elln]$ has mass at least $1-\epsilon_n\ge e^{-\dn}$ eventually, and $\Lambda0$ holds. Theorem~\ref{thm:II}(ii) gives headline trend contraction on each A/B $\cap$ \Tc$(H,t)$ at fixed $\sigma_0$. These counterexamples concern the trend. A converse for mass at orders $\log n\ll\lambda_n\ll n^{r-1/2}$, or one quantified over the choice of analysis floor, remains \OPEN.
+\end{itemize}
+T-11's \tl{prop:D} concerns a learned scale and \tl{prop:L2nn} has other noise hypotheses; neither gives a converse here and neither is used.
+
+\paragraph{N4. T-11 \tl{prop:B}, the upper tail (\EXI).} \emph{Setting:} the assumptions of the paper's Theorem~1 at unit working scale (A/B, $\Vs\le\Vb$; every $\tau\in(0,1)$; every fixed $\sigma_0$ by the reduction of T-11 \tl{sec:sigma}), and $0<\kappa\le\kappa'$. \emph{Quantifiers:} there are $C_B$, $c_0>0$, $C$, $n_0$ depending only on $(k,L,\fl,\fu,\Vb,\kappa,\kappa')$ such that for every prior on $[\kappa n^{r-1/2},\infty)$ with $G_n((\kappa'n^{r-1/2},\infty))\le\min\{\frac12,e^{-C_B\dn}\}$, every truth with $\Vs\le\Vb$ and $n\ge n_0$: $\E\,\Pi(\De\le c_0n^{-1+1/(2r)}\mid y)\le Cn^{-1/(2r)}$.
+\lab{\PROVED\ in T-11 v1; \EXI. It is a lower bound on the posterior spread, for priors with a hard floor and a thin upper tail. It limits improvement beyond the floor order; it is not a necessity statement for the headline rate, it imposes no upper-tail requirement for Theorems I and II, and it is not restricted to the median.}
+
+\paragraph{What is not claimed.} That every one of $\Lambda0$, $\Lambda1$, $\Lambda3$ is necessary; any necessity of the window $\Lambda1$ under A/B; any necessity of the level $n^{r-1/2}$, which is only sufficient (O5); any necessity of \Tc\ for a fixed heavy-tailed law (N3 and Corollary~\ref{cor:N} use laws that change with $n$, and the law of Proposition~\ref{prop:N}(b) is bounded).
+
+\section{Verification, prior by prior}\label{sec:verif}
+
+\paragraph{The D4 tests, in HQ's revised wording.} \emph{Tuning-free:} (i) the prior is stated on $\sigma_0\lambda$ or on $K(\lambda)$; (ii) in those units it has no constant that depends on the noise law or on $\Vs$; (iii) it depends on $n$ and $k$ only through explicit, fixed, known functions; (iv) its default constants are fixed numbers and the user sets nothing. \emph{Natural:} (v) a standard family; (vi) readable as a prior on the amount of smoothing; (vii) conjugate, or one-dimensional to sample. Below, $U=\|D\theta\|_1$, and the full conditional of $\lambda$ has density proportional to $g(\lambda)\lambda^me^{-\lambda U}$ for a prior density $g$. All laws are for the unit-scale penalty.
+
+\paragraph{Provenance convention (Sol's conflict 5).} For each prior the \emph{conclusion} carries the label of the theorem that gives it: \EXI\ with its T-11 label under Theorem~\ref{thm:I}, \NEW\ under Theorem~\ref{thm:II}. A \emph{verification step}, that is a mass computation, is \EXI\ only if T-11 displays it; otherwise it is \NEW, and the label says which proposer computed it.
+
+\begin{proposition}[item 1: P2, the floored rescaled Gamma]\label{prop:v1}
+Let $\lambda\sim\Gam(a_0,b_0n^{-r})$ given $\lambda\ge\elln$, with fixed $a_0,b_0,\kappa>0$. Then $\Lambda0$ and \LzH\ hold, and for every $\kappa'>\kappa$,
+$G_n([\elln,\kappa'n^{r-1/2}])\ge c_1n^{-a_0/2}$ with $c_1=(b_0\kappa)^{a_0}\{(\kappa'/\kappa)^{a_0}-1\}e^{-b_0\kappa'}/\Gamma(a_0+1)$,
+so $\Lambda1$ holds with $B_1=1$ for large $n$. Theorem~\ref{thm:I} applies. At the default $a_0=b_0=1$, $\kappa'=4\kappa$, the mass is exactly $1-\exp(-3\kappa n^{-1/2})\sim3\kappa n^{-1/2}$.
+\end{proposition}
+\lab{\PROVED, \EXI: T-11 \tl{prop:P12}(a), (b) and (c), compared with \tl{cf5d81e}; both proposals. The exact default value is \NEW\ (Astra) (the exponential law has no memory). T-11 states P2 for the raw penalty at any fixed $\sigma_0$; in the unit-scale coordinates it is P2 again, with $(b_0,\kappa)$ rescaled (proof of \tl{prop:P12}(c)). \emph{D4.} (i) to (iv) yes: the scale $n^r$ and the floor order are known functions of $n$ and $k$. Natural: yes; the draw is $\Gam(a_0+m,b_0n^{-r}+U)$ restricted to $[\elln,\infty)$, the sampler's current conjugate step with a truncation.}
+
+\begin{proposition}[item 2: P3, the floored two-level Gamma]\label{prop:v2}
+Let $(b,\lambda)$ have joint density proportional to $b^{a+\alpha-1}e^{-b(\beta+\lambda)}\lambda^{a-1}\ind\{\lambda\ge\elln\}$ with fixed $a,\alpha,\beta>0$. Then $\Lambda0$ and \LzH\ hold and, once $\elln\ge\beta$, the marginal density of $\lambda$ on $[\elln,\infty)$ is at least $\alpha2^{-(a+\alpha)}\elln^{\alpha}\lambda^{-\alpha-1}$, so for every $\kappa'>\kappa$
+\[
+G_n\bigl([\elln,\kappa'n^{r-1/2}]\bigr)\ \ge\ 2^{-(a+\alpha)}\bigl\{1-(\kappa/\kappa')^{\alpha}\bigr\},
+\]
+and $\Lambda1$ holds with any $B_1>0$ for large $n$. Theorem~\ref{thm:I} applies. At $a=\alpha=1$ and any $\beta>0$ the mass is exactly $(q-1)\elln/(\beta+q\elln)$ with $q=\kappa'/\kappa$, for every $n$; at $\beta=1$, $q=4$ this is $3\elln/(1+4\elln)\to\frac34$.
+\end{proposition}
+\begin{proof}[Cross-check (the tracker asks for one)]
+Integrating $b$ out of the joint density gives $\Gamma(a+\alpha)\lambda^{a-1}(\beta+\lambda)^{-(a+\alpha)}\ind\{\lambda\ge\elln\}$. So the marginal of $\lambda$ is the beta-prime density $g(\lambda)=\beta^\alpha\lambda^{a-1}(\beta+\lambda)^{-(a+\alpha)}/B(a,\alpha)$ restricted to $[\elln,\infty)$ and divided by its mass $G([\elln,\infty))$ there. For $\lambda\ge\elln\ge\beta$, $\beta+\lambda\le2\lambda$ gives $g(\lambda)\ge2^{-(a+\alpha)}\beta^\alpha\lambda^{-\alpha-1}/B(a,\alpha)$, and $\beta+\lambda\ge\lambda$ gives $G([\elln,\infty))\le\beta^\alpha\elln^{-\alpha}/(\alpha B(a,\alpha))$. The quotient is at least $\alpha2^{-(a+\alpha)}\elln^\alpha\lambda^{-\alpha-1}$, and its integral over $[\elln,\kappa'n^{r-1/2}]$ is the display. At $a=\alpha=1$ the unfloored survival function is $\E e^{-bu}=\beta/(\beta+u)$, so the floored mass of $[\elln,q\elln]$ is $1-(\beta+\elln)/(\beta+q\elln)$.
+\end{proof}
+\lab{\PROVED, \EXI: T-11 \tl{prop:tlg}(b), with \tl{cor:A1}(a) for the rate (T-11's labels of \tl{prop:P12} and \tl{cor:A1L} say that P3 is covered). Both proposals re-derived the floored marginal independently, the Fable proposal for general $(a,\alpha,\beta)$ and the Astra proposal exactly at $(1,1,1)$; they agree with the frozen statement. The exact formula for general $\beta$ at $a=\alpha=1$ is new at the merge and is used in Section~\ref{sec:H2} (Q3). \emph{D4.} (i) to (iv) yes. Natural: yes; $b\mid\lambda\sim\Gam(a+\alpha,\beta+\lambda)$ and $\lambda\mid b,\theta\sim\Gam(a+m,b+U)$ restricted to $[\elln,\infty)$ (T-11, Table \tl{tab:sampler}; the floor is on the joint law so that the block for $b$ stays conjugate).}
+
+\begin{proposition}[item 3: P4, a Gamma law on the effective dimension, capped]\label{prop:v3}
+Let $K(\lambda)=n\lambda^{-1/r}$ have the $\Gam(s_K,b_K)$ law conditioned on $K\le K_0:=K(\elln)=\kappa^{-1/r}\dn$, with fixed $s_K,b_K,\kappa>0$. Then $\Lambda0$ and \LzH\ hold, and for every $\kappa'>\kappa$ and $n$ with $b_KK_0\ge1$,
+\[
+G_n\bigl([\elln,\kappa'n^{r-1/2}]\bigr)\ \ge\ \frac{1-(\kappa/\kappa')^{s_K/r}}{\Gamma(s_K+1)}\,\exp\bigl\{-b_K\kappa^{-1/r}\dn\bigr\} .
+\]
+So $\Lambda1$ holds with $B_1=b_K\kappa^{-1/r}+1$ for large $n$, and Theorem~\ref{thm:I} applies, for every fixed $b_K>0$. At the default $s_K=b_K=1$, $\kappa'=4\kappa$, the mass is exactly $(e^{-4^{-1/r}K_0}-e^{-K_0})/(1-e^{-K_0})$, so $B_1$ can be taken as $4^{-1/r}\kappa^{-1/r}+1$.
+\end{proposition}
+\begin{proof}
+The window is $\{K_1\le K\le K_0\}$ with $K_1=(\kappa/\kappa')^{1/r}K_0$. The conditioning event has probability at most one, so the mass is at least $\int_{K_1}^{K_0}b_K^{s_K}t^{s_K-1}e^{-b_Kt}dt/\Gamma(s_K)\ge e^{-b_KK_0}b_K^{s_K}(K_0^{s_K}-K_1^{s_K})/\Gamma(s_K+1)$, which is the display times $(b_KK_0)^{s_K}\ge1$. The default value is the ratio of two exponential probabilities.
+\end{proof}
+\lab{\PROVED. \emph{Conclusion:} \EXI\ (\tl{cor:A1}(a)). \emph{Floor-order window mass:} \NEW. T-11 displays no P4 mass bound on $[\elln,\kappa'n^{r-1/2}]$. Its \tl{cor:A2P4} treats the faster rows. Its \tl{rem:kappaV} treats P4 at target $4\elln$, with window $[2\elln,4\elln]$, for $\kappa\Vs>1/4$ under the hypotheses of \tl{cor:A2L}. The Astra proposal labels the whole item \EXI\ and computes the exact default value; the Fable proposal proves the general bound. The two agree at the default, where the exact value is at least the bound. Under the provenance convention the item is ``conclusion \EXI, window \NEW''; the general bound is single-proposer (Fable) and is on the list of Section~\ref{sec:check}. \emph{D4.} (i) to (iv) yes for the headline: any fixed $b_K$ works. The noise-dependent threshold on $b_K$ in \tl{cor:A2P4} concerns the faster rows, which HQ has ruled out of scope for P4. Natural: (v), (vi) yes; (vii) not conjugate, log-concave in $\log\lambda$, one slice or adaptive-rejection draw (T-11, Table \tl{tab:sampler}).}
+
+\begin{proposition}[item 4: log-uniform between the floor and $n^r$]\label{prop:v4}
+For $r<n\le\kappa^2$ set $G_n=\delta_{\elln}$. For $n>\max\{r,\kappa^2\}$ let $G_n$ have density $\{\lambda\log(\sqrt n/\kappa)\}^{-1}$ on $[\elln,n^r]$; equivalently $\log\lambda$ is uniform on $[\log\elln,\log n^r]$, and $\log K(\lambda)$ is uniform on $[0,\log K(\elln)]$. Then $\Lambda0$ and \LzH\ hold, and for $n>\max\{r,\kappa^2\}$ and $\kappa<\kappa'\le\sqrt n$,
+\[
+G_n\bigl([\elln,\kappa'n^{r-1/2}]\bigr)=\frac{\log(\kappa'/\kappa)}{\log(\sqrt n/\kappa)} ,
+\]
+so $\Lambda1$ holds with any $B_1>0$ for large $n$. Theorem~\ref{thm:I} applies.
+\end{proposition}
+\begin{proof}
+$\int_{\elln}^{n^r}d\lambda/\lambda=\log(n^r/\elln)=\log(\sqrt n/\kappa)$ and $\int_{\elln}^{\kappa'n^{r-1/2}}d\lambda/\lambda=\log(\kappa'/\kappa)$.
+\end{proof}
+\lab{\PROVED. \emph{Conclusion:} \EXI\ (\tl{cor:A1}(a)). \emph{Verification:} \NEW; both proposals computed the same mass (the Astra proposal at $q=4$: $\log4/\log(n^r/\elln)$) and give it the label \NEW, \PROVED. \emph{D4.} (i) to (iv) yes: there is no hyperparameter besides $\kappa$, and the two ends are known functions of $n$ and $k$. Natural: yes; equal prior weight on equal intervals of $\log\lambda$, between ``one effective parameter'' and the floor. At the early point-mass indices the draw is $\elln$. Otherwise the draw is $\Gam(m,U)$ restricted to $[\elln,n^r]$.}
+
+\begin{proposition}[item 5: the Gamma prior with shape $n\log(en)$ and no floor]\label{prop:v5}
+Let $G_n=\Gam(a_n,b_n)$ with $a_n=n\log(en)$ and mean $a_n/b_n=2\elln=2\kappa n^{r-1/2}$. Let $\psi(x)=x-1-\log x$, so $\psi(\frac12)=\log2-\frac12>0.193$ and $\psi(2)=1-\log2>0.306$. Then:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=1pt]
+\item $\Lambda0$ holds, and the support is $(0,\infty)$: \LzH\ fails.
+\item $0<p_n=G_n((0,\elln))\le\exp\{-\psi(\tfrac12)\,n\log(en)\}$. So \LzS$^\infty$ holds. More precisely, for $Y\sim\Gam(a,1)$, fixed $0<x<1$ and all large $a$,
+\[
+ c_x a^{-1/2}e^{-a\psi(x)}\le\pr(Y\le ax)\le e^{-a\psi(x)},\qquad c_x>0 .
+\]
+At $x=1/2$ this gives $-\log p_n=a_n\psi(1/2)+O(\log a_n)$. \emph{Lower bound and log estimate: \NEW, \PROVED, pre-review.}
+\item $G_n([\elln,4\kappa n^{r-1/2}])\ge1-e^{-a_n\psi(1/2)}-e^{-a_n\psi(2)}\to1$. So $\Lambda1$ holds with $\kappa'=4\kappa$ and any $B_1>0$.
+\item Theorem~\ref{thm:II}(ii) applies: for every $H$, uniformly over A/B $\cap$ \Tc$(H,t)$, the posterior contracts at $n^{-1+1/(2r)}$ with tail $C/\dn+t_n$, for $n\ge n_0(H)$.
+\item \emph{No faster rate (outside the round-1 target; single-proposer, Fable).} There are $c_0>0$, $C$ such that, for every $H$, every law in A/B $\cap$ \Tc$(H,t)$ and every truth with $\Vs\le\Vb$, polynomials included, $\E\,\Pi(\De\le c_0n^{-1+1/(2r)}\mid y)\le C/\dn+t_n$ for $n\ge n_0(H)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(b) and (c): with $Y=b_n\lambda\sim\Gam(a_n,1)$, the Chernoff bound gives $\pr(Y\le a_nx)\le e^{-a_n\psi(x)}$ for $x<1$ and $\pr(Y\ge a_nx)\le e^{-a_n\psi(x)}$ for $x>1$; this is T-11 \tl{lem:grow}(b) with $c=2\kappa$, and the Astra proposal derives it directly from the moment generating function. Take $x=\frac12$ and $x=2$.
+For the lower bound integrate the density over $[ax-1,ax]$. For $a$ large this gives at least $(ax-1)^{a-1}e^{-ax}/\Gamma(a)$. By Stirling, $\Gamma(a)\le C a^{a-1/2}e^{-a}$, and $(1-1/(ax))^{a-1}\to e^{-1/x}>0$. Substitution gives $c_x a^{-1/2}e^{-a(x-1-\log x)}$. Taking logs between this and the Chernoff bound gives the stated remainder.
+(d) is Theorem~\ref{thm:II}. (e) By \eqref{eq:split} with $B=\{\De\le c_0n^{-1+1/(2r)}\}$, $\Pi(B\mid y)\le\Pi^+(B\mid y)+\pi_n^-(y)$. The conditioned prior $G_n^+$ is the Gamma law restricted to $[\elln,\infty)$ with $\kappa<c=2\kappa$, and by T-11 \tl{lem:grow}(e) its mass above $\kappa'n^{r-1/2}$, for any $\kappa'>2\kappa$, is at most $2e^{-\chi a_n}\le\min\{\frac12,e^{-C_B\dn}\}$ for large $n$. So T-11 \tl{prop:B} (N4) bounds $\E\,\Pi^+(B\mid y)$ by $C/\dn$, and Theorem~\ref{thm:II}(a) bounds $\E\,\pi_n^-$.
+\end{proof}
+\lab{\PROVED, pre-review; \NEW; parts (a) to (d) are in both proposals. The Chernoff bounds in (b),(c) are \EXI\ (\tl{lem:grow}(b); the Fable proposal used \tl{lem:grow}(a) for the window, which gives $1-4/a_n$). Parts (d) and (e) rest on Theorem~\ref{thm:II} and have the same standing; (e) is single-proposer. The positive result needs \Tc, which the hard-floor priors do not. \emph{D4, revised.} (i) to (iv) yes: the shape $n\log(en)$ is an explicit known function of $n$, which the revised wording names; the constants are the numbers $2$ and $1$. Natural: (v) yes; (vii) yes, the draw is $\Gam(a_n+m,b_n+U)$ with no truncation; (vi) only in a weak sense: with relative spread $a_n^{-1/2}$ this prior is the deterministic rule $\lambda=2\elln$ with a little noise, and by (e) it gains nothing over that rule. Its value is that it shows a hard floor is not needed.}
+
+\paragraph{The analysis level is free.} In item 5 the level $\kappa$ is not a parameter of the prior. Only the mean $2\kappa n^{r-1/2}$ is. The theorem can be applied at any level $x\cdot2\kappa$ with $0<x<1$ in place of $\kappa$; the leading sub-floor exponent $(-\log p_n)/n$ at this level is $\psi(x)\log(en)+O(\log a_n/n)$ by (b), with coefficient $\psi(x)$, which grows as $x$ decreases ($\psi(0.1)\approx1.40$), while the constants and the onset of Theorem~\ref{thm:I} get worse. The table of Section~\ref{sec:flag} is for $x=\frac12$.
+
+\begin{proposition}[item 6, optional: the ramp-Pareto prior; single-proposer (Fable)]\label{prop:v6}
+Let $\varrho_n=2\elln$, $a_n=n\log(en)$, $\alpha>0$ fixed (default $\alpha=1$), and let $G_n$ have density
+\[
+g_n(\lambda)=\frac{a_n\alpha}{a_n+\alpha}\cdot\frac1\lambda\,\min\Bigl\{\Bigl(\frac\lambda{\varrho_n}\Bigr)^{a_n},\Bigl(\frac\lambda{\varrho_n}\Bigr)^{-\alpha}\Bigr\},\qquad\lambda>0 .
+\]
+Then $\Lambda0$ holds; $p_n=\alpha2^{-a_n}/(a_n+\alpha)\le2^{-n\log(en)}$, so \LzS$^\infty$ holds; and $G_n([\elln,4\kappa n^{r-1/2}])\ge G_n([\varrho_n,2\varrho_n])=a_n(1-2^{-\alpha})/(a_n+\alpha)\ge\frac12(1-2^{-\alpha})$ for $a_n\ge\alpha$, so $\Lambda1$ holds with $\kappa'=4\kappa$ and any $B_1>0$ for large $n$. Theorem~\ref{thm:II}(ii) applies.
+\end{proposition}
+\begin{proof}
+$\int_0^{\varrho_n}\lambda^{-1}(\lambda/\varrho_n)^{a_n}d\lambda=1/a_n$ and $\int_{\varrho_n}^\infty\lambda^{-1}(\lambda/\varrho_n)^{-\alpha}d\lambda=1/\alpha$, so the normalising constant is $a_n\alpha/(a_n+\alpha)$. For $x\le1$, $G_n((0,x\varrho_n])=\alpha x^{a_n}/(a_n+\alpha)$; take $x=\frac12$. And $\int_{\varrho_n}^{2\varrho_n}\lambda^{-1}(\lambda/\varrho_n)^{-\alpha}d\lambda=(1-2^{-\alpha})/\alpha$.
+\end{proof}
+\lab{\PROVED, pre-review; \NEW; single-proposer (Fable) (Sol's conflict 4). The Astra proposal has no family-specific computation for this item and labels it \OPEN\ there; it states the test that the masses above pass (a diverging leakage exponent qualifies the prior for every fixed $H$). There is no competing formula. The masses are on the list of Section~\ref{sec:check}; until the council has checked them the item is not two-proposer. Same standing as Theorem~\ref{thm:II}. \emph{D4, revised.} (i) to (iv) yes. Natural: $\log(\lambda/\varrho_n)$ is asymmetric Laplace with left and right rates $(a_n,\alpha)$. The prior on $\lambda$ is a non-standard family with a scalar conditional draw. Put
+\[
+ h_-(s)=\varrho_n^{-a_n}s^{m+a_n-1}e^{-Us}\quad(0<s<\varrho_n),\qquad
+ h_+(s)=\varrho_n^\alpha s^{m-\alpha-1}e^{-Us}\quad(s\ge\varrho_n).
+\]
+Multiplication by $s^me^{-Us}$ in the conditional density gives these kernels up to one common factor. If $I_\pm$ are their integrals on the indicated intervals, select branch $j$ with probability $I_j/(I_-+I_+)$ and draw from $h_j/I_j$. For $U>0$ these are finite. The lower branch is truncated $\Gam(m+a_n,U)$; the upper branch is truncated $\Gam(m-\alpha,U)$ when $m>\alpha$, and otherwise uses its normalised scalar density. The posterior is continuous in $u=D\theta$, so $U=\|u\|_1>0$ almost surely. At $U=0$ the kernels give a proper scalar draw only when $m<\alpha$; for $m\ge\alpha$ the upper integral diverges on this null event. Unlike item 5 it keeps polynomial mass at every penalty above the knee.}
+
+\begin{proposition}[item 7, a witness outside the menu: the Laplace prior centred at $2\elln$; single-proposer (Astra)]\label{prop:v7}
+Let $G_n$ be the law with density proportional to $e^{-|\lambda-2\elln|}$ on $\lambda>0$: a Laplace law of unit spread centred at $2\elln$, conditioned on $\lambda>0$. Put $J_n=1-\frac12e^{-2\elln}$. Then $\Lambda0$ holds, the support is $(0,\infty)$, and
+\[
+p_n=\frac{e^{-\elln}-e^{-2\elln}}{2J_n}\le e^{-\elln},\qquad G_n\bigl([\elln,4\elln]\bigr)=1-p_n-\frac{e^{-2\elln}}{2J_n}\to1 .
+\]
+Since $r\ge2$, $\elln/n=\kappa n^{r-3/2}\to\infty$, so \LzS$^\infty$ holds, and $\Lambda1$ holds with $\kappa'=4\kappa$. Theorem~\ref{thm:II}(ii) applies.
+\end{proposition}
+\begin{proof}
+For the unconditioned Laplace law, the mass of $(-\infty,0]$ is $\frac12e^{-2\elln}$, that of $(0,\elln)$ is $\frac12e^{-\elln}-\frac12e^{-2\elln}$, and that of $(4\elln,\infty)$ is $\frac12e^{-2\elln}$. Divide by $J_n\ge\frac12$.
+\end{proof}
+\lab{\PROVED, pre-review; \NEW; single-proposer (Astra), kept with the Astra proposal's label. It is not a menu item: it answers the head's flag by exhibiting a floor-free prior in which only a location moves with $n$, so that it met even the earlier wording of D4. As the merger I re-derived the three masses; that is a second derivation by the other proposer, and the item still goes to the council (Section~\ref{sec:check}). \emph{D4, revised.} (i) to (iv) yes; the spread $1$ is a fixed number in the units of $\sigma_0\lambda$. Naturality is unassessed for this witness. The conditional of $\lambda$ is one-dimensional. \emph{For the reader:} its relative spread is $1/(2\elln)$, so it is the deterministic rule $\lambda=2\elln$ even more closely than item 5 is. Neither proposal states a no-faster-rate result for it.}
+
+\begin{proposition}[negative controls]\label{prop:neg}
+\textup{(a)} Each of the following priors, without a floor, has $G_n([c,2c])\ge e^{-o(n)}$ for every fixed $c>0$: $\Gam(a_0,b_0)$ with fixed parameters; the rescaled $\Gam(a_0,b_0n^{-r})$; the two-level Gamma (beta-prime) with fixed $(a,\alpha,\beta)$; and the half-Cauchy law with a scale $s_n$ that is fixed or polynomial in $n$. So the hypotheses of N1 and N2 hold, and their posteriors are inconsistent on a bounded law that satisfies A and B (fixed scale, median, zero truth).
+\textup{(b)} At $\tau=\frac12$ (fixed scale, zero truth), every prior with $G_n((0,a_r\log n])>0$ infinitely often fails to be consistent uniformly over the A/B class with margin constants $(1,\frac14,\frac14)$ (N3). Items 5, 6 and 7 are of this kind.
+\end{proposition}
+\begin{proof}
+(a) A fixed law with a positive density has a fixed positive mass on $[c,2c]$: this covers the first and third and the half-Cauchy law with a fixed scale. For the rescaled Gamma, the mass is at least $(b_0n^{-r}c)^{a_0}(2^{a_0}-1)e^{-2b_0c}/\Gamma(a_0+1)$, a negative power of $n$. For the half-Cauchy law with density $2/\{\pi s_n(1+\lambda^2/s_n^2)\}$ the mass is at least $2c/\{\pi s_n(1+4c^2/s_n^2)\}$, at least a negative power of $n$ when $s_n$ is polynomial. (b) is N3.
+\end{proof}
+\lab{\emph{(Sol's conflicts 5 and 6.)} The claim ``the rate of Theorem~1 holds under A and B for these unfloored priors'' is \FALSE; the conclusion is \EXI: T-11 \tl{prop:C}(a), (b), whose label names the fixed Gamma, the beta-prime and the rescaled Gamma. T-11 does not name the half-Cauchy. For a fixed scale its mass on $[c,2c]$ is a positive constant, as both proposals note, and T-11's label says that a fixed law with positive mass on $[c,2c]$ meets the hypothesis; for a polynomial scale the mass bound above is \NEW, single-proposer (Fable). The Astra proposal labels the half-Cauchy control \EXI\ as a whole; under the provenance convention it is ``conclusion \EXI, mass line \NEW''. (b) is \tl{prop:C}(c), \EXI. \emph{What the two rows say.} Row (a) is stated through the hypothesis of \tl{prop:C}(a),(b), a constant-window mass of at least $e^{-o(n)}$, which may itself tend to zero polynomially; it is not the statement that $p_n$ fails to vanish. Row (b) is a statement about uniformity over A/B and not a failure of $\Lambda3$: a prior in row (b) fails \LzH\ but can satisfy \LzS$^\infty$, as items 5 to 7 do, and is then covered by Theorem~\ref{thm:II} on A/B $\cap$ \Tc. The laws of N1 and N2 are bounded, so they satisfy \Tc\ at some level: adding \Tc\ does not rescue the priors of row (a).}
+
+\begin{table}[H]
+\caption{Verification summary. All labels are pre-review. ``SP'' = single-proposer.}\label{tab:verif}
+\smallskip
+{\small
+\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}cc>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.095\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.285\textwidth}@{}}\toprule
+Prior & $\Lambda0$ & $\Lambda1$ & $\Lambda3$ & Tuning-free & Natural & Label for the headline rate\\\midrule
+1. P2 & yes & yes & H & yes & yes & \PROVED, \EXI\ (\tl{prop:P12})\\
+2. P3 & yes & yes & H & yes & yes & \PROVED, \EXI\ (\tl{prop:tlg}(b), \tl{cor:A1}(a))\\
+3. P4, capped & yes & yes & H & yes (any fixed $b_K$) & yes & \PROVED; conclusion \EXI, window \NEW\ (general bound SP Fable)\\
+4. Log-uniform & yes & yes & H & yes & yes & \PROVED; conclusion \EXI, window \NEW\ (both)\\
+5. $\Gam$, shape $n\log(en)$ & yes & yes & S$^\infty$ & yes & weak on (vi) & \PROVED\ on A/B $\cap$ \Tc, \NEW\ (both); rests on Theorem~II\\
+6. Ramp-Pareto & yes & yes & S$^\infty$ & yes ($\alpha=1$) & non-standard, scalar draw & \PROVED\ on A/B $\cap$ \Tc, \NEW, SP Fable\\
+7. Laplace at $2\elln$ & yes & yes & S$^\infty$ & yes & witness, unassessed & \PROVED\ on A/B $\cap$ \Tc, \NEW, SP Astra\\
+$\Gam$, shape $c_an$, mean $2\elln$, fixed $c_a$ (off-menu) & yes & yes & S$(H)$ if $H<c_a\psi(x)$ & yes & -- & At half the mean ($x=1/2$): \COND\ on the sufficient test $H<c_a\psi(1/2)$. For each finite $H$, a floor at $x$ times the mean gives II(i) with $H$-dependent constants (\NEW, \PROVED, Section~\ref{sec:flag}).\\
+No floor, $G_n([c,2c])\ge e^{-o(n)}$ & yes & -- & H fails; S fails at every $H>0$ & -- & -- & \FALSE\ under A/B at $\tau=\frac12$ (\tl{prop:C}(a),(b)), \EXI\\
+$G_n((0,a_r\log n])>0$ infinitely often & yes & -- & H fails; S may hold & -- & -- & uniformly over A/B at $\tau=\frac12$, margins $(1,\frac14,\frac14)$: \FALSE\ (\tl{prop:C}(c)), \EXI\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent In the ninth row, ``S fails at every $H>0$'': $p_n\ge G_n([c,2c])\ge e^{-o(n)}$ once $2c<\elln$, so $\liminf(-\log p_n)/n=0$ and \LzS$(H)$ fails for $H>0$ by Lemma~\ref{lem:forms}(d).
+
+\section{H2 questions (for the council and the judge)}\label{sec:H2}
+
+These are the questions of \tl{H2\_QUESTIONS.md} (Engineering audit E-T21-1, routed by HQ). They are new at the merge: neither blind proposal treats them. The answers below incorporate the judge's Q1, Q5 and Q3 rulings. In this section $\lambda$ is the \emph{raw} penalty and $\kappa$, $\beta$, $b_0$ are raw constants unless a subscript $u$ marks the unit-scale coordinates.
+
+\paragraph{The map at a fixed scale (\PROVED, \EXI: T-11 \tl{sec:sigma}).} At a fixed $\sigma_0$, a prior $G_n$ on raw $\lambda$ is the prior of Sections~\ref{sec:ass} to \ref{sec:verif} for $\sigma_0\lambda$, with converted constants: $\kappa_u=\sigma_0\kappa$, P2 rate $b_{0,u}=b_0/\sigma_0$, P3 scale $\beta_u=\sigma_0\beta$, P4 rate $b_{K,u}=\sigma_0^{1/r}b_K$. (T-11 displays the first and the last in \tl{sec:sigma} and the second in the proof of \tl{prop:P12}(c); it does not display the third, which follows from the same reduction.) Theorems~I and II hold for all fixed positive constants, so at a fixed scale the choice of coordinates changes the constants and the onset and nothing else.
+
+\paragraph{Q1. Which coordinates should the prior use when $\sigma$ is learned?}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \emph{Raw $\lambda$ independent of $\sigma$.} \PROVED, \EXI: T-11 \tl{cor:A1L}. It is stated in the original coordinates, under A/B and $\Vs\le\Vb$ at the working order, for every $\tau\in(0,1)$. The scale $\sigma\sim\mathrm{IG}(a_\sigma,b_\sigma)$ has fixed positive parameters and is independent of raw $\lambda$. The raw penalty law satisfies L1, L3 at fixed $\kappa>0$, and $G_n([\elln,\kappa'n^{r-1/2}])\ge e^{-B_1\dn}$ for fixed $\kappa'\ge\kappa$ and $B_1\ge0$. Its part (a): for every fixed $H>0$ there are $M$, $C$ and $n_0$, \emph{all depending on $H$}, such that for $n\ge n_0$
+\[
+\E\,\Pi\bigl(\De>Mn^{-1+1/(2r)}\bigm|y\bigr)\ \le\ C\,n^{-1/(2r)}+\pr\Bigl(n^{-1}\sum_{i}\rho_\tau(y_i-\ts_i)>H\Bigr).
+\]
+The check loss here is T-11's unnormalised one, in the original coordinates: with $\sigma$ learned there is no $\sigma_0$, and this is not the $\Qs$ of Section~\ref{sec:setting}. Its part (b): under (M), with the $H$ of (M), the right side is at most $C'n^{-1/(2r)}$. \emph{Coverage and provenance.} The corollary applies to every hard-floor prior with that window. For P1, P2, P3 and the point mass T-11's label says so: \EXI. For P4 and the log-uniform law the conclusion is \EXI\ (\tl{cor:A1L}) and the window mass is \NEW: the computations of Propositions~\ref{prop:v3} and \ref{prop:v4} apply with raw constants, including $G_n=\delta_{\elln}$ for log-uniform at $r<n\le\kappa^2$. The general P4 window bound is single-proposer (Fable); T-11 \tl{rem:kappaV} uses $[2\elln,4\elln]$ at target $4\elln$ when $\kappa\Vs>1/4$ under \tl{cor:A2L}'s hypotheses. The R1 council checked both windows. It does not cover items 5 to 7, which have no floor.
+\item \emph{$\psi=\sigma\lambda$ independent of $\sigma$.} \OPEN; no T-11 result covers it, and it is not a reduction to \tl{cor:A1L}. That corollary needs $\lambda$ independent of $\sigma$ and a deterministic floor on raw $\lambda$. Under $\psi\perp\sigma$ the raw penalty $\psi/\sigma$ depends on $\sigma$ and its floor $\elln/\sigma$ is random.
+\emph{Convexity step (\NEW, unchecked sketch, pre-review; learned-$\psi$ contraction \OPEN).} Set $t=1/\sigma$. At fixed $(\psi,c,u)$ the relative likelihood times the difference-coordinate density is $t^m(\psi/2)^m e^{-t(\Lh+\psi\|u\|_1)}$. Absorb $t^m$ into the scale weight. For $A=\Lh+\psi\|u\|_1$, $(e^{-tA})''=A^2e^{-tA}\ge0$. On a fixed integration set the nonnegative integral against $(\psi/2)^m G_n(d\psi)\,dc\,du$ therefore retains the convex endpoint bound whenever finite. Scale localization (the small-scale step of \tl{lem:scaleloc} uses a deterministic raw floor) and a denominator common to the scale integral still require new proofs. No learned-$\psi$ theorem is claimed.
+\item \emph{Answer.} Use raw $\lambda$ independent of $\sigma$ for the product now: it is the only option a theorem covers, and it is what the code and the pilots do. \emph{On equivariance.} Under $y\mapsto cy$ the raw model with constants $(\kappa,b_0,\beta)$ becomes the raw model with other fixed constants, and \tl{cor:A1L} holds for every fixed choice. So the rate statement holds in every unit; what depends on the units of $y$ is the constants $M$, $C$, the onset, and the finite-sample behaviour. This is a statement about what the theorem covers, not a proof that the constants are harmless: T-11 notes that the onset grows as $\kappa$ decreases. The write-up should say in which units of $y$ the defaults are set.
+\end{itemize}
+
+\paragraph{Q5. Does $\kappa=10^{-4}$ apply to raw $\lambda$ or to $\sigma_0\lambda$?}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \emph{Which reading the theorems use.} In Theorems~\ref{thm:I} and \ref{thm:II}, as in T-11 \tl{thm:A} and \tl{cor:A1}, $\kappa$ multiplies $n^{r-1/2}$ for the unit-scale penalty $\sigma_0\lambda$; this is the coordinate D4 names, and ``Theorem~1's $c$'' in D4 is that constant. In T-11 \tl{cor:A1L}, the learned-scale result, $\kappa$ is on raw $\lambda$. \PROVED, \EXI\ in both coordinates, because each result holds for every fixed $\kappa>0$; at a fixed $\sigma_0$ the two readings are related by $\kappa_u=\sigma_0\kappa$.
+\item \emph{D4 once $\sigma$ is learned.} The fixed raw default satisfies D4's constant clauses. With $\sigma$ learned there is no fixed $\sigma_0$ for the coordinate clause. The judge accepts raw $\lambda$ independent of $\sigma$ as a type-1 gap under HQ's learned-scale clause. Use the response unit specified by the study design before observing $y$. A rescaling estimated from $y$ would break $\Lambda0$. The default is not unit-equivariant. For $c>0$, the same raw default on $cy$ acts as floor constant $c\kappa$ on $y$.
+\item \emph{The stated default.} $\kappa=10^{-4}$ on raw $\lambda$, as in the code and the pilots, in the stipulated data-free units of $y$. In the fixed-scale theorem it is $\kappa_u=10^{-4}\sigma_0$, about $1.5\times10^{-5}$ at $\sigma_0=0.15$. The factor of about $7$ between the readings changes $M$, $C$ and the onset, not the validity of either theorem.
+\end{itemize}
+
+\paragraph{Q3. P3's default $\beta$: $1$ or $1000$, and in which coordinates?}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \emph{Coverage and label.} \PROVED, \EXI: T-11 \tl{prop:tlg} is for any fixed $a,\alpha,\beta>0$, so both values are covered and the label of item 2 does not change. $\beta$ is a scale for $\lambda$ and converts as $\beta_u=\sigma_0\beta$; with $\sigma$ learned, \tl{cor:A1L} covers P3 on raw $\lambda$ for any fixed $\beta$.
+\item \emph{The floor-order window mass.} The bound of \tl{prop:tlg}(b), $2^{-(a+\alpha)}\{1-(\kappa/\kappa')^\alpha\}$, does not contain $\beta$; it holds once $\elln\ge\beta$, that is for $n\ge(\beta/\kappa)^{2/(2r-1)}$. The ratio $\beta/\kappa$ is the same in raw and in unit-scale coordinates. At $k=2$, $\kappa=10^{-4}$, the first integer with $\elln\ge\beta$ is $40$ for $\beta=1$ and $631$ for $\beta=1000$. For $a=\alpha=1$ the exact mass at every $n$ is $(q-1)\elln/(\beta+q\elln)$ (Proposition~\ref{prop:v2}). It increases with $n$, while $e^{-B_1\dn}$ decreases. At $q=4$, $B_1=1$, for $\beta=1$ the test already passes at $n=30$ (mass about $0.50$, threshold $0.17$). For $\beta=1000$ it fails at $150$ ($0.075<0.100$) and passes at $200$ ($0.138>0.089$). Thus the minimal $n_1$ is below $40$ versus between $150$ and $200$, both below the onset $n_I$ in the theorem's proof. For Engineering, the default places about $3\%$ in the window at $n=100$.
+\item \emph{What $\beta$ does.} Above the floor the marginal is proportional to $\lambda^{a-1}(\beta+\lambda)^{-(a+\alpha)}$: comparable to a Pareto tail of index $\alpha$ from $\max(\elln,\beta)$ on, and flatter between $\elln$ and $\beta$ when $\elln<\beta$. So $\beta=1000$ still shapes the prior at sample sizes in the hundreds, and $\beta=1$ does not.
+\item \emph{Answer.} No theoretical reason separates them. Keep the code's $(a,\alpha,\beta)=(1,1,1000)$ on raw $\lambda$: T-11 \tl{prop:tlg} calls it the proposed default, and it is the signed-off configuration. The Astra proposal's $\beta=1$ was chosen for an exact closed form in the menu check, not as a product default. This is the judge's default. The ratio $\beta/\kappa=10^7$ is unit-free, and $\beta$ has the same D4 status as $\kappa$ in Q5.
+\end{itemize}
+
+\paragraph{G-L. Learned $\sigma$ with a soft floor (items 5 to 7): \OPEN, out of round-1 scope (D2).} Nothing in this document covers it, and Theorem~\ref{thm:II} is a fixed-scale statement only. T-11 \tl{cor:A1L} and \tl{thm:AL} assume the hard floor L3, and their scale-localization lemma (\tl{lem:scaleloc}) uses it in its small-scale step. Statements in the inputs that touch the question, with their status:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item The Fable proposal's label of its Lemma~4 said that a learned-scale extension ``brings no new noise condition for a soft floor''. That sentence is removed. \Tc\ is chosen so that (M) implies it (D1); whether (M), or any condition, suffices with a learned scale and a soft floor is \OPEN.
+\item The Fable menu memo expected a learned-scale soft floor to need sub-floor mass of order $e^{-(1+\eta)n\log n}$. It is an unsketched expectation, not a claim: \OPEN. If a requirement of that order were to hold, items 5 and 6 would not meet it at the specified floor: $(-\log p_n)/(n\log n)$ tends respectively to $\psi(1/2)<1$ by Proposition~\ref{prop:v5}(b) and to $\log 2<1$ by the exact mass in Proposition~\ref{prop:v6}, and the Laplace witness (exponent $\kappa n^{r-1/2}$) would. This comparison is conditional on an unproved expectation and decides nothing.
+\end{itemize}
+Consistent with HQ's ruling, soft-floor prototypes run at a fixed $\sigma$ only.
+
+\section{How Sol's six conflicts are resolved}\label{sec:conf}
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=3pt]
+\item \emph{Theorem~II's hypotheses and scope.} One statement with two forms (Theorem~\ref{thm:II}). The sufficient residual condition \eqref{eq:L3S} drops the factor $(2/\sqrt x)^r=O(\dn^{-r/2})$. Lemma~\ref{lem:forms}(f) gives a prior-only test at fixed $H$; the Fable hypothesis (with $D_0+1$) and the $(H+\eta)$ form are sufficient forms, and \LzS$^\infty$ is the condition at every $H$ (Lemma~\ref{lem:forms}). \Tc\ keeps a general $t_n\to0$; the Astra class is the case $t_n=C_T/\dn$, in which the tail is that of Theorem~\ref{thm:I}. Form (i) is uniform over A/B $\cap$ \Tc$(H,t)$ at one $H$; form (ii) holds for each fixed $(H,t)$ with constants free of $H$ and onset $n_0(H)$, and is not uniform over $H$.
+\item \emph{D4 and a finite exponent.} A default exponent introduces no noise input. At the named floor, $H<b(\kappa)$ suffices, $H>b(\kappa)$ fails the residual test, and equality depends on the remainder. The linear-shape Gamma covers each finite $H$ at a suitable analysis floor by form (i) (Section~\ref{sec:flag}).
+\item \emph{Necessity status.} The rulings have distinct scopes (Section~\ref{sec:nec}): for mass on a fixed small window at the median, Corollary~\ref{cor:N} and Proposition~\ref{prop:N} are \NEW, \PROVED, pre-review, single-proposer; necessary decay of total mass below a prescribed floor is \FALSE. A converse at intermediate orders or quantified over the analysis floor remains \OPEN.
+\item \emph{Ramp-Pareto.} \NEW, \PROVED, pre-review, single-proposer (Fable); \OPEN\ in the Astra proposal, which has no computation for it. No competing formula. The council checks the masses.
+\item \emph{Provenance.} One convention (Section~\ref{sec:verif}): the conclusion carries the label of its theorem, with the T-11 label when \EXI; a mass computation that T-11 does not display is \NEW. So P4 is ``conclusion \EXI\ (\tl{cor:A1}(a)), floor-order window \NEW'', and the half-Cauchy control is ``conclusion \EXI\ (\tl{prop:C}(b)), mass line \NEW''.
+\item \emph{Negative controls on the decision sheet.} The two rows state the hypotheses of \tl{prop:C} directly: ``no floor and $G_n([c,2c])\ge e^{-o(n)}$'' for parts (a), (b), and ``$G_n((0,a_r\log n])>0$ infinitely often'' for part (c). The second row is a failure of uniformity over A/B, not of $\Lambda3$; it includes the soft-floor priors that satisfy \LzS$^\infty$ (Proposition~\ref{prop:neg} and its label).
+\end{enumerate}
+
+\section{The independent-check list (D7)}\label{sec:check}
+
+The council checks every line of the two tables. Nothing here is marked as checked by its own proposer. The second column of Table~\ref{tab:c17} is Sol's assessment of what the Astra proposal supplies for each step of the Fable proof, copied from \tl{divergence\_sol.md}.
+
+\begin{table}[H]
+\caption{The seven steps of the proof of Theorem~\ref{thm:II}, with Sol's coverage}\label{tab:c17}
+\smallskip
+{\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}@{}}\toprule
+Step & Sol: Astra's coverage & What remains for the council\\\midrule
+C1. $\Nl(\R^n)=e^{\Qs}\int e^{-Q_y}d\nul$, that is $\Lh(\theta-\ts)=Q_y(\theta)-\Qs$ & independently establishes & confirm\\
+C2. $Q_y(Nc+Su)\ge\at\|c-N^\top(y-Su)\|_2$ & independently establishes & confirm\\
+C3. $\int_{\R^r}e^{-a\|c\|_2}dc=r!\,V_ra^{-r}$ & independently establishes & confirm\\
+C4. T-11 \tl{lem:den} holds for a prior with mass below the floor, with $W'=W\cap[\elln,\infty)$ & only asserts the underlying scope & trace the floor through the frozen proofs of \tl{lem:den} and \tl{lem:jc}; the trace in Step 3 is the merger's and is unchecked\\
+C5. The split \eqref{eq:split}, for every data vector & only states the inequality, with the split identified & check the algebra of Step 1, written out by the merger and unchecked\\
+C6. \tl{cor:A1}(a) applies to $G_n^+$ with constants free of $p_n$ & independently establishes & confirm the reading of the constants in the label of Theorem~\ref{thm:I}\\
+C7. The exponent arithmetic of Step 5 & independently establishes the shared arithmetic ($D_0$ and the residual $p_ne^{Hn+D_0\dn}$) & the merged hypothesis is that shared residual; check Lemma~\ref{lem:forms}(b), the Fable calibration $D_0+1$ with $e^{-d}\le1/(ed)$, which the Astra proposal leaves implicit\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\caption{Other \NEW\ claims that have not had two independent derivations in the blind proposals}\label{tab:sp}
+\smallskip
+{\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.5\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}@{}}\toprule
+ & Claim & Proved by & Rests on\\\midrule
+S1 & Corollary~\ref{cor:N}: the laws of \tl{prop:C}(c) are bounded by $T_n+1$; the exponent $b(H,c)$ & Fable & \tl{prop:C}(c) as stated\\
+S2 & Proposition~\ref{prop:N}(a): the evidence comparison at $\tilde\theta=y$ & Fable & display \tl{eq:evcomp}, fact (E2)\\
+S3 & Proposition~\ref{prop:N}(b): the bounded law at $T=4\bar H-1$ and the inconsistency & Fable & S2, the law of \tl{prop:C}(b), Chebyshev\\
+S4 & Proposition~\ref{prop:v6}: the ramp-Pareto normalising constant, $p_n$ and the window mass & Fable & direct integration\\
+S5 & Proposition~\ref{prop:v3}: the P4 floor-order window bound for general $(s_K,b_K)$; the exact value at $(1,1)$, $q=4$ & Fable; Astra (default) & direct integration\\
+S6 & Proposition~\ref{prop:v7}: the Laplace witness, its masses and \LzS$^\infty$ & Astra & direct integration; re-derived at the merge\\
+S7 & Proposition~\ref{prop:v4}: the log-uniform window mass & both, same value & one integral; listed at the head's request\\
+S8 & Proposition~\ref{prop:v5}(e): no faster rate for the unfloored growing-shape Gamma & Fable & \eqref{eq:split}, \tl{prop:B}, \tl{lem:grow}(e), Theorem~\ref{thm:II}(a)\\
+S9 & Proposition~\ref{prop:neg}(a): the half-Cauchy mass on $[c,2c]$ for a polynomial scale & Fable & one line\\
+S10 & Lemma~\ref{lem:forms}: the forms of the soft floor in the merged, residual formulation & merge & elementary\\
+S11 & Lemma~\ref{lem:T}(b) with the unit-scale constants $H=1+J^{1/p}$, $t_n=2J/\dn$ & Astra (constants); both (argument) & \tl{prop:moment}(a)\\
+S12 & Proposition~\ref{prop:v2}: the exact P3 window mass $(q-1)\elln/(\beta+q\elln)$ at $a=\alpha=1$, general $\beta$ & merge; Astra at $\beta=1$ & one line\\
+S13 & Section~\ref{sec:H2}: the answers to Q1, Q5, Q3 and the G-L statements, with their labels, including the coverage of items 3 and 4 by \tl{cor:A1L} (conclusion \EXI, window \NEW) & merge & \tl{sec:sigma}, \tl{cor:A1L}, \tl{prop:tlg}\\
+S14 & Section~\ref{sec:flag}: the hand arithmetic of the onset table & Fable; third row merge & arithmetic\\
+E1 & Exact P2 default mass $1-e^{-3\kappa n^{-1/2}}$ (\NEW) & Astra & exponential survival ratio\\
+E2 & Item 5: the analysis level is free & Fable & Gamma tails\\
+E3 & Table~\ref{tab:verif}, row 8 and row-9 note & merge (Fable) & Lemma~\ref{lem:forms}, Gamma tails\\
+E4 & Under \LzS$^\infty$ the adverse laws of \tl{prop:C}(c) leave every \Tc$(H,t)$ & both proposers & diverging outer scale\\
+E5 & Conditional draws for items 4 and 6 & Fable & conditional density in Section~\ref{sec:verif}\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent Remarks~\ref{rem:tight} and \ref{rem:oracle} are in the Fable proposal only and are not round-1 claims.
+
+\section{What this document does not settle}\label{sec:open}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \emph{The unchecked steps.} C4 and C5 of Theorem~\ref{thm:II}, and every line of Table~\ref{tab:sp}. Items 5 to 7 depend on Theorem~\ref{thm:II}.
+\item \emph{The H2 rulings.} The coordinates and the default $\kappa$ when $\sigma$ is learned (Q1, Q5), and P3's $\beta$ (Q3): the judge's product rulings are recorded in Section~\ref{sec:H2}.
+\item \emph{The level $H$ in practice.} For a fixed exceedance probability for the same realised losses, reducing $\sigma_0$ raises the corresponding $H$ and increasing $\sigma_0$ lowers it. With a hard floor no such condition is needed.
+\item \emph{Between $\log n$ and $n^{r-1/2}$.} A sharper envelope and a converse for mass at these intermediate orders remain \OPEN\ (O5). Necessary decay of total mass at a prescribed floor is \FALSE\ (Section~\ref{sec:nec}).
+\item \emph{$\tau\ne\frac12$.} Nothing is proved for the sub-floor results N1--N3, Corollary~\ref{cor:N} and Proposition~\ref{prop:N}. N4, the spread lower bound of \tl{prop:B}, holds at every $\tau$.
+\item \emph{Learned $\sigma$ with a soft floor, and the prior on $\sigma\lambda$:} \OPEN\ (Section~\ref{sec:H2}).
+\item \emph{Faster rows, O1, O4:} out of scope (D2). Remark~\ref{rem:oracle} and Proposition~\ref{prop:v5}(e) are the only statements here that look beyond the headline, and they are marked.
+\end{itemize}
+
+\end{document}

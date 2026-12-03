@@ -140,3 +140,11 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - Astra (gpt-6.2-astra) on codex, high: `thread:delegated-task:command%3Amcp%3Aa270fa30-55ef-49e9-b2d6-999927baf511%3Adelegate-task%3A34492a65-95a3-44a1-9b19-86ed46d558ec`
   - The HQ-spawned R1 proposers are retired.
 - **HQ rulings forwarded to the R2 merge step** (`rounds/R2/MERGE_NOTES.md`): the D4 learned-σ clause, quoted verbatim, and κ as a fixed default rather than a user setting. ERRATA_v1.1 item 9 (786f023) covers the T-11 W:226 wording. HQ gave R2 the go.
+- **Astra R2 fix in.** `rounds/R2/fix_astra.{tex,pdf,md}`, 27 pp, with an 18-row ledger. The theorem inequalities are unchanged. Fix-introduced items, self-labelled and unreviewed:
+  - **X5(a):** a two-sided Gamma leakage estimate and a lower bound on the minimal onset. NEW, PROVED.
+  - **X10(f):** a prior-only fixed-level implication. NEW, PROVED.
+  - **X11:** FALSE, with a hard-floor counterexample and a floor-free one.
+  - **X12:** the fixed-floor trichotomy, and coverage of the moving-floor Gamma by II(i) with H-dependent constants. NEW, PROVED.
+  - **X18:** the convexity calculation, as an unchecked sketch.
+  - **Other choices.** X1: the envelope is broadened to a nonnegative null sequence. X2: an early point mass. X4: ramp-Pareto default α = 1.
+  - **Blindness.** The Fable fix is still running, and Fable stays blind to these files.
