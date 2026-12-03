@@ -261,3 +261,11 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - CD's three conclusions hold, with qualifications.
   - It flags a paper wording point at appendix_assumptions.tex:57 ("b < 1 alone does not violate B") for WD via HQ.
   - The Fable proposal is pending and blind.
+- **APPX-1 R1 Fable proposal in.** `proposal_fable.{tex,pdf}`, 17 pp. Self-labels, PRE-REVIEW: all four assumptions hold in all 66 cells, with explicit constants.
+  - **Sharp (T) level:** H = (m̄_τ + ε)/σ₀, a new proposition.
+  - **CD's Beta bound** is valid but up to 19× loose; the support is [−q_τ, 1 − q_τ].
+  - **tab:ass:margins:** some printed entries are rounded to the non-admissible side; Fable proposes outward-rounded replacements.
+  - **Mixed-normal V* addend:** the certified bound is crude, and a sharp value is OPEN.
+  - **Paper wording points for WD:** l.57 and l.79.
+  - **Checks:** C1–C12 for the council.
+  - **Blindness note (head's error).** My commit subject f05f486 named Astra's "paper wording point at appendix_assumptions.tex:57", and Fable saw it in git log. Fable reports deriving its own l.57 point independently. The council should treat the l.57 finding as not fully blind. All other content was blind.
