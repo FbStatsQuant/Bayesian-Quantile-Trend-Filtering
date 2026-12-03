@@ -1,4 +1,4 @@
-# T-11 Theory · status note for HQ (first sent Wed 2026-12-02 (CT), ahead of the Thu 12-03 evening deadline; updated later the same day), for Felipe's update
+# T-11 Theory · status note for HQ · **FINAL (Thu 2026-12-03 (CT))** (first sent Wed 2026-12-02 (CT), ahead of the Thu 12-03 evening deadline; updated later the same day), for Felipe's update
 
 **Update (2026-12-02, later the same day): T-11 v1 is REVIEWED CLEAN (R7).** The review cycle closed on WRITEUP **cf5d81e** (154 pp), which is frozen as T-11 v1 (OWNER_RULES T22; `COVER_NOTE_v1.md`).
 - **Coverage sentence (always quote it with "reviewed clean"):** every claim filed in R1–R7 was ruled on and checked against the text, and the reviewers re-derived the proofs across the rounds. Not re-derived by anyone in this cycle: the paper-appendix constants F3/F4/F6, the Lean files, and the mixed-normal and Beta columns of the calibration table.
@@ -57,9 +57,21 @@ Sections 1 and 3 below are as first sent, and their content is unchanged in v1. 
   - **C1/C2 PASSED (update, 2af8035).** They ran with 2 chains each, on VS at n 4000 and n 2000. At n 4000 θ ESS per core-hour rose 9.8× and 8.4×, with split-R̂(λ) 1.005. At n 2000 it rose 2.1× and 2.2×, with split-R̂(λ) 1.002. Neither λ̃ nor mse shifted. Theory recommends the rule as the E-23/SPod default, with σ̃ and q logged in every cell (see ENG_THEORY_PLAN).
 - **Friday line (updated):** "a first attempt to speed up the slow λ/roughness direction at n = 4000 made it about 10× worse and was dropped; the frozen step size is safe at n = 4000; the remaining large-n bottleneck (per-coordinate mixing) was fixed in a first test by scaling the number of exact line draws with the effective dimension (about 9× more effective samples per core-hour), confirmed on two further settings, with two chains each."
 
+## 4b. ADMM (E-18 / W-10; added in the final version)
+
+- The E-18 τ = 0.05 seed-62 ADMM rerun (NOTS 3037628) did not finish within 3 h (e425918, Wed 2026-12-02 (CT)). The cell stays at n = 99 replications.
+- The paper keeps its 99-replication text. No edit was made (W-10, 7775bd0).
+
+## 4c. E1 roughness moves (added in the final version; reading 9a0c66e)
+
+- **M2 is not adopted.** It failed every cell, at 0.83–2.07× against the 3× rule. The current kernel stays.
+- **M1 is not made the DET/DETo default.** It passed 4 of 6 cells. DETo VS n1000 fails as written: the comparator is unreliable, and an optional long reference run would settle it, only if HQ wants M1 as the default. DET VS n4000 does not converge with either kernel.
+- **Do not use DET n ≥ 4000 output from the current kernel.** The q diagnostic is deferred (HQ E25). It is a prerequisite for any DET slope campaign at n ≥ 2000 (0d93ed9). No E-23 or SPod row uses DET or DETo.
+
 ## 5. Next
 
 - **T-11 v1** is frozen (cf5d81e, reviewed clean, R7). A v1.1 from `ERRATA_v1.1.md` is reviewed only when HQ says so.
-- **C1/C2:** done; both pass, and the rule is recommended as the default. For HQ to decide next: the narrowed E1, with M1 on the fixed-λ arms, M2 against the current kernel with q ∈ {poly, fixed}, n_prop dropped.
-- **T21** (natural prior; A2–A4 are the first candidates) starts after Felipe signs off v1.
+- **C1/C2:** done; both pass, and the rule is adopted as the default (HQ E24).
+- **E1:** done and read (§4c). Nothing is open on Theory's side.
+- **T21 (natural prior): STARTED Thu 2026-12-03 on Felipe's go.** It runs under PLAN_FINAL (7a953b8) in `theory/T21_Natural_Prior/`. Round 1, the assumption round, is running: both standing proposers have the task (2a35780). The critical item is Λ3S, its exact sub-floor rate, and (T) with (M) ⇒ (T). Status comes only from judge rulings, in `hq/T21_menu/ASSUMPTION_TRACKER.md`.
 - **Compute:** no core-hour cap under E23 (≤ 600 concurrent tasks). Requests still go through HQ with a pilot cost.
