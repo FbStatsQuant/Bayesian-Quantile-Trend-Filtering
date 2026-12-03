@@ -237,3 +237,5 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **B1 Sol spawned next.**
 - **B1 Sol spawned** (fresh gpt-6.2-sol, high): `thread:delegated-task:command%3Amcp%3Ad327b194-7b6f-4486-858e-9f7697efd7d0%3Adelegate-task%3A055335cf-49cd-4470-8105-2f9e1d15cb67`.
 - **STOP order (Felipe, via HQ).** Finish B1 R1 and B2 R1 through their judge rulings, then stop. No B1 R2, B2 R2, τ ≠ ½ round or G-L. After both judges rule: commit everything, write `PAUSE_STATE_2026-12-03.md`, send the hashes to HQ, and go idle until Felipe's go. Answering questions from ED or HQ is allowed.
+- **B1 Sol: COMPATIBLE.** The five conflicts: the KP budget (actual window mass vs an exponential budget); the meaning of "genuinely faster"; the reason item 5 fails; the endpoint of item 6's window (2ℓ_n vs 4ℓ_n); P4 below the threshold. The council checklist is Fable's B1–B11 plus Astra's single-proposer items.
+- **B1 merge sent** to the standing Fable proposer: `rounds/B1/R1/MERGE_TASK.md`.
