@@ -24,7 +24,8 @@
 #   H10 coverage and width are labelled chain-average (exploratory): they average the per-chain intervals, not a pooled interval.
 #   H11 ESS per core-hour printed for U, loglik, lambda, sigma, theta median and theta p05.
 #   H01 scan (reported only): max |theta| over the 41 traced indices and all retained draws, max |posterior mean|, and max/median of
-#       U = ||D theta||_1 over the retained draws (U covers all n coordinates), per cell and arm.
+#       U = ||D theta||_1 over the retained draws (U covers all n coordinates), per cell and arm; and (CW Fable §7, sharper) the largest
+#       one-sweep fall of the working log-likelihood per chain, next to each chain's loglik median (a chain apart from its cell shows there).
 MSE_TOL <- 1.05; RHAT_MAX <- 1.01; ESS_MIN <- 400; N_CHAIN_A <- 4L
 CELLS <- c(VS_n1000_s1 = 1L, VS_n4000_s1 = 2L, S_n1000_s1 = 3L, S_n4000_s1 = 4L,      # proto1_tasks() cell numbers
            VS_n1000_s2 = 5L, VS_n1000_s3 = 6L, S_n1000_s2 = 7L, S_n1000_s3 = 8L)
@@ -72,7 +73,8 @@ arm_stats <- function(g) {
        floor = g[[1]]$floor, fshare = getv("floor_share"), acc = getv("acc_post"), delta = getv("delta_final"), guard = getv("n_sigma_guard"),
        rss = getv("peak_rss_mb"), secs = getv("seconds"),
        th_max = max(vapply(g, function(r) max(abs(r$theta_trace)), 0)), est_max = max(vapply(g, function(r) max(abs(r$est)), 0)),
-       truth_max = max(abs(truth)), U_max = max(unlist(lapply(g, `[[`, "SD_post"))), U_med = median(unlist(lapply(g, `[[`, "SD_post"))))
+       truth_max = max(abs(truth)), U_max = max(unlist(lapply(g, `[[`, "SD_post"))), U_med = median(unlist(lapply(g, `[[`, "SD_post"))),
+       llfall = vapply(g, function(r) max(-diff(r$loglik_post)), 0), llmed = vapply(g, function(r) median(r$loglik_post), 0))
 }
 S <- lapply(grp, arm_stats)
 for (cc in unique(vapply(R, `[[`, "", "case"))) for (cmp in c("G", "G5")) {   # pairing check across arms (P2 copy only)
@@ -91,14 +93,15 @@ show_arm <- function(lab, s) { h <- sum(s$coreh); cat(sprintf(paste0(
   "      pooled ESS U %.0f loglik %.0f lambda %.0f sigma %.0f theta med %.0f p05 %.0f\n",
   "      ESS/core-h U %.0f loglik %.0f lambda %.0f sigma %.0f theta med %.0f p05 %.0f\n",
   "      q %s | lambda~burn %s | sigma~burn %s | lambda~ %.4g | floor %s share %s | acc %s | delta %s | sigma guard %s | peak RSS MB %s\n",
-  "      H01 scan: max |theta| traced %.4g | max |post. mean| %.4g (max |truth| %.4g) | U max %.4g median %.4g (max/median %.3f)\n"),
+  "      H01 scan: max |theta| traced %.4g | max |post. mean| %.4g (max |truth| %.4g) | U max %.4g median %.4g (max/median %.3f)\n",
+  "      H01 scan: largest one-sweep loglik fall per chain %s nats | loglik median per chain %s\n"),
   lab, s$n_ch, fmt(s$coreh), h, s$mse, fmt(s$mse_ch, 4), s$cov, s$width,
   s$rU, s$rLL, s$rL, s$rS, s$rTh, s$rTh_at,
   s$eU, s$eLL, s$eL, s$eS, s$eTm, s$eTp,
   s$eU / h, s$eLL / h, s$eL / h, s$eS / h, s$eTm / h, s$eTp / h,
   paste(s$q, collapse = "/"), fmt(s$lamt), fmt(s$sigt), s$lam, if (is.na(s$floor)) "NA" else format(s$floor, digits = 4),
   fmt(s$fshare), fmt(s$acc), fmt(s$delta), paste(s$guard, collapse = "/"), fmt(s$rss, 4),
-  s$th_max, s$est_max, s$truth_max, s$U_max, s$U_med, s$U_max / s$U_med)) }
+  s$th_max, s$est_max, s$truth_max, s$U_max, s$U_med, s$U_max / s$U_med, fmt(s$llfall, 4), fmt(s$llmed, 7))) }
 mix_checks <- function(s) c(`R-hat` = all(c(s$rU, s$rLL, s$rL, s$rS, s$rTh) <= RHAT_MAX),
                             `ESS` = all(c(s$eU, s$eLL, s$eL, s$eTp) >= ESS_MIN))
 FIN <- c("mse", "rU", "rLL", "rL", "rS", "rTh", "eU", "eLL", "eL", "eS", "eTp")

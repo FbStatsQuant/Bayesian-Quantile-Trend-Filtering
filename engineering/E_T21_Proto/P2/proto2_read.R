@@ -75,7 +75,8 @@ arm_stats <- function(g) {
        floor = g[[1]]$floor, fshare = getv("floor_share"), acc = getv("acc_post"), delta = getv("delta_final"), guard = getv("n_sigma_guard"),
        rss = getv("peak_rss_mb"),
        th_max = max(vapply(g, function(r) max(abs(r$theta_trace)), 0)), est_max = max(vapply(g, function(r) max(abs(r$est)), 0)),
-       truth_max = max(abs(truth)), U_max = max(unlist(lapply(g, `[[`, "SD_post"))), U_med = median(unlist(lapply(g, `[[`, "SD_post"))))
+       truth_max = max(abs(truth)), U_max = max(unlist(lapply(g, `[[`, "SD_post"))), U_med = median(unlist(lapply(g, `[[`, "SD_post"))),
+       llfall = vapply(g, function(r) max(-diff(r$loglik_post)), 0), llmed = vapply(g, function(r) median(r$loglik_post), 0))
 }
 S <- lapply(grp, arm_stats)
 fmt <- function(x, d = 3) paste(formatC(x, digits = d, format = "g"), collapse = "/")
@@ -89,7 +90,8 @@ show_arm <- function(lab, s) { h <- sum(s$coreh); hh <- function(e) if (is.finit
     "      starts %s (lambda nominal %s, used %s) | q %s | lambda~burn %s | sigma~burn %s | lambda~ %.4g\n",
     "      eq ratio %s (%s) | retained quarter drift Q4/Q1 %s\n",
     "      floor %s share %s | acc %s | delta %s | sigma guard %s | peak RSS MB %s\n",
-    "      H01 scan: max |theta| traced %.4g | max |post. mean| %.4g (max |truth| %.4g) | U max %.4g median %.4g (max/median %.3f)\n"),
+    "      H01 scan: max |theta| traced %.4g | max |post. mean| %.4g (max |truth| %.4g) | U max %.4g median %.4g (max/median %.3f)\n",
+    "      H01 scan: largest one-sweep loglik fall per chain %s nats | loglik median per chain %s\n"),
     lab, s$n_ch, fmt(s$coreh), if (is.finite(h)) sprintf("%.3f", h) else "NA", s$mse, fmt(s$mse_ch, 4), s$cov, s$width,
     s$rU, s$rLL, s$rL, s$rS, s$rTh, s$rTh_at,
     fmt(s$rboth["U", ], 5), fmt(s$rboth["loglik", ], 5), fmt(s$rboth["loglam", ], 5), fmt(s$rboth["sigma", ], 5),
@@ -97,7 +99,7 @@ show_arm <- function(lab, s) { h <- sum(s$coreh); hh <- function(e) if (is.finit
     paste(s$start, collapse = "/"), fmt(s$lst), fmt(s$lst_eff), paste(s$q, collapse = "/"), fmt(s$lamt), fmt(s$sigt), s$lam,
     fmt(s$eqr, 4), if (all(abs(s$eqr - 1) <= EQ_TOL)) "all at equilibrium" else "q NOT AT EQUILIBRIUM in some chain", fmt(s$q41, 3),
     if (is.na(s$floor)) "NA" else format(s$floor, digits = 4), fmt(s$fshare), fmt(s$acc), fmt(s$delta), paste(s$guard, collapse = "/"),
-    fmt(s$rss, 4), s$th_max, s$est_max, s$truth_max, s$U_max, s$U_med, s$U_max / s$U_med)) }
+    fmt(s$rss, 4), s$th_max, s$est_max, s$truth_max, s$U_max, s$U_med, s$U_max / s$U_med, fmt(s$llfall, 4), fmt(s$llmed, 7))) }
 FIN <- c("mse", "rU", "rLL", "rL", "rS", "rTh", "eU", "eLL", "eL", "eS", "eTp")
 finite_ok <- function(s) all(is.finite(unlist(s[FIN])))
 floor_ok <- function(s) is.finite(s$floor) && s$floor > 0 && all(is.finite(s$fshare) & s$fshare >= 0 & s$fshare <= 1)
