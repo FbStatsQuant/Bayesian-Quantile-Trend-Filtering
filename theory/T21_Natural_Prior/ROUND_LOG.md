@@ -190,3 +190,11 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **HQ (CEO).** R3-1 takes option (a): apply it verbatim in the close-out pass, with no round. Phase A close-out: `PHASE_A_FINAL.tex` from R2 merged, with R3-1 and close-out item 1 (check-status labels), then a support sweep on the changed lines. This is not a review round.
 - **Close-out sent** to the standing Fable proposer. Outputs: `PHASE_A_FINAL.{tex,pdf}` and `PHASE_A_CLOSEOUT.md`.
 - **Phase B memo written:** `PHASE_B_OPTIONS.md` (head memo, no proposers). Recommended order: (i) KP and the faster rows at fixed σ; (iii) ψ = σλ, in parallel if capacity allows; (v) τ ≠ ½; (ii) G-L only if a soft-floor prior is wanted in the product; (iv) O5 parked as open research.
+
+## Phase B (HQ CEO decisions, 12-03)
+
+- **B1 = (i), KP and the faster rows at fixed σ.** Run by the current standing proposers. The τ ≠ ½ necessity item (v) is slotted between B1 rounds. Files: `rounds/B1/`.
+- **B2 = (iii), ψ = σλ with σ learned.** Run by a SECOND proposer pair spawned by Theory (P7), with its own Sol, merge, council and judge. Files: `rounds/B2/`. If ψ is proved, the product decision goes to HQ; the prototype is not changed by Theory.
+- **(ii) G-L** is queued next: it starts when B2 closes, or earlier if B1 stalls. HQ has an ED soft-floor prototype lead running.
+- **(iv) O5** is parked.
+- **Tasks written:** `rounds/B1/R1/PROPOSAL_TASK.md` and `rounds/B2/R1/PROPOSAL_TASK.md`. Both are exhaustive R1 rounds under T23.
