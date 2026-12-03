@@ -49,3 +49,16 @@ NOTS run folder: `~/BQTF/runs/E-T21-SF-20261203/`. Job-name prefix `bqtf-t21-sf`
 | I3 longer burn-in or a pre-stated λ-median check | **Adopted the check; burn-in unchanged at 10,000.** | The I1 ratio is pre-stated as a reported flag. A frozen q only changes mixing, and rules 2 and 3 already judge mixing. A 20,000 burn-in at n4000 would raise the quote by about 30% with no stated failure to fix. |
 | I10 λ on log scale; rank-normalised split-R̂ | **Adopted, gating.** | Rule 2 now also requires the rank-normalised split-R̂ (max of bulk and folded) ≤ 1.01 on U, the log-likelihood, λ and θ. Rule 3 adds pooled ESS of log λ ≥ 400. Comparator health uses the max of both R̂ forms. Both tighten the rule and were fixed before any pilot result was seen. |
 | A4 store y; readers assert identical y | **Adopted.** | Runner v2 adds `y`, and nothing else. Rule 4 requires runner v2 and identical y across chains and arms. The v1 smoke outputs (in `out/`, no y) are timing evidence only. The pilot writes to `out_v2/` and reruns all 84 tasks, including indices 0–2 (about 0.45 core-h). |
+
+## 2026-12-03: Astra-SF update (4462caf), HQ scope ruling, H01 kernel
+
+- **HQ ruling on SF-09:** per-size comparisons only, no claim of a scale that varies with n, labelled an oracle pilot setting; any
+  theorem-level use goes through TD. This is SF_SPEC §3 as written.
+- **SF-10 (MISALIGNMENT, still open at 19ca7b4) — fixed.** `finite_ok` now includes the per-chain MSE, and every MSE must be > 0.
+  Ratios and the cell verdict run only on arms that pass it.
+- **SF-12 (MISALIGNMENT) — fixed.** The verdict loops over exactly the four preregistered Block A cases (VS/S × n1000/n4000, seed 1).
+  A missing case is FAIL. Unexpected seed-1 cases are reported and ignored. "Works well" requires those four names, once each, all PASS.
+- **H01 kernel.** New snapshot `code_v2/`, a fresh copy of the E1 snapshot (base `SHA256SUMS` passes) with `method/individual/prox_admm_metric.cpp`
+  replaced by the repo file at 73256b9 (sha256 `ce4cf22c…59ad1`). `SHA256SUMS_v2` passes (7 files). The R sampler is unchanged at 9f2476f
+  (`2d179ae9…fa63`). `sf_task.sh` (staged as `sf_task_v2.sh`) runs from `code_v2/`. `code/` (unpatched) is used only by the v1 smoke.
+- **Hold:** no pilot launch until the ED head confirms that H01 test job 3051868 passed.

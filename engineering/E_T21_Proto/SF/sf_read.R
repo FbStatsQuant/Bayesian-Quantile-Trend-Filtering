@@ -96,7 +96,8 @@ show_extra <- function(s) cat(sprintf(
   s$rnU, s$rnLL, s$rnL, s$rnTh, s$eLogL, fmt(s$br, 4), if (any(!is.finite(s$br) | abs(s$br - 1) > 0.1)) "  FLAG (outside [0.9, 1.1])" else ""))
 # Every reported summary must be finite (alignment review SF-10). Structural NAs are excluded: sigma's ESS and R-hat (sigma fixed) and the
 # P2-only floor share in the other arms.
-finite_ok <- function(s) all(is.finite(unlist(s[c("mse", "rU", "rLL", "rL", "rTh", "rnU", "rnLL", "rnL", "rnTh", "eU", "eLL", "eL", "eLogL",
+# SF-10 (Astra 4462caf): the per-chain MSE is checked too, and every MSE must be positive (ratios divide by it).
+finite_ok <- function(s) all(s$mse > 0, s$mse_ch > 0) && all(is.finite(unlist(s[c("mse", "mse_ch", "rU", "rLL", "rL", "rTh", "rnU", "rnLL", "rnL", "rnTh", "eU", "eLL", "eL", "eLogL",
                                                   "eTp", "cov", "width", "below", "br")]))) &&
   (s$arm != "P2" || all(is.finite(s$fshare)))
 sig_ok <- function(s) isTRUE(s$sig_const) && all(abs(s$sig - sigma_or(s$n)) <= 1e-12)
@@ -129,8 +130,12 @@ cat(sprintf("== Lead SF reading: prototype %s; comparator %s (gating); secondary
             PROTO, COMP, paste(SECOND, collapse = ", ")))
 cat("== Ratios are computed only for complete, validly paired arms (expected chains, seeds, starts, sigma; finite summaries). NA = unavailable.\n")
 cat("== Block A (data seed 1, 4 chains per arm): pre-registered rule\n")
+# SF-12 (Astra 4462caf): the verdict is over exactly the four preregistered Block A cases, each once; a missing case is FAIL.
+CASES_A <- c("VS_n1000_s1", "VS_n4000_s1", "S_n1000_s1", "S_n4000_s1")
+extra <- setdiff(cases[grepl("_s1$", cases)], CASES_A)
+if (length(extra)) cat("== WARNING: unexpected seed-1 cases ignored by the verdict:", paste(extra, collapse = ", "), "\n")
 verdA <- c()
-for (cc in sort(cases[grepl("_s1$", cases)])) {
+for (cc in CASES_A) {
   cat(sprintf("\n== %s\n", cc)); kG <- paste(cc, COMP); kP <- paste(cc, PROTO)
   for (k in paste(cc, c(PROTO, COMP, SECOND))) if (k %in% names(S)) { show_arm(sub(".* ", "", k), S[[k]]); show_extra(S[[k]]) }
   if (!all(c(kG, kP) %in% names(S))) { cat("  (incomplete pair)\n"); verdA[cc] <- "FAIL"; next }
@@ -152,7 +157,7 @@ for (cc in sort(cases[grepl("_s1$", cases)])) {
 }
 cat(sprintf("\n== Decision: %s passes %d of %d Block A cells (%d inconclusive) -> %s\n", PROTO, sum(verdA == "PASS"), length(verdA),
   sum(grepl("^INCONCLUSIVE", verdA)),
-  if (length(verdA) == 4L && all(verdA == "PASS")) paste(PROTO, "WORKS WELL at the fixed oracle sigma (SF_SPEC §6)") else
+  if (identical(sort(names(verdA)), sort(CASES_A)) && !anyDuplicated(names(verdA)) && all(verdA[CASES_A] == "PASS")) paste(PROTO, "WORKS WELL at the fixed oracle sigma (SF_SPEC §6)") else
   paste(PROTO, "does NOT meet the pre-registered rule")))
 cat("\n== Spread lines (one per cell; no pass/fail)\n")
 for (sgl in c("VS", "S")) {
