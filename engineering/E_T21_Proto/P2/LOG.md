@@ -66,3 +66,9 @@ NOTS run folder: `~/BQTF/runs/E-T21-P2-20261203/`. Job-name prefix `bqtf-t21-p2`
 | Report n_sigma_guard per cell | Adopted | The reader already prints it |
 | Optional: reader asserts identical truth and chain seeds across arms | Adopted in `proto1_read_p2.R` | A cheap guard against mispaired files; the rule is unchanged |
 | Register pass 2 (9287074): `proto1_read_p2.R` printed neither the HQ spread lines nor the G5 ratios | Adopted: added to `proto1_read_p2.R` (optional 3rd argument G5_DIR; one spread line per Block A cell against G, plus G5 on S cells, in P3's format) | I did not reuse P3's reader: P2's `out/` holds both G and P2, so its ARM_DIR + G_DIR scan would load the G files twice. Verdict code (rule, constants, checks, decision) is byte-identical to the frozen reader; the diff is the G5 load, the pairing assertion (now G and G5), the spread lines and per-arm core-h |
+| Astra-H H07 (exact roster) | Adopted (mandatory) | The reader stops unless every expected (case, arm) set is present, with chain ids exactly 0-3 / 0-1 once each and the specified seeds |
+| Astra-H H08 (floor sanity) | Adopted (mandatory) | Check 4 requires a finite positive floor and floor shares in [0, 1] for every P2 chain |
+| Astra-H H09 (comparator gating) | Adopted (mandatory) | G gates only via a complete set with a finite positive MSE; non-finite G mixing diagnostics print a flag |
+| Astra-H H10 (coverage label) | Adopted (mandatory) | Labelled "chain-average (exploratory)"; a pooled interval needs data the v1 files do not keep |
+| Astra-H H11 (ESS per core-h) | Adopted (mandatory) | Printed for U, loglik, λ, σ, θ median and θ p05 |
+| Astra-H H01 (line_core) | Scan only, as the ED head directed | The kernel fix is with HQ/ED. The reader prints max abs θ (41 traced indices, all draws), max abs posterior mean, and max/median of U per cell and arm |
