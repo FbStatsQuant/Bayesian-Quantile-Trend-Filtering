@@ -64,3 +64,8 @@ This file records Theory's statement-level sign-offs on Engineering prototype co
   - The statement-level verdicts never rested on those standard errors. They rest on the conditionals and kernels checked above.
   - The WRONG controls fail at z of 26–72, so the test evidence still discriminates.
   - The defensive reruns are a mixture proposal for b (P3) and an asymmetric-Laplace component (P4). They will be appended here when ED reports them.
+- **H01 check result** (ED, job 3051868; `engineering/E_T21_Proto/H01/RESULT.md`, 740032f).
+  - **Test 10:** passes on the patched kernel.
+  - **Far-breakpoint regression:** the patched kernel matches the exact interval probabilities. The old formula fails it: 0.226 against an exact 0.150 for P(t < −2).
+  - **v1 posterior-mean states:** 0 of 23,100 paired draws differ.
+  - **Verdict.** The fix is confirmed numerically, and the G1, G2 and cap-fix sign-offs stand unchanged.
