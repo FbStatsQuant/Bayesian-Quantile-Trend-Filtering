@@ -203,3 +203,9 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - Fable on CP, high: `thread:delegated-task:command%3Amcp%3Abee7945d-1db3-4bda-8e44-efda89d5d8a4%3Adelegate-task%3A1d36ed52-f504-4e5a-95d1-79509fc37bc9`
   - Astra on codex, high: `thread:delegated-task:command%3Amcp%3Abee7945d-1db3-4bda-8e44-efda89d5d8a4%3Adelegate-task%3A47c46b28-635e-4571-9cb2-efe3fd9f3795`
   - They started B2 R1.
+- **Phase A close-out produced** (standing Fable proposer): `PHASE_A_FINAL.{tex,pdf}` (32 pp) and `PHASE_A_CLOSEOUT.md`.
+  - R3-1 is inserted verbatim.
+  - The check-status labels follow the R1 and R2 rulings. No PROVED/COND/OPEN/FALSE label changed.
+  - §13 and X18 are unchanged.
+  - Every edit sits inside an existing line, so line numbers match R2 merged.
+  - **Next:** the support sweep on the changed lines.
