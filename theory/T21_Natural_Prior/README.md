@@ -20,3 +20,7 @@ The plan is `hq/T21_menu/PLAN_FINAL.md` (7a953b8). The status board is `hq/T21_m
 - **Round 1.** The HQ-spawned Fable proposer (…ae7bc8f5…) finishes its R1 proposal. If Sol rates the proposals non-divergent, it also does the merge, as the original Fable adviser (T23). The HQ-spawned Astra proposer (…9011d433…) gets no further tasks.
 - **Theory spawns everything else** with delegate_task from the Theory thread: Sol, any arbiter, the council (Fable on CP, Astra, Neon) and the judge (Fable on CP).
 - **From R2 on,** Theory spawns its own standing proposers (Fable on CP and Astra on codex, both at high), briefed with the full R1 record. The two HQ-spawned proposers retire after R1.
+
+**Owner clarifications (Felipe, 12-03; OWNER_RULES e58a84f and 2f71fc4).**
+- **T23.** Fable and Astra each write an independent, blind proposal in **every** round, fix rounds included. No round may be a single-adviser pass. After a judge's rulings, both proposers fix blind, and then the round runs as usual: Sol, then merge or arbiter, then council, then judge.
+- **P7.** HQ spawns only its own private advisers. Every working agent lives in its department. The R1 set-up above stays as it is.

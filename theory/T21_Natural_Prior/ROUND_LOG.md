@@ -53,3 +53,6 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Proposers.** The HQ Fable proposer finishes R1, and does the merge if Sol rates the proposals non-divergent. The HQ Astra proposer gets no further tasks.
   - **Theory spawns** Sol, any arbiter, the council and the judge.
   - **From R2,** Theory spawns its own standing proposers, Fable on CP and Astra on codex, both at high. The HQ proposers retire after R1.
+- **Owner clarifications recorded in the README.**
+  - T23 (e58a84f): both proposers write blind in every round, fix rounds included.
+  - P7 (2f71fc4): HQ spawns only its private advisers. The R1 set-up stays.
