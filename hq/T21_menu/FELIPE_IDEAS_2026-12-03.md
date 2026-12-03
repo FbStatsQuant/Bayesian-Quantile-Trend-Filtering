@@ -173,3 +173,10 @@ HQ sent the stop to TD, ED, WD, LD and CD, telling each to cancel its subagents,
 
 **Common settings:** n ∈ {500, 1000, 2000}; τ ∈ {0.05, 0.25, 0.50, 0.75, 0.95}; individual sampler; k = 2. The data are frozen before each cycle, so that all methods fit the same replications.
 12. "All simulations in NOTS." Every fit in this plan runs on NOTS: the Saturday experiments, Onizuka, ADMM and our candidate, for both VS/S and air. Nothing runs on the PC (E2a), and the NOTS rules apply: at most 600 Slurm tasks queued or running, nothing IT could flag, and the outage protocol.
+
+## NOTS scheduling decision (Felipe, 12-03 night): **SMC first**
+
+- **SMC Phase A** (1M-predictor replication, ~25k CPU-h) has NOTS from about 12-04 midday to about 12-09.
+- **BQTF's small Fri 12-04 and Sat 12-05 work** (sampler tests and selection experiments) runs alongside, inside the shared 600-task cap and the E28 notices.
+- **BQTF's six fit-cycle days** (VS/S, then air: Onizuka, ADMM, our candidate) start when SMC sends "NOTS released", around 12-09, and run to about 12-15. The day order is unchanged; only the dates shift.
+- **SMC Phase B** waits until BQTF's cycles finish.
