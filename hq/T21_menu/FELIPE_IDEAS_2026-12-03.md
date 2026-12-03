@@ -44,3 +44,23 @@ HQ's private Fable adviser (CP, high) is now drafting `hq/T21_menu/unified_theor
 **I2 addendum (Felipe):** "If need I'm fine with a proof for horseshoe and one for Laplace if they turn out to be structurally different proofs."
 
 So a single abstract theorem covering every shrinkage family is preferred, but it is not required. If the horseshoe argument turns out to be structurally different, separate theorems for Laplace and horseshoe are acceptable. Still not dispatched.
+
+## I1 decision (Felipe, end of day 12-03)
+
+"fine, we can have soft and hard floor theorems, but we [need] to change the names, hard and soft floor sounds bad."
+
+- **Structure:** both theorems stay, or the unified form with the hard floor as a named case. The final structure is still Felipe's call.
+- **Names:** "hard floor" and "soft floor" will be renamed. The replacements are to be chosen by Felipe.
+
+HQ's candidate names (for discussion; not dispatched):
+- (a) **support** condition / **lower-tail** condition: the prior is supported above the rate-level penalty, versus the prior's lower tail below that level vanishes super-exponentially;
+- (b) **bounded-below** prior / **light-lower-tail** prior;
+- (c) **strong** / **weak** penalty condition;
+- (d) one theorem with no name, plus "Corollary (no low-penalty mass)" and "Corollary (negligible low-penalty mass)".
+
+## Agenda for 12-04 (nothing starts without Felipe's sign-off, O15)
+
+1. **Main goal:** confirm that the simulation noise distributions (Normal, mixture of normals, Beta) satisfy the proof's assumptions on the true law: A/B, V* ≤ V̄, (T) and (M). This is the T21-APPX-1 output, plus ED's DC1 sanity display.
+2. Choose the new names for the two theorems and settle the structure (two theorems or a unified one).
+3. The TD confirmation pass on the unified statement (awaits sign-off).
+4. The E17 second copy: set up the PC puller, or accept NOTS as the only copy (awaits Felipe).
