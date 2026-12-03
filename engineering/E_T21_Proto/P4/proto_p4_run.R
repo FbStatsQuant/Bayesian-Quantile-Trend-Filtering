@@ -24,6 +24,7 @@ proto_p4_tasks <- function() {
 }
 A0 <- 1; B0 <- 1e-3                       # inert under hyper = "p4" (see header); G's values
 P4_V <- 1; P4_BETA <- 1; P4_KAPPA <- 1e-4 # P4 defaults (R1 rulings): v = 1, fixed beta = 1 on K of raw lambda, kappa = 1e-4 on raw lambda
+PRIOR_SCALE <- "none"                     # P4 is ruled on raw lambda; the sampler does not refuse "p4" under "sigma" (no theorem; register R16)
 LINE_C <- 1.1                             # OWNER_RULES E24 line rule
 N_THETA_TRACE <- 41L                      # theta traces kept at 41 equally spaced indices (spec §4)
 
@@ -45,7 +46,7 @@ if (sys.nframe() == 0L) {
   stopifnot(length(gen) == 1L); genv <- new.env(parent = globalenv()); eval(gen[[1L]], genv)
   dat <- genv$simulate_data(seed = task$seed, n = task$n, tau = 0.5, baseline_id = task$signal, noise_id = "Normal")
   y <- dat$y; truth <- dat$truth; n <- length(y)
-  hyper <- "p4"
+  hyper <- "p4"; stopifnot(identical(PRIOR_SCALE, "none"))   # register R16: prior_scale must be "none" for P4
   RNGkind("Mersenne-Twister", "Inversion", "Rejection")
   chain_seed <- 30001L + 10L * task$cell + 100000L * task$chain   # same seed as the G chain at the same (cell, chain): paired
   set.seed(chain_seed)
@@ -54,7 +55,7 @@ if (sys.nframe() == 0L) {
     gibbs_iter = 30000L, gibbs_burn = 10000L, delta_init = delta_init, lambda_init = NULL,
     adapt_target = adapt_target, adapt_gain = adapt_gain, adapt_kappa = adapt_kappa, delta_bounds = delta_bounds, control = tf_control,
     metric = metric, c_fixed = c_metric, rho = admm_rho, iters = admm_iter, mh = mh_correct, adapt = TRUE, init = theta_init, warm = 200L,
-    gamma_warm = gamma_warm, prior_scale = "none", cmap = FALSE, kappa = kappa_metric, adapt_all = FALSE, K = K_theta,
+    gamma_warm = gamma_warm, prior_scale = PRIOR_SCALE, cmap = FALSE, kappa = kappa_metric, adapt_all = FALSE, K = K_theta,
     asis = TRUE, tol = admm_tol, asis_q = "fixed", block = 0L, block_mode = block_mode, verbose = FALSE,
     hyper = hyper, h_alpha = 1, h_beta = 1000, p4v = P4_V, p4kappa = P4_KAPPA, p4beta = P4_BETA,
     metric_sqrt = TRUE, line_q = 40L, line_c = LINE_C, rough = "none")

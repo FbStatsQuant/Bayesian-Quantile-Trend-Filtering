@@ -6,6 +6,10 @@ Defaults (Theory R1 rulings, 7a905f8): raw λ independent of σ, σ learned (typ
 Only the headline rate is claimed, so β = 1 is not a type-2 gap. In unit-scale terms β_u = σ₀^{1/r}·β (AUDIT §2); at σ ≈ 0.14 that is
 β_u ≈ 0.52. Engineering notes this only; it is not a gap under the headline-only claim.
 
+**Units (register R2).** y is used in its native units, with no rescaling: neither the sampler nor `proto_p4_run.R` rescales y, and the
+designs' generator fixes the scale (σ̃ ≈ 0.14). κ = 1e-4 is on raw λ, so the default is **not unit-equivariant**: under y → cy the
+equivalent raw penalty is λ/c, but the floor κn^{r−1/2} and the rate β on K(λ) stay put.
+
 ## 2026-12-03: staging
 
 - `code/` copied from `~/BQTF/runs/E21-E1-20261202/code/`; `sha256sum -c SHA256SUMS` passes (7 files).
