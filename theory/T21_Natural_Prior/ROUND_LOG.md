@@ -120,3 +120,14 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Relabel.** All three confirm the A-5/S13 relabel: P4 and log-uniform are "window NEW", and P3's general window is EXISTING.
   - **Overlap.** N1, F5 and A4 are the same finding: t_n can exceed 1.
 - **Judge** spawned next (fresh Fable on CP, `JUDGE_BRIEF.md`).
+- **Judge ruled** (`rounds/R1/rulings.md`; fresh Fable on CP).
+  - **Tally.** 29 SUBSTANTIATED, 7 NITPICK, 0 out of scope. No claim is fatal, and no fix changes a displayed inequality of Theorem I, Theorem II or a menu mass. Of Astra's seven majors, A1 and A2 are upheld as material; the other five are substantiated at minor severity.
+  - **Theorem II stands.** NEW, PROVED, council-checked, with σ fixed only. The judge re-checked C1–C7.
+  - **Necessity.** A necessary decay of total mass below a prescribed floor is FALSE (A1 → X11).
+  - **Fixes for R2.** X1–X18 are the complete list of what R2 may change (T23). Five of them add new lines (X5, X10, X11, X12, X18); the R2 council checks those as fix-introduced.
+  - **H2 rulings.**
+    - Q1: raw λ ⊥ σ, the only option a theorem covers (cor:A1L, items 1–4). ψ = σλ is OPEN.
+    - Q5: κ = 10⁻⁴ on raw λ, as one convention for the whole product. With σ learned it is a type-1 gap, not D4-compliant. Conditions: the units of y come from a data-free convention, and the write-up states that the default is not unit-equivariant.
+    - Q3: P3 stays at (1, 1, 1000) on raw λ.
+  - **Flag to HQ.** D4's first sentence has no literal reading when σ is learned.
+  - **Tracker.** The tracker rows are in rulings §5.
