@@ -41,4 +41,5 @@ Answer which one the product should use, and why. Say what theorem, if any, woul
   - the log-uniform, with its n^r upper endpoint;
   - the growing-shape Gamma, with its n log(en) shape.
   P3 passes. P4 passes in K coordinates.
-- **Instruction to the merge or arbiter step.** Propose a precise D4 wording that keeps the intent: no constant depends on the noise law or on V*, and fixed numeric defaults. State which priors pass under it. HQ owns D4, so this is a recommendation for HQ, and the judge rules on it.
+- **HQ RULED (12-03). PLAN_FINAL D4 is revised.** The prior may depend on n and k only through explicit, fixed, known functions, such as the n^r scale, the floor order n^{r−1/2}, or a shape like n log(en). This mirrors Large Prior's dimension-dependent deterministic scale. The rest of D4 stands: no constant that depends on the noise law or on V*; fixed default constants; the user sets nothing. So P2, the log-uniform and the growing-shape Gamma qualify.
+- **Instruction to the merge or arbiter step.** **Use HQ's revised D4 wording as given; do not propose a new one.** Apply it in the D4 audit of every prior. The judge may still flag a problem with the wording.
