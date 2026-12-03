@@ -2,7 +2,7 @@
 
 - **From:** Felipe, in the CD discussion of 2026-12-03.
 - **Route:** CD → HQ → ED (Felipe asked for ED to do it). CD does no engineering work.
-- **Status:** sent to HQ, 2026-12-03. Felipe asked to be reminded on 2026-12-04.
+- **Status:** assigned to ED 12-03 (HQ task E-T21-DC1; output `engineering/E_T21_DesignChecks/RESULT.md`, labelled as a sanity display). Felipe asked to be reminded on 2026-12-04; the reminder is scheduled.
 
 ## Felipe's request
 
