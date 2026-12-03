@@ -26,7 +26,7 @@ The current layout of BQTF material on NOTS. It extends the NOTS half of `engine
 
 ### Where the E17 results are now
 
-`runs/E17-interior-20261125`, `runs/E17-extreme-20261125` and the two `…-pilot-…` folders. Each old path `tmp/e17-results/<name>` is a **symlink** to `../../runs/<name>`, so the E17 scripts (`collect.sh`, `assess_pilots.sh`, `submit.sh`, `stage_bundle.sh`, which read `$HOME/BQTF/tmp/e17-results/<run>`) still work. They are the only NOTS copy and are not sealed (no `MANIFEST.sha256`), so the puller ignores them. Sealing them is an E-01 step.
+`runs/E17-interior-20261125`, `runs/E17-extreme-20261125` and the two `…-pilot-…` folders. Each old path `tmp/e17-results/<name>` is a **symlink** to `../../runs/<name>`, so the E17 scripts (`collect.sh`, `assess_pilots.sh`, `submit.sh`, `stage_bundle.sh`, which read `$HOME/BQTF/tmp/e17-results/<run>`) still work. They were the only NOTS copy. They are **sealed since 2026-12-03 08:43** (E-01 sealer, job 3051634; `MANIFEST.sha256` in each, see `E17_SEAL.md`), so the PC puller takes them in its next daily pull. Sealing makes only the manifest read-only; the data files stay mode 600.
 
 ### Protected paths (do not move, rename or edit)
 

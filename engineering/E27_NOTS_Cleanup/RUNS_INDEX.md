@@ -21,14 +21,14 @@ Written by the NOTS clean-up lead after the E-27 moves. `runs/` stays **flat**, 
 
 ## E17 (Nov 25): b0 = 1e5 production, moved here from `tmp/` on 2026-12-03 (M1)
 
-These four sat in `tmp/e17-results/`, outside the E-01 pickup and in a scratch folder. They were renamed (same filesystem) into `runs/`, and each old path `tmp/e17-results/<name>` is now a symlink to `../../runs/<name>`, so the E17 scripts (`collect.sh`, `assess_pilots.sh`, `submit.sh`, `stage_bundle.sh`) still resolve. File counts, byte counts, modes and sorted name and mode hashes were identical before and after, at both paths. They carry `E17_RESULTS.sha256` (the E17 collector's check file) but no `MANIFEST.sha256`, so the puller still ignores them, as before. **They are the only NOTS copy and have not been sealed or pulled**; sealing is an E-01 step for the Engineering head.
+These four sat in `tmp/e17-results/`, outside the E-01 pickup and in a scratch folder. They were renamed (same filesystem) into `runs/`, and each old path `tmp/e17-results/<name>` is now a symlink to `../../runs/<name>`, so the E17 scripts (`collect.sh`, `assess_pilots.sh`, `submit.sh`, `stage_bundle.sh`) still resolve. File counts, byte counts, modes and sorted name and mode hashes were identical before and after, at both paths. They carry `E17_RESULTS.sha256` (the E17 collector's check file). **Sealed on 2026-12-03 at 08:41 to 08:43 (E-01 sealer, job 3051634, details in `E17_SEAL.md`): each now has `MANIFEST.sha256`, so the puller takes them at its next daily pull.** They were the only NOTS copy; whether the PC has pulled them is not known from NOTS.
 
 | Run | Purpose | Size | Files | Seal | Cites |
 |---|---|---|---|---|---|
-| `E17-interior-20261125` | E17 interior quantiles, production (3,000 RDS) | 116,463,539 B | 6,020 | `E17_RESULTS.sha256` | 6 |
-| `E17-extreme-20261125` | E17 extreme quantiles, production (3,600 RDS) | 139,670,070 B | 7,220 | `E17_RESULTS.sha256` | 3 |
-| `E17-interior-pilot-20261125` | E17 interior, pilot | 432,757 B | 29 | `E17_RESULTS.sha256` | 2 |
-| `E17-extreme-pilot-20261125` | E17 extreme, pilot | 432,796 B | 29 | `E17_RESULTS.sha256` | 2 |
+| `E17-interior-20261125` | E17 interior quantiles, production (3,000 RDS) | 116,463,539 B | 6,020 | MANIFEST (08:43) | 6 |
+| `E17-extreme-20261125` | E17 extreme quantiles, production (3,600 RDS) | 139,670,070 B | 7,220 | MANIFEST (08:43) | 3 |
+| `E17-interior-pilot-20261125` | E17 interior, pilot | 432,757 B | 29 | MANIFEST (08:43) | 2 |
+| `E17-extreme-pilot-20261125` | E17 extreme, pilot | 432,796 B | 29 | MANIFEST (08:43) | 2 |
 
 ## E18 (Nov 26): air-quality refit
 

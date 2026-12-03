@@ -120,3 +120,7 @@ sha256sum e12/* e12_smoke.out                    # in _to_delete/tmp, equal to t
 ## Repo commits for this task
 
 See the report to the Engineering head: the map (31a92cb) and the records commit(s) that follow; the optional E17 wording edit is its own commit.
+
+## Follow-up: the four E17 folders were sealed (2026-12-03, 08:40 to 08:43)
+
+At HQ's decision, relayed by the Engineering head, the four `runs/E17-*` folders were sealed under E-01 with `ops/seal_run.sh`, in a 1-CPU job on a compute node (job 3051634, `bqtf-e27-seal`). The 08:33 statement above that the puller "still ignores them" was true then and is not true now. The commands, manifest checksums, file counts and before and after permissions are in `E17_SEAL.md`. The symlinks in `tmp/e17-results/` were not changed.
