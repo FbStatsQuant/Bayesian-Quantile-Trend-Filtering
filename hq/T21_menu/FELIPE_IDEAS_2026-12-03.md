@@ -71,7 +71,7 @@ HQ's candidate names (for discussion; not dispatched):
 
 - The theorems are called **Theorem 1** and **Theorem 2**.
 - **Theorem 1** is described by the **support condition**: the prior puts no mass below the rate-level penalty.
-- **Theorem 2** is described by the **lower-tail condition**: the prior's mass $p_n=G_n((0,ell_n))$ below that level is small enough. The general form is Λ3S(H): $p_n e^{Hn+D_0 d_n}=O(1/d_n)$, which holds e.g. if $p_ne e^{-(H+eta)n}$. The default form is Λ3S^∞: $-og p_n/n	oinfty$, i.e. super-exponentially small, which works for every H. Both forms are the "lower-tail condition"; Λ3S^∞ is its strong (default) form. (HQ clarification 12-03, after the T21-APPX-1 sweep: the first wording named only the super-exponential form.)
+- **Theorem 2** is described by the **lower-tail condition**: the prior's mass $p_n=G_n((0,\ell_n))$ below that level is small enough. The general form is Λ3S(H): $p_n e^{Hn+D_0 d_n}=O(1/d_n)$, which holds e.g. if $p_n\le e^{-(H+\eta)n}$. The default form is Λ3S^∞: $-\log p_n/n\to\infty$, i.e. super-exponentially small, which works for every H. Both forms are the "lower-tail condition"; Λ3S^∞ is its strong (default) form. (HQ clarification 12-03, after the T21-APPX-1 sweep: the first wording named only the super-exponential form.)
 - The words "hard floor" and "soft floor" are retired from the paper-facing text. WD and TD apply this once Felipe signs off on that work.
 
 ## Decision: the default trend order is k = 2 (Felipe, 12-03)
