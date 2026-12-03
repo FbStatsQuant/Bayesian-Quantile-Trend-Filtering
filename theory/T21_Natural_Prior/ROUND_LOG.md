@@ -177,3 +177,10 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **R2 council task written** (`rounds/R2/COUNCIL_TASK.md`). Fixes only: X1–X18 RESOLVED or NOT; fix-introduced claims on changed ranges only; new issues on reviewed material OUT OF SCOPE; §13 and X18 are not claimed. The close-out item was recorded (b45562d).
 - **R2 council launched** (fixes only; fresh, blind, at high). Fable CP `…92198137…`, Astra codex `…b4fd51d8…`, Neon antigravity `…988f6716…` (delegate-task ids under command 784a8ef2). Outputs: `rounds/R2/council_{fable,astra,neon}.md`.
 - **R2 council in.** Fable: X1–X18 all RESOLVED, 0 claims (one wording note on the lem:grow(b) citation at l.386). Neon: all RESOLVED, 0 claims. Astra: 17 RESOLVED; X11 NOT RESOLVED for one minor fix-introduced claim, A1 at l.511 (the label calls N3 constant-window, but N3 allows windows growing up to log order). Judge spawned next.
+- **R2 judge ruled** (`rounds/R2/rulings.md`; fresh Fable on CP).
+  - **Tally.** 1 SUBSTANTIATED (Astra A1, minor, fix-introduced, l.511), 0 NITPICK, 0 OUT OF SCOPE.
+  - **Fixes.** 17 resolved. X11 is resolved in substance; one sentence at l.511 remains.
+  - **R3-1.** The only fix required: one sentence, with the judge's exact wording given (N3 is not a constant-window result).
+  - **Phase status: SETTLED.** The judge declares the R1 assumption set (Λ0, Λ1, Λ3H, Λ3S in three forms, (T), (M) ⇒ (T)) and the menu verifications settled for the headline rate at fixed σ. R3-1 touches no assumption, theorem, proof or menu verification.
+  - **Still open, not blocking:** G-L, ψ = σλ, O5, τ ≠ ½, the faster rows.
+  - **For HQ:** how to apply R3-1 (a full T23 round or the close-out pass).
