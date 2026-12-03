@@ -8,10 +8,13 @@
 #   PROTO: the prototype arm, "Gg" (default, lead SF-G) or "RP" (lead SF-RP).
 # Block A (data seed 1, 4 chains). PROTO passes a cell iff
 #   (1) MSE(PROTO) <= 1.05 MSE(G), MSE of the posterior mean pooled over the 4 chains; G = Gamma(1, 1e-3) at the same fixed sigma;
-#   (2) split-R-hat <= 1.01 for U = ||D theta||_1, loglik, lambda and the max over the 41 traced theta indices;
-#   (3) pooled ESS (sum over chains) >= 400 for U, loglik, lambda and the theta 5th percentile;
-#   (4) sanity: 4 chains in PROTO and G; finite summaries; every file at sigma_fixed = sigma_or(n); same truth, chain seeds and lambda
-#       starts as G (paired).
+#   (2) split-R-hat <= 1.01 for U = ||D theta||_1, loglik, lambda and the max over the 41 traced theta indices, both the classic BDA3
+#       split-R-hat and the rank-normalised split-R-hat (Vehtari et al. 2021: max of bulk and folded; invariant to log lambda);
+#   (3) pooled ESS (sum over chains) >= 400 for U, loglik, lambda, log lambda and the theta 5th percentile;
+#   (4) sanity: chain IDs exactly 0-3 in PROTO and G; runner v2; finite summaries; every file at sigma_fixed = sigma_or(n); identical y
+#       and truth, the expected chain seeds and lambda starts, paired with G.
+#   Reported, not gating: per chain, median lambda over the second half of the post-hold burn-in (sweeps 5101-10000, the window the line
+#   rule uses) / retained median lambda; FLAG if outside [0.9, 1.1] (the frozen q came from a transient).
 #   Comparator health: if (1)-(4) hold but G's max split-R-hat over U, loglik, lambda, theta exceeds 1.05, the cell is INCONCLUSIVE.
 # PROTO "works well" iff it PASSES all four Block A cells. P2 (all cells) and G5 (S cells) are secondary comparators: ratios reported only.
 # Spread lines: n = 1000, MSE ratio PROTO / G per data seed 1-3 (Blocks A + B); n = 4000, per-chain ratio (paired chains), chains only.
@@ -26,6 +29,18 @@ rhat <- function(chs) {                  # BDA3 split-R-hat over a list of chain
   n <- length(hs[[1]]); W <- mean(vapply(hs, var, 0)); B <- n * var(vapply(hs, mean, 0))
   if (!is.finite(W) || W == 0) return(NA_real_); sqrt(((n - 1) / n * W + B / n) / W)
 }
+# Rank-normalised split-R-hat (Vehtari, Gelman, Simpson, Carpenter and Buerkner 2021): max of the bulk value (ranks of all draws,
+# normal scores) and the folded value (the same on |x - median|), each through the BDA3 split-R-hat above.
+rnrhat <- function(chs) {
+  if (length(unique(unlist(chs))) < 2L) return(NA_real_)
+  z <- function(cs) { v <- unlist(cs); r <- rank(v, ties.method = "average")
+    split(qnorm((r - 3 / 8) / (length(v) + 1 / 4)), rep(seq_along(cs), lengths(cs))) }
+  md <- median(unlist(chs)); max(rhat(z(chs)), rhat(z(lapply(chs, function(x) abs(x - md)))))
+}
+# ESS as coda::effectiveSize (spectral density at 0 from an AR fit chosen by AIC), in base R.
+ess_ar <- function(x) { if (length(unique(x)) < 2L) return(NA_real_); a <- ar(x, aic = TRUE)
+  s0 <- a$var.pred / (1 - sum(a$ar))^2; if (s0 == 0) 0 else length(x) * var(x) / s0 }
+BURN_WIN <- 5101:10000                   # second half of the post-hold burn-in (warm = hold = 200, burn = 10000)
 fs <- unlist(lapply(dirs, list.files, pattern = "[.]rds$", recursive = TRUE, full.names = TRUE))
 stopifnot(length(fs) > 0L, !anyDuplicated(basename(fs)))
 R <- lapply(fs, function(f) {
@@ -37,13 +52,19 @@ arm_stats <- function(g) {
   g <- g[order(vapply(g, function(r) as.integer(r$chain), 0L))]
   ch <- vapply(g, `[[`, 0, "coreh"); getv <- function(f) vapply(g, function(r) as.numeric(r[[f]]), 0)
   est <- Reduce(`+`, lapply(g, `[[`, "est")) / length(g); truth <- g[[1]]$truth
-  stopifnot(all(vapply(g, function(r) identical(r$truth, truth), NA)))           # same data in every chain
+  stopifnot(all(vapply(g, function(r) identical(r$truth, truth), NA)))           # same truth in every chain
+  y <- g[[1]]$y; y_ok <- !is.null(y) && all(vapply(g, function(r) identical(r$y, y), NA))   # same data y in every chain (A4)
   tr <- g[[1]]$theta_idx; stopifnot(all(vapply(g, function(r) identical(r$theta_idx, tr), NA)))
   rth <- vapply(seq_along(tr), function(j) rhat(lapply(g, function(r) r$theta_trace[, j])), 0)
   essT <- Reduce(`+`, lapply(g, `[[`, "ess_theta"))
   cl <- vapply(g, function(r) as.integer(r$task$cell), 0L); stopifnot(all(cl == cl[1]))
+  rnth <- vapply(seq_along(tr), function(j) rnrhat(lapply(g, function(r) r$theta_trace[, j])), 0)
   list(n_ch = length(g), chains = vapply(g, function(r) as.integer(r$chain), 0L), coreh = ch, truth = truth, n = g[[1]]$n,
-       arm = g[[1]]$arm, cell = cl[1],
+       arm = g[[1]]$arm, cell = cl[1], y = y, y_ok = y_ok, v2 = all(vapply(g, function(r) identical(r$runner, "sf_run v2"), NA)),
+       rnU = rnrhat(lapply(g, `[[`, "SD_post")), rnLL = rnrhat(lapply(g, `[[`, "loglik_post")),
+       rnL = rnrhat(lapply(g, `[[`, "lambda_post")), rnTh = max(rnth),
+       eLogL = sum(vapply(g, function(r) ess_ar(log(r$lambda_post)), 0)),
+       br = vapply(g, function(r) median(r$lambda_burn[BURN_WIN]) / median(r$lambda_post), 0),
        mse = mean((est - truth)^2), mse_ch = getv("mse"), cov = mean(getv("coverage")), width = mean(getv("band_width")),
        eU = sum(getv("ess_SD_full")), eLL = sum(getv("ess_loglik_full")), eL = sum(getv("ess_lambda_full")),
        eTm = median(essT), eTp = unname(quantile(essT, .05)),
@@ -68,11 +89,15 @@ show_arm <- function(lab, s) cat(sprintf(paste0(
   s$eU, s$eLL, s$eL, s$eTm, s$eTp, s$eTp / sum(s$coreh),
   fmt(s$sig, 6), fmt(s$start), fmt(s$start_used), paste(s$q, collapse = "/"), fmt(s$lamt), s$lam, s$lam / (2 * s$ell), s$ell, fmt(s$relsd),
   fmt(s$below), if (is.na(s$floor)) "NA" else fmt(s$fshare), fmt(s$acc), fmt(s$delta), fmt(s$rss, 4)))
-mix_checks <- function(s) c(`R-hat` = all(c(s$rU, s$rLL, s$rL, s$rTh) <= RHAT_MAX),
-                            `ESS` = all(c(s$eU, s$eLL, s$eL, s$eTp) >= ESS_MIN))
+mix_checks <- function(s) c(`R-hat` = all(c(s$rU, s$rLL, s$rL, s$rTh, s$rnU, s$rnLL, s$rnL, s$rnTh) <= RHAT_MAX),
+                            `ESS` = all(c(s$eU, s$eLL, s$eL, s$eLogL, s$eTp) >= ESS_MIN))
+show_extra <- function(s) cat(sprintf(
+  "      rank-normalised split-R-hat U %.4f loglik %.4f lambda %.4f theta max %.4f | pooled ESS log lambda %.0f | burn/retained median lambda %s%s\n",
+  s$rnU, s$rnLL, s$rnL, s$rnTh, s$eLogL, fmt(s$br, 4), if (any(!is.finite(s$br) | abs(s$br - 1) > 0.1)) "  FLAG (outside [0.9, 1.1])" else ""))
 # Every reported summary must be finite (alignment review SF-10). Structural NAs are excluded: sigma's ESS and R-hat (sigma fixed) and the
 # P2-only floor share in the other arms.
-finite_ok <- function(s) all(is.finite(unlist(s[c("mse", "rU", "rLL", "rL", "rTh", "eU", "eLL", "eL", "eTp", "cov", "width", "below")]))) &&
+finite_ok <- function(s) all(is.finite(unlist(s[c("mse", "rU", "rLL", "rL", "rTh", "rnU", "rnLL", "rnL", "rnTh", "eU", "eLL", "eL", "eLogL",
+                                                  "eTp", "cov", "width", "below", "br")]))) &&
   (s$arm != "P2" || all(is.finite(s$fshare)))
 sig_ok <- function(s) isTRUE(s$sig_const) && all(abs(s$sig - sigma_or(s$n)) <= 1e-12)
 START_MULT <- c(0.5, 2, 8, 32)           # as in sf_run.R (SF_SPEC §4)
@@ -81,7 +106,7 @@ ch_exp <- function(cc) if (grepl("_s1$", cc)) 0:3 else 0:1   # Block A: chains 0
 # specified; the expected requested starts and the expected starts after support handling (P2: raised to 1.01 ell_n); sigma = sigma_or(n);
 # every summary finite.
 struct_ok <- function(s, ce) {
-  isTRUE(identical(as.integer(s$chains), as.integer(ce))) &&
+  isTRUE(identical(as.integer(s$chains), as.integer(ce))) && isTRUE(s$y_ok) && isTRUE(s$v2) &&
     isTRUE(all.equal(s$seeds, 30001 + 10 * s$cell + 100000 * ce)) &&
     isTRUE(all.equal(s$ell, 1e-4 * s$n^2.5)) &&
     isTRUE(all.equal(s$start, START_MULT[ce + 1L] * s$ell)) &&
@@ -89,9 +114,9 @@ struct_ok <- function(s, ce) {
     sig_ok(s) && finite_ok(s)
 }
 paired <- function(p, g)                 # same data, chain IDs, chain seeds, requested starts and fixed sigma
-  identical(p$truth, g$truth) && identical(p$chains, g$chains) && isTRUE(all.equal(p$seeds, g$seeds)) &&
+  identical(p$truth, g$truth) && identical(p$y, g$y) && identical(p$chains, g$chains) && isTRUE(all.equal(p$seeds, g$seeds)) &&
     isTRUE(all.equal(p$start, g$start)) && isTRUE(all.equal(unique(p$sig), unique(g$sig)))
-max_rhat <- function(s) max(c(s$rU, s$rLL, s$rL, s$rTh))
+max_rhat <- function(s) max(c(s$rU, s$rLL, s$rL, s$rTh, s$rnU, s$rnLL, s$rnL, s$rnTh))
 # A ratio is reported only for two valid, paired arms of the same case (alignment review SF-08); otherwise NA = unavailable.
 ratio <- function(k1, k2) {
   if (!all(c(k1, k2) %in% names(S))) return(NA_real_)
@@ -107,7 +132,7 @@ cat("== Block A (data seed 1, 4 chains per arm): pre-registered rule\n")
 verdA <- c()
 for (cc in sort(cases[grepl("_s1$", cases)])) {
   cat(sprintf("\n== %s\n", cc)); kG <- paste(cc, COMP); kP <- paste(cc, PROTO)
-  for (k in paste(cc, c(PROTO, COMP, SECOND))) if (k %in% names(S)) show_arm(sub(".* ", "", k), S[[k]])
+  for (k in paste(cc, c(PROTO, COMP, SECOND))) if (k %in% names(S)) { show_arm(sub(".* ", "", k), S[[k]]); show_extra(S[[k]]) }
   if (!all(c(kG, kP) %in% names(S))) { cat("  (incomplete pair)\n"); verdA[cc] <- "FAIL"; next }
   g <- S[[kG]]; p <- S[[kP]]
   j <- c(`1 MSE<=1.05xG` = p$mse <= MSE_TOL * g$mse, `2 R-hat<=1.01` = mix_checks(p)[["R-hat"]], `3 ESS>=400` = mix_checks(p)[["ESS"]],

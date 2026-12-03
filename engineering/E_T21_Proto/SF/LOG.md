@@ -35,3 +35,17 @@ NOTS run folder: `~/BQTF/runs/E-T21-SF-20261203/`. Job-name prefix `bqtf-t21-sf`
 | SF-01–SF-06 (z clipping, rounding guard, slice cutoff, line flat-segment limit, finite MCMC, MSE vs theorem estimand) | type 1 | **Accepted, no change** | Shared-kernel numerical devices already recorded (register R3, R7, R9; WRITEUP D:num); none changes the target. |
 | SF-11 (RP scalar branch) | type 1 | Not mine | Lead SF-RP. |
 | Leakage wording (zero share = diagnostic, not a check of II(ii)(a)) | suggestion | **Adopted** (SF_SPEC §5) | Correct and cheap. |
+
+## 2026-12-03: decisions on ED advisories I1, I2, I3, I10, A4 (CW Fable register §6, 87092ea) and the ED priority note
+
+- **SF-07, SF-08, SF-10 (mandatory):** already fixed in 0f7d491, before the ED note arrived; see the table above.
+- **SF-09:** option (a), comparisons per size only, no claim across sizes. This was already written into SF_SPEC §3 in 0f7d491.
+- **Kernel hold (H01):** acknowledged. **No pilot fit launches until the ED head confirms the patched kernel and its hash.** The smoke (job 3051821) ran on the unpatched 9f2476f snapshot and is reported for timing only. The pilot will run on a fresh snapshot with the patched kernel.
+
+| Advisory | Decision | Reason |
+|---|---|---|
+| I1 burn-in λ trace and ratio | **Adopted.** | The runner already saves the full burn-in λ and U paths. The reader prints, per chain, the median λ over sweeps 5101–10000 divided by the retained median, and flags values outside [0.9, 1.1]. |
+| I2 dispersed starts, e.g. (1.01, 10, 100, 1000)·ℓ_n | **Declined; keep (½, 2, 8, 32)·ℓ_n.** | Already pre-registered (62705c7) and shared with SF-RP. Chain 1 sits at Gg's prior mean, and the range brackets the comparators' λ̃ at n1000 and G's at n4000. A start at 1000·ℓ_n (1e8 at n4000) is the DET regime, where E25(c) says the kernel itself fails, so it would test a known kernel pathology rather than convergence. For Gg the λ draw is exact, so the starts test θ's burn-in travel, as SF_SPEC §4 says. |
+| I3 longer burn-in or a pre-stated λ-median check | **Adopted the check; burn-in unchanged at 10,000.** | The I1 ratio is pre-stated as a reported flag. A frozen q only changes mixing, and rules 2 and 3 already judge mixing. A 20,000 burn-in at n4000 would raise the quote by about 30% with no stated failure to fix. |
+| I10 λ on log scale; rank-normalised split-R̂ | **Adopted, gating.** | Rule 2 now also requires the rank-normalised split-R̂ (max of bulk and folded) ≤ 1.01 on U, the log-likelihood, λ and θ. Rule 3 adds pooled ESS of log λ ≥ 400. Comparator health uses the max of both R̂ forms. Both tighten the rule and were fixed before any pilot result was seen. |
+| A4 store y; readers assert identical y | **Adopted.** | Runner v2 adds `y`, and nothing else. Rule 4 requires runner v2 and identical y across chains and arms. The v1 smoke outputs (in `out/`, no y) are timing evidence only. The pilot writes to `out_v2/` and reruns all 84 tasks, including indices 0–2 (about 0.45 core-h). |

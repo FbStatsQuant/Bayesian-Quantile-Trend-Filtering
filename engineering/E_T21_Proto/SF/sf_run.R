@@ -6,7 +6,8 @@
 #   - dispersed lambda starts, lambda_init = START_MULT[chain + 1] * ell_n in every arm (HQ R12; SF_SPEC §4);
 #   - arms Gg (prototype), G, P2 and G5 (comparators; G5 on S only); rough = "m1" for Gg only (SF_SPEC §2).
 # The helpers above the main block (sf_tasks, ell_n, a_n, sigma_or, START_MULT, sf_arm) are the common design; lead SF-RP copies them.
-# Usage, from the run snapshot's code/ folder:  Rscript sf_run_v1.R CODE OUT INDEX N
+# v2 (12-03, before the pilot): stores y in the result (ED advisory A4); nothing else changes. The smoke (job 3051821) ran v1.
+# Usage, from the run snapshot's code/ folder:  Rscript sf_run_v2.R CODE OUT INDEX N
 #   INDEX zero-based (sf_tasks()); N = 1000 or 4000, the size the Slurm script was sized for (the runner stops if the task's n differs).
 sf_tasks <- function() {
   arms <- c("Gg", "G", "P2", "G5")
@@ -88,7 +89,8 @@ if (sys.nframe() == 0L) {
   ll <- -chk / sg - n * log(sg)
   esz <- function(v) if (length(unique(v)) > 1L) as.numeric(coda::effectiveSize(v)) else NA_real_
   lam <- fit$lambda[post]
-  res <- list(case = sprintf("%s_n%04d_s%d", task$signal, task$n, task$seed), id = task$id, task = task, arm = task$arm, block = task$block,
+  res <- list(runner = "sf_run v2", case = sprintf("%s_n%04d_s%d", task$signal, task$n, task$seed), id = task$id, task = task, arm = task$arm, block = task$block,
+    y = y,                                                           # the data (A4: readers assert identical y across arms)
     chain = task$chain, chain_seed = chain_seed, hyper = pr$hyper, a0 = pr$a0, b0 = pr$b0, prior_rate = fit$prior_rate, rough = pr$rough, n = n,
     sigma_fixed = sig, ell = ell, lambda_start = lam0, lambda_start_used = fit$lambda[1L],
     share_below_ell = mean(lam < ell),                               # the soft floor's observable (every arm)

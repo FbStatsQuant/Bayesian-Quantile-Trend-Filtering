@@ -9,4 +9,4 @@
 # Submit from the run folder, with the indices given on the command line:
 #   cd ~/BQTF/runs/E-T21-SF-20261203 && sbatch --array=<indices> sf_n4000.slurm
 export SF_RUN=E-T21-SF-20261203
-bash $HOME/BQTF/runs/$SF_RUN/sf_task.sh ${SLURM_ARRAY_TASK_ID:?} 4000
+bash $HOME/BQTF/runs/$SF_RUN/sf_task_v2.sh ${SLURM_ARRAY_TASK_ID:?} 4000

@@ -138,7 +138,10 @@ These are PROTOTYPE1_SPEC §4, without σ (it is fixed):
 - **Sampler logs:** q, λ̃ at burn-in end, acceptance, final δ, peak RSS.
 - **New:**
   - the λ start requested and the start used;
-  - the burn-in paths of λ and U, saved for diagnosis;
+  - the burn-in paths of λ and U, saved in full for diagnosis (ED advisory I1);
+  - **a burn-in transient check, pre-stated (I1, I3).** Per chain, the reader prints the ratio of median λ over the second half of the post-hold burn-in (sweeps 5101–10000, the window the line rule uses to freeze q) to the retained median λ. It FLAGS any chain outside [0.9, 1.1].
+    - The check is reported, not gating. A q frozen on a transient changes only mixing, which rules 2 and 3 judge.
+    - The burn-in length stays at 10,000.
   - λ̃/(2ℓ_n) and λ's posterior relative sd;
   - **the share of retained λ draws below ℓ_n**, the soft floor's observable, reported in every arm. For Gg the prior puts mass p_n ≤ exp{−ψ(½)·a_n} ≈ e^{−1500} there at n1000 (Lemma R2.1 gives the matching lower bound), so it should be 0. A zero observed share is a diagnostic outcome. It does not check Theorem II(ii)(a), which separately bounds the expected posterior leakage for large n. P2's floor share (λ < 1.01ℓ_n) is kept as before.
 - **Exploratory only:** pointwise 95% band coverage of θ* and the mean band width.
@@ -148,13 +151,13 @@ These are PROTOTYPE1_SPEC §4, without σ (it is fixed):
 The prototype PROTO (Gg here; RP for lead SF-RP) **passes** a Block A cell iff:
 
 1. **Accuracy.** MSE(PROTO) ≤ 1.05 × MSE(**G**). The comparator is **G = Gamma(1, 1e-3) on raw λ at the same fixed σ_or, same cell, same chain seeds and same starts**, run by SF-G.
-2. **Mixing.** Split-R̂ ≤ 1.01 for U, the log-likelihood, λ, and the max over the 41 θ indices. σ is fixed, so it is not checked.
-3. **ESS.** Pooled ESS ≥ 400 for U, the log-likelihood, λ, and the θ 5th percentile.
+2. **Mixing.** Split-R̂ ≤ 1.01 for U, the log-likelihood, λ, and the max over the 41 θ indices. Both the classic BDA3 split-R̂ and the **rank-normalised split-R̂** must pass. The rank-normalised value is the max of bulk and folded (Vehtari et al. 2021), and it is invariant to the log λ transform (ED advisory I10). σ is fixed, so it is not checked.
+3. **ESS.** Pooled ESS ≥ 400 for U, the log-likelihood, λ, **log λ** (I10), and the θ 5th percentile.
 4. **Sanity.** All of:
    - 4 chains in PROTO and in G;
    - every summary finite;
    - every saved σ equal to σ_or(n);
-   - PROTO and G share the truth vector, the chain seeds and the requested λ starts.
+   - PROTO and G share the truth vector **and the data y** (runner v2 stores y; ED advisory A4), the chain seeds and the requested λ starts.
 
    An NA in any check counts as a failure.
 
@@ -166,7 +169,7 @@ The prototype PROTO (Gg here; RP for lead SF-RP) **passes** a Block A cell iff:
 
 **Comparator health (new, pre-registered).**
 - Dispersed starts can leave a comparator chain unconverged, which would inflate G's pooled MSE and make rule 1 too easy.
-- If PROTO meets 1–4 but **G's max split-R̂ over U, log-likelihood, λ and θ exceeds 1.05**, the cell is **INCONCLUSIVE**, not PASS.
+- If PROTO meets 1–4 but **G's max split-R̂ (classic or rank-normalised) over U, log-likelihood, λ and θ exceeds 1.05**, the cell is **INCONCLUSIVE**, not PASS.
 - This threshold is a guard against gross non-convergence of the comparator. It is not a mixing grade for G.
 - PROTO failing any of 1–4 is FAIL, whatever G does.
 
