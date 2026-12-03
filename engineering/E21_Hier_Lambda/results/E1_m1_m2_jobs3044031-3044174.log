@@ -1,0 +1,249 @@
+# E-21 narrowed E1 (HQ-approved 12-02): M1 and M2 against the current kernel. NOTS commons, 2026-12-02 CT. Reading rule: Theory, ENG_THEORY_PLAN 3fa1d9a / 3ccf3b9.
+# Code: sampler 9f2476f, runners b817f1e (capdiag_run.R staged as capdiag_run_v7.R; pilot/e1_m1_run.R staged as e1_m1_run_v1.R); worker e1/e1_task.sh.
+# Common: Gaussian noise, tau = .5, data seed 1, 30k sweeps (10k burn-in), cap fix, delta frozen, line rule on (line_q 40 in burn-in, line_c 1.1), 2 chains per arm.
+# (a) M1: e1_m1_run (lambda_fixed, sigma fixed 0.15), rough none / m1, asis_q fixed; DET and DETo x {VS n1000, S n1000, VS n4000}.
+# (b) M2: capdiag (G prior, prior_scale none, sigma learned), rough none / m2 x asis_q poly / fixed; VS n1000, S n1000, VS n4000.
+#     (none, fixed, VS n4000) = C1 (job 3042646), reused after the repro check (job 3044061, identical() on 12 fields, S0 n250 path).
+# Arrays: 3044031 (smoke a: indices 4, 6), 3044032 (smoke b: 0, 2), 3044171 (a n1000), 3044172 (a n4000), 3044173 (b n1000), 3044174 (b n4000).
+# The smoke tasks are production tasks (same seeds); the smoke itself was not read (Theory).
+# Analysis: e1/e1_read.R on the copied result files with per-file Slurm TotalCPU core-h (post-processing on the PC).
+
+== Actual core-h (Slurm TotalCPU), per array
+3044031 smoke a      2 tasks  0.432
+3044032 smoke b      2 tasks  0.304
+3044171 a n1000     14 tasks  1.606
+3044172 a n4000      8 tasks  5.106
+3044173 b n1000     14 tasks  2.244
+3044174 b n4000      6 tasks  5.541
+E1 new total        46 tasks 15.233   (quote 16.6, 20 with margin); plus repro check 3044061 0.037; C1 reused (3042646, 2.095, not new)
+
+== Per-task core-h
+job | coreh | file
+3042646_0 | 0.947 | b/none_fixed/VS_Normal_t50_s001_n4000_cf1.rds
+3042646_1 | 1.148 | b/none_fixed/VS_Normal_t50_s001_n4000_cf1_ch1.rds
+3044031_4 | 0.219 | a/DETo_VS_n1000_r1_none.rds
+3044031_6 | 0.213 | a/DETo_VS_n1000_r1_m1.rds
+3044032_0 | 0.151 | b/none_poly/VS_Normal_t50_s001_n1000_cf1.rds
+3044032_2 | 0.153 | b/m2_poly/VS_Normal_t50_s001_n1000_cf1.rds
+3044171_0 | 0.09 | a/DET_VS_n1000_r1_none.rds
+3044171_1 | 0.091 | a/DET_VS_n1000_r1_none_ch1.rds
+3044171_10 | 0.094 | a/DET_S_n1000_r1_m1.rds
+3044171_11 | 0.095 | a/DET_S_n1000_r1_m1_ch1.rds
+3044171_12 | 0.116 | a/DETo_S_n1000_r1_none.rds
+3044171_13 | 0.115 | a/DETo_S_n1000_r1_none_ch1.rds
+3044171_14 | 0.115 | a/DETo_S_n1000_r1_m1.rds
+3044171_15 | 0.115 | a/DETo_S_n1000_r1_m1_ch1.rds
+3044171_2 | 0.093 | a/DET_VS_n1000_r1_m1.rds
+3044171_3 | 0.092 | a/DET_VS_n1000_r1_m1_ch1.rds
+3044171_5 | 0.196 | a/DETo_VS_n1000_r1_none_ch1.rds
+3044171_7 | 0.2 | a/DETo_VS_n1000_r1_m1_ch1.rds
+3044171_8 | 0.097 | a/DET_S_n1000_r1_none.rds
+3044171_9 | 0.097 | a/DET_S_n1000_r1_none_ch1.rds
+3044172_16 | 0.402 | a/DET_VS_n4000_r1_none.rds
+3044172_17 | 0.399 | a/DET_VS_n4000_r1_none_ch1.rds
+3044172_18 | 0.406 | a/DET_VS_n4000_r1_m1.rds
+3044172_19 | 0.412 | a/DET_VS_n4000_r1_m1_ch1.rds
+3044172_20 | 0.864 | a/DETo_VS_n4000_r1_none.rds
+3044172_21 | 0.864 | a/DETo_VS_n4000_r1_none_ch1.rds
+3044172_22 | 0.964 | a/DETo_VS_n4000_r1_m1.rds
+3044172_23 | 0.796 | a/DETo_VS_n4000_r1_m1_ch1.rds
+3044173_1 | 0.184 | b/none_poly/VS_Normal_t50_s001_n1000_cf1_ch1.rds
+3044173_10 | 0.151 | b/m2_poly/S_Normal_t50_s001_n1000_cf1.rds
+3044173_11 | 0.164 | b/m2_poly/S_Normal_t50_s001_n1000_cf1_ch1.rds
+3044173_12 | 0.144 | b/none_fixed/S_Normal_t50_s001_n1000_cf1.rds
+3044173_13 | 0.144 | b/none_fixed/S_Normal_t50_s001_n1000_cf1_ch1.rds
+3044173_14 | 0.128 | b/m2_fixed/S_Normal_t50_s001_n1000_cf1.rds
+3044173_15 | 0.127 | b/m2_fixed/S_Normal_t50_s001_n1000_cf1_ch1.rds
+3044173_3 | 0.187 | b/m2_poly/VS_Normal_t50_s001_n1000_cf1_ch1.rds
+3044173_4 | 0.186 | b/none_fixed/VS_Normal_t50_s001_n1000_cf1.rds
+3044173_5 | 0.186 | b/none_fixed/VS_Normal_t50_s001_n1000_cf1_ch1.rds
+3044173_6 | 0.171 | b/m2_fixed/VS_Normal_t50_s001_n1000_cf1.rds
+3044173_7 | 0.17 | b/m2_fixed/VS_Normal_t50_s001_n1000_cf1_ch1.rds
+3044173_8 | 0.15 | b/none_poly/S_Normal_t50_s001_n1000_cf1.rds
+3044173_9 | 0.152 | b/none_poly/S_Normal_t50_s001_n1000_cf1_ch1.rds
+3044174_16 | 0.851 | b/none_poly/VS_Normal_t50_s001_n4000_cf1.rds
+3044174_17 | 0.87 | b/none_poly/VS_Normal_t50_s001_n4000_cf1_ch1.rds
+3044174_18 | 0.988 | b/m2_poly/VS_Normal_t50_s001_n4000_cf1.rds
+3044174_19 | 0.966 | b/m2_poly/VS_Normal_t50_s001_n4000_cf1_ch1.rds
+3044174_22 | 0.938 | b/m2_fixed/VS_Normal_t50_s001_n4000_cf1.rds
+3044174_23 | 0.929 | b/m2_fixed/VS_Normal_t50_s001_n4000_cf1_ch1.rds
+
+== Raw runner lines
+DET_VS_n1000_r1_none | rough none | lines 4 (lambda 3.16e+07, sigma~burn 0.15) | 299 s | acc 0.496 | delta 0.0606 | mse 0.21 | cov 0.241 | theta ESS full med 7813 p05 4134 | ||Dth|| ESS 86.86 | loglik ESS 365.4
+DET_S_n1000_r1_m1 | rough m1 | lines 4 (lambda 3.16e+07, sigma~burn 0.15) | 314 s | acc 0.498 | delta 0.0632 | mse 0.134 | cov 0.065 | theta ESS full med 5559 p05 2287 | ||Dth|| ESS 1903 | loglik ESS 309.3
+DET_S_n1000_r1_m1_ch1 | rough m1 | lines 4 (lambda 3.16e+07, sigma~burn 0.15) | 314 s | acc 0.478 | delta 0.0667 | mse 0.134 | cov 0.065 | theta ESS full med 4559 p05 1887 | ||Dth|| ESS 2346 | loglik ESS 237.9
+DETo_S_n1000_r1_none | rough none | lines 19 (lambda 2.01e+05, sigma~burn 0.15) | 387 s | acc 0.489 | delta 0.0614 | mse 0.00162 | cov 0.926 | theta ESS full med 2312 p05 1649 | ||Dth|| ESS 78.29 | loglik ESS 3486
+DETo_S_n1000_r1_none_ch1 | rough none | lines 19 (lambda 2.01e+05, sigma~burn 0.15) | 386 s | acc 0.507 | delta 0.0572 | mse 0.0016 | cov 0.928 | theta ESS full med 2538 p05 1612 | ||Dth|| ESS 58.45 | loglik ESS 3475
+DETo_S_n1000_r1_m1 | rough m1 | lines 19 (lambda 2.01e+05, sigma~burn 0.15) | 388 s | acc 0.496 | delta 0.06 | mse 0.00162 | cov 0.928 | theta ESS full med 2450 p05 1869 | ||Dth|| ESS 13756 | loglik ESS 4883
+DETo_S_n1000_r1_m1_ch1 | rough m1 | lines 19 (lambda 2.01e+05, sigma~burn 0.15) | 388 s | acc 0.513 | delta 0.0582 | mse 0.0016 | cov 0.927 | theta ESS full med 2761 p05 1953 | ||Dth|| ESS 10923 | loglik ESS 4319
+DET_VS_n1000_r1_none_ch1 | rough none | lines 4 (lambda 3.16e+07, sigma~burn 0.15) | 301 s | acc 0.510 | delta 0.0578 | mse 0.21 | cov 0.238 | theta ESS full med 5947 p05 3084 | ||Dth|| ESS 60.11 | loglik ESS 225.1
+DET_VS_n1000_r1_m1 | rough m1 | lines 4 (lambda 3.16e+07, sigma~burn 0.15) | 310 s | acc 0.481 | delta 0.0641 | mse 0.21 | cov 0.238 | theta ESS full med 6726 p05 3860 | ||Dth|| ESS 3397 | loglik ESS 289.8
+DET_VS_n1000_r1_m1_ch1 | rough m1 | lines 4 (lambda 3.16e+07, sigma~burn 0.15) | 308 s | acc 0.500 | delta 0.0604 | mse 0.21 | cov 0.234 | theta ESS full med 8356 p05 4553 | ||Dth|| ESS 6352 | loglik ESS 345.6
+DETo_VS_n1000_r1_none_ch1 | rough none | lines 68 (lambda 4.34e+03, sigma~burn 0.15) | 681 s | acc 0.509 | delta 0.058 | mse 0.00303 | cov 0.987 | theta ESS full med 2625 p05 1646 | ||Dth|| ESS 85.68 | loglik ESS 2779
+DETo_VS_n1000_r1_m1_ch1 | rough m1 | lines 68 (lambda 4.34e+03, sigma~burn 0.15) | 693 s | acc 0.491 | delta 0.0624 | mse 0.00304 | cov 0.984 | theta ESS full med 2690 p05 1725 | ||Dth|| ESS 10830 | loglik ESS 3487
+DET_S_n1000_r1_none | rough none | lines 4 (lambda 3.16e+07, sigma~burn 0.15) | 322 s | acc 0.507 | delta 0.0605 | mse 0.134 | cov 0.065 | theta ESS full med 4330 p05 1649 | ||Dth|| ESS 79.48 | loglik ESS 175.9
+DET_S_n1000_r1_none_ch1 | rough none | lines 4 (lambda 3.16e+07, sigma~burn 0.15) | 322 s | acc 0.491 | delta 0.062 | mse 0.133 | cov 0.066 | theta ESS full med 3566 p05 1300 | ||Dth|| ESS 62.06 | loglik ESS 153.4
+DET_VS_n4000_r1_none | rough none | lines 5 (lambda 1.01e+09, sigma~burn 0.15) | 1374 s | acc 0.518 | delta 0.0242 | mse 0.143 | cov 0.085 | theta ESS full med 3 p05 2 | ||Dth|| ESS 1.558 | loglik ESS 1.831
+DET_VS_n4000_r1_none_ch1 | rough none | lines 5 (lambda 1.01e+09, sigma~burn 0.15) | 1365 s | acc 0.504 | delta 0.0255 | mse 0.116 | cov 0.080 | theta ESS full med 2 p05 2 | ||Dth|| ESS 1.508 | loglik ESS 1.441
+DET_VS_n4000_r1_m1 | rough m1 | lines 5 (lambda 1.01e+09, sigma~burn 0.15) | 1382 s | acc 0.505 | delta 0.0232 | mse 0.188 | cov 0.212 | theta ESS full med 524 p05 174 | ||Dth|| ESS 54.24 | loglik ESS 18.44
+DET_VS_n4000_r1_m1_ch1 | rough m1 | lines 5 (lambda 1.01e+09, sigma~burn 0.15) | 1386 s | acc 0.447 | delta 0.0273 | mse 0.186 | cov 0.231 | theta ESS full med 130 p05 45 | ||Dth|| ESS 6.441 | loglik ESS 13.03
+DETo_VS_n4000_r1_none | rough none | lines 85 (lambda 1.39e+05, sigma~burn 0.15) | 3049 s | acc 0.486 | delta 0.0236 | mse 0.00165 | cov 0.922 | theta ESS full med 1689 p05 1089 | ||Dth|| ESS 38.96 | loglik ESS 1704
+DETo_VS_n4000_r1_none_ch1 | rough none | lines 85 (lambda 1.39e+05, sigma~burn 0.15) | 3050 s | acc 0.500 | delta 0.0225 | mse 0.00164 | cov 0.922 | theta ESS full med 1803 p05 1176 | ||Dth|| ESS 34.66 | loglik ESS 2040
+DETo_VS_n4000_r1_m1 | rough m1 | lines 85 (lambda 1.39e+05, sigma~burn 0.15) | 3412 s | acc 0.507 | delta 0.0225 | mse 0.00164 | cov 0.928 | theta ESS full med 1678 p05 990 | ||Dth|| ESS 10567 | loglik ESS 1615
+DETo_VS_n4000_r1_m1_ch1 | rough m1 | lines 85 (lambda 1.39e+05, sigma~burn 0.15) | 2811 s | acc 0.519 | delta 0.0217 | mse 0.00167 | cov 0.920 | theta ESS full med 1720 p05 1076 | ||Dth|| ESS 9500 | loglik ESS 1511
+S_Normal_t50_s001_n1000 cf=1 adapt_all=FALSE asis_q=poly rough=m2 lines=35 (burn 40, c 1.1, lambda~burn 3.15e+04, sigma~burn 0.138) | 518 s | acc 0.501 | delta 0.06 | lambda~ 2.76e+04 | sigma~ 0.138 | theta ESS thin med 580.4 p05 377.9 | full med 2313 p05 1425 | ||Dth|| ESS 41 | loglik ESS 3029 | lambda ESS 42 | mse 0.00225
+S_Normal_t50_s001_n1000 cf=1 adapt_all=FALSE asis_q=poly rough=m2 lines=37 (burn 40, c 1.1, lambda~burn 2.75e+04, sigma~burn 0.138) | 560 s | acc 0.493 | delta 0.0609 | lambda~ 2.86e+04 | sigma~ 0.138 | theta ESS thin med 549.6 p05 355.8 | full med 2484 p05 1526 | ||Dth|| ESS 27 | loglik ESS 2851 | lambda ESS 29 | mse 0.00222
+S_Normal_t50_s001_n1000 cf=1 adapt_all=FALSE asis_q=fixed rough=none lines=36 (burn 40, c 1.1, lambda~burn 3e+04, sigma~burn 0.138) | 493 s | acc 0.502 | delta 0.0595 | lambda~ 2.94e+04 | sigma~ 0.138 | theta ESS thin med 589.2 p05 363.3 | full med 2644 p05 1727 | ||Dth|| ESS 2686 | loglik ESS 3938 | lambda ESS 2872 | mse 0.00219
+S_Normal_t50_s001_n1000 cf=1 adapt_all=FALSE asis_q=fixed rough=none lines=36 (burn 40, c 1.1, lambda~burn 2.87e+04, sigma~burn 0.138) | 493 s | acc 0.490 | delta 0.0624 | lambda~ 2.94e+04 | sigma~ 0.138 | theta ESS thin med 666.0 p05 416.2 | full med 2561 p05 1519 | ||Dth|| ESS 2380 | loglik ESS 3276 | lambda ESS 2258 | mse 0.00225
+S_Normal_t50_s001_n1000 cf=1 adapt_all=FALSE asis_q=fixed rough=m2 lines=36 (burn 40, c 1.1, lambda~burn 2.93e+04, sigma~burn 0.138) | 437 s | acc 0.502 | delta 0.0605 | lambda~ 2.94e+04 | sigma~ 0.138 | theta ESS thin med 560.4 p05 421.9 | full med 2462 p05 1491 | ||Dth|| ESS 3542 | loglik ESS 4016 | lambda ESS 3776 | mse 0.00221
+S_Normal_t50_s001_n1000 cf=1 adapt_all=FALSE asis_q=fixed rough=m2 lines=36 (burn 40, c 1.1, lambda~burn 2.92e+04, sigma~burn 0.138) | 436 s | acc 0.502 | delta 0.0589 | lambda~ 2.94e+04 | sigma~ 0.138 | theta ESS thin med 574.3 p05 326.8 | full med 2746 p05 1755 | ||Dth|| ESS 3761 | loglik ESS 3723 | lambda ESS 3928 | mse 0.00222
+VS_Normal_t50_s001_n1000 cf=1 adapt_all=FALSE asis_q=poly rough=none lines=51 (burn 40, c 1.1, lambda~burn 1.01e+04, sigma~burn 0.138) | 628 s | acc 0.468 | delta 0.0648 | lambda~ 1.08e+04 | sigma~ 0.138 | theta ESS thin med 666.0 p05 341.9 | full med 2467 p05 1056 | ||Dth|| ESS 42 | loglik ESS 2123 | lambda ESS 47 | mse 0.00304
+VS_Normal_t50_s001_n1000 cf=1 adapt_all=FALSE asis_q=poly rough=m2 lines=52 (burn 40, c 1.1, lambda~burn 9.86e+03, sigma~burn 0.138) | 640 s | acc 0.503 | delta 0.0595 | lambda~ 9.92e+03 | sigma~ 0.138 | theta ESS thin med 540.2 p05 283.6 | full med 2498 p05 886 | ||Dth|| ESS 51 | loglik ESS 1812 | lambda ESS 49 | mse 0.003
+VS_Normal_t50_s001_n1000 cf=1 adapt_all=FALSE asis_q=fixed rough=none lines=51 (burn 40, c 1.1, lambda~burn 1.01e+04, sigma~burn 0.138) | 637 s | acc 0.496 | delta 0.0603 | lambda~ 9.83e+03 | sigma~ 0.138 | theta ESS thin med 666.0 p05 388.3 | full med 2634 p05 1494 | ||Dth|| ESS 956 | loglik ESS 2105 | lambda ESS 975 | mse 0.00301
+VS_Normal_t50_s001_n1000 cf=1 adapt_all=FALSE asis_q=fixed rough=none lines=51 (burn 40, c 1.1, lambda~burn 1.01e+04, sigma~burn 0.138) | 636 s | acc 0.520 | delta 0.0572 | lambda~ 9.82e+03 | sigma~ 0.138 | theta ESS thin med 624.4 p05 422.2 | full med 2770 p05 1857 | ||Dth|| ESS 904 | loglik ESS 5091 | lambda ESS 822 | mse 0.00299
+VS_Normal_t50_s001_n1000 cf=1 adapt_all=FALSE asis_q=fixed rough=m2 lines=52 (burn 40, c 1.1, lambda~burn 9.8e+03, sigma~burn 0.138) | 590 s | acc 0.505 | delta 0.0584 | lambda~ 9.9e+03 | sigma~ 0.138 | theta ESS thin med 666.0 p05 421.8 | full med 2654 p05 1550 | ||Dth|| ESS 734 | loglik ESS 2269 | lambda ESS 896 | mse 0.003
+VS_Normal_t50_s001_n1000 cf=1 adapt_all=FALSE asis_q=fixed rough=m2 lines=51 (burn 40, c 1.1, lambda~burn 1.01e+04, sigma~burn 0.138) | 586 s | acc 0.505 | delta 0.0599 | lambda~ 9.81e+03 | sigma~ 0.138 | theta ESS thin med 584.3 p05 365.8 | full med 2550 p05 1545 | ||Dth|| ESS 708 | loglik ESS 3176 | lambda ESS 782 | mse 0.00302
+S_Normal_t50_s001_n1000 cf=1 adapt_all=FALSE asis_q=poly rough=none lines=36 (burn 40, c 1.1, lambda~burn 2.99e+04, sigma~burn 0.138) | 516 s | acc 0.498 | delta 0.0609 | lambda~ 2.88e+04 | sigma~ 0.138 | theta ESS thin med 666.0 p05 373.0 | full med 2365 p05 1327 | ||Dth|| ESS 23 | loglik ESS 3966 | lambda ESS 23 | mse 0.00222
+S_Normal_t50_s001_n1000 cf=1 adapt_all=FALSE asis_q=poly rough=none lines=37 (burn 40, c 1.1, lambda~burn 2.73e+04, sigma~burn 0.138) | 521 s | acc 0.503 | delta 0.0577 | lambda~ 3.02e+04 | sigma~ 0.138 | theta ESS thin med 566.4 p05 362.6 | full med 2477 p05 1510 | ||Dth|| ESS 36 | loglik ESS 3706 | lambda ESS 37 | mse 0.00221
+VS_Normal_t50_s001_n4000 cf=1 adapt_all=FALSE asis_q=poly rough=none lines=121 (burn 40, c 1.1, lambda~burn 4.87e+04, sigma~burn 0.137) | 3007 s | acc 0.497 | delta 0.0232 | lambda~ 4.5e+04 | sigma~ 0.137 | theta ESS thin med 492.5 p05 235.0 | full med 1619 p05 955 | ||Dth|| ESS 18 | loglik ESS 1076 | lambda ESS 18 | mse 0.00216
+VS_Normal_t50_s001_n4000 cf=1 adapt_all=FALSE asis_q=poly rough=none lines=126 (burn 40, c 1.1, lambda~burn 4.29e+04, sigma~burn 0.137) | 3076 s | acc 0.510 | delta 0.0219 | lambda~ 4.67e+04 | sigma~ 0.137 | theta ESS thin med 513.5 p05 250.7 | full med 1722 p05 1021 | ||Dth|| ESS 18 | loglik ESS 1598 | lambda ESS 18 | mse 0.00214
+VS_Normal_t50_s001_n4000 cf=1 adapt_all=FALSE asis_q=poly rough=m2 lines=122 (burn 40, c 1.1, lambda~burn 4.74e+04, sigma~burn 0.137) | 3486 s | acc 0.507 | delta 0.0222 | lambda~ 4.6e+04 | sigma~ 0.137 | theta ESS thin med 508.2 p05 255.6 | full med 1601 p05 947 | ||Dth|| ESS 15 | loglik ESS 1224 | lambda ESS 18 | mse 0.00218
+VS_Normal_t50_s001_n4000 cf=1 adapt_all=FALSE asis_q=poly rough=m2 lines=130 (burn 40, c 1.1, lambda~burn 3.92e+04, sigma~burn 0.137) | 3407 s | acc 0.496 | delta 0.0231 | lambda~ 4.54e+04 | sigma~ 0.137 | theta ESS thin med 510.0 p05 257.6 | full med 1752 p05 956 | ||Dth|| ESS 19 | loglik ESS 1838 | lambda ESS 18 | mse 0.00213
+VS_Normal_t50_s001_n4000 cf=1 adapt_all=FALSE asis_q=fixed rough=m2 lines=123 (burn 40, c 1.1, lambda~burn 4.59e+04, sigma~burn 0.137) | 3304 s | acc 0.511 | delta 0.0221 | lambda~ 4.58e+04 | sigma~ 0.137 | theta ESS thin med 489.5 p05 241.7 | full med 1787 p05 1035 | ||Dth|| ESS 1458 | loglik ESS 2255 | lambda ESS 1528 | mse 0.00213
+VS_Normal_t50_s001_n4000 cf=1 adapt_all=FALSE asis_q=fixed rough=m2 lines=120 (burn 40, c 1.1, lambda~burn 4.94e+04, sigma~burn 0.137) | 3277 s | acc 0.510 | delta 0.0222 | lambda~ 4.63e+04 | sigma~ 0.137 | theta ESS thin med 481.3 p05 228.0 | full med 1713 p05 970 | ||Dth|| ESS 1515 | loglik ESS 1226 | lambda ESS 1534 | mse 0.00218
+DETo_VS_n1000_r1_none | rough none | lines 68 (lambda 4.34e+03, sigma~burn 0.15) | 763 s | acc 0.521 | delta 0.0565 | mse 0.00302 | cov 0.987 | theta ESS full med 2682 p05 1684 | ||Dth|| ESS 110.4 | loglik ESS 2645
+DETo_VS_n1000_r1_m1 | rough m1 | lines 68 (lambda 4.34e+03, sigma~burn 0.15) | 742 s | acc 0.501 | delta 0.0599 | mse 0.00305 | cov 0.986 | theta ESS full med 2707 p05 1752 | ||Dth|| ESS 10670 | loglik ESS 2342
+VS_Normal_t50_s001_n1000 cf=1 adapt_all=FALSE asis_q=poly rough=none lines=51 (burn 40, c 1.1, lambda~burn 1.04e+04, sigma~burn 0.138) | 521 s | acc 0.506 | delta 0.059 | lambda~ 9.91e+03 | sigma~ 0.138 | theta ESS thin med 578.9 p05 399.6 | full med 2173 p05 1138 | ||Dth|| ESS 39 | loglik ESS 1584 | lambda ESS 46 | mse 0.00299
+VS_Normal_t50_s001_n1000 cf=1 adapt_all=FALSE asis_q=poly rough=m2 lines=51 (burn 40, c 1.1, lambda~burn 1.03e+04, sigma~burn 0.138) | 526 s | acc 0.499 | delta 0.0605 | lambda~ 1.01e+04 | sigma~ 0.138 | theta ESS thin med 570.7 p05 389.8 | full med 2319 p05 1402 | ||Dth|| ESS 47 | loglik ESS 2668 | lambda ESS 54 | mse 0.00297
+
+== e1_read.R
+
+== a DET_S_n1000_r1 fixed
+  m1          chains 2 | core-h 0.0945/0.0948 | U ESS  1903/ 2346 (pooled/h 22447) | lambda ESS    NA/   NA (pooled/h NA) | theta ESS med  5559/ 4559 p05  2287/ 1887 (pooled/h 53449 / 22050)
+              lambda~ 3.162e+07 sd(log lambda) NA | mean U 3.6806e-05 (MCSE 1.9e-08) sd(U) 1.23e-06 | mse 0.1341 | R-hat U 1.0020 loglik 1.0058 lambda NA | q 4/4 | sigma~burn 0.15/0.15
+  none        chains 2 | core-h 0.0969/0.0969 | U ESS 79.48/62.06 (pooled/h 730) | lambda ESS    NA/   NA (pooled/h NA) | theta ESS med  4330/ 3566 p05  1649/ 1300 (pooled/h 40749 / 15219)
+              lambda~ 3.162e+07 sd(log lambda) NA | mean U 3.6909e-05 (MCSE 1e-07) sd(U) 1.18e-06 | mse 0.1334 | R-hat U 1.0783 loglik 1.0198 lambda NA | q 4/4 | sigma~burn 0.15/0.15
+  ratios: U pooled/h 30.73x | theta med 1.31x p05 1.45x | dU -1.04e-07 (2 MCSE 2.04e-07) | mse +0.5%
+  checks: 1 pooled>=3x ok | 1 chain>=2x ok | 1 floor100 ok | 2 theta>=0.8x ok | 3 lambda ok | 3 U mean ok | 3 mse 5% ok | 4 R-hat ok 
+  CELL VERDICT: PASS
+
+== a DET_VS_n1000_r1 fixed
+  m1          chains 2 | core-h 0.0929/0.0922 | U ESS  3397/ 6352 (pooled/h 52642) | lambda ESS    NA/   NA (pooled/h NA) | theta ESS med  6726/ 8356 p05  3860/ 4553 (pooled/h 81441 / 45432)
+              lambda~ 3.162e+07 sd(log lambda) NA | mean U 3.2533e-05 (MCSE 1.1e-08) sd(U) 1.03e-06 | mse 0.2096 | R-hat U 1.0001 loglik 1.0008 lambda NA | q 4/4 | sigma~burn 0.15/0.15
+  none        chains 2 | core-h 0.0902/0.0909 | U ESS 86.86/60.11 (pooled/h 812) | lambda ESS    NA/   NA (pooled/h NA) | theta ESS med  7813/ 5947 p05  4134/ 3084 (pooled/h 75978 / 39855)
+              lambda~ 3.162e+07 sd(log lambda) NA | mean U 3.2369e-05 (MCSE 9.3e-08) sd(U) 1.09e-06 | mse 0.2096 | R-hat U 1.0225 loglik 1.0130 lambda NA | q 4/4 | sigma~burn 0.15/0.15
+  ratios: U pooled/h 64.87x | theta med 1.07x p05 1.14x | dU 1.64e-07 (2 MCSE 1.87e-07) | mse +0.0%
+  checks: 1 pooled>=3x ok | 1 chain>=2x ok | 1 floor100 ok | 2 theta>=0.8x ok | 3 lambda ok | 3 U mean ok | 3 mse 5% ok | 4 R-hat ok 
+  CELL VERDICT: PASS
+
+== a DET_VS_n4000_r1 fixed
+  m1          chains 2 | core-h 0.406/0.412 | U ESS 54.24/6.441 (pooled/h 74) | lambda ESS    NA/   NA (pooled/h NA) | theta ESS med 523.7/129.7 p05 173.9/45.04 (pooled/h 799 / 268)
+              lambda~ 1.012e+09 sd(log lambda) NA | mean U 4.4167e-06 (MCSE 1.9e-07) sd(U) 7.1e-07 | mse 0.187 | R-hat U 1.1410 loglik 1.1281 lambda NA | q 5/5 | sigma~burn 0.15/0.15
+  none        chains 2 | core-h 0.402/0.399 | U ESS 1.558/1.508 (pooled/h 4) | lambda ESS    NA/   NA (pooled/h NA) | theta ESS med 2.628/2.296 p05 1.952/1.762 (pooled/h 6 / 5)
+              lambda~ 1.012e+09 sd(log lambda) NA | mean U 0.00011452 (MCSE 7.5e-06) sd(U) 1.39e-05 | mse 0.1299 | R-hat U 2.3424 loglik 2.1093 lambda NA | q 5/5 | sigma~burn 0.15/0.15
+  ratios: U pooled/h 19.40x | theta med 130.03x p05 57.78x | dU -0.00011 (2 MCSE 1.5e-05) | mse +44.0%
+  checks: 1 pooled>=3x ok | 1 chain>=2x ok | 1 floor100 FAIL | 2 theta>=0.8x ok | 3 lambda ok | 3 U mean FAIL | 3 mse 5% FAIL | 4 R-hat FAIL 
+  CELL VERDICT: FAIL
+
+== a DETo_S_n1000_r1 fixed
+  m1          chains 2 | core-h 0.115/0.115 | U ESS 1.376e+04/1.092e+04 (pooled/h 107523) | lambda ESS    NA/   NA (pooled/h NA) | theta ESS med  2450/ 2761 p05  1869/ 1953 (pooled/h 22704 / 16655)
+              lambda~ 2.012e+05 sd(log lambda) NA | mean U 0.0049285 (MCSE 1e-06) sd(U) 0.000157 | mse 0.001612 | R-hat U 1.0001 loglik 1.0001 lambda NA | q 19/19 | sigma~burn 0.15/0.15
+  none        chains 2 | core-h 0.116/0.115 | U ESS 78.29/58.45 (pooled/h 592) | lambda ESS    NA/   NA (pooled/h NA) | theta ESS med  2312/ 2538 p05  1649/ 1612 (pooled/h 21000 / 14122)
+              lambda~ 2.012e+05 sd(log lambda) NA | mean U 0.0049091 (MCSE 1.4e-05) sd(U) 0.000166 | mse 0.001608 | R-hat U 1.0551 loglik 1.0002 lambda NA | q 19/19 | sigma~burn 0.15/0.15
+  ratios: U pooled/h 181.61x | theta med 1.08x p05 1.18x | dU 1.94e-05 (2 MCSE 2.84e-05) | mse +0.3%
+  checks: 1 pooled>=3x ok | 1 chain>=2x ok | 1 floor100 ok | 2 theta>=0.8x ok | 3 lambda ok | 3 U mean ok | 3 mse 5% ok | 4 R-hat ok 
+  CELL VERDICT: PASS
+
+== a DETo_VS_n1000_r1 fixed
+  m1          chains 2 | core-h 0.213/ 0.2 | U ESS 1.067e+04/1.083e+04 (pooled/h 52091) | lambda ESS    NA/   NA (pooled/h NA) | theta ESS med  2707/ 2690 p05  1752/ 1725 (pooled/h 13076 / 8422)
+              lambda~ 4343 sd(log lambda) NA | mean U 0.22423 (MCSE 4.9e-05) sd(U) 0.00721 | mse 0.003046 | R-hat U 1.0000 loglik 1.0003 lambda NA | q 68/68 | sigma~burn 0.15/0.15
+  none        chains 2 | core-h 0.219/0.196 | U ESS 110.4/85.68 (pooled/h 472) | lambda ESS    NA/   NA (pooled/h NA) | theta ESS med  2682/ 2625 p05  1684/ 1646 (pooled/h 12779 / 8019)
+              lambda~ 4343 sd(log lambda) NA | mean U 0.22265 (MCSE 0.00047) sd(U) 0.00648 | mse 0.003025 | R-hat U 1.0251 loglik 1.0002 lambda NA | q 68/68 | sigma~burn 0.15/0.15
+  ratios: U pooled/h 110.33x | theta med 1.02x p05 1.05x | dU 0.00157 (2 MCSE 0.00094) | mse +0.7%
+  checks: 1 pooled>=3x ok | 1 chain>=2x ok | 1 floor100 ok | 2 theta>=0.8x ok | 3 lambda ok | 3 U mean FAIL | 3 mse 5% ok | 4 R-hat ok 
+  CELL VERDICT: FAIL
+
+== a DETo_VS_n4000_r1 fixed
+  m1          chains 2 | core-h 0.964/0.796 | U ESS 1.057e+04/ 9500 (pooled/h 11406) | lambda ESS    NA/   NA (pooled/h NA) | theta ESS med  1678/ 1720 p05 990.1/ 1076 (pooled/h 1931 / 1174)
+              lambda~ 1.39e+05 sd(log lambda) NA | mean U 0.028551 (MCSE 3.2e-06) sd(U) 0.000452 | mse 0.001657 | R-hat U 1.0001 loglik 1.0040 lambda NA | q 85/85 | sigma~burn 0.15/0.15
+  none        chains 2 | core-h 0.864/0.864 | U ESS 38.96/34.66 (pooled/h 43) | lambda ESS    NA/   NA (pooled/h NA) | theta ESS med  1689/ 1803 p05  1089/ 1176 (pooled/h 2022 / 1311)
+              lambda~ 1.39e+05 sd(log lambda) NA | mean U 0.028472 (MCSE 5.1e-05) sd(U) 0.000437 | mse 0.001646 | R-hat U 1.0230 loglik 1.0024 lambda NA | q 85/85 | sigma~burn 0.15/0.15
+  ratios: U pooled/h 267.68x | theta med 0.96x p05 0.90x | dU 7.88e-05 (2 MCSE 0.000102) | mse +0.6%
+  checks: 1 pooled>=3x ok | 1 chain>=2x ok | 1 floor100 ok | 2 theta>=0.8x ok | 3 lambda ok | 3 U mean ok | 3 mse 5% ok | 4 R-hat ok 
+  CELL VERDICT: PASS
+
+== b S_Normal_t50_s001_n1000 fixed
+  m2          chains 2 | core-h 0.128/0.127 | U ESS  3542/ 3761 (pooled/h 28643) | lambda ESS  3776/ 3928 (pooled/h 30219) | theta ESS med  2462/ 2746 p05  1491/ 1755 (pooled/h 20428 / 12730)
+              lambda~ 2.941e+04 sd(log lambda) 0.223 | mean U 0.034447 (MCSE 9.3e-05) sd(U) 0.00793 | mse 0.002215 | R-hat U 1.0003 loglik 1.0000 lambda 1.0002 | q 36/36 | sigma~burn 0.138/0.138
+  none        chains 2 | core-h 0.144/0.144 | U ESS  2686/ 2380 (pooled/h 17552) | lambda ESS  2872/ 2258 (pooled/h 17775) | theta ESS med  2644/ 2561 p05  1727/ 1519 (pooled/h 18031 / 11245)
+              lambda~ 2.938e+04 sd(log lambda) 0.224 | mean U 0.034472 (MCSE 0.00011) sd(U) 0.00799 | mse 0.002224 | R-hat U 1.0003 loglik 1.0004 lambda 1.0002 | q 36/36 | sigma~burn 0.138/0.138
+  ratios: U pooled/h 1.63x, lambda pooled/h 1.70x | theta med 1.13x p05 1.13x | dU -2.53e-05 (2 MCSE 0.000292) | mse -0.4% | dlog lambda 0.00106 (bound 0.00806)
+  checks: 1 pooled>=3x FAIL | 1 chain>=2x FAIL | 1 floor100 ok | 2 theta>=0.8x ok | 3 lambda ok | 3 U mean ok | 3 mse 5% ok | 4 R-hat ok 
+  CELL VERDICT: FAIL
+
+== b S_Normal_t50_s001_n1000 poly
+  m2          chains 2 | core-h 0.151/0.164 | U ESS 41.25/27.11 (pooled/h 217) | lambda ESS 42.03/29.09 (pooled/h 226) | theta ESS med  2313/ 2484 p05  1425/ 1526 (pooled/h 15246 / 9379)
+              lambda~ 2.803e+04 sd(log lambda) 0.198 | mean U 0.036121 (MCSE 0.00092) sd(U) 0.00729 | mse 0.002234 | R-hat U 1.0036 loglik 1.0006 lambda 1.0086 | q 35/37 | sigma~burn 0.138/0.138
+  none        chains 2 | core-h 0.15/0.152 | U ESS 22.93/35.56 (pooled/h 193) | lambda ESS 22.92/37.47 (pooled/h 200) | theta ESS med  2365/ 2477 p05  1327/ 1510 (pooled/h 16016 / 9381)
+              lambda~ 2.956e+04 sd(log lambda) 0.212 | mean U 0.034346 (MCSE 0.001) sd(U) 0.00759 | mse 0.002212 | R-hat U 1.0318 loglik 1.0009 lambda 1.0240 | q 36/37 | sigma~burn 0.138/0.138
+  ratios: U pooled/h 1.12x, lambda pooled/h 1.13x | theta med 0.95x p05 1.00x | dU 0.00177 (2 MCSE 0.00277) | mse +1.0% | dlog lambda -0.0531 (bound 0.0723)
+  checks: 1 pooled>=3x FAIL | 1 chain>=2x FAIL | 1 floor100 ok | 2 theta>=0.8x ok | 3 lambda ok | 3 U mean ok | 3 mse 5% ok | 4 R-hat ok 
+  CELL VERDICT: FAIL
+
+== b VS_Normal_t50_s001_n1000 fixed
+  m2          chains 2 | core-h 0.171/0.17 | U ESS   734/708.1 (pooled/h 4235) | lambda ESS 895.5/781.5 (pooled/h 4925) | theta ESS med  2654/ 2550 p05  1550/ 1545 (pooled/h 15283 / 9089)
+              lambda~ 9855 sd(log lambda) 0.177 | mean U 0.10221 (MCSE 0.00048) sd(U) 0.0183 | mse 0.003009 | R-hat U 1.0020 loglik 1.0004 lambda 1.0022 | q 52/51 | sigma~burn 0.138/0.138
+  none        chains 2 | core-h 0.186/0.186 | U ESS 955.6/903.6 (pooled/h 4994) | lambda ESS   975/  822 (pooled/h 4828) | theta ESS med  2634/ 2770 p05  1494/ 1857 (pooled/h 14518 / 9001)
+              lambda~ 9827 sd(log lambda) 0.174 | mean U 0.10232 (MCSE 0.00042) sd(U) 0.018 | mse 0.003002 | R-hat U 1.0013 loglik 1.0037 lambda 1.0011 | q 51/51 | sigma~burn 0.138/0.138
+  ratios: U pooled/h 0.85x, lambda pooled/h 1.02x | theta med 1.05x p05 1.01x | dU -0.000106 (2 MCSE 0.00128) | mse +0.2% | dlog lambda 0.00287 (bound 0.0119)
+  checks: 1 pooled>=3x FAIL | 1 chain>=2x FAIL | 1 floor100 ok | 2 theta>=0.8x ok | 3 lambda ok | 3 U mean ok | 3 mse 5% ok | 4 R-hat ok 
+  CELL VERDICT: FAIL
+
+== b VS_Normal_t50_s001_n1000 poly
+  m2          chains 2 | core-h 0.153/0.187 | U ESS 47.36/50.79 (pooled/h 289) | lambda ESS  53.7/48.66 (pooled/h 301) | theta ESS med  2319/ 2498 p05  1402/885.8 (pooled/h 14175 / 6732)
+              lambda~ 1.001e+04 sd(log lambda) 0.165 | mean U 0.1005 (MCSE 0.0017) sd(U) 0.0166 | mse 0.002987 | R-hat U 1.0058 loglik 1.0008 lambda 1.0118 | q 51/52 | sigma~burn 0.138/0.138
+  none        chains 2 | core-h 0.151/0.184 | U ESS 38.83/41.86 (pooled/h 241) | lambda ESS  46.2/47.32 (pooled/h 279) | theta ESS med  2173/ 2467 p05  1138/ 1056 (pooled/h 13861 / 6557)
+              lambda~ 1.03e+04 sd(log lambda) 0.183 | mean U 0.09754 (MCSE 0.002) sd(U) 0.0181 | mse 0.003017 | R-hat U 1.0398 loglik 1.0029 lambda 1.0372 | q 51/51 | sigma~burn 0.138/0.138
+  ratios: U pooled/h 1.20x, lambda pooled/h 1.08x | theta med 1.02x p05 1.03x | dU 0.00296 (2 MCSE 0.00518) | mse -1.0% | dlog lambda -0.0288 (bound 0.0501)
+  checks: 1 pooled>=3x FAIL | 1 chain>=2x FAIL | 1 floor100 ok | 2 theta>=0.8x ok | 3 lambda ok | 3 U mean ok | 3 mse 5% ok | 4 R-hat ok 
+  CELL VERDICT: FAIL
+
+== b VS_Normal_t50_s001_n4000 fixed
+  m2          chains 2 | core-h 0.938/0.929 | U ESS  1458/ 1515 (pooled/h 1593) | lambda ESS  1528/ 1534 (pooled/h 1640) | theta ESS med  1787/ 1713 p05  1035/969.7 (pooled/h 1876 / 1074)
+              lambda~ 4.606e+04 sd(log lambda) 0.126 | mean U 0.086679 (MCSE 0.0002) sd(U) 0.0111 | mse 0.002153 | R-hat U 1.0018 loglik 1.0009 lambda 1.0015 | q 123/120 | sigma~burn 0.137/0.137
+  none        chains 2 | core-h 0.947/1.15 | U ESS 645.4/963.6 (pooled/h 768) | lambda ESS 679.4/ 1007 (pooled/h 805) | theta ESS med  1720/ 1774 p05  1007/ 1060 (pooled/h 1668 / 987)
+              lambda~ 4.628e+04 sd(log lambda) 0.126 | mean U 0.086197 (MCSE 0.00028) sd(U) 0.011 | mse 0.002144 | R-hat U 1.0051 loglik 1.0032 lambda 1.0048 | q 126/125 | sigma~burn   NA/  NA
+  ratios: U pooled/h 2.07x, lambda pooled/h 2.04x | theta med 1.12x p05 1.09x | dU 0.000482 (2 MCSE 0.000693) | mse +0.4% | dlog lambda -0.00482 (bound 0.00766)
+  checks: 1 pooled>=3x FAIL | 1 chain>=2x ok | 1 floor100 ok | 2 theta>=0.8x ok | 3 lambda ok | 3 U mean ok | 3 mse 5% ok | 4 R-hat ok 
+  CELL VERDICT: FAIL
+
+== b VS_Normal_t50_s001_n4000 poly
+  m2          chains 2 | core-h 0.988/0.966 | U ESS 15.16/18.69 (pooled/h 17) | lambda ESS 18.47/17.64 (pooled/h 18) | theta ESS med  1601/ 1752 p05 947.2/955.9 (pooled/h 1716 / 974)
+              lambda~ 4.573e+04 sd(log lambda) 0.123 | mean U 0.087188 (MCSE 0.0019) sd(U) 0.0109 | mse 0.002154 | R-hat U 1.0458 loglik 1.0055 lambda 1.0451 | q 122/130 | sigma~burn 0.137/0.137
+  none        chains 2 | core-h 0.851/0.87 | U ESS 17.65/18.34 (pooled/h 21) | lambda ESS 18.15/17.52 (pooled/h 21) | theta ESS med  1619/ 1722 p05 955.5/ 1021 (pooled/h 1942 / 1149)
+              lambda~ 4.571e+04 sd(log lambda) 0.121 | mean U 0.087419 (MCSE 0.0018) sd(U) 0.0108 | mse 0.002153 | R-hat U 1.0284 loglik 1.0019 lambda 1.0271 | q 121/126 | sigma~burn 0.137/0.137
+  ratios: U pooled/h 0.83x, lambda pooled/h 0.89x | theta med 0.88x p05 0.85x | dU -0.000231 (2 MCSE 0.00519) | mse +0.0% | dlog lambda 0.000338 (bound 0.0578)
+  checks: 1 pooled>=3x FAIL | 1 chain>=2x FAIL | 1 floor100 ok | 2 theta>=0.8x ok | 3 lambda ok | 3 U mean ok | 3 mse 5% ok | 4 R-hat ok 
+  CELL VERDICT: FAIL
+
+== Decisions
+M1: passes in 4 of 6 cells (DET_S_n1000_r1 PASS; DET_VS_n1000_r1 PASS; DET_VS_n4000_r1 FAIL; DETo_S_n1000_r1 PASS; DETo_VS_n1000_r1 FAIL; DETo_VS_n4000_r1 PASS)
+M2 asis_q poly: 0 of 3 cells pass -> FAIL; worst-cell min(U, lambda) pooled ESS/h 17
+M2 asis_q fixed: 0 of 3 cells pass -> FAIL; worst-cell min(U, lambda) pooled ESS/h 1593
+M2+poly vs production (none, fixed), S_Normal_t50_s001_n1000: FAIL [1 pooled>=3x, 1 chain>=2x]
+side: none+poly vs none+fixed, S_Normal_t50_s001_n1000: U 0.01x, lambda 0.01x
+M2+poly vs production (none, fixed), VS_Normal_t50_s001_n1000: FAIL [1 pooled>=3x, 1 chain>=2x, 2 theta>=0.8x]
+side: none+poly vs none+fixed, VS_Normal_t50_s001_n1000: U 0.05x, lambda 0.06x
+M2+poly vs production (none, fixed), VS_Normal_t50_s001_n4000: FAIL [1 pooled>=3x, 1 chain>=2x]
+side: none+poly vs none+fixed, VS_Normal_t50_s001_n4000: U 0.03x, lambda 0.03x
+
+== Engineering notes (for Theory's reading; not part of the rule)
+- M1 DETo VS n1000 fails only rule 3 (U mean): dU = 0.00157 against 2 combined MCSE 0.00094. The two M1 chains agree to 2e-5 (0.22424, 0.22422; U ESS
+  10670 / 10830); the none chains disagree with each other (0.22326, 0.22205) and chain 0 drifts within the run (half means 0.22173 -> 0.22479) at
+  U ESS 110 / 86. The likely cause is under-estimated MCSE of the slow comparator, not a shift in M1; the rule reads FAIL as written.
+- M1 DET VS n4000 (lambda = n^2.5 = 1.01e9, q = 5): the current kernel does not mix at all (U ESS 1.5, theta ESS 2-3, R-hat U 2.34), and its mean U
+  (1.1e-4) sits about 25x above m / lambda = 3.95e-6, the prior-dominated value at this lambda; M1 moves U to 4.4e-6 but is itself not converged
+  (U ESS 54 / 6, R-hat 1.14; mse 0.187 vs 0.13). Any DET n = 4000 result from the current kernel is unreliable. (DET VS n1000 check: M1 mean U 3.25e-5
+  against m / lambda = 3.15e-5.)
+- sigma~ at burn-in end: 0.137-0.138 in every learned cell (VS, S; n 1000, 4000), inside the calibration range 0.13-0.15; fixed arms log 0.15.
+- Side reading (none+poly vs none+fixed): poly is 17-100x WORSE on U and lambda (U ESS 18-42 against 645-2686), consistent with the D0 mechanism.
