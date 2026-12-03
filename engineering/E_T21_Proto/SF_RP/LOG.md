@@ -47,6 +47,19 @@ NOTS run folder: `~/BQTF/runs/E-T21-SFRP-20261203/`. Job-name prefix `bqtf-t21-s
   patched kernel for test 15, test 11, the repro check and the smoke. **Repro kernel:** the 9f2476f R code and the RP-patched R code both run
   on the same, patched kernel (one `load_prox_cpp` call; the script prints the kernel's md5). Nothing ran on the old kernel.
 
+## 2026-12-03: NOTS SSH outage and ED wind-down (11:00 CT)
+
+- NOTS refused SSH from about 09:50 CT. On the ED head's URGENT order every SF-RP retry loop was stopped (and its leftover processes
+  killed); no SF-RP SSH since. The staging of the run folder was **not** completed: `~/BQTF/runs/E-T21-SFRP-20261203/` holds `code/`
+  (copied from E21-E1, `sha256sum -c SHA256SUMS` passed), `orig/` (9f2476f sampler, sha256 `2d179ae9…fa63`), `logs/`, `out/` only;
+  the RP-patched sampler, the H01-patched kernel and the scripts are not yet on NOTS.
+- **Nothing has run. No SF-RP job was ever submitted.** Test 15, test 11, the repro check and the smoke are all pending.
+- Ready to stage (sha256 prefixes): sampler (2e38c44) `2aed4b92`, kernel (73256b9) `ce4cf22c`, `proto_rp_run_v1.R` `06fc9697`,
+  `rp_repro.R` (f8dfb8e) `19df03e5`, `rp_tests.R` `a9b06095`, `rp_task.sh` `0dd8dcc7`, `rp_check.slurm` `0ea50997`,
+  `rp_n1000.slurm` `308efeb7`, `rp_n4000.slurm` `ba04b74c`, `proto_rp_read.R` `907d5ba0`.
+- Per the wind-down order these stay unsubmitted. Next, when ED resumes work: stage and verify the hashes, submit test 15, test 11, repro
+  and the smoke (index 0), report, then wait for the ED head's diff review and the H01 confirmation before the 24-task pilot.
+
 ## Slot use
 
 | Job | Script | Indices | Tasks | Purpose |
