@@ -53,3 +53,9 @@ NOTS run folder: `~/BQTF/runs/E-T21-P3-20261203/`. Job-name prefix `bqtf-t21-p3`
   (everything except seconds) to 9f2476f. The p3 short chain stays ≥ the floor; floor share 0. 1.8 min.
 - **3051499_0 smoke, P3 VS n1000 ch0:** TotalCPU 486.7 s = **0.135 core-h** (0.75 × the 0.18 quote). q = 46, λ̃ = 1.39e4 (ℓ_n = 3162), σ̃ = 0.139,
   b̃ = 1.14e-4, floor share 0. MSE 0.00327, coverage 0.936. ESS: U 553, λ 558, loglik 3186, θ p05 1345. Peak RSS 1.07 GB.
+
+## 2026-12-03: gate G2 closed
+
+- The TD head signed off `hyper = "p3"` (b1dc6ea) at statement level against prop:tlg(b): theory/T21_Natural_Prior/SIGNOFFS.md, c711fcc.
+  P3 results can be quoted as a kernel-tested arm.
+- TD's note, which is not a gap: the window bound needs ℓ_n ≥ β. That holds from n ≈ 631 at κ = 1e-4 and β = 1000, so it holds at n = 1000 and 4000.
