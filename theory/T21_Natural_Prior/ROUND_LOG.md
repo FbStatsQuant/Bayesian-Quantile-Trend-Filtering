@@ -293,3 +293,9 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **APPX-1 correction pass done** (unification §4). It fixes all must-fix, should-fix and nit items, plus HQ's naming rulings. No verdict or certified number changed.
 - **Council task written** (`appendix_design_checks/rounds/R1/COUNCIL_TASK.md`). The council is exhaustive, every reviewer covers every C1–C19 row, and primaries are assigned across proposers.
 - **APPX-1 council launched** (all fresh, blind, at high). Under command 7b341fb4: Fable on CP (`…ad1eda52…`), Astra on codex (`…d4172561…`), Neon on antigravity (`…0d37f61f…`).
+- **APPX-1 council in.** All 66-cell verdicts hold in all three reviews.
+  - **Fable:** F1–F12, all minor. C14–C18 recomputed correct. The four 0.0001-gap daggers are real and must be kept.
+  - **Astra:** A1–A12. Four printed mixed-normal upper margins are too small. At the boundary level the exceedance probability tends to 1/2. The prior-window and normal-family qualifications need restoring. The missing derivative constants are supplied. Verdict: return for correction.
+  - **Neon:** N1–N7 (2 major: undefined constants in the recursion, and the gap in Prop D12/D14; 5 minor: rounding direction and the summary causality).
+  - **Overlaps:** N2, F5 and A2 (the gap in the (T) level); N7 and F7 (summary causality); N3–N6 and F4 (rounding); N1 and A7 (the recursion constants).
+  - **Next:** the judge.
