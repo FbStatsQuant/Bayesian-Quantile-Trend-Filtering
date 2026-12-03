@@ -24,7 +24,11 @@ Throughout the proofs we write $r=k+1$, so that $D=D^{(r)}$ and the rate exponen
 \Pi_\lambda(B\mid y)=\frac{\int_B\exp\{-\sum_{i}\rho_\tau(y_i-\theta_i)-\lambda\|\Dr\theta\|_1\}\,d\theta}
 {\int_{\R^n}\exp\{-\sum_{i}\rho_\tau(y_i-\theta_i)-\lambda\|\Dr\theta\|_1\}\,d\theta}.
 \end{equation}
-It is proper by Lemma~\ref{pf:lem:coord}.
+It is proper for every $n\ge1$ and $\lambda\ge0$. If $n\le r$, then $\Dr$ has no rows and the penalty vanishes. In every case the integrand in the denominator is positive and, since $\lambda\|\Dr\theta\|_1\ge0$, at most $\exp\{-\sum_i\rho_\tau(y_i-\theta_i)\}$, whose integral over $\R^n$ is $\prod_{i=1}^n\int_{\R}e^{-\rho_\tau(u)}\,du=\{\tau(1-\tau)\}^{-n}$. Hence
+\begin{equation}\label{pf:eq:proper}
+0<\int_{\R^n}\exp\Bigl\{-\sum_{i}\rho_\tau(y_i-\theta_i)-\lambda\|\Dr\theta\|_1\Bigr\}\,d\theta\le\{\tau(1-\tau)\}^{-n}.
+\end{equation}
+With a scale $0<\sigma<\infty$, that is, with $\rho_\tau/\sigma$ in place of $\rho_\tau$, the upper bound is $\{\sigma/[\tau(1-\tau)]\}^n$.
 
 \subsection{Outline of the proof}
 
@@ -326,7 +330,7 @@ The score is never averaged over the data: only the nonnegative remainder is. Th
 %----------------------------------------------------------------------
 \subsection{Proof of Theorem~\ref{thm:main}}
 
-For every Borel $B$ the map $y\mapsto\Pi_\lambda(B\mid y)$ is Borel measurable: the unnormalized weight $\exp\{-\sum_i\rho_\tau(y_i-\theta_i)-\lambda\|\Dr\theta\|_1\}$ is jointly measurable in $(y,\theta)$, so its integrals over $B$ and over $\R^n$ are measurable in $y$ by Tonelli, and so is their ratio, whose denominator is positive and finite by Lemma~\ref{pf:lem:coord}(b).
+For every Borel $B$ the map $y\mapsto\Pi_\lambda(B\mid y)$ is Borel measurable: the unnormalized weight $\exp\{-\sum_i\rho_\tau(y_i-\theta_i)-\lambda\|\Dr\theta\|_1\}$ is jointly measurable in $(y,\theta)$, so its integrals over $B$ and over $\R^n$ are measurable in $y$ by Tonelli, and so is their ratio, whose denominator is positive and finite by \eqref{pf:eq:proper}.
 
 Let
 \[
@@ -361,14 +365,14 @@ so the joint posterior is the product of the individual posteriors conditioned o
 The proof has four steps. The first is the truncation: for an event that concerns one level, the mass under $\Pi_{\mathcal C}$ is at most the mass under the individual posterior divided by $\Pi^{\otimes}(\mathcal C\mid y)$ (Lemma~\ref{pf:lem:cond}). The second is the separation: under Assumption~\ref{ass:B}, the true curves at neighboring levels are at least a fixed distance $g_0$ apart (Lemma~\ref{pf:lem:gap}). The third is the concentration of each individual posterior in the supremum norm, within a distance $s_n\to0$ of its true curve (Lemma~\ref{pf:lem:sup}). The fourth is the transfer, in the proof of the theorem: once $s_n\le g_0/2$, the product places mass at least $1/2$ on $\mathcal C$ with high probability, so the bound of Theorem~\ref{thm:main} at each level carries over to the joint posterior with an additional factor $2$, and a union bound over the levels gives the bound for the maximum.
 
 \begin{lemma}[conditioning]\label{pf:lem:cond}
-Let $n>r$. For every $y$, $\Pi^{\otimes}(\mathcal C\mid y)>0$, so $\Pi_{\mathcal C}(\cdot\mid y)$ is a probability measure. For every $j$ and every Borel set $A\subset\R^n$,
+Let $n\ge1$ and $\lambda_1,\dots,\lambda_J\ge0$. For every $y$, $\Pi^{\otimes}(\mathcal C\mid y)>0$, so $\Pi_{\mathcal C}(\cdot\mid y)$ is a probability measure. For every $j$ and every Borel set $A\subset\R^n$,
 \[
 \Pi_{\mathcal C}(\Theta:\ \theta_j\in A\mid y)\le\frac{\Pi_j(A\mid y)}{\Pi^{\otimes}(\mathcal C\mid y)} .
 \]
 \end{lemma}
 
 \begin{proof}
-By Lemma~\ref{pf:lem:coord}(b) the normalizing integral in \eqref{pf:eq:post} is finite, so each $\Pi_j(\cdot\mid y)$ has a Lebesgue density that is positive at every point of $\R^n$, and $\Pi^{\otimes}(\cdot\mid y)$ has a density that is positive at every point of $(\R^n)^J$. The set $\mathcal C$ contains the nonempty open set $\{\Theta:\ \theta_{i1}<\cdots<\theta_{iJ},\ i=1,\dots,n\}$, which has positive Lebesgue measure. Hence $\Pi^{\otimes}(\mathcal C\mid y)>0$. For the inequality, $\Pi^{\otimes}(\{\theta_j\in A\}\cap\mathcal C\mid y)\le\Pi^{\otimes}(\theta_j\in A\mid y)=\Pi_j(A\mid y)$.
+By \eqref{pf:eq:proper} at each level $\tau_j$, the normalizing integral in \eqref{pf:eq:post} is positive and finite, so each $\Pi_j(\cdot\mid y)$ has a Lebesgue density that is positive at every point of $\R^n$, and $\Pi^{\otimes}(\cdot\mid y)$ has a density that is positive at every point of $(\R^n)^J$. The set $\mathcal C$ contains the open box $\{\Theta:\ j<\theta_{ij}<j+1,\ i=1,\dots,n,\ j=1,\dots,J\}$, which has positive Lebesgue measure. Hence $\Pi^{\otimes}(\mathcal C\mid y)>0$. For the inequality, $\Pi^{\otimes}(\{\theta_j\in A\}\cap\mathcal C\mid y)\le\Pi^{\otimes}(\theta_j\in A\mid y)=\Pi_j(A\mid y)$.
 \end{proof}
 
 \begin{lemma}[separation]\label{pf:lem:gap}

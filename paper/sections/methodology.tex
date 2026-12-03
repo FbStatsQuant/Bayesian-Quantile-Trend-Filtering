@@ -14,7 +14,7 @@ We observe $\by = (y_1, \ldots, y_n)^\top \in \R^n$ and model
 \end{equation}
 with independent errors, where for a level $\tau \in (0,1)$ the trend entry $\theta_i$ is the conditional $\tau$-quantile of $y_i$. Until Section~\ref{subsec:joint}, $\theta$, $z$, $\lambda$, and $\sigma$ refer to a single level $\tau$; Section~\ref{subsec:joint} attaches the level index.
 
-Let $D = D^{(k+1)} \in \R^{m \times n}$ be the difference operator of order $k+1$, with $m = n - k - 1$ rows. Independent Laplace priors with common parameter $\lambda$ on the differences give
+Let $D = D^{(k+1)} \in \R^{m \times n}$ be the difference operator of order $k+1$, with $m = \max(n - k - 1, 0)$ rows; when $n \le k+1$, $D$ has no rows and the penalty vanishes. Independent Laplace priors with common parameter $\lambda$ on the differences give
 \begin{equation}
     p(\theta \mid \lambda) \propto \lambda^{m} \exp\!\left\{-\lambda \norm{D\theta}_1\right\}.
     \label{eq:prior_theta}
