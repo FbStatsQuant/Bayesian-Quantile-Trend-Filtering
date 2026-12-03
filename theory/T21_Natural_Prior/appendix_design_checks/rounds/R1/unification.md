@@ -2,7 +2,7 @@
 
 **PRE-REVIEW.** Inputs: `proposal_fable.tex`, `proposal_astra.tex`, `divergence_sol.md` (COMPATIBLE: same verdict in all 66 cells), `MERGE_TASK.md` (112d111), and the head's three addenda. Output: `merged.tex` (19 pp.), `merged.pdf`. No interpreter was used. Nothing is marked as checked. Tags in the document: **[FA]** both proposals; **[F]** single-proposer (Fable); **[A]** single-proposer (Astra); **[mg]** a number first evaluated by hand in the merge.
 
-**Addenda applied.** The document is paper-facing: it says Theorem 1 (support condition) and Theorem 2 (lower-tail condition), with one parenthetical mapping to the internal names in §1 (T27). "Hard floor" and "soft floor" do not appear. k = 2 is the default working order (O16); it is not attributed to anyone else. k = 0 is labelled "outside the theorems' scope (informational only)".
+**Addenda applied.** The document is paper-facing: it says Theorem 1 (support condition) and Theorem 2 (lower-tail condition), with one parenthetical mapping to the internal names in §1 (naming decision: `hq/T21_menu/FELIPE_IDEAS_2026-12-03.md:70–75`). The two retired internal names do not appear in `merged.tex`. k = 2 is the default working order (O16); it is not attributed to anyone else. k = 0 is labelled "outside the theorems' scope (informational only)".
 
 ## 1. Sol's four conflicts
 
@@ -22,14 +22,14 @@
 - Table 4 of (T): the columns U_τ and (1 − a_τ)U_τ are dropped; U_τ stays in Lemma D10.
 - Lemma on supports: "suprema that are not attained" → "suprema of the essential ranges" (Sol, C9).
 - Moved to "Further remarks": the per-u list, C₁ = 10σ₀, the reading of CD's note, the two lower bounds on the mixed-normal addend. The summary paragraph now uses primary constants; the sharp level is an optional bracketed sentence.
-- Names: Theorem I/II, Λ3S → Theorem 1/2, support and lower-tail condition.
+- Names: Theorem I/II, Λ3S → Theorem 1/2, support and lower-tail condition (Λ3S(H): the lower-tail condition at level H; Λ3S^∞: the lower-tail condition in its strong form).
 
 **Against Astra's proposal**
 - Primary (T)/(M) for the normal families: exact K_G, K_X → the m₂ envelope (Astra's own "closed upper bound"); K is Alternative 1.
 - A/B: the elementary bounds are now the "el." column and Lemma D1; the certified entries are Fable's.
 - Variation: (S_f,r + B_r) → fallback. Primary VS 7302.2 (Astra 7331.3; the bump term 7267.28 is identical in both), Beta addend ≤ 45.20 (Astra 7374.7 at the median), mixed addend ≤ 1.52 at the median (Astra m₃ = 230.6).
 - Design interval: [0, 1] → (0, 1] with u = 0 as a limit (same constants).
-- k = 0: now labelled outside the theorems' scope.
+- k = 0: now labelled outside the theorems' scope (informational only).
 
 **Numbers first evaluated in the merge [mg]**
 - 27 elementary lower constants (Table 3, "el."), from Astra's formulas.
@@ -57,7 +57,7 @@ No verdict changed. No label was strengthened.
 | C12 | F | W1: chord bound for 0 < b < 1 bounded away from zero; b → 0; distinction from a density bound. |
 | C13 | F | C₁ = 10σ₀; invariance of f̲L and f̄/f̲; the worked conversion; cutoffs u < 0.83, u < 0.44; the exact integral 0.4; the wording on s(u) (W4). |
 | C14 | A | Elementary A/B package (Lemma D1), including min{1 − τ, τ/L} for Beta. |
-| C15 | A | Variation package: iterated-integral proof; the k = 0 radius; the VS triple; the Beta derivative suprema; the recursion m₁, m₂, m₃ with h*, D, C, G, E. |
+| C15 | A | Variation package: iterated-integral proof; the k = 0 radius, which is outside the theorems' scope (informational only); the VS triple; the Beta derivative suprema; the recursion m₁, m₂, m₃ with h*, D, C, G, E. |
 | C16 | A | Exact mixed-normal moment: the maximum over w with the solved weight ω(w); the bound ς^p A_p(|z| + 2η); the shifted Gaussian integral A_p. |
 | C17 | A | W1, the example b = ½: the bound 1/(1 − τ). |
 | C18 | A | σ_or(n) and its two values; scope of the SF comparison; unit penalty convention; the Lemma 2(f) test at H = b(κ); the prior qualifications of cor:A1L. |
@@ -65,4 +65,49 @@ No verdict changed. No label was strengthened.
 
 **Blindness note (carried).** The Fable proposer saw commit subject f05f486, which named Astra's l.57 point. W1 is therefore not fully blind; the two arguments differ (a fixed counterexample; a general chord bound). All other content was blind.
 
-**Open after the merge.** A sharp certified mixed-normal addend to V*; the admissible side of the printed mixed-normal margins; the boundary level H = h_τ/σ₀; K_G and K_X away from the Gaussian median. Each needs compute (enclosure or quadrature) and would go through Engineering.
+**Open after the merge.** A sharp certified mixed-normal addend to V*, and an explicit mixed-normal addend at k = 3; the admissible side of the printed mixed-normal margins; the boundary level H = h_τ/σ₀; K_G and K_X away from the Gaussian median. Each needs compute (enclosure or quadrature) and would go through Engineering.
+
+## 4. Pre-council corrections (sweep.md at 5c2000a; PLAN_FINAL D8)
+
+Only the sweep's findings were fixed, with HQ's two rulings on names (lower-tail condition = the whole Λ3S family; Theorem 1 / Theorem 2 kept). No claim was added, no label upgraded, no verdict changed. No certified number changed. Line numbers are those of `merged.tex` (m:) and of this file (u:) after the pass; every edit was made in place, so they are the sweep's line numbers.
+
+**Must fix**
+
+| ID | Fix | Lines |
+|---|---|---|
+| M1 | Each k = 0 occurrence now carries "outside the theorems' scope (informational only)": the design table, the opening of §7, C13 (the integral at r = 1) and C15 (the k = 0 radius and its r = 1 pieces); and here the Astra change list and row C15. | m:103, m:436, m:509, m:511; u:32, u:60 |
+| M2 | The summary paragraph now ends with: the checks verify data conditions only; prior conditions are not verified; the fitted prior (untruncated Gamma, σ learned) does not meet the support condition, so the paper's configuration is covered by neither theorem; and the hypotheses say nothing about the onset. | m:457 |
+| M3 | The names are cited to `FELIPE_IDEAS_2026-12-03.md:70–75` (the lower-tail line is :74). "OWNER_RULES T27" is removed from the naming citations. | m:86, m:473; u:5 |
+| M4 | Lemma D3's label: "21 of the 22 printed Beta entries"; the exception is f̄ at τ = 0.96 (exact 1.1951, printed 1.19, daggered). Remark D6 refers to that exception. | m:191, m:240 |
+| M5 | Summary paragraph: "numerically at most 1.22" → "a numerical estimate of it is 0.17 to 1.22 and the certified bound is cruder (1.52 at the median, 1075 over the eleven levels)". | m:457 |
+
+**Should fix**
+
+| ID | Fix | Lines |
+|---|---|---|
+| 1.1 | Summary paragraph: "a radius V̄ for the truth becomes V̄/σ₀". | m:457 |
+| 1.2 | Summary paragraph: the V* bound is stated "for every order k ≥ 1 and every n > k + 1"; the tail and moment formulas "with k ≥ 1". | m:457 |
+| 1.3 | Summary paragraph: the onset clause (with M2). | m:457 |
+| 1.4 | One dagger rule in the Table 3 caption and in Remark D6: the printed entry is on the non-admissible side of the hand value of the exact extremum. Applied uniformly: three Gaussian cells are now daggered (f̲ 0.079 at τ = .98; f̄ 0.890 at .90; f̄ 0.710 at .93), on the same rule as Beta f̲ 0.396. Remark D6 and W3 say that in these four cells the gap is 0.0001, within the hand precision. W3's lists are regrouped to match (19 daggered cells, 16 before the pass; 4 conservative Beta cells). The certified entries are unchanged. | m:215, m:226, m:227, m:230, m:240, m:467 |
+| 1.5 | The Chebyshev pair is t_n = v/(ε²n) (and C_H = v/ε²), with v = (1 − a_τ)²m₂ for the two normal families and v = ¼τ²(1 − τ)^(2/11) for Beta. The optional sentence of the summary is restricted to Gaussian and mixed-normal noise. | m:66, m:346, m:411, m:457 |
+| 1.6 | HQ ruling: Λ3S(H) is "the lower-tail condition at level H", Λ3S^∞ is "the lower-tail condition in its strong form". The Names paragraph defines both forms; "default form" is replaced by "strong form" everywhere. | m:86, m:399, m:400, m:483; u:25 |
+| 1.7 | W8 now names the collision: in the paper as it stands Theorem 2 is `thm:joint` (`theory.tex:96`); the numbering is decided when WD integrates. "Theorem 1 / Theorem 2" are kept (HQ ruling). | m:472 |
+| 1.8 | "Open after the merge" now lists the explicit mixed-normal addend at k = 3. | u:68 |
+| 2.2 | The limit of V* is cited to `appendix_assumptions.tex:59`; `theory.tex:21` is cited for boundedness. | m:267 |
+| 2.3 | Table 2, last row: the paper's priors and the pilots' priors are separated. Pilots: arm G, Gamma(1, 10⁻³) on both signals; arm P2, Gamma(1, n⁻³) truncated to λ ≥ ℓ_n (`PILOT_V2_SPEC.md:49–54`, `PROTOTYPE1_SPEC.md:22`). | m:124 |
+
+**Nits (wording or citation only)**
+
+| ID | Fix | Lines |
+|---|---|---|
+| 1.9 | Optional sentence: "no level below the average mean check loss in units of σ₀". | m:457 |
+| 1.10 | Summary sheet: g₋(m_τ L), g₊(m_τ L), with m_τ = √2\|z_τ\| + 1. | m:61 |
+| 2.4 | n = 4 for the k = 0 kernel test is cited to `P3/TEST14_RESULT.md:13`. | m:103 |
+| 2.5, 2.6 | Generator copies: E-21 lines 161–181; joint `:156–181`. | m:108 |
+| 2.7 | `PROTOTYPE1_SPEC.md:25,34,35` (n at :35). | m:103 |
+| 2.8 | The shared response is cited to `Extreme_Individual/common_extreme.R:22`. | m:102 |
+| wording | "verified" / "confirmed" → "derived in both proposals (pre-review)" or "derived by two independent arguments (pre-review)". | m:331, m:466, m:471 |
+| wording | "the printed 7282.8" and "the printed minimum 0.17" are labelled numerical estimates. | m:269, m:484 |
+| wording | This file no longer quotes the two retired names. | u:5 |
+
+**Not changed.** Lemma D8 is still stated for r ≥ 1 (the sweep did not flag it; the k = 0 uses of it carry the label). The PDF has 20 pages after the pass (19 before).

@@ -290,3 +290,5 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **HQ naming rulings, steered into the correction pass.**
   - "Lower-tail condition" covers the whole Λ3S family: Λ3S(H) is "the lower-tail condition at level H" and Λ3S^∞ is "the lower-tail condition in its strong form". Source: FELIPE_IDEAS:74 (39c9d53); the decision is at FELIPE_IDEAS:70–75.
   - "Theorem 1 / Theorem 2" stay as the T21-internal names. W8 keeps its warning about thm:joint.
+- **APPX-1 correction pass done** (unification §4). It fixes all must-fix, should-fix and nit items, plus HQ's naming rulings. No verdict or certified number changed.
+- **Council task written** (`appendix_design_checks/rounds/R1/COUNCIL_TASK.md`). The council is exhaustive, every reviewer covers every C1–C19 row, and primaries are assigned across proposers.
