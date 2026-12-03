@@ -144,3 +144,6 @@ HQ sent the stop to TD, ED, WD, LD and CD, telling each to cancel its subagents,
    - The paper is Onizuka, Hashimoto & Sugasawa, *Fast and locally adaptive Bayesian quantile smoothing using calibrated variational approximations*, Statistics and Computing 34(1), 2024, doi 10.1007/s11222-023-10327-y. It is in `paper/references.bib` as `onizuka2024fast`. The PDF is **not** in `literature/`.
    - The code is `experiments/extreme_quantiles/packages/Extreme_Onizuka/source/BQTF-function.R`, which defines `BQTF.MCMC.HS.multi`, `BQTF.MCMC.Lap.multi`, `BQTF.VB.HS.multi`, `BQTF.VB.Lap.multi` and `BQTF.CVB.multi`. Earlier runners exist: `experiments/extreme_quantiles/packages/Extreme_Onizuka/worker_onizuka.R`, `experiments/air_simulation/onizuka_laplace_20261023/`, and `archive/munich_rent/code/Others/Munich_Onizuka_HS_k2.R`.
    - The ADMM comparator is `method/admm_qtf/ADMM_QTF_Individual.R`.
+6. "inner is in my paper from 5% to 95%." The levels are τ ∈ {0.05, 0.25, 0.50, 0.75, 0.95}, as in `paper/sections/simulations.tex:19`.
+   - In the paper the Onizuka comparators are its **Laplace and horseshoe Gibbs samplers** (`BQTF.MCMC.Lap.multi`, `BQTF.MCMC.HS.multi`), not CVB.
+   - Unless Felipe says otherwise, Sunday uses the same two.
