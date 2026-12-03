@@ -77,3 +77,14 @@ This file records Theory's statement-level sign-offs on Engineering prototype co
     - floor free, correct kernel: z ≤ 1.70.
   - **The earlier IS reference agrees with the exact one** (E λ 4.558 against 4.553).
   - **Verdict.** The G1 test record is now calibrated, and the sign-off stands.
+- **H02 rerun for G2/P3** (ED job 3051907; `engineering/E_T21_Proto/P3/TEST14_RESULT.md`, 59dd935).
+  - **Reference.** Test 14(b, c) now runs against an exact accept–reject reference: iid draws, 2.1e5–2.4e5 per reference, with standard errors sd/√N. The run used the H01-patched kernel. This replaces the IS reference, which had infinite variance.
+  - **Correct variants:** (a) KS p ≥ 0.32; (b) max |z| ≤ 2.43; (c) max |z| ≤ 2.14.
+  - **WRONG controls, all failing where the floor binds:**
+    - untruncated λ: z = 93, min λ/ℓ_n = 0.05;
+    - unfloored ASIS (b): z = 56;
+    - "truncate λ | b": z = 40 on E λ and 37 on E b;
+    - unfloored ASIS (c): z = 90.
+  - **Where the floor is free,** every variant passes.
+  - **Verdict.** The G2 test record is now calibrated, and the sign-off stands.
+  - **Together with H03:** both G1 (P4) and G2 (P3) now rest on calibrated, exact references.
