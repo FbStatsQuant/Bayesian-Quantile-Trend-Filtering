@@ -60,7 +60,7 @@
 | Evidence inequality with explicit constant | **Deferred**, item 6. |
 | Monotonicity of b(κ) | **Deferred**, item 7. |
 
-The deferred list is Section 13 of `merged.tex` (767–779): one line each, unreviewed and not claimed.
+The deferred list is Section 13 of `merged.tex` (768–780): one line each, unreviewed and not claimed.
 
 **Editorial only:** the R2.n theorem counter (12–15); layout comment, side margins 0.6in → 0.5in, header line, sheet body `\small` → `\footnotesize` (53–55, 60); the "Round 2 (editorial note)" paragraph (101–103). The layout change is what keeps the sheet on page 1. No sheet content was cut.
 
@@ -75,7 +75,8 @@ The deferred list is Section 13 of `merged.tex` (767–779): one line each, unre
 | 88–89 | 83–84 | sheet rows 5, 6 (X5, X4) |
 | 96, 98 | 91, 93 | sheet, flag and H2 paragraphs (X9, X12, X13; rulings) |
 | 101–104 | 96 | editorial note; Status paragraph (X10, X11) |
-| 190, 193, 196 | 184, 187 | Lemma 2(f), proof, "Which draft form" (X10) |
+| 190 | inserted after 181 | Lemma 2(f) (X10) |
+| 193, 196 | 184, 187 | proof of Lemma 2; "Which draft form" (X10) |
 | 199, 203 | 190, 194 | Def. 3 (X1, X13) |
 | 264 | 255 | Remark 6 (X14, X11) |
 | 285 | 276 | Theorem II, onset sentence (X3) |
@@ -105,6 +106,36 @@ The deferred list is Section 13 of `merged.tex` (767–779): one line each, unre
 | 696–698 | 608–610 | Section 10, items 1–3 (X10, X12, X11) |
 | 743–748, 752–753 | 655; inserted | `tab:sp` rows E1–E5 and note (X17) |
 | 760–763 | 665–668 | Section 12 (rulings; X13, X11, X7) |
-| 767–779 | inserted | Section 13, Deferred results |
+| 768–780 | inserted after 672 | Section 13, Deferred results |
 
 Every other line is identical to `rounds/R1/merged.tex`.
+
+## 5. Pre-council corrections (`sweep.md`, PLAN_FINAL D8)
+
+Wording, quotation and record-keeping only. No new claim, no label upgrade, no change to a displayed inequality or a proof. Every edit is inside a line that §4 already lists, so **no changed range moves** and the file still has 781 lines. The decision sheet still fits on page 1 (31 pages). The sweep's observation O1 (C4/C5 still labelled unchecked) is not acted on: no X-item covers it.
+
+**Must-fix**
+
+| ID | Line | Fix |
+|---|---|---|
+| A1 | 368 | Section 6(i), first bullet: "…holds at the floor κ and, if Λ1 holds at that floor, Theorem II covers A/B ∩ (T)(H, t)", as in Prop. R2.2(a). |
+| B1 | 358 | D4 quotation: the clause "κ is not a user setting" is now quoted in full, with its last two sentences (T-11's wording "a user constant"; the v1.1 errata). The lead-in now names what is omitted: only the parenthesis "(HQ, 12-03, after the R1 judge's flag)" after the first heading. |
+| B2 | 674 | H2 Q5, ruling, condition 2: appended "and that κ changes M, C and the onset but not the validity of either theorem", as in rulings §4.4. |
+
+**Should-fix**
+
+| ID | Line | Fix |
+|---|---|---|
+| A5 | 592 | Label of Prop. 16: "Part (f) in this form, with the explicit constant c_1, is single-proposer (Fable); the Astra fix has only the asymptotic form, which is deferred (Section 13, item 3)." |
+
+**Nits**
+
+| ID | Line | Fix |
+|---|---|---|
+| A2 | 425 | "the onset of the hypothesis is also bounded from below", followed by Prop. 16(f)'s caveat: it bounds what the proof certifies and does not say that the posterior fails to contract at a smaller n. |
+| A3 | 78 | Sheet: "Necessary decay of the total mass p_n below a prescribed floor (every τ): FALSE". |
+| A4 | 78, 264 | The second OPEN item is restored on the sheet and in Remark 6: "a converse quantified over the analysis floor". |
+| A6 | 747 | `tab:sp` row E4, "Proved by": "both; listed by fix X17". |
+| C-nit1 | this file, §3 and §4 | Lemma 2(f) is recorded as line 190, inserted after R1 l.181; lines 193 and 196 map to R1 l.184 and l.187. Section 13 is recorded as 768–780, inserted after R1 l.672. |
+
+Not applied: nothing; every sweep finding has a fix above.

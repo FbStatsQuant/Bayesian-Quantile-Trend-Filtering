@@ -173,3 +173,4 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Findings:** 3 must-fix (A1 Λ1 hypothesis at l.368; B1 the D4 κ clause cut at l.358; B2 Q5 condition 2 cut at l.674), 1 should-fix (A5 provenance of Prop. 16(f)), 5 nits, 1 observation.
   - **Decision.** A narrow correction pass by the merger, as in R1 (part of finishing the merge, not a fix round). It is confined to the sweep findings; the observation is not acted on (no X-item).
 - **Close-out item recorded** (HQ). At phase close, the write-up pass updates the check-status labels (C4, C5, `tab:sp`) to match the judge rulings. Not in R2.
+- **R2 correction pass done.** All 9 sweep findings are fixed inside the already-listed ranges, so no range moves; the record is unification §5.
