@@ -15,3 +15,8 @@ The plan is `hq/T21_menu/PLAN_FINAL.md` (7a953b8). The status board is `hq/T21_m
 - `rounds/R1/proposal_{fable,astra}.{tex,pdf}`: the blind proposals, when they land.
 
 **Base.** T-11 v1, frozen at cf5d81e (`theory/T11_Random_Lambda/WRITEUP.tex`). Every restated result carries its T-11 label and is checked against that text.
+
+**Agents (owner rule P7, Felipe, 12-03).** Every agent lives inside the Theory thread, and HQ spawns no working agents.
+- **Round 1.** The HQ-spawned Fable proposer (…ae7bc8f5…) finishes its R1 proposal. If Sol rates the proposals non-divergent, it also does the merge, as the original Fable adviser (T23). The HQ-spawned Astra proposer (…9011d433…) gets no further tasks.
+- **Theory spawns everything else** with delegate_task from the Theory thread: Sol, any arbiter, the council (Fable on CP, Astra, Neon) and the judge (Fable on CP).
+- **From R2 on,** Theory spawns its own standing proposers (Fable on CP and Astra on codex, both at high), briefed with the full R1 record. The two HQ-spawned proposers retire after R1.

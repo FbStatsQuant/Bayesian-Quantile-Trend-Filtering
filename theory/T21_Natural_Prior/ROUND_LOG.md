@@ -49,3 +49,7 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   I confirmed that every label it cites exists at cf5d81e. The D4 wording issue was added to `H2_QUESTIONS.md` for the merge step. The Fable proposer is kept blind until it lands.
 - **HQ ruled on D4.** PLAN_FINAL D4 is revised: n- and k-dependence is allowed through explicit, fixed, known functions. P2, the log-uniform and the growing-shape Gamma qualify. `H2_QUESTIONS.md` now tells the merge step to use this wording, not to propose one.
 - **Joint-posterior properness for n ≥ 1: CONFIRMED with condition.** The condition is that D^{(r)} has zero rows when n ≤ r. Reviewer 3 (Astra) checked it independently, and it matches the head's reading. HQ relays it to Writing.
+- **P7 (Felipe, via HQ).** Every agent lives inside the Theory thread.
+  - **Proposers.** The HQ Fable proposer finishes R1, and does the merge if Sol rates the proposals non-divergent. The HQ Astra proposer gets no further tasks.
+  - **Theory spawns** Sol, any arbiter, the council and the judge.
+  - **From R2,** Theory spawns its own standing proposers, Fable on CP and Astra on codex, both at high. The HQ proposers retire after R1.
