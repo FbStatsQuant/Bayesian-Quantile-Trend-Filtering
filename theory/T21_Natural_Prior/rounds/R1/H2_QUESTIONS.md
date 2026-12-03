@@ -34,3 +34,11 @@ Answer which one the product should use, and why. Say what theorem, if any, woul
 - **Status.** With σ learned, soft-floor priors (#5, #6) have **no theory**. cor:A1L needs the hard floor L3. The audit records Fable's expectation that a learned-σ soft floor would need ι_n ≤ e^{−(1+η) n log n}; that has not been sketched.
 - **Risk for #5.** Its p_n ≤ e^{−a_n(log 2 − 1/2)} ≈ e^{−0.19 n log(en)} may not reach that.
 - **Instruction to the merge or arbiter step.** If either proposal says anything about learned σ with a soft floor, flag it explicitly as out of round-1 scope (D2), and give it a label. Do not absorb it into Theorem II.
+
+## Added by the head: D4 wording (raised by the Astra proposal, §5 "D4 audit")
+- **The issue.** D4 says a prior's only n-dependence is the floor order. Read literally, that excludes three menu items:
+  - P2, with its separate n^r scale;
+  - the log-uniform, with its n^r upper endpoint;
+  - the growing-shape Gamma, with its n log(en) shape.
+  P3 passes. P4 passes in K coordinates.
+- **Instruction to the merge or arbiter step.** Propose a precise D4 wording that keeps the intent: no constant depends on the noise law or on V*, and fixed numeric defaults. State which priors pass under it. HQ owns D4, so this is a recommendation for HQ, and the judge rules on it.

@@ -33,3 +33,17 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **H2 received** from HQ: Engineering's audit (2d7bd2c) and HQ's rulings (PLAN_FINAL §4b, be1bb29).
   - **Questions recorded.** Q1 (raw λ vs ψ = σλ), Q5 (κ on raw λ or on σ₀λ) and Q3 (P3's β and its coordinates), plus the G-L flag, are in `rounds/R1/H2_QUESTIONS.md`.
   - **Routing (HQ).** The proposers are not interrupted. The questions go to the merge step, or to the arbiter if Sol rates the proposals divergent. The council and the judge then rule on them in round 1.
+- **Astra proposal in.** `rounds/R1/proposal_astra.{tex,pdf}`, 6 pp. Self-labels, all pre-review and unreviewed:
+  - Theorem I: EXISTING, PROVED.
+  - Theorem II: NEW, PROVED.
+  - Λ3S: −log p_n/n → ∞. A fixed-H variant e^{−(H+η)n} is offered for a single class.
+  - (T): sup_P P(Q*^raw > Hσ₀n) ≤ C_T/d. The moment form of (M) ⇒ (T) is proved by truncation and Chebyshev. Bounded errors satisfy (T) with H = b and C_T = 0.
+  - Answer to the head's flag: the super-exponential form needs no H. A new witness is the Laplace prior at 2ℓ_n, scale 1, truncated to s > 0. The proposal notes the literal-D4 exceptions (P2, log-uniform, growing-shape).
+  - Ramp-Pareto: OPEN.
+  - It says nothing on learned σ with a soft floor (G-L).
+- **Head's read (R6, not a review).** I followed the proofs step by step and found no error:
+  - the evidence envelope C_{r,τ} = V_r r! a^{−r};
+  - the Z_G lower bound on Ω_E;
+  - the split Π_G ≤ Π_{G+} + w;
+  - (M) ⇒ (T).
+  I confirmed that every label it cites exists at cf5d81e. The D4 wording issue was added to `H2_QUESTIONS.md` for the merge step. The Fable proposer is kept blind until it lands.

@@ -1,0 +1,172 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\newcommand{\R}{\mathbb R}\newcommand{\E}{\mathbb E}\newcommand{\Ga}{\mathrm{Gamma}}
+\newcommand{\old}[1]{\textsf{EXISTING, PROVED}\enspace\texttt{#1}}
+\newcommand{\new}{\textsf{NEW, PROVED (PRE-REVIEW)}}
+\newcommand{\hd}[1]{\par\medskip\textbf{#1}\quad}
+\pagestyle{myheadings}\markright{T21 Round 1 \quad Astra \hfill PRE-REVIEW\qquad}
+\begin{document}
+{\Large\bfseries How much prior mass can lie below the comparison penalty?}
+
+{\large T21 Round 1 \quad Blind proposal for the Theory head}
+
+A window of penalties supplies evidence for a good approximation to the trend. A hard floor permits localization uniformly over the penalty. Under a check-loss tail bound one can instead pay for the entire evidence below the floor. All results carry the round label \textsf{PRE-REVIEW}. Each T-11 statement identified by its source label below was checked against the frozen \texttt{WRITEUP.tex} at \texttt{cf5d81e}. New proof labels are the proposer's assessment pending independent review.
+
+\section*{1. Model and proof ledger}
+Fix \(0<\tau<1,\ k\ge1,\ r=k+1,\ n>r\) and a known \(\sigma_0>0\). Write \(z_i=y_i/\sigma_0,\ t_i=\theta_i/\sigma_0,\ t_i^*=\theta_i^*/\sigma_0\) and \(s=\sigma_0\lambda_{\rm raw}\). All priors concern \(s\). Independent observations \(z_i\) have \(\tau\)-quantiles \(t_i^*\) and CDFs \(F_i\). Fix \(L,f_->0,\ f_+<\infty,\ \bar V<\infty\). The class requires, for every \(i,n\) and \(|v|\le L\),
+\[
+ f_-|v|\le |F_i(t_i^*+v)-F_i(t_i^*)|\le f_+|v|,
+ \qquad V^*=n^{r-1}\|Dt^*\|_1\le\bar V .
+\]
+Here \(D\) is the \(r\)-th forward difference on the regular grid. The working likelihood is proportional to \(\exp[-Q_z(t)]\), where \(Q_z(t)=\sum_i\rho_\tau(z_i-t_i)\), \(\rho_\tau(v)=v(\tau-\mathbf1_{\{v<0\}})\). Given \(s\), \(Dt\) has \(n-r\) independent Laplace coordinates of rate \(s\). Use common Lebesgue measure on orthonormal polynomial coordinates. The loss is \(\Delta_n^2(v)=n^{-1}\sum_i\min(|v_i|,v_i^2)\). A unit-scale loss bound transfers to raw units by \(\Delta_n^2(\sigma_0 v)\le\max(\sigma_0,\sigma_0^2)\Delta_n^2(v)\), with the class and margins transformed as above.
+
+\hd{Ledger for \texttt{thm:A}.} The following are EXISTING inputs checked at \texttt{cf5d81e}.
+\begin{itemize}
+\item \texttt{lem:den} uses a proper mixing law and the mass of the comparison window intersected with the region above the floor. A conditional small ball supplies the remaining evidence. This step allows mass below the floor.
+\item \texttt{lem:local} uses \(s\ge\ell\) for a common variation bound and a single localization event for all retained penalties. A/B then give curvature on that set.
+\item \texttt{lem:shell} bounds localized shells at \(K(s)=ns^{-1/r}\le Ax\), with \(x=4ne_o^2\) below. The score projection and Laplace moment bounds are conditional on \(s\); integration costs at most unit prior mass.
+\item \texttt{lem:under} uses L4a's exponential tail on retained \(K>Ax\). The alternative \texttt{lem:lr} uses \(f_->\tau(1-\tau)\) inside the localized region. At floor order \(A\) can be chosen so that retained \(K>Ax\) is empty. Neither lemma is invoked below the floor.
+\end{itemize}
+The structural parallel is WG4--WG5 for the denominator and WG3 for excess complexity in Bedoya--Li, \S2. Wei--Ghosal (3)--(6), Theorem 2.1 and \S3 provide the theorem-then-verifications structure. The parameter being estimated is the trend.
+
+\newpage
+\section*{2. Assumptions and uniform statements}
+Set \(\kappa=10^{-4}\), \(d=n^{1/(2r)}\), \(\ell=\kappa n^{r-1/2}\), \(Q_*^{\rm raw}=\sum_i\rho_\tau(y_i-\theta_i^*)\), and \(Q_*=Q_*^{\rm raw}/\sigma_0=Q_z(t^*)\).
+\begin{description}
+\item[\(\Lambda0\)] For each \(n>r\), \(G_n\) is a data-free probability law on \(s\in(0,\infty)\).
+\item[\(\Lambda1\)] For fixed \(q\ge1,\ B\ge0,\ n_W\), every \(n\ge n_W\) has \(G_n(W)\ge e^{-Bd}\), with \(W=[\ell,q\ell]\). Use \(q=4\) for the menu.
+\item[\(\Lambda3\mathrm H\)] \(p_n:=G_n((0,\ell))=0\) for every \(n>r\).
+\item[\(\Lambda3\mathrm S\)] \(-n^{-1}\log p_n\to+\infty\), with \(-\log0=+\infty\). For each finite \(h>0\) this requires \(p_n\le e^{-hn}\) eventually.
+\item[(T)] For fixed \(0<H<\infty,\ 0\le C_T<\infty,\ n_T\), for every \(n\ge n_T\),
+\(\sup_P P(Q_*^{\rm raw}>H\sigma_0 n)\le C_T/d\).
+\end{description}
+The supremum includes all truths and independent noise arrays in the stated class. Its numerical bounds and onsets are common.
+
+\hd{Theorem I. \old{cor:A1(a), thm:A}.} Under A/B, \(\Lambda0,\Lambda1,\Lambda3\mathrm H\), there exist \(M,C,n_0\) such that for all \(n\ge n_0\),
+\[
+ \sup_P \E_P\Pi_G\{\Delta_n^2(t-t^*)>Md/n\mid z\}\le C/d. \tag{1}
+\]
+This specializes the frozen corollary with \(\kappa'=q\kappa\). Constants and onset may use the fixed class and window constants. No L4 branch is needed.
+
+\hd{Theorem II. \new.} Under \(\Lambda0,\Lambda1,\Lambda3\mathrm S\), (1) holds over A/B intersected with (T) for each fixed \(H,C_T,n_T\). The onset may depend on these constants and the leakage sequence. Uniformity across a family of priors would additionally require common onsets and constants in their prior conditions. For a single specified class, the weaker hypothesis \(p_n\le e^{-(H+\eta)n}\) eventually for some fixed \(\eta>0\) also suffices.
+
+\hd{From moments to (T).} \old{cor:A1L, prop:moment(a)}. The frozen text names the raw tail bound (M) and gives the power moment as a sufficient condition. Raw (M) with common threshold \(H_{\rm raw}\) is (T) with \(H=H_{\rm raw}/\sigma_0\). Here is a direct proof for the requested moment formulation. Put \(p=1+1/(2r)\) and suppose \(\sup_{P,i,n}\E_P|y_i-\theta_i^*|^p\le J<\infty\). Then \(X_i=\rho_\tau(z_i-t_i^*)\) has \(\E X_i^p\le J'=J/\sigma_0^p\). Put \(Y_i=X_i\mathbf1_{\{X_i\le n\}}\). The probability any \(X_i>n\) is at most \(J'n^{1-p}\). The truncated sum has mean at most \(n(J')^{1/p}\) and variance at most \(\sum_i n^{2-p}\E X_i^p\le J'n^{3-p}\) by independence. Chebyshev at distance \(n\) gives (T) with \(H=1+(J')^{1/p}, C_T=2J'\). If \(|y_i-\theta_i^*|/\sigma_0\le b\) almost surely with common \(b>0\), (T) holds with \(H=b,C_T=0\), including bounded non-ALD noise.
+
+\newpage
+\section*{3. Evidence and proof of Theorem II}
+\hd{Evidence lemma. \new\ (explicit envelope).}
+Let \(N^\top N=I_r\) with columns spanning \(\ker D\), \(DS=I_{n-r}\), and \(t=Nc+Su\). Write \(\nu_s\) for the image of \(dc\,L_s(du)\), where \(L_s\) is the product Laplace law. For measurable \(A'\subseteq\R^n\) put
+\[
+ N_s(A')=\int_{A'}e^{Q_*-Q_z(t)}d\nu_s(t),\qquad
+ Z_G=\int N_s(\R^n)dG_n(s).
+\]
+With \(a=\min(\tau,1-\tau)\) and \(V_r\) the volume of the Euclidean unit ball, for every data vector and every \(s>0\),
+\[
+ 0<N_s(\R^n)\le C_{r,\tau}e^{Q_*},\qquad C_{r,\tau}=V_r r!\,a^{-r}.
+ \tag{2}
+\]
+Indeed \(Q_z(Nc+Su)\ge a\|z-Su-Nc\|_1\ge a\|N^\top(z-Su)-c\|_2\). Integrating the resulting exponential in \(c\) gives \(rV_r\int_0^\infty v^{r-1}e^{-av}dv=C_{r,\tau}\), independent of the translation. Tonelli and \(L_s(\R^{n-r})=1\) give (2). This uses the flat-coordinate normalization of \texttt{sec:setting, eq:mix} (EXISTING, checked at \texttt{cf5d81e}). The likelihood is positive, hence \(0<Z_G<\infty\).
+
+\hd{Denominator event.}
+Write \(b=q\kappa,\ s^*=q\ell\), and
+\[
+e_o^2=(s^*)^{-1/r}+\min_g n^{-1}(\|t^*-g\|_2^2+(s^*)^2\|Dg\|_2^2).
+\]
+By \old{lem:bias(b)}, eventually \(c_-d\le ne_o^2\le c_+d\) with \(c_-=b^{-1/r},\ c_+=c_-+C_{bv}\bar V^2 b^{2-1/r}\). For \(x=4ne_o^2\ge4\), define
+\[
+ \Omega_E=\{Z_G\ge G_n(W)V_r(\sqrt{x}/2)^r e^{-C_Dx}\},
+ \quad C_D=\tfrac54\max(f_+/2,1/L)+\tfrac32+C_{sb}(1+q).
+\]
+Here \(C_{bv},C_{sb}\) are the fixed bias and small-ball constants of the frozen proof. By \old{lem:den}, \(P(\Omega_E^c)\le5/(4x)\) eventually. Its clipped window is exactly \(W\); the lemma permits subfloor mass. Thus on \(\Omega_E\), \(Z_G\ge V_r e^{-D_0d}\), with \(D_0=B+4C_Dc_+\).
+
+\hd{Proof of Theorem II.}
+Let \(w=Z_G^{-1}\int_{s<\ell}N_s(\R^n)dG_n(s)\). On \(\Omega_E\cap\{Q_*\le Hn\}\), (2) gives \(w\le R_n=(C_{r,\tau}/V_r)p_ne^{Hn+D_0d}\). Elsewhere \(w\le1\), hence
+\[
+ \E_P w\le (5/(16c_-)+C_T)/d+\min(1,R_n).
+ \tag{3}
+\]
+If \(p_n\le e^{-(H+\eta)n}\), then \(d=o(n)\) gives \(R_n\le1/d\) eventually. The proposed \(\Lambda3\mathrm S\) supplies this with \(\eta=1\) for every fixed \(H\). More precisely the bound (3) needs only \(p_ne^{Hn+D_0d}=O(d^{-1})\). Optimality of these sufficient exponents is open.
+
+By \(\Lambda1\), \(G_n^+=G_n(\cdot\mid s\ge\ell)\) exists eventually, and \(G_n^+(W)=G_n(W)/(1-p_n)\ge e^{-Bd}\). Set it to \(\delta_\ell\) at any earlier undefined indices. It satisfies Theorem I. Splitting the posterior numerator and denominator at \(\ell\) gives \(\Pi_G(A'\mid z)\le\Pi_{G^+}(A'\mid z)+w\) for every event \(A'\). Apply Theorem I to \(G^+\) and add (3) for the claimed uniform bound. \(\square\)
+
+\newpage
+\section*{4. Necessity and the quantifier on the noise}
+\hd{Small penalties. \old{prop:C(a)--(c)}.}
+Fix \(\tau=1/2\), unit scale, \(t^*=0,\ r\ge1\), and a data-free probability law at each \(n\). Write \(A_0=\{\Delta_n^2(t)\le1/4\}\).
+\begin{enumerate}
+\item For i.i.d.\ uniform noise on \([-U,U]\), \(U=8(r+2)\), put \(c=2^{-r}/U\). If \(G_n([c,2c])\ge e^{-o(n)}\), then for some \(\gamma>0\), \(P(\Pi(A_0\mid z)\le e^{-\gamma n})\to1\).
+\item Fix margins \((L,f_-,f_+)=(1,1/4,1/4)\). For each fixed \(c>0\) there exists a single bounded i.i.d.\ law with these margins such that for every \(G_n\) with \(G_n([c,2c])\ge e^{-o(n)}\), \(P(\Pi(A_0\mid z)\le e^{-n/2})\to1\).
+\item With those margins, if \(c_n>0\), \(\lceil2^{r+3}c_n\rceil\le\tfrac12\log_4 n\) and \(G_n([c_n,2c_n])>0\), the adverse row law may depend on \(n\) and the window mass. The conclusion of part 2 then holds over that array. Thus uniform consistency at this median zero truth forces \(G_n((0,a_r\log n])=0\) eventually, \(a_r=2^{-(r+5)}/\log4\). The positive comparison from Theorem I uses \(r\ge2\).
+\end{enumerate}
+Each fixed proper Gamma, half-Cauchy and beta-prime law with positive fixed parameters has strictly positive mass on each fixed \([c,2c]\). For the window in part 1 its mass is a positive constant with logarithm \(O(1)\). The uniform consistency claim under A/B for each is \textsf{EXISTING, FALSE} (\texttt{prop:C(a),(b)}); for every full-support sequence it is \textsf{EXISTING, FALSE} by part 3. The adverse rows in part 3 need no common bound on error magnitude. Each bounded row law can itself be extended as a bounded i.i.d.\ law. Thus a supremum over the union with arbitrarily large law-specific tail bounds still includes these adverse rows.
+
+\hd{Upper tail. \old{prop:B}.}
+At unit scale under A/B, \(V^*\le\bar V\), fix \(0<\kappa\le\kappa'\). There are \(C_B,c_0,C,n_0>0\) depending only on the fixed working-order, class, margin and floor constants such that for all \(n\ge n_0\), all priors supported on \([\ell,\infty)\) with
+\(G_n((\kappa'n^{r-1/2},\infty))\le\min(1/2,e^{-C_Bd})\), and all such truths,
+\(\E\Pi(\Delta_n^2(t-t^*)\le c_0d/n\mid z)\le C/d\).
+This spread lower bound applies at every fixed \(\tau\), including the median. It limits improvement beyond floor order. It imposes no upper-tail requirement for (1).
+
+\hd{Limits of necessity.}
+Part 3 concerns A/B, while (3) assumes the smaller class with common (T) constants. These give no matching exponent for positive subfloor mass on that smaller class (\textsf{OPEN}). The label \texttt{prop:D} concerns another scale model; \texttt{prop:L2nn} has different noise hypotheses. Both were checked at \texttt{cf5d81e}; neither supplies a converse here. We assert no window necessity under A/B.
+
+\newpage
+\section*{5. Verification on the unit-scale penalty}
+Use shape--rate notation, \(W=[\ell,4\ell]\), \(K_0=K(\ell)=\kappa^{-1/r}d\). All five laws are proper and data-free (\(\Lambda0\)). For items 1--4 conditioning or the stated interval gives \(p_n=0\), hence both leakage conditions hold. Theorem I applies on A/B by the following window checks.
+
+\hd{1. P2. \old{prop:P12, cor:A1(a)}.}
+\(s/n^r\sim\Ga(1,1)\) conditioned on \(s\ge\ell\). Exponential survival gives \(G_n(W)=1-e^{-3\ell/n^r}\sim3\kappa n^{-1/2}\), with logarithmic cost \(o(d)\). This is a conjugate prior on the rescaled smoothing penalty.
+
+\hd{2. P3. \old{prop:tlg(b), cor:A1(a)}.}
+Start with \(b'\sim\Ga(1,1)\), \(s\mid b'\sim\Ga(1,b')\), then truncate the joint law at \(s\ge\ell\). Before truncation the marginal survival at \(u\) is \(\E e^{-b'u}=(1+u)^{-1}\). Hence \(G_n(W)=1-(1+\ell)/(1+4\ell)\to3/4\), verifying the cited floored calculation directly. The mixing rate permits learning the amount of shrinkage. Both scalar conditional updates are Gamma, with the floor on the penalty update.
+
+\hd{3. P4. \old{cor:A1(a)}.}
+Take \(K\sim\Ga(1,1)\) conditioned on \(K\le K_0\) and \(s=(n/K)^r\). Its window mass is \((e^{-4^{-1/r}K_0}-e^{-K_0})/(1-e^{-K_0})\), of log cost \(4^{-1/r}\kappa^{-1/r}d+o(1)\). This is a prior on effective dimension, with a scalar log-penalty update. The source for the capped family is \texttt{cor:A2P4}; the headline uses \texttt{cor:A1(a)} directly and allows unit rate without any noise threshold.
+
+\hd{4. Bounded log-uniform. \new.}
+Take \(\log s\sim{\rm Unif}[\log\ell,\log(n^r)]\). Eventually \(G_n(W)=\log4/\log(n^r/\ell)\), with log cost \(o(d)\). Equal prior weights on equal log intervals express uncertainty in the order of the penalty. Its scalar conditional is proportional to \(s^{n-r-1}\exp(-s\|Dt\|_1)\) on the stated interval.
+
+\hd{5. Growing-shape Gamma. \new.}
+Put \(a_n=n\log(en)\), \(s\sim\Ga(a_n,a_n/(2\ell))\), and let \(F_a\) be the \(\Ga(a,1)\) CDF.
+\[
+p_n=F_{a_n}(a_n/2)>0,\qquad G_n(W)=F_{a_n}(2a_n)-F_{a_n}(a_n/2)
+\]
+For \(X\sim\Ga(a,1)\), optimizing its MGF bound at \(t=1-1/x\) bounds the corresponding tail at \(ax\) by \(e^{-aI(x)}\), \(I(x)=x-1-\log x\). Thus \(p_n\le e^{-a_nI(1/2)}\) and \(G_n(W)\ge1-e^{-a_nI(1/2)}-e^{-a_nI(2)}\to1\). This proves \(\Lambda1,\Lambda3\mathrm S\), and \(\Lambda3\mathrm H\) fails. A standard conjugate Gamma expresses increasing concentration around \(2\ell\). Its positive result uses (T).
+
+\hd{D4 audit.}
+All five are natural by D4's interpretation and scalar-update criteria, and use preassigned numbers without user or noise input. Under the literal clause that only the floor order may depend on \(n\), P3 passes directly and P4 passes on the expressly allowed \(K\) coordinate (only its cap moves). P2 has a separate \(n^r\) scale, item 4 a separate \(n^r\) endpoint, and item 5 a separate \(n\log(en)\) shape. These are D5-designated, knob-free defaults; literal D4 compliance requires HQ to reconcile the wording. Their hard truncations, where used, are precisely the prescribed tuning-free floor.
+
+\newpage
+\section*{6. Decision sheet for Felipe}
+{\large\bfseries Keep the hard-floor guarantee under A/B. Use a check-loss bound for full support.}
+
+Both theorems give expected posterior tail at most \(C/d\) outside squared trend loss \(Md/n\), \(d=n^{1/(2r)}\). The working scale is fixed. Common A/B margins and a bound on variation at the working order define the base class.
+
+\hd{I. EXISTING, PROVED.} A proper data-free law supported above \(\ell\) and charging \([\ell,q\ell]\) by at least \(e^{-Bd}\) suffices on the base class (\texttt{thm:A, cor:A1(a)}, checked at \texttt{cf5d81e}).
+
+\hd{II. NEW, PROVED (PRE-REVIEW).} For the same window and a proper data-free prior, \(-\log p_n/n\to\infty\) suffices on each class with common \(P(Q_*^{\rm raw}>H\sigma_0 n)\le C_T/d\). The subfloor evidence is bounded by \(C_{r,\tau}p_ne^{Q_*^{\rm raw}/\sigma_0}\). A common \(1+1/(2r)\) error moment suffices.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.31\linewidth}p{.32\linewidth}p{.29\linewidth}@{}}
+\toprule
+Prior & Theorem and class & Label (PRE-REVIEW)\\ \midrule
+P2, rescaled Gamma & I, A/B & EXISTING, PROVED\\
+P3, joint beta-prime & I, A/B & EXISTING, PROVED\\
+P4, capped Gamma on \(K\) & I, A/B & EXISTING, PROVED\\
+Bounded log-uniform & I, A/B & NEW, PROVED\\
+Growing-shape Gamma & II, A/B with (T) & NEW, PROVED\\
+Fixed Gamma, half-Cauchy, beta-prime (unfloored) & Uniform A/B at the median & EXISTING, FALSE for each\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\hd{Answer on noise tuning.}
+One prior satisfying \(\Lambda3\mathrm S\) serves every fixed finite \(H\); the onset can depend on \(H\). A default leakage bound \(p_n\le e^{-hn}\) with finite exponent \(h\) certifies classes with \(H<h\), for example a known universal unit-scale error bound below \(h\). Item 5 needs no \(H\) to set its shape but introduces sample-size dependence beyond the floor order. For the optional ramp-Pareto the same test applies: a fixed finite leakage exponent certifies classes below it, while proving a diverging exponent would qualify it for every fixed \(H\). Item 6 has no family-specific verification in this proposal (\textsf{OPEN} here).
+
+\hd{Strict D4 feasibility witness. \new.}
+Take a Laplace law of fixed unit scale centered at \(2\ell\), conditioned only on \(s>0\). This standard location family expresses deviations around the reference penalty, with a scalar conditional update. The sole moving parameter is \(2\ell\). Put \(J_\ell=1-\tfrac12e^{-2\ell}\). Integration gives \(p_n=(e^{-\ell}-e^{-2\ell})/(2J_\ell)\) and \(G_n(W)=1-p_n-e^{-2\ell}/(2J_\ell)\to1\). Since \(r\ge2\), \(\ell/n\to\infty\), proving \(\Lambda3\mathrm S\). Thus a genuinely floor-free, strictly D4 prior can satisfy II for every fixed (T) class. This example answers the flag independently of menu selection.
+
+\hd{Decision.} Carry P2, P3 and P4 as existing checks; submit II and its new verifications to council. Record the literal D4 exceptions before choosing a prototype. Full-support consistency uniformly over unrestricted A/B is already false (\texttt{prop:C(c)}); sharp leakage on the smaller class remains open.
+\end{document}
