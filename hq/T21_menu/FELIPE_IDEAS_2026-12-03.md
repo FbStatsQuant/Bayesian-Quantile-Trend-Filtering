@@ -133,3 +133,7 @@ HQ sent the stop to TD, ED, WD, LD and CD, telling each to cancel its subagents,
 - One prior (the "running horse") and its full configuration are fixed **before** any air-data fit. The air-data configuration is pre-registered, as was done for E-19 (O12).
 - Whether the air data satisfy the theorem's assumptions is **not** examined.
 - The horse is chosen from the VS/S results. Once fixed, it is not changed after air-data results are seen.
+
+## ED plan for 12-04 (Felipe, 12-03 night, verbatim, in order; HQ to remind Felipe on 12-04)
+
+1. "Tomorrow we leave all samplers up and running." This covers all the T21 samplers: P1, P2, P3, P4, prior 5 (growing-shape Gamma) and prior 6 (ramp-Pareto).
