@@ -102,6 +102,18 @@ Then Sol rates divergence → merge or fresh-Fable ruling → council → judge.
 | H4 | prototype spec | Engineering → Theory | Theory checks statement-level compliance: a gap list against Theorem I/II |
 | H5 | pilot results | Engineering → Theory → HQ | read-only summary; tracker and report to Felipe |
 
+## 4b. HQ rulings on the E-T21-1 audit (2d7bd2c), 12-03 morning
+
+- **Q4, P4: headline only.** No claim on faster rows at a practical β. That avoids the audit's only type-2 gap. Faster rows are round 2+ (D2).
+- **Q2, soft-floor prototypes (#5, #6): σ fixed only,** until a theorem covers learned σ with a soft floor. This is consistent with "σ fixed first". Learned σ with a soft floor is NOT accepted as a type-1 gap, because no theorem backs it.
+- **Prototype 1, provisionally P2 on raw λ, as in today's code.** Learned σ with raw λ independent of σ is exactly cor:A1L's object, so this is a type-1 gap. Final confirmation comes at H3, after the round-1 judge.
+- **Routed to Theory** (for the merge or council step; the proposers are not interrupted):
+  - **Q1:** raw λ versus ψ = σλ;
+  - **Q5:** whether κ = 1e-4 applies to raw λ or to σ₀λ (a factor of about 7 at σ ≈ 0.14);
+  - **Q3:** P3's default β and its coordinates.
+  Q1 and Q5 bear on D4 (tuning-free). The judge's ruling fixes the product's default.
+- **P4 test-9 row** (KS p = 0.008 with the floor binding, indistinguishable from the WRONG control): Engineering may examine it by reading the code only. Any rerun needs a pilot cost through HQ. P4 is not prototype 1, so this does not block anything.
+
 ## 5. Not in scope now
 
 - Learned-σ theory (later; cor:A1L is the bridge).
