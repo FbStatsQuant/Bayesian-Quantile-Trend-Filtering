@@ -154,3 +154,21 @@ HQ sent the stop to TD, ED, WD, LD and CD, telling each to cancel its subagents,
    - **Before Monday.** ED checks the code and the settings item by item against Brantley (2020): the objective, the solver, the λ-selection criterion and its constants (e.g. the eBIC γ), the grid, convergence, and the treatment of failed fits. ED writes the mapping down with citations. Any departure is either fixed or reported to Felipe.
    - **Missing:** the Brantley PDF is **not** in `literature/`, and neither is the Onizuka PDF. Felipe should add both. They stay local.
 10. "Tuesday we fit our best candidate." **Tuesday 12-08:** ED fits the running horse selected on Saturday on VS and S, at n ∈ {500, 1000, 2000} and τ ∈ {0.05, 0.25, 0.50, 0.75, 0.95}. These are the same cells as the Onizuka (Sunday) and ADMM (Monday) fits, on the same data.
+11. "we repeat the cycle the next 3 days for the air data." **Wed 12-09, Thu 12-10, Fri 12-11:** the same cycle on the air-data simulation.
+    - Wed: Onizuka MCMC Laplace and HS.
+    - Thu: ADMM (Brantley 2020).
+    - Fri: the air-data running horse.
+    - The air-data horse and its full configuration are pre-registered before any air-data fit. It is the Saturday choice, either the same horse as VS/S or a separate one.
+
+| Day | Plan |
+|---|---|
+| Fri 12-04 | All samplers up and running |
+| Sat 12-05 | Small experiments: pick one horse for all, or one for VS/S and one for air |
+| Sun 12-06 | VS/S: Onizuka MCMC Laplace + HS |
+| Mon 12-07 | VS/S: ADMM (Brantley 2020 conformance) |
+| Tue 12-08 | VS/S: our best candidate |
+| Wed 12-09 | Air: Onizuka MCMC Laplace + HS |
+| Thu 12-10 | Air: ADMM |
+| Fri 12-11 | Air: our pre-registered candidate |
+
+**Common settings:** n ∈ {500, 1000, 2000}; τ ∈ {0.05, 0.25, 0.50, 0.75, 0.95}; individual sampler; k = 2. The data are frozen before each cycle, so that all methods fit the same replications.
