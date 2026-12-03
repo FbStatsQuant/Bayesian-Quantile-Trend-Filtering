@@ -269,3 +269,5 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Paper wording points for WD:** l.57 and l.79.
   - **Checks:** C1–C12 for the council.
   - **Blindness note (head's error).** My commit subject f05f486 named Astra's "paper wording point at appendix_assumptions.tex:57", and Fable saw it in git log. Fable reports deriving its own l.57 point independently. The council should treat the l.57 finding as not fully blind. All other content was blind.
+- **APPX-1 Sol: COMPATIBLE.** There is no incompatible verdict in any of the 66 cells. Conflicts: the engineering σ₀ (0.15 against the SF oracle values 0.133); the labels and replacements in the margin table; the primary constants; the supplemental k (0 against 3). The recompute list is C1–C12 plus the distinct derivations. The l.57 blindness caveat is recorded.
+- **APPX-1 merge sent** to the standing Fable proposer: `appendix_design_checks/rounds/R1/MERGE_TASK.md`.
