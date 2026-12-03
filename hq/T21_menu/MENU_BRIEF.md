@@ -14,7 +14,7 @@ Felipe asked HQ to discuss **which priors on λ go on the initial menu** with a 
 1. **σ is fixed first**, because it is simpler. Learned σ (moment condition (M), cor:A1L) comes later.
 2. **A hard floor is acceptable**, but only if the algorithm has a matching implementation that is **invisible or tuning-free** to the user. That means a default derived from n and k, with no knob the user must set. **Also explore** whether the same goal can be met by a prior with **different behaviour and no hard floor**, for example a soft floor where the small-λ mass decays fast enough.
 3. **Sampling comes later.** Engineering designs the sampler once there is a good prior set. Do not drop a prior because it is hard to sample. You may add one line on how λ would be drawn.
-4. **Noise scope** (HQ default unless Felipe objects): keep T-11 v1's general noise assumptions A/B (sec:setting). Flag any prior whose argument needs exact ALD noise.
+4. **Noise scope (Felipe):** keep T-11 v1's general noise assumptions A/B (sec:setting). **Never assume ALD-generated data**; none of our cases or simulations are ALD. A no-floor result may add an explicit, mild tail condition on the noise. Flag it.
 
 ## 3. Read first, in this order
 

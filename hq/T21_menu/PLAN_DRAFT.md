@@ -11,7 +11,7 @@ Find the **key property** the prior on λ needs for posterior contraction in Bay
 - **σ fixed first.** Learned σ is a later extension.
 - **A hard floor is acceptable** only if the algorithm implements it invisibly or tuning-free, with a default from n and k and no user knob. Also explore priors with different behaviour and **no hard floor**.
 - **Sampler design comes after a good prior set exists.** It is Engineering's task. Samplability does not exclude a prior.
-- **Noise scope:** T-11 v1's general noise assumptions A/B (HQ default). Flag anything that needs exact ALD noise or extra tail conditions.
+- **Noise scope (Felipe):** T-11 v1's general noise assumptions A/B. **Never assume the data are ALD-generated**, not even as a remark; none of our cases or simulations are. The ALD is only the working likelihood. A no-floor result may add an explicit, mild tail condition on the noise (for example, one that bounded non-ALD errors satisfy). Flag any such extra condition.
 
 ## Protocol for every round (Felipe, 12-02; OWNER_RULES T23)
 
