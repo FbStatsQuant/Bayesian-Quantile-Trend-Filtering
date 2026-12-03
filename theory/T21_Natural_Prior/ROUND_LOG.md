@@ -329,3 +329,4 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Astra:** 16 RESOLVED, with four minor fix-introduced claims: X2 (r:247, same as F1 and N1), X11 (dagger gap above 0.00014072), X17 ("can depend" on scale), X19 (exact threshold 0.960205999… at τ = .96).
   - **Verdicts:** all three say ready for WD, with small cleanups only.
   - **Next:** the judge.
+- **STOP (Felipe, via HQ).** The APPX-1 R2 judge was cancelled before writing anything. The council reviews are committed at e6c23e8. The restart step is in PAUSE_STATE. Theory is idle.

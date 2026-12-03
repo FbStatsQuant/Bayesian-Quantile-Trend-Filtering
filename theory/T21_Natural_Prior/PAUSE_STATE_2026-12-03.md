@@ -86,3 +86,23 @@ B2's standing Astra is `thread:delegated-task:command%3Amcp%3Abee7945d-1db3-4bda
 - **Engineering's pending reruns.** ED's defensive importance-sampling reruns for P3 and P4 (H02/H03) will be appended to `SIGNOFFS.md` when they are reported.
 - **SF-RP kernel.** ED's SF-RP two-kernel mixture is expected for a statement-level check. Answering it during the pause is allowed; starting a review round is not.
 - **Phase A wording.** The three optional wording points from the close-out sweep (N1–N3) stand unless HQ wants them applied.
+
+## T21-APPX-1: stopped mid-R2 (Felipe: "stop immediately and continue later", via HQ)
+
+**State at the stop.**
+- **R1:** closed. The judge's rulings are `appendix_design_checks/rounds/R1/rulings.md` (X1–X20; "ready for WD after a fixes-only R2").
+- **R2:** done up to and including the council.
+  - Both blind fixes, Sol (COMPATIBLE), the merge, the sweep and the correction pass are finished.
+  - The R2 document is `appendix_design_checks/rounds/R2/merged.tex` (23 pp).
+  - The fixes-only council reviews are committed at **e6c23e8**:
+    - Fable: 20 RESOLVED, with trivial claims F1/F2;
+    - Neon: 20 RESOLVED, with N1, the same r:247 slips;
+    - Astra: 16 RESOLVED, plus four minor fix-introduced claims on X2, X11, X17 and X19.
+  - All three reviewers say the document is ready for WD.
+- **R2 judge:** CANCELLED at the stop. It wrote no output, so no partial rulings file exists.
+
+**Exact restart step.**
+1. Re-run the R2 judge on the committed council reviews (e6c23e8): a fresh Fable on CP at high, with the same brief as the cancelled run. The task text is in this thread's record. It gives the inputs `rounds/R2/merged.tex`, `unification.md`, `MERGE_NOTES.md`, `sweep.md`, `council_{fable,astra,neon}.md` and R1 `rulings.md`.
+   - Output: `rounds/R2/rulings.md`, with exact fixes stated so that they can be applied verbatim.
+2. Run the close-out pass. Apply the judge's exact fixes verbatim, as Phase A did with R3-1, without another round if HQ agrees. Produce the final document at `appendix_design_checks/` root, then run a support sweep on the changed lines.
+3. Hand off to WD through HQ, together with the Notes for WD (W1–W9, as ruled).
