@@ -1,0 +1,135 @@
+# E-T21 SF reading (SF_SPEC.md §6, pre-registered before launch). Post-processing only, base R.
+# Derived from engineering/E_T21_Audit/proto1/proto1_read.R: same split-R-hat and ESS, same thresholds; sigma is fixed in every arm, so
+# sigma leaves the R-hat and ESS checks; comparator health, pairing checks, spread lines and the soft-floor observable are added.
+# Usage: Rscript --vanilla sf_read.R RES_DIRS CPU_CSV [PROTO]
+#   RES_DIRS: one or more folders, comma-separated, holding sf_run.R-format result files (*.rds, any depth): the shared fixed-sigma
+#     comparators (G, P2, G5; lead SF-G's run folder) and the prototype's files.
+#   CPU_CSV: columns file,coreh[,job] (Slurm TotalCPU core-h per result file, file = basename of the .rds; job optional).
+#   PROTO: the prototype arm, "Gg" (default, lead SF-G) or "RP" (lead SF-RP).
+# Block A (data seed 1, 4 chains). PROTO passes a cell iff
+#   (1) MSE(PROTO) <= 1.05 MSE(G), MSE of the posterior mean pooled over the 4 chains; G = Gamma(1, 1e-3) at the same fixed sigma;
+#   (2) split-R-hat <= 1.01 for U = ||D theta||_1, loglik, lambda and the max over the 41 traced theta indices;
+#   (3) pooled ESS (sum over chains) >= 400 for U, loglik, lambda and the theta 5th percentile;
+#   (4) sanity: 4 chains in PROTO and G; finite summaries; every file at sigma_fixed = sigma_or(n); same truth, chain seeds and lambda
+#       starts as G (paired).
+#   Comparator health: if (1)-(4) hold but G's max split-R-hat over U, loglik, lambda, theta exceeds 1.05, the cell is INCONCLUSIVE.
+# PROTO "works well" iff it PASSES all four Block A cells. P2 (all cells) and G5 (S cells) are secondary comparators: ratios reported only.
+# Spread lines: n = 1000, MSE ratio PROTO / G per data seed 1-3 (Blocks A + B); n = 4000, per-chain ratio (paired chains), chains only.
+MSE_TOL <- 1.05; RHAT_MAX <- 1.01; ESS_MIN <- 400; N_CHAIN_A <- 4L; RHAT_COMP_HEALTH <- 1.05
+COMP <- "G"; SECOND <- c("P2", "G5")
+sigma_or <- function(n) { x <- seq_len(n) / n; 0.5 * sqrt(2 / pi) * mean((1 + x^2) / 4) }   # as in sf_run.R
+args <- commandArgs(TRUE); stopifnot(length(args) %in% 2:3)
+dirs <- strsplit(args[1], ",", fixed = TRUE)[[1]]; cpu <- read.csv(args[2], stringsAsFactors = FALSE)
+PROTO <- if (length(args) == 3L) args[3] else "Gg"
+rhat <- function(chs) {                  # BDA3 split-R-hat over a list of chains (each split in half)
+  hs <- unlist(lapply(chs, function(x) { h <- length(x) %/% 2L; list(x[seq_len(h)], x[h + seq_len(h)]) }), recursive = FALSE)
+  n <- length(hs[[1]]); W <- mean(vapply(hs, var, 0)); B <- n * var(vapply(hs, mean, 0))
+  if (!is.finite(W) || W == 0) return(NA_real_); sqrt(((n - 1) / n * W + B / n) / W)
+}
+fs <- unlist(lapply(dirs, list.files, pattern = "[.]rds$", recursive = TRUE, full.names = TRUE))
+stopifnot(length(fs) > 0L, !anyDuplicated(basename(fs)))
+R <- lapply(fs, function(f) {
+  r <- readRDS(f); ch <- cpu$coreh[cpu$file == basename(f)]
+  if (length(ch) != 1L) stop("no core-h for ", basename(f)); r$coreh <- ch; r })
+key <- vapply(R, function(r) paste(r$case, r$arm), "")
+grp <- split(R, key)
+arm_stats <- function(g) {
+  g <- g[order(vapply(g, function(r) as.integer(r$chain), 0L))]
+  ch <- vapply(g, `[[`, 0, "coreh"); getv <- function(f) vapply(g, function(r) as.numeric(r[[f]]), 0)
+  est <- Reduce(`+`, lapply(g, `[[`, "est")) / length(g); truth <- g[[1]]$truth
+  stopifnot(all(vapply(g, function(r) identical(r$truth, truth), NA)))           # same data in every chain
+  tr <- g[[1]]$theta_idx; stopifnot(all(vapply(g, function(r) identical(r$theta_idx, tr), NA)))
+  rth <- vapply(seq_along(tr), function(j) rhat(lapply(g, function(r) r$theta_trace[, j])), 0)
+  essT <- Reduce(`+`, lapply(g, `[[`, "ess_theta"))
+  list(n_ch = length(g), chains = vapply(g, function(r) as.integer(r$chain), 0L), coreh = ch, truth = truth, n = g[[1]]$n,
+       mse = mean((est - truth)^2), mse_ch = getv("mse"), cov = mean(getv("coverage")), width = mean(getv("band_width")),
+       eU = sum(getv("ess_SD_full")), eLL = sum(getv("ess_loglik_full")), eL = sum(getv("ess_lambda_full")),
+       eTm = median(essT), eTp = unname(quantile(essT, .05)),
+       rU = rhat(lapply(g, `[[`, "SD_post")), rLL = rhat(lapply(g, `[[`, "loglik_post")), rL = rhat(lapply(g, `[[`, "lambda_post")),
+       rTh = max(rth), rTh_at = tr[which.max(rth)],
+       q = getv("line_q"), lamt = getv("line_lambda_tilde"), lam = median(unlist(lapply(g, `[[`, "lambda_post"))),
+       sig = getv("sigma_fixed"), sig_const = all(vapply(g, function(r) all(r$sigma_post == r$sigma_fixed), NA)),
+       seeds = getv("chain_seed"), start = getv("lambda_start"), start_used = getv("lambda_start_used"), ell = g[[1]]$ell,
+       below = getv("share_below_ell"), floor = g[[1]]$floor, fshare = getv("floor_share"), relsd = getv("lambda_rel_sd"),
+       acc = getv("acc_post"), delta = getv("delta_final"), rss = getv("peak_rss_mb"), secs = getv("seconds"))
+}
+S <- lapply(grp, arm_stats)
+fmt <- function(x, d = 3) paste(formatC(x, digits = d, format = "g"), collapse = "/")
+show_arm <- function(lab, s) cat(sprintf(paste0(
+  "  %-3s chains %d | core-h %s (sum %.3f) | MSE pooled %.4g (chains %s) | cov %.3f width %.3g [exploratory]\n",
+  "      split-R-hat U %.4f loglik %.4f lambda %.4f theta max %.4f (index %d)\n",
+  "      pooled ESS U %.0f loglik %.0f lambda %.0f theta med %.0f p05 %.0f | theta p05 ESS/core-h %.0f\n",
+  "      sigma fixed %s | lambda start %s (used %s) | q %s | lambda~burn %s | lambda~ %.4g (= %.3f x 2 ell_n; ell_n %.4g) | rel sd %s\n",
+  "      share of lambda draws below ell_n %s | P2 floor share %s | acc %s | delta %s | peak RSS MB %s\n"),
+  lab, s$n_ch, fmt(s$coreh), sum(s$coreh), s$mse, fmt(s$mse_ch, 4), s$cov, s$width,
+  s$rU, s$rLL, s$rL, s$rTh, s$rTh_at,
+  s$eU, s$eLL, s$eL, s$eTm, s$eTp, s$eTp / sum(s$coreh),
+  fmt(s$sig, 6), fmt(s$start), fmt(s$start_used), paste(s$q, collapse = "/"), fmt(s$lamt), s$lam, s$lam / (2 * s$ell), s$ell, fmt(s$relsd),
+  fmt(s$below), if (is.na(s$floor)) "NA" else fmt(s$fshare), fmt(s$acc), fmt(s$delta), fmt(s$rss, 4)))
+mix_checks <- function(s) c(`R-hat` = all(c(s$rU, s$rLL, s$rL, s$rTh) <= RHAT_MAX),
+                            `ESS` = all(c(s$eU, s$eLL, s$eL, s$eTp) >= ESS_MIN))
+finite_ok <- function(s) all(is.finite(unlist(s[c("mse", "rU", "rLL", "rL", "rTh", "eU", "eLL", "eL", "eTp")])))
+sig_ok <- function(s) s$sig_const && all(abs(s$sig - sigma_or(s$n)) <= 1e-12)
+paired <- function(p, g) {               # same data, and the same chain seeds and lambda starts for the chains both arms have
+  cm <- intersect(p$chains, g$chains)
+  identical(p$truth, g$truth) && length(cm) > 0L &&
+    isTRUE(all.equal(p$seeds[match(cm, p$chains)], g$seeds[match(cm, g$chains)])) &&
+    isTRUE(all.equal(p$start[match(cm, p$chains)], g$start[match(cm, g$chains)])) && isTRUE(all.equal(unique(p$sig), unique(g$sig)))
+}
+max_rhat <- function(s) max(c(s$rU, s$rLL, s$rL, s$rTh))
+ratio <- function(k1, k2) if (all(c(k1, k2) %in% names(S))) S[[k1]]$mse / S[[k2]]$mse else NA_real_
+cases <- unique(vapply(R, `[[`, "", "case"))
+cat(sprintf("== Lead SF reading: prototype %s; comparator %s (gating); secondary %s (reported). sigma fixed at sigma_or(n) in every arm.\n",
+            PROTO, COMP, paste(SECOND, collapse = ", ")))
+cat("== Block A (data seed 1, 4 chains per arm): pre-registered rule\n")
+verdA <- c()
+for (cc in sort(cases[grepl("_s1$", cases)])) {
+  cat(sprintf("\n== %s\n", cc)); kG <- paste(cc, COMP); kP <- paste(cc, PROTO)
+  for (k in paste(cc, c(PROTO, COMP, SECOND))) if (k %in% names(S)) show_arm(sub(".* ", "", k), S[[k]])
+  if (!all(c(kG, kP) %in% names(S))) { cat("  (incomplete pair)\n"); verdA[cc] <- "FAIL"; next }
+  g <- S[[kG]]; p <- S[[kP]]
+  j <- c(`1 MSE<=1.05xG` = p$mse <= MSE_TOL * g$mse, `2 R-hat<=1.01` = mix_checks(p)[["R-hat"]], `3 ESS>=400` = mix_checks(p)[["ESS"]],
+         `4 sanity` = p$n_ch == N_CHAIN_A && g$n_ch == N_CHAIN_A && finite_ok(p) && finite_ok(g) && sig_ok(p) && sig_ok(g) && paired(p, g))
+  j[is.na(j)] <- FALSE
+  health <- is.finite(max_rhat(g)) && max_rhat(g) <= RHAT_COMP_HEALTH
+  cat(sprintf("  MSE ratio %s/G %.3f | %s/P2 %.3f%s\n", PROTO, p$mse / g$mse, PROTO, ratio(kP, paste(cc, "P2")),
+              if (grepl("^S_", cc)) sprintf(" | %s/G5 %.3f", PROTO, ratio(kP, paste(cc, "G5"))) else ""))
+  cat(sprintf("  soft-floor observable: share of %s lambda draws below ell_n per chain %s\n", PROTO, fmt(p$below)))
+  cat(sprintf("  %s checks: %s\n", PROTO, paste(sprintf("%s %s", names(j), ifelse(j, "ok", "FAIL")), collapse = " | ")))
+  for (k in paste(cc, c(COMP, SECOND))) if (k %in% names(S)) {
+    m <- mix_checks(S[[k]]); cat(sprintf("  %-3s (no verdict): %s | max split-R-hat %.4f | paired with %s %s\n", sub(".* ", "", k),
+      paste(sprintf("%s %s", names(m), ifelse(m %in% TRUE, "ok", "FAIL")), collapse = " | "), max_rhat(S[[k]]), PROTO,
+      if (paired(p, S[[k]])) "yes" else "NO")) }
+  v <- if (!all(j)) "FAIL" else if (!health) "INCONCLUSIVE (G max split-R-hat > 1.05)" else "PASS"
+  cat(sprintf("  CELL VERDICT (%s): %s\n", PROTO, v)); verdA[cc] <- v
+}
+cat(sprintf("\n== Decision: %s passes %d of %d Block A cells (%d inconclusive) -> %s\n", PROTO, sum(verdA == "PASS"), length(verdA),
+  sum(grepl("^INCONCLUSIVE", verdA)),
+  if (length(verdA) == 4L && all(verdA == "PASS")) paste(PROTO, "WORKS WELL at the fixed oracle sigma (SF_SPEC §6)") else
+  paste(PROTO, "does NOT meet the pre-registered rule")))
+cat("\n== Spread lines (one per cell; no pass/fail)\n")
+for (sgl in c("VS", "S")) {
+  rr <- vapply(1:3, function(s) ratio(paste(sprintf("%s_n1000_s%d", sgl, s), PROTO), paste(sprintf("%s_n1000_s%d", sgl, s), COMP)), 0)
+  r2 <- vapply(1:3, function(s) ratio(paste(sprintf("%s_n1000_s%d", sgl, s), PROTO), paste(sprintf("%s_n1000_s%d", sgl, s), "P2")), 0)
+  cat(sprintf("  %-2s n1000 | %s/G by data seed 1/2/3: %.3f / %.3f / %.3f | min %.3f max %.3f geometric mean %.3f | %s/P2: %.3f / %.3f / %.3f\n",
+    sgl, PROTO, rr[1], rr[2], rr[3], min(rr, na.rm = TRUE), max(rr, na.rm = TRUE), exp(mean(log(rr), na.rm = TRUE)), PROTO, r2[1], r2[2], r2[3]))
+  if (sgl == "S") { r5 <- vapply(1:3, function(s) ratio(paste(sprintf("S_n1000_s%d", s), PROTO), paste(sprintf("S_n1000_s%d", s), "G5")), 0)
+    cat(sprintf("  S  n1000 | %s/G5 by data seed 1/2/3: %.3f / %.3f / %.3f\n", PROTO, r5[1], r5[2], r5[3])) }
+  kP <- paste(sprintf("%s_n4000_s1", sgl), PROTO); kG <- paste(sprintf("%s_n4000_s1", sgl), COMP)
+  if (all(c(kP, kG) %in% names(S))) {
+    cm <- intersect(S[[kP]]$chains, S[[kG]]$chains)
+    pr <- S[[kP]]$mse_ch[match(cm, S[[kP]]$chains)] / S[[kG]]$mse_ch[match(cm, S[[kG]]$chains)]
+    cat(sprintf("  %-2s n4000 | %s/G per paired chain %s: %s | min %.3f max %.3f [across chains only, one data set]\n",
+      sgl, PROTO, paste(cm, collapse = "/"), fmt(pr, 4), min(pr), max(pr)))
+  } else cat(sprintf("  %-2s n4000 | (incomplete pair)\n", sgl))
+}
+cat("\n== Block B (data seeds 2, 3; n = 1000; chains 0-1): per-arm MSE and R-hat (no pass/fail)\n")
+for (cc in sort(cases[!grepl("_s1$", cases)])) for (a in c(PROTO, COMP, SECOND)) { k <- paste(cc, a)
+  if (k %in% names(S)) cat(sprintf("  %-14s %-3s chains %d | MSE pooled %.4g | max split-R-hat %.4f | q %s | lambda~ %.4g | below ell_n %s | core-h %.3f\n",
+    cc, a, S[[k]]$n_ch, S[[k]]$mse, max_rhat(S[[k]]), paste(S[[k]]$q, collapse = "/"), S[[k]]$lam, fmt(S[[k]]$below), sum(S[[k]]$coreh))) }
+cat("\n== Core-h\n")
+arms_all <- vapply(R, `[[`, "", "arm"); ch_all <- vapply(R, `[[`, 0, "coreh")
+for (a in sort(unique(arms_all))) cat(sprintf("  arm %-3s %3d files %.3f core-h\n", a, sum(arms_all == a), sum(ch_all[arms_all == a])))
+if ("job" %in% names(cpu)) { jj <- cpu$job[match(vapply(fs, basename, ""), cpu$file)]
+  for (jb in sort(unique(jj))) cat(sprintf("  job %s %3d files %.3f core-h\n", jb, sum(jj %in% jb), sum(ch_all[jj %in% jb]))) }
+cat(sprintf("  total %.3f core-h over %d result files\n", sum(ch_all), length(R)))
