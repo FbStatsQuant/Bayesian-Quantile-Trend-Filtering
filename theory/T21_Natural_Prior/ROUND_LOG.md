@@ -169,3 +169,6 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **X1.** The convention is t_n ∈ [0, ∞).
   - **D4.** HQ's learned-σ clause is quoted verbatim.
   - **Scope.** The changed line ranges are in unification §4, and they define the R2 council's scope.
+- **R2 pre-council sweep in** (`rounds/R2/sweep.md`; fresh Opus on CW). No mathematical error on any changed line, and no change outside the listed ranges. Each kept NEW result is needed by its X-item.
+  - **Findings:** 3 must-fix (A1 Λ1 hypothesis at l.368; B1 the D4 κ clause cut at l.358; B2 Q5 condition 2 cut at l.674), 1 should-fix (A5 provenance of Prop. 16(f)), 5 nits, 1 observation.
+  - **Decision.** A narrow correction pass by the merger, as in R1 (part of finishing the merge, not a fix round). It is confined to the sweep findings; the observation is not acted on (no X-item).
