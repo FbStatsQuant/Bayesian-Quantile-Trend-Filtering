@@ -31,6 +31,8 @@ The track delivers:
 
 **D4. Definitions, fixed before proofs.**
 - **Tuning-free.** The prior is stated on the unit-scale penalty σ₀λ, or on K(λ). In those units it contains no constant that depends on the noise law or on V*. *(Revised by HQ, 12-03, after Astra's R1 proposal pointed out that the original wording, "its only n-dependence is the floor order", excluded P2, log-uniform and the growing-shape Gamma.)* It may depend on n and k only through explicit, fixed, known functions, such as the n^r scale, the floor order n^{r−1/2}, or a shape like n log(en). This mirrors Large Prior's dimension-dependent deterministic scale. Its default constants are fixed numbers, as κ = 10⁻⁴ is today, and the user never sets them. The floor constant is Theorem 1's c: it cannot be removed, and it is accepted as a fixed default.
+  - **Learned-σ clause (HQ, 12-03, after the R1 judge's flag).** When σ is learned there is no σ₀, so the product states its prior on **raw λ, independent of σ**: the object of cor:A1L, the only form a theorem covers. κ = 10⁻⁴ applies to raw λ. This is a **type-1 gap** (T25), accepted on two conditions: the units of y are fixed by a data-free convention, and the write-up states that the default is not unit-equivariant. A prior on ψ = σλ stays OPEN.
+  - **κ is not a user setting.** In the product κ is a fixed default that the user never sets. T-11's wording "a user constant" (WRITEUP l.226) means a free constant in the theorem. HQ routes it to the v1.1 errata (T22) as a wording item.
 - **Natural.** A standard family, stated on σ₀λ or on K(λ), interpretable as a prior on the amount of smoothing, and conjugate or one-dimensional to sample.
 
 **D5. Menu for round 1 (verification against Theorem I or II).**
