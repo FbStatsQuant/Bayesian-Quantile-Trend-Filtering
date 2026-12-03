@@ -1,0 +1,705 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,float}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Roman{theorem}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pr}{\mathbb{P}}
+\newcommand{\fl}{\underline f}
+\newcommand{\fu}{\overline f}
+\newcommand{\Vb}{\overline V}
+\newcommand{\Vs}{V^*}
+\newcommand{\ts}{\theta^*}
+\newcommand{\us}{u^*}
+\newcommand{\Lh}{\widehat L}
+\newcommand{\Ql}{Q_\lambda}
+\newcommand{\nul}{\nu_\lambda}
+\newcommand{\Nl}{N_\lambda}
+\newcommand{\elln}{\ell_n}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Gam}{\mathrm{Gamma}}
+\newcommand{\IG}{\mathrm{IG}}
+\newcommand{\De}{\Delta_n^2(\theta-\ts)}
+\newcommand{\Qs}{Q_*}
+\newcommand{\at}{a_\tau}
+\newcommand{\dn}{d_n}
+\newcommand{\Pp}{P^\perp}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\vs}{\varsigma}
+\newcommand{\Nt}[2]{N^{[#1]}_{#2}}
+\newcommand{\PROVED}{\textbf{PROVED}}
+\newcommand{\FALSE}{\textbf{FALSE}}
+\newcommand{\COND}{\textbf{COND}}
+\newcommand{\OPEN}{\textbf{OPEN}}
+\newcommand{\EXI}{\textsc{existing}}
+\newcommand{\NEW}{\textsc{new}}
+\newcommand{\LzH}{$\Lambda3\mathrm H$}
+\newcommand{\lab}[1]{\par\smallskip\noindent\emph{Label.} #1\par\smallskip}
+\newcommand{\tl}[1]{\texttt{#1}}
+
+\emergencystretch=3em
+\begin{document}
+\newgeometry{top=0.35in,bottom=0.45in,left=0.5in,right=0.5in}
+\begin{center}{\small T21 \enspace$\cdot$\enspace Track B2 \enspace$\cdot$\enspace Round 1 \enspace$\cdot$\enspace blind proposal (Fable) \enspace$\cdot$\enspace PRE-REVIEW \enspace$\cdot$\enspace 2026-12-03}\\[3pt]
+{\Large A prior on $\psi=\sigma\lambda$ independent of $\sigma$, with $\sigma$ learned:\\ Theorem IV and a unit-equivariant default}\end{center}
+
+\section*{Decision sheet for Felipe (item 7 of the task; one page)}
+
+{\footnotesize\noindent\textbf{Scope.} $\sigma$ is learned, $\sigma\sim\IG(a_\sigma,b_\sigma)$. Noise: Assumptions A and B, plus the moment condition (M) of T-11; the data are never assumed to follow the working likelihood. Truths with $\Vs\le\Vb$ at the working order $k$, $r=k+1\ge2$. Headline rate $n^{-1+1/(2r)}$ only. $\dn=n^{1/(2r)}$, $\elln=\kappa n^{r-1/2}$.
+
+\noindent\textbf{The model.} $\psi=\sigma\lambda\sim G_n$, independent of $\sigma$. Given $(\sigma,\psi)$ the differences $D\theta$ are i.i.d.\ Laplace with rate $\lambda=\psi/\sigma$ and the polynomial part is flat. In words: the trend in units of the scale, $\theta/\sigma$, has the unit-scale prior with penalty $\psi$. The conditions $\Lambda0$ (data-free probability law), $\Lambda1$ (window: $G_n([\elln,\kappa'n^{r-1/2}])\ge e^{-B_1\dn}$) and \LzH\ (no mass below $\elln$) are those of Phase A, now read as conditions on the law of $\psi$.
+
+\smallskip
+\noindent\textbf{Theorem IV (\NEW; Section~\ref{sec:IV}).} Under $\Lambda0$, $\Lambda1$, \LzH\ on $\psi$, for every fixed $H>0$ and $n\ge n_0(H)$, uniformly over laws with A/B and truths with $\Vs\le\Vb$:
+$\E\,\Pi(\De>M\dn/n\mid y)\le C/\dn+\pr(n^{-1}\sum_i\rho_\tau(y_i-\ts_i)>H)$; under (M) the right side is at most $C'/\dn$. This is the form of T-11 \tl{cor:A1L}, with the prior moved from raw $\lambda$ to $\psi$. \textbf{Label: \PROVED, pre-review; \NEW; single-proposer (this proposal) until the merge.} The claim ``Theorem IV holds under A and B alone'' is \FALSE\ (Proposition~\ref{prop:B1psi}; the law of T-11 \tl{prop:B1}).
+
+\smallskip
+\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.82\textwidth}@{}}\toprule
+Step of \tl{thm:AL} & Verdict under $\psi\perp\sigma$ (the ledger, Section~\ref{sec:ledger}). No step fails.\\\midrule
+Convexity in $1/\sigma$ & \textbf{Modified.} T-11's convexity (likelihood scale, fixed raw-penalty prior) is used verbatim after a new bracketing of the scale into at most $Cn$ cells (Lemma~\ref{lem:scale}(b)). The X18 form (absorb $t^m$) is a true inequality but leaves a factor $(s_+/s_-)^m=e^{cn}$: no bound (Remark~\ref{rem:X18}).\\
+Localization of $\sigma$ & \textbf{Modified}, favourably: at $\sigma<s_-$ the raw floor $\elln/\sigma$ is above $\elln$ (Lemma~\ref{lem:sloc}). Same $s_\pm$ as T-11.\\
+Denominator & \textbf{Modified.} Jensen step verbatim, once per bracket prior; Chebyshev's $5/(4x)$ is replaced by Hoeffding's $e^{-8x/5}$, so that the union over the brackets is affordable (Lemma~\ref{lem:hden}).\\
+Localization of $\theta$ & \textbf{Verbatim} (\tl{lem:num}(a)), at unit-scale floor constant $s\kappa/s_+$ at the endpoint $s$ (T-11: $s\kappa$).\\
+Shells & \textbf{Verbatim} (\tl{lem:num}(b),(d)); the sum over the brackets costs a factor at most $Cn$ against $e^{-2x}$, $x\asymp\dn$.\\
+(M) & \textbf{Verbatim.} It enters once, through $\pr(\Qs>Hn)$ in the localization of $\sigma$; it cannot be dropped (Proposition~\ref{prop:B1psi}).\\\bottomrule
+\end{tabular}
+
+\smallskip
+\noindent\textbf{Equivariance (Section~\ref{sec:equi}; \PROVED, elementary).} For every $c>0$: the $\psi$-posterior of $(\theta,\sigma,\psi)$ on the data $cy$ with $\sigma\sim\IG(a_\sigma,cb_\sigma)$ is the image under $(\theta,\sigma,\psi)\mapsto(c\theta,c\sigma,\psi)$ of the posterior on $y$ with $\IG(a_\sigma,b_\sigma)$; $G_n$ and every constant in it are unchanged. Given $\sigma$, the law of $\theta/\sigma$ is the fixed-scale posterior of Theorem~I for the data $y/\sigma$ with prior $G_n$, at every $\sigma$. For raw $\lambda$ the same change of units turns $G_n$ into the law of $c\lambda$ (floor constant $c\kappa$), and for \emph{every} probability law $G_n$, every $y$ and every $c\ne1$ the posterior of $\theta$ is not equivariant. In both models $b_\sigma$ has the units of $y$.
+
+\smallskip
+\noindent\textbf{The default $\kappa$ on $\psi$, and what it means.} $\kappa$ multiplies $n^{r-1/2}$ for $\psi=\sigma\lambda$, the Laplace rate of the differences of $\theta/\sigma$. It is a pure number: Theorem~1's $c$ in unit-scale coordinates, with the learned $\sigma$ in the place of $\sigma_0$, so D4's ``stated on the unit-scale penalty'' has a literal reading with $\sigma$ learned. In raw terms the floor is $\lambda\ge\kappa n^{r-1/2}/\sigma$ and moves with $\sigma$. Theorem~IV holds for every fixed $\kappa>0$; a smaller $\kappa$ gives a later onset. Two candidate numbers (HQ and Felipe decide): \emph{(A)} $\kappa=10^{-4}$ on $\psi$; where $\sigma$ settles near $0.15$ this is a raw floor constant of about $6.7\times10^{-4}$, about $7$ times today's. \emph{(B)} $\kappa=1.5\times10^{-5}$ on $\psi$, which reproduces today's raw floor on the pilot designs ($\kappa_\psi=\sigma\kappa_{\rm raw}$, $\sigma\approx0.15$). If the product switches, I recommend (B), for continuity with the signed-off pilots.
+
+\smallskip
+\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.41\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}@{}}\toprule
+ & Raw $\lambda\perp\sigma$ (today's default) & $\psi=\sigma\lambda\perp\sigma$\\\midrule
+Theorem & \tl{cor:A1L}: \PROVED, \EXI & Theorem~IV: \PROVED, pre-review, \NEW\\
+Floor & $\lambda\ge\kappa n^{r-1/2}$; $\kappa$ has the units of $1/y$; on $cy$ it acts as $c\kappa$ on $y$ (type-1 gap, D4) & $\psi\ge\kappa n^{r-1/2}$; $\kappa$ is a number; the same default in every unit of $y$\\
+Sampler & $\sigma\sim\IG(a_\sigma+\tfrac32n,\ b_\sigma+S_z)$; P2: $\lambda\sim\Gam(a_0+m,\ b_0n^{-r}+\|D\theta\|_1)_{\ge\elln}$ & $\sigma\sim\IG(a_\sigma+\tfrac32n+m,\ b_\sigma+S_z+\psi\|D\theta\|_1)$; P2: $\psi\sim\Gam(a_0+m,\ b_0n^{-r}+\|D\theta\|_1/\sigma)_{\ge\elln}$\\
+Constants & endpoint floor constants $s\kappa$ & $s\kappa/s_+$: a later onset; an artefact of the bracketing\\\bottomrule
+\end{tabular}
+
+\smallskip
+\noindent\textbf{Per-prior labels on $\psi$ (Section~\ref{sec:verif}).} $\Lambda0$, $\Lambda1$, \LzH\ are conditions on the law of a positive variable, so the Phase A masses hold for the same law of $\psi$ (masses: \EXI). For all four the headline rate with $\sigma$ learned under (M) is \textbf{\PROVED, pre-review, \NEW} (it has the standing of Theorem~IV). Window mass on $[\elln,\kappa'n^{r-1/2}]$:
+\emph{P2}, floored $\Gam(a_0,b_0n^{-r})$: $\ge c_1n^{-a_0/2}$, and exactly $1-e^{-3\kappa n^{-1/2}}$ at $a_0=b_0=1$, $\kappa'=4\kappa$.
+\emph{P3}, floored two-level Gamma: $\ge2^{-(a+\alpha)}\{1-(\kappa/\kappa')^\alpha\}$ once $\elln\ge\beta$.
+\emph{P4}, capped $\Gam(s_K,b_K)$ on $K(\psi)$: $\ge\{1-(\kappa/\kappa')^{s_K/r}\}e^{-b_K\kappa^{-1/r}\dn}/\Gamma(s_K+1)$.
+\emph{Log-uniform} on $[\elln,n^r]$: $=\log(\kappa'/\kappa)/\log(\sqrt n/\kappa)$.
+
+\smallskip
+\noindent\textbf{Gap list.} (1) Theorem~IV is new and single-proposer; the check list is Section~\ref{sec:check}. (2) Its constants are worse than those of \tl{cor:A1L} (analysis floor $\kappa s_-/s_+$), and the onset is far above practical $n$; the label is not affected. (3) $b_\sigma$ still has the units of $y$ (the prototype uses $\IG(0.1,0.1)$): exact equivariance needs $b_\sigma$ to scale with the unit; the scale-invariant prior $d\sigma/\sigma$ is not covered. (4) The Gibbs blocks of Section~\ref{sec:sampler} are derived, not implemented; no kernel test and no mixing evidence exist for them. (5) Out of scope and \OPEN: faster rows and soft floors with $\psi\perp\sigma$. (6) The defaults $b_0$, $\beta$, $b_K$ also become pure numbers and would need restating. No code is changed by this proposal.\par}
+
+\restoregeometry
+
+\bigskip
+{\sloppy\noindent\textbf{Status and method.} This is the Fable proposer's blind proposal for Track B2, Round 1, under OWNER\_RULES T23. I did not open the other B2 proposal or anything under \tl{rounds/B1/}. Every T-11 statement was read in the frozen text (\tl{git show} of \tl{theory/T11\_Random\_Lambda/WRITEUP.tex} at commit \tl{cf5d81e}) and is cited by its label; ``as stated'' means as stated there. Phase A is \tl{rounds/R2/merged.tex} with \tl{rounds/R2/rulings.md}. One row of the Engineering audit (\tl{E\_T21\_Audit/AUDIT.md}, row G-$\sigma$) is quoted for the prototype's prior on $\sigma$; no code was read. \EXI\ items keep their T-11 or Phase A label and are not strengthened. \NEW\ items are proved here. Labels are \PROVED, \COND, \OPEN, \FALSE, all pre-review. No R or Python was run; the few numbers are hand arithmetic. No lemma of Madrid Padilla and Chatterjee is used. No code was changed and nothing was committed.\par}
+
+\tableofcontents
+
+\section{Setting, notation, and what is reused}\label{sec:setting}
+
+\paragraph{Data and noise (T-11 \tl{sec:setting}).} Fix $\tau\in(0,1)$, a working order $k\ge1$, $r=k+1\ge2$ and $n>r$. The $y_i$ are independent with distribution functions $F_i$ and $\tau$-quantiles $\ts_i$. $D=D^{(r)}$ is the forward difference matrix, $m=n-r$, $\Vs=n^{r-1}\|D\ts\|_1$, $\Delta_n^2(v)=n^{-1}\sum_i\min\{|v_i|,v_i^2\}$. Assumptions A and B: there are fixed $L,\fl>0$, $\fu<\infty$ with $\fl|z|\le|F_i(\ts_i+z)-F_i(\ts_i)|\le\fu|z|$ for all $n$, $i$, $|z|\le L$. Expectations are under the true law of $y$. \emph{All of this document is in the original coordinates}, as T-11 \tl{sec:pf-learned} is; a rescaled problem is always named as such.
+
+\paragraph{Notation.} $\rho_\tau(u)=u(\tau-\ind\{u<0\})$, $\at=\min(\tau,1-\tau)$, $\dn=n^{1/(2r)}$, $K(\lambda)=n\lambda^{-1/r}$,
+\[
+Q_y(\theta)=\sum_{i=1}^n\rho_\tau(y_i-\theta_i),\qquad \Qs=Q_y(\ts),\qquad \Lh(\delta)=Q_y(\ts+\delta)-\Qs,\qquad \elln=\kappa n^{r-1/2}.
+\]
+$\theta=Nc+Su$ with $N$ an orthonormal basis of $\ker D$ and $DS=I_m$; $\us=D\ts$; $\Pp=I-NN^\top$; $\bar c(u)=N^\top(\ts-Su)$. $\Ql$ is the product Laplace law of $u=D\theta$ with density $(\lambda/2)e^{-\lambda|x|}$ per coordinate, and $\nul$ is the image of $\mathrm{Leb}_r\otimes\Ql$ under $(c,u)\mapsto Nc+Su$; it has Lebesgue density $J_n(\lambda/2)^me^{-\lambda\|D\theta\|_1}$ with $J_n=\sqrt{\det(DD^\top)}\ge1$, a constant free of every parameter (T-11 \tl{sec:setting}, \tl{E:jac}). $V_r$ is the volume of the unit ball of $\R^r$. $\pi$ is the $\IG(a_\sigma,b_\sigma)$ law, with density $b_\sigma^{a_\sigma}\Gamma(a_\sigma)^{-1}\sigma^{-a_\sigma-1}e^{-b_\sigma/\sigma}$.
+
+\paragraph{Two symbols.} The penalty product is $\psi=\sigma\lambda$ throughout. T-11's sampler constant $\psi_\tau=(1-2\tau)/\{\tau(1-\tau)\}$ is written $\varpi_\tau$ here, to keep $\psi$ free. The letter $\sigma_0$ is not used for a scale here; the grid of scales in the proof of Theorem~\ref{thm:IV} is $\vs_0,\dots,\vs_J$.
+
+\paragraph{Numerators.} For $t>0$, $\lambda>0$ and a Borel set $E\subset\R^n$,
+\begin{equation}\label{eq:Nt}
+\Nt t\lambda(E)=\int_Ee^{-t\Lh(\theta-\ts)}\,\nul(d\theta),\qquad Z_t[G](E)=\int G(d\lambda)\,\Nt t\lambda(E)
+\end{equation}
+for a probability law $G$ on $(0,\infty)$. $Z_t[G_n](E)$ is T-11's $Z_t(E)$ (\tl{sec:pf-learned}) for the raw-$\lambda$ prior $G_n$: the numerator at the working scale $1/t$. For every $t,\lambda>0$, by T-11 \tl{E:flat},
+\begin{equation}\label{eq:flat}
+\Nt t\lambda(\R^n)=e^{t\Qs}\int e^{-tQ_y(\theta)}\nul(d\theta)\le e^{t\Qs}\,r!\,V_r\,(t\at)^{-r}<\infty ,
+\end{equation}
+because $\int_{\R^r}e^{-tQ_y(Nc+Su)}dc\le r!V_r(t\at)^{-r}$ for every $u$ and $\Ql$ is a probability measure.
+
+\paragraph{The conditions on the prior (Phase A, Definition~1, \EXI).} They are conditions on a sequence of laws $G_n$ of a positive variable. In Phase A that variable is the unit-scale penalty $\sigma_0\lambda$ at a fixed $\sigma_0$. Here it is $\psi=\sigma\lambda$.
+\begin{description}[leftmargin=1.6em,itemsep=1pt]
+\item[$\Lambda0$] For every $n>r$, $G_n$ is a probability law on $(0,\infty)$ that does not depend on the data.
+\item[$\Lambda1$] There are fixed $\kappa'\ge\kappa$, $B_1\ge0$ and $n_1$ with $G_n([\elln,\kappa'n^{r-1/2}])\ge\exp(-B_1\dn)$ for every $n\ge n_1$.
+\item[\LzH] $G_n((0,\elln))=0$ for every $n>r$.
+\end{description}
+
+\paragraph{The moment condition (T-11 \tl{sec:price}, \EXI).} \textbf{(M)}: there are fixed $H,C_H<\infty$ with $\pr(n^{-1}\Qs>H)\le C_Hn^{-1/(2r)}$ for every $n$. It holds when $\sup_{i,n}\E|y_i-\ts_i|^{1+1/(2r)}<\infty$ (\tl{prop:moment}(a)).
+
+\paragraph{T-11 items used, as stated.} \tl{lem:num} (numerator bounds before normalisation), \tl{lem:stencil} (separated stencils), \tl{lem:bias}(a),(b), the facts \tl{F:coord}, \tl{F:check}, \tl{F:sb}, \tl{E:flat}, \tl{prop:moment}(c), and the convexity step of the proof of \tl{thm:AL} (Step~1). From proofs, with the line named where used: the prior-mass step of the proof of \tl{lem:den}; the Jensen step of the proofs of \tl{lem:jc} and \tl{lem:cden}; Step~4 of the proof of \tl{thm:AL}; the data events of the proof of \tl{prop:B1}. \tl{lem:scaleloc} and \tl{lem:cden} are not used as stated: they are replaced by Lemmas~\ref{lem:sloc} and \ref{lem:hden}, whose proofs follow theirs.
+
+\section{The model}\label{sec:model}
+
+\subsection{The joint prior}
+
+\begin{definition}[the $\psi$-model]\label{def:model}
+Let $G_n$ satisfy $\Lambda0$ and let $a_\sigma,b_\sigma>0$ be fixed.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=1pt]
+\item $\sigma\sim\IG(a_\sigma,b_\sigma)$ and $\psi\sim G_n$ are independent. The raw penalty is $\lambda=\psi/\sigma$.
+\item Given $(\sigma,\psi)$, $\theta$ has the $\sigma$-finite prior measure $\nu_{\psi/\sigma}$: the $m$ coordinates of $D\theta$ are i.i.d.\ Laplace with rate $\psi/\sigma$, and the polynomial coordinates $c=N^\top\theta$ carry Lebesgue measure on $\R^r$, the same for every $(\sigma,\psi)$. Its Lebesgue density is
+\begin{equation}\label{eq:condprior}
+\theta\ \mapsto\ J_n\Bigl(\frac{\psi}{2\sigma}\Bigr)^{m}\exp\Bigl\{-\frac{\psi}{\sigma}\|D\theta\|_1\Bigr\}.
+\end{equation}
+\item Given $(\theta,\sigma)$ the working density of $y$ is $\{\tau(1-\tau)\}^n\sigma^{-n}\exp\{-Q_y(\theta)/\sigma\}$.
+\end{enumerate}
+The \emph{raw-$\lambda$ model} of T-11 \tl{cor:A1L} is the same with \textup{(i)} replaced by: $\sigma\sim\IG(a_\sigma,b_\sigma)$ and $\lambda\sim G_n$ independent; then the measure in \textup{(ii)} is $\nul$ and does not involve $\sigma$.
+\end{definition}
+
+\paragraph{The flat part is a convention, and both conventions are covered.} In (ii) the flat measure is $dc$ at every $\sigma$. The other natural choice is a flat measure for $c/\sigma$, that is $\sigma^{-r}dc$. It multiplies the prior weight of $\sigma$ by $\sigma^{-r}$, and $\sigma^{-r}\pi(d\sigma)$ is proportional to the $\IG(a_\sigma+r,b_\sigma)$ law. So the second convention is the $\psi$-model with $a_\sigma$ replaced by $a_\sigma+r$. Every statement below holds for every fixed $a_\sigma>0$, hence under both.
+
+\subsection{Changes of variables, with every Jacobian}
+
+\begin{lemma}[scale identities]\label{lem:scale}
+\textup{(a)} \emph{(\EXI: T-11, Step~4 of the proof of \tl{thm:AL}.)} For $s,\lambda>0$, under the substitution $\theta=s\vartheta$,
+\[
+\nul(d\theta)=s^{r}\,\nu_{s\lambda}(d\vartheta).
+\]
+\textup{(b)} \emph{(Bracketing; \NEW.)} For $0<\lambda_1\le\lambda\le\lambda_2$, as measures on $\R^n$,
+\[
+\Bigl(\frac{\lambda}{\lambda_2}\Bigr)^{m}\nu_{\lambda_2}\ \le\ \nul\ \le\ \Bigl(\frac{\lambda}{\lambda_1}\Bigr)^{m}\nu_{\lambda_1}.
+\]
+Consequently, for $0<\sigma_a\le\sigma\le\sigma_b$, every $\psi>0$, every $t>0$ and every Borel $E$,
+\begin{equation}\label{eq:bracket}
+\Bigl(\frac{\sigma_a}{\sigma}\Bigr)^{m}\Nt t{\psi/\sigma_a}(E)\ \le\ \Nt t{\psi/\sigma}(E)\ \le\ \Bigl(\frac{\sigma_b}{\sigma}\Bigr)^{m}\Nt t{\psi/\sigma_b}(E).
+\end{equation}
+\textup{(c)} \emph{(\EXI: T-11, proof of \tl{lem:local}.)} Under $\Ql$, $\lambda\|u\|_1\sim\Gam(m,1)$, so $\Ql\{\|u\|_1\ge v\}\le2^me^{-\lambda v/2}$ for $v\ge0$.
+\end{lemma}
+\begin{proof}
+(a) $d\theta=s^nd\vartheta$ and $\|D\theta\|_1=s\|D\vartheta\|_1$, so the density $J_n(\lambda/2)^me^{-\lambda\|D\theta\|_1}d\theta$ becomes $s^{n}J_n(\lambda/2)^me^{-s\lambda\|D\vartheta\|_1}d\vartheta=s^{n-m}J_n(s\lambda/2)^me^{-s\lambda\|D\vartheta\|_1}d\vartheta$, and $n-m=r$.
+
+(b) Compare Lebesgue densities. Since $\lambda\le\lambda_2$, $(\lambda/2)^me^{-\lambda\|D\theta\|_1}\ge(\lambda/2)^me^{-\lambda_2\|D\theta\|_1}=(\lambda/\lambda_2)^m(\lambda_2/2)^me^{-\lambda_2\|D\theta\|_1}$. Since $\lambda\ge\lambda_1$, $(\lambda/2)^me^{-\lambda\|D\theta\|_1}\le(\lambda/\lambda_1)^m(\lambda_1/2)^me^{-\lambda_1\|D\theta\|_1}$. For \eqref{eq:bracket} take $\lambda=\psi/\sigma$, $\lambda_2=\psi/\sigma_a$, $\lambda_1=\psi/\sigma_b$ and integrate the nonnegative function $\ind_Ee^{-t\Lh}$.
+
+(c) The $\lambda|u_j|$ are i.i.d.\ standard exponential, and $\pr(\Gamma\ge w)\le\E e^{\Gamma/2}e^{-w/2}=2^me^{-w/2}$ for $\Gamma\sim\Gam(m,1)$.
+\end{proof}
+
+\paragraph{The list of Jacobians.}
+\begin{enumerate}[label=\textup{(J\arabic*)},leftmargin=2.6em,itemsep=1pt]
+\item $(c,u)\mapsto\theta=Nc+Su$: $d\theta=J_n^{-1}\,dc\,du$, with $J_n=\sqrt{\det(DD^\top)}$ free of $(\sigma,\psi,\lambda)$ (T-11 \tl{E:jac}).
+\item $\psi\mapsto\lambda=\psi/\sigma$ at a fixed $\sigma$: $d\psi=\sigma\,d\lambda$. The law of $\lambda$ given $\sigma$ is $G_n^{\sigma}(B)=G_n(\sigma B)$. If $G_n$ has a density $g$, the density of $\lambda$ given $\sigma$ is $\sigma g(\sigma\lambda)$, and the joint prior density of $(\sigma,\lambda)$ is $\pi(\sigma)\,\sigma g(\sigma\lambda)$: not a product. Under \LzH\ the support of $\lambda$ given $\sigma$ is contained in $[\elln/\sigma,\infty)$.
+\item $\theta\mapsto\vartheta=\theta/\sigma$ (the standardised trend): $d\theta=\sigma^nd\vartheta$, and by Lemma~\ref{lem:scale}(a) with $s=\sigma$, $\lambda=\psi/\sigma$: $\nu_{\psi/\sigma}(d\theta)=\sigma^{r}\nu_\psi(d\vartheta)$. The factor is $\sigma^{n}$ from Lebesgue measure times $\sigma^{-m}$ from the $m$ Laplace normalisers.
+\item A change of units $y\mapsto cy$, with $(\theta,\sigma,\psi)\mapsto(c\theta,c\sigma,\psi)$: $d\theta\,d\sigma$ is multiplied by $c^{n+1}$ (used in Section~\ref{sec:equi}).
+\end{enumerate}
+
+\subsection{The posterior as a mixture}
+
+Let $w(d\sigma)=\pi(d\sigma)\,\sigma^{-n}e^{-\Qs/\sigma}$, as in T-11 \tl{sec:pf-learned}, and for $\sigma>0$ and Borel $E\subset\R^n$ let
+\begin{equation}\label{eq:cZ}
+\cZ_\sigma(E)=\int G_n(d\psi)\,\Nt{1/\sigma}{\psi/\sigma}(E)=Z_{1/\sigma}\bigl[G_n^{\sigma}\bigr](E).
+\end{equation}
+For a probability law $G$ on $(0,\infty)$ and $v\in\R^n$ let $\Pi_1[G](\cdot\mid v)$ be the fixed-scale posterior at unit scale for the data $v$, with prior $G$ for the unit-scale penalty (T-11 \tl{eq:mix}):
+\[
+\Pi_1[G](B\mid v)=\frac{\int G(d\psi)\int_Be^{-Q_v(\vartheta)}\nu_\psi(d\vartheta)}{\mathcal M[G](v)},\qquad \mathcal M[G](v)=\int G(d\psi)\int e^{-Q_v(\vartheta)}\nu_\psi(d\vartheta).
+\]
+
+\begin{lemma}[the $\psi$-posterior]\label{lem:post}
+In the $\psi$-model, for every $y\in\R^n$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+\item The joint posterior of $(\theta,\sigma,\psi)$ is proportional to
+$\pi(d\sigma)\,G_n(d\psi)\,\sigma^{-n}e^{-Q_y(\theta)/\sigma}\,\nu_{\psi/\sigma}(d\theta)$,
+it is proper, and for Borel $E\subset\R^n$, $I\subset(0,\infty)$,
+\begin{equation}\label{eq:ratio}
+\Pi(E\times I\mid y)=\frac{\int_Iw(d\sigma)\,\cZ_\sigma(E)}{\int w(d\sigma)\,\cZ_\sigma(\R^n)}.
+\end{equation}
+\item \emph{Given $\sigma$, the standardised trend has a fixed-scale posterior with the same prior at every $\sigma$:}
+\[
+\Pi(\theta\in E\mid y,\sigma)=\frac{\cZ_\sigma(E)}{\cZ_\sigma(\R^n)}=\Pi_1[G_n]\bigl(E/\sigma\bigm|y/\sigma\bigr).
+\]
+\item The marginal posterior of $\sigma$ is proportional to $\pi(d\sigma)\,\sigma^{-m}\,\mathcal M[G_n](y/\sigma)$.
+\item The marginal posterior of $\theta$ has Lebesgue density proportional to
+\[
+\int G_n(d\psi)\,\psi^{m}\bigl\{b_\sigma+Q_y(\theta)+\psi\|D\theta\|_1\bigr\}^{-(a_\sigma+n+m)}.
+\]
+\end{enumerate}
+In the raw-$\lambda$ model the corresponding statements are: \textup{(a)} with $\nul$ and $G_n(d\lambda)$, so that $\cZ_\sigma(E)$ is replaced by $Z_{1/\sigma}[G_n](E)$ (T-11 \tl{eq:ratioL}); \textup{(b)} $\Pi(\theta\in E\mid y,\sigma)=\Pi_1[G_n^{1/\sigma}](E/\sigma\mid y/\sigma)$, where $G_n^{1/\sigma}$ is the law of $\sigma\lambda$ and moves with $\sigma$ (T-11 \tl{sec:sigma}); \textup{(d)} the density is proportional to $\{b_\sigma+Q_y(\theta)\}^{-(a_\sigma+n)}\int G_n(d\lambda)\lambda^me^{-\lambda\|D\theta\|_1}$.
+\end{lemma}
+\begin{proof}
+(a) The joint density of $(y,\theta,\sigma,\psi)$ is the product of Definition~\ref{def:model}(i) to (iii). Since $Q_y(\theta)=\Qs+\Lh(\theta-\ts)$, $\pi(d\sigma)\sigma^{-n}e^{-Q_y(\theta)/\sigma}=w(d\sigma)e^{-\Lh(\theta-\ts)/\sigma}$, and integrating over $\theta\in E$ and $\psi$ gives $w(d\sigma)\cZ_\sigma(E)$. Properness: by \eqref{eq:flat}, $w(d\sigma)\cZ_\sigma(\R^n)\le\pi(d\sigma)\sigma^{-n}r!V_r(\sigma/\at)^r$, and the inverse-Gamma law has all negative moments, so the total mass is finite for $n\ge r$; it is positive because the integrand is positive.
+
+(b) The first equality is (a). For the second, substitute $\theta=\sigma\vartheta$ (J3): $Q_y(\sigma\vartheta)/\sigma=Q_{y/\sigma}(\vartheta)$ and $\nu_{\psi/\sigma}(d\theta)=\sigma^r\nu_\psi(d\vartheta)$, so
+\begin{equation}\label{eq:cZunit}
+\cZ_\sigma(E)=\sigma^{r}e^{\Qs/\sigma}\int G_n(d\psi)\int_{E/\sigma}e^{-Q_{y/\sigma}(\vartheta)}\nu_\psi(d\vartheta),
+\end{equation}
+and the factor $\sigma^re^{\Qs/\sigma}$ cancels in the ratio.
+
+(c) By (a) and \eqref{eq:cZunit} with $E=\R^n$: $w(d\sigma)\cZ_\sigma(\R^n)=\pi(d\sigma)\sigma^{-n+r}\mathcal M[G_n](y/\sigma)$, and $n-r=m$.
+
+(d) Integrate $\sigma$ out of (a) with the density \eqref{eq:condprior}: $\int_0^\infty\sigma^{-(a_\sigma+n+m)-1}\exp\{-(b_\sigma+Q_y(\theta)+\psi\|D\theta\|_1)/\sigma\}\,d\sigma=\Gamma(a_\sigma+n+m)\{b_\sigma+Q_y(\theta)+\psi\|D\theta\|_1\}^{-(a_\sigma+n+m)}$. The raw-$\lambda$ statements follow in the same way; in (d) the powers of $\sigma$ are $\sigma^{-(a_\sigma+n)-1}$.
+\end{proof}
+
+\subsection{Line-by-line comparison with the raw-\texorpdfstring{$\lambda$}{lambda} model of \texttt{cor:A1L}}
+
+\begin{table}[H]
+\caption{The two models. $U=\|D\theta\|_1$; $g$ is a density of $G_n$ when it has one.}\label{tab:compare}
+\smallskip
+{\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}@{}}\toprule
+ & Raw $\lambda\perp\sigma$ (T-11 \tl{cor:A1L}) & $\psi=\sigma\lambda\perp\sigma$ (this proposal)\\\midrule
+1. Prior on scale and penalty & $\pi(d\sigma)\,G_n(d\lambda)$ & $\pi(d\sigma)\,G_n(d\psi)$; in $(\sigma,\lambda)$: $\pi(d\sigma)\,G_n^\sigma(d\lambda)$, density $\pi(\sigma)\sigma g(\sigma\lambda)$ (J2)\\
+2. Prior of $\theta$ given them & $\nul$; it does not involve $\sigma$ & $\nu_{\psi/\sigma}$; for $\vartheta=\theta/\sigma$: $\sigma^r\nu_\psi$ (J3)\\
+3. Floor & $\lambda\ge\kappa n^{r-1/2}$, deterministic; $\kappa$ has the units of $1/y$ & $\psi\ge\kappa n^{r-1/2}$; $\kappa$ is a number; the raw floor $\kappa n^{r-1/2}/\sigma$ is random\\
+4. Joint posterior $\propto$ & $\pi(d\sigma)\sigma^{-n}e^{-Q_y(\theta)/\sigma}G_n(d\lambda)\nul(d\theta)$ & $\pi(d\sigma)\sigma^{-n}e^{-Q_y(\theta)/\sigma}G_n(d\psi)\nu_{\psi/\sigma}(d\theta)$\\
+5. Numerator at scale $\sigma=1/t$ & $Z_t[G_n](E)$: the mixing law is fixed; convex in $t$ & $\cZ_{1/t}(E)=Z_t[G_n^{1/t}](E)$: the mixing law moves with $t$; equal to $t^m\Phi_E(t)$ with $\Phi_E$ convex (Remark~\ref{rem:X18})\\
+6. $\theta/\sigma$ given $\sigma$ & $\Pi_1[\text{law of }\sigma\lambda](\cdot\mid y/\sigma)$: the prior moves with $\sigma$ & $\Pi_1[G_n](\cdot\mid y/\sigma)$: the same prior at every $\sigma$\\
+7. $\sigma$ given $(\theta,\text{penalty})$ & $\IG(a_\sigma+n,\ b_\sigma+Q_y(\theta))$ & $\IG(a_\sigma+n+m,\ b_\sigma+Q_y(\theta)+\psi U)$\\
+8. Penalty given $(\theta,\sigma)$ & density $\propto g(\lambda)\lambda^me^{-\lambda U}$ & density $\propto g(\psi)\psi^me^{-\psi U/\sigma}$\\
+9. Marginal of $\theta$ & $\{b_\sigma+Q_y(\theta)\}^{-(a_\sigma+n)}\int G_n(d\lambda)\lambda^me^{-\lambda U}$ & $\int G_n(d\psi)\psi^m\{b_\sigma+Q_y(\theta)+\psi U\}^{-(a_\sigma+n+m)}$\\
+10. Under $y\mapsto cy$ & $G_n$ becomes the law of $c\lambda$: floor constant $c\kappa$ (Prop.~\ref{prop:equiraw}) & $G_n$ unchanged (Prop.~\ref{prop:equi})\\
+11. Theorem & \tl{cor:A1L}: \PROVED, \EXI & Theorem~\ref{thm:IV}: \PROVED, pre-review, \NEW\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent Row 7 is with the auxiliary variables $z$ integrated out; the augmented forms are in Section~\ref{sec:sampler}. One exact fact about row 2 is used by intuition only: given $(\sigma,\psi)$, the prior law of $\psi\|D\theta\|_1/\sigma$ is $\Gam(m,1)$ whatever $\sigma$ is (Lemma~\ref{lem:scale}(c)), so the new factor in row 7 carries no prior information about $\sigma$.
+
+\section{The ledger}\label{sec:ledger}
+
+The proof of T-11 \tl{thm:AL}, of which \tl{cor:A1L} is the case at the floor order, has five steps. Table~\ref{tab:ledger} says, for each of them and for the moment condition, what T-11 does, what changes under $\psi\perp\sigma$, and the verdict. ``Verbatim'' means that the T-11 lemma is applied as stated. No step fails.
+
+\begin{table}[H]
+\caption{Ledger of the proof of T-11 \tl{thm:AL} / \tl{cor:A1L} under $\psi\perp\sigma$}\label{tab:ledger}
+\smallskip
+{\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.11\textwidth}@{}}\toprule
+Step (T-11) & What T-11 does (raw $\lambda\perp\sigma$) & Under $\psi\perp\sigma$ & Verdict\\\midrule
+Convexity in $1/\sigma$ (Step~1) & $t\mapsto Z_t[G_n](E)$ is convex, because $G_n\otimes\nul$ does not involve $t$. So the supremum over $\sigma\in[s_-,s_+]$ is at most the sum of the two endpoint values. & The prior measure $G_n(d\psi)\nu_{\psi/\sigma}(d\theta)$ involves $\sigma$, and $t\mapsto\cZ_{1/t}(E)$ is not convex. The X18 form, $\cZ_{1/t}(E)=t^m\Phi_E(t)$ with $\Phi_E$ convex, is correct but gives a bound with the factor $(s_+/s_-)^m$ (Remark~\ref{rem:X18}). \emph{What works:} bracket the scale into $J\le1+2m\log(s_+/s_-)$ cells of ratio $1+1/m$; on each cell the $\psi$-numerator is at most $e$ times the numerator of a raw-$\lambda$ model with a fixed prior $G^{(j)}$ (Lemma~\ref{lem:scale}(b)); T-11's convexity then applies to each $G^{(j)}$, verbatim. & \textbf{Modified} (one new device)\\
+Localization of $\sigma$ (\tl{lem:stencil}, \tl{lem:scaleloc}; Step~3) & On $\{\Qs\le Hn\}\cap\Omega_S$, $\Pi(\sigma\notin[s_-,s_+]\mid y)\le e^{-n}$. The small-scale step uses $\lambda\ge\elln$. & \tl{lem:stencil} is about the data: verbatim. Large scales and ``small scale, large check loss'' use only the flat integral: verbatim. ``Small scale, large penalty'': at $\sigma<s_-\le1$ the raw penalty is $\psi/\sigma\ge\elln/s_-\ge\elln$, so the step holds. The evidence step needs the prior mass of one set at the raw penalties $\psi/\sigma$, $\sigma\in[1,2]$ (Lemma~\ref{lem:sloc}). & \textbf{Modified} (favourable; same $s_\pm$)\\
+Denominator (\tl{lem:cden}; Step~2) & One Jensen bound with one data-free measure serves all scales; its event has probability at least $1-5/(4x)$ (Chebyshev). & The measure moves with $\sigma$. After bracketing, the denominator on cell $j$ is at least $e^{-1}$ times the raw-$\lambda$ denominator for $G^{(j-1)}$, to which the Jensen step applies verbatim. There are $J+1$ events instead of one, so $5/(4x)$ is not enough; the summands are bounded, and Hoeffding gives $e^{-8x/5}$ (Lemma~\ref{lem:hden}). & \textbf{Modified}\\
+Rescaling at the endpoints (Step~4, first part) & At the endpoint $s$ the prior of $s\lambda$ has floor constant $s\kappa$. & At the endpoint $s$ the bracket prior of $s\psi/\vs_j$ has floor constant at least $s\kappa/s_+$. The window ratio becomes $q=(\kappa'/\kappa)(s_+/s_-)$. & \textbf{Modified} (constants only)\\
+Localization of $\theta$ (\tl{lem:num}(a), from \tl{lem:local}) & On one event, for \emph{every} penalty above the floor, $\Nl(K_n^c)$ is negligible. & The bound is per penalty and the event does not involve the prior, so it serves all bracket priors at once. & \textbf{Verbatim}\\
+Shells (\tl{lem:num} (b), (d), from \tl{lem:shell}) & $\E[\Nl(E_a)\ind_{\Omega_N}]\le V_r(2ax)^{r/2}e^{-(\fl/8)ax+2x}$ for every penalty with $K(\lambda)\le Ax$. & As stated, per penalty. Summing over the $J+1\le Cn$ bracket priors multiplies a bound of order $e^{-2x}$, $x\ge c\,\dn$, by $Cn$. & \textbf{Verbatim}\\
+Under-smoothing (\tl{lem:num}(c), (L4a$'$)) & Not triggered at the floor order. & Not triggered: every penalty in every bracket prior has $K\le A_sx_s$. & \textbf{Verbatim} (empty)\\
+(M) (\tl{prop:moment}; Step~5) & Enters once, through $\pr(\Qs>Hn)$ in Step~3. & The same. Without a moment condition the conclusion fails (Proposition~\ref{prop:B1psi}). & \textbf{Verbatim}\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\pagebreak
+\paragraph{Reading.}
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt]
+\item The scale plays two parts under $\psi\perp\sigma$: it is the scale of the likelihood, and it divides the penalty. T-11's convexity handles the first. The bracketing separates the second from it: inside a cell the penalty prior is frozen at the cell's endpoint, at the price of a factor $e^{\pm1}$.
+\item The bracketing needs about $n$ cells, because $\nul$ carries the normaliser $\lambda^m$. A union bound over $n$ events cannot use T-11's Chebyshev bounds of order $1/x$. On the numerator side this does not arise: \tl{lem:num} gives one event per endpoint for all penalties. On the denominator side it does arise and is met by Hoeffding's inequality. This is the only new probability estimate in the proof.
+\item The hard floor on $\psi$ is used in two places: the localization of $\theta$ (as in Theorem~I) and the small-scale step of the localization of $\sigma$. In the second it is stronger than T-11's deterministic floor on raw $\lambda$, not weaker.
+\item The H2 answer of Phase A (Q1; a sketch, unchecked and not claimed there) said that scale localization and a denominator common to all scales still need a new proof. That is confirmed, and both are supplied here. The same answer said that the convexity step survives once a factor $t^m$ is absorbed into the scale weight. That is true as an inequality and insufficient as a reduction (Remark~\ref{rem:X18}).
+\end{enumerate}
+
+\section{Theorem IV}\label{sec:IV}
+
+\subsection{Statement}
+
+\setcounter{theorem}{3}
+\begin{theorem}[a prior on $\psi=\sigma\lambda$ independent of $\sigma$; learned scale, hard floor; \NEW]\label{thm:IV}
+Work in the original coordinates. Fix $\tau\in(0,1)$, $k\ge1$, $r=k+1$, margin constants $(L,\fl,\fu)$, $\Vb<\infty$, $\kappa>0$ and $a_\sigma,b_\sigma>0$. Consider the $\psi$-model of Definition~\ref{def:model}, and let $G_n$, the law of $\psi$, satisfy $\Lambda0$, \LzH\ at the level $\elln=\kappa n^{r-1/2}$, and $\Lambda1$ with constants $(\kappa',B_1,n_1)$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+\item For every fixed $H>0$ there are $M$, $C$ and $n_0$, all depending on $H$, such that for every $n\ge n_0$, every law of $y$ that satisfies A and B with these margin constants, and every truth with $\Vs\le\Vb$,
+\[
+\E\,\Pi\bigl(\De>M\,n^{-1+1/(2r)}\bigm|y\bigr)\ \le\ C\,n^{-1/(2r)}+\pr\bigl(n^{-1}\Qs>H\bigr),
+\]
+and, with $s_\pm=s_\pm(H)$ the constants of T-11 \tl{thm:AL} displayed in \eqref{eq:spm} and $c_0=\min\{1,\at^2/(16(r+1))\}$,
+\[
+\E\,\Pi\bigl(\sigma\notin[s_-,s_+]\bigm|y\bigr)\ \le\ \pr\bigl(n^{-1}\Qs>H\bigr)+2e^{-c_0n}.
+\]
+\item Under \textup{(M)} with constants $(H,C_H)$, and with this $H$ in \textup{(a)}, the first right side is at most $(C+C_H)\,n^{-1/(2r)}$.
+\item If the check losses $\rho_\tau(y_i-\ts_i)$ are uniformly integrable, or uniformly integrable on average, with mean bound $H_0$ as in T-11 \tl{prop:moment}\textup{(c)}, then with $H=H_0+1$ in \textup{(a)}, $\E\,\Pi(\De>Mn^{-1+1/(2r)}\mid y)\to0$.
+\end{enumerate}
+$M$ and $C$ depend only on $(k,\tau,L,\fl,\fu,\Vb,\kappa,\kappa',B_1,H)$; $n_0$ may also depend on $(a_\sigma,b_\sigma,n_1)$. No condition \textup{(L4)} or \textup{(L4a$'$)} is involved.
+\end{theorem}
+\lab{\PROVED, pre-review; \NEW; single-proposer (this proposal) until the merge. The statement has the form of T-11 \tl{cor:A1L}, which is \PROVED, \EXI, for a prior on raw $\lambda$; neither implies the other. The proof is in Section~\ref{sec:pfIV}. It uses T-11 \tl{lem:num} and \tl{lem:stencil} as stated, the convexity step of \tl{thm:AL}, and three new lemmas: Lemma~\ref{lem:scale}(b) (bracketing), Lemma~\ref{lem:sloc} (the scale) and Lemma~\ref{lem:hden} (the denominator with an exponential probability bound). Parts (b) and (c) follow from (a) by the definition of (M) and by \tl{prop:moment}(c), as in \tl{cor:A1L}. Covered examples: Section~\ref{sec:verif}. The claim without a moment condition is \FALSE\ (Proposition~\ref{prop:B1psi}).}
+
+\subsection{Two lemmas}
+
+\begin{lemma}[the posterior scale stays in a fixed compact interval; $\psi$-form of T-11 \tl{lem:scaleloc}; \NEW]\label{lem:sloc}
+Assume A/B and the $\psi$-model with $\Lambda0$ and \LzH. Let $H>0$, let $c_S$ and $\Omega_S$ be as in T-11 \tl{lem:stencil}, and
+\begin{equation}\label{eq:spm}
+s_+=e^{H+6},\qquad s_-=\frac{c_S}{4(H+8+|\log c_S|)} .
+\end{equation}
+Suppose there are a deterministic Borel set $\cG\subset\R^n$ and a Borel set $W\subset(0,\infty)$ with $\|\theta-\ts\|_1\le n$ on $\cG$ and
+\begin{equation}\label{eq:slochyp}
+G_n(W)\cdot\inf\bigl\{\nu_{\psi/\sigma}(\cG):\ \psi\in W,\ \sigma\in[1,2]\bigr\}\ \ge\ e^{-n}.
+\end{equation}
+Then there is $n_0$, depending only on $(r,\tau,\kappa,H,a_\sigma,b_\sigma,L,\fu)$, such that for $n\ge n_0$, on the event $\{\Qs\le Hn\}\cap\Omega_S$,
+\[
+\Pi\bigl(\sigma\notin[s_-,s_+]\bigm|y\bigr)\le e^{-n}.
+\]
+\end{lemma}
+\begin{proof}
+The proof is that of \tl{lem:scaleloc}; the first and the last of its four steps change. Let $\cE(I)=\int_I\pi(d\sigma)\sigma^{-n}\int G_n(d\psi)\int e^{-Q_y(\theta)/\sigma}\nu_{\psi/\sigma}(d\theta)$, so that $\Pi(\sigma\in I\mid y)=\cE(I)/\cE((0,\infty))$ by Lemma~\ref{lem:post}(a). Recall $c_S\le1$, so $s_-<c_S/2\le\frac12$ and $s_+>2$.
+
+\emph{Evidence (changed).} $\rho_\tau$ is $1$-Lipschitz, so $Q_y(\theta)\le\Qs+\|\theta-\ts\|_1\le(H+1)n$ on $\cG$. For $\sigma\in[1,2]$ this gives $e^{-Q_y(\theta)/\sigma}\ge e^{-(H+1)n}$, and $\sigma^{-n}\ge2^{-n}\ge e^{-n}$. Restricting to $\sigma\in[1,2]$, $\psi\in W$, $\theta\in\cG$ and using \eqref{eq:slochyp}, $\cE((0,\infty))\ge\pi([1,2])\,e^{-(H+3)n}$.
+
+\emph{Large scales (verbatim).} By \tl{E:flat}, $\int_{\R^r}e^{-Q_y(Nc+Su)/\sigma}dc\le r!V_r(\sigma/\at)^r$ for every $u$ and $\sigma$, and every $Q_{\psi/\sigma}$ is a probability measure. So $\cE((s_+,\infty))\le r!V_r\at^{-r}s_+^{r-n}$ for $n\ge r$, and $s_+^{-n}e^{(H+3)n}=e^{-3n}$.
+
+\emph{Small scales, large check loss (verbatim).} On $\{\theta:Q_y(\theta)\ge c_Sn\}$, $e^{-Q_y/\sigma}\le e^{-c_Sn/(2\sigma)}e^{-Q_y/(2\sigma)}$, and $\int e^{-Q_y/(2\sigma)}dc\le r!V_r(2\sigma/\at)^r$. The function $\sigma\mapsto\sigma^{-n}e^{-c_Sn/(2\sigma)}$ is increasing on $(0,c_S/2)$, and $\sigma^r\le1$ for $\sigma<s_-$. So this part of $\cE((0,s_-))$ is at most $r!V_r(2/\at)^r\{s_-^{-1}e^{-c_S/(2s_-)}\}^n$. With $v=H+8+|\log c_S|\ge8$: $-\log s_--c_S/(2s_-)+H+3=|\log c_S|+\log(4v)-2v+H+3=\log(4v)-v-5\le-2$.
+
+\emph{Small scales, large penalty term (changed).} Let $\sigma<s_-$ and $\psi\ge\elln$; by \LzH\ this is $G_n$-almost every $\psi$. The raw penalty is $\psi/\sigma\ge\elln/s_-\ge\elln$. By Lemma~\ref{lem:scale}(c), $Q_{\psi/\sigma}\{\|u\|_1\ge c_Sn\}\le2^m\exp\{-c_Sn\psi/(2\sigma)\}\le2^me^{-c_Sn\elln/2}$. With the flat integral as above, the part of $\cE((0,s_-))$ on $\{\theta:\|D\theta\|_1\ge c_Sn\}$ is at most $r!V_r\at^{-r}2^me^{-c_Sn\elln/2}\int\pi(d\sigma)\sigma^{r-n}$. Here $\int\pi(d\sigma)\sigma^{-(n-r)}=b_\sigma^{-(n-r)}\Gamma(a_\sigma+n-r)/\Gamma(a_\sigma)\le e^{Cn\log n}$, while $n\elln=\kappa n^{r+1/2}$.
+
+On $\Omega_S$ every $\theta$ has $Q_y(\theta)\ge c_Sn$ or $\|D\theta\|_1\ge c_Sn$ (\tl{lem:stencil}). Dividing the three bounds by the evidence gives at most $C(e^{-3n}+e^{-2n}+e^{-2n})\le e^{-n}$ for $n\ge n_0$.
+\end{proof}
+\noindent In T-11 the last step holds at every scale because the floor is on raw $\lambda$. Here it holds at the scales where it is needed, $\sigma<s_-$, because there the raw floor $\elln/\sigma$ is higher. At large scales the raw floor is lower, and those scales are removed by the factor $\sigma^{-n}$ alone, as in T-11.
+
+\begin{lemma}[denominator with an exponential probability bound; Hoeffding form of T-11 \tl{lem:cden}; \NEW]\label{lem:hden}
+Assume A and B. Let $G$ be a probability law on $(0,\infty)$ that does not depend on the data. Let $\kappa_0>0$, $\lambda^*>0$, $e_o^2=(\lambda^*)^{-1/r}+\min_{u\in\R^m}\{n^{-1}\|\Pp S(\us-u)\|_2^2+n^{-1}(\lambda^*)^2\|u\|_2^2\}$ with $ne_o^2\ge1$, $x=4ne_o^2$, $q\ge1$, $W'=[\lambda^*/q,\lambda^*]\cap[\kappa_0n^{r-1/2},\infty)$, and $s_->0$. Let $u^\circ$ attain the minimum and let
+\begin{equation}\label{eq:cG}
+\cG=\bigl\{Nc+Su:\ n^{-1/2}\|\Pp S(u-u^\circ)\|_2\le e_o,\ \|c-N^\top(\ts-Su)\|_2\le\sqrt n\,e_o\bigr\}
+\end{equation}
+be the set of the proof of T-11 \tl{lem:den}. For $n\ge n_D(\kappa_0,r)$, the threshold of \tl{lem:den} at the floor constant $\kappa_0$, there is an event $\Omega_Z[G]$ with
+\[
+\pr\bigl(\Omega_Z[G]^c\bigr)\le\exp\{-8x/5\}
+\]
+on which, simultaneously for all $t\in(0,1/s_-]$,
+\[
+Z_t[G](\R^n)\ \ge\ G(W')\,V_r(\sqrt x/2)^r\,e^{-D_0x},\qquad D_0=C_{sb}(1+q)+\tfrac12+\bigl(\tfrac54C_1+1\bigr)/s_- ,
+\]
+where $C_1=\max\{\fu/2,1/L\}$. Moreover $\|\theta-\ts\|_2^2\le\frac54x$ on $\cG$, and $\nul(\cG)\ge v_0:=V_r(\sqrt x/2)^re^{-C_{pr}x}$ for every $\lambda\in W'$, with $C_{pr}=C_{sb}(1+q)+\frac12$.
+\end{lemma}
+\begin{proof}
+The last sentence is the step ``Prior mass, uniformly on $W'$'' of the proof of \tl{lem:den}, with $\kappa$ there equal to $\kappa_0$; that step uses the prior only through the values $\lambda\in W'$, and it is where $n\ge n_D(\kappa_0,r)$ is used. If $G(W')=0$ there is nothing more to prove. Otherwise let $Z_0=\int_{W'}G(d\lambda)\nul(\cG)\ge G(W')v_0$ and let $\bar\nu$ be the probability measure $Z_0^{-1}\ind_{W'}(\lambda)\ind_{\cG}(\theta)G(d\lambda)\nul(d\theta)$, which does not depend on the data. By Jensen's inequality, as in the proofs of \tl{lem:jc} and \tl{lem:cden}, for every $t>0$,
+\[
+Z_t[G](\R^n)\ \ge\ Z_0\int e^{-t\Lh(\theta-\ts)}d\bar\nu\ \ge\ Z_0\,e^{-t\bar L},\qquad \bar L=\int\Lh(\theta-\ts)\,d\bar\nu .
+\]
+Let $\Omega_Z[G]=\{\bar L\le(\frac54C_1+1)x\}$; this is the event of \tl{lem:cden}. On it, $t\bar L\le(\frac54C_1+1)x/s_-$ for all $t\in(0,1/s_-]$, which gives the display.
+
+\emph{The probability (new).} Write $\ell_i(z)=\rho_\tau(Z_i-z)-\rho_\tau(Z_i)$ with $Z_i=y_i-\ts_i$, so $\bar L=\sum_i\bar\ell_i$ with $\bar\ell_i=\int\ell_i(\delta_i)\,d\bar\nu$, $\delta=\theta-\ts$. The $\bar\ell_i$ are independent, because $\bar\ell_i$ depends on the data through $Z_i$ only. The slopes of $\rho_\tau$ lie in $[\tau-1,\tau]$, so for each real $z$ the variable $\ell_i(z)$ takes values in a deterministic interval of length $|z|$ (T-11 \tl{F:check}): $[-\tau z,(1-\tau)z]$ for $z\ge0$ and $[(1-\tau)z,-\tau z]$ for $z<0$. Hence $\bar\ell_i$ takes values in a deterministic interval of length $\beta_i=\int|\delta_i|\,d\bar\nu$, and by the Cauchy--Schwarz inequality $\sum_i\beta_i^2\le\int\|\delta\|_2^2\,d\bar\nu\le\frac54x$. By \tl{F:check} and Tonelli's theorem, $\E\bar L=\int\sum_i\E\ell_i(\delta_i)\,d\bar\nu\le C_1\int\|\delta\|_2^2\,d\bar\nu\le\frac54C_1x$. Hoeffding's inequality for sums of independent bounded variables gives
+\[
+\pr\bigl(\bar L>(\tfrac54C_1+1)x\bigr)\le\pr\bigl(\bar L-\E\bar L>x\bigr)\le\exp\Bigl\{-\frac{2x^2}{\sum_i\beta_i^2}\Bigr\}\le\exp\Bigl\{-\frac{8x}{5}\Bigr\}.\qedhere
+\]
+\end{proof}
+\noindent T-11 uses Chebyshev's inequality here and gets $5/(4x)$, which is enough for one event. The variables were bounded all along; only the inequality is changed.
+
+\subsection{Proof of Theorem IV}\label{sec:pfIV}
+
+Fix $H>0$. Parts (b) and (c) follow from (a): under (M) the last term of (a) is at most $C_Hn^{-1/(2r)}$, and under the hypothesis of (c), \tl{prop:moment}(c) gives $\pr(n^{-1}\Qs>H_0+1)\to0$. So only (a) is proved. ``For large $n$'' means for $n\ge n_0$, with $n_0$ depending only on the quantities listed in the theorem.
+
+\paragraph{Step 0: constants.} Let $c_S$ be the constant of \tl{lem:stencil} and $s_\pm$ those of \eqref{eq:spm}, so $s_-<\frac12$ and $s_+>2$. They depend only on $(r,\tau,L,\fu,H)$. Put $I=[s_-,s_+]$ and
+\[
+\kappa_0=\frac{\kappa}{s_+},\qquad \kappa''=\frac{\kappa'}{s_-},\qquad \lambda^*=\kappa''n^{r-1/2},\qquad q=\frac{\kappa'}{\kappa}\cdot\frac{s_+}{s_-},\qquad W_*=\Bigl[\frac{\lambda^*}q,\lambda^*\Bigr]=\Bigl[\frac{\elln}{s_+},\frac{\kappa'n^{r-1/2}}{s_-}\Bigr].
+\]
+Let $e_o^2$, $x=4ne_o^2$, $u^\circ$ and $\cG$ be as in Lemma~\ref{lem:hden} for this $\lambda^*$. By \tl{lem:bias}(b), exactly as in the proof of \tl{cor:A1}, for large $n$
+\begin{equation}\label{eq:x}
+4\kappa''^{-1/r}\dn\ \le\ x\ \le\ 4C_1''\dn,\qquad C_1''=\kappa''^{-1/r}+C_{bv}\Vb^2\kappa''^{2-1/r},
+\end{equation}
+so $x\ge4$ for large $n$. Let $B=B_1\kappa''^{1/r}$, so that $e^{-B_1\dn}\ge e^{-Bx/4}$, let $D_0$ be as in Lemma~\ref{lem:hden} with this $q$ and $s_-$, and
+\[
+\mathrm{den}_0=V_r(\sqrt x/2)^r\,e^{-(D_0+B/4)x}.
+\]
+For $s\in\{s_-,s_+\}$ put $\kappa_s=s\kappa_0=s\kappa/s_+$, $x_s=\max(1,s^{-2})x$, $A_s=\max\{r,2,c_{op}^{1/r},(q/s)^{1/r}/4\}$,
+\[
+M_s=\max\Bigl\{\frac{256(r+1)}{(s\fl)^2},\ \frac{512\,c_{op}^{1/r}}{(s\fl)^2},\ \bigl(C_f(s\fl)A_s^{2r}\bigr)^{\frac1{2r-1}},\ \frac{16(D_0+2+r)}{s\fl}\Bigr\},
+\]
+with $C_f(f)=4c_F^2(512/f^2)^{2r-1}$, $m_0=m_0(s)=M_s(1+B)$ and $M_\circ=4\max_s\max(s^2,1/s)M_s$. These are the constants of the proof of \tl{thm:AL}, with its $A$ equal to $q^{1/r}/4$ as in the proof of \tl{cor:A1L}. Let
+\[
+E=\{\theta:\De>M_\circ(1+B)e_o^2\}.
+\]
+By \eqref{eq:x}, $M_\circ(1+B)e_o^2\le M\,\dn/n$ with $M=M_\circ(1+B)C_1''$, so $\{\De>M\dn/n\}\subset E$ and it suffices to bound $\E\,\Pi(E\mid y)$.
+
+\paragraph{Step 1: bracketing the scale, then two likelihood scales.} Let $J=\lceil\log(s_+/s_-)/\log(1+1/m)\rceil$ and $\vs_j=\min\{s_-(1+1/m)^j,s_+\}$ for $j=0,\dots,J$. Then $\vs_0=s_-$, $\vs_J=s_+$, $\vs_{j-1}\le\vs_j\le(1+1/m)\vs_{j-1}$, and $J\le1+2m\log(s_+/s_-)$ because $\log(1+1/m)\ge1/(2m)$. Let $\mathcal C_1=[\vs_0,\vs_1]$ and $\mathcal C_j=(\vs_{j-1},\vs_j]$ for $2\le j\le J$; these cells partition $I$, because $\vs_{j-1}<\vs_j$ for every $j\le J$ by the choice of $J$. For $j=0,\dots,J$ let
+\[
+G^{(j)}=\text{the law of }\psi/\vs_j\text{ under }\psi\sim G_n .
+\]
+Each $G^{(j)}$ is a probability law on $(0,\infty)$ that does not depend on the data. By \LzH\ it is supported in $[\elln/\vs_j,\infty)\subset[\kappa_0n^{r-1/2},\infty)$. If $\psi\in[\elln,\kappa'n^{r-1/2}]$ then $\psi/\vs_j\in W_*$, so by $\Lambda1$, for $n\ge n_1$,
+\begin{equation}\label{eq:Gjwin}
+G^{(j)}(W_*)\ \ge\ G_n\bigl([\elln,\kappa'n^{r-1/2}]\bigr)\ \ge\ e^{-B_1\dn}\ \ge\ e^{-Bx/4}\qquad(j=0,\dots,J).
+\end{equation}
+Let $\sigma\in\mathcal C_j$. By \eqref{eq:bracket} with $(\sigma_a,\sigma_b)=(\vs_{j-1},\vs_j)$ and $t=1/\sigma$, integrated over $G_n(d\psi)$, and by $(1+1/m)^m\le e$,
+\begin{equation}\label{eq:cell}
+\begin{aligned}
+\cZ_\sigma(E)&\le\Bigl(\frac{\vs_j}{\sigma}\Bigr)^mZ_{1/\sigma}[G^{(j)}](E)\le e\,Z_{1/\sigma}[G^{(j)}](E),\\
+\cZ_\sigma(\R^n)&\ge\Bigl(\frac{\vs_{j-1}}{\sigma}\Bigr)^mZ_{1/\sigma}[G^{(j-1)}](\R^n)\ge e^{-1}Z_{1/\sigma}[G^{(j-1)}](\R^n).
+\end{aligned}
+\end{equation}
+Now fix $j$. For each $\theta$, $t\mapsto e^{-t\Lh(\theta-\ts)}$ is convex, and the measure $G^{(j)}(d\lambda)\nul(d\theta)$ does not involve $t$. So $t\mapsto Z_t[G^{(j)}](E)$ is convex, and it is finite on $(0,\infty)$ by \eqref{eq:flat}. This is Step~1 of the proof of \tl{thm:AL}, applied to the raw-$\lambda$ prior $G^{(j)}$. Since $1/\sigma\in[1/s_+,1/s_-]$ for $\sigma\in I$,
+\begin{equation}\label{eq:convex}
+Z_{1/\sigma}[G^{(j)}](E)\ \le\ Z_{1/s_-}[G^{(j)}](E)+Z_{1/s_+}[G^{(j)}](E)\qquad(\sigma\in I).
+\end{equation}
+Put
+\[
+\mathcal N=\sum_{s\in\{s_-,s_+\}}\ \sum_{j=1}^{J}Z_{1/s}[G^{(j)}](E),\qquad \mathcal D=\min_{0\le j\le J-1}\ \inf_{0<t\le1/s_-}Z_t[G^{(j)}](\R^n).
+\]
+By \eqref{eq:cell} and \eqref{eq:convex}, $\int_Iw(d\sigma)\cZ_\sigma(E)=\sum_j\int_{\mathcal C_j}w(d\sigma)\cZ_\sigma(E)\le e\,w(I)\,\mathcal N$ and $\int_Iw(d\sigma)\cZ_\sigma(\R^n)\ge e^{-1}w(I)\,\mathcal D$, and $0<w(I)<\infty$. By \eqref{eq:ratio},
+\begin{equation}\label{eq:step1}
+\Pi(E\mid y)\ \le\ \frac{\int_Iw(d\sigma)\cZ_\sigma(E)}{\int_Iw(d\sigma)\cZ_\sigma(\R^n)}+\Pi(\sigma\notin I\mid y)\ \le\ e^{2}\,\frac{\mathcal N}{\mathcal D}+\Pi(\sigma\notin I\mid y)\qquad\text{whenever }\mathcal D>0 .
+\end{equation}
+No supremum over a data-dependent scale remains: $\mathcal N$ and $\mathcal D$ involve the two scales $s_\pm$ and the $J+1$ data-free priors $G^{(j)}$.
+
+\paragraph{Step 2: the denominators.} Apply Lemma~\ref{lem:hden} to each $G^{(j)}$, $0\le j\le J$, with $(\kappa_0,\lambda^*,q,s_-)$ of Step~0. Its window is $W'=W_*\cap[\kappa_0n^{r-1/2},\infty)=W_*$. Let $\Omega_Z^*=\bigcap_{j=0}^{J}\Omega_Z[G^{(j)}]$. Then
+\[
+\pr\bigl((\Omega_Z^*)^c\bigr)\le(J+1)\,e^{-8x/5},
+\]
+and on $\Omega_Z^*$, by \eqref{eq:Gjwin}, $\mathcal D\ge e^{-Bx/4}V_r(\sqrt x/2)^re^{-D_0x}=\mathrm{den}_0$.
+
+\paragraph{Step 3: the scale.} Apply Lemma~\ref{lem:sloc} with the set $\cG$ of \eqref{eq:cG} and $W=[\elln,\kappa'n^{r-1/2}]$. For $\psi\in W$ and $\sigma\in[1,2]$, $\psi/\sigma\in[\elln/2,\kappa'n^{r-1/2}]\subset W_*$, because $s_+>2$ and $s_-<1$; so $\nu_{\psi/\sigma}(\cG)\ge v_0\ge V_re^{-C_{pr}x}$ by Lemma~\ref{lem:hden}. On $\cG$, $\|\theta-\ts\|_1\le\sqrt n\,(\frac54x)^{1/2}\le n$ for large $n$. By $\Lambda1$ and \eqref{eq:x}, the left side of \eqref{eq:slochyp} is at least $V_re^{-(C_{pr}+B/4)x}\ge e^{-n}$ for large $n$. Hence, with \tl{lem:stencil},
+\begin{equation}\label{eq:step3}
+\E\,\Pi(\sigma\notin I\mid y)\le\pr(\Qs>Hn)+e^{-\at^2n/(16(r+1))}+e^{-n}.
+\end{equation}
+This is the second display of (a).
+
+\paragraph{Step 4: the two endpoint numerators.} Fix $s\in\{s_-,s_+\}$ and $j\in\{1,\dots,J\}$, and substitute $\theta=s\theta'$. As in Step~4 of the proof of \tl{thm:AL}, $\Lh(\delta)/s$ is the check-loss difference $\Lh^{(s)}(\theta'-\ts/s)$ of the data $y/s$, and $\nul(d\theta)=s^r\nu_{s\lambda}(d\theta')$ (Lemma~\ref{lem:scale}(a)). Hence
+\begin{equation}\label{eq:resc}
+Z_{1/s}[G^{(j)}](E)=s^r\int G^{(j,s)}(d\lambda')\,N^{(s)}_{\lambda'}(E/s),
+\end{equation}
+where $G^{(j,s)}$ is the law of $\lambda'=s\psi/\vs_j$ and $N^{(s)}_{\lambda'}$ is the unit-scale numerator for the data $y/s$. The rescaled problem satisfies A/B with constants $(L/s,s\fl,s\fu)$ and has truth $\ts/s$ with $\mathrm{TV}^{(r)}\le\Vb/s$ (T-11 \tl{sec:sigma}). Every $G^{(j,s)}$ is supported in $[(s/\vs_j)\elln,\infty)\subset[\kappa_sn^{r-1/2},\infty)$.
+
+\emph{One event for all bracket priors.} Apply \tl{lem:num} to the rescaled problem, once, with floor constant $\kappa_s$, with $x_s$, $A_s$, $m_0$ and the vector $u^\circ/s$, and, to meet its hypothesis on the prior, with the point mass at $\kappa_sn^{r-1/2}$, which satisfies (L1) and (L3) at that floor constant. Its hypotheses hold:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item \tl{eq:Hx} for the rescaled truth with $x_s$. By the choice of $u^\circ$, $\|\Pp S(\us-u^\circ)\|_2\le\sqrt n\,e_o=\sqrt x/2$, $\lambda^*\|u^\circ\|_2\le\sqrt x/2$ and $1/\lambda^*\le e_o^{2r}=(x/(4n))^r$. So $\|\Pp S(\us-u^\circ)\|_2/s\le\sqrt x/(2s)\le\sqrt{x_s}/2$ and $\|u^\circ\|_2/s\le\sqrt x/(2s\lambda^*)\le(\sqrt{x_s}/2)(x_s/(4n))^r$, as in the proof of \tl{thm:AL}.
+\item $x_s\ge x\ge4$; $A_s\ge\max\{r,2,c_{op}^{1/r}\}$; $m_0\ge M_s$, which is at least the maximum required by \tl{lem:num} at the margin $s\fl$; and $m_0x_s\le C_x'n^{1/(2r)}\log n$ with $C_x'=4M_s(1+B)\max(1,s^{-2})C_1''$, by \eqref{eq:x}.
+\end{itemize}
+The lemma gives, for large $n$, an event $\Omega_N^{(s)}$ with $\pr((\Omega_N^{(s)})^c)\le C_N/x_s$ and its parts (a), (b), (d). These three parts are statements about the measures $N^{(s)}_{\lambda'}$ for individual penalties $\lambda'$; they do not mention the prior. So they can be used for every $G^{(j,s)}$ with this one event. (In the proof of \tl{lem:num} the event is $\Omega_G\cap\Omega_o$, built from the data, the floor constant and $(x_s,m_0)$; $\Omega_u$ is omitted because $K(\kappa_sn^{r-1/2})\le A_sx_s$, shown next.)
+
+\emph{No under-smoothing penalty.} For $\lambda'\ge\kappa_sn^{r-1/2}$, $K(\lambda')\le\kappa_s^{-1/r}\dn=(s_+/(s\kappa))^{1/r}\dn$. And $A_sx_s\ge\frac14(q/s)^{1/r}x\ge(q/s)^{1/r}\kappa''^{-1/r}\dn=(s_+/(s\kappa))^{1/r}\dn$ by \eqref{eq:x}. So $K(\lambda')\le A_sx_s$ for every $\lambda'$ in the support of every $G^{(j,s)}$: part (b) of \tl{lem:num} applies to all of them, and part (c) and \textup{(L4a$'$)} are not needed.
+
+\emph{The event $E$.} Since $\min\{|sz|,(sz)^2\}\le\max(s,s^2)\min\{|z|,z^2\}$, $\Delta_n^2(\delta)\le\max(s,s^2)\Delta_n^2(\delta/s)$. On $E$, $\De>M_\circ(1+B)x/(4n)\ge\max(s^2,1/s)m_0x/n$, and $\max(s^2,1/s)/\max(s,s^2)=\max(1,s^{-2})$. So $E/s\subset\{\Delta_n^2(\delta')>m_0x_s/n\}$, which \tl{lem:num}(d) covers by $K_n^c$ and the shells $E_{2^im_0}$, $i\ge0$, of the rescaled problem.
+
+\emph{Outside $K_n$.} By \tl{lem:num}(a), on $\Omega_N^{(s)}$, for every $\lambda'\ge\kappa_sn^{r-1/2}$, $N^{(s)}_{\lambda'}(K_n^c)\le R_n^{(s)}:=r!V_r\{(2\sqrt n\rho_n/\alpha_n)^re^{-\alpha_n/2}+(\sqrt n\rho_n)^re^{-n/4}\}$ with $\alpha_n=(s\fl/4)n\rho_n^2$ and $\rho_n^2=n^{-(2r-1)/(2r+1)}\log n$. So on $\Omega_N^{(s)}$,
+\[
+\frac{e^2}{\mathrm{den}_0}\sum_{j=1}^Js^r\int G^{(j,s)}(d\lambda')N^{(s)}_{\lambda'}(K_n^c)\le\frac{e^2Js^rR_n^{(s)}}{\mathrm{den}_0}\le C\,n^{r+1}\exp\Bigl\{-\frac{s\fl}8n\rho_n^2+\Bigl(D_0+\frac B4\Bigr)x\Bigr\}\le\frac1x
+\]
+for large $n$, because $J\le1+2n\log(s_+/s_-)$, $x\le4C_1''\dn$ and $\dn=o(n\rho_n^2)$ ($\frac1{2r}<\frac2{2r+1}$).
+
+\emph{Shells.} By \tl{lem:num}(b) with $a=2^im_0$, $x\le x_s$, and the fourth term of $M_s$, which gives $D_0+B/4+2\le(s\fl/16)m_0$: for every $\lambda'$ with $K(\lambda')\le A_sx_s$,
+\begin{align*}
+\frac{s^r}{\mathrm{den}_0}\sum_{i\ge0}\E\bigl[N^{(s)}_{\lambda'}(E_{2^im_0})\ind_{\Omega_N^{(s)}}\bigr]&\le s^r\sum_{i\ge0}\Bigl(2^{i+3}m_0\frac{x_s}{x}\Bigr)^{r/2}e^{-(s\fl/16)2^im_0x_s}\\
+&\le2s^r\Bigl(8m_0\frac{x_s}x\Bigr)^{r/2}e^{-(s\fl/16)m_0x_s}\ \le\ C_{sh}\,e^{-2x}.
+\end{align*}
+Here $(s\fl/16)m_0\ge r+2$ makes the ratio of consecutive terms at most $2^{r/2}e^{-r}\le\frac12$; $x_s/x=\max(1,s^{-2})$; and $e^{-(s\fl/16)m_0x_s}\le e^{-(s\fl/32)m_0}e^{-(s\fl/32)m_0x}\le e^{-(s\fl/32)m_0}e^{-2x}$, with $\sup_{v>0}v^{r/2}e^{-(s\fl/32)v}<\infty$. The bound is uniform in $\lambda'$ and does not depend on $j$ or on $B$. Integrate over $G^{(j,s)}(d\lambda')$ by Tonelli's theorem, which is allowed because $G^{(j,s)}$ is data-free, and sum over $j$:
+\[
+\frac{e^2}{\mathrm{den}_0}\sum_{j=1}^Js^r\int G^{(j,s)}(d\lambda')\sum_{i\ge0}\E\bigl[N^{(s)}_{\lambda'}(E_{2^im_0})\ind_{\Omega_N^{(s)}}\bigr]\le e^2J\,C_{sh}\,e^{-2x}\le\frac1x
+\]
+for large $n$, because $J\le1+2n\log(s_+/s_-)$ and $x\ge4\kappa''^{-1/r}n^{1/(2r)}$.
+
+\paragraph{Step 5: conclusion.} Let $\Omega=\Omega_Z^*\cap\Omega_N^{(s_-)}\cap\Omega_N^{(s_+)}$. On $\Omega$, by \eqref{eq:step1} and Step~2, $\Pi(E\mid y)\le e^2\mathcal N/\mathrm{den}_0+\Pi(\sigma\notin I\mid y)$, and by \eqref{eq:resc} and the covering of $E/s$, $\mathcal N$ is at most the sum over $s$ and $j$ of the two parts bounded in Step~4. Taking expectations, with \eqref{eq:step3},
+\[
+\E\,\Pi(E\mid y)\le(J+1)e^{-8x/5}+\sum_{s}\frac{C_N}{x_s}+\frac4x+\pr(\Qs>Hn)+e^{-\at^2n/(16(r+1))}+e^{-n}\le\frac{C_\circ}{x}+\pr\bigl(n^{-1}\Qs>H\bigr)
+\]
+for large $n$. By \eqref{eq:x}, $C_\circ/x\le\frac14C_\circ\kappa''^{1/r}n^{-1/(2r)}$, which is (a) with $C=\frac14C_\circ\kappa''^{1/r}$. \qed
+
+\subsection{Remarks on the proof}
+
+\begin{remark}[the X18 sketch: a true inequality that does not give the theorem]\label{rem:X18}
+Phase A (\tl{rounds/R2/merged.tex}, Q1; unchecked and not claimed there) notes that, with $t=1/\sigma$,
+\[
+\cZ_{1/t}(E)=t^{m}\,\Phi_E(t),\qquad \Phi_E(t)=\int G_n(d\psi)\Bigl(\frac\psi2\Bigr)^{m}J_n\int_Ee^{-t\{\Lh(\theta-\ts)+\psi\|D\theta\|_1\}}\,d\theta ,
+\]
+and that $\Phi_E$ is convex. Both are correct: the identity is \eqref{eq:condprior} in \eqref{eq:cZ}, and $\Phi_E$ is an integral of functions $t\mapsto e^{-tA}$ against a measure free of $t$; it is finite on $(0,\infty)$ by \eqref{eq:flat}. So $\sup_{\sigma\in I}\sigma^m\cZ_\sigma(E)\le s_-^m\cZ_{s_-}(E)+s_+^m\cZ_{s_+}(E)$. \emph{(\PROVED; two lines.)} To use this in \eqref{eq:ratio} the weight must be $w(d\sigma)\sigma^{-m}$ in the numerator and in the denominator, and the resulting bound is
+\[
+\Pi(E\times I\mid y)\ \le\ \frac{s_-^m\,\cZ_{s_-}(E)+s_+^m\,\cZ_{s_+}(E)}{\inf_{\sigma\in I}\sigma^m\,\cZ_\sigma(\R^n)} .
+\]
+The powers of $\sigma$ no longer cancel. The denominator is at most $s_-^m\cZ_{s_-}(\R^n)$, so the second term is at least $(s_+/s_-)^m\cZ_{s_+}(E)/\cZ_{s_-}(\R^n)$, and $(s_+/s_-)^m=e^{m\log(s_+/s_-)}$ with $s_+/s_-$ a fixed number above one. The bounds available for the other factors are of order $e^{\pm Cx}$ with $x\asymp n^{1/(2r)}$. So over a scale interval of fixed ratio this route gives no bound. Nor can the interval be shrunk to a ratio $1+O(x/m)$, which is what the route would need: given $(\theta,\psi)$ the law of $\sigma$ is inverse-Gamma with shape $a_\sigma+n+m$ (Lemma~\ref{lem:post}), whose relative spread is of order $n^{-1/2}$, far above $x/m\asymp n^{-1+1/(2r)}$. I do not claim that the displayed ratio is large, only that nothing here bounds it. The proof of Theorem~\ref{thm:IV} uses the identity differently: the factor $t^m$ is controlled on cells of ratio $1+1/m$, where it is at most $e$, and the convexity that is used is T-11's, in the likelihood scale alone.
+\end{remark}
+
+\begin{remark}[the constants, and what would improve them]\label{rem:const}
+Compared with the proof of \tl{cor:A1L}: the unit-scale floor constants at the endpoints are $s\kappa/s_+$ instead of $s\kappa$; the window ratio is $q=(\kappa'/\kappa)(s_+/s_-)$ instead of $\kappa'/\kappa$; the comparison penalty is $\kappa'n^{r-1/2}/s_-$. So $M$, $C$ and $n_0$ are worse, by powers of $s_+/s_-$, where $s_+=e^{H+6}$ and $s_-$ is small (T-11 computes that $s_-$ is at most about $3.7\times10^{-7}$ at $k=2$, $\tau=\frac12$, $\fu=1$, $H=2$). T-11 already notes that the onset of \tl{cor:A1L} is far above practical $n$; here it is later still. These are artefacts of the proof: inside the cell $\mathcal C_j$ the true penalty scale is $\vs_j$, but the convexity step \eqref{eq:convex} moves the likelihood scale to $s_\pm$ while the prior stays at $\vs_j$, and the mismatch $s/\vs_j\in[s_-/s_+,s_+/s_-]$ enters every constant. Applying the convexity cell by cell would keep the two scales within a factor $1+1/m$ and give floor constants essentially equal to $\kappa$. It would need the events of \tl{lem:num} at $J+1$ scales at once, hence exponential bounds on $\pr(\Omega_G^c)$ and $\pr(\Omega_o^c)$, which T-11 does not have (they are Chebyshev bounds of order $1/x$). Not attempted. The label of Theorem~\ref{thm:IV} does not depend on it.
+\end{remark}
+
+\begin{remark}[what the proof does not use]\label{rem:notused}
+It does not use a density for $G_n$, any regularity of $G_n$ under rescaling, or any relation between $G_n$ and $\pi$ beyond independence. The point mass $G_n=\delta_{cn^{r-1/2}}$ is covered, with $\kappa=\kappa'=c$ and $B_1=0$: this is the rule $\lambda=cn^{r-1/2}/\sigma$, the unit-equivariant form of the deterministic rule of the paper's Theorem~1, with $\sigma$ learned. The inverse-Gamma form of $\pi$ is used in Lemma~\ref{lem:sloc} only, through $\pi([1,2])>0$ and $\int\pi(d\sigma)\sigma^{-(n-r)}\le e^{Cn\log n}$.
+\end{remark}
+
+\subsection{The moment condition cannot be dropped}
+
+\begin{proposition}[a learned scale with $\psi\perp\sigma$ under A and B alone: inconsistency above every floor; \NEW, adapted from T-11 \tl{prop:B1}]\label{prop:B1psi}
+Let $r\ge2$, $\tau\in(0,1)$, $\kappa>0$, $\ts=0$, and let the $y_i$ be i.i.d.\ with the law of T-11 \tl{prop:B1} (uniform on $[-\tau,1-\tau]$ with probability $\frac12$, equal to $-2X$ with probability $\tau/2$ and to $2X$ with probability $(1-\tau)/2$, where $\pr(X>t)=t^{-1/8}$ for $t\ge1$). A and B hold with $L=\at$, $\fl=\fu=\frac12$. In the $\psi$-model, uniformly over all data-free laws $G_n$ on $[\kappa n^{r-1/2},\infty)$,
+\[
+\E\,\Pi(\sigma\le n^2\mid y)\to0\qquad\text{and}\qquad\E\,\Pi\bigl(\Delta_n^2(\theta-\ts)\le1\bigm|y\bigr)\to0 .
+\]
+The same holds for the triangular array in which $X$ is replaced by $\min(X,n^{24}/4)$ in the $n$th experiment.
+\end{proposition}
+\begin{proof}
+This is the proof of \tl{prop:B1} with two steps changed. Its data event $\Omega_1$ and the alternative \tl{eq:forced} concern the data only: on $\Omega_1$, $\max_i|y_i|\le n^{24}$ and every $\theta$ has $Q_y(\theta)\ge c_1n^4$ or $\|D\theta\|_1\ge n^4/4$, with $c_1=\at2^{-(r+2)}$, and $\pr(\Omega_1^c)\to0$. Let $\cE$ be as in the proof of Lemma~\ref{lem:sloc}.
+
+\emph{Evidence (changed).} Let $\cG_1=\{Nc+Su:\|c-\bar c(u)\|_2\le\sqrt{n/2},\ n^{-1/2}\|\Pp Su\|_2\le1/\sqrt2\}$ be the set of (N1) in T-11 \tl{sec:pf-neg}: $\|\vartheta\|_1\le n$ on $\cG_1$, and $\nu_\psi(\cG_1)\ge c_\kappa>0$ for every $\psi\ge\kappa n^{r-1/2}$. Let $T_n=n^{26}$ and $\sigma\in[T_n,2T_n]$. By Lemma~\ref{lem:scale}(a), $\nu_{\psi/\sigma}(\sigma\cG_1)=\sigma^r\nu_\psi(\cG_1)\ge c_\kappa$. On $\Omega_1$ and for $\theta\in\sigma\cG_1$, $Q_y(\theta)\le\|y\|_1+\|\theta\|_1\le n^{25}+\sigma n$, so $Q_y(\theta)/\sigma\le n+1$. With (N2) of T-11, $\pi([T_n,2T_n])\ge c_\pi T_n^{-a_\sigma}$, so $\cE((0,\infty))\ge c_\pi T_n^{-a_\sigma}(2T_n)^{-n}e^{-(n+1)}c_\kappa\ge e^{-Cn\log n}$, uniformly over laws $G_n$ on $[\elln,\infty)$.
+
+\emph{Small scales (changed in one line).} Let $\sigma\le n^2$. On the first set of the alternative, $e^{-Q_y/\sigma}\le e^{-c_1n^2/2}e^{-Q_y/(2\sigma)}$ and $\int e^{-Q_y/(2\sigma)}dc\le r!V_r(2\sigma/\at)^r$, as in T-11. On the second, the raw penalty is $\psi/\sigma\ge\elln/n^2$, so by Lemma~\ref{lem:scale}(c), $Q_{\psi/\sigma}\{\|u\|_1\ge n^4/4\}\le2^m\exp\{-\elln n^2/8\}=2^m\exp\{-\kappa n^{r+3/2}/8\}$. Hence, by (N2),
+\[
+\cE((0,n^2])\le r!V_r(2/\at)^r\bigl\{e^{-c_1n^2/2}+2^me^{-\kappa n^{r+3/2}/8}\bigr\}\int\pi(d\sigma)\sigma^{r-n}\le e^{-c_1n^2/4}
+\]
+for large $n$, because $r+\frac32>2$. So $\Pi(\sigma\le n^2\mid y)\le e^{-c_1n^2/8}$ on $\Omega_1$ for large $n$.
+
+\emph{The free intercept (verbatim).} Given $(c_2,\dots,c_r,u,\sigma,\psi)$ the posterior density of the intercept coordinate $c_1$ is proportional to $e^{-Q_y(\theta)/\sigma}$, because the flat part of the prior does not involve $(\sigma,\psi)$. The argument of T-11 gives $\Pi(\Delta_n^2(\theta)\le1\mid y)\le2/n+\Pi(\sigma\le n^2\mid y)$. The truncated array is treated as in T-11.
+\end{proof}
+\lab{The claim ``Theorem~\ref{thm:IV} holds under A and B alone'' is \FALSE. The proposition is \NEW; it is \tl{prop:B1} (\PROVED, \EXI) with two steps redone for the $\psi$-model, and it is single-proposer. The law does not depend on the prior and has infinite mean. Whether the sharpness statements of \tl{prop:sharp} carry over to $\psi\perp\sigma$ was not examined: not claimed.}
+
+\section{Equivariance}\label{sec:equi}
+
+Write $\Pi^\psi[G;a,b](\cdot\mid y)$ for the posterior of $(\theta,\sigma,\psi)$ in the $\psi$-model with $\psi\sim G$ and $\sigma\sim\IG(a,b)$, and $\Pi^\lambda[G;a,b](\cdot\mid y)$ for the posterior of $(\theta,\sigma,\lambda)$ in the raw-$\lambda$ model with $\lambda\sim G$ and $\sigma\sim\IG(a,b)$. A change of units of the response is $y\mapsto cy$ with $c>0$. The rate parameter $b$ of the inverse-Gamma law is a scale parameter of $\sigma$: if $\sigma\sim\IG(a,b)$ then $c\sigma\sim\IG(a,cb)$. So it has the units of $y$, in both models, and a change of units must carry it along.
+
+\begin{proposition}[the $\psi$-model is unit-equivariant; \NEW]\label{prop:equi}
+Let $G$ be a probability law on $(0,\infty)$, $a,b>0$, $y\in\R^n$ and $c>0$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+\item For all Borel sets $B\subset\R^n$ and $I,\Psi\subset(0,\infty)$,
+\[
+\Pi^\psi[G;a,cb]\bigl(\theta\in cB,\ \sigma\in cI,\ \psi\in\Psi\bigm|cy\bigr)=\Pi^\psi[G;a,b]\bigl(\theta\in B,\ \sigma\in I,\ \psi\in\Psi\bigm|y\bigr).
+\]
+In particular the posterior of $\theta$ is equivariant, $\Pi^\psi[G;a,cb](\theta\in cB\mid cy)=\Pi^\psi[G;a,b](\theta\in B\mid y)$, and the posterior of $\psi$ is invariant. Neither $G$ nor any constant in it changes.
+\item For every $\sigma>0$, $\Pi^\psi[G;a,b](\theta/\sigma\in B\mid y,\sigma)=\Pi_1[G](B\mid y/\sigma)$. The right side involves neither $(a,b)$ nor the units of $y$.
+\item If $b$ is not rescaled: $\Pi^\psi[G;a,b](\theta\in cB,\sigma\in cI,\psi\in\Psi\mid cy)=\Pi^\psi[G;a,b/c](\theta\in B,\sigma\in I,\psi\in\Psi\mid y)$. The only quantity that moves is the rate of the prior for $\sigma$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) By Lemma~\ref{lem:post}(a) the unnormalised posterior for the data $cy$ and the prior $\IG(a,cb)$ has density, with respect to $d\tilde\theta\,d\tilde\sigma\,G(d\psi)$,
+\[
+\frac{(cb)^a}{\Gamma(a)}\tilde\sigma^{-a-1}e^{-cb/\tilde\sigma}\cdot\tilde\sigma^{-n}e^{-Q_{cy}(\tilde\theta)/\tilde\sigma}\cdot J_n\Bigl(\frac{\psi}{2\tilde\sigma}\Bigr)^me^{-\psi\|D\tilde\theta\|_1/\tilde\sigma}.
+\]
+Substitute $\tilde\theta=c\theta$, $\tilde\sigma=c\sigma$ (J4: $d\tilde\theta\,d\tilde\sigma=c^{n+1}d\theta\,d\sigma$). Then $Q_{cy}(c\theta)/(c\sigma)=Q_y(\theta)/\sigma$, $\|D(c\theta)\|_1/(c\sigma)=\|D\theta\|_1/\sigma$ and $cb/(c\sigma)=b/\sigma$, and the powers of $c$ are $c^{a}\cdot c^{-a-1}\cdot c^{-n}\cdot c^{-m}\cdot c^{n+1}=c^{-m}$. So the measure is $c^{-m}$ times the unnormalised posterior for $(y;a,b)$, and the constant cancels on normalising. (b) is Lemma~\ref{lem:post}(b). (c) is (a) applied with $b/c$ in place of $b$.
+\end{proof}
+
+\begin{proposition}[the raw-$\lambda$ model is not; \NEW]\label{prop:equiraw}
+Let $G$ be a probability law on $(0,\infty)$, $a,b>0$, $y\in\R^n$ and $c>0$, and let $G_c$ be the law of $c\lambda$ when $\lambda\sim G$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+\item For all Borel $B$, $I$, $\Lambda$: $\Pi^\lambda[G;a,cb](\theta\in cB,\ \sigma\in cI,\ \lambda\in\Lambda/c\mid cy)=\Pi^\lambda[G_c;a,b](\theta\in B,\ \sigma\in I,\ \lambda\in\Lambda\mid y)$. So the raw-$\lambda$ model with the default prior $G$, run on the data $cy$, is the raw-$\lambda$ model on $y$ with the prior $G_c$: a floor $\lambda\ge\kappa n^{r-1/2}$ acts as the floor constant $c\kappa$ on $y$; the P2 rate $b_0n^{-r}$ acts as $b_0n^{-r}/c$; the P3 scale $\beta$ acts as $c\beta$; the P4 rate $b_K$ acts as $c^{1/r}b_K$.
+\item For every probability law $G$ on $(0,\infty)$, every $y$ and every $c\ne1$, the posterior of $\theta$ is not equivariant: the two probability measures $B\mapsto\Pi^\lambda[G;a,cb](\theta\in cB\mid cy)$ and $B\mapsto\Pi^\lambda[G;a,b](\theta\in B\mid y)$ are different.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) The same substitution, with $\tilde\lambda=\lambda/c$: the prior factor $(\tilde\lambda/2)^me^{-\tilde\lambda\|D\tilde\theta\|_1}$ becomes $c^{-m}(\lambda/2)^me^{-\lambda\|D\theta\|_1}$, and $G(d\tilde\lambda)$ becomes $G_c(d\lambda)$. The powers of $c$ are again $c^{-m}$. The four conversions follow from the definition of each prior ($K(c\lambda)=c^{-1/r}K(\lambda)$ for P4).
+
+(b) By (a) and Lemma~\ref{lem:post}, the two measures have Lebesgue densities proportional to $f(\theta)h_{G_c}(\|D\theta\|_1)$ and $f(\theta)h_G(\|D\theta\|_1)$, with $f(\theta)=\{b+Q_y(\theta)\}^{-(a+n)}>0$ and $h_G(U)=\int G(d\lambda)\lambda^me^{-\lambda U}$, which is positive, continuous and at most $(m/(eU))^m$ on $U>0$. If the measures agree, then $h_{G_c}(\|D\theta\|_1)=C\,h_G(\|D\theta\|_1)$ for Lebesgue-almost every $\theta$, for a constant $C>0$. For every open interval $(u_1,u_2)\subset(0,\infty)$ the set $\{\theta:\|D\theta\|_1\in(u_1,u_2)\}$ is open and nonempty, because $D$ is onto $\R^m$; so by continuity $h_{G_c}=C\,h_G$ on $(0,\infty)$. These are the Laplace transforms of the measures $\lambda^mG_c(d\lambda)$ and $\lambda^mG(d\lambda)$, finite on $(0,\infty)$. By uniqueness of the Laplace transform, $\lambda^mG_c(d\lambda)=C\lambda^mG(d\lambda)$, so $G_c=C\,G$, and $C=1$ because both are probability laws. Then $G((0,v])=G_c((0,v])=G((0,v/c])$ for every $v>0$. Let $c>1$ (otherwise exchange the roles). Iterating, $G((0,v])=G((0,vc^{-j}])\to0$ as $j\to\infty$, so $G((0,v])=0$ for every $v$, which is impossible for a probability law on $(0,\infty)$.
+\end{proof}
+\lab{Both propositions are \PROVED\ (changes of variables; \NEW\ as statements, elementary). Proposition~\ref{prop:equiraw}(a) is the precise form of the statement in the Phase A ruling on Q5, that the same default on data $cy$ acts as floor constant $c\kappa$ on $y$; D4's learned-$\sigma$ clause records it as ``the default is not unit-equivariant''. \emph{What equivariance does and does not say.} (i) It is a statement about the posterior, exact at every $n$; it is not a statement about a rate. (ii) It holds jointly with $b_\sigma\mapsto cb_\sigma$. With a fixed number $b_\sigma$ (the prototype uses $\IG(0.1,0.1)$; Engineering audit, row G-$\sigma$) neither model is exactly equivariant; in the $\psi$-model the rate of the prior for $\sigma$ is then the only non-equivariant constant (Proposition~\ref{prop:equi}(c)), and it enters the posterior of $\theta$ only through the sum $b_\sigma+Q_y(\theta)+\psi\|D\theta\|_1$ of Lemma~\ref{lem:post}(d). This is the pre-existing type-1 gap ``prior on $\sigma$'' of the plan, not a new one. (iii) The scale-invariant choice $\pi(d\sigma)\propto d\sigma/\sigma$ would make the $\psi$-model exactly equivariant with no constant to carry. It is improper and Theorem~\ref{thm:IV} does not cover it: Lemma~\ref{lem:sloc} uses $\int\pi(d\sigma)\sigma^{-(n-r)}<\infty$. \OPEN, not claimed. (iv) The hypotheses of Theorem~\ref{thm:IV} on the prior, $\Lambda0$, $\Lambda1$, \LzH\ with $(\kappa,\kappa',B_1)$, are the same in every unit of $y$. Its constants $M$, $C$, $n_0$ depend on the class constants $(L,\fl,\fu,\Vb,H)$ and on $b_\sigma$, which have units, and the loss $\Delta_n^2$ is not homogeneous; the same is true of \tl{cor:A1L}.}
+
+\section{Verification on \texorpdfstring{$\psi$}{psi}}\label{sec:verif}
+
+$\Lambda0$, $\Lambda1$ and \LzH\ are conditions on a sequence of laws of a positive variable. So a mass computed in Phase A for a law of the unit-scale penalty $\sigma_0\lambda$ holds, as it stands, for the same law of $\psi$. The constants $\kappa$, $b_0$, $\beta$, $b_K$ below are constants of the law of $\psi$: pure numbers. In every case Theorem~\ref{thm:IV} applies, so with $\sigma\sim\IG(a_\sigma,b_\sigma)$ independent of $\psi$, under A/B and for $\Vs\le\Vb$, the posterior contracts at $n^{-1+1/(2r)}$ with tail $C/\dn+\pr(n^{-1}\Qs>H)$, and with tail $C'/\dn$ under (M).
+
+\begin{proposition}[the four menu priors, and the point mass, on $\psi$]\label{prop:verif}
+Let $\elln=\kappa n^{r-1/2}$, $\kappa'>\kappa$ and $q=\kappa'/\kappa$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=3pt]
+\item \emph{P2 on $\psi$:} $\psi\sim\Gam(a_0,b_0n^{-r})$ given $\psi\ge\elln$, with fixed $a_0,b_0>0$. $\Lambda0$ and \LzH\ hold, and
+\[
+G_n\bigl([\elln,\kappa'n^{r-1/2}]\bigr)\ \ge\ c_1n^{-a_0/2},\qquad c_1=\frac{(b_0\kappa)^{a_0}\{q^{a_0}-1\}e^{-b_0\kappa'}}{\Gamma(a_0+1)} ,
+\]
+so $\Lambda1$ holds with $B_1=1$ for large $n$. At $a_0=b_0=1$ and $q=4$ the mass is exactly $1-\exp(-3\kappa n^{-1/2})$.
+\item \emph{P3 on $\psi$:} $(b,\psi)$ has joint density proportional to $b^{a+\alpha-1}e^{-b(\beta+\psi)}\psi^{a-1}\ind\{\psi\ge\elln\}$, with fixed $a,\alpha,\beta>0$. $\Lambda0$ and \LzH\ hold and, once $\elln\ge\beta$,
+\[
+G_n\bigl([\elln,\kappa'n^{r-1/2}]\bigr)\ \ge\ 2^{-(a+\alpha)}\bigl\{1-q^{-\alpha}\bigr\},
+\]
+so $\Lambda1$ holds with any $B_1>0$ for large $n$. At $a=\alpha=1$ and any $\beta>0$ the mass is exactly $(q-1)\elln/(\beta+q\elln)$, for every $n$.
+\item \emph{P4 on $\psi$:} $K(\psi)=n\psi^{-1/r}$ has the $\Gam(s_K,b_K)$ law conditioned on $K\le K_0:=\kappa^{-1/r}\dn$, with fixed $s_K,b_K>0$. $\Lambda0$ and \LzH\ hold, and for $n$ with $b_KK_0\ge1$,
+\[
+G_n\bigl([\elln,\kappa'n^{r-1/2}]\bigr)\ \ge\ \frac{1-q^{-s_K/r}}{\Gamma(s_K+1)}\exp\bigl\{-b_K\kappa^{-1/r}\dn\bigr\},
+\]
+so $\Lambda1$ holds with $B_1=b_K\kappa^{-1/r}+1$ for large $n$, for every fixed $b_K>0$. At $s_K=b_K=1$, $q=4$ the mass is exactly $(e^{-4^{-1/r}K_0}-e^{-K_0})/(1-e^{-K_0})$.
+\item \emph{Log-uniform on $\psi$:} for $n>\max\{r,\kappa^2\}$, $G_n$ has density $\{\psi\log(\sqrt n/\kappa)\}^{-1}$ on $[\elln,n^r]$; for $r<n\le\kappa^2$, $G_n=\delta_{\elln}$. $\Lambda0$ and \LzH\ hold at every $n>r$, and for $n>\max\{r,\kappa^2\}$ and $\kappa'\le\sqrt n$,
+\[
+G_n\bigl([\elln,\kappa'n^{r-1/2}]\bigr)=\frac{\log q}{\log(\sqrt n/\kappa)},
+\]
+so $\Lambda1$ holds with any $B_1>0$ for large $n$.
+\item \emph{The point mass} $G_n=\delta_{cn^{r-1/2}}$, $c>0$: $\Lambda0$, \LzH\ and $\Lambda1$ hold with $\kappa=\kappa'=c$, $B_1=0$, and the window mass is one.
+\end{enumerate}
+In each case Theorem~\ref{thm:IV} applies.
+\end{proposition}
+\begin{proof}
+Each prior is a data-free law supported in $[\elln,\infty)$. The masses are re-derived here, in one line each.
+
+(a) With $\beta_n=b_0n^{-r}$ the mass is $\int_{\elln}^{q\elln}\psi^{a_0-1}e^{-\beta_n\psi}d\psi\big/\int_{\elln}^\infty\psi^{a_0-1}e^{-\beta_n\psi}d\psi$. The numerator is at least $e^{-\beta_nq\elln}\elln^{a_0}(q^{a_0}-1)/a_0$ and the denominator at most $\Gamma(a_0)\beta_n^{-a_0}$. Since $\beta_n\elln=b_0\kappa n^{-1/2}$ and $\beta_nq\elln\le b_0\kappa'$, the quotient is at least $c_1n^{-a_0/2}$. For $a_0=1$ the law is a shifted exponential and the mass is $1-e^{-\beta_n(q-1)\elln}$.
+
+(b) Integrating $b$ out, the marginal density of $\psi$ on $[\elln,\infty)$ is proportional to $\psi^{a-1}(\beta+\psi)^{-(a+\alpha)}$. For $\psi\ge\elln\ge\beta$ this is at least $2^{-(a+\alpha)}\psi^{-\alpha-1}$ and at most $\psi^{-\alpha-1}$, so the normalised density is at least $\alpha2^{-(a+\alpha)}\elln^\alpha\psi^{-\alpha-1}$; integrate over $[\elln,q\elln]$. At $a=\alpha=1$ the unfloored survival function is $\beta/(\beta+v)$, so the floored mass of $[\elln,q\elln]$ is $1-(\beta+\elln)/(\beta+q\elln)$.
+
+(c) The window is $\{K_1\le K\le K_0\}$ with $K_1=q^{-1/r}K_0$. The conditioning event has probability at most one, so the mass is at least $\int_{K_1}^{K_0}b_K^{s_K}v^{s_K-1}e^{-b_Kv}dv/\Gamma(s_K)\ge e^{-b_KK_0}(b_KK_0)^{s_K}(1-q^{-s_K/r})/\Gamma(s_K+1)$, and $(b_KK_0)^{s_K}\ge1$. The default value is a ratio of two exponential probabilities.
+
+(d) $\int_{\elln}^{n^r}d\psi/\psi=\log(\sqrt n/\kappa)$ and $\int_{\elln}^{q\elln}d\psi/\psi=\log q$. (e) is immediate.
+\end{proof}
+\lab{\emph{Masses:} \EXI. (a) is T-11 \tl{prop:P12}(a),(b); (b) is T-11 \tl{prop:tlg}(b); (c) and (d), and the exact default values, are Phase A, Propositions~12 to 15 of \tl{rounds/R2/merged.tex} (items 1 to 4; council-checked in rounds 1 and 2). They are restated for a law of $\psi$, and re-derived above; none is strengthened. \emph{Conclusion} (the headline rate with $\sigma$ learned, $\psi\perp\sigma$): \PROVED, pre-review, \NEW; it has the label and the standing of Theorem~\ref{thm:IV}. \emph{What changes in meaning.} Given $\sigma$, the raw penalty has the law $G_n(\sigma\,\cdot)$: for P2, $\lambda\mid\sigma\sim\Gam(a_0,\sigma b_0n^{-r})$ given $\lambda\ge\elln/\sigma$; for P3 the scale is $\beta/\sigma$; for P4 the rate on $K(\lambda)$ is $\sigma^{-1/r}b_K$ and the cap is $\sigma^{1/r}K_0$; for the log-uniform law the interval is $[\elln/\sigma,n^r/\sigma]$. At a fixed scale $\sigma_0$ this is Phase A's map (Section~9 there, paragraph ``The map at a fixed scale'') read backwards. \emph{D4.} Tests (i) to (iv) of Phase A hold as there, and test (i), ``stated on $\sigma_0\lambda$ or on $K$'', is now met literally with $\sigma$ learned. P1 was dropped from the menu (D5) and is not treated. Onsets: the bound of (b) needs $\elln\ge\beta$; at the product's $(1,1,1000)$ and $\kappa=10^{-4}$ the numbers of Phase A, Q3, apply to a prior stated on $\psi$ with those two numbers; a $\beta$ carried over from raw $\lambda$ would convert as $\beta_\psi=\sigma\beta$.}
+
+\section{The sampler (remark; no new code)}\label{sec:sampler}
+
+This section says what the Gibbs blocks of T-11 \tl{prop:gibbs} and \tl{sec:algo} become under $\psi\perp\sigma$. It is a derivation. Nothing here is implemented or tested, and any change to the product is for HQ and Felipe. Notation of T-11 \tl{sec:sampler}, with $\varpi_\tau=(1-2\tau)/\{\tau(1-\tau)\}$ in place of T-11's $\psi_\tau$: $\omega_\tau^2=2/\{\tau(1-\tau)\}$; $z_i$ are the auxiliary exponential variables of mean $\sigma$; $w_i=(\omega_\tau^2\sigma z_i)^{-1}$; $\tilde y_i=y_i-\varpi_\tau z_i$; $U=\|D\theta\|_1$; $S_z=\sum_i\{z_i+(y_i-\theta_i-\varpi_\tau z_i)^2/(2\omega_\tau^2z_i)\}$; $\Gam(a,b)_{\ge\ell}$ is the Gamma law restricted to $[\ell,\infty)$. $g$ is the prior density of $\psi$.
+
+\begin{proposition}[full conditionals under $\psi\perp\sigma$; \NEW]\label{prop:gibbs}
+In the $\psi$-model with the auxiliary variables $z$, the joint density of $(y,z,\theta,\sigma,\psi)$ is proportional to
+\begin{equation}\label{eq:joint}
+\sigma^{-a_\sigma-1}e^{-b_\sigma/\sigma}\ g(\psi)\ \prod_{i=1}^n\Bigl[\sigma^{-1}e^{-z_i/\sigma}\,(\sigma z_i)^{-1/2}\exp\Bigl\{-\frac{(y_i-\theta_i-\varpi_\tau z_i)^2}{2\omega_\tau^2\sigma z_i}\Bigr\}\Bigr]\ \Bigl(\frac\psi\sigma\Bigr)^m\exp\Bigl\{-\frac{\psi}{\sigma}\|D\theta\|_1\Bigr\},
+\end{equation}
+and the full conditionals are:
+\begin{align*}
+\text{\textup{(G1)}}\quad&p(\theta\mid z,\sigma,\psi,y)\propto\exp\Bigl\{-\tfrac12\textstyle\sum_iw_i(\theta_i-\tilde y_i)^2-\dfrac\psi\sigma\|D\theta\|_1\Bigr\};\\
+\text{\textup{(G2)}}\quad&1/z_i\mid\theta,\sigma,y\sim\mathrm{InvGauss}\bigl([\tau(1-\tau)|y_i-\theta_i|]^{-1},\ [2\tau(1-\tau)\sigma]^{-1}\bigr)\quad\text{(mean, shape)};\\
+\text{\textup{(G3)}}\quad&\sigma\mid\theta,z,\psi,y\sim\IG\bigl(a_\sigma+\tfrac32n+m,\ \ b_\sigma+S_z+\psi\,\|D\theta\|_1\bigr);\\
+\text{\textup{(G4)}}\quad&p(\psi\mid\theta,\sigma)\propto g(\psi)\,\psi^{m}\exp\{-\psi\,\|D\theta\|_1/\sigma\}\qquad\text{on the support of }g .
+\end{align*}
+With $z$ integrated out, $\sigma\mid\theta,\psi,y\sim\IG(a_\sigma+n+m,\ b_\sigma+Q_y(\theta)+\psi\|D\theta\|_1)$. In \textup{(G3)} the variable held fixed is $\psi$, not $\lambda$.
+\end{proposition}
+\begin{proof}
+\eqref{eq:joint} is the product of the $\IG$ density, $g$, the normal--exponential mixture representation of the working likelihood used by the paper (given $z_i$, $y_i\sim N(\theta_i+\varpi_\tau z_i,\omega_\tau^2\sigma z_i)$, and $z_i$ is exponential with mean $\sigma$), and the density \eqref{eq:condprior}. (G1): the factors of \eqref{eq:joint} that involve $\theta$. (G2): the factors that involve $z_i$ do not involve the prior of $\theta$, so the block is the paper's. (G3): the powers of $\sigma$ in \eqref{eq:joint} are $\sigma^{-a_\sigma-1}\cdot\sigma^{-n}\cdot\sigma^{-n/2}\cdot\sigma^{-m}$, and the exponent is $-\{b_\sigma+S_z+\psi\|D\theta\|_1\}/\sigma$. (G4): the factors that involve $\psi$. The collapsed form is Lemma~\ref{lem:post}(a) with \eqref{eq:condprior}.
+\end{proof}
+
+\paragraph{The $\sigma$ conditional and its new factor.} In the raw-$\lambda$ model the block is $\IG(a_\sigma+\frac32n,\ b_\sigma+S_z)$ (T-11 \tl{prop:gibbs}). The new factor is $\sigma^{-m}\exp\{-\psi\|D\theta\|_1/\sigma\}$, the normaliser and the exponent of the Laplace prior at rate $\psi/\sigma$: the shape grows by $m$ and the rate by $\psi\|D\theta\|_1$. After the draw of $\sigma$ the raw penalty must be recomputed, $\lambda\leftarrow\psi/\sigma_{\rm new}$; if the code stores $\lambda$, this is $\lambda\leftarrow\lambda\,\sigma_{\rm old}/\sigma_{\rm new}$. Holding $\lambda$ fixed in this block would target a different model, the raw-$\lambda$ one.
+
+\paragraph{The $\psi$ (or $\lambda$) conditional, and the floor in the $\psi$ coordinates.} The floor is $\psi\ge\elln=\kappa n^{r-1/2}$, a fixed number at each $n$; in the raw coordinate it is $\lambda\ge\elln/\sigma$ and moves at every sweep. Table~\ref{tab:blocks} gives (G4) for the four menu priors, in both coordinates.
+
+\begin{table}[H]
+\caption{The penalty block and the ASIS prior term under $\psi\perp\sigma$. $U=\|D\theta\|_1$; $\eta=\log\psi'$.}\label{tab:blocks}
+\smallskip
+{\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}@{}}\toprule
+Prior on $\psi$ & $\psi\mid\theta,\sigma$ (and the added block) & Equivalent draw of $\lambda=\psi/\sigma$ & ASIS prior term $\pi_\eta(\eta)$\\\midrule
+P2: floored $\Gam(a_0,$ $b_0n^{-r})$ & $\Gam(a_0+m,\ b_0n^{-r}+U/\sigma)_{\ge\elln}$ & $\Gam(a_0+m,\ \sigma b_0n^{-r}+U)_{\ge\elln/\sigma}$ & $a_0\eta-b_0n^{-r}e^\eta$ on $\eta\ge\log\elln$\\
+P3: two-level Gamma, joint law floored (Prop.~\ref{prop:verif}(b)) & $b\mid\psi\sim\Gam(a+\alpha,\beta+\psi)$; $\psi\mid b,\theta,\sigma\sim\Gam(a+m,\ b+U/\sigma)_{\ge\elln}$ & $\Gam(a+m,\ \sigma b+U)_{\ge\elln/\sigma}$ & $a\eta-be^\eta$, $b$ held, on $\eta\ge\log\elln$\\
+P4: $\Gam(s_K,$ $b_K)$ on $K(\psi)$, capped at $K(\elln)$ & density $\propto\psi^{m-s_K/r-1}\exp\{-\psi U/\sigma-b_Kn\psi^{-1/r}\}$ on $[\elln,\infty)$; in $\eta=\log\psi$ the log density $(m-\frac{s_K}r)\eta-(U/\sigma)e^\eta-b_Kne^{-\eta/r}$ is strictly concave & density $\propto\lambda^{m-s_K/r-1}\exp\{-\lambda U-b_Kn(\sigma\lambda)^{-1/r}\}$ on $[\elln/\sigma,\infty)$ & $-\frac{s_K}r\eta-b_Kne^{-\eta/r}$ on $\eta\ge\log\elln$\\
+Log-uniform on $[\elln,n^r]$ & $\Gam(m,\ U/\sigma)$ restricted to $[\elln,n^r]$ & $\Gam(m,\ U)$ restricted to $[\elln/\sigma,n^r/\sigma]$ & constant on $[\log\elln,\ r\log n]$\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent The entries are T-11's Table \tl{tab:sampler} with $\lambda$ read as $\psi$ and $U$ replaced by $U/\sigma$ (P2, P3, P4), and Phase A's item 4 (log-uniform). The truncated Gamma draws are by inversion of the upper tail, as now. Remarks (ii), (iii) and (vii) of T-11 \tl{sec:sampler} apply unchanged (the floor on the joint law in P3; the refresh of $b$ after a marginal move; the P4 conditional is proper when $U>0$).
+
+\paragraph{ASIS.} The interweaving move for the penalty, given $(z,\sigma)$, is the paper's with $\psi$ in the place of $\lambda$. With $p=NN^\top\theta$, $\theta(\psi')=p+(\psi/\psi')(\theta-p)$ and $\eta=\log\psi'$, the log density of $\eta$ is
+\begin{equation}\label{eq:asis}
+\pi_\eta(\eta)-\tfrac12\textstyle\sum_iw_i\bigl\{\tilde y_i-\theta_i(e^\eta)\bigr\}^2+\text{constant},\qquad \pi_\eta(\eta)=\log g(e^\eta)+\eta,
+\end{equation}
+on the support of $\pi_\eta$ (last column of Table~\ref{tab:blocks}); the move sets $\psi\leftarrow e^\eta$, $\theta\leftarrow\theta(e^\eta)$. \emph{Derivation.} Given $(z,\sigma)$ the density of $(\theta,\psi)$ is proportional to $g(\psi)(\psi/\sigma)^me^{-\psi\|D\theta\|_1/\sigma}\exp\{-\frac12\sum_iw_i(\theta_i-\tilde y_i)^2\}$. Put $\tilde u=(\psi/\sigma)(\theta-p)$, which ranges over the $m$-dimensional orthogonal complement of $\ker D$; the Jacobian of $(\theta-p)\mapsto\tilde u$ is $(\psi/\sigma)^{m}$, which cancels the normaliser, and $\psi\|D\theta\|_1/\sigma=\|D\tilde u\|_1$. So the density of $(p,\tilde u,\psi)$ is proportional to $g(\psi)e^{-\|D\tilde u\|_1}\exp\{-\frac12\sum_iw_i(p_i+\sigma\tilde u_i/\psi-\tilde y_i)^2\}$, and the conditional of $\psi$ given $(p,\tilde u)$, in $\eta=\log\psi$, is \eqref{eq:asis}. The map $\theta(\psi')$ is the same as T-11's $\theta(\lambda')$, because $\psi/\psi'=\lambda/\lambda'$ at a fixed $\sigma$; in the raw coordinate $\eta_\lambda=\eta-\log\sigma$ the prior term is $\log g(\sigma e^{\eta_\lambda})+\eta_\lambda$ on $\eta_\lambda\ge\log(\elln/\sigma)$. The slice step is unchanged and its interval is one-sided, as now. The interior-quantile variant changes in the same way (T-11 \tl{sec:sampler}, remark (iv)). No interweaving move for $\sigma$ is needed for invariance, and none is proposed.
+
+\paragraph{The sweep.} In the order of T-11 \tl{sec:algo}: P-MALA for $\theta$ with target (G1), its metric computed at $\lambda=\psi/\sigma$; the exact line draws with $z$ integrated out, whose log density along a direction $u$ is $-\sigma^{-1}\sum_i\rho_\tau(e_i-tu_i)-(\psi/\sigma)\sum_j|d_j+tw_j|$ in T-11's notation; the refresh of $z$ by (G2); the draw (G4) of $\psi$; the ASIS move \eqref{eq:asis}; the draw (G3) of $\sigma$. Each is a full conditional of \eqref{eq:joint}, a Metropolis--Hastings step with that target, or the interweaving move just derived, so the invariance argument of T-11 \tl{Q:inv} carries over to the idealised sweep. That is a derivation and carries no label; it is not a kernel test.
+
+\paragraph{For Engineering: the difference from today's code, in four lines.} (1) Store $\psi$; use $\lambda=\psi/\sigma$ wherever the $\theta$ blocks use $\lambda$. (2) Penalty draw: the rate $b_*+U$ becomes $b_*+U/\sigma$ for $\psi$; the truncation point $\elln$ is unchanged. (3) Scale draw: shape $+m$, rate $+\psi U$. (4) ASIS: unchanged in form, with $\psi$ for $\lambda$. In an arm with $\sigma$ fixed at $\sigma_{\rm fix}$ the block (G3) is omitted and the $\psi$-model is the raw-$\lambda$ model with constants $(\kappa/\sigma_{\rm fix},\ \sigma_{\rm fix}b_0,\ \beta/\sigma_{\rm fix},\ \sigma_{\rm fix}^{-1/r}b_K)$, so the fixed-scale arms are today's code with other constants.
+
+\section{Gap list, and what this proposal does not settle}\label{sec:gaps}
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+\item \emph{Standing of Theorem~\ref{thm:IV}.} \NEW, single-proposer, pre-review. The steps that have no second derivation are listed in Section~\ref{sec:check}.
+\item \emph{Constants and onset.} Remark~\ref{rem:const}. The theorem holds for every fixed $\kappa>0$ and for $n\ge n_0$; with the constants of the proof $n_0$ is far above practical $n$, more so than for \tl{cor:A1L}. A statement about a run at the plan's sample sizes is not made by either result.
+\item \emph{The prior on $\sigma$.} $b_\sigma$ has the units of $y$; exact equivariance needs it to scale with the unit (Proposition~\ref{prop:equi}). The improper scale-invariant prior is \OPEN. Type~1, pre-existing.
+\item \emph{The sampler.} Section~\ref{sec:sampler} is a derivation. There is no implementation, no kernel test and no mixing evidence for the blocks (G3), (G4) and \eqref{eq:asis}. The block (G3) has shape $a_\sigma+\frac32n+m$ instead of $a_\sigma+\frac32n$, so $\sigma$ is tied more tightly to the current $(\theta,\psi)$; whether this slows the chain is an empirical question.
+\item \emph{The default numbers.} $\kappa$, $b_0$, $\beta$, $b_K$ become pure numbers. Carrying today's raw defaults over as numbers changes the prior relative to the noise scale by the factor $\sigma$ (about $7$ in $\kappa$ at $\sigma\approx0.15$); converting them by $\kappa_\psi=\sigma\kappa$, $b_{0,\psi}=b_0/\sigma$, $\beta_\psi=\sigma\beta$, $b_{K,\psi}=\sigma^{1/r}b_K$ at a reference $\sigma$ keeps the prior the same on the reference designs. Either is covered. The choice is HQ's and Felipe's.
+\item \emph{Out of scope, \OPEN.} Faster rows with $\psi\perp\sigma$ (the under-smoothing step and \textup{(L4a$'$)} were not examined); soft floors with $\psi\perp\sigma$ (Lemma~\ref{lem:sloc} uses the hard floor in its last step, and Theorem~II's evidence envelope is not combined with it here); necessity statements for the $\psi$-model beyond Proposition~\ref{prop:B1psi}; the sharpness of the moment order.
+\item \emph{One quantile level}, as in T-11. Nothing is asserted for the joint non-crossing sampler.
+\item \emph{The raw-$\lambda$ default stays covered.} Nothing here weakens \tl{cor:A1L}. The two models are different; Theorem~\ref{thm:IV} adds a second covered form and removes, for the constants of the penalty prior, the type-1 gap of D4's learned-$\sigma$ clause.
+\end{enumerate}
+
+\section{The independent-check list}\label{sec:check}
+
+\begin{table}[H]
+\caption{New steps and where they rest. All are single-proposer until the merge.}\label{tab:check}
+\smallskip
+{\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.52\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}@{}}\toprule
+\# & Step & Rests on\\\midrule
+C1 & Lemma~\ref{lem:scale}(b): the two-sided bracketing of $\nul$, and \eqref{eq:bracket} & comparison of two densities\\
+C2 & Lemma~\ref{lem:post}: the mixture \eqref{eq:ratio}; (b) $\theta/\sigma\mid\sigma$ is $\Pi_1[G_n](\cdot\mid y/\sigma)$; (c) the factor $\sigma^{-m}$; (d) the closed form of the marginal of $\theta$ & Lemma~\ref{lem:scale}(a); a Gamma integral\\
+C3 & Lemma~\ref{lem:sloc}: the evidence step at $\sigma\in[1,2]$ and the small-scale penalty step with $\psi/\sigma\ge\elln/s_-$ & proof of T-11 \tl{lem:scaleloc}; \tl{lem:stencil}; \tl{E:flat}\\
+C4 & Lemma~\ref{lem:hden}: the interval of length $|z|$ for $\ell_i(z)$, $\sum_i\beta_i^2\le\frac54x$, Hoeffding with deviation $x$ & T-11 \tl{F:check}; the proofs of \tl{lem:jc}, \tl{lem:den} and \tl{lem:cden}\\
+C5 & Step~1: the grid, $J\le1+2m\log(s_+/s_-)$, \eqref{eq:cell}, and \eqref{eq:step1} with the factor $e^2$ & C1; Step~1 of the proof of \tl{thm:AL}\\
+C6 & Step~4: one application of \tl{lem:num} per endpoint serves all bracket priors (its parts (a), (b), (d) are per penalty); floor constant $\kappa_s=s\kappa/s_+$; $K(\lambda')\le A_sx_s$ with $A_s\ge(q/s)^{1/r}/4$ & T-11 \tl{lem:num} as stated; \eqref{eq:x}\\
+C7 & Step~4 and Step~5: the factor $J$ against $e^{-2x}$ and against $e^{-(s\fl/8)n\rho_n^2}$; the union $(J+1)e^{-8x/5}$ & C4, C5\\
+C8 & \eqref{eq:x}: the bounds on $x$ at $\lambda^*=\kappa'n^{r-1/2}/s_-$ & T-11 \tl{lem:bias}(b); proof of \tl{cor:A1}\\
+C9 & Remark~\ref{rem:X18}: the identity $\cZ_{1/t}=t^m\Phi_E$ and the bound it yields & \eqref{eq:condprior}\\
+C10 & Proposition~\ref{prop:B1psi}: the evidence at $\sigma\in[n^{26},2n^{26}]$ on $\sigma\cG_1$; the small-scale step with $\psi/\sigma\ge\elln/n^2$ & T-11 \tl{prop:B1} (proof), (N1), (N2)\\
+C11 & Propositions~\ref{prop:equi} and \ref{prop:equiraw}: the powers of $c$; the Laplace-transform argument for non-equivariance & change of variables\\
+C12 & Proposition~\ref{prop:verif}: the four masses on $\psi$ & T-11 \tl{prop:P12}, \tl{prop:tlg}; Phase A, Props.~12--15\\
+C13 & Proposition~\ref{prop:gibbs}, Table~\ref{tab:blocks} and \eqref{eq:asis}: the conditionals, the new factor in (G3), the ASIS prior term & \eqref{eq:joint}; T-11 \tl{prop:gibbs}, \tl{tab:sampler}\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent\emph{Self-check performed.} I re-derived each line of the table by hand once after writing it. That is the author's own check and does not count as an independent one.
+
+\end{document}

@@ -239,3 +239,13 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **STOP order (Felipe, via HQ).** Finish B1 R1 and B2 R1 through their judge rulings, then stop. No B1 R2, B2 R2, τ ≠ ½ round or G-L. After both judges rule: commit everything, write `PAUSE_STATE_2026-12-03.md`, send the hashes to HQ, and go idle until Felipe's go. Answering questions from ED or HQ is allowed.
 - **B1 Sol: COMPATIBLE.** The five conflicts: the KP budget (actual window mass vs an exponential budget); the meaning of "genuinely faster"; the reason item 5 fails; the endpoint of item 6's window (2ℓ_n vs 4ℓ_n); P4 below the threshold. The council checklist is Fable's B1–B11 plus Astra's single-proposer items.
 - **B1 merge sent** to the standing Fable proposer: `rounds/B1/R1/MERGE_TASK.md`.
+- **B2 R1 Fable proposal in.** `rounds/B2/R1/proposal_fable.{tex,pdf}`, 21 pp. Self-labels, unreviewed:
+  - **Theorem IV:** NEW, PROVED, by bracketing the scale into ≤ Cn cells of ratio 1 + 1/m, with Hoeffding for the denominator. No step of the ledger fails.
+  - **(M) is needed.** prop:B1's law is also a counterexample for ψ ⊥ σ.
+  - **X18.** The convexity route of the X18 sketch gives no bound, because of a factor e^{cn}; the proof does not use it.
+  - **Equivariance** holds jointly with b_σ → c·b_σ.
+  - **Default κ on ψ** (for HQ and Felipe): 10⁻⁴ vs 1.5 × 10⁻⁵. Fable recommends the second, for continuity.
+  - **Gibbs conditionals:** given exactly for P2, P3, P4 and log-uniform.
+  - **Checks:** 13 new steps for the council.
+- **B2 Sol spawned next.**
+- **STOP NOW (Felipe, via HQ; replaces the finish-the-round order).** The B1 merge was cancelled before it produced anything. B1 Sol, both B1 proposals and both B2 proposals had already finished. The B2 Fable proposal is complete, not partial. Nothing in Phase B is reviewed. State and restart steps: `PAUSE_STATE_2026-12-03.md`. Theory is idle.
