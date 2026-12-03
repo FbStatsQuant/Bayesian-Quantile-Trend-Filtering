@@ -149,3 +149,11 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Other choices.** X1: the envelope is broadened to a nonnegative null sequence. X2: an early point mass. X4: ramp-Pareto default α = 1.
   - **Blindness.** The Fable fix is still running, and Fable stays blind to these files.
 - **HQ's minimal-fix principle added to `rounds/R2/MERGE_NOTES.md`.** The merge keeps a NEW result only if an X-item needs it, and defers the rest to an appendix list, unreviewed and not claimed. X18 stays a sketch. α = 1 and the log-uniform point mass are kept.
+- **Fable R2 fix in.** `rounds/R2/fix_fable.{tex,pdf,md}`, 32 pp. The sheet still fits on p. 1, after tightening the layout. No R1 numbers move; the new items are numbered R2.1–R2.3. Fix-introduced items, self-labelled and unreviewed:
+  - Lemma 2(f) (X10): NEW, PROVED.
+  - Lemma R2.1 and Prop. 16(b)(f) (X5(a)), a two-sided Gamma bound and the onset lower bound: NEW, PROVED.
+  - Prop. R2.2 (X12), the trichotomy and every-H coverage under II(i): NEW, PROVED.
+  - Prop. R2.3 (X11): FALSE claim, with examples NEW, PROVED.
+  - X18: an unchecked sketch.
+  - X4: no default α proposed.
+  - Additions beyond the judge's literal wording are flagged in `fix_fable.md` (X13, X14, X16).
