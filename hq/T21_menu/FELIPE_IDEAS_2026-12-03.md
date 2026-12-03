@@ -96,3 +96,11 @@ This is recorded as OWNER_RULES O16. The code default (`order = 2L`) is queued f
 | Product choices | σ learned (type 1; theory assumes σ known), raw-λ units (type 1), finite MCMC (type 1) | D4, PLAN_FINAL | HQ, listed for Felipe |
 
 **Output.** TD and ED fill in the matrix. WD then typesets it as an appendix-ready table, using the new names (Theorem 1: support condition; Theorem 2: lower-tail condition).
+
+**Gate to Lean (Felipe, 12-03):** "If all assumptions can be either proven or empirically verified with good confidence then we save all that information and begin writing the lean code after that day, when I sign it off."
+
+1. Every cell of the compliance matrix must be either PROVED or EMPIRICALLY VERIFIED with good confidence.
+2. All of it is saved: the matrix and its sources are committed and pushed.
+3. LD starts the Lean formalisation of Phase A the day after, and only once Felipe signs off.
+
+If a cell can be neither proved nor verified, it is reported to Felipe before any Lean work.
