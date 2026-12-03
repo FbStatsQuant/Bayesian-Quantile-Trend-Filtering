@@ -124,6 +124,7 @@ Then Sol rates divergence → merge or fresh-Fable ruling → council → judge.
 - **H12:** P3 wording fix.
 - **SF σ_or(n):** an oracle pilot setting. Comparisons are per size only, with no varying-scale claim. Any theorem-level use goes through TD.
 - **VS v2:** pre-registered, with dispersed starts and a burn-in criterion stated in advance. It is held until the I4 ASIS-grid diagnostic (approved, about 2 core-h) reads out.
+- **FS-03 (soft-floor prototypes run `rough = "m1"` with λ sampled):** OK in principle (HQ, P8), because M1 is exact. This extends E25(b) beyond the fixed-λ arms, on one condition: before any SF pilot launches, an exactness test of M1 with λ sampled must pass in the actual SF configuration (RP with M1, and Gg with M1). Applies when SF resumes.
 
 ## 5. Not in scope now
 
