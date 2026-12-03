@@ -8,7 +8,7 @@ For $j=1,\dots,J$, let $\thetas_j=(\thetas_{1j},\dots,\thetas_{nj})$ be the vect
 \begin{equation}\label{eq:joint-fixed}
 \Pi_{\mathcal C}(B\mid\by)=\frac{\int_{B\cap\mathcal C}\prod_{j=1}^J\Pi_j(d\theta_j\mid\by)}{\int_{\mathcal C}\prod_{j=1}^J\Pi_j(d\theta_j\mid\by)} .
 \end{equation}
-This is the conditional posterior of $\Theta$ given the penalties and the scales under \eqref{eq:joint_target}, at $\sigma_1=\cdots=\sigma_J=1$. For $n>k+1$ the denominator is positive for every $\by$, so $\Pi_{\mathcal C}$ is proper (Appendix~\ref{app:proofs}). As before, $\E_{\thetas}$ is expectation under the true distribution of $\by$.
+This is the conditional posterior of $\Theta$ given the penalties and the scales under \eqref{eq:joint_target}, at $\sigma_1=\cdots=\sigma_J=1$. For every $n\ge1$ and all $\lambda_j\ge0$ the denominator is positive for every $\by$, so $\Pi_{\mathcal C}$ is proper (Appendix~\ref{app:proofs}; for $n\le k+1$ the difference matrix has no rows and the penalty vanishes). As before, $\E_{\thetas}$ is expectation under the true distribution of $\by$.
 
 \begin{theorem}\label{thm:joint}
 Let $y_1,\dots,y_n$ be independent and satisfy Assumptions~\ref{ass:A} and~\ref{ass:B} at each of the levels $\tau_1<\cdots<\tau_J$, with the same constants $L$, $\fl$ and $\fu$, and let $V^{*}_j\le\Vb$ for all $j$ and $n$. Let $\sigma_j=1$ and
