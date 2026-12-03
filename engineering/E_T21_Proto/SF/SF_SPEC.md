@@ -66,6 +66,9 @@ Every arm runs at the **same fixed σ** (§3), in the same cells, with the same 
 - The generator's noise is εᵢ ~ N(0, sᵢ²), with sᵢ = (1 + (i/n)²)/4.
 - Since ρ_{1/2}(e) = |e|/2, σ_or(n) = ½·√(2/π)·(1/n)·Σᵢ sᵢ.
 - **σ_or(1000) = 0.133030** and **σ_or(4000) = 0.132993.**
+  - The value differs slightly between the two sizes (alignment review SF-09, type 1).
+  - Each size is therefore its own fixed-σ₀ comparison. All arms within a size share one σ₀.
+  - No claim is made about a single σ₀ sequence across n.
 - The runner computes it from this formula (`sigma_or()` in `sf_run.R`). It asserts that the generator's Normal branch is still `s <- (1 + xs^2)/4`, `rnorm(n, 0, s)`, and that every saved σ draw equals σ_or(n).
 
 **Label: ORACLE pilot setting. NOT a product default.**
@@ -137,7 +140,7 @@ These are PROTOTYPE1_SPEC §4, without σ (it is fixed):
   - the λ start requested and the start used;
   - the burn-in paths of λ and U, saved for diagnosis;
   - λ̃/(2ℓ_n) and λ's posterior relative sd;
-  - **the share of retained λ draws below ℓ_n**, the soft floor's observable, reported in every arm. For Gg the prior puts mass p_n ≤ exp{−ψ(½)·a_n} ≈ e^{−1500} there at n1000, so it should be 0. P2's floor share (λ < 1.01ℓ_n) is kept as before.
+  - **the share of retained λ draws below ℓ_n**, the soft floor's observable, reported in every arm. For Gg the prior puts mass p_n ≤ exp{−ψ(½)·a_n} ≈ e^{−1500} there at n1000 (Lemma R2.1 gives the matching lower bound), so it should be 0. A zero observed share is a diagnostic outcome. It does not check Theorem II(ii)(a), which separately bounds the expected posterior leakage for large n. P2's floor share (λ < 1.01ℓ_n) is kept as before.
 - **Exploratory only:** pointwise 95% band coverage of θ* and the mean band width.
 
 ## 6. Pre-registered pass rule ("works well")
@@ -154,6 +157,12 @@ The prototype PROTO (Gg here; RP for lead SF-RP) **passes** a Block A cell iff:
    - PROTO and G share the truth vector, the chain seeds and the requested λ starts.
 
    An NA in any check counts as a failure.
+
+   **Reader hardening (before launch, after the Astra alignment review SF-07, SF-08 and SF-10; the rule itself is unchanged).**
+   - "4 chains" means exactly the chain IDs 0–3, once each.
+   - Each chain has its expected seed, the expected requested start g_c·ℓ_n, and the expected start after support handling (P2: max(g_c·ℓ_n, 1.01ℓ_n)).
+   - "Every summary finite" covers MSE, R̂, ESS, coverage, band width and the share below ℓ_n; for P2 it also covers the floor share. The only exception is σ's R̂ and ESS, which are structurally NA because σ is fixed.
+   - A secondary ratio (P2, G5, Block B, the n4000 per-chain spread) is printed only when both arms pass the same checks with the case's expected chains. Otherwise it prints NA, meaning unavailable.
 
 **Comparator health (new, pre-registered).**
 - Dispersed starts can leave a comparator chain unconverged, which would inflate G's pooled MSE and make rule 1 too easy.

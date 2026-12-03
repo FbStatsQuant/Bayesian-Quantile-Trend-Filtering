@@ -41,7 +41,9 @@ arm_stats <- function(g) {
   tr <- g[[1]]$theta_idx; stopifnot(all(vapply(g, function(r) identical(r$theta_idx, tr), NA)))
   rth <- vapply(seq_along(tr), function(j) rhat(lapply(g, function(r) r$theta_trace[, j])), 0)
   essT <- Reduce(`+`, lapply(g, `[[`, "ess_theta"))
+  cl <- vapply(g, function(r) as.integer(r$task$cell), 0L); stopifnot(all(cl == cl[1]))
   list(n_ch = length(g), chains = vapply(g, function(r) as.integer(r$chain), 0L), coreh = ch, truth = truth, n = g[[1]]$n,
+       arm = g[[1]]$arm, cell = cl[1],
        mse = mean((est - truth)^2), mse_ch = getv("mse"), cov = mean(getv("coverage")), width = mean(getv("band_width")),
        eU = sum(getv("ess_SD_full")), eLL = sum(getv("ess_loglik_full")), eL = sum(getv("ess_lambda_full")),
        eTm = median(essT), eTp = unname(quantile(essT, .05)),
@@ -68,19 +70,39 @@ show_arm <- function(lab, s) cat(sprintf(paste0(
   fmt(s$below), if (is.na(s$floor)) "NA" else fmt(s$fshare), fmt(s$acc), fmt(s$delta), fmt(s$rss, 4)))
 mix_checks <- function(s) c(`R-hat` = all(c(s$rU, s$rLL, s$rL, s$rTh) <= RHAT_MAX),
                             `ESS` = all(c(s$eU, s$eLL, s$eL, s$eTp) >= ESS_MIN))
-finite_ok <- function(s) all(is.finite(unlist(s[c("mse", "rU", "rLL", "rL", "rTh", "eU", "eLL", "eL", "eTp")])))
-sig_ok <- function(s) s$sig_const && all(abs(s$sig - sigma_or(s$n)) <= 1e-12)
-paired <- function(p, g) {               # same data, and the same chain seeds and lambda starts for the chains both arms have
-  cm <- intersect(p$chains, g$chains)
-  identical(p$truth, g$truth) && length(cm) > 0L &&
-    isTRUE(all.equal(p$seeds[match(cm, p$chains)], g$seeds[match(cm, g$chains)])) &&
-    isTRUE(all.equal(p$start[match(cm, p$chains)], g$start[match(cm, g$chains)])) && isTRUE(all.equal(unique(p$sig), unique(g$sig)))
+# Every reported summary must be finite (alignment review SF-10). Structural NAs are excluded: sigma's ESS and R-hat (sigma fixed) and the
+# P2-only floor share in the other arms.
+finite_ok <- function(s) all(is.finite(unlist(s[c("mse", "rU", "rLL", "rL", "rTh", "eU", "eLL", "eL", "eTp", "cov", "width", "below")]))) &&
+  (s$arm != "P2" || all(is.finite(s$fshare)))
+sig_ok <- function(s) isTRUE(s$sig_const) && all(abs(s$sig - sigma_or(s$n)) <= 1e-12)
+START_MULT <- c(0.5, 2, 8, 32)           # as in sf_run.R (SF_SPEC §4)
+ch_exp <- function(cc) if (grepl("_s1$", cc)) 0:3 else 0:1   # Block A: chains 0-3; Block B: chains 0-1
+# Structure of one arm in one cell (alignment review SF-07): exactly the expected chain IDs, once each; the expected chain seeds; ell_n as
+# specified; the expected requested starts and the expected starts after support handling (P2: raised to 1.01 ell_n); sigma = sigma_or(n);
+# every summary finite.
+struct_ok <- function(s, ce) {
+  isTRUE(identical(as.integer(s$chains), as.integer(ce))) &&
+    isTRUE(all.equal(s$seeds, 30001 + 10 * s$cell + 100000 * ce)) &&
+    isTRUE(all.equal(s$ell, 1e-4 * s$n^2.5)) &&
+    isTRUE(all.equal(s$start, START_MULT[ce + 1L] * s$ell)) &&
+    isTRUE(all.equal(s$start_used, if (identical(s$arm, "P2")) pmax(s$start, 1.01 * s$ell) else s$start)) &&
+    sig_ok(s) && finite_ok(s)
 }
+paired <- function(p, g)                 # same data, chain IDs, chain seeds, requested starts and fixed sigma
+  identical(p$truth, g$truth) && identical(p$chains, g$chains) && isTRUE(all.equal(p$seeds, g$seeds)) &&
+    isTRUE(all.equal(p$start, g$start)) && isTRUE(all.equal(unique(p$sig), unique(g$sig)))
 max_rhat <- function(s) max(c(s$rU, s$rLL, s$rL, s$rTh))
-ratio <- function(k1, k2) if (all(c(k1, k2) %in% names(S))) S[[k1]]$mse / S[[k2]]$mse else NA_real_
+# A ratio is reported only for two valid, paired arms of the same case (alignment review SF-08); otherwise NA = unavailable.
+ratio <- function(k1, k2) {
+  if (!all(c(k1, k2) %in% names(S))) return(NA_real_)
+  ce <- ch_exp(sub(" .*", "", k1)); a <- S[[k1]]; b <- S[[k2]]
+  if (!(struct_ok(a, ce) && struct_ok(b, ce) && paired(a, b))) return(NA_real_)
+  a$mse / b$mse
+}
 cases <- unique(vapply(R, `[[`, "", "case"))
 cat(sprintf("== Lead SF reading: prototype %s; comparator %s (gating); secondary %s (reported). sigma fixed at sigma_or(n) in every arm.\n",
             PROTO, COMP, paste(SECOND, collapse = ", ")))
+cat("== Ratios are computed only for complete, validly paired arms (expected chains, seeds, starts, sigma; finite summaries). NA = unavailable.\n")
 cat("== Block A (data seed 1, 4 chains per arm): pre-registered rule\n")
 verdA <- c()
 for (cc in sort(cases[grepl("_s1$", cases)])) {
@@ -89,17 +111,17 @@ for (cc in sort(cases[grepl("_s1$", cases)])) {
   if (!all(c(kG, kP) %in% names(S))) { cat("  (incomplete pair)\n"); verdA[cc] <- "FAIL"; next }
   g <- S[[kG]]; p <- S[[kP]]
   j <- c(`1 MSE<=1.05xG` = p$mse <= MSE_TOL * g$mse, `2 R-hat<=1.01` = mix_checks(p)[["R-hat"]], `3 ESS>=400` = mix_checks(p)[["ESS"]],
-         `4 sanity` = p$n_ch == N_CHAIN_A && g$n_ch == N_CHAIN_A && finite_ok(p) && finite_ok(g) && sig_ok(p) && sig_ok(g) && paired(p, g))
+         `4 sanity` = p$n_ch == N_CHAIN_A && g$n_ch == N_CHAIN_A && struct_ok(p, 0:3) && struct_ok(g, 0:3) && paired(p, g))
   j[is.na(j)] <- FALSE
   health <- is.finite(max_rhat(g)) && max_rhat(g) <= RHAT_COMP_HEALTH
-  cat(sprintf("  MSE ratio %s/G %.3f | %s/P2 %.3f%s\n", PROTO, p$mse / g$mse, PROTO, ratio(kP, paste(cc, "P2")),
+  cat(sprintf("  MSE ratio %s/G %.3f | %s/P2 %.3f%s\n", PROTO, ratio(kP, kG), PROTO, ratio(kP, paste(cc, "P2")),
               if (grepl("^S_", cc)) sprintf(" | %s/G5 %.3f", PROTO, ratio(kP, paste(cc, "G5"))) else ""))
   cat(sprintf("  soft-floor observable: share of %s lambda draws below ell_n per chain %s\n", PROTO, fmt(p$below)))
   cat(sprintf("  %s checks: %s\n", PROTO, paste(sprintf("%s %s", names(j), ifelse(j, "ok", "FAIL")), collapse = " | ")))
   for (k in paste(cc, c(COMP, SECOND))) if (k %in% names(S)) {
     m <- mix_checks(S[[k]]); cat(sprintf("  %-3s (no verdict): %s | max split-R-hat %.4f | paired with %s %s\n", sub(".* ", "", k),
       paste(sprintf("%s %s", names(m), ifelse(m %in% TRUE, "ok", "FAIL")), collapse = " | "), max_rhat(S[[k]]), PROTO,
-      if (paired(p, S[[k]])) "yes" else "NO")) }
+      if (struct_ok(S[[k]], 0:3) && paired(p, S[[k]])) "yes" else "NO")) }
   v <- if (!all(j)) "FAIL" else if (!health) "INCONCLUSIVE (G max split-R-hat > 1.05)" else "PASS"
   cat(sprintf("  CELL VERDICT (%s): %s\n", PROTO, v)); verdA[cc] <- v
 }
@@ -116,12 +138,12 @@ for (sgl in c("VS", "S")) {
   if (sgl == "S") { r5 <- vapply(1:3, function(s) ratio(paste(sprintf("S_n1000_s%d", s), PROTO), paste(sprintf("S_n1000_s%d", s), "G5")), 0)
     cat(sprintf("  S  n1000 | %s/G5 by data seed 1/2/3: %.3f / %.3f / %.3f\n", PROTO, r5[1], r5[2], r5[3])) }
   kP <- paste(sprintf("%s_n4000_s1", sgl), PROTO); kG <- paste(sprintf("%s_n4000_s1", sgl), COMP)
-  if (all(c(kP, kG) %in% names(S))) {
-    cm <- intersect(S[[kP]]$chains, S[[kG]]$chains)
-    pr <- S[[kP]]$mse_ch[match(cm, S[[kP]]$chains)] / S[[kG]]$mse_ch[match(cm, S[[kG]]$chains)]
+  if (is.finite(ratio(kP, kG))) {
+    cm <- S[[kP]]$chains
+    pr <- S[[kP]]$mse_ch / S[[kG]]$mse_ch
     cat(sprintf("  %-2s n4000 | %s/G per paired chain %s: %s | min %.3f max %.3f [across chains only, one data set]\n",
       sgl, PROTO, paste(cm, collapse = "/"), fmt(pr, 4), min(pr), max(pr)))
-  } else cat(sprintf("  %-2s n4000 | (incomplete pair)\n", sgl))
+  } else cat(sprintf("  %-2s n4000 | (pair incomplete or invalid)\n", sgl))
 }
 cat("\n== Block B (data seeds 2, 3; n = 1000; chains 0-1): per-arm MSE and R-hat (no pass/fail)\n")
 for (cc in sort(cases[!grepl("_s1$", cases)])) for (a in c(PROTO, COMP, SECOND)) { k <- paste(cc, a)
