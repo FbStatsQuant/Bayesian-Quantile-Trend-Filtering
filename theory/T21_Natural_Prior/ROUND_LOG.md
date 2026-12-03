@@ -323,3 +323,9 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **APPX-1 R2 correction pass done** (unification §7). MERGE_NOTES item 5 applied. C20 and C21 added. The sheet still fits on one page.
 - **R2 council task written** (fixes only; X1, X2, X4, X12 and the stale updates recomputed by hand).
 - **APPX-1 R2 council launched** (fixes only; fresh, blind, high). Command 4b917f6e: Fable on CP `…4c9dff06…`, Astra on codex `…feec0ce0…`, Neon on antigravity `…7194b1a5…`.
+- **APPX-1 R2 council in.** All 66 verdicts stand in all three reviews, and so do the 23 daggers; X1, X2/C20, X4/C21 and X12 recompute correct.
+  - **Fable:** 20 RESOLVED. F1: four last-digit slips in the r:247 lower-bound list. F2: symbol reuse.
+  - **Neon:** 20 RESOLVED. N1: the same r:247 slips.
+  - **Astra:** 16 RESOLVED, with four minor fix-introduced claims: X2 (r:247, same as F1 and N1), X11 (dagger gap above 0.00014072), X17 ("can depend" on scale), X19 (exact threshold 0.960205999… at τ = .96).
+  - **Verdicts:** all three say ready for WD, with small cleanups only.
+  - **Next:** the judge.
