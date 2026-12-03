@@ -30,3 +30,6 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **Head's flag added under 4a.** If the Λ3S rate depends on the noise constant H, a prior that meets it is not tuning-free (D4). Each proposer must answer this explicitly.
 - **Providers.** Both proposers were checked at effort high: Fable on CP, Astra on codex.
 - **Task sent.** The task went to both proposers.
+- **H2 received** from HQ: Engineering's audit (2d7bd2c) and HQ's rulings (PLAN_FINAL §4b, be1bb29).
+  - **Questions recorded.** Q1 (raw λ vs ψ = σλ), Q5 (κ on raw λ or on σ₀λ) and Q3 (P3's β and its coordinates), plus the G-L flag, are in `rounds/R1/H2_QUESTIONS.md`.
+  - **Routing (HQ).** The proposers are not interrupted. The questions go to the merge step, or to the arbiter if Sol rates the proposals divergent. The council and the judge then rule on them in round 1.
