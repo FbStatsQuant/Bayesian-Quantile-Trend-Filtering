@@ -272,3 +272,4 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **APPX-1 Sol: COMPATIBLE.** There is no incompatible verdict in any of the 66 cells. Conflicts: the engineering σ₀ (0.15 against the SF oracle values 0.133); the labels and replacements in the margin table; the primary constants; the supplemental k (0 against 3). The recompute list is C1–C12 plus the distinct derivations. The l.57 blindness caveat is recorded.
 - **APPX-1 merge sent** to the standing Fable proposer: `appendix_design_checks/rounds/R1/MERGE_TASK.md`.
 - **HQ note, steered into the merge:** k = 0 entries are outside the theorems' scope (k ≥ 1) and are informational only. Felipe confirmed k = 2 as the default working order.
+- **HQ correction:** Felipe confirmed nothing about k. k = 2 is the working order of the designs and the prototypes, as the sources show. The merge was steered: no attribution to Felipe. The k = 0 note stands.
