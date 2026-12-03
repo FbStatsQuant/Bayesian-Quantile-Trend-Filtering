@@ -29,16 +29,19 @@ Changes in v2: G1 closed with its review (§2); rows R2, R5, R12, R13, R14, R16 
 
 **Third pass (v3, 2026-12-03).** Role clarified by Felipe through HQ: the reviewers advise, and the leads own their priors and decide. §6 lists the suggestions for P2, P3 and P4, each labelled "alignment" (with its type) or "improvement (advisory)", with file, function, change and expected gain. Nothing else changed.
 
+**Fourth pass (v4, 2026-12-03): reconciliation with Astra-H.** Read: `ALIGNMENT_REVIEW_ASTRA.md` (a42a2a8) and the leads' reader fixes (9d15e3e, 0c18cf6, af169ab, 3da7fed). §7 goes through H01–H27 row by row. Ten rows are folded in as R18–R27. Three of my earlier statements are corrected in place and marked "v4": the §0 summary, R7 with §3 item 7 (the line draw), and the G1 review (the two test references).
+
 ## 0. Result
 
 | Label | Count | Rows |
 |---|---|---|
-| **MISALIGNMENT** | **0** | none |
+| **MISALIGNMENT** | **5** (2 open, 3 fixed) | **Open:** R18 (H01, `line_core`, all arms; latent, no effect on v1 by the bound in §7), R19 (H02, P3 test 14(b,c) reference; a validation test, not the sampler). **Fixed by the leads:** R21 (H06), R22 (H07), R23 (H09), all in the readers. Added in v4 from the Astra-H review; none was found in my passes 1–3. |
 | **type 2** | **0** | none |
-| **type 1** | 17 | R1–R17 |
+| **type 1** | 22 | R1–R17; from v4: R20 (H03), R24 (H08), R25 (H10), R26 (H11), R27 (H12) |
 | Verification gates (not theorem–code differences) | 0 open, 2 closed | G1 (P4) closed 12-03 (tests 7441a3e/ca271c1; TD sign-off 0743d44); G2 (P3) closed 12-03 (TD sign-off c711fcc) |
 
-- **No bug was found.** In all three arms the coded prior is the ruled prior, with the ruled constants reaching the sampler, and every block of the retained sweep leaves the intended posterior invariant.
+- **v4 correction to the next bullet.** "No bug was found" described my passes 1–3. The Astra-H review found a real numerical defect in the shared line-draw kernel (R18) and defects in two test references and in the readers. §7 reconciles them. What still holds: the coded priors, their constants and every update's target are the ruled ones.
+- **No bug was found (passes 1–3; superseded in part by v4).** In all three arms the coded prior is the ruled prior, with the ruled constants reaching the sampler, and every block of the retained sweep leaves the intended posterior invariant.
 - **No type-2 gap.** P4 claims the headline rate only, so its fixed β = 1 needs no threshold. Learned σ on raw λ is the accepted type-1 gap.
 - **Both gates are closed** (§2). G1: the v2 kernel test and the sampler-level test are sound and cover what G1(a) and G1(b) asked for; Theory signed off. One residual is recorded there: the sampler-level tests of P3 and P4 run at k = 0 with the polynomial ASIS projector.
 - **R2's two conditions are now written** in all three leads' logs. The paper's write-up still owes the same two sentences.
@@ -78,7 +81,7 @@ All rows are **type 1**. "All" means P2, P3 and P4.
 - `rtgamma_lower` (l.499–501): a rounding miss is nudged to ℓ(1 + 1e-12) while log S(ℓ) > −700, and stops otherwise.
 - `pmala_step` (l.307): a non-finite log acceptance ratio is treated as a rejection.
 - `asis_step` (l.340): if the slice interval shrinks below 1e-10 the current λ is kept. `exp(log λ)` at the floor can round one ulp below ℓ_n; the next λ draw does not depend on it.
-- `line_core` (cpp l.430, 440, 444): a segment with |slope × width| < 1e-12 is treated as flat; a zero-mass segment is never returned.
+- `line_core` (cpp l.430, 440, 444): a segment with |slope × width| < 1e-12 is treated as flat; a zero-mass segment is never returned. **v4:** the rising-segment mass at l.430 has a separate, avoidable cancellation. It is not a type-1 device; it is R18 (§7).
 - `line_basis` (l.478–479): the polynomial columns' D·u is set to exact zero.
 - WRITEUP D:num also mentions "small numerical floors in the scale draw". `draw_sigma` at 9f2476f has none.
 
@@ -121,6 +124,7 @@ These are about evidence that the code samples the stated posterior (`sec:algo` 
   - the correct chain is judged by KS after thinning at ⌈2τ̂⌉ (at least 20), and by batch-means z for the mean and five quantile indicators;
   - the WRONG chain accepts every proposal, so its draws are iid and KS uses all 198,000 of them.
 - *Sound.* The reference is the target itself on a fine grid (grid error ≤ 4e-9 in the diagnostic, far below KS resolution). The power index is the WRONG law's standardised shift, so "WRONG must fail" is asserted only where it can. The four pilot-setting rows (β = 1, κ = 1e-4) cover the floor binding and λ at the levels the pilot visits.
+- *v4 qualification (H27).* The reference target calls the sampler's own `p4_logw`, so this test checks the acceptance wiring and the truncated draw, not the weight formula independently. The formula is checked independently only at r = 1 (test 9(c), and the hand-written weight of the sampler-level test) and by reading at r = 3. Writing the reference weight by hand in the script (`-be * n * exp(-e / r)`) removes the circularity.
 - *One change I checked for effect.* v2 lowers the KS pass threshold from 1e-3 to 1e-4. It rescued nothing: the smallest correct-kernel p is 0.016 and the smallest rtgamma_lower p is 0.036, so the run also passes at v1's threshold. Every |z| is ≤ 2.45.
 - *Covers what (a) asked:* a clean pass of the kernel test with the WRONG control failing in all 18 powered pairs.
 
@@ -132,7 +136,7 @@ These are about evidence that the code samples the stated posterior (`sec:algo` 
   - Free regime: every z ≤ 2.34.
   - WRONG (ASIS unfloored): z from 21 to 72 and min λ/ℓ = 0.158. The floored P4 ASIS term is therefore exercised inside the real sweep.
 - *Two choices I checked.*
-  - v = 2.9 instead of the pilot's 1. The code uses v only through v/r (`p4_lprior_eta`, `p4_lambda_step`), and the reason given (a finite-variance reference at n = 4) is correct.
+  - v = 2.9 instead of the pilot's 1. The code uses v only through v/r (`p4_lprior_eta`, `p4_lambda_step`). **v4 correction (H03):** I wrote that the script's finite-variance claim was correct. It is not: the reference's second moment is infinite. The divergence comes only from ‖Dθ‖₁ below about e^{−144}, so it cannot affect a run of any feasible length (R20, §7), but the statement was wrong as mathematics.
   - There is no explicit WRONG control for the MH weight at this level. Test 9 v2 and test 9(c) carry it, and here βn/λ is of order 1 at the posterior, so a wrong weight would move E λ by far more than the 0.7% resolution of its z.
 - *Covers what (b) asked:* the real sweep, σ learned, binding and free, with the unfloored-ASIS control.
 - **Residual, recorded, not blocking.** The test runs at k = 0 (r = 1) with the polynomial ASIS projector. The pilot runs k = 2 with spline projectors q ∈ {10, 20, 40}. The same holds for P3's test 14(c). What covers the difference:
@@ -153,7 +157,7 @@ These are about evidence that the code samples the stated posterior (`sec:algo` 
 4. **λ draw.** `rtgamma_lower` is exact in both branches: the tangent envelope at ℓ (acceptance ≤ 1 by concavity of log; rate s > 0 exactly when ℓ is past the mode) and inversion of the log upper tail. P4's step is R15.
 5. **P3 conditionals.** Given b, the joint-floored law is λ^{a−1}e^{−bλ} on [ℓ_n, ∞): the truncated Gamma of the code. Given λ, it is b^{a+α−1}e^{−b(β+λ)}: no 1/Q(a, bℓ) factor, which is what "floor on the joint law" means. Test 14's reference (truncated Beta for λ/(β + λ); IS weight (b + U)^{−(a+m)}Q(a + m, (b + U)ℓ)) matches this law, and its third WRONG control is exactly the "truncate λ | b" law.
 6. **ASIS** (`asis_step`, l.325–343). With θ(λ′) = p + (λ/λ′)v the log density in η is π_η(η) + (q − k − 1)η − ‖e^η Dp + λDv‖₁ − Σa(θ(η) − r)²/2 (re-derived from the group move's Jacobian e^{t}·e^{−t(n−q)}; equals `prop:gibbs` and `tab:sampler` remark (iv)). Prior terms: P2 a₀η − b₀n^{−r}e^η; P3 a η − b e^η with b held (the conditional form of remark (iii)); P4 −(v/r)η − βne^{−η/r}. The floor enters as `eta_lo = log(p4ell)` in all three (l.683). The stepping-out limit is Neal's exact scheme.
-7. **θ.** P-MALA: target U(θ | z) with a = 1/(t2 σ z), r = y − ψz; the metric depends only on (z, λ, σ); the square-root kernel uses one factor for the noise and both Hastings norms (cpp l.260–290); the ADMM map is deterministic (fixed iterations, cold start, `tol = 0`), so the correction is exact. Line draws: slopes and slope drops of the piecewise-linear log density re-derived (|u_i|/σ at e_i/u_i; 2λ|w_j| at −d_j/w_j); z is integrated out and redrawn immediately after (l.668–671); nothing between uses z. This is the order Q:inv requires.
+7. **θ.** *(v4: the slopes, breakpoints and inversion below are right, but I did not check the floating-point evaluation of the segment masses. The rising-segment mass has the cancellation of R18.)* P-MALA: target U(θ | z) with a = 1/(t2 σ z), r = y − ψz; the metric depends only on (z, λ, σ); the square-root kernel uses one factor for the noise and both Hastings norms (cpp l.260–290); the ADMM map is deterministic (fixed iterations, cold start, `tol = 0`), so the correction is exact. Line draws: slopes and slope drops of the piecewise-linear log density re-derived (|u_i|/σ at e_i/u_i; 2λ|w_j| at −d_j/w_j); z is integrated out and redrawn immediately after (l.668–671); nothing between uses z. This is the order Q:inv requires.
 8. **z and σ.** 1/z_i ~ InvGauss(1/(τ(1−τ)|e_i|), 1/(2τ(1−τ)σ)) re-derived from the GIG(½) kernel. σ | θ, z ~ IG(a_σ + 3n/2, b_σ + Σ[z_i + (y_i − θ_i − ψz_i)²/(2 t2 z_i)]); under `prior_scale = "none"` the code adds neither m nor λ‖Dθ‖₁ (l.689–690). Both equal `prop:gibbs`.
 
 **Runners and readers.**
@@ -228,3 +232,123 @@ The adviser advises; the leads own their priors and decide. Each lead records wh
 | I10 | SF-G spec owner and ED head, next spec | Readers, `rhat()` | Compute split-R̂ and ESS for λ on log λ, and add the rank-normalised split-R̂. Keep the BDA3 value alongside. | λ is right-skewed and spans decades between cells, so the plain R̂ is driven by a few large draws. This changes a judged statistic, so it belongs in the next pre-registered rule, not in the current reading. |
 
 Not suggested: any change to a ruled constant in response to the VS n = 1000 ratios or to P4's over-smoothing. Those are the priors as ruled; a different constant goes through HQ and Theory.
+
+## 7. Reconciliation with Astra-H (v4, 2026-12-03)
+
+Source: `ALIGNMENT_REVIEW_ASTRA.md` (a42a2a8), H01–H27. For each row: **agree** (folded in under the id shown), **disagree** (with the derivation), or **already covered** (my row cited). Where we agree on the defect but I would label it differently, both labels are shown and the ED head decides.
+
+**Summary.** Astra-H is right on every defect it reports. Most of its MISALIGNMENT rows are things my passes missed (H01, H02, H06–H09, H11), one I saw and did not list (H10), and one is a statement I got wrong (H03). I disagree only on labels: H03, H08, H10, H11 and H12 have no effect on a sampler target or on a verdict, and I label them type 1; H04 and H05 concern a superseded file and are already covered.
+
+| Astra | Verdict | My row | Label (Astra → agreed or mine) | State |
+|---|---|---|---|---|
+| H01 | agree | R18 | MISALIGNMENT → MISALIGNMENT | **Open.** The fix is exact and complete (7.1). No effect on v1, by the bound in 7.1. |
+| H02 | agree | R19 | MISALIGNMENT → MISALIGNMENT, of the test and not of the sampler | **Open.** Derivation checked. Minimal fix in 7.2. |
+| H03 | agree on the mathematics, disagree on the label | R20 | MISALIGNMENT → type 1 (mine) | Formally infinite variance; immaterial at any feasible run length. Cheap fix in 7.3. |
+| H04, H05 | already covered | R14, A3 | MISALIGNMENT → no separate row | The legacy `proto1_read.R` predates HQ's ruling. The lead reader has both items since 8262fad. Add a "superseded" line to the legacy file's header. |
+| H06 | agree | R21 | MISALIGNMENT → MISALIGNMENT | Fixed, af169ab. |
+| H07 | agree | R22 | MISALIGNMENT → MISALIGNMENT | Fixed, 9d15e3e, 0c18cf6, af169ab. |
+| H08 | agree on the defect | R24 | MISALIGNMENT → type 1 (mine) | Fixed in all three readers. |
+| H09 | agree | R23 | MISALIGNMENT → MISALIGNMENT | Fixed in all three readers. |
+| H10 | agree on the defect | R25 | MISALIGNMENT → type 1 (mine) | Relabelled "chain average" in all three readers. |
+| H11 | agree on the defect | R26 | MISALIGNMENT → type 1 (mine) | Fixed in all three readers. |
+| H12 | agree on the defect | R27 | MISALIGNMENT → type 1 (mine), wording only | Runner comments fixed, 0c18cf6. Theory's G2 note has the same wording. |
+| H13 | already covered | R1 | type 1 | Astra adds the Chebyshev argument for (M) on these designs. |
+| H14 | already covered | R2 | type 1 | |
+| H15 | already covered | R8 | type 1 | |
+| H16 | already covered | R3 | type 1 | |
+| H17 | already covered | R4, R12 | type 1 | |
+| H18–H22 | already covered | R7 | type 1 | H22 adds: a +∞ log ratio is also rejected. |
+| H23 | already covered | R15 | type 1 | |
+| H24 | agree, folded into R4 | R4 | type 1 | New detail: the F8 guard uses a tolerance, so it also moves nearly polynomial starts and can refuse nearly polynomial data. Start and warm-up only. |
+| H25 | already covered | R16, M1–M5 | type 1 | |
+| H26 | already covered | R9, R10, R13 | type 1 | |
+| H27 | agree, folded into the G1 review | §2 | type 1 | New detail: test 9 v2's reference reuses `p4_logw`. |
+
+### 7.1 H01 (R18): the rising-segment mass in `line_core`. MISALIGNMENT, open.
+
+**The defect is real.** For a rising segment (slope s > 0, left of the mode) the code first sets F[i] = F[i+1] − s·dx (cpp l.424) and then uses F[i] + s·dx as the right-end height (l.430). The computed height is H̃ = fl(fl(F[i+1] − s·dx) + s·dx), and |H̃ − F[i+1]| ≤ u·(s·dx + 2|F[i+1]|) with u ≈ 1.1e-16. So the segment's mass is wrong by a factor up to exp(1.1e-16·s·dx). I read this function in pass 1 and checked the slopes, the breakpoints and the inversion. I did not check this evaluation.
+
+**(a) The one-line fix is exact and complete.** For s > 0 the mass is e^{F[i+1]}(1 − e^{−s·dx})/s, so `lm = F[i+1] + log(-expm1(-sd)) - log(s)` is the exact log mass. F[i+1] is always available and accurate there: a rising segment has i < ja, so F[i+1] comes from the accumulation anchored at the mode (F[ja] = 0). The falling case keeps `F[i] + log(-expm1(-|sd|)) - log|s|`. The flat branch (|sd| < 1e-12) is unaffected, because there F[i] and F[i+1] agree to 1e-12.
+
+**(b) No other branch has the cancellation.**
+- Falling finite segments use the left height F[i], accumulated outward from the mode.
+- The left unbounded tail uses F[1], its right-end height. The right tail uses its left-end height. Both are direct.
+- The selection uses the masses only. The inversion inside a segment uses x1 (rising), x0 (falling) and s·dx, never F.
+- The heights of far segments lose absolute precision, but they are hugely negative, so their masses are zero either way.
+
+**(c) It could not have changed a v1 draw.** A wrong mass matters only if the segment has non-negligible mass, or if the error is large enough to give it some. Write T1 < T0 for the distances from the mode of the segment's right and left ends.
+- *Segment adjacent to the mass region* (s·T1 ≲ 40). The error must itself be visible, so s·dx ≳ 1e13: no breakpoint within about 1e9–1e11 of the mode on the left. Each line has about 2n breakpoints, hundreds of them within a few units of the mode. Impossible at n = 1000 and 4000.
+- *Segment far from the mass region.* The slope falls gradually towards the mode, because each breakpoint removes a small part of it, so |F[i+1]| is of order s·T1. The error can lift the mass only if 1.1e-16·s·T0 ≳ s·T1/2, that is **T0/T1 ≳ 4.5e15**: two consecutive breakpoints whose distances from the mode differ by 15 orders of magnitude. A breakpoint is e_i/u_i or −d_j/w_j. With n even no coordinate of a direction is structurally zero, and the smallest nonzero values a floating-point residue can take (about 1e-18 for u, 3.5e-18 for w) sit at most 12–13 orders below the next smallest. The ratio stays below the threshold.
+- *Where it can fire.* Small-n tests with n odd, where an antisymmetric direction has a centre coordinate that is zero up to rounding and the residual's sign puts that breakpoint on the left. There the adjacent segment is long and carries real tail mass.
+- *Signature, had it fired in a pilot.* One line draw lands at the right end of a far-left segment, a point hundreds of nats or more below the mode. The chain shows a one-sweep fall of that size in the check loss over σ, a θ displaced along one smooth direction, and wrecked log-likelihood ESS and R̂ for that chain. The v1 logs show the opposite: per-chain MSE agreeing within a few percent, and log-likelihood ESS between about 370 and 6,800 per chain with no chain standing apart from the others in its cell.
+
+**Actions.**
+- ED head: apply the fix in `prox_admm_metric.cpp` under a new file name for the next build. Add a scalar regression test of `line_draw_c` with a tiny coordinate on the left, comparing the left-tail probability with its closed form.
+- Leads: the "H01 scan" of max |θ| is a reasonable check. The largest one-sweep fall in Σρ_τ(y − θ)/σ, which the stored `loglik_post` and `sigma_post` give, is a sharper one for large events.
+
+### 7.2 H02 (R19): the importance-sampling reference of P3 test 14(b),(c). MISALIGNMENT of the test, open.
+
+**Astra's derivation is right.** With λ integrated out the weight is ∝ t^{−(a+m)}·Q(a+m, tℓ), with t = b + ‖Dθ‖₁, and Q → 1 as t → 0. Take a proposal b ~ Gamma(c, β). Near the origin of (b, ‖Dθ‖₁), in the radius r, the second moment of weight × f with f ~ t^{−j} behaves as ∫ r^{2α − c − m − 1 − 2j} dr. The test uses c = a + α = 7 with α = 5 and m = 3.
+- Weights and θ moments (j = 0): exponent −1, a logarithmic divergence (weight tail index 2).
+- E λ (j = 1): exponent −3, a power divergence (tail index 5/3).
+
+So the reported standard error of the reference for E λ is not valid, and the z for λ is not calibrated. The θ rows are at the borderline. The numerator of E b is unaffected. I checked the law of this reference in pass 1 and not its variance. P2's test 11(c) and test 13 do not have the problem: their rate is a fixed positive number, so the weights are bounded.
+
+**What the test still establishes.**
+- The prior-only part (a) uses an exact reference and is untouched.
+- Support: the correct chains never go below the floor, and the WRONG controls do. That evidence does not use the reference.
+- The WRONG controls fail at z from 26 to 72. A reference error several times its reported standard error does not bring that near 4.
+- The sampler rests on the derivation Theory signed off (G2). G2 stays closed; its test record needs this qualification.
+- What is lost: "the correct variants agree within 4 standard errors" as a calibrated statement, for E λ above all.
+
+**Minimal fix, three lines of the test.** Draw b from a defensive mixture, ½ Gamma(a + α, β) + ½ Gamma(c₀, β) with c₀ = 3, and put the mixture density in the weight: log w = (a + α − 1) log b − βb − (a + m) log t + log Q − log q_mix(b). The condition is c₀ < 2α − m − 2j. With c₀ = 3 the exponents are 3 (j = 0) and 1 (j = 1), both integrable. The upper tail is unchanged, because both components share the rate β.
+
+### 7.3 H03 (R20): the reference of the P4 sampler-level test. Type 1 (mine); Astra: MISALIGNMENT.
+
+**Astra's derivation is right, and my pass-2 sentence was wrong.** As U = ‖Dθ‖₁ → 0 the mode of η moves to log(sh/U) and the Gaussian proposal's variance tends to 2.25/sh = 22.5. At a fixed η above the floor the target stays positive while the proposal density falls like exp{−log²(1/U)/45}. With x = log(1/U), the second moment contains ∫ exp{(x − 5)²/45 − 3x} dx, which diverges.
+
+**Why I label it type 1.**
+- The integrand above is below e^{−70} from x = 30 to x = 115, has its minimum e^{−116} at x ≈ 72, and returns to order one only at x ≈ 145. The divergence therefore comes entirely from U < e^{−145}, a set of proposal probability about e^{−435}.
+- The script stops if any draw has U < 8.8e-28 (the bisection bracket). So the reference it actually computes is restricted to U ≥ 8.8e-28. On that set the second moment is finite, and the restricted target differs from the true one by about e^{−180}.
+- The reported standard errors are therefore valid for every run that can happen. Unlike H02, nothing in the sampled range is heavy-tailed.
+
+**Cheap fix, recommended when the test is merged.** In `draw_ref`, mix the truncated normal with an asymmetric-Laplace component about the mode: left rate sh, right rate 1, truncated at the floor, weight 0.2. The target's long left side falls like e^{−sh·d}, so the weights are then bounded in η uniformly in U, and the second moments of the weight and of weight × λ are finite (they behave as ∫ U²·U^{−0.2} dU).
+
+**What the test establishes** is unchanged from §2: the floored P4 ASIS term inside the real sweep, with the unfloored control leaving the support and failing at z from 21 to 72.
+
+### 7.4 H06–H11: the readers. Confirmed against the code as it was before the fixes.
+
+| Astra | Confirmed? | Could it change a verdict? | Fix seen |
+|---|---|---|---|
+| H06 | Yes. The P4 reader looked for G5 in P2's `out/`; the G5 worker writes to `out_g5/`. The S secondary ratios would have vanished without a message. | No: G5 does not gate. | `p4_read.slurm` passes `out_g5`; missing or incomplete G5 cells are now named. |
+| H07 | Yes. No reader checked the exact roster: chain counts were checked, and seeds only on overlapping chains or with a note. With the production grids the rosters are right by construction, so this needed a misplaced or duplicated file to matter. | Only with a wrong file set. | All three stop unless every expected (case, arm) has its chains once each with the grid's seeds. |
+| H08 | Yes. Check 4 did not require a finite floor share. No current runner can produce a non-finite one. | No, with the current runners. | A finite positive floor and shares in [0, 1] are required for the tested arm. |
+| H09 | Yes. Check 4 required every G summary to be finite, so a non-finite G R̂ would have failed the tested arm. The spec gives G no verdict. | Yes, in that edge case. | G gates only through its presence and a finite positive MSE; a non-finite G diagnostic is printed as a flag. This loosens check 4 in one direction, so each lead should log that no v1 verdict depends on it. |
+| H10 | Yes. Coverage and width are means of per-chain values, not of a pooled interval. I saw this in pass 1 and did not list it; it is a difference from Spec §4. | No: exploratory. | Labelled "chain average". A pooled band needs more stored output. |
+| H11 | Yes. Only the θ 5th-percentile ESS was printed per core-hour; Spec §4 asks for each. | No: reported only. | All six are printed. |
+
+The fixes leave rules 1–3 and their constants in place in all three readers (`MSE_TOL`, `RHAT_MAX`, `ESS_MIN`, `mix_checks`).
+
+### 7.5 H12 (R27): the starting value of b. Type 1, wording.
+
+Agree. At a = α = 1 the jointly floored marginal of b is Exp(β + ℓ_n), with mean 1/(β + ℓ_n), about 2.4e-4 at n = 1000. The value 1e-3 = α/β is the mean under the unfloored hierarchy. The start is valid; only the comment "= E b" was wrong. The same phrase is in Theory's G2 note (`SIGNOFFS.md`), which is Theory's to correct.
+
+### 7.6 What stays as it was
+
+- No type-2 item, in either review.
+- The priors, their constants, the conditionals, the ASIS terms and Jacobians, the σ block and the sweep order: both reviews derive the same statements (Astra's "Checks that matched" against §3).
+- Gates G1 and G2 stay closed on Theory's statement-level sign-offs. Their test records now carry the qualifications of 7.2 and 7.3 and of H27.
+- The results heads-up of §4 uses none of the corrected items.
+
+### §7 addendum: ED head rulings on the label disagreements (12-03)
+
+- **H08** (floor share not in check 4): **MISALIGNMENT, fixed.** Check 4 is a preregistered gate, so a gap in it counts as a misalignment even though no v1 runner could trigger it.
+- **H10** (coverage is a chain average), **H11** (ESS per core-hour) and **H12** (wording of the b start): **type 1.** They are reporting or wording issues and none touches a sampler target or a verdict. All three are fixed in the readers and runners anyway.
+  - The H12 phrase also appears in Theory's G2 note in `SIGNOFFS.md`, which is Theory's file; ED has told TD.
+- **H03** (P4 sampler-test reference): **type 1, but rerun anyway.** HQ (P8) approved a defensive-reference rerun now, at under 0.1 core-h, so the G1 record carries a calibrated test. The cheap fix is the adviser's: add an asymmetric-Laplace component (left rate sh) to the η proposal.
+- **H01:** fixed in 73256b9 (stored F[i+1] for rising segments), with HQ GO.
+  - Check job 3051868 runs test 10, a far-breakpoint regression test with a WRONG control on the old formula, and a v1 paired-draw impact check.
+  - The adviser's bound says no v1 draw could have changed at n = 1000 or 4000. The impact check tests that directly.
+  - v1 stays as run and is reported with the caveat.
+- **H02:** rerun now (HQ P8), using the adviser's three-line defensive mixture for b, or Astra-H's accept–reject reference. P3 is quoted as kernel-tested only with the qualification in R19 until the rerun passes.
+- **H09:** every lead logs that no v1 verdict depends on the loosened check 4.
