@@ -59,3 +59,16 @@ NOTS run folder: `~/BQTF/runs/E-T21-P3-20261203/`. Job-name prefix `bqtf-t21-p3`
 - The TD head signed off `hyper = "p3"` (b1dc6ea) at statement level against prop:tlg(b): theory/T21_Natural_Prior/SIGNOFFS.md, c711fcc.
   P3 results can be quoted as a kernel-tested arm.
 - TD's note, which is not a gap: the window bound needs ℓ_n ≥ β. That holds from n ≈ 631 at κ = 1e-4 and β = 1000, so it holds at n = 1000 and 4000.
+
+## 2026-12-03: CW Fable advisory items (register §6, 87092ea): decisions
+
+- **A4 (store y; assert identical y across arms): ADOPTED.**
+  - The reader asserts identical `y` whenever both arms stored it. Otherwise it prints a NOTE and falls back to the truth-only check.
+  - The v1 result files (mine and P2's G/G5) do not store `y`, so v1 is read with the truth-only check. Same generator, data seed and code snapshot: this is register R2/R10's pairing by construction.
+  - The v2 runner will store `y`.
+- **I1 (burn-in λ diagnostic): ADOPTED.**
+  - The reader prints, per arm and chain, the burn-in median λ (`line_lambda_tilde`, the window that sets q) over the retained median. That works on the v1 files already, since both fields are saved.
+  - The v2 runner will also save a thinned burn-in λ trace and the ratio itself.
+  - v1 shows the reason: at VS n4000 the ratio is about 1.6 (λ̃ at burn-in end 6.7–7.7e5, retained median 4.1–4.5e5).
+- **I2 (dispersed starts) and I3 (longer n = 4000 burn-in):** these come through P2's common v2 spec.
+- **I6 (P3 parity row in the test-13(c) style), I7 (ASIS clamp at the floor), I9 (one parameterised runner and reader):** deferred to the merge, as the ED head ruled.
