@@ -25,6 +25,7 @@ NOTS run folder: `~/BQTF/runs/E-T21-P2-20261203/`. Job-name prefix `bqtf-t21-p2`
 | 3051675 | p2g5_n4000.slurm | G5 4-7 | 4 | G5 comparator, S n4000 seed 1 (HQ P8; reported, not gating) |
 | 3051834 | p2_read_v1.slurm | - | 1 | v1 read (post-processing) |
 | 3051908 | i4.slurm | I4 0-1 | 2 | diagnostic I4: P2 VS n4000 ch0-1, asis_q 25/50/100 (HQ P8) |
+| 3052215 | i4_read.slurm | - | 1 | I4 read (post-processing, results only) |
 
 ## 2026-12-03: smoke result (job 3051483, node bb2u16c1)
 
@@ -146,3 +147,36 @@ Roster ok: 20 sets, 60 files, chain ids and seeds as specified. All 60 tasks exi
 - **Pending on NOTS:**
   - I4, job 3051908 (2 tasks; submitted 09:4x, before the outage);
   - read job 3051834, which finished before the outage (its output was already fetched and reported).
+
+## 2026-12-03: diagnostic I4 result (job 3051908; read job 3052215, `i4_read.slurm` with H28 at 3da6d53/b2e63ad)
+
+- Both I4 tasks ran on node bb2u14c1, exit 0, 33:55 and 33:40 TotalCPU. The read job exited 0 ("i4 read ok").
+- v1 chains 0-1 ran on bb2u22c1, so the core-h comparison mixes node speed with the grid.
+
+| P2 VS n4000, seed 1 | v1 ch0 {10,20,40} | v1 ch1 | I4 ch0 {25,50,100} | I4 ch1 |
+|---|---|---|---|---|
+| core-h | 0.675 | 0.671 | 0.565 | 0.561 |
+| q | 50 | 49 | 50 | 49 |
+| λ̃ burn / λ̃ retained | 7.20e5 / 4.37e5 | 7.61e5 / 4.42e5 | 7.22e5 / 4.32e5 | 7.51e5 / 4.55e5 |
+| eq ratio (λ̃ burn / retained median) | 1.650 | 1.722 | 1.670 | 1.651 |
+| retained-quarter λ drift Q4/Q1 | 0.796 | 0.685 | 0.833 | 0.818 |
+| ESS λ (per core-h) | 102 (150) | 43 (65) | 113 (201) | 107 (191) |
+| ESS U (per core-h) | 137 (204) | 60 (90) | 135 (238) | 129 (229) |
+| ESS loglik (per core-h) | 1538 (2279) | 1323 (1971) | 1558 (2755) | 1054 (1879) |
+| ESS θ p05 (per core-h) | 859 (1272) | 846 (1260) | 885 (1565) | 839 (1495) |
+| MSE | 0.001425 | 0.001406 | 0.001414 | 0.001410 |
+
+**Split-R̂ over the 2 chains:**
+
+| | U | loglik | λ | σ | θ max | pooled MSE |
+|---|---|---|---|---|---|---|
+| v1 | 1.2133 | 1.0023 | 1.2355 | 1.0000 | 1.0138 | 0.001415 |
+| I4 | 1.1483 | 1.0074 | 1.1607 | 1.0001 | 1.0242 | 0.001409 |
+
+**Lead P2 reading (diagnostic, no rule): inconclusive, not a clear confirmation.**
+- **MSE is unchanged.**
+- **λ ESS per core-hour went from 65–150 to 191–201.** That gain rests mostly on v1 chain 1's low ESS (43). Chain 0's raw λ ESS rose only from 102 to 113. U's ESS is unchanged in chain 0 and doubled in chain 1.
+- **The per-core-hour gain also folds in about 16% lower core-h,** and part of that is a different node.
+- **The transient is untouched.** The eq ratio is 1.65–1.67 under both grids, λ still drifts within the retained draws (Q4/Q1 0.82–0.83), and the 2-chain λ R̂ is 1.16 against 1.24.
+- **Conclusion:** at VS n4000 the binding problem is the burn-in transient, which the grid does not fix. ESS from non-stationary chains is not a reliable efficiency measure.
+- **Next:** HQ decides on the grid. The PILOT_V2_SPEC draft is left as is (§2 placeholder).
