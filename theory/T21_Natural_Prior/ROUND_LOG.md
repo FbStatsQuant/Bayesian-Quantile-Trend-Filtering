@@ -174,3 +174,4 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Decision.** A narrow correction pass by the merger, as in R1 (part of finishing the merge, not a fix round). It is confined to the sweep findings; the observation is not acted on (no X-item).
 - **Close-out item recorded** (HQ). At phase close, the write-up pass updates the check-status labels (C4, C5, `tab:sp`) to match the judge rulings. Not in R2.
 - **R2 correction pass done.** All 9 sweep findings are fixed inside the already-listed ranges, so no range moves; the record is unification §5.
+- **R2 council task written** (`rounds/R2/COUNCIL_TASK.md`). Fixes only: X1–X18 RESOLVED or NOT; fix-introduced claims on changed ranges only; new issues on reviewed material OUT OF SCOPE; §13 and X18 are not claimed. The close-out item was recorded (b45562d).
