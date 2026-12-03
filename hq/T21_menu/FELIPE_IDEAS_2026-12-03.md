@@ -172,3 +172,4 @@ HQ sent the stop to TD, ED, WD, LD and CD, telling each to cancel its subagents,
 | Fri 12-11 | Air: our pre-registered candidate |
 
 **Common settings:** n ∈ {500, 1000, 2000}; τ ∈ {0.05, 0.25, 0.50, 0.75, 0.95}; individual sampler; k = 2. The data are frozen before each cycle, so that all methods fit the same replications.
+12. "All simulations in NOTS." Every fit in this plan runs on NOTS: the Saturday experiments, Onizuka, ADMM and our candidate, for both VS/S and air. Nothing runs on the PC (E2a), and the NOTS rules apply: at most 600 Slurm tasks queued or running, nothing IT could flag, and the outage protocol.
