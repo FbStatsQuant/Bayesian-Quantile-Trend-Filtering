@@ -32,6 +32,7 @@ equivalent raw penalty is λ/c, but the floor κn^{r−1/2} and the rate β on K
 | 3051575 | p4_diag9.slurm | – | 1 | diagnostic for the two non-passing test-9 checks |
 | 3051635 | p4_n1000.slurm | 1-3, 8-11, 16-23 | 15 | pilot, n1000 (Block A + B), ED head GO 12-03 |
 | 3051636 | p4_n4000.slurm | 4-7, 12-15 | 8 | pilot, n4000 (Block A) |
+| 3051687 | p4_g1_tests.slurm | – | 1 | gate G1: test 9 v2 + sampler-level P4 test (HQ-approved) |
 
 ## 2026-12-03: powered test 9 (job 3051491, 31 s, ≈ 0.009 core-h)
 
@@ -80,3 +81,27 @@ Script `p4_test9_powered.R`; n = 1000, r = 3, m = 997, v = 1. Three seeds per ro
   
   The single-chain MSE ratio is **1.37**. The likely cause is the prior cost βK. Going from λ = 1e4 to 2e4 saves about 10 nats under P4 (β = 1).
   Under G, Gamma(1, 1e-3) charges about 10 nats for the same move. The net tilt is about 20 nats toward larger λ.
+
+## 2026-12-03: gate G1 tests (job 3051687, 3 min 34 s CPU ≈ 0.06 core-h, peak RSS 1.5 GB): both PASSED
+
+**Test 9 v2** (`p4_test9_v2.R`, fresh seeds base 9500, M = 2e5 per chain, thresholds fixed in the header before the run): **PASSED**.
+- Correct kernel 21/21: KS p (thinned at ceil(2τ̂), at least 20) 0.016–0.91; every batch-means |z| (mean and 5 quantiles) ≤ 2.45.
+  - τ̂: 40–44 at T9-free (acceptance 0.28, so thinning 81–88); 9 at T9-bind; 6 at T9-tang; 1–4 at the pilot rows.
+- rtgamma_lower vs the proposal law, on all 198,000 iid WRONG draws: 21/21, KS p 0.036–0.98.
+- WRONG fails in 18/18 powered (row, seed) pairs (KS p = 0); also in the report-only PIL-smooth row.
+- λ-MH acceptance at the pilot's settings: 0.73–0.93 (floor binding 0.74, VS-like 0.73, S-like 0.77, over-smoothed 0.93).
+
+**Sampler-level P4 test** (`p4_sampler_test.R`: `gibbs_pmala_aug(hyper = "p4", prior_scale = "none")`, σ learned, n = 4, k = 0,
+v = 2.9 so sh = 0.1, β = 1; IS reference with 4e6 draws): **PASSED**, 3/3.
+
+| Regime | Variant | IS ESS | λ-MH acc | min λ/ℓ | max z (θ mean / θ sd / E λ / E σ) |
+|---|---|---|---|---|---|
+| binding (ℓ = 2.226 = unfloored median, P = 0.501) | correct | 59,753 | 0.80 | 1.0000 | 1.50 / 0.74 / 0.18 / 0.37 |
+| binding | WRONG ASIS unfloored | 59,753 | 0.80 | **0.158** | **52.4 / 72.1 / 21.1 / 59.8** |
+| free (ℓ = 2.2e-3) | correct | 139,383 | 0.056 | 118 | 2.34 / 2.19 / 0.13 / 0.88 |
+
+- The WRONG control leaves the support and misses every moment, so the floored P4 ASIS term inside the real sweep is exercised and correct.
+- The free regime's λ-MH acceptance (0.056) is a property of this test's shape-0.1 conditional at n = 4, not of the pilot.
+  The pilot runs at 0.79 (smoke), and the pilot-setting rows of test 9 v2 run at 0.73–0.93.
+
+G1 (a) and (b) are now met. (c), Theory's sign-off, is pending through the ED head.
