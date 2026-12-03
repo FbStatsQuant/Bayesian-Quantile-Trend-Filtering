@@ -128,3 +128,6 @@ Roster ok: 20 sets, 60 files, chain ids and seeds as specified. All 60 tasks exi
 - Files: `i4_asisgrid_run.R` (staged as `i4_asisgrid_run_v1.R`, sha256 `6b77adaf…3625`), `i4_task.sh`, `i4.slurm` and `i4_read.R`. Output in `out_i4/`.
 - Job 3051908, 2 tasks.
 - The v2 launch is held until I4 reads out. The v2 spec was already committed (d71816b) before the hold arrived. Any grid change will go in as a new commit with I4's result in its rationale.
+| Astra-H H28 (read jobs could report success after a reader error) | Adopted (mandatory) in `p2_read_v1.slurm` and `i4_read.slurm` | `set -e`; stale outputs removed first; an empty sacct file or a missing CSV stops the job; any Rscript failure exits non-zero. The v1 read (job 3051834) ran before this fix, but its log shows "prep exit=0" and "read exit=0", so its output stands. It will be re-run with the fixed job, and the output compared |
+| ED H01 patch (73256b9, prox_admm_metric.cpp sha256 `ce4cf22c…9ad1`) | v2 uses it, from a fresh snapshot `E-T21-P2-V2-20261203/code/`; spec §6 updated | Per the ED head. The v1 snapshot is untouched; I4 stays on it |
+| ED correction: the max abs θ scan does not detect H01 | Noted | The max abs θ per cell stays in the reports as a basic sanity check only |

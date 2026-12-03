@@ -1,6 +1,6 @@
 # E-T21 VS pilot v2: common spec (G, P2, P3, P4)
 
-Lead P2, 2026-12-03, under HQ ruling P8 (relayed by the ED head). **This is a new pre-registered experiment, not a rescue of v1.** Both v1 and v2 are reported. Nothing is launched until the ED head forwards this spec to P3 and P4 and confirms, and the patched kernel (§6) is approved. Lead P2 runs G and P2. Leads P3 and P4 run their own arms under this spec.
+Lead P2, 2026-12-03, under HQ ruling P8 (relayed by the ED head). **This is a new pre-registered experiment, not a rescue of v1.** Both v1 and v2 are reported. Nothing is launched until the ED head forwards this spec to P3 and P4 and confirms. Per the ED head, the launch is also held until diagnostic I4 (ASIS grid) reads out; I4's result goes into §1, and into §2 if it changes the grid. Lead P2 runs G and P2. Leads P3 and P4 run their own arms under this spec.
 
 ## 1. Why v2 (v1 evidence, P2 lead read of 12-03, reader `proto1_read_p2.R` at 9d15e3e)
 
@@ -120,8 +120,8 @@ An arm passes a Block A cell (VS, n, seed 1, 4 chains) if all of the following h
 |---|---|
 | Runner (G, P2) | `proto2_run.R` (this folder). P3 and P4 copy `proto2_tasks()`, `v2_start()`, `BURN`, `KEEP`, `SEED0`, `LAM_START`, `WIN_MULT` and `SIG_MULT` unchanged into their own runners. They keep the saved field names, including `y`, `lambda_all`, `SD_all`, `sigma_all`, `eq_ratio`, `start`, `lambda_start` and `lambda_start_eff`. |
 | Reader | `proto2_read.R` (this folder), parameterised by arm, reading G from lead P2's v2 output read-only. It implements §5 and the H07–H11 fixes. It passes a parse check and is not yet run on any data. A fixture test on NOTS runs before launch. |
-| Snapshot | The E1 code snapshot (sampler 9f2476f) with the **patched `line_core`**: file `method/individual/prox_admm_metric.cpp`, hash **TBD (placeholder: HQ / ED H01 fix, not yet approved)**. Every lead checks its snapshot against the approved hash before launch. Without the approved patch, v2 does not launch. |
-| NOTS | Lead P2's run folder `~/BQTF/runs/E-T21-P2-V2-<date>/`. G outputs go to its `out/G_*.rds` for P3 and P4 to read. |
+| Snapshot | A **fresh v2 snapshot**: the E1 code snapshot (sampler 9f2476f, unchanged) with `method/individual/prox_admm_metric.cpp` replaced by the **H01-patched `line_core`** from commit 73256b9 (ED; HQ GO 12-03), sha256 `ce4cf22ca7a48e1dab5fb65aa52777687dcb57198f36449708f846f24c159ad1`, and `SHA256SUMS` regenerated. It lives at `~/BQTF/runs/E-T21-P2-V2-20261203/code/`. The v1 snapshot is not touched. Every lead checks its v2 snapshot against this hash before launch. I4 runs on the v1 snapshot, as HQ allowed. |
+| NOTS | Lead P2's v2 run folder `~/BQTF/runs/E-T21-P2-V2-20261203/`. G outputs go to its `out/G_*.rds` for P3 and P4 to read. |
 | Slurm | n = 1000: 4G, 1:30:00. n = 4000: 6G, 4:00:00. |
 
 ## 7. Cost quote (from v1 measured Slurm TotalCPU, scaled by the sweep count)
