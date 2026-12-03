@@ -127,3 +127,9 @@ HQ sent the stop to TD, ED, WD, LD and CD, telling each to cancel its subagents,
 **Candidate prior.** It must perform well and be a natural continuation of the naive Gamma prior. HQ's options for Felipe:
 - **P1:** the naive Gamma(a0, b0) on raw λ, truncated to λ ≥ ℓ_n. This is the current prior plus the floor. It is proved under Theorem 1 (prop:P12), and the code exists (`hyper = "p1"`, Test 11 signed off). It has not been piloted in T21.
 - **P2:** Gamma(a0, b0·n^{-r}), truncated. This is the piloted prototype: big wins on S, a 12.5% loss on VS at n = 1000, and the n = 4000 mixing failures are attributed to identical starts.
+
+**Air data rule (Felipe, 12-03 night):** "we need to know before hand what will we do for the air data simulation exercise, which one we are going with, regardless it satisfies the theorem or not, we won't get into it, however we need a running horse."
+
+- One prior (the "running horse") and its full configuration are fixed **before** any air-data fit. The air-data configuration is pre-registered, as was done for E-19 (O12).
+- Whether the air data satisfy the theorem's assumptions is **not** examined.
+- The horse is chosen from the VS/S results. Once fixed, it is not changed after air-data results are seen.
