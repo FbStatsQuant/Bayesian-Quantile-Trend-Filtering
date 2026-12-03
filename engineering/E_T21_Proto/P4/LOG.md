@@ -105,3 +105,8 @@ v = 2.9 so sh = 0.1, β = 1; IS reference with 4e6 draws): **PASSED**, 3/3.
   The pilot runs at 0.79 (smoke), and the pilot-setting rows of test 9 v2 run at 0.73–0.93.
 
 G1 (a) and (b) are now met. (c), Theory's sign-off, is pending through the ED head.
+
+## 2026-12-03: G1 closed; adviser-finding decisions
+
+- **G1 closed at TD** (theory/T21_Natural_Prior/SIGNOFFS.md, 0743d44): `hyper = "p4"` signed off at statement level; P4 results may be quoted as a kernel-tested arm, headline rate only. TD notes (no gaps): keep the prior_scale "none" assertion in every P4 runner; keep passing the ruled v = 1, β = 1, κ = 1e-4 explicitly (code defaults κ = 1e-2, β = log n are not the ruled ones; ED fixes them at merge); faster rows belong to Track B1.
+- Adviser findings (ALIGNMENT_REGISTER, df42734), decisions: R2 adopted (units lines above); R15 accepted as type 1 (exact-invariance MH, acceptance 0.73–0.93 at the pilot's settings, so no ARS); R16 adopted (runner asserts prior_scale "none" from 7441a3e; the running v1 runner already passed "none"); G1 (a) and (b) done (ca271c1), (c) signed off as above. No finding declined; no MISALIGNMENT or type-2 item.
