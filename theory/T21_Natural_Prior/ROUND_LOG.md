@@ -255,3 +255,9 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **Folder:** `appendix_design_checks/`, with its README and `rounds/R1/PROPOSAL_TASK.md`.
 - **Process:** T23, with an exhaustive R1.
 - **Proposers:** the first standing pair (Fable on CP, Astra on codex). B1 and B2 stay paused.
+- **APPX-1 R1 Astra proposal in.** `appendix_design_checks/rounds/R1/proposal_astra.{tex,pdf}`, 7 pp. Self-labels, PRE-REVIEW:
+  - All 66 design cells get analytic A/B, variation, (T) and raw (M) constants.
+  - k = 2 is the working order of the paper and the pilot; k = 0 and 1 are covered as implementation-test orders.
+  - CD's three conclusions hold, with qualifications.
+  - It flags a paper wording point at appendix_assumptions.tex:57 ("b < 1 alone does not violate B") for WD via HQ.
+  - The Fable proposal is pending and blind.

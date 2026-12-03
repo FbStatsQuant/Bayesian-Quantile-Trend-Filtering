@@ -1,0 +1,448 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.86in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,array,tabularx,url,microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\prv}{\textsf{\scriptsize PROVED}}
+\newcommand{\src}[1]{\textup{\small[#1]}}
+\newcommand{\Tau}{\mathcal T}
+\newcommand{\head}[1]{\par\medskip\textbf{#1}\par}
+\newcommand{\id}[1]{\textsf{#1}}
+\begin{document}
+{\small\textsf{T21-APPX-1 \enspace / \enspace Astra \enspace / \enspace Round 1, pre-review}}
+\section*{Noise and truth assumptions for the simulation designs}
+At each point $u_i=i/n$, the response is $y_i=f(u_i)+\varepsilon_i$, with independent
+errors across $i$. Write $F_u$ for the error CDF, $q(u)=F_u^{-1}(\tau)$,
+$\theta_i^*=f(u_i)+q(u_i)$, and $e_i=y_i-\theta_i^*=\varepsilon_i-q(u_i)$.
+Every probability and expectation below uses this design law. The asymmetric
+Laplace density enters only through the working likelihood. \src{P1,G1--G3,T1}
+
+\head{Signals, noise and quantiles}
+The two signals are $f_{\rm VS}(u)=2+\sin(4u-2)+2\exp\{-30(4u-2)^2\}$ and
+$f_{\rm S}(u)=\sin(2\pi u)$. Let $\Phi,\phi$ denote the standard normal CDF
+and density, $z=\Phi^{-1}(\tau)$, $a=1/5$, $d=1/\sqrt2$, $s=(1+u^2)/4$
+and $b=11-10u$. The closed interval $[0,1]$ includes the limiting design point $0$.
+\[
+\begin{array}{lll}
+\text{Family}& \text{Law of }\varepsilon_i\text{ at }u & q(u)\\ \hline
+\text{Gaussian}&N(0,s^2)&s z\\
+\text{Mixed normal}&uN(-a,d^2)+(1-u)N(a,d^2)&F_u^{-1}(\tau)\\
+\text{Beta}&\mathrm{Beta}(1,b)&1-(1-\tau)^{1/b}.
+\end{array}
+\]
+For the mixture, $F_u(x)=u\Phi((x+a)/d)+(1-u)\Phi((x-a)/d)$.
+The generator chooses the negative-mean component with probability $u$.
+Both the component standard deviation and the quantile used for centering
+matter for the moment bound. \src{P1,G1--G3}
+
+\head{Designs and working orders}
+The benchmark crosses both signals and all three families at $n=500$, with
+100 replications. Its five individual interior levels and six extreme levels are
+\[
+ \Tau=\{.05,.25,.50,.75,.95\}\ \cup\ \{.90,.93,.96,.97,.98,.99\}.
+\]
+The six extreme fits share a response within a replication. The checks here
+apply at each level, including the four upper levels used in the crossing
+summary. The paper uses $k=2$ throughout. Its timing study uses VS, Gaussian
+noise and $\tau=.5$ at $n=250,500,1000,2000,4000$. Its variation table adds
+$n=16000$ as a resolution check. The T21 pilots also specify $k=2$.
+Engineering tests exercise $k=0,1$ on synthetic inputs. Below, bounds are
+given at $r=k+1=1,2,3$ for the two benchmark curves. Only $k\ge1$ is in the
+stated domain of T21 Theorem II. \src{P1--P5,E1--E3,T1}
+
+\head{Scales}
+The paper samples $\sigma$ and $\lambda$. Its interior Bayesian-PMALA fit uses
+$\sigma\sim\mathrm{IG}(.1,.1)$ and Gamma shape 1 with rate $10^{-3}$ (VS) or
+$5\cdot10^{-4}$ (S) for $\lambda$. The paper's fixed-penalty theory sets $\sigma=1$ for exposition.
+For Theorem II fix any deterministic
+$\sigma_0>0$ and use $y/\sigma_0$, $\theta^*/\sigma_0$ and
+$\lambda=\sigma_0\lambda_{\rm raw}$. The T21 fixed-scale Gaussian median pilots
+at $n=1000,4000$ use, respectively, $0.133030,0.132993$ (reported rounded),
+from $\sigma_{\rm or}(n)=(2\pi)^{-1/2}[1/4+(n+1)(2n+1)/(24n^2)]$.
+This is $\sum_i s(u_i)/(n\sqrt{2\pi})$, from $\rho_{1/2}(e)=|e|/2$.
+Each size has its own fixed-scale comparison. The earlier E-21 pilot used
+$0.15$. Condition (M) below uses the original response units. \src{P1,P2,E1,T1,T2}
+
+\newpage
+\section*{A and B \enspace Quantile margins}
+Fix $L=1/10$ in raw response units. For $0<|\delta|\le L$, let
+$C_u(\delta)=|F_u(q(u)+\delta)-\tau|/|\delta|$. Translation removes $f$.
+The two tables give bounds at every $u$, both signals and every $\tau\in\Tau$.
+All assumption-table status entries in this document are \textsf{PRE-REVIEW}.
+\[
+\begin{array}{lccc}
+\toprule
+\text{A: family} & \text{raw lower slope }\ell & \text{unit lower slope}&\text{status}\\
+\midrule
+\text{Gaussian}&2\phi(|z|+4L)&\sigma_0\ell&\prv\\
+\text{Mixed normal}&d^{-1}\phi(|z|+(2a+L)/d)&\sigma_0\ell&\prv\\
+\text{Beta}&\min(1-\tau,\tau/L)&\sigma_0\ell&\prv\\
+\bottomrule
+\end{array}
+\quad
+\begin{array}{lc}
+\text{raw radius}&L\\
+\text{unit radius}&L/\sigma_0
+\end{array}
+\]
+\[
+\begin{array}{lccc}
+\toprule
+\text{B: family} &\text{raw upper slope }U_f&\text{unit upper slope}&\text{status}\\
+\midrule
+\text{Gaussian}&4\phi(0)&\sigma_0 U_f&\prv\\
+\text{Mixed normal}&\phi(0)/d=1/\sqrt{\pi}&\sigma_0 U_f&\prv\\
+\text{Beta}&11&\sigma_0 U_f&\prv\\
+\bottomrule
+\end{array}
+\]
+Indeed the unit chord at displacement $h$ equals $\sigma_0 C_u(\sigma_0 h)$.
+Thus the full unit triplet is $(L/\sigma_0,\sigma_0\ell,\sigma_0U_f)$. All three
+laws are continuous and strictly increasing at their interior quantiles. \src{P4,T1}
+
+\head{Gaussian and mixed-normal chords}
+In the Gaussian family the chord is an average of $\phi(x/s)/s$ between $sz$
+and $sz+\delta$. Throughout that interval $|x/s|\le |z|+4L$ and
+$2\le1/s\le4$. In the mixed family the component quantiles bracket the mixture
+quantile, $dz-a\le q\le dz+a$, by evaluation of the CDF at the two endpoints.
+For $|x-q|\le L$ both standardized arguments $(x\pm a)/d$ have absolute value
+at most $|z|+(2a+L)/d$. Averaging the corresponding component density bounds
+proves the two mixture slopes, including pure-component limits.
+
+\head{Beta chords at the support boundaries}
+Extend $F_u(x)=1-(1-x)^b$ on $[0,1]$ by constants outside and set $w=1-q$.
+Inside the support the density $b(1-x)^{b-1}$ decreases, with maximum at most
+11. Left chords ending inside the support average densities at least
+$b w^{b-1}\ge1-\tau$. For a right chord of length $h\le w$, its increment is
+$w^b[1-(1-h/w)^b]\ge h w^{b-1}\ge h(1-\tau)$ since $b\ge1$.
+A chord crossing the left or right endpoint has slope $\tau/h$ or $(1-\tau)/h$,
+respectively, where $h\le L$. This proves both Beta rows, including $b=1$.
+
+\head{Which reported upper margins are analytic}
+For a fixed $b$, a left chord increases in slope up to length $q$ by monotonicity
+of the density, and thereafter has slope $\tau/h$. Right chords are bounded by
+the density at $q$. Hence every slope is at most $\tau/q$, attained at $h=q$
+on the left when $q\le L$. Since $q$ decreases with $b$, for
+$\tau=.05,.25,.50$ the overall supremum is
+$\tau/[1-(1-\tau)^{1/11}]$: at $b=11$ the limiting $q$ is below $L$
+($0.9^{11}<1/2$), so this chord is available for $b$ near 11. For the
+mixed-normal median $u=1$ gives the pure normal and the limiting chord at
+$\delta=0$ has slope $\phi(0)/d$. The four upward-rounded entries appear
+on the next page. \src{P4}
+
+\newpage
+\section*{The reported numerical margins and variations}
+The table transcribes the paper's raw chord extrema at $L=.1$ (2,000
+design points). A dagger marks an upward-rounded analytic supremum, proved
+on the previous page. Every other decimal is a \emph{numerical estimate} from
+the paper. The preceding A/B tables give admissible bounds independently of
+grid resolution and rounding. \src{P4}
+\begin{center}
+\begin{tabular}{@{}r rr rr rr@{}}
+\toprule
+&\multicolumn{2}{c}{Gaussian}&\multicolumn{2}{c}{Mixed normal}&
+\multicolumn{2}{c}{Beta}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+$\tau$ & lower & upper & lower & upper & lower & upper\\
+\midrule
+.05 & .175 & .566 & .125 & .164 & .500 & $10.75^\dagger$\\
+.25 & .591 & 1.419 & .411 & .470 & 1.000 & $9.69^\dagger$\\
+.50 & .793 & 1.596 & .540 & $.565^\dagger$ & 1.000 & $8.19^\dagger$\\
+.75 & .591 & 1.419 & .411 & .470 & .881 & 5.65\\
+.95 & .175 & .566 & .125 & .164 & .305 & 1.44\\
+.90 & .308 & .890 & .218 & .271 & .514 & 2.59\\
+.93 & .231 & .710 & .165 & .210 & .396 & 1.92\\
+.96 & .145 & .484 & .104 & .138 & .254 & 1.19\\
+.97 & .113 & .393 & .081 & .110 & .200 & 1.00\\
+.98 & .079 & .291 & .057 & .079 & .141 & 1.00\\
+.99 & .042 & .170 & .031 & .044 & .076 & 1.00\\
+\bottomrule
+\end{tabular}
+\end{center}
+The exact quantities sampled by the margin table are obtained by subtracting
+$\tau$ from $\Phi(z+\delta/s)$, from $F_u(q+\delta)$ with the two-component
+CDF on page~1, or from $1-[1-\min(1,\max(0,q+\delta))]^b$, and dividing the
+absolute difference by $|\delta|$. At $\delta=0$ use the limiting density.
+Reflection in $x$ gives the matching Gaussian rows at $\tau$ and $1-\tau$.
+For the mixture reflection also replaces $u$ by $1-u$ on the closed design
+interval. For Beta at $.05$, a left chord of length $.1$ reaches beyond the
+support when $b$ is near 11, and gives $.05/.1=.500$. The lower bound on
+page~2 proves this grid entry also equals the exact infimum. These checks
+use the design formulas and the published table, without a new grid run.
+
+\head{Variation reported at the paper's order}
+The next entries are the paper's numerical estimates of raw $V^*$ (ranges
+over $\Tau$). Each compares the benchmark size with a finer grid. The
+analytic class radius on the next page holds for every $n>r$. \src{P4}
+\begin{center}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Signal & Family & $n=500$ & $n=16000$\\
+\midrule
+VS & Gaussian & 7275.6 & 7282.8\\
+VS & Mixed normal & 7275.5--7275.9 & 7282.7--7283.1\\
+VS & Beta & 7282.9--7310.8 & 7290.6--7319.5\\
+S & Gaussian & 156.4 & 157.9\\
+S & Mixed normal & 156.3--156.6 & 157.8--158.1\\
+S & Beta & 141.8--177.1 & 143.5--179.2\\
+\bottomrule
+\end{tabular}
+\end{center}
+For Gaussian noise $q(u)=sz$ is quadratic, hence $D^{(3)}q=0$ exactly.
+For S the limiting Gaussian variation is $\int_0^1|( \sin(2\pi u))'''|\,du
+=16\pi^2$. Beta and mixed-normal quantiles vary with $u$ and contribute
+to the third difference. The variation of their sum with $f$ can decrease
+as well as increase through cancellation.
+
+\newpage
+\section*{A uniform radius for the variation of the truth}
+Put $Q=f+q$ and $V^*_{\rm raw}=n^{r-1}\sum_{i=1}^{n-r}|D^{(r)}Q(i/n)|$.
+With $h=1/n$, the $r$th forward difference is the integral of
+$Q^{(r)}(ih+t_1+\cdots+t_r)$ over $[0,h]^r$. After taking absolute values,
+fix the first $r-1$ offsets. The intervals swept out by the last offset as
+$i$ varies have disjoint interiors and lie in $[0,1]$. Integrating gives
+\[
+ V^*_{\rm raw}\le \int_0^1 |Q^{(r)}(u)|\,du
+ \le S_{f,r}+\sup_{[0,1]}|q^{(r)}|,\qquad
+ V^*_{\rm unit}=V^*_{\rm raw}/\sigma_0 .
+\]
+For either signal and every $\tau\in\Tau$ the following are admissible radii.
+The triples in the table are indexed by $r=1,2,3$. Take $r=3$ for the fits.
+\[
+\begin{array}{lccc}
+\toprule
+\text{Family}& (B_1,B_2,B_3)\text{ bounding } |q^{(r)}|
+ &\bar V_{\rm unit}&\text{status}\\
+\midrule
+\text{Gaussian}&(|z|/2,|z|/2,0)&(S_{f,r}+B_r)/\sigma_0&\prv\\
+\text{Mixed normal}&(m_1,m_2,m_3)&(S_{f,r}+B_r)/\sigma_0&\prv\\
+\text{Beta}&(10v,200v+100v^2,6000v+6000v^2+1000v^3)
+ &(S_{f,r}+B_r)/\sigma_0&\prv\\
+\bottomrule
+\end{array}
+\]
+Here $v=-\log(1-\tau)$. The raw radius in each row is $S_{f,r}+B_r$.
+The signal constants bounding $\int_0^1|f^{(r)}|$ are
+\[
+\begin{aligned}
+ S_{{\rm S},r}&=(2\pi)^r\,2/\pi,\qquad c=480,\\
+ (S_{{\rm VS},1},S_{{\rm VS},2},S_{{\rm VS},3})
+ &=\big(4+4,\;4^2+8\sqrt{2c}\,e^{-1/2},\;4^3+8c+32c e^{-3/2}\big).
+\end{aligned}
+\]
+Indeed the VS bump is $g(t)=2e^{-ct^2}$, $t=u-1/2$. On the whole line its
+variation is 4. Its first derivative has extrema $\pm2\sqrt{2c}\,e^{-1/2}$,
+and its second derivative has central minimum $-4c$ and two maxima
+$8c e^{-3/2}$, with zero limits at infinity. Summing successive differences
+of those extrema bounds the three integrals on $[0,1]$. The sine contributes
+at most $4^r$ in VS. For Beta, $q=1-e^\eta$, $\eta=-v/b$. The first three
+derivatives of $\eta$ have absolute values $10v/b^2$, $200v/b^3$, $6000v/b^4$.
+Differentiate $e^\eta$ three times and use $e^\eta\le1$, $b\ge1$.
+
+\head{Mixed-normal derivative constants}
+Write $F(u,x)=F_u(x)$, $P=\phi(0)$, $T=|z|+2a/d$ and $h_*=\phi(T)/d$.
+At $x=q$, $F_x\ge h_*$ by the quantile bracket. Define
+\[
+ D=2P/d,\quad C=TP/d^2,\quad G=2TP/d^2,\quad E=(1+T^2)P/d^3 .
+\]
+These bound $|F_{ux}|,|F_{xx}|,|F_{uxx}|,|F_{xxx}|$, respectively, since
+$\phi'(t)=-t\phi(t)$ and $\phi''(t)=(t^2-1)\phi(t)$. Also $|\partial_u F(u,q)|\le1$, and $F_{uu}=0$.
+Differentiating $F(u,q(u))=\tau$ once, twice and three times yields
+\[
+ m_1=h_*^{-1},\qquad m_2=(2Dm_1+Cm_1^2)/h_*,
+ \qquad m_3=\{3(D+Cm_1)m_2+3Gm_1^2+Em_1^3\}/h_* .
+\]
+Indeed the third derivative identity is
+$F_xq'''=-3(F_{ux}+F_{xx}q')q''-3F_{uxx}(q')^2-F_{xxx}(q')^3$.
+Positivity of $F_x$ gives smooth local implicit solutions even at the two
+endpoints, by extension of the affine formula in $u$. For any other fixed
+$r$, all $Q^{(r)}$ are continuous on $[0,1]$, so the integral bound remains finite.
+
+\newpage
+\section*{Quantile-centered moments and the tail condition (T)}
+Write $p=1+1/(2r)$, $\nu=p-1$ and $c_\tau=\max(\tau,1-\tau)$.
+At $k=2$ these give $p=7/6$ and $\nu=1/6$. At $k=1,0$ the respective
+pairs are $(5/4,1/4)$ and $(3/2,1/2)$. For $Z\sim N(0,1)$ define the
+shifted absolute moment by the explicit integral
+\[
+ A_p(t)=\int_0^\infty x^p\{\phi(x-t)+\phi(x+t)\}\,dx=\E|Z-t|^p .
+\]
+It is finite, even, and nondecreasing for $t\ge0$ by convexity and symmetry.
+For Gaussian errors $e_i=s(u_i)(Z-z)$, so the exact raw uniform moment is
+$K_{\rm G}=2^{-p}A_p(z)$, attained at $u=1$.
+
+\head{Exact mixed-normal moment}
+Put $\alpha=a/d$ and $w=q(u)/d$. As $u$ runs from 0 to 1, $w$ runs
+from $z+\alpha$ to $z-\alpha$, since the mixture CDF strictly increases
+with $u$ at each $x$. Solving the quantile equation for the weight gives
+\[
+ \omega(w)=\frac{\tau-\Phi(w-\alpha)}
+                   {\Phi(w+\alpha)-\Phi(w-\alpha)},\qquad
+ K_{\rm X}=d^p\max_{|w-z|\le\alpha}
+ \big\{\omega(w)A_p(w+\alpha)+(1-\omega(w))A_p(w-\alpha)\big\}.
+\]
+The denominator is positive throughout the interval. Conditioning on the
+component gives the expression inside the maximum times $d^p$, including
+the pure components. The maximum exists by continuity, and $\{i/n:n>r\}$
+with $1\le i\le n$ is dense in $[0,1]$. Thus $K_{\rm X}$ is exactly
+$\sup_{i,n}\E|e_i|^p$. This one-variable formula also covers asymmetric
+levels. For a closed upper bound requiring no maximization or quadrature,
+either normal-family row below may use the corresponding larger constant
+\[
+ K_{\rm G}\le 2^{-p}(1+z^2)^{p/2},\qquad
+ K_{\rm X}\le d^p A_p(|z|+2\alpha)
+          \le [d^2+(d|z|+2a)^2]^{p/2}.
+\]
+The last bounds use $\E|Z-t|^p\le(1+t^2)^{p/2}$ for $1<p\le2$.
+
+\head{Beta support}
+At $u$ the support of $e_i$ is $[-q(u),1-q(u)]$. Hence $|e_i|\le1$
+and $\E|e_i|^p\le1$. More precisely, $\sup_{u}\max(q,1-q)=
+\max\{\tau,(1-\tau)^{1/11}\}$ on the closed design interval. Since
+$\rho_\tau(x)=x(\tau-\mathbf1_{\{x<0\}})\le c_\tau |x|$, the raw
+average check loss cannot exceed $c_\tau$ under this design.
+
+\head{(T) at a fixed working scale}
+Let $S_n=\sum_i\rho_\tau(e_i)$ in raw units. The requirement is
+$\Prb(S_n>n\sigma_0 H)\le t_n$ for all $n>r$, $t_n\ge0$, $t_n\to0$.
+The table applies to both signals at each $\tau\in\Tau$. \src{T1, Definition 3 and Lemma 4(b,c)}
+\[
+\begin{array}{lcccc}
+\toprule
+\text{Family}&\text{unit moment or support}& H &t_n &\text{status}\\
+\midrule
+\text{Gaussian}&J_{\rm G}=K_{\rm G}/\sigma_0^p&1+J_{\rm G}^{1/p}
+ &2J_{\rm G}n^{-\nu}&\prv\\
+\text{Mixed normal}&J_{\rm X}=K_{\rm X}/\sigma_0^p&1+J_{\rm X}^{1/p}
+ &2J_{\rm X}n^{-\nu}&\prv\\
+\text{Beta}&|e_i/\sigma_0|\le1/\sigma_0&c_\tau/\sigma_0&0&\prv\\
+\bottomrule
+\end{array}
+\]
+For the normal families truncate $X_i=\rho_\tau(e_i)/\sigma_0$ to
+$X_i'=X_i\mathbf1_{\{X_i\le n\}}$. The union bound gives
+$\Prb(\max_i X_i>n)\le Jn^{1-p}$. Also $\E X_i'\le J^{1/p}$ and
+$\operatorname{Var}X_i'\le Jn^{2-p}$. Independence and Chebyshev bound the
+chance that $\sum_i(X_i'-\E X_i')>n$ by $Jn^{1-p}$. Adding the two proves
+the displayed $t_n$. For Beta the strict exceedance event is empty.
+
+\newpage
+\section*{The learned-scale bridge and prior coverage}
+Condition (M) requires $\Prb(S_n/n>H_M)\le C_H n^{-\nu}$ for every $n$,
+in raw response units. The constants below apply to both signals at every
+$\tau\in\Tau$. Here $K_{\rm G},K_{\rm X}$ are the exact raw moments on the preceding
+page. The same closed upper bounds there give fully elementary choices.
+\[
+\begin{array}{lcccc}
+\toprule
+\text{Family}&\text{raw moment or support}&H_M&C_H&\text{status}\\
+\midrule
+\text{Gaussian}&\sup \E|e_i|^p=K_{\rm G}&2+K_{\rm G}&2K_{\rm G}&\prv\\
+\text{Mixed normal}&\sup \E|e_i|^p=K_{\rm X}&2+K_{\rm X}&2K_{\rm X}&\prv\\
+\text{Beta}& |e_i|\le1,\ \E|e_i|^p\le1&c_\tau&0&\prv\\
+\bottomrule
+\end{array}
+\]
+For the first two rows the preceding truncation proof at $\sigma_0=1$
+works for every $n\ge1$. Its threshold $1+K^{1/p}$ is at most $2+K$.
+This gives exactly the constants in frozen T-11, Proposition
+\texttt{prop:moment}(a). The Beta row follows pathwise. T21 Lemma 4(a) also
+converts any such raw pair to $(H,t_n)=(H_M/\sigma_0,C_Hn^{-\nu})$.
+Part (d) gives an alternative under uniform integrability, with an
+unspecified vanishing tail. Here the explicit rate follows from part (b),
+or the bounded support in part (c). \src{T1,T2}
+
+For learning $\sigma$, these rows verify the data condition in T-11
+Corollary \texttt{A1L}(b). Application of that corollary requires its
+independent $\mathrm{IG}(a_\sigma,b_\sigma)$ scale prior ($a_\sigma,b_\sigma>0$)
+and its data-independent raw penalty prior, hard floor and floor-window
+mass. The benchmark's untruncated Gamma penalty has positive mass below
+every positive floor. Verification of the data conditions alone thus supplies
+no hard-floor contraction conclusion for that fitted prior. The fixed-scale
+soft-floor theorem and the learned-scale hard-floor corollary concern
+different posterior specifications. \src{P1,T1,T2}
+
+\head{Which fixed-scale classes a soft floor covers}
+For the unit-scale law of $\lambda=\sigma_0\lambda_{\rm raw}$, fix
+$\kappa>0$ and let $p_n=\Prb_{\rm prior}(\lambda<\kappa n^{r-1/2})$,
+$d_n=n^\nu$, $b(\kappa)=\liminf_n(-\log p_n)/n$, with $-\log0=\infty$.
+The data constant $H$ bounds a strict exceedance probability of the
+\emph{realized} average check loss. Decreasing $\sigma_0$ raises the
+displayed thresholds $H$ and, in the two moment rows, the coefficient of
+$t_n$. At a named floor, the finite-exponent prior covers every displayed
+$H<b(\kappa)$, subject to the window and other prior hypotheses
+(\textsf{COND, PRE-REVIEW}). For $H>b(\kappa)$ the soft-floor condition
+fails at that floor. At equality the exponent alone leaves the result
+undetermined: Lemma 2(f) suffices if $(-\log p_n-Hn)/d_n\to\infty$.
+Indeed the required residual is $p_n e^{Hn+D_0d_n}=O(1/d_n)$, with
+$D_0$ determined in unit coordinates. If $b(\kappa)=\infty$
+($\Lambda3\mathrm{S}^{\infty}$), all finite $H$ are covered for that
+unit-scale prior and floor, with onset possibly depending on the class
+and $H$. This prior property still requires a separate check on the law
+of the transformed penalty. \src{T1, Definition 1 and Lemma 2}
+
+\head{Summary for the paper appendix}
+For both benchmark signals and all eleven quantiles, the Gaussian,
+mixed-normal and Beta designs satisfy both quantile margins and have
+uniformly bounded $n^2\|D^{(3)}\theta^*\|_1$. The raw margin radius $.1$
+and slopes $(\ell,U_f)$ become $(.1/\sigma_0,\sigma_0\ell,\sigma_0U_f)$
+at fixed working scale $\sigma_0$. The Gaussian quantile curve is quadratic.
+The mixed-normal and Beta curves have bounded third derivatives. For the
+two normal families let $K=\sup_{i,n}\E|y_i-\theta_i^*|^{7/6}$ and
+$J=K/\sigma_0^{7/6}$. Their fixed-scale check-loss exceedance bounds use
+$H=1+J^{6/7}$ and $t_n=2Jn^{-1/6}$. Their raw learned-scale condition
+uses $(H_M,C_H)=(2+K,2K)$. Beta errors centered at the true quantile
+have absolute value at most one, giving $H=c_\tau/\sigma_0$, $t_n=0$
+and $(H_M,C_H)=(c_\tau,0)$.
+
+\newpage
+\section*{Source locations}
+Paths below are relative to the repository root. Design and T21 citations
+refer to the checkout at \texttt{5a13ca0}. The T-11 citation uses the
+frozen revision \texttt{cf5d81e}. All design calculations above are by hand.
+\begingroup\small\raggedright
+\begin{description}\setlength{\itemsep}{4pt}
+\item[P1] \path{paper/sections/simulations.tex:7--19,92}. Signal and error definitions, targets, sample size, replication, levels and interior prior settings.
+\item[P2] \path{paper/sections/numerical.tex:2}. Working order and sampled parameters across the paper.
+\item[P3] \path{paper/sections/appendix_simulations.tex:80--83}. Upper levels reported in the crossing check.
+\item[P4] \path{paper/sections/appendix_assumptions.tex:27--57,59--79} (margin and variation tables). \path{paper/sections/theory.tex:16--23,32--50}. Raw margin and variation definitions, numerical comparisons and theorem scope.
+\item[P5] \path{paper/sections/scalability.tex:8,19--35}. Gaussian median timing design and sample sizes.
+\item[G1] \path{engineering/E21_Hier_Lambda/sampler/Individual_Sampler_PMALA_Augmented.R:160--181}. Engineering generator, component weights and standard deviations, per-point quantiles and truth.
+\item[G2] \path{experiments/interior_quantiles/individual_nots_20261003/source/Individual_Sampler_PMALA_Augmented.R:145--165}. Interior campaign generator.
+\item[G3] \path{experiments/extreme_quantiles/packages/Extreme_Individual/common_extreme.R:23--44}. Extreme-level generator and common response across levels.
+\item[E1] \path{engineering/E_T21_Proto/SF/SF_SPEC.md:32,40,62--80,96--98}. T21 order, fixed-scale formula and printed values, E-21 precedent and pilot cells.
+\item[E2] \path{engineering/E_T21_Proto/P2/PILOT_V2_SPEC.md:50--63}. Learned-scale T21 pilot setting, order and Gaussian design.
+\item[E3] \path{engineering/E_T21_Proto/ALIGNMENT_REGISTER.md:140--146}. Scope of the $k=0$ and $k=1$ implementation checks.
+\item[T1] \path{theory/T21_Natural_Prior/PHASE_A_FINAL.tex:112--119,160--224,269--286,362--385}.
+Unit coordinates, variation, prior and tail conditions, Lemmas 2 and 4, Theorem II and finite exponents.
+\item[T2] \path{theory/T11_Random_Lambda/WRITEUP.tex:446--476,1406--1432} at
+\texttt{cf5d81e}. Raw (M), \texttt{cor:A1L}, \texttt{prop:moment}(a), and \texttt{sec:sigma}.
+\end{description}
+\endgroup
+\head{Relation to the CD reading}
+The three conclusions on the actual designs agree with
+\path{communications/requests/2026-12-03_R01_design_assumption_checks.md:13--26}.
+The Beta support bound applies after subtracting the design quantile. For
+mixed normal, bounded component scale works here together with bounded
+component means and the quantile bracket. The super-exponential floor
+condition for a specified unit prior has no noise parameter. The onset and
+the separate data bound still depend on the scale and class. The four
+analytic upper margin entries and the numerical grid estimates have
+different evidentiary status, and the paper's variation table uses only
+$k=2$.
+
+One separate qualification concerns P4, line 57. Its assertion about B
+failing when $b<1$ does not follow from the endpoint singularity. For
+example, take $b=1/2$ throughout and fix $\tau\in(0,1)$. For endpoints
+inside the support the quantile chord slope is
+$1/(\sqrt{1-q}+\sqrt{1-q-\delta})\le 1/(1-\tau)$ by rationalization.
+Crossing a boundary can only decrease the slope beyond its value at that
+boundary. Thus this law satisfies B. All simulated Beta designs have $b\ge1$.
+\end{document}
