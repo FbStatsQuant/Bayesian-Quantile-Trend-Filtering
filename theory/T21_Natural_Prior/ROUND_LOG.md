@@ -148,3 +148,4 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **X18:** the convexity calculation, as an unchecked sketch.
   - **Other choices.** X1: the envelope is broadened to a nonnegative null sequence. X2: an early point mass. X4: ramp-Pareto default α = 1.
   - **Blindness.** The Fable fix is still running, and Fable stays blind to these files.
+- **HQ's minimal-fix principle added to `rounds/R2/MERGE_NOTES.md`.** The merge keeps a NEW result only if an X-item needs it, and defers the rest to an appendix list, unreviewed and not claimed. X18 stays a sketch. α = 1 and the log-uniform point mass are kept.
