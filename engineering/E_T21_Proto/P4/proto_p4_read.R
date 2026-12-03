@@ -2,9 +2,11 @@
 # Derived from engineering/E_T21_Audit/proto1/proto1_read.R; the pre-registered rule (PROTOTYPE1_SPEC.md §5, frozen by HQ 12-03) is
 # unchanged. The tested arm and the comparison arm are parameters, and they are read from separate folders (the G arm is the P2 lead's,
 # read-only).
-# Usage: Rscript --vanilla proto_p4_read.R ARM_DIR COMP_DIR CPU_CSV [ARM] [COMP]
+# Usage: Rscript --vanilla proto_p4_read.R ARM_DIR COMP_DIR CPU_CSV [ARM] [COMP] [COMP2]
 #   ARM_DIR   holds the proto_p4_run.R result files of the tested arm (ARM_*.rds, any depth); ARM defaults to "P4".
 #   COMP_DIR  holds the comparison arm's result files (COMP_*.rds, any depth; only files named COMP_*.rds are read); COMP defaults to "G".
+#   COMP2     a secondary comparison arm in COMP_DIR (COMP2_*.rds; default "G5" = Gamma(1, 5e-4), HQ 12-03). Reported, never judged;
+#             absent files are fine.
 #   CPU_CSV   columns file,coreh (Slurm TotalCPU core-h per result file, file = basename of the .rds). Required for every ARM file;
 #             a COMP file without a row gets core-h NA (shown, never judged).
 # Block A (data seed 1, 4 chains): ARM passes a cell iff
@@ -14,12 +16,16 @@
 #   (4) sanity: 4 chains present in both arms, every summary finite. Floor share is reported, not judged.
 # ARM "works well" iff it passes all four Block A cells. The same R-hat and ESS checks are printed for COMP (no verdict).
 # Block B (seeds 2, 3 at n = 1000, 2 chains) and seed 1 from Block A: per-seed MSE ratio ARM / COMP, no pass/fail.
+# MSE ratio with spread (HQ 12-03 report format), per design: n = 1000, the ratio for data seeds 1, 2 and 3 (seed 1 = Block A pooled over
+# 4 chains, seeds 2 and 3 = Block B pooled over 2 chains), their mean and range; n = 4000, the per-chain ratio range of the paired chains
+# ("chain spread only; no seed spread"). The same lines against COMP2 where its files exist (S cells). The verdict stays on COMP, seed 1.
 # Also shown for the tested arm: the lambda-MH acceptance (lambda_acc) and the median K = n lambda^(-1/3), where present.
 MSE_TOL <- 1.05; RHAT_MAX <- 1.01; ESS_MIN <- 400; N_CHAIN_A <- 4L
-args <- commandArgs(TRUE); stopifnot(length(args) %in% 3:5)
+args <- commandArgs(TRUE); stopifnot(length(args) %in% 3:6)
 dir_arm <- args[1]; dir_cmp <- args[2]; cpu <- read.csv(args[3], stringsAsFactors = FALSE)
 ARM <- if (length(args) >= 4L) args[4] else "P4"; COMP <- if (length(args) >= 5L) args[5] else "G"
-stopifnot(ARM != COMP)
+COMP2 <- if (length(args) >= 6L) args[6] else "G5"
+stopifnot(ARM != COMP, COMP2 != COMP, COMP2 != ARM)
 rhat <- function(chs) {                  # BDA3 split-R-hat over a list of chains (each split in half)
   hs <- unlist(lapply(chs, function(x) { h <- length(x) %/% 2L; list(x[seq_len(h)], x[h + seq_len(h)]) }), recursive = FALSE)
   n <- length(hs[[1]]); W <- mean(vapply(hs, var, 0)); B <- n * var(vapply(hs, mean, 0))
@@ -28,13 +34,14 @@ rhat <- function(chs) {                  # BDA3 split-R-hat over a list of chain
 pat <- function(a) paste0("^", a, "_.*[.]rds$")
 fa <- list.files(dir_arm, pattern = pat(ARM), recursive = TRUE, full.names = TRUE)
 fc <- list.files(dir_cmp, pattern = pat(COMP), recursive = TRUE, full.names = TRUE)
+fc2 <- list.files(dir_cmp, pattern = pat(COMP2), recursive = TRUE, full.names = TRUE)
 stopifnot(length(fa) > 0L, length(fc) > 0L)
 load_one <- function(f, need_cpu) {
   r <- readRDS(f); ch <- cpu$coreh[cpu$file == basename(f)]
   if (length(ch) != 1L) { if (need_cpu) stop("no core-h for ", basename(f)); ch <- NA_real_ }
   r$coreh <- ch; r }
-R <- c(lapply(fa, load_one, need_cpu = TRUE), lapply(fc, load_one, need_cpu = FALSE))
-stopifnot(all(vapply(R, `[[`, "", "arm") %in% c(ARM, COMP)))
+R <- c(lapply(fa, load_one, need_cpu = TRUE), lapply(fc, load_one, need_cpu = FALSE), lapply(fc2, load_one, need_cpu = FALSE))
+stopifnot(all(vapply(R, `[[`, "", "arm") %in% c(ARM, COMP, COMP2)))
 key <- vapply(R, function(r) paste(r$case, r$arm), "")
 stopifnot(!anyDuplicated(paste(key, vapply(R, `[[`, 0L, "chain"))))
 grp <- split(R, key)
@@ -80,7 +87,7 @@ cat(sprintf("== %s against %s. Block A (data seed 1, 4 chains per arm): pre-regi
 verdA <- c()
 for (cc in sort(cases[grepl("_s1$", cases)])) {
   cat(sprintf("\n== %s\n", cc)); kG <- paste(cc, COMP); kP <- paste(cc, ARM)
-  for (k in c(kG, kP)) if (k %in% names(S)) show_arm(sub(".* ", "", k), S[[k]])
+  for (k in c(kG, paste(cc, COMP2), kP)) if (k %in% names(S)) show_arm(sub(".* ", "", k), S[[k]])
   if (!all(c(kG, kP) %in% names(S))) { cat("  (incomplete pair)\n"); verdA[cc] <- FALSE; next }
   g <- S[[kG]]; p <- S[[kP]]
   stopifnot(identical(g$truth, p$truth))                                           # the same data in both arms
@@ -105,7 +112,27 @@ for (sgl in c("VS", "S")) {
   cat(sprintf("  %-2s | seed 1 %.3f (%s) | seed 2 %.3f (%s) | seed 3 %.3f (%s) | geometric mean %.3f\n", sgl,
     rr[1], ms[1], rr[2], ms[2], rr[3], ms[3], exp(mean(log(rr), na.rm = TRUE))))
 }
-for (a in c(ARM, COMP)) {
+cat("
+== MSE ratio with spread (HQ 12-03 format; the verdict above stays on", COMP, "seed 1)
+")
+spread <- function(sgl, comp) {
+  r1 <- vapply(1:3, function(s) { cc <- sprintf("%s_n1000_s%d", sgl, s); kc <- paste(cc, comp); ka <- paste(cc, ARM)
+    if (all(c(kc, ka) %in% names(S))) S[[ka]]$mse / S[[kc]]$mse else NA_real_ }, 0)
+  if (any(is.finite(r1))) cat(sprintf("  %-2s n1000 %s/%s | seed 1 %s | seed 2 %s | seed 3 %s | mean %s | range %s-%s
+", sgl, ARM, comp,
+    format(r1[1], digits = 3), format(r1[2], digits = 3), format(r1[3], digits = 3), format(mean(r1, na.rm = TRUE), digits = 3),
+    format(min(r1, na.rm = TRUE), digits = 3), format(max(r1, na.rm = TRUE), digits = 3)))
+  cc <- sprintf("%s_n4000_s1", sgl); kc <- paste(cc, comp); ka <- paste(cc, ARM)
+  if (all(c(kc, ka) %in% names(S))) {
+    a <- S[[ka]]; g <- S[[kc]]; ch <- intersect(a$chains, g$chains)
+    rr <- a$mse_ch[match(ch, a$chains)] / g$mse_ch[match(ch, g$chains)]
+    cat(sprintf("  %-2s n4000 %s/%s | pooled %.3f | per-chain (paired chains %s) %s, range %.3f-%.3f (chain spread only; no seed spread)
+", sgl, ARM, comp,
+      a$mse / g$mse, paste(ch, collapse = ","), paste(sprintf("%.3f", rr), collapse = "/"), min(rr), max(rr)))
+  }
+}
+for (sgl in c("VS", "S")) for (comp in c(COMP, COMP2)) spread(sgl, comp)
+for (a in c(ARM, COMP, COMP2)) {
   ch <- vapply(Filter(function(r) r$arm == a, R), `[[`, 0, "coreh")
   cat(sprintf("\n== Core-h %s: total %s over %d result files (%d without a core-h row)", a, format(sum(ch, na.rm = TRUE), digits = 4),
     length(ch), sum(is.na(ch))))
