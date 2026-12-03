@@ -105,3 +105,6 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
     - A-3, at l.73: the −C_N(c)n term is dropped;
     - A-4, at l.574: cor:A1L(a) is stated with M, C, n₀ depending on H.
   - **Decision.** A short correction pass by the merger, confined to the sweep's findings, before the council.
+- **Pre-council correction pass done** (merger). All 15 sweep findings and the 5 Table-B nits are fixed and logged in `unification.md` §5. HQ approved the pass as part of finishing the merge; it is not a fix round.
+  - **Head accepted two changes.** The proof line at l.303 is a citation-only change: the lower bound n·e_o² ≥ κ′^{−1/r}n^{1/(2r)} comes from the definition of e_o², and display (5) is unchanged. The page-1 layout was adjusted so that the sheet fits on one page.
+  - **Known items.** None: every sweep finding is fixed. The council is told that the A-5/S13 split now labels P3/P4 under cor:A1L "conclusion EXISTING, window NEW".

@@ -16,7 +16,8 @@
 ## 2. H2 answers (merged.tex §9; new at the merge; for the council and the judge)
 
 - **Q1, coordinates with σ learned.**
-  - Raw λ ⊥ σ: PROVED, EXISTING (cor:A1L, original coordinates, any fixed κ > 0, under (M)). It covers the hard-floor items 1–4, not items 5–7.
+  - Raw λ ⊥ σ: PROVED, EXISTING (cor:A1L, original coordinates, any fixed κ > 0). Its part (a): for every fixed H > 0 there are M, C and n₀, **all depending on H**, with tail C·n^{−1/(2r)} + P(n^{−1}Σᵢρ_τ(yᵢ − θ*ᵢ) > H). The check loss is T-11's unnormalised one; with σ learned there is no σ₀. Part (b): under (M), with the H of (M), the tail is C′·n^{−1/(2r)}.
+  - Coverage: the hard-floor items 1–4, not items 5–7. Items 1–2: EXISTING (T-11's label names P1, P2, P3 and the point mass). Items 3–4: conclusion EXISTING (cor:A1L), window NEW; the general P4 bound is single-proposer (Fable).
   - ψ = σλ ⊥ σ: OPEN. It is not a reduction to cor:A1L, which needs λ ⊥ σ and a deterministic raw floor. It would be a new learned-σ statement redoing thm:AL; the convexity-in-1/σ step is lost.
   - Answer: raw λ ⊥ σ for the product now. The rate statement holds in every unit of y, because cor:A1L holds for every fixed constant; M, C, the onset and finite-sample behaviour depend on the units.
 - **Q5, κ = 10⁻⁴.**
@@ -80,7 +81,54 @@
 | S10 | Lemma 2: forms of the soft floor in the residual formulation | merge |
 | S11 | Lemma 4(b) with unit-scale constants | Astra (constants); both (argument) |
 | S12 | Exact P3 window mass at a = α = 1, general β | merge; Astra at β = 1 |
-| S13 | H2 answers Q1, Q5, Q3 and the G-L statements | merge |
+| S13 | H2 answers Q1, Q5, Q3 and the G-L statements, including the cor:A1L coverage of items 3–4 (conclusion EXISTING, window NEW) | merge |
 | S14 | Onset table (hand arithmetic) | Fable; Laplace row merge |
 
 Remarks 8 (tightness) and 9 (oracle form) are in the Fable proposal only and are not round-1 claims.
+
+## 5. Pre-council corrections (sweep.md, PLAN_FINAL D8)
+
+Wording only. No new claim, no change to any displayed inequality or proof argument, no label upgrade. Line numbers are those of `merged.tex` after the pass. The decision sheet still fits on page 1; its page margins and table column widths were adjusted for that (l.49, l.77), with no change of content.
+
+**Must-fix**
+
+| ID | Line | Fix |
+|---|---|---|
+| A-1 | l.276 | Theorem II, last sentence: "cannot be" is now restricted to tau = 1/2, priors with G_n((0, a_r log n]) > 0 infinitely often, and the A/B class with margins (1, 1/4, 1/4) (N3). |
+| A-2 | l.363 | "What cannot be had": at the median, for priors with mass below a_r log n infinitely often; prop:C(c)'s scope stated (tau = 1/2, unit scale, zero truth, margins (1, 1/4, 1/4)); "nothing is proved at tau != 1/2" added. |
+| A-2 | l.538 | prop:neg(b): "At tau = 1/2 (fixed scale, zero truth)" added. |
+| A-2 | l.560 | tab:verif row 10: "uniformly over A/B at tau = 1/2, margins (1, 1/4, 1/4)". |
+| A-3 | l.73 | Sheet, Necessity: now "for c < 2^{-(r+2)}, on a bounded law with mean check loss H-bar, mass above exp{-[(1-gamma)(H-bar - eps) - C_N(c)] n} on [c, 2c] is fatal; C_N(c) ~ log(1/c)"; "fatal" defined as failure of consistency. |
+| A-4 | l.574 | H2 Q1: cor:A1L(a) restated with "M, C and n_0 all depending on H", the display of its bound, and T-11's unnormalised check loss (no sigma_0; not the Q_* of Section 1); part (b) under (M). |
+| A-4 | l.93 | Sheet, H2 line: "with M, C, n_0 depending on the H of (M)". |
+| A-4 | unification §2 | Q1 bullet rewritten the same way. |
+
+**Should-fix**
+
+| ID | Line | Fix |
+|---|---|---|
+| A-5 | l.574–578, l.93, l.654; unification §2 and §4 (S13) | cor:A1L coverage split by provenance: items 1–2 EXISTING; items 3–4 "conclusion EXISTING, window NEW", general P4 bound single-proposer (Fable). S13 now lists this split. |
+| A-6 | l.63 | Sheet, Lambda3S(H) row: D_0 "is explicit and depends on the margins and on V-bar". |
+| A-6 | l.187 | "Which draft form": the residual form and form (b) also depend on (L, f-bar) and V-bar through D_0; lower order; absent from form (c); Lambda3S-infinity carries no noise constant. |
+| A-6 | l.351 | Flag section: same statement added after "H is a property of the noise law". |
+
+**Minor and nits**
+
+| ID | Line | Fix |
+|---|---|---|
+| A-7 | l.91 | "H is a level above the average check loss" (was "is the average check loss"). |
+| A-8 | l.81 | Sheet row 3: "(general bound single-proposer, Fable)" restored. |
+| A-9 | l.86 | Sheet negative row: "(polynomial scale: single-proposer, Fable)" restored. |
+| A-10 | l.358 | Flag (i), last bullet: tau = 1/2, sigma_0 = 1, zero truth, margins (1, 1/4, 1/4), c < 2^{-(r+2)}, H-bar >= 1/2 stated; the window exponent renamed b' to separate it from b. |
+| A-11 | l.73 | Sheet: "uniformly over the A/B class with margins (1, 1/4, 1/4)". |
+| A-12 | l.255 | rem:sharp: "at least of order"; "is at most e^{CK} on the localization set K_n". |
+| A-13 | l.349, l.96 | D4 quote completed with "This mirrors Large Prior's dimension-dependent deterministic scale."; the heading and the Status paragraph now say the dated revision note is omitted ("word for word" removed). |
+| A-14 | l.55 | Sheet scope: "A and B only for Theorem I; Theorem II adds (T)". |
+| A-15 | l.558 | tab:verif row 8: mean 2 l_n stated; psi(x) written as psi(1/2). |
+| B, sec:sigma | l.570 | Note on which conversions T-11 displays (kappa, K-rate in sec:sigma; b_0 in the proof of prop:P12(c); beta not displayed, same reduction). |
+| B, lem:shell(b) | l.135 | Ledger: "lem:shell(b) as used in the proof of thm:A". |
+| B, lem:under(ii) | l.136 | Ledger: "The lemma also assumes L1 and L3". |
+| B, lem:bias(b) | l.303 | Step 3, citation only: lower bound from the definition of e_o^2, upper bound from lem:bias(b), as in the proof of cor:A1. The display (5) is unchanged. |
+| B, notation | l.114 | Note that D_0 and C_I here are not T-11's D_0 (thm:AL) and C_I (interpolation constant). |
+
+One line inside the proof of Theorem II was touched (l.303), for the citation only. Not applied: nothing; every sweep item has a fix above.
