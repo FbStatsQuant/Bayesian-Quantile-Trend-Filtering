@@ -114,3 +114,16 @@ HQ sent the stop to TD, ED, WD, LD and CD, telling each to cancel its subagents,
 - **TD:** T21-APPX-1 was stopped at the R2 judge, which was cancelled. Restart: re-run the R2 judge on the council reviews (e6c23e8), then the close-out pass, then hand off to WD.
 - **Everything else:** already idle or paused. Phase B is paused (`PHASE_B_PAUSED.md`).
 - **Resume:** only on Felipe's go. The 12-04 agenda is above (the compliance matrix, then the gate to Lean).
+
+## Plan for the following days (Felipe, 12-03 night; not a greenlight yet)
+
+"for VS and S we will re do everything, ADMM and Onizuka 2023 for n=500, n=1000 and n=200 the same for air data. But will begin with VS and S, but we need a specific candidate, that performs well and seems like a natural choice given our initial naive Gamma idea."
+
+**Scope:**
+- Redo the full VS and S simulation comparison: our method, ADMM and Onizuka (2023), at n = 500, 1000 and "200". It is unclear whether 200 means 200 or 2000; to confirm with Felipe.
+- Then the same comparison on the air data.
+- Start with VS and S, on the individual (single-τ) sampler.
+
+**Candidate prior.** It must perform well and be a natural continuation of the naive Gamma prior. HQ's options for Felipe:
+- **P1:** the naive Gamma(a0, b0) on raw λ, truncated to λ ≥ ℓ_n. This is the current prior plus the floor. It is proved under Theorem 1 (prop:P12), and the code exists (`hyper = "p1"`, Test 11 signed off). It has not been piloted in T21.
+- **P2:** Gamma(a0, b0·n^{-r}), truncated. This is the piloted prototype: big wins on S, a 12.5% loss on VS at n = 1000, and the n = 4000 mixing failures are attributed to identical starts.
