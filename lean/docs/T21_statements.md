@@ -36,7 +36,16 @@ Classes:
 - **Weaker hypothesis**: Lean assumes less than the paper, so the Lean statement implies the paper's.
 - **Scope**: a part of the paper's statement that is not formalized.
 
-No difference makes a hypothesis stronger than the paper's or a conclusion weaker. Every hypothesis Lean carries (`κ > 0`, `r ≥ 2`, `0 < τ < 1`, `n > r`) is in the paper's setting.
+No difference makes a hypothesis stronger than the paper's or a conclusion weaker. Every hypothesis Lean carries is in the paper's setting or weaker than it:
+- `κ > 0`, `0 < τ < 1`, `n > r`, `1 ≤ k`, `0 < λ`, `0 ≤ b`;
+- `0 ≤ H` in (e) only;
+- `0 ≤ D₀` in R2.2's second case;
+- `Nᵀ N = 1` and `IsProbabilityMeasure Q` in the envelope;
+- `0 < a` in C3;
+- `r ≥ 2` in `ThreeTwoPointStatement` only;
+- `r ≥ 1` in `LogUniformStatement` only (T17).
+
+The statement audit of 12-03 (`notes/reviews/T21_StatementAudit_Fable_2026-12-03.md`) found differences T17 and U1–U10.
 
 | # | Where | Difference | Class |
 |---|---|---|---|
@@ -46,7 +55,7 @@ No difference makes a hypothesis stronger than the paper's or a conclusion weake
 | T4 | `lem:forms` (c), (d), (f); Λ3S^∞ | (c): `liminf (−log p_n)/n > H` ⟺ ∃ η > 0 with eventually `p_n ≤ e^{−(H+η)n}`. (d): `liminf ≥ H` ⟺ for every `H' < H`, eventually `p_n ≤ e^{−H'n}`. (f): `(−log p_n − Hn)/d_n → ∞` ⟺ for every `A`, eventually `p_n ≤ e^{−Hn − A d_n}`, since `d_n > 0`. Λ3S^∞: `−log p_n/n → ∞` ⟺ for every `A`, eventually `p_n ≤ e^{−An}`. | Equivalent |
 | T5 | `lem:forms`; R2.2 | The paper fixes `D₀ = B₁ + 4C_DC₁'`, from T-11 constants that are not formalized here. Lemma `lem:forms` (a)–(f) and R2.2's first case are stated for every real `D₀`. R2.2's second case assumes `D₀ ≥ 0`, which the paper's `D₀` satisfies (`B₁ ≥ 0`, `C_D > 0`, `C₁' > 0`). | Weaker hypothesis (at the paper's `D₀`: equivalent) |
 | T6 | `lem:forms` | Λ0 is not assumed in (a)–(f). The paper's proofs do not use it. | Weaker hypothesis |
-| T7 | Λ3S(H) | `C_R` is any real number. If `C_R < 0`, Lean's `ofReal (C_R/d_n) = 0` makes the condition read `p_n = 0` from `n_S` on, where the paper's condition is unsatisfiable. So Lean's Λ3S is never stronger than the paper's. As a conclusion it is given only with `C_R ∈ {0, 1/e, 1}`, where the two agree. As a negated conclusion (R2.2, second case) Lean's claim is the stronger one. | Weaker hypothesis / equivalent as used |
+| T7 | Λ3S(H) | `C_R` is any real number. If `C_R < 0`, Lean's `ofReal (C_R/d_n) = 0` makes the condition read `p_n = 0` from `n_S` on, where the paper's condition is unsatisfiable. So Lean's Λ3S is never stronger than the paper's. As a conclusion it is given only with `C_R ∈ {0, 1/e, 1}`, where the two agree. As a negated conclusion (R2.2, second case) Lean's claim is the stronger one. The existential `SoftFloor` as a conclusion is also safe: a witness with `C_R < 0` forces `p_n = 0` from `n_S` on, so `C_R = 0` is also a witness (audit F3). | Weaker hypothesis / equivalent as used |
 | T8 | Λ0 | "A probability law on `(0, ∞)` that does not depend on the data" is written `IsProbabilityMeasure (G n) ∧ G n (Iic 0) = 0` for every `n > r`. The data enter nowhere in `G`, by construction. | Equivalent |
 | T9 | Λ1, Λ3S | The paper's index sets `n ≥ n₁` and `n ≥ n_S` are inside `n > r`. Lean carries `r < n` explicitly. | Equivalent |
 | T10 | R2.3 (a), (b) | Only the mass computations are formalized: Λ0, `p_n`, the window at the prescribed floor, and Λ3H / Λ3S^∞ and Λ1 at the floor constant `κ/2`. Applying Theorems I and II, and the contraction display, needs T-11 `cor:A1`(a), which is not in Lean. This is the scope HQ ordered on 12-03. | Scope |
@@ -56,8 +65,25 @@ No difference makes a hypothesis stronger than the paper's or a conclusion weake
 | T14 | `prop:v1` | P2 at `a₀ = b₀ = 1` is `Gamma(1, n^{−r})`. Lean writes it as the exponential law with rate `n^{−r}`, restricted to `[ℓ_n, ∞)` and normalized. Lean states only the default (exact) mass. The general bound with `c₁` is T-11's existing `prop:P12`, and it is not in the HQ scope. | Equivalent / scope |
 | T15 | `prop:false`(b), `prop:v4`, `prop:v1` | `κ > 0` is a hypothesis, as in the paper ("Fix … κ > 0"). | Equivalent |
 | T16 | `prop:false`(a) | "The window at the prescribed floor holds" is the paper's `G_n({ℓ_n}) = ½ ≥ e^{−d_n}`. Lean states it as `e^{−d_n} ≤ G_n([ℓ_n, ℓ_n])`, at every `n > r`. | Equivalent |
+| T17 | `prop:v4` | `LogUniformStatement` assumes `r ≥ 1` (audit F1, blocker, fixed). At `r = 0` the window clause is false: there `d_n = 1`, while the window mass `log(κ'/κ)/log(√n/κ)` tends to 0. The paper has `r = k + 1 ≥ 2`. | Weaker hypothesis than the paper's `r ≥ 2` |
+| U1 | Forms, `FalseTwoPointStatement`, `FalseMixStatement`, `P2DefaultMassStatement` | `r` ranges over all of `ℕ`, including 0 and 1. The paper has `r ≥ 2`. The audit checked each statement true at `r = 0` and `r = 1`. | Weaker hypothesis |
+| U2 | Forms (a)–(d), (f) | `H` is any real number. The paper has `H ∈ [0, ∞)`. Only (e) keeps `0 ≤ H`, as the paper does. | Weaker hypothesis |
+| U3 | Forms (a)–(f) | `κ` is any real number. The paper fixes `κ > 0`. For `κ ≤ 0` the set `(0, ℓ_n)` is empty and the statements hold trivially. | Weaker hypothesis |
+| U4 | C1 | `τ` is any real number. | Weaker hypothesis |
+| U5 | Envelope statements | `θ*` is any vector. In the paper it is the vector of true `τ`-quantiles. | Weaker hypothesis |
+| U6 | C3 | Stated as an equality for every centre and every `r ≥ 0`. The paper uses it as an upper bound at one centre. C3 is a proof step, not a statement of the paper. | Stronger conclusion |
+| U7 | `twoPoint`, `twoPointMix`, `twoPointP`, `p2Default` | Defined at every `n`, also `n ≤ r`. `FalseMixStatement` clause 2 is stated at every `n`, as the paper's "every `n`" is. | Equivalent |
+| U8 | `EvidenceEnvelopeStatement` | "`N` an orthonormal basis of `ker D`" is written `Nᵀ N = 1` plus `∀ θ, Dθ = 0 ↔ ∃ c, θ = N c`. "`DS = I_m`" is written `∀ u, D(S u) = u`. | Equivalent |
+| U9 | `ThreeTwoPointStatement` | `p_n` is a real formula. The clause `G_n((0, ℓ_n)) = ofReal (p n)` for `n > r` links it to the prior; the paper defines `p_n` as that mass. | Equivalent |
+| U10 | Scope | Not formalized: `prop:three`(a); the posterior formula of `eq:mix` (only `N_λ` is defined); "Theorem I applies" in `prop:v4` and `prop:v1`; and, in `prop:v1`, the clause "Λ1 holds with `B₁ = 1` for large `n`". T10 and T14 cover the rest. | Scope |
 
 ## 4. Status
 
-- **Statements:** written. Statement audit pending; it is run by the standing Fable auditor on claude-personal.
-- **Proofs:** none yet. Under rule L2, proving starts after the audit.
+- **Statements: audited.** The standing Fable auditor audited them on Claude Work on 12-03: report `notes/reviews/T21_StatementAudit_Fable_2026-12-03.md`, verdict CHANGES REQUIRED, one blocker.
+  - Blocker F1 (`LogUniformStatement` at `r = 0`) is fixed by the hypothesis `1 ≤ r`.
+  - F2 (missing list entries) is fixed by rows T17 and U1–U10 here.
+  - F3 is fixed by a note in T7.
+  - F4 (docstring) is fixed.
+  - F5 needs no change.
+  - The auditor judged every other statement faithful and true on its whole stated domain.
+- **Proofs:** none. HQ froze new work on 12-03, so no proof was started. The next steps are in `notes/T21_session_2026-12-03.md`.

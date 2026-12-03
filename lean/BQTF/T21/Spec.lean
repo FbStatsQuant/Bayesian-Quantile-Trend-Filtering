@@ -105,8 +105,8 @@ def EvidenceIdentityStatement : Prop :=
             ENNReal.ofReal (Real.exp (-(checkSum τ y (N *ᵥ c + S *ᵥ u))))) ∂Q
 
 /-- **C2, the projected check-loss inequality** (second display of the proof of `lem:ev`): if `N`
-has orthonormal columns (`Nᵀ N = I`), then for every `v`, `w`, `c`,
-`Q_y(Nc + w) ≥ a_τ ‖Nᵀ(y − w) − c‖₂`. The paper takes `w = Su` and `v = y − Su`. -/
+has orthonormal columns (`Nᵀ N = I`), then for every `y`, `w`, `c`,
+`Q_y(Nc + w) ≥ a_τ ‖Nᵀ(y − w) − c‖₂`. The paper takes `w = Su`, so that `y − w` is its `v = y − Su`. -/
 def ProjectedCheckLossStatement : Prop :=
   ∀ (τ : ℝ), 0 < τ → τ < 1 → ∀ (n r : ℕ) (N : Matrix (Fin n) (Fin r) ℝ), Nᵀ * N = 1 →
     ∀ (y w : Fin n → ℝ) (c : Fin r → ℝ),
@@ -314,11 +314,12 @@ def logUniform (κ : ℝ) (r n : ℕ) : Measure ℝ :=
       fun lam => ENNReal.ofReal (1 / (lam * Real.log (Real.sqrt n / κ))))
   else Measure.dirac (floorLvl κ r n)
 
-/-- **`prop:v4`, the log-uniform prior.** For `κ > 0`: `Λ0` and `Λ3H` hold at every `n > r`; for
+/-- **`prop:v4`, the log-uniform prior.** For `κ > 0` and `r ≥ 1` (the paper has `r = k + 1 ≥ 2`; at
+`r = 0` the window clause is false, because `d_n = 1` there): `Λ0` and `Λ3H` hold at every `n > r`; for
 `n > max{r, κ²}` and `κ < κ' ≤ √n`, `G_n([ℓ_n, κ' n^{r−1/2}]) = log(κ'/κ) / log(√n/κ)`; and `Λ1` holds
 with any `B₁ > 0` for large `n`, for every `κ' > κ`. -/
 def LogUniformStatement : Prop :=
-  ∀ (κ : ℝ), 0 < κ → ∀ r : ℕ,
+  ∀ (κ : ℝ), 0 < κ → ∀ r : ℕ, 1 ≤ r →
     Lambda0 r (logUniform κ r) ∧ HardFloor κ r (logUniform κ r) ∧
     (∀ (n : ℕ) (κ' : ℝ), r < n → κ ^ 2 < n → κ < κ' → κ' ≤ Real.sqrt n →
       logUniform κ r n (Set.Icc (floorLvl κ r n) (floorLvl κ' r n)) =
