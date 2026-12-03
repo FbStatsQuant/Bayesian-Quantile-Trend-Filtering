@@ -553,10 +553,24 @@ rtgamma_upper <- function(sh, rate, u) {        # one draw of Gamma(sh, rate) tr
   }
   lp <- pgamma(u, sh, rate, log.p = TRUE)       # inverse CDF on the log lower tail: F(x) = V F(u)
   x <- qgamma(lp + log(runif(1)), sh, rate, log.p = TRUE)
-  if (!is.finite(x) || x > u) {                 # as rtgamma_lower: nudge a rounding miss only while the mass is representable; else fail
-    if (lp > -700) x <- u * (1 - 1e-12) else stop(sprintf("rtgamma_upper: draw failed (log F(u) = %.1f)", lp))
+  if (is.finite(x) && x > u && x <= u * (1 + 1e-10)) x <- u * (1 - 1e-12)   # a rounding miss just past u: nudge inside
+  if (!is.finite(x) || x > u || !(x > 0))        # anything else fails loudly (never a fabricated draw)
+    stop(sprintf("rtgamma_upper: draw failed (shape %g, rate %g, u %g, log F(u) = %.1f, x = %g)", sh, rate, u, lp, x))
+  x
+}
+# RP's lower-truncated draw (Sol review 12-03): rtgamma_lower's envelope stalls when ell is only just past the mode (proposal rate -> 0).
+# Mirror of rtgamma_upper: the tangent envelope only when ell is at least ~1 sd past the mode, else inverse CDF on the log upper tail.
+# rtgamma_lower itself is unchanged, so its existing callers (P1, P2, P4, M2) keep their RNG path.
+rtgamma_lower_rp <- function(sh, rate, ell) {    # one draw of Gamma(sh, rate) truncated to [ell, Inf), exact
+  if (sh > 1 && rate * ell - (sh - 1) >= sqrt(sh - 1)) {
+    s <- rate - (sh - 1) / ell
+    repeat { x <- ell + rexp(1, s); if (log(runif(1)) < (sh - 1) * (log(x) - log(ell)) - (sh - 1) / ell * (x - ell)) return(x) }
   }
-  if (!(x > 0)) stop(sprintf("rtgamma_upper: draw underflowed to 0 (shape %g, rate %g, u %g)", sh, rate, u))
+  lp <- pgamma(ell, sh, rate, lower.tail = FALSE, log.p = TRUE)
+  x <- qgamma(lp + log(runif(1)), sh, rate, lower.tail = FALSE, log.p = TRUE)
+  if (is.finite(x) && x < ell && x >= ell * (1 - 1e-10)) x <- ell * (1 + 1e-12)
+  if (!is.finite(x) || x < ell)
+    stop(sprintf("rtgamma_lower_rp: draw failed (shape %g, rate %g, ell %g, log S(ell) = %.1f, x = %g)", sh, rate, ell, lp, x))
   x
 }
 # k_+ when m - alpha = s <= 0 (not a Gamma kernel): on eta = log(lambda / rho) >= 0 the density is ∝ exp(s eta - x0 (e^eta - 1)),
@@ -564,7 +578,7 @@ rtgamma_upper <- function(sh, rate, u) {        # one draw of Gamma(sh, rate) tr
 rp_tail_Z <- function(s, x0) integrate(function(e) exp(s * e - x0 * expm1(e)), 0, log1p(800 / x0), rel.tol = 1e-10, subdivisions = 2000L)$value
 rp_plus_scalar <- function(s, x0, rho) {
   f <- function(e) exp(s * e - x0 * expm1(e)); E <- log1p(800 / x0); Z <- rp_tail_Z(s, x0); u <- runif(1) * Z
-  e1 <- uniroot(function(e) integrate(f, 0, e, rel.tol = 1e-10, subdivisions = 2000L)$value - u, c(0, E), tol = 1e-12)$root
+  e1 <- uniroot(function(e) integrate(f, 0, e, rel.tol = 1e-10, subdivisions = 2000L)$value - u, c(0, E), tol = min(1e-12, 1e-10 * E))$root
   rho * exp(e1) }
 # log I_-, log I_+ (X4) for U > 0:  I_- = rho^-a_n Gamma(m + a_n) U^-(m + a_n) P(m + a_n, U rho),
 #                                   I_+ = rho^alpha Gamma(m - alpha) U^-(m - alpha) Q(m - alpha, U rho)   (m > alpha),
@@ -579,7 +593,7 @@ rp_log_I <- function(m, U, rho, an, alpha) {
 }
 # Block 3 under RP: one exact draw of lambda | theta from k_- + k_+ (X4). Branch - with probability I_- / (I_- + I_+) = plogis(log I_- - log I_+),
 # then lambda from k_- / I_- = Gamma(m + a_n, U) on (0, rho] (rtgamma_upper) or from k_+ / I_+ = Gamma(m - alpha, U) on [rho, Inf)
-# (rtgamma_lower; the scalar draw when m <= alpha). U = 0: k_- ∝ lambda^(m + a_n - 1) and k_+ ∝ lambda^(m - alpha - 1), I_- = rho^m / (m + a_n),
+# (rtgamma_lower_rp; the scalar draw when m <= alpha). U = 0: k_- ∝ lambda^(m + a_n - 1) and k_+ ∝ lambda^(m - alpha - 1), I_- = rho^m / (m + a_n),
 # I_+ = rho^m / (alpha - m), proper only when m < alpha; otherwise the conditional is improper and the call stops.
 # wrong: TEST HOOK ONLY (test 15 WRONG controls): "weights" drops the rho factors of I_- and I_+; "plus_only" always draws from k_+.
 rp_lambda_draw <- function(m, U, rho, an, alpha, wrong = "none") {
@@ -589,7 +603,7 @@ rp_lambda_draw <- function(m, U, rho, an, alpha, wrong = "none") {
     if (wrong == "weights") lI <- lI + c(an, -alpha) * log(rho)
     wm <- if (wrong == "plus_only") 0 else plogis(lI[[1L]] - lI[[2L]])
     if (runif(1) < wm) return(rtgamma_upper(Am, U, rho))
-    return(if (Ap > 0) rtgamma_lower(Ap, U, rho) else rp_plus_scalar(Ap, U * rho, rho))
+    return(if (Ap > 0) rtgamma_lower_rp(Ap, U, rho) else rp_plus_scalar(Ap, U * rho, rho))
   }
   if (!(Ap < 0)) stop("RP: ||D theta||_1 = 0 and m >= alpha, so lambda's full conditional is improper (k_+ is not integrable)")
   wm <- if (wrong == "plus_only") 0 else plogis(log(alpha - m) - log(Am))
@@ -638,9 +652,11 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
             p4lp <- p4_lprior_eta(length(y), order, p4v, p4beta) } else { p4ell <- 0; p4lp <- NULL }
   stopifnot(test_rp_wrong %in% c("none", "weights", "plus_only", "asis_jac"), rp || test_rp_wrong == "none")
   if (rp) {                                                                    # E-T21 SF-RP constants (merged.tex prop:v6, X4)
-    stopifnot(prior_scale == "none", !is.null(sigma_fixed), is.numeric(floor_kappa), floor_kappa > 0, is.numeric(rp_alpha), rp_alpha > 0,
+    pos1 <- function(v) is.numeric(v) && length(v) == 1L && is.finite(v) && v > 0   # a finite positive scalar
+    stopifnot(prior_scale == "none", !is.null(sigma_fixed), pos1(sigma_fixed), pos1(floor_kappa), pos1(rp_alpha),
               rough != "m2")                                                   # no theory with sigma learned; M2 has no RP test
     rp_ell <- p4_floor(length(y), order, floor_kappa); rp_rho <- rp_knee(length(y), order, floor_kappa); rp_an <- rp_ramp(length(y))
+    stopifnot(pos1(rp_rho), pos1(rp_an))
     p4lp <- rp_lprior_eta(rp_rho, rp_an, rp_alpha, jac = test_rp_wrong != "asis_jac")   # ASIS term; p4ell stays 0, so ASIS is unrestricted
     rp_blk_wrong <- if (test_rp_wrong %in% c("weights", "plus_only")) test_rp_wrong else "none"
   }
@@ -700,8 +716,10 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
   }
   if (p4) { lambda <- max(lambda, p4ell); theta <- p4_init_guard(theta, y, order) }   # P4: start on the support, ||D theta||_1 > 0 (F8)
   if (flr) lambda <- max(lambda, 1.01 * p4ell)                                 # P1/P2: start inside the support (Theory 12-02; held there through the warm-up)
+  rp_guard <- rp && is.null(lambda_fixed) && m >= rp_alpha                    # RP: at U = 0 lambda's conditional is improper iff m >= alpha
   if (rp) { if (!is.list(init)) lambda <- if (is.null(lambda_init)) rp_rho else lambda_init   # RP: start at the knee unless lambda_init is given
-            theta <- p4_init_guard(theta, y, order) }                         # ||D theta||_1 > 0: at U = 0 lambda's conditional is improper (m >= alpha)
+            stopifnot(is.numeric(lambda), length(lambda) == 1L, is.finite(lambda), lambda > 0)
+            if (rp_guard) theta <- p4_init_guard(theta, y, order) }          # ||D theta||_1 > 0 at the start
   if (!is.null(sigma_fixed)) { sigma <- sigma_fixed; z <- draw_z(y - theta, tau, sigma) }   # fixed sigma: z0 from its conditional at it
   if (!is.null(lambda_fixed)) lambda <- lambda_fixed
   delta  <- delta_init
@@ -743,7 +761,7 @@ gibbs_pmala_aug <- function(y, tau, order, a0, b0, a_sigma, b_sigma,
       theta <- rs_$theta
       if (rough == "m2") { lambda <- rs_$lambda; lam_eff <- lambda }            # prior scale "none": the line draws below use the new lambda
     }
-    if ((p4 || rp) && it == warm) theta <- p4_init_guard(theta, y, order)       # F8: the warm-up MAP can be exactly polynomial at a large penalty
+    if ((p4 || rp_guard) && it == warm) theta <- p4_init_guard(theta, y, order)  # F8: the warm-up MAP can be exactly polynomial at a large penalty
     if (!is.null(Qnull) && it > warm)                                          # Block 1c (E-21, off by default): exact null-space draw
       theta <- null_gibbs_step(theta, 1 / (cst$t2 * sigma * z), y - cst$psi * z, Qnull)
     if (!is.null(LB) && it > warm)                                             # Block 1c' (E-21 cap fix): collapsed exact line draws, z
@@ -1653,10 +1671,12 @@ test_rough <- function() {
 #       free regime: knee at 1e-3 of it. P(lambda < rho) is also gated (a bounded summary). The k_+-only control is required to fail in the
 #       ramp regime and reported in the free one (with m - alpha = 0.25 the mass below the knee falls only as (U rho)^0.25; the coincidence
 #       of the two laws where that mass is negligible is shown in (b)). Compared: theta mean and sd, E lambda, P(lambda < rho).
-#       WRONG: Block 3 with rho-free weights; Block 3 from k_+ only; ASIS without the Jacobian (lambda moved by ASIS only).
+#       WRONG: Block 3 with rho-free weights and Block 3 from k_+ only (lambda moved by Block 3 only); ASIS without the Jacobian (lambda
+#       moved by ASIS only). Each WRONG kernel is run alone, so that a correct companion move cannot attenuate it.
 #   (d) the sampler, gibbs_pmala_aug(hyper = "rp", sigma_fixed, rp_alpha = 2.75, cap fix on, delta frozen), n = 4, k = 0, against IS of the
-#       z-marginal target exp(-sum rho_tau(y - theta) / sigma0) (I_- + I_+)(U) from y + t_3; ramp and free regimes; WRONG (ramp regime)
-#       through test_rp_wrong = "weights", "plus_only", "asis_jac".
+#       z-marginal target exp(-sum rho_tau(y - theta) / sigma0) (I_- + I_+)(U) from y + t_3; ramp and free regimes, with ASIS on and off.
+#       WRONG (ramp regime) through test_rp_wrong: "weights" and "plus_only" with ASIS off (Block 3 alone moves lambda; must fail);
+#       "asis_jac" with ASIS on (Block 3 is exact and attenuates it; reported, and gated in (c), where the ASIS move runs alone).
 test_rp <- function() {
   RNGkind("Mersenne-Twister", "Inversion", "Rejection")
   bm_se <- function(v, nb = 50) { b <- floor(length(v) / nb); sd(colMeans(matrix(v[1:(b * nb)], b, nb))) / sqrt(nb) }
@@ -1701,6 +1721,16 @@ test_rp <- function() {
       if (variant == "correct") stopifnot(fin, all(x <= cs$u), kp > 1e-3)
       else if (variant == "WRONG untruncated") { if (lFu < log(0.99)) stopifnot(kp < 1e-6) }   # no truncation: the untruncated law is the target
       else if (lFu < -745) stopifnot(!fin || kp < 1e-6) } }                                   # the naive form breaks once F(u) underflows
+  # rtgamma_lower_rp (RP's k_+ draw): ell below the mode, just past the mode (inverse CDF), 1.5 sd past (envelope), shape < 1, far tail
+  for (cs in list(list(sh = 4, rt = 2, ell = 0.5, lab = "below mode"), list(sh = 996, rt = 1, ell = 995 + 1e-6, lab = "just past mode"),
+                  list(sh = 996, rt = 1, ell = 995 + 1.5 * sqrt(995), lab = "1.5 sd past mode"), list(sh = 0.25, rt = 1, ell = 0.3, lab = "shape < 1"),
+                  list(sh = 996, rt = 1, ell = u_p, lab = "n=1000 k_+ far tail"))) {
+    lSl <- pgamma(cs$ell, cs$sh, cs$rt, lower.tail = FALSE, log.p = TRUE)
+    F_ex <- function(q) ifelse(q <= cs$ell, 0, 1 - exp(pgamma(q, cs$sh, cs$rt, lower.tail = FALSE, log.p = TRUE) - lSl))
+    set.seed(151); x <- replicate(2e5, rtgamma_lower_rp(cs$sh, cs$rt, cs$ell))
+    kp <- suppressWarnings(ks.test(x, F_ex))$p.value
+    cat(sprintf("   (a) rtgamma_lower_rp %-18s | log S(ell) %9.1f | below ell %d | KS p = %.3g\n", cs$lab, lSl, sum(x < cs$ell), kp))
+    stopifnot(all(is.finite(x)), all(x >= cs$ell), kp > 1e-3) }
 
   # (b) the lambda | U mixture draw against quadrature of g(lambda) lambda^m e^(-U lambda)
   quad <- function(m, U, rho, an, al, N = 100001L) {    # trapezoid in eta = log lambda; h is concave (slope drops by a + alpha at log rho)
@@ -1716,8 +1746,9 @@ test_rp <- function() {
     tot <- G[[1]]$c[N] + if (length(G) == 2L) G[[2]]$c[N] else 0
     E <- G[[1]]$e; C <- G[[1]]$c
     if (length(G) == 2L) { E <- c(E, G[[2]]$e[-1]); C <- c(C, G[[1]]$c[N] + G[[2]]$c[-1]) }
+    m1 <- sum(vapply(pcs, function(p) { e <- seq(p[1], p[2], length.out = N); f <- exp(h(e) + e - hm); sum((f[-1] + f[-N]) / 2 * diff(e)) }, 0))
     list(F = function(x) approx(E, C / tot, xout = log(x), yleft = 0, yright = 1)$y,
-         below = if (length(G) == 2L) G[[1]]$c[N] / tot else as.numeric(eR <= lr)) }
+         below = if (length(G) == 2L) G[[1]]$c[N] / tot else as.numeric(eR <= lr), lmass = log(tot) + hm, mean = m1 / tot) }
   aS <- rp_ramp(4); aP <- rp_ramp(1000); rP <- rp_knee(1000, 2L, 1e-4)
   cases_b <- list(
     list(lab = "n=4 ramp-free",          m = 3, an = aS, al = 1, rho = 3, x0 = 0.003),
@@ -1738,10 +1769,13 @@ test_rp <- function() {
     U <- cs$x0 / cs$rho; qd <- quad(cs$m, U, cs$rho, cs$an, cs$al); N <- cs$N %||% 100000L
     if (U > 0) { lI <- rp_log_I(cs$m, U, cs$rho, cs$an, cs$al); wc <- plogis(lI[[1]] - lI[[2]])
                  ww <- plogis(lI[[1]] - lI[[2]] + (cs$an + cs$al) * log(cs$rho)) } else { wc <- (cs$al - cs$m) / (cs$al - cs$m + cs$m + cs$an); ww <- wc }
-    wt <- if (U > 0 && cs$m > cs$al) marg(U, cs$m, cs$rho, cs$an, cs$al)$w1 else wc   # the test's own closed form, used in (c) and (d)
-    cat(sprintf("   (b) %-23s x0 = U rho = %-6g | weight below rho: closed form %.6g, quadrature %.6g, test form %.6g | rho-free weight %.4g\n",
-                cs$lab, cs$x0, wc, qd$below, wt, ww))
+    mgb <- if (U > 0 && cs$m > cs$al) marg(U, cs$m, cs$rho, cs$an, cs$al) else NULL   # the test's own closed form, used in (c) and (d)
+    wt <- if (is.null(mgb)) wc else mgb$w1
+    cat(sprintf("   (b) %-23s x0 = U rho = %-6g | weight below rho: closed form %.6g, quadrature %.6g, test form %.6g | rho-free weight %.4g%s\n",
+                cs$lab, cs$x0, wc, qd$below, wt, ww,
+                if (is.null(mgb)) "" else sprintf(" | log mass %.8g vs quadrature %.8g | E lambda %.8g vs %.8g", mgb$l, qd$lmass, mgb$e, qd$mean)))
     stopifnot(abs(wc - qd$below) < 1e-6, abs(wt - wc) < 1e-9)
+    if (!is.null(mgb)) stopifnot(abs(mgb$l - qd$lmass) < 1e-6, abs(mgb$e / qd$mean - 1) < 1e-6)
     vars <- if (U > 0 && cs$m > cs$al) c("correct", "WRONG weights", "WRONG k+ only") else "correct"
     for (variant in vars) {
       set.seed(152)
@@ -1767,7 +1801,7 @@ test_rp <- function() {
                 rg$lab, rg$rho, (an + al) * log(rg$rho), lam_ex[1], lam_ex[2], bel_ex[1], bel_ex[2], ref$ess))
     for (variant in c("block only", "ASIS only", "block + ASIS", "WRONG weights", "WRONG k+ only", "WRONG ASIS no Jacobian")) {
       set.seed(155); th <- r; lam <- rg$rho; S <- matrix(NA, M2, nn); L <- numeric(M2)
-      use_blk <- !(variant %in% c("ASIS only", "WRONG ASIS no Jacobian")); use_asis <- variant != "block only"
+      use_blk <- !(variant %in% c("ASIS only", "WRONG ASIS no Jacobian")); use_asis <- !(variant %in% c("block only", "WRONG weights", "WRONG k+ only"))
       bw <- switch(variant, `WRONG weights` = "weights", `WRONG k+ only` = "plus_only", "none")
       lp <- rp_lprior_eta(rg$rho, an, al, jac = variant != "WRONG ASIS no Jacobian")
       for (i in seq_len(M2)) {
@@ -1791,25 +1825,26 @@ test_rp <- function() {
   ll <- -rowSums(rho_tau(rep(yy, each = Nis) - G, tt)) / sg0; U <- rowSums(abs(G[, -1] - G[, -nn]))
   lw0 <- ll - (mm - al) * log(U) - lq; w0 <- exp(lw0 - max(lw0)); w0 <- w0 / sum(w0); rm(lw0)
   rho_q <- uniroot(function(l) sum(w0 * pgamma(l, mm - al, U)) - 0.75, c(1e-8, 1e6), tol = 1e-10)$root; rm(w0)
-  for (cs in list(list(lab = "ramp", rho = rho_q, wrong = "none"), list(lab = "free", rho = 1e-3 * rho_q, wrong = "none"),
-                  list(lab = "ramp", rho = rho_q, wrong = "weights"), list(lab = "ramp", rho = rho_q, wrong = "plus_only"),
-                  list(lab = "ramp", rho = rho_q, wrong = "asis_jac"))) {
+  for (cs in list(list(lab = "ramp", rho = rho_q, wrong = "none", asis = TRUE), list(lab = "free", rho = 1e-3 * rho_q, wrong = "none", asis = TRUE),
+                  list(lab = "ramp", rho = rho_q, wrong = "none", asis = FALSE),
+                  list(lab = "ramp", rho = rho_q, wrong = "weights", asis = FALSE), list(lab = "ramp", rho = rho_q, wrong = "plus_only", asis = FALSE),
+                  list(lab = "ramp", rho = rho_q, wrong = "asis_jac", asis = TRUE))) {
     kap <- cs$rho / (2 * nn^(ord + 0.5)); mg <- marg(U, mm, cs$rho, an, al)
     ref <- is_ref(G, ll + mg$l - lq); lam_ex <- wmean(ref$w, mg$e); bel_ex <- wmean(ref$w, mg$w1); rm(mg)
     set.seed(158); Mg <- 200000L
     fit <- gibbs_pmala_aug(yy, tt, ord, 1, 1, 0.1, 0.1, Mg, 5000L, delta_init, NULL, adapt_target, adapt_gain, adapt_kappa, delta_bounds, tf_control,
-                           metric = "curv", iters = 300L, init = "y", warm = 0L, prior_scale = "none", kappa = 3, asis = TRUE, asis_q = "poly",
+                           metric = "curv", iters = 300L, init = "y", warm = 0L, prior_scale = "none", kappa = 3, asis = cs$asis, asis_q = "poly",
                            adapt = FALSE, adapt_all = FALSE, verbose = FALSE, metric_sqrt = TRUE, line_q = 3L, hyper = "rp", floor_kappa = kap,
                            rp_alpha = al, sigma_fixed = sg0, test_rp_wrong = cs$wrong)
     stopifnot(fit$hyper == "rp", isTRUE(all.equal(fit$rp$rho, cs$rho)), isTRUE(all.equal(fit$rp$ell, cs$rho / 2)), isTRUE(all.equal(fit$rp$a_n, an)),
               fit$rp$alpha == al, all(fit$sigma == sg0), sum(fit$sigma_guard) == 0L, fit$lambda_hold_until == 0L)
     post <- 5001:Mg; Lg <- fit$lambda[post]
     z <- c(zsf(fit$theta, ref), lam = zsc(Lg, lam_ex), below = zsb(as.numeric(Lg < cs$rho), bel_ex))
-    cat(sprintf("   (d) sampler hyper = \"rp\", n = 4, %-4s rho = %.4g (rho-free factor exp(%.1f)): %-10s | IS ESS %.0f | acc %.2f | max |mean z| %.2f | max |sd z| %.2f | E lambda %.4f vs %.4f (z %.2f) | P(lambda < rho) %.4f vs %.4f (z %.2f)\n",
-                cs$lab, cs$rho, (an + al) * log(cs$rho), if (cs$wrong == "none") "correct" else paste("WRONG", cs$wrong), ref$ess, fit$acc_post,
+    cat(sprintf("   (d) sampler hyper = \"rp\", n = 4, %-4s rho = %.4g (rho-free factor exp(%.1f)), ASIS %-5s: %-10s | IS ESS %.0f | acc %.2f | max |mean z| %.2f | max |sd z| %.2f | E lambda %.4f vs %.4f (z %.2f) | P(lambda < rho) %.4f vs %.4f (z %.2f)\n",
+                cs$lab, cs$rho, (an + al) * log(cs$rho), cs$asis, if (cs$wrong == "none") "correct" else paste("WRONG", cs$wrong), ref$ess, fit$acc_post,
                 z[1], z[2], mean(Lg), lam_ex[1], z[3], mean(Lg < cs$rho), bel_ex[1], z[4]))
     if (cs$wrong == "none") stopifnot(max(z) < 4)
-    else if (cs$wrong != "weights" || abs((an + al) * log(cs$rho)) > 2) stopifnot(max(z) > 8) }
+    else if (cs$wrong == "plus_only" || (cs$wrong == "weights" && abs((an + al) * log(cs$rho)) > 2)) stopifnot(max(z) > 8) }
   rm(G, U, ll, lq)
   # guards: M2 and learned sigma are refused under "rp"; U = 0 with m >= alpha stops
   e0 <- try(rp_lambda_draw(3, 0, 1, 5, 1), silent = TRUE)

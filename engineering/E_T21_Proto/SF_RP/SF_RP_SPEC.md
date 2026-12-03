@@ -24,7 +24,7 @@ g(λ) = a_n·α/(a_n + α) · λ^{−1} · min{(λ/ϱ)^{a_n}, (λ/ϱ)^{−α}}, 
 **Sampler.** The RP-patched copy `SF_RP/sampler/Individual_Sampler_PMALA_Augmented_rp.R` (9f2476f + `hyper = "rp"`), staged in the run snapshot under the shared file name. Every existing hyper path is bit-identical to 9f2476f (repro check, §5).
 - **Block 3** is the exact two-kernel mixture of X4, U = ‖Dθ‖₁, m = n − r:
   - k₋ = ϱ^{−a_n} λ^{m+a_n−1} e^{−Uλ} on (0, ϱ): Gamma(m + a_n, U) truncated above at ϱ (`rtgamma_upper`, new: tangent-envelope rejection when ϱ is at least ~1 sd below the mode, else inverse CDF on the log lower tail with a rounding guard);
-  - k₊ = ϱ^{α} λ^{m−α−1} e^{−Uλ} on [ϱ, ∞): Gamma(m − α, U) truncated below at ϱ (`rtgamma_lower`, unchanged); a scalar inverse-CDF draw when m ≤ α (never at these n);
+  - k₊ = ϱ^{α} λ^{m−α−1} e^{−Uλ} on [ϱ, ∞): Gamma(m − α, U) truncated below at ϱ (`rtgamma_lower_rp`, new: the mirror of `rtgamma_upper`, so that a knee just past the mode cannot stall the envelope; the shared `rtgamma_lower` is unchanged for its existing callers); a scalar inverse-CDF draw when m ≤ α (never at these n);
   - branch weights I_±/(I₋ + I₊) from lgamma and pgamma(log.p), in logs (`rp_log_I`); at U = 0 the conditional is proper only for m < α, otherwise the sampler stops.
 - **ASIS** (Block 3b): the log prior of η = log λ including the Jacobian, a_n(η − log ϱ) below log ϱ and −α(η − log ϱ) above; unrestricted support.
 - **Start:** λ = ϱ unless `lambda_init` is given. Here it is given: SF_SPEC §4's dispersed starts g_c·ℓ_n, g = (½, 2, 8, 32), which straddle the knee (chain 1 starts at it). Positive roughness at the start and at the end of the warm-up (the existing `p4_init_guard`).

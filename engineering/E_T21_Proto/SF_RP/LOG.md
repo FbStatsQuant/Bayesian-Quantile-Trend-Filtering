@@ -20,6 +20,18 @@ NOTS run folder: `~/BQTF/runs/E-T21-SFRP-20261203/`. Job-name prefix `bqtf-t21-s
   run: test 15 (c), (d) moved from α = 2.5 to α = 2.75 (2α > m + 2), so the IS reference for E λ has finite variance. SF-11 (scalar branch
   finite range) accepted as type 1.
 
+- **Sol review** (codex gpt-6.2-sol, high; read only) of a4bbab9: weights, Gamma shapes, U = 0 laws and the ASIS term correct ("nothing
+  wrong in item 3"). Numerical findings fixed before any run:
+  - `rtgamma_lower` can stall when the knee is just past k₊'s mode → new `rtgamma_lower_rp` (envelope only ≥ ~1 sd past the mode, else
+    log-upper-tail inverse CDF); the shared `rtgamma_lower` is untouched (existing callers keep their RNG path). Tested in 15(a).
+  - `rtgamma_upper` guard: nudge only a finite miss within 1e-10 of u; otherwise stop (no fabricated draw).
+  - RP inputs: finite positive scalars (`sigma_fixed`, `floor_kappa`, `rp_alpha`), knee and start checked.
+  - The positive-roughness guard runs only when λ is sampled and m ≥ α (only then is U = 0 improper).
+  - Scalar branch root tolerance relative to the range.
+  - Test 15(b) also checks the test's closed-form log mass and E[λ | U] against quadrature (they feed the IS references of (c), (d)).
+  - WRONG block controls run with the block alone (in (c) and in (d) with `asis = FALSE`), so a correct ASIS move cannot attenuate them;
+    the sampler-level ASIS-Jacobian control (block exact, ASIS on) is reported; the ASIS control is gated in (c), where ASIS runs alone.
+
 ## Slot use
 
 | Job | Script | Indices | Tasks | Purpose |
