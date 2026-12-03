@@ -226,3 +226,12 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **P2, P3, log-uniform, items 5 and 6:** KP is FALSE. Their faster rows are COND on L4b.
   - **D4:** KP at a fixed rate is noise-dependent; the growing rate is tuning-free.
   - The B1 Fable proposal is pending and blind.
+- **B1 R1 Fable proposal in.** `rounds/B1/R1/proposal_fable.{tex,pdf}`, 16 pp. Self-labels, unreviewed:
+  - **KP(λ*):** a three-mass inequality with c_u = b*/2, with C_D and H, at one n and one target. It is NOT a pure prior condition.
+  - **Theorem III:** NEW, PROVED, uniform over the class. Part (b): under L4b only the floor half of KP is needed.
+  - **P4:** at a fixed b_K > c_u, PROVED; with a fixed default, COND; at a growing rate, PROVED with a factor b_n.
+  - **P2, P3, log-uniform, item 6:** KP is FALSE, and they are COND on L4b. Item 5: FALSE.
+  - **Prop. 8:** the trade-off is built into KP.
+  - **Necessity of noise dependence over all of A/B:** OPEN.
+  - **Checks.** The new claims are B1–B11. The council must check the use of the envelope display inside the proof of lem:under(ii).
+- **B1 Sol spawned next.**

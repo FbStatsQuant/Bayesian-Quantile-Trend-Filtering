@@ -1,0 +1,514 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,float}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Roman{theorem}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pr}{\mathbb{P}}
+\newcommand{\fl}{\underline f}
+\newcommand{\fu}{\overline f}
+\newcommand{\Vb}{\overline V}
+\newcommand{\Vs}{V^*}
+\newcommand{\ts}{\theta^*}
+\newcommand{\us}{u^*}
+\newcommand{\Lh}{\widehat L}
+\newcommand{\Ql}{Q_\lambda}
+\newcommand{\nul}{\nu_\lambda}
+\newcommand{\Nl}{N_\lambda}
+\newcommand{\elln}{\ell_n}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Gam}{\mathrm{Gamma}}
+\newcommand{\De}{\Delta_n^2(\theta-\ts)}
+\newcommand{\Qs}{Q_*}
+\newcommand{\at}{a_\tau}
+\newcommand{\dn}{d_n}
+\newcommand{\cu}{c_u}
+\newcommand{\Lu}{\Lambda_u}
+\newcommand{\Ls}{\Lambda_s}
+\newcommand{\PROVED}{\textbf{PROVED}}
+\newcommand{\FALSE}{\textbf{FALSE}}
+\newcommand{\COND}{\textbf{COND}}
+\newcommand{\OPEN}{\textbf{OPEN}}
+\newcommand{\EXI}{\textsc{existing}}
+\newcommand{\NEW}{\textsc{new}}
+\newcommand{\Tc}{\textup{(T)}}
+\newcommand{\KP}{\textup{KP}}
+\newcommand{\lab}[1]{\par\smallskip\noindent\emph{Label.} #1\par\smallskip}
+\newcommand{\tl}[1]{\texttt{#1}}
+
+\emergencystretch=3em
+\begin{document}
+\setcounter{theorem}{2}
+\newgeometry{top=0.4in,bottom=0.5in,left=0.55in,right=0.55in}
+\begin{center}{\small T21 \enspace$\cdot$\enspace Track B1, Round 1 \enspace$\cdot$\enspace Fable proposal (blind) \enspace$\cdot$\enspace PRE-REVIEW \enspace$\cdot$\enspace 2026-12-03}\\[3pt]
+{\Large The key property KP and the faster rows at a fixed scale}\end{center}
+\vspace{-6pt}
+\section*{Decision sheet (one page)}
+\vspace{-4pt}
+{\footnotesize\noindent\textbf{Scope.} Scale fixed at $\sigma_0$; unit-scale coordinates; $G_n$ is a law for $\sigma_0\lambda$. Assumptions A and B on the noise, plus \Tc\ only if the prior has mass below the floor $\elln=\kappa n^{r-1/2}$. Truths with $\Vs\le\Vb$ at the working order $k$, $r=k+1$. A \emph{target} is a comparison penalty $\lambda^*$, with $e_o^2=(\lambda^*)^{-1/r}+{}$bias, $x=4ne_o^2$, window $W'=[\lambda^*/q,\lambda^*]\cap[\elln,\infty)$, and effective dimension $K(\lambda)=n\lambda^{-1/r}$. The penalties that under-smooth relative to the target are $\Lu=\{\lambda\ge\elln:K(\lambda)>Ax\}$.
+
+\smallskip
+\noindent\textbf{KP in one line.} \emph{The prior mass that under-smooths relative to the target, weighted by the evidence it can gain, is exponentially smaller than the prior mass of the target window:}
+\[
+\int_{\Lu}e^{\cu K(\lambda)}\,G_n(d\lambda)\;+\;e^{Hn}\,G_n\bigl((0,\elln)\bigr)\ \le\ \frac{C_K}{x}\,e^{-C_Dx}\,G_n(W') .
+\]
+It is the ``remaining mass'' condition of the Ghosal--van der Vaart theorem with an \emph{evidence-inflation} weight. The weight is needed because under A and B the likelihood ratio is not a martingale: at an under-smoothing penalty the evidence is bounded only by a multiple of $e^{\cu K(\lambda)}$ (T-11 \tl{lem:under}), and below the floor only by a multiple of $e^{\Qs}$ (Phase A, Lemma 5). The first term is the dimension tail (it is implied by $\Lambda2$, T-11's (L4a)); the second is the floor (zero under $\Lambda3$H; implied by $\Lambda3$S$(H)$ at the headline target).
+
+\smallskip
+\noindent\textbf{KP is not a pure prior condition.} $\cu=\cu(k,\fl)$ grows like $1/\fl$ as the lower margin $\fl$ decreases; $C_D$ depends on $(L,\fu,q)$; $H$ is the level of \Tc. In the original coordinates $\fl=\sigma_0\fl_{\rm orig}$.
+
+\smallskip
+\noindent\textbf{Theorem III (\NEW; proof in Section~\ref{sec:III}).} Under $\Lambda0$, the window $G_n(W')\ge e^{-Bne_o^2}$ and KP at the target: $\E\,\Pi(\De>M_0(1+B)e_o^2\mid y)\le C_0/(ne_o^2)+\pr(\Qs>Hn)$, for $n\ge n_0$, uniformly over the A/B class, over $\Vs\le\Vb$, and over all priors and targets that meet the hypotheses with the same constants. The last term is absent for a hard floor. At the headline target it is Theorems I and II. \emph{Part (b), \COND\ on (L4b):} if $\fl>\tau(1-\tau)$, only the floor term of KP is needed. \PROVED, pre-review.
+
+\noindent\textbf{Rows that follow} (Corollary~\ref{cor:rows}), each with radius $M(1+B)\varepsilon_n^2$: (a) $n^{r-1/2}\|D\ts\|_2\le B_S$, which contains the Sobolev class: $\varepsilon_n^2=B_S^{2/(2r+1)}n^{-2r/(2r+1)}$; (b) small $\Vs$: $\varepsilon_n^2=(\Vs)^{1/r}n^{-1+1/(2r)}$, for $\kappa\Vs\le\frac14$, and with the factor of \tl{rem:kappaV} beyond; (c) polynomials: $\varepsilon_n^2=x_n/n$.
+
+\smallskip
+{\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.235\textwidth}>{\raggedright\arraybackslash}p{0.275\textwidth}>{\raggedright\arraybackslash}p{0.215\textwidth}@{}}\toprule
+Prior & KP at a genuine faster target & Faster rows at fixed $\sigma_0$ & D4 (tuning-free)\\\midrule
+P4, fixed rate $b_K>\cu(k,\fl)$ & holds (\NEW, \PROVED) & \PROVED, pure rate, radius factor of order $b_K$ & \textbf{no}: the threshold depends on the noise through $\fl$\\
+P4, fixed default $b_K$ & holds on classes with $\cu(k,\fl)<b_K$ & \COND\ on $\cu(k,\fl)<b_K$, or on (L4b) & yes as a prior; the guarantee is conditional on the class\\
+P4, rate $b_n\to\infty$, $b_n\le\log n$ & holds once $b_n\ge2\cu(k,\fl)$ & \PROVED\ with the radius times $b_n$ (conclusion \EXI, \tl{cor:A2P4}(ii)) & yes; onset $b_n\ge2\cu$ is beyond practical $n$\\
+P2, P3, log-uniform & \FALSE\ (mass of polynomial order within a factor $2$ of the floor) & \COND\ on (L4b) (\EXI, \tl{cor:A2}; log-uniform: density check \NEW) & yes\\
+Item 6, ramp-Pareto & \FALSE\ (constant mass within a factor $4$ of the floor) & \COND\ on (L4b), on A/B $\cap$ \Tc\ (\NEW, Theorem III(b)) & yes ($\alpha=1$)\\
+Item 5, Gamma with shape $n\log(en)$ & \FALSE\ (no window mass) & \FALSE\ (\EXI, Phase A Prop.~16(e)) & yes\\\bottomrule
+\end{tabular}}
+
+\smallskip
+\noindent\textbf{P4 against T-11.} \tl{cor:A2P4}(i) needs $b_K\ge2b_*(k,\fl)=4\cu$. KP needs $b_K>\cu$: the same dependence on the noise, a threshold four times smaller. Either way a fixed rate that works on every A/B class does not exist in what is proved.
+
+\smallskip
+\noindent\textbf{What is honest about D4.} No statement here gives a faster row that is at once (i) free of noise constants in the prior, (ii) free of an extra factor in the radius and (iii) free of a calibration of $\sigma_0$ against the noise. P4 with a fixed rate gives (ii) and loses (i); P4 with a growing rate gives (i) and loses (ii), and starts beyond practical $n$; density priors give (i) and (ii) under the calibration (L4b). Proposition~\ref{prop:trade} proves that this trade-off is built into KP: a prior that meets KP over a range of targets has window constants at least the inflation rate.
+
+\smallskip
+\noindent\textbf{\OPEN.} Whether some noise dependence is \emph{necessary} for a faster row over the whole A/B class (Section~\ref{sec:nec}: conjecture, with a heuristic; a proved first-moment obstruction, Lemma~\ref{lem:infl}). \textbf{Not necessary:} KP itself, on calibrated classes (P2, P3 fail KP and have the rows under (L4b)). \textbf{Out of scope:} learned $\sigma$ (Track B2), rougher truths (O4).\par}
+\restoregeometry
+
+\bigskip
+{\sloppy\noindent\textbf{Status and method.} This is a blind proposal; I did not open any Astra file under \tl{rounds/B1/}, and nothing under \tl{rounds/B2/}. The base is Phase A as settled by the R2 judge (\tl{rounds/R2/merged.tex}; \tl{PHASE\_A\_FINAL.tex} has the same mathematics and the same numbering) and the frozen T-11 text, read with \tl{git show cf5d81e:theory/T11\_Random\_Lambda/WRITEUP.tex} and cited by label. \EXI\ means restated from T-11 or from Phase A, with its label there, and not strengthened; \NEW\ means proved here. Labels are \PROVED, \COND, \OPEN, \FALSE, all pre-review. No R or Python was run; the few numbers are hand arithmetic. No lemma of Madrid Padilla and Chatterjee is used. Section~\ref{sec:check} lists every \NEW\ claim for the council.\par}
+
+\tableofcontents
+
+\section{Setting, notation, and what is reused}\label{sec:setting}
+
+\paragraph{Setting.} As in Phase A (its Section 1) and T-11 (\tl{sec:setting}, \tl{sec:Lambda}). Fix $\tau\in(0,1)$, $k\ge1$, $r=k+1\ge2$ and $n>r$. The $y_i$ are independent with $\tau$-quantiles $\ts_i$; $D=D^{(r)}$, $m=n-r$, $\us=D\ts$, $\Vs=n^{r-1}\|D\ts\|_1$, $\Delta_n^2(v)=n^{-1}\sum_i\min\{|v_i|,v_i^2\}$. Assumptions A and B: $\fl|z|\le|F_i(\ts_i+z)-F_i(\ts_i)|\le\fu|z|$ for $|z|\le L$, with fixed $(L,\fl,\fu)$. The working scale $\sigma_0$ is fixed. \emph{Every symbol below is in the unit-scale coordinates}: $y$, $\theta$, $\ts$ are divided by $\sigma_0$, $\lambda=\sigma_0\lambda_{\rm raw}$, the margin constants are $(L/\sigma_0,\sigma_0\fl_{\rm orig},\sigma_0\fu_{\rm orig})$, and the radius is $\Vb/\sigma_0$. $\at=\min(\tau,1-\tau)$, $\dn=n^{1/(2r)}$, $\elln=\kappa n^{r-1/2}$, $K(\lambda)=n\lambda^{-1/r}$, $\Lh$, $\Qs=\sum_i\rho_\tau(y_i-\ts_i)$, $\Ql$, $\nul$ and $\Nl$ are as in Phase A, and the posterior is the mixture T-11 \tl{eq:mix}:
+\begin{equation}\label{eq:mix}
+\Pi(E\mid y)=\frac{\int G_n(d\lambda)\,\Nl(E)}{\int G_n(d\lambda)\,\Nl(\R^n)},\qquad\Nl(E)=\int_Ee^{-\Lh(\theta-\ts)}\,d\nul(\theta).
+\end{equation}
+
+\paragraph{Targets.} A \emph{target} is a comparison penalty $\lambda^*>0$, which may depend on $n$ and on the truth. With it (T-11 \tl{sec:Lambda}),
+\[
+e_o^2=(\lambda^*)^{-1/r}+\min_{g\in\R^n}\bigl\{n^{-1}\|\ts-g\|_2^2+n^{-1}(\lambda^*)^2\|Dg\|_2^2\bigr\},\qquad x=4ne_o^2 .
+\]
+Fix $q\ge1$ and $A\ge A_0:=\max\{r,2,c_{op}^{1/r}\}$ ($c_{op}$ is the spline constant of T-11's fact (F3)). Put
+\[
+W'=[\lambda^*/q,\lambda^*]\cap[\elln,\infty),\qquad\lambda_A=(n/(Ax))^r\ \ (\text{so }K(\lambda_A)=Ax),
+\]
+\[
+\Ls=(0,\elln),\qquad\Lu=\{\lambda\ge\elln:\ K(\lambda)>Ax\}=[\elln,\lambda_A),\qquad\Lambda_o=[\max\{\elln,\lambda_A\},\infty).
+\]
+$\Ls$ is the set of sub-floor penalties, $\Lu$ the set of penalties at or above the floor that under-smooth relative to the target, and $\Lambda_o$ the rest. $\Lu$ is empty exactly when $K(\elln)\le Ax$; T-11 then says that ``(L4) is not triggered''. A \emph{genuine faster target} is one with $\Lu\neq\emptyset$. Since $e_o^2\ge(\lambda^*)^{-1/r}$,
+\begin{equation}\label{eq:Kstar}
+K(\lambda^*)\le ne_o^2=x/4 .
+\end{equation}
+
+\paragraph{Constants taken from T-11, unchanged.} $C_1=\max\{\fu/2,1/L\}$ and $C_D=\frac54C_1+\frac32+C_{sb}(1+q)$ (\tl{lem:den}); $C_t=4^{2r}c_F^2$, $M_2=\max\{1024/\fl^2,16(C_t+1)/\fl\}$, $C_3=\sqrt{2M_2}+1+C_t$ and $b_*(k,\fl)=2(C_3+1)$ (before \tl{lem:under}); $c_F$, $c_{op}$, $C_{sb}$ depend only on $r$. I write
+\begin{equation}\label{eq:cu}
+\cu=\cu(k,\fl):=C_3+1=\tfrac12\,b_*(k,\fl)\ \ge\ \sqrt{2M_2}\ \ge\ \frac{32\sqrt2}{\fl} .
+\end{equation}
+$\cu$ is nonincreasing in $\fl$ and tends to infinity as $\fl\downarrow0$. From Phase A: $C_{ev}=r!\,V_r\at^{-r}$ (Lemma 5).
+
+\paragraph{The results that are reused, with their labels.}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+\item T-11 \tl{thm:A} (\PROVED\ under (L4a) or when (L4) is vacuous; \COND\ under (L4b)), \tl{cor:A2} (\COND\ on (L4b) where (L4) is triggered), \tl{cor:A2P4} (\PROVED\ via (L4a)), \tl{rem:relaxed}, \tl{rem:kappaV}, \tl{prop:tlg}, \tl{prop:P12}, \tl{prop:B} (all \PROVED\ in T-11 v1).
+\item T-11 lemmas \tl{lem:bias}, \tl{lem:den}, \tl{lem:local}, \tl{lem:shell}, \tl{lem:lr}, \tl{lem:under}, used as stated at \tl{cf5d81e}.
+\item Phase A: Lemma 5 (the evidence envelope, \PROVED, council-checked (R1)); Theorem I (\EXI); Theorem II (\NEW, \PROVED, council-checked (R1)); Proposition 16(e) (council-checked (R1); outside the round-1 target); the conditions $\Lambda0$, $\Lambda1$, $\Lambda3$H, $\Lambda3$S$(H)$ and \Tc$(H,t)$.
+\item R1 Remark 9 of \tl{rounds/R1/proposal\_fable.tex} (``the oracle form''; an unclaimed observation). Theorem~\ref{thm:III} proves it, in a sharper form.
+\end{itemize}
+
+\section{Ledger: what each step uses at a target above the floor order}\label{sec:ledger}
+
+T-11 proves \tl{thm:A} from one lower bound on the denominator of \eqref{eq:mix} and upper bounds on parts of the numerator. Table~\ref{tab:ledger} lists what each step uses from the prior when $\lambda^*$ is above the floor order, so that $\Lu$ can be nonempty.
+
+\begin{table}[H]
+\caption{Ledger of the proof of T-11 \tl{thm:A} at a general target}\label{tab:ledger}
+\smallskip
+{\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.1\textwidth}@{}}\toprule
+Step (label) & What it gives & Property of $G_n$ used & Penalties\\\midrule
+Denominator, \tl{lem:den} & On $\Omega_E$, $\pr(\Omega_E^c)\le5/(4x)$: $\int G_n(d\lambda)\Nl(\R^n)\ge G_n(W')V_r(\sqrt x/2)^re^{-C_Dx}$ & $\Lambda0$, and the mass of the target window $W'$. No floor is assumed (Phase A, step C4) & $W'$\\
+Localization, \tl{lem:local}(b) & On $\Omega_G$, for every $\lambda\ge\elln$: $\Nl(K_n^c)$ is at most a bound of order $e^{-\alpha_n/2}$, $\alpha_n=(\fl/4)n\rho_n^2$ & None for a given $\lambda$. It exists only for $\lambda\ge\elln$ & $\lambda\ge\elln$\\
+Shells, \tl{lem:shell}(b) with one $J_o\propto x$ & $\E[\Nl(E_a)\ind_\Omega]\le V_r(2ax)^{r/2}e^{-(\fl/8)ax+2x}$ for $a\ge M$ & $\Lambda0$ only (Tonelli). The bound needs $4\beta_{J_o}\le x$, that is $K(\lambda)\le Ax$ & $\Lambda_o$\\
+Under-smoothing, \tl{lem:under} & \emph{No} shell bound at the target radius. Only the envelope $\E[\ind_{\Omega_u}\Nl(K_n)]\le Ce^{\cu K(\lambda)}$ & \emph{(L4a) enters here, and only here:} it makes $\int_{\Lu}e^{\cu K}dG_n$ small & $\Lu$\\
+Local likelihood ratio, \tl{lem:lr}(c) & Under (L4b): $\E\,\Nl(\{\|\delta\|_\infty\le s_1,\|\delta\|_2^2>a\})\le Ce^{-c_Ha/2}$ for every $\lambda>0$ & $\Lambda0$ only. \emph{(L4b) is a condition on the noise}; it replaces the shell and under-smoothing steps & every $\lambda$, inside $K_n$\\
+Evidence envelope, Phase A Lemma 5 & $\Nl(\R^n)\le C_{ev}e^{\Qs}$ for every data vector & the mass of $\Ls$; with \Tc, $\Qs\le Hn$ off a small event & $\Ls$\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Why A and B alone do not control the penalties in $\Lu$.} A and B are local: inside the sup-norm ball $\{\|\delta\|_\infty\le s_0\}$ they give the curvature $\E\widehat R(\delta)\ge\frac12\fl\|\delta\|_2^2$ of the check loss, and nothing else. The shell bound sets this curvature against the linear score term $\langle\zeta,\delta\rangle$. T-11 splits the score with a spline projector $P_J$: the part $P_J\zeta$ costs $\sqrt{(J+r)}\,\|\delta\|_2$, and the remainder is paid by the Laplace prior at a cost $4\beta_J$, $\beta_J=c_F^2m\lceil m/J\rceil^{2r-1}/\lambda^2$. For the shell at the target radius, $\|\delta\|_2^2\asymp ax$, both terms must be $O(x)$: this forces $J\asymp x$, and then $\beta_J=O(x)$ needs $K(\lambda)\le Ax$. At a penalty with $K(\lambda)>Ax$ the prior is too loose to pay for the remainder with $J\asymp x$; with $J\asymp K(\lambda)$ the curvature wins only at radius $\|\delta\|_2^2\gtrsim M_2K(\lambda)$, which is larger than the target radius. On the ball of radius $M_2K(\lambda)$ the likelihood is not controlled, and T-11 bounds the numerator there by $e^{C_3K(\lambda)}$ (\tl{lem:under}, proof). So the fixed-penalty posterior at such a $\lambda$ is controlled only at its own, larger, radius, and the only bound on its evidence inside $K_n$ is a multiple of $e^{\cu K(\lambda)}$. The inflation is a feature of misspecification: under exact specification $\E\,\Nl(E)=\nul(E)$, and under (L4b) $\E\,e^{-\Lh(\delta)}\le e^{-c_H\|\delta\|_2^2}$ (\tl{lem:lr}); under A and B alone neither holds. Lemma~\ref{lem:infl} shows that the expected likelihood ratio does inflate when the noise is flatter at its quantile than the working density.
+
+\begin{lemma}[the expected likelihood ratio inflates when $\fu<\tau(1-\tau)$; \NEW]\label{lem:infl}
+Let A and B hold at unit working scale with $\fu<\tau(1-\tau)$. Put $\bar\Delta=\tau(1-\tau)-\fu\in(0,\frac14]$ and $s_2=\min\{L,\bar\Delta/2\}$. Then:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=1pt]
+\item for all $i$, $n$ and $|z|\le s_2$: $\E\,e^{-\ell_i(z)}\ge\exp\{\bar\Delta z^2/8\}$, where $\ell_i(z)=\rho_\tau(Z_i-z)-\rho_\tau(Z_i)$;
+\item for every deterministic $\delta$ with $\|\delta\|_\infty\le s_2$: $\E\,e^{-\Lh(\delta)}\ge\exp\{\bar\Delta\|\delta\|_2^2/8\}$;
+\item for every $\lambda>0$ and every Borel set $E\subset\{\theta:\|\theta-\ts\|_\infty\le s_2\}$: $\E\,\Nl(E)\ge\int_Ee^{\bar\Delta\|\theta-\ts\|_2^2/8}\,d\nul(\theta)$.
+\end{enumerate}
+In particular the conclusion of T-11 \tl{lem:lr}(a) fails for every law with $\fu<\tau(1-\tau)$.
+\end{lemma}
+\begin{proof}
+(a) Fix $i$ and write $Z$, $\zeta$, $\ell$. By Knight's identity (T-11 fact (F2), and the proof of \tl{lem:lr}), $\ell(z)=-z\zeta+R(z)$ with $0\le R(z)\le|z|$, $\E\zeta=0$, $\E\zeta^2=\tau(1-\tau)$, $|\zeta|\le1$, and $\E R(z)=m_i(z)=\int_0^z\{F_i(\ts_i+t)-F_i(\ts_i)\}\,dt\le\frac12\fu z^2$ for $|z|\le L$, by B. Since $e^{-R}\ge1-R$,
+\[
+\E\,e^{-\ell(z)}=\E\bigl[e^{z\zeta}e^{-R(z)}\bigr]\ \ge\ \E\,e^{z\zeta}-\E\bigl[e^{z\zeta}R(z)\bigr]\ \ge\ \E\,e^{z\zeta}-e^{|z|}\,\tfrac12\fu z^2 .
+\]
+For every real $t$, $e^t\ge1+t+\frac12t^2-\frac16|t|^3$ (Taylor's formula with the Lagrange remainder; for $t<0$ the remainder $e^\xi t^3/6$ with $\xi<0$ is at least $t^3/6$). Hence $\E\,e^{z\zeta}\ge1+\frac12\tau(1-\tau)z^2-\frac16|z|^3$. For $|z|\le1$, $e^{|z|}\le1+2|z|$. So for $|z|\le\min\{L,1\}$
+\[
+\E\,e^{-\ell(z)}\ \ge\ 1+\frac{z^2}2\Bigl\{\bar\Delta-|z|\bigl(2\fu+\tfrac13\bigr)\Bigr\}\ \ge\ 1+\frac{z^2}2\bigl\{\bar\Delta-|z|\bigr\},
+\]
+because $\fu<\frac14$. For $|z|\le\bar\Delta/2$ this is at least $1+\bar\Delta z^2/4$, and $1+v\ge e^{v/2}$ for $0\le v\le1$. (b) By independence. (c) By Tonelli's theorem and (b).
+\end{proof}
+\lab{\PROVED, pre-review; \NEW. It is a statement about expected numerators, not about the posterior. It shows that on such a law the first-moment argument (Tonelli on $\E\,\Nl$, the argument of \tl{thm:V2p} and of \tl{lem:lr}) cannot work: the expected numerator of a set inside the sup-norm ball on which $\|\theta-\ts\|_2^2\ge\varrho$ is at least $e^{\bar\Delta\varrho/8}$ times its $\nul$-measure. It also shows that the threshold $\tau(1-\tau)$ of (L4b) is the right one for that method up to the gap between $\fl$ and $\fu$. In the original coordinates the hypothesis is $\sigma_0\fu_{\rm orig}<\tau(1-\tau)$: the working density is more peaked at its quantile than the noise. Example: errors uniform on $[-w,w]$ at $\tau=\frac12$, unit scale, with $w>2$. It bears on T-11's open item O1 from the first-moment side only.}
+
+\section{The key property KP}\label{sec:KP}
+
+\begin{definition}[conditions at a target]\label{def:KP}
+Let $G_n$ satisfy $\Lambda0$ (a data-free probability law on $(0,\infty)$; T-11 L1). Fix $q\ge1$, $A\ge A_0$ and a target $\lambda^*$ with $ne_o^2\ge1$.
+\begin{description}[leftmargin=1.6em,itemsep=2pt]
+\item[$\Lambda1(\lambda^*)$, with constant $B\ge0$] \emph{Window at the target:} $G_n(W')\ge\exp\{-B\,ne_o^2\}$. \emph{(T-11's oracle window L2, taken above the floor. At $\lambda^*=\kappa'n^{r-1/2}$, $q=\kappa'/\kappa$, it is Phase A's $\Lambda1$ with $B=B_1\kappa'^{1/r}$.)}
+\item[{\KP$(\lambda^*)$, with constants $C_K<\infty$ and $H\in[0,\infty)$}]
+\begin{equation}\label{eq:KP}
+\underbrace{\int_{\Lu}e^{\cu K(\lambda)}\,G_n(d\lambda)}_{\text{dimension half}}\;+\;\underbrace{e^{Hn}\,G_n(\Ls)}_{\text{floor half}}\ \le\ \frac{C_K}{x}\,e^{-C_Dx}\,G_n(W') .
+\end{equation}
+\end{description}
+The \emph{evidence-inflation envelope} is $I_n(\lambda)=\cu K(\lambda)$ on $\Lu$ and $I_n(\lambda)=Hn$ on $\Ls$; with it \eqref{eq:KP} reads $\int_{\Ls\cup\Lu}e^{I_n}\,dG_n\le(C_K/x)e^{-C_Dx}G_n(W')$. For a hard-floor prior the floor half is zero and $H$ plays no part. \KP\ \emph{on a family of targets} means \eqref{eq:KP} at each target of the family, with the same $(q,A,C_K,H)$.
+\end{definition}
+
+\paragraph{Quantifiers, constants, events.} \eqref{eq:KP} is one inequality between three prior masses at one index $n$ and one target. It involves no event and no data. Its constants are: $q$ and $A$, fixed and free; $C_K$, free; $\cu(k,\fl)$ and $C_D(L,\fu,q)$, which are constants of the A/B class in the unit-scale coordinates; $H$, the level of \Tc; and $x$, which depends on the target and, through the bias term of $e_o^2$, on the truth. The targets index the bounds: nothing is asserted about where the posterior of $\lambda$ sits.
+
+\paragraph{Is KP a pure prior condition? No.} It carries the lower margin $\fl$ through $\cu$, and $\cu\ge32\sqrt2/\fl$ by \eqref{eq:cu}; it carries $(L,\fu)$ through $C_D$; and, for a prior with mass below the floor, the level $H$. In the original coordinates $\fl=\sigma_0\fl_{\rm orig}$, so the working scale enters too. A prior satisfies \eqref{eq:KP} on every A/B class only if it satisfies it for every value of $\cu$; Proposition~\ref{prop:trade} gives the price. Whether a condition that is free of the noise can suffice over the whole A/B class is \OPEN\ (Section~\ref{sec:nec}).
+
+\begin{lemma}[how KP relates to $\Lambda2$, $\Lambda3$ and (L4b)]\label{lem:rel}
+Let $G_n$ satisfy $\Lambda0$ and $\Lambda1(\lambda^*)$ with constant $B$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+\item \emph{The tracker's form.} If $\int_{\Ls\cup\Lu}e^{I_n}\,dG_n\le C\,e^{-(C_D+B+1)x}$, then \eqref{eq:KP} holds with $C_K=C/e$.
+\item \emph{$\Lambda2$ and $\Lambda3$\textup{H} imply KP.} If $G_n(\Ls)=0$ and T-11's \textup{(L4a)} holds at the target, that is $G_n\{K(\lambda)>t\}\le C_Ge^{-bt}$ for $t\ge Ax$ with $b\ge b_*(k,\fl)$ and $bA\ge2(C_D+B+1)$, then \eqref{eq:KP} holds with $C_K=2C_G/e$.
+\item \emph{No trigger.} If $G_n(\Ls)=0$ and $K(\elln)\le Ax$, then $\Lu=\emptyset$ and \eqref{eq:KP} holds with $C_K=0$.
+\item \emph{A mass form.} If $G_n(\Ls)=0$ and $G_n(\Lu)\le(C_K/x)\exp\{-\cu K(\elln)-C_Dx\}\,G_n(W')$, then \eqref{eq:KP} holds.
+\item \emph{$\Lambda3$\textup{S}$(H)$ implies the floor half at the headline target.} Let $\lambda^*=\kappa'n^{r-1/2}$, $q=\kappa'/\kappa$, and let Phase A's $\Lambda1$ and $\Lambda3$\textup{S}$(H)$ hold with constants $(B_1,C_R)$. Then, for $n\ge\max\{n_1,n_S,\kappa'^2,2r+2,n_b\}$, $e^{Hn}G_n(\Ls)\le(C_K/x)e^{-C_Dx}G_n(W')$ with $C_K=4C_1'C_R$, where $C_1'$ and $n_b$ are as in Phase A.
+\item \emph{\textup{(L4b)}.} KP does not involve \textup{(L4b)}. Under \textup{(L4b)} the dimension half is not needed (Theorem~\ref{thm:III}\textup{(b)}).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) $G_n(W')\ge e^{-Bne_o^2}\ge e^{-Bx}$ and $e^{-x}\le1/(ex)$. (b) With $c=\cu=b_*/2\le b/2$, the computation that ends T-11's proof of \tl{lem:under}(ii) is
+\begin{align*}
+\int e^{cK(\lambda)}\ind\{K(\lambda)>Ax\}\,G_n(d\lambda)&=e^{cAx}G_n(K>Ax)+\int_{Ax}^\infty ce^{cs}G_n(K>s)\,ds\\
+&\le C_Ge^{-(b-c)Ax}\Bigl(1+\frac c{b-c}\Bigr)\le2C_Ge^{-(b/2)Ax},
+\end{align*}
+and $(b/2)A\ge C_D+B+1$; apply (a). (c) is the definition of $\Lu$. (d) $K(\lambda)\le K(\elln)$ on $\Lu$. (e) Phase A's proof of Theorem II (its Step 3) gives $ne_o^2\ge1$ and $4\kappa'^{-1/r}\dn\le x\le4C_1'\dn$ for those $n$, and there $W'=[\elln,\kappa'n^{r-1/2}]$. $\Lambda3$S$(H)$ is $G_n(\Ls)e^{Hn}\le(C_R/\dn)e^{-B_1\dn}e^{-4C_DC_1'\dn}$, and $e^{-B_1\dn}\le G_n(W')$, $e^{-4C_DC_1'\dn}\le e^{-C_Dx}$, $1/\dn\le4C_1'/x$.
+\end{proof}
+\lab{Parts (a), (c), (d): one line each. Part (b): the computation is \EXI\ (T-11, proof of \tl{lem:under}(ii)). Part (e): \NEW, elementary. So KP contains T-11's (L3) with (L4a), T-11's untriggered case, and Phase A's $\Lambda3$H and $\Lambda3$S$(H)$ at the headline target; it is weaker than (L4a) because it asks for one integral at one target and not for a tail bound at every level $t\ge Ax$.}
+
+\section{Theorem III: KP gives the oracle inequality}\label{sec:III}
+
+\begin{lemma}[the envelope at an under-smoothing penalty; \EXI]\label{lem:env}
+Let $\Vs\le\Vb$, let $\lambda^*$ be a target with $x=4ne_o^2\ge4$, and let $A\ge A_0$. Let $\Omega_u$ be the event defined before T-11 \tl{lem:under}; it is defined when $\Lu\ne\emptyset$ and does not depend on $G_n$. For $n\ge\max\{n_U(\kappa,r,A),n_L\}$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=1pt]
+\item $\pr(\Omega_u^c)\le(2+11r)/(Ax)+\log_2n/(2n)+4/(3A^2x)$;
+\item for every $\lambda\in\Lu$: $\E\bigl[\ind_{\Omega_u}\Nl(\{\theta:\theta-\ts\in K_n\})\bigr]\le C_u\,e^{\cu K(\lambda)}$, with $C_u=3\,r!\,V_r(2M_2)^{r/2}$.
+\end{enumerate}
+Here $K_n$ is T-11's localization set and $n_U$, $n_L$ are the thresholds of \tl{lem:under} and \tl{lem:local}.
+\end{lemma}
+\lab{\EXI. Part (i) is \tl{lem:under}(i). Part (ii) is the display that precedes ``Integrate over $\Lambda_u$'' in T-11's proof of \tl{lem:under}(ii): there $\lambda\in\Lambda_u$ is fixed, and the bound $3r!V_r(2M_2)^{r/2}e^{(C_3+1)K(\lambda)}$ is proved before the prior is used. \tl{lem:under} is stated under (L1) and (L3); neither part above involves $G_n$. \emph{For a reader who accepts only displayed statements:} apply \tl{lem:under}(ii) as stated to the point mass at a fixed $\lambda\in\Lu$, which satisfies (L1), (L3) and the tail bound of (L4a) with $b=b_*$ and $C_G=e^{b_*K(\lambda)}$. This gives $\E[\ind_{\Omega_u}\Nl(K_n)]\le2C_ue^{2\cu K(\lambda)-\cu Ax}$. Everything below then holds with $\cu$ replaced by $2\cu$ in \eqref{eq:KP}.}
+
+\begin{theorem}[KP gives the oracle inequality; \NEW]\label{thm:III}
+Fix $\tau$, $k\ge1$, the margin constants $(L,\fl,\fu)$, $\Vb$, $\sigma_0$ and $\kappa>0$, and work in the unit-scale coordinates. Fix $q\ge1$, $A\ge A_0$, $C_x<\infty$ and $C_K<\infty$.
+
+\textup{(a)} There are $M_0$, $C_0$ and $n_0$ such that the following holds for every $n\ge n_0$. Let the law of the data satisfy A and B, let $\Vs\le\Vb$, let $G_n$ satisfy $\Lambda0$, and let $\lambda^*>0$, $B\ge0$ and $H\in[0,\infty)$ be such that
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+\item \emph{size:} $1\le ne_o^2\le C_x\,n^{1/(2r)}$ and $(1+B)\,ne_o^2\le C_x\,n^{1/(2r)}\log n$;
+\item \emph{window:} $\Lambda1(\lambda^*)$ holds with the constant $B$;
+\item \emph{key property:} \KP$(\lambda^*)$ holds with the constants $C_K$ and $H$.
+\end{enumerate}
+Then
+\begin{equation}\label{eq:III}
+\E\,\Pi\bigl(\De>M_0(1+B)\,e_o^2\bigm|y\bigr)\ \le\ \frac{C_0}{ne_o^2}+\pr\bigl(\Qs>Hn\bigr)\,\ind\{G_n(\Ls)>0\} .
+\end{equation}
+$M_0$ depends only on $(k,L,\fl,\fu,q,A)$; $C_0$ depends in addition on $C_K$ and $\tau$; $n_0$ depends only on $(k,L,\fl,\fu,\Vb,\kappa,q,A,C_x)$. None of them depends on $B$, on $H$, or otherwise on the prior or the target.
+
+\textup{(b)} \emph{Under \textup{(L4b)}.} Let in addition $\fl>\tau(1-\tau)$. Then the same statement holds with \textup{(iii)} replaced by its floor half alone,
+\[
+e^{Hn}\,G_n(\Ls)\ \le\ \frac{C_K}{x}\,e^{-C_Dx}\,G_n(W'),
+\]
+with $M_0$ depending only on $(k,L,\fl,\fu,q,\tau)$, and with no constant $A$.
+
+\textup{(c)} \emph{Uniform forms.} For a hard-floor prior, \eqref{eq:III} holds uniformly over the A/B class with the fixed margin constants and over $\Vs\le\Vb$, with tail $C_0/(ne_o^2)$. For a prior with $G_n(\Ls)>0$ it holds uniformly over A/B $\cap$ \Tc$(H,t)$, with tail $C_0/(ne_o^2)+t_n$.
+\end{theorem}
+\lab{\PROVED, pre-review; \NEW. The proof is T-11's proof of \tl{thm:A} with four changes: the prior tail (L4a) is replaced by the one integral in \eqref{eq:KP}; mass below the floor is allowed and is handled by Phase A's Lemma 5; the window mass is kept as $G_n(W')$ and not replaced by $e^{-Bx}$; and the size condition is that of \tl{rem:relaxed}, checked directly at a fixed scale. Part (b) with a hard floor is T-11's \tl{thm:A} under (L4b), Case 1 of its proof; its label there is \COND\ on the calibration $\sigma_0\fl_{\rm orig}>\tau(1-\tau)$, and part (b) keeps that label. \emph{Relation to Phase A.} At the headline target $\lambda^*=\kappa'n^{r-1/2}$ with $q=\kappa'/\kappa$ and $A\ge q$, $\Lu=\emptyset$; with Lemma~\ref{lem:rel}(c),(e), part (a) gives Theorem I under $\Lambda3$H and the rate statement of Theorem II under $\Lambda3$S$(H)$. \emph{Relation to R1 Remark 9.} That remark asked for $p_n\exp\{Hn+(C_D+B)x\}=O(1/x)$; the floor half of \eqref{eq:KP} is that condition with $e^{-Bx}$ sharpened to $G_n(W')$. \emph{What the theorem does not say.} It is a bound on the trend at one admissible target. It does not say that the posterior of $\lambda$ concentrates near $\lambda^*$, and it assumes $\Vs\le\Vb$ at the working order.}
+
+\subsection{Proof of part (a)}
+
+Throughout, $n\ge n_0$, where $n_0$ is the largest of the thresholds named below; each depends only on the constants listed in the statement. Let $\varepsilon=2e_o$, so $x=n\varepsilon^2=4ne_o^2\ge4$, and by (i)
+\begin{equation}\label{eq:size}
+x\le4C_xn^{1/(2r)},\qquad(1+B)\,x\le4C_x\,n^{1/(2r)}\log n .
+\end{equation}
+
+\paragraph{Step 0: the constant $M$ and the events.} Let $C_f=4c_F^2(512/\fl^2)^{2r-1}$ and, as in T-11's proof of \tl{thm:A},
+\[
+M=\max\Bigl\{\frac{256(r+1)}{\fl^2},\ \frac{512\,c_{op}^{1/r}}{\fl^2},\ \bigl(C_fA^{2r}\bigr)^{1/(2r-1)},\ \frac{16}{\fl}\,(C_D+B+2+r)\Bigr\}\ \le\ M'(1+B),
+\]
+with $M'$ depending only on $(r,L,\fl,\fu,q,A)$. Put $M_0=4M'$. Let $J_o=\lfloor(\fl^2/128)Mx\rfloor-r$. By the first term of $M$ and $x\ge1$, $J_o\ge(\fl^2/256)Mx\ge(r+1)x\ge1$. By \eqref{eq:size}, $(\fl^2/128)Mx\le(\fl^2/32)M'C_xn^{1/(2r)}\log n\le m$ for $n\ge n_J$. So $1\le J_o\le m$, and $h:=\lceil m/J_o\rceil\le2n/J_o\le512n/(\fl^2Mx)$. Let
+\[
+\Omega_o=\Omega_\zeta(J_o)\cap\bigl\{|\langle t^{(J_o)},\us\rangle|\le x\bigr\},\qquad\Omega=\Omega_E\cap\Omega_G\cap\Omega_o\cap\Omega_u ,
+\]
+with $\Omega_\zeta(J)$ and $t^{(J)}=S^\top(I-P_J)\zeta$ as in T-11's fact (F8), $\Omega_E$ the event of \tl{lem:den} for $(\lambda^*,q)$, $\Omega_G$ the event of \tl{lem:local}(b), and $\Omega_u$ as in Lemma~\ref{lem:env}; $\Omega_u$ is omitted when $\Lu=\emptyset$.
+
+\emph{Probability of $\Omega^c$.} $\pr(\Omega_E^c)\le5/(4x)$ for $n\ge n_D(\kappa,r)$ (\tl{lem:den}). $\pr(\Omega_G^c)\le64/(\fl^2n\rho_n^2)$ with $n\rho_n^2=n^{2/(2r+1)}\log n$ (\tl{lem:local}(b), $n\ge n_L$); by \eqref{eq:size} and $\frac1{2r}<\frac2{2r+1}$ this is at most $1/x$ for $n\ge n_G$. For $\Omega_o$: let $u^\circ$ attain the bias functional at $\lambda^*$, so that, as in T-11's display \tl{eq:ucirc}, $\|P^\perp S(\us-u^\circ)\|_2\le\sqrt x/2$, $\|u^\circ\|_2\le\sqrt x/(2\lambda^*)$ and $1/\lambda^*\le e_o^{2r}=(x/(4n))^r$. Since $(I-P_{J_o})N=0$ and $\|(I-P_{J_o})S\|_{op}\le c_{op}h^r$ (fact (F3)),
+\[
+\|(I-P_{J_o})S\us\|_2\le\frac{\sqrt x}2+c_{op}\Bigl(\frac{512n}{\fl^2Mx}\Bigr)^r\Bigl(\frac x{4n}\Bigr)^r\frac{\sqrt x}2=\frac{\sqrt x}2+c_{op}\Bigl(\frac{128}{\fl^2M}\Bigr)^r\frac{\sqrt x}2\le\sqrt x,
+\]
+by the second term of $M$. $\langle t^{(J_o)},\us\rangle=\langle\zeta,(I-P_{J_o})S\us\rangle$ has mean zero and variance at most $\frac14\|(I-P_{J_o})S\us\|_2^2\le x/4$ (fact (F2)), so by Chebyshev's inequality and fact (F8), $\pr(\Omega_o^c)\le(\frac49+\frac{8r}3)/J_o+1/(2n)+1/(4x)$. With Lemma~\ref{lem:env}(i), $J_o\ge(r+1)x$, and $x\log_2n\le n$ for $n\ge n_J$,
+\begin{equation}\label{eq:pOmega}
+\pr(\Omega^c)\ \le\ \frac{C_\Omega}{x},\qquad C_\Omega=\frac54+1+\frac{\frac49+\frac{8r}3}{r+1}+\frac12+\frac14+\frac{2+11r}{A}+\frac12+\frac4{3A^2} .
+\end{equation}
+
+\paragraph{Step 1: the denominator.} By \tl{lem:den}, which assumes (L1) only, on $\Omega_E$
+\begin{equation}\label{eq:den}
+\int G_n(d\lambda)\,\Nl(\R^n)\ \ge\ \mathrm{den}:=G_n(W')\,V_r\Bigl(\frac{\sqrt x}2\Bigr)^re^{-C_Dx}\ \ge\ V_r\Bigl(\frac{\sqrt x}2\Bigr)^re^{-(C_D+B/4)x},
+\end{equation}
+the last step by (ii) and $ne_o^2=x/4$. $\mathrm{den}$ is deterministic, and $\mathrm{den}>0$.
+
+\paragraph{Step 2: the decomposition.} Let $E=\{\theta:\De>M\varepsilon^2\}$; $M\varepsilon^2=4Me_o^2\le M_0(1+B)e_o^2$. For $n\ge n_L$, $\sup_{K_n}\|\delta\|_\infty\le s_0$ and $\Delta_n^2(\delta)=n^{-1}\|\delta\|_2^2$ on $K_n$ (\tl{lem:local}(a)). So, with $a_j=2^jM$ and $E_a=\{\theta:\|\delta\|_\infty\le s_0,\ ax<\|\delta\|_2^2\le2ax\}$, where $\delta=\theta-\ts$,
+\[
+E\ \subset\ \{\theta:\delta\notin K_n\}\ \cup\ \bigcup_{j\ge0}E_{a_j},\qquad E\subset\{\delta\notin K_n\}\cup\{\delta\in K_n\}.
+\]
+Use the first cover for $\lambda\in\Lambda_o$, the second for $\lambda\in\Lu$, and $\Nl(E)\le\Nl(\R^n)$ for $\lambda\in\Ls$. By \eqref{eq:mix} and \eqref{eq:den}, on $\Omega_E$,
+\begin{equation}\label{eq:four}
+\Pi(E\mid y)\ \le\ \frac{T_1+T_2+T_3+T_4}{\mathrm{den}},
+\end{equation}
+\begin{align*}
+T_1&=\int_{[\elln,\infty)}G_n(d\lambda)\,\Nl(K_n^c),&T_2&=\int_{\Lambda_o}G_n(d\lambda)\sum_{j\ge0}\Nl(E_{a_j}),\\
+T_3&=\int_{\Lu}G_n(d\lambda)\,\Nl(K_n),&T_4&=\int_{\Ls}G_n(d\lambda)\,\Nl(\R^n),
+\end{align*}
+where $\Nl(K_n^c)$ and $\Nl(K_n)$ stand for the masses of $\{\theta:\delta\notin K_n\}$ and $\{\theta:\delta\in K_n\}$.
+
+\paragraph{Step 3: outside the localization set ($T_1$).} On $\Omega_G$, for every $\lambda\ge\elln$, \tl{lem:local}(b) gives $\Nl(K_n^c)\le r!V_r\varpi_n$ with $\varpi_n=(2\sqrt n\rho_n/\alpha_n)^re^{-\alpha_n/2}+(\sqrt n\rho_n)^re^{-n/4}$ and $\alpha_n=(\fl/4)n\rho_n^2$. By \eqref{eq:den} and $x\ge4$,
+\[
+\frac{T_1}{\mathrm{den}}\le r!\,\varpi_n\,e^{(C_D+B)x}\ \le\ \frac1x\qquad(n\ge n_K),
+\]
+because $(C_D+B)x\le4\max\{C_D,1\}C_xn^{1/(2r)}\log n$ by \eqref{eq:size}, which is $o(\alpha_n)$.
+
+\paragraph{Step 4: shells at the penalties that do not under-smooth ($T_2$).} Fix $\lambda\in\Lambda_o$ and $a\ge M$. Apply \tl{lem:shell}(b) with $J=J_o$, $y_0=x$, $\xi=x$ and the event $\Omega\subset\Omega_\zeta(J_o)\cap\{|\langle t^{(J_o)},\us\rangle|\le x\}$. Since $\lambda\ge\lambda_A$, $\lambda^{-2}\le(Ax/n)^{2r}$, and
+\[
+4\beta_{J_o}=\frac{4c_F^2mh^{2r-1}}{\lambda^2}\le4c_F^2\,n\Bigl(\frac{512n}{\fl^2Mx}\Bigr)^{2r-1}\Bigl(\frac{Ax}n\Bigr)^{2r}=C_fA^{2r}M^{-(2r-1)}\,x\le x
+\]
+by the third term of $M$. The side condition $4c_F^2h^{2r-1}\log(2n)\le\lambda^2/2$ of the lemma holds because, by the same computation, its left side divided by $\lambda^2$ is at most $x\log(2n)/n\le\frac12$ for $n\ge n_J$. Also $J_o+r\le(\fl^2/128)Mx$, so $\sqrt{2(J_o+r)ax}\le(\fl/8)\sqrt{Ma}\,x\le(\fl/8)ax$. Hence
+\[
+\E\bigl[\Nl(E_a)\ind_\Omega\bigr]\le V_r(2ax)^{r/2}\exp\bigl\{-\tfrac{\fl}8ax+2x\bigr\},
+\]
+uniformly in $\lambda\in\Lambda_o$. Divide by the right side of \eqref{eq:den} and use the fourth term of $M$, $(\fl/16)a\ge C_D+B+2$:
+\[
+\frac1{\mathrm{den}}\,\E\bigl[\Nl(E_a)\ind_\Omega\bigr]\le(8a)^{r/2}\exp\bigl\{-\tfrac{\fl}{16}ax\bigr\}.
+\]
+With $a=a_j$ the ratio of consecutive terms is at most $2^{r/2}e^{-(\fl/16)Mx}\le2^{r/2}e^{-r}\le\frac12$, so the sum over $j$ is at most $2(8M)^{r/2}e^{-v}$ with $v=(\fl/16)Mx\ge r$; and $(8M)^{r/2}e^{-v}=(128v/(\fl x))^{r/2}e^{-v}\le(64r/(e\fl))^{r/2}x^{-r/2}$. By Tonelli's theorem and $G_n(\Lambda_o)\le1$,
+\[
+\frac1{\mathrm{den}}\,\E\bigl[\ind_\Omega T_2\bigr]\le\frac{C_{sh}}x,\qquad C_{sh}=2\Bigl(\frac{64r}{e\fl}\Bigr)^{r/2}.
+\]
+
+\paragraph{Step 5: the under-smoothing penalties ($T_3$). This is where KP is used.} If $\Lu=\emptyset$, $T_3=0$. Otherwise, by Tonelli's theorem, Lemma~\ref{lem:env}(ii) (for $n\ge\max\{n_U,n_L\}$) and the dimension half of \eqref{eq:KP},
+\[
+\E\bigl[\ind_\Omega T_3\bigr]\le\int_{\Lu}G_n(d\lambda)\,\E\bigl[\ind_{\Omega_u}\Nl(K_n)\bigr]\le C_u\int_{\Lu}e^{\cu K(\lambda)}\,G_n(d\lambda)\le C_u\,\frac{C_K}x\,e^{-C_Dx}\,G_n(W'),
+\]
+so that, by the definition of $\mathrm{den}$ and $x\ge4$,
+\[
+\frac1{\mathrm{den}}\,\E\bigl[\ind_\Omega T_3\bigr]\le\frac{C_u}{V_r}\Bigl(\frac2{\sqrt x}\Bigr)^r\frac{C_K}x\le\frac{3\,r!\,(2M_2)^{r/2}\,C_K}{x} .
+\]
+
+\paragraph{Step 6: the sub-floor penalties ($T_4$).} If $G_n(\Ls)=0$, $T_4=0$. Otherwise, by Phase A's Lemma 5, $\Nl(\R^n)\le C_{ev}e^{\Qs}$ for every $\lambda>0$ and every data vector, so $T_4\le G_n(\Ls)\,C_{ev}\,e^{\Qs}$. On $\{\Qs\le Hn\}$, by the floor half of \eqref{eq:KP},
+\[
+\frac{T_4}{\mathrm{den}}\le\frac{r!}{\at^{\,r}}\Bigl(\frac2{\sqrt x}\Bigr)^r\frac{e^{Hn}G_n(\Ls)}{e^{-C_Dx}G_n(W')}\le\frac{r!}{\at^{\,r}}\cdot\frac{C_K}x .
+\]
+
+\paragraph{Step 7: conclusion.} $0\le\Pi(E\mid y)\le1$. On $\Omega\cap\{\Qs\le Hn\}$ use \eqref{eq:four}; elsewhere use $1$. Take expectations and use Steps 3 to 6 and \eqref{eq:pOmega}:
+\[
+\E\,\Pi(E\mid y)\le\frac{C_\Omega+1+C_{sh}+\{3r!(2M_2)^{r/2}+r!\at^{-r}\}C_K}{x}+\pr(\Qs>Hn)\,\ind\{G_n(\Ls)>0\} .
+\]
+Since $x=4ne_o^2$ and $E\supset\{\De>M_0(1+B)e_o^2\}$, this is \eqref{eq:III} with $C_0$ one quarter of the numerator. The thresholds used are $n_D(\kappa,r)$, $n_L(\kappa,r,L,\fl,\fu,\Vb)$, $n_U(\kappa,r,A)$, and $n_J$, $n_G$, $n_K$, which depend only on $(r,\fl,C_D,M',C_x)$. \qed
+
+\subsection{Proof of parts (b) and (c)}
+
+(b) Let $\Delta_f=\fl-\tau(1-\tau)>0$, $s_1=\min\{1,L,\Delta_f/(\fl+1)\}$ and $c_H=\Delta_f/4$, as in \tl{lem:lr}. Take $M=2(C_D+B+1)/c_H\le M'(1+B)$ with $M'=8\max\{C_D+1,1\}/\Delta_f$, and $n$ so large that $\sup_{K_n}\|\delta\|_\infty\le\min\{s_0,s_1\}$ (\tl{lem:local}(a), a threshold depending on the constants listed and on $\tau$). Let $\Omega=\Omega_E\cap\Omega_G$, so $\pr(\Omega^c)\le5/(4x)+1/x$. Keep $E$, $\mathrm{den}$, $T_1$ and $T_4$, and replace $T_2+T_3$ by
+\[
+T_{23}=\int_{[\elln,\infty)}G_n(d\lambda)\,\Nl\bigl(\{\|\delta\|_\infty\le s_1,\ \|\delta\|_2^2>Mx\}\bigr),
+\]
+which covers $E\cap\{\delta\in K_n\}$ at every $\lambda\ge\elln$. By \tl{lem:lr}(c) and Tonelli's theorem, $\E\,T_{23}\le(2\pi/c_H)^{r/2}e^{-c_HMx/2}$, so with \eqref{eq:den}
+\[
+\frac{\E\,T_{23}}{\mathrm{den}}\le\frac{(2\pi/c_H)^{r/2}}{V_r}\Bigl(\frac2{\sqrt x}\Bigr)^r\exp\bigl\{(C_D+B/4)x-(C_D+B+1)x\bigr\}\le\frac{(2\pi/c_H)^{r/2}}{V_r}\,e^{-x}\le\frac{(2\pi/c_H)^{r/2}}{e\,V_r\,x} .
+\]
+Steps 3 and 6 are unchanged. No shell, no score event and no constant $A$ is used.
+
+(c) For a hard-floor prior the last term of \eqref{eq:III} is absent, and the constants do not depend on the law. For $G_n(\Ls)>0$, $\pr(\Qs>Hn)\le t_n$ on \Tc$(H,t)$ by its definition. \qed
+
+\section{The rows that follow}\label{sec:rows}
+
+\begin{corollary}[faster rows under KP; \NEW\ in this generality]\label{cor:rows}
+In the unit-scale coordinates assume A and B, and let $G_n$ satisfy $\Lambda0$. In each row below let $\lambda^*$ be the stated target and $q=2$, and suppose that for all large $n$ the window $\Lambda1(\lambda^*)$ holds with a constant $B=B_n$ such that $(1+B_n)ne_o^2\le C_xn^{1/(2r)}\log n$, and that \KP$(\lambda^*)$ holds with fixed $(A,C_K,H)$. Then there are $M$, $C$ and $n_0$ with
+\[
+\E\,\Pi\bigl(\De>M(1+B_n)\,\varepsilon_n^2\bigm|y\bigr)\ \le\ \frac{C}{n\varepsilon_n^2}+\pr(\Qs>Hn)\,\ind\{G_n(\Ls)>0\}\qquad(n\ge n_0).
+\]
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}@{}}\toprule
+Truth & Target $\lambda^*$ & $\varepsilon_n^2$\\\midrule
+\textup{(a)} $n^{r-1/2}\|D\ts\|_2\le B_S$, fixed $B_S>0$, and $n\ge(2\kappa)^{2(2r+1)}B_S^{4r}$ & $n^{2r^2/(2r+1)}B_S^{-2r/(2r+1)}$ & $B_S^{2/(2r+1)}\,n^{-2r/(2r+1)}$\\
+\textup{(b)} $(\log n)^{2r}n^{-1/2}\le\Vs\le1/(4\kappa)$ & $n^{r-1/2}/\Vs$ & $(\Vs)^{1/r}\,n^{-1+1/(2r)}$\\
+\textup{(b$'$)} $\frac1{4\kappa}<\Vs\le\Vb$ & $4\elln$ & $\{1+C_{bv}(4\kappa\Vs)^{2-1/r}\}(\Vs)^{1/r}n^{-1+1/(2r)}$\\
+\textup{(c)} polynomial of degree at most $k$ & $(n/x_n)^r$, with $(\log n)^2\le x_n\le(2\kappa)^{-1/r}n^{1/(2r)}$ & $x_n/n$\\\bottomrule
+\end{tabular}
+\end{center}
+Row \textup{(a)} contains the Sobolev class $\{f\in W^{r,2}[0,1]:\|f^{(r)}\|_2\le V\}$ with $B_S=V$ (T-11 \tl{lem:mass}), so it gives the row $n^{-2r/(2r+1)}$ of \tl{tab:rates}. In row \textup{(b$'$)}, $\Lu=\emptyset$ for every $A\ge1$, so for a hard-floor prior \KP\ holds with $C_K=0$ and only the window on $[2\elln,4\elln]$ is needed. Under \textup{(L4b)} the same rows hold with \KP\ replaced by its floor half.
+\end{corollary}
+\begin{proof}
+The targets and the bounds on $e_o^2$ are those of T-11's proofs of \tl{cor:A2} and of \tl{rem:kappaV}. \emph{Row (a).} By \tl{lem:bias}(c), $B_S^{2/(2r+1)}n^{-2r/(2r+1)}=(\lambda^*)^{-1/r}\le e_o^2\le2B_S^{2/(2r+1)}n^{-2r/(2r+1)}$; $2\elln\le\lambda^*$ is the condition on $n$ in the row; $\lambda^*\le n^r$ and $ne_o^2\ge1$ hold for $n\ge B_S^{-2}$; and $ne_o^2\le2B_S^{2/(2r+1)}n^{1/(2r+1)}\le C_xn^{1/(2r)}$. \emph{Row (b).} $\lambda^*\ge4\elln$ and, for large $n$, $r^r\le\lambda^*\le n^r(\log n)^{-2r}\le(n/2)^r$, so by \tl{lem:bias}(b) $(\Vs)^{1/r}n^{-1+1/(2r)}\le e_o^2\le(1+C_{bv})(\Vs)^{1/r}n^{-1+1/(2r)}$, and $(\log n)^2\le ne_o^2\le(1+C_{bv})(4\kappa)^{-1/r}n^{1/(2r)}$. \emph{Row (b$'$).} For large $n$, $r^r\le4\elln\le(n/2)^r$, and by \tl{lem:bias}(b), $(4\kappa)^{-1/r}n^{-1+1/(2r)}\le e_o^2\le\{(4\kappa)^{-1/r}+C_{bv}\Vs{}^2(4\kappa)^{2-1/r}\}n^{-1+1/(2r)}\le\varepsilon_n^2$, because $(4\kappa)^{-1/r}<(\Vs)^{1/r}$; and $K(\elln)=\kappa^{-1/r}\dn=4^{1/r}(4\kappa)^{-1/r}\dn\le4^{1/r-1}x\le x$, so $\Lu=\emptyset$. \emph{Row (c).} By \tl{lem:bias}(d), $ne_o^2=n(\lambda^*)^{-1/r}=x_n$, and $\lambda^*\ge2\elln$. In every row the size condition (i) of Theorem~\ref{thm:III} holds with a suitable $C_x$, and the theorem gives the claim with $M=M_0\sup_n(e_o^2/\varepsilon_n^2)$ and $C=C_0\sup_n(\varepsilon_n^2/e_o^2)$; in row (b$'$) the tail $C_0/(ne_o^2)\le C_0(4\kappa)^{1/r}/\dn$ is at most $C/(n\varepsilon_n^2)$ with $C=C_0(4\kappa)^{1/r}W(\Vb)$, $W(v)=v^{1/r}\{1+C_{bv}(4\kappa v)^{2-1/r}\}$, as in \tl{rem:kappaV}. The last sentence is Theorem~\ref{thm:III}(b).
+\end{proof}
+\lab{\PROVED, pre-review. The targets, the radii, the onset of row (a) and the side condition $\kappa\Vs\le\frac14$ of row (b) are \EXI\ (\tl{cor:A2}, \tl{rem:kappaV}); the statement for an arbitrary prior with \KP, possibly with mass below the floor, is \NEW. The onset of row (a) and the side condition of row (b) are conditions of oracle type, as T-11 says: they link $\kappa$ to the unknown $B_S$ and $\Vs$. The rows bound $\Vs$ themselves, at the working order.}
+
+\section{Verification, prior by prior}\label{sec:verif}
+
+All priors are stated in the unit-scale coordinates, as D4 asks. ``Genuine faster target'' means $\Lu\ne\emptyset$.
+
+\begin{proposition}[P4, the capped Gamma on $K$, meets KP; \NEW]\label{prop:P4}
+Fix $s_K>0$ and $b_K>0$, and let $K(\lambda)=n\lambda^{-1/r}$ have the $\Gam(s_K,b_K)$ law conditioned on $K\le K_0:=K(\elln)=\kappa^{-1/r}\dn$. Then $\Lambda0$ and $\Lambda3$\textup{H} hold. Let $c_s=(2^{s_K/r}-1)/\Gamma(s_K+1)$, $q=2$, and let $\lambda^*\ge2\elln$ be a target with $b_KK(\lambda^*)\ge1$ and $ne_o^2\ge1$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+\item \emph{Window.} $G_n(W')\ge c_s\,(b_KK(\lambda^*))^{s_K}\exp\{-2^{1/r}b_KK(\lambda^*)\}$. So $\Lambda1(\lambda^*)$ holds with $B=2^{1/r}b_K+\log^+(1/c_s)$.
+\item \emph{Key property.} Let $b_K>\cu(k,\fl)$ and $b_KK_0\ge2(s_K+1)\log2$. Then \KP$(\lambda^*)$ holds for every
+\[
+A\ \ge\ \max\Bigl\{A_0,\ \frac{2C_D+2^{1/r-1}b_K+2}{b_K-\cu}\Bigr\},\qquad\text{with}\qquad C_K=\frac{2}{e\,c_s}\Bigl(\frac{2b_K}{b_K-\cu}\Bigr)^{s_K} .
+\]
+If $b_K\ge2\cu$, the choices $A=\max\{A_0,(2C_D+2)/\cu+2\}$ and $C_K=2\cdot4^{s_K}/(e\,c_s)$ work; they do not depend on $b_K$.
+\item \emph{Fixed rate.} If $b_K>\cu(k,\fl)$ is fixed, the rows \textup{(a)}, \textup{(b)}, \textup{(b$'$)}, \textup{(c)} of Corollary~\ref{cor:rows} hold for P4 with radius $M\varepsilon_n^2$ and tail $C/(n\varepsilon_n^2)$, uniformly over the A/B class with the given margin constants. $M$ grows linearly in $b_K$.
+\item \emph{Growing rate.} If $b_K=b_n\to\infty$ with $1\le b_n\le\log n$, the same rows hold with radius $M\,b_n\,\varepsilon_n^2$ for all $n\ge n_0$; here $n_0$ is at least the first index from which $b_n\ge2\cu(k,\fl)$. The prior then contains no constant of the noise.
+\item \emph{Under \textup{(L4b)}.} If $\fl>\tau(1-\tau)$, the rows hold for every fixed $b_K>0$, with radius $M\varepsilon_n^2$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The law of $K$ has density $g(t)=b_K^{s_K}t^{s_K-1}e^{-b_Kt}/(\Gamma(s_K)P_0)$ on $(0,K_0]$, with $P_0=\pr(\Gam(s_K,b_K)\le K_0)\le1$; $\lambda=(n/K)^r\ge\elln$, so $\Lambda0$ and $\Lambda3$H hold. Write $K^*=K(\lambda^*)$, $s=s_K$, $b=b_K$.
+
+(a) $W'=[\lambda^*/2,\lambda^*]$ is $\{K^*\le K\le2^{1/r}K^*\}$, and $2^{1/r}K^*\le K_0$ because $\lambda^*\ge2\elln$. Since $P_0\le1$ and $e^{-bt}\ge e^{-2^{1/r}bK^*}$ on that interval,
+\[
+G_n(W')\ge\frac{b^s e^{-2^{1/r}bK^*}}{\Gamma(s)}\int_{K^*}^{2^{1/r}K^*}t^{s-1}\,dt=c_s\,(bK^*)^s\,e^{-2^{1/r}bK^*} .
+\]
+By $bK^*\ge1$, \eqref{eq:Kstar} and $ne_o^2\ge1$, this is at least $\exp\{-(2^{1/r}b+\log^+(1/c_s))\,ne_o^2\}$.
+
+(b) $\Ls$ has mass zero, and $\Lu=\{Ax<K\le K_0\}$. For $Y\sim\Gam(s,\beta)$, $\E e^{\beta Y/2}=2^s$, so $\pr(Y>z)\le2^se^{-\beta z/2}$. Hence $1-P_0\le2^se^{-bK_0/2}\le\frac12$ under the stated condition, and
+\begin{align*}
+\int_{\Lu}e^{\cu K}\,dG_n&\le\frac1{P_0}\int_{Ax}^\infty\frac{b^st^{s-1}e^{-(b-\cu)t}}{\Gamma(s)}\,dt=\frac1{P_0}\Bigl(\frac b{b-\cu}\Bigr)^s\pr\bigl(\Gam(s,b-\cu)>Ax\bigr)\\
+&\le2\Bigl(\frac{2b}{b-\cu}\Bigr)^se^{-(b-\cu)Ax/2} .
+\end{align*}
+By (a), $bK^*\ge1$ and \eqref{eq:Kstar}, $G_n(W')\ge c_s\exp\{-2^{1/r-2}b\,x\}$. The condition on $A$ gives $(b-\cu)A/2\ge C_D+2^{1/r-2}b+1$, so
+\[
+\int_{\Lu}e^{\cu K}\,dG_n\le2\Bigl(\frac{2b}{b-\cu}\Bigr)^se^{-x}\,e^{-C_Dx}\,e^{-2^{1/r-2}bx}\le\frac{2}{e\,c_s}\Bigl(\frac{2b}{b-\cu}\Bigr)^s\cdot\frac1x\,e^{-C_Dx}\,G_n(W'),
+\]
+using $e^{-x}\le1/(ex)$. If $b\ge2\cu$, then $2^{1/r-1}b/(b-\cu)\le2^{1/r}\le2$, $(2C_D+2)/(b-\cu)\le(2C_D+2)/\cu$ and $2b/(b-\cu)\le4$.
+
+(c) In rows (a), (b), (c) the target satisfies $\lambda^*\ge2\elln$, $ne_o^2\ge1$ and $K^*\to\infty$ (in row (a), $K^*=B_S^{2/(2r+1)}n^{1/(2r+1)}$; in row (b), $K^*=(\Vs)^{1/r}\dn\ge(\log n)^2$; in row (c), $K^*=x_n$), and $K_0\to\infty$; so (a) and (b) apply for large $n$, with a fixed $B$ and fixed $(A,C_K)$, and $H=0$. Corollary~\ref{cor:rows} gives the rows; $M=M_0(1+B)\sup_n(e_o^2/\varepsilon_n^2)$ with $B=2^{1/r}b_K+\log^+(1/c_s)$. In row (b$'$), $\lambda^*=4\elln$, $K^*=4^{-1/r}K_0$ and (a) applies; \KP\ is trivial there.
+
+(d) For $n\ge n_0$, $b_n\ge2\cu$, and the last sentence of (b) gives \KP\ with $(A,C_K)$ free of $n$. The window constant is $B_n=2^{1/r}b_n+\log^+(1/c_s)\le2\log n+C$, so $(1+B_n)ne_o^2\le C_xn^{1/(2r)}\log n$ in every row, and Corollary~\ref{cor:rows} applies with $1+B_n\le C\,b_n$.
+
+(e) Theorem~\ref{thm:III}(b) with the window of (a); the floor half is zero.
+\end{proof}
+\lab{\PROVED, pre-review; \NEW\ as a verification of KP. \emph{Against T-11 \tl{cor:A2P4}.} The conclusions of (c) and (d) are those of \tl{cor:A2P4}(i) and (ii) (\PROVED\ via (L4a) there). The threshold is new: \tl{cor:A2P4}(i) asks for $b_K\ge2b_*(k,\fl)=4\cu$, and its growing-rate case starts when $b_n\ge2b_*=4\cu$; here the fixed rate needs $b_K>\cu$ and the growing rate starts at $b_n\ge2\cu$. The improvement comes from using the integral \eqref{eq:KP} directly: T-11 first bounds the tail by $2^{s_K+1}e^{-(b_K/2)t}$ and then asks $b_K/2\ge b_*$. Row (b$'$) for P4 at a fixed scale is \NEW; T-11 states \tl{rem:kappaV} for density priors and for P4 with a learned scale. Part (e) is T-11's \tl{thm:A} under (L4b) with the window of (a); \COND\ on (L4b). \emph{Rate on the raw penalty.} A $\Gam(s_K,b_{\rm raw})$ law on $K$ of the raw $\lambda$ is the law above with $b_K=\sigma_0^{1/r}b_{\rm raw}$ (T-11, proof of \tl{cor:A2P4}); the condition of (c) reads $b_{\rm raw}>\sigma_0^{-1/r}\cu(k,\sigma_0\fl_{\rm orig})$. \emph{Onset of (d).} By \eqref{eq:cu}, $2\cu\ge64\sqrt2/\fl>90/\fl$, and $b_n\le\log n$, so $n_0\ge\exp(90/\fl)$: beyond every practical $n$ when $\fl\le1$. The constants are those of T-11's proof; they are sufficient and were not optimised. As T-11 says of its own version, the growing-rate statement has no content at a practical sample size.}
+
+\paragraph{D4 for P4, stated plainly.}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \emph{Fixed rate chosen above the threshold.} Not tuning-free. The threshold $\cu(k,\sigma_0\fl_{\rm orig})$ depends on the noise law through its lower margin and on the working scale. A rate chosen to exceed it is a constant that depends on the noise, which D4 forbids.
+\item \emph{Fixed default rate, a number.} Tuning-free as a prior (D4 tests (i) to (iv): a fixed number on $K$; no noise constant in the prior). The \emph{guarantee} is then conditional on the class: it holds on the A/B classes with $\cu(k,\fl)<b_K$, or with $\fl>\tau(1-\tau)$. This is the situation of Phase A's row for the Gamma prior with shape $c_an$: label \COND, on a condition that names the noise.
+\item \emph{Growing rate.} Tuning-free: $b_n$ is an explicit known function of $n$. It pays the factor $b_n$ in the radius, in every row, and its onset is beyond practical $n$ with the constants of the proof.
+\item \emph{Natural} (Phase A's verdict for P4, unchanged): a standard family on the effective dimension; not conjugate; one-dimensional to sample.
+\end{itemize}
+
+\begin{proposition}[the other menu priors]\label{prop:others}
+Let $n$ be large and let $\lambda^*$ be a target with $x\to\infty$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=3pt]
+\item \emph{P2, P3 and the log-uniform prior fail KP at every target with $Ax<2^{-1/r}K(\elln)$.} Each has $G_n([\elln,2\elln])\ge c\,n^{-\gamma}$ for some $c>0$ and $\gamma\ge0$: P2 with $\gamma=a_0/2$ (\tl{prop:P12}(d)); P3 with $\gamma=\alpha/2$, once $\elln\ge\beta$ (\tl{prop:tlg}(b)); the log-uniform prior on $[\elln,n^r]$ with mass $\log2/\log(\sqrt n/\kappa)$. On $[\elln,2\elln)$, $K(\lambda)>2^{-1/r}K(\elln)$. So the left side of \eqref{eq:KP} is at least $c\,n^{-\gamma}\exp\{\cu(2\kappa)^{-1/r}\dn\}$, which tends to infinity, while the right side is at most $C_K/x$. The same holds with any positive number in place of $\cu$.
+\item \emph{Their faster rows are \COND\ on \textup{(L4b)}.} For P2 and P3 this is T-11 \tl{cor:A2} (\EXI). The log-uniform prior has density $\{\lambda\log(\sqrt n/\kappa)\}^{-1}\ge n^{-\gamma}/\lambda$ on $[\elln,n^r]$ for every fixed $\gamma>0$ and large $n$, and satisfies (L1) and (L3); so \tl{cor:A2} applies to it as stated. Where $\Lu=\emptyset$ the rows hold with no condition on the noise beyond A and B; that is within a constant factor of the floor.
+\item \emph{Item 6, the ramp-Pareto prior with knee $\varrho_n=2\elln$ and default $\alpha=1$, fails KP at every target with $Ax<4^{-1/r}K(\elln)$:} $G_n([\varrho_n,2\varrho_n])=a_n(1-2^{-\alpha})/(a_n+\alpha)\ge\frac12(1-2^{-\alpha})$ for $a_n\ge\alpha$ (Phase A, Proposition 17), and $K(\lambda)>4^{-1/r}K(\elln)$ for $\lambda<2\varrho_n$. So the left side of \eqref{eq:KP} is at least $\frac12(1-2^{-\alpha})$, and the right side is at most $C_K/x\to0$.
+\item \emph{Item 6 has the faster rows under \textup{(L4b)} and \Tc.} Let $\fl>\tau(1-\tau)$ and $H\in[0,\infty)$. For every target $\lambda^*\in[4\elln,n^r]$ with $ne_o^2\ge(\log n)^2$, or the target of row \textup{(a)}: $G_n([\lambda^*/2,\lambda^*])=\frac{a_n}{a_n+\alpha}(2^\alpha-1)(\varrho_n/\lambda^*)^\alpha\ge e^{-ne_o^2}$ for large $n$, and $e^{Hn}G_n(\Ls)\le e^{Hn}2^{-n\log(en)}\le x^{-1}e^{-C_Dx}G_n(W')$ for $n\ge n_0(H)$. So Theorem~\ref{thm:III}\textup{(b)} applies with $B=1$, $C_K=1$: rows \textup{(a)} (from $n\ge(4\kappa)^{2(2r+1)}B_S^{4r}$), \textup{(b)} and \textup{(c)} (for $x_n\le(4\kappa)^{-1/r}\dn$) hold uniformly over A/B $\cap$ \Tc$(H,t)$ with $\fl>\tau(1-\tau)$, with tail $C/(n\varepsilon_n^2)+t_n$ and onset $n_0(H)$.
+\item \emph{Item 5, the Gamma prior with shape $a_n=n\log(en)$ and mean $2\elln$, has no faster row.} By Phase A's Proposition 16(e), for every $H$, every law in A/B $\cap$ \Tc$(H,t)$ and every truth with $\Vs\le\Vb$, $\E\,\Pi(\De\le c_0n^{-1+1/(2r)}\mid y)\le C/\dn+t_n$ for $n\ge n_0(H)$. So for every sequence $\varepsilon_n^2=o(n^{-1+1/(2r)})$ and every $M$, $\E\,\Pi(\De>M\varepsilon_n^2\mid y)\to1$. The window fails as well: for $\lambda^*\ge8\elln$ and $q=2$, $G_n(W')\le\pr(\Gam(a_n,1)\ge2a_n)\le e^{-(1-\log2)a_n}$, so any $B$ in $\Lambda1(\lambda^*)$ has $B\,ne_o^2\ge(1-\log2)\,n\log(en)$, against the size condition.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) On $[\elln,2\elln)$, $K(\lambda)>K(2\elln)=2^{-1/r}K(\elln)>Ax$, so this interval is inside $\Lu$, and $\cu K(\lambda)\ge\cu(2\kappa)^{-1/r}\dn$ there. The log-uniform mass is $\int_{\elln}^{2\elln}d\lambda/\{\lambda\log(\sqrt n/\kappa)\}$. (b) $\log(\sqrt n/\kappa)\le n^\gamma$ for large $n$. (c) As (a), with $[\varrho_n,2\varrho_n)=[2\elln,4\elln)$. (d) Above the knee the density is $\frac{a_n\alpha}{a_n+\alpha}\lambda^{-1}(\lambda/\varrho_n)^{-\alpha}$, and $\lambda^*/2\ge\varrho_n$; integrate. $(\varrho_n/\lambda^*)^\alpha\ge(2\kappa n^{-1/2})^\alpha$, which is at least $e^{-ne_o^2}/\{\frac12(2^\alpha-1)\}$ once $ne_o^2\ge(\log n)^2$ and $n$ is large; in row (a), $ne_o^2\ge B_S^{2/(2r+1)}n^{1/(2r+1)}$. The mass below the floor is $p_n=\alpha2^{-a_n}/(a_n+\alpha)\le2^{-n\log(en)}$ (Phase A, Proposition 17), and $x^{-1}e^{-C_Dx}G_n(W')\ge\exp\{-Cn^{1/(2r)}\}$ by the size condition. The conditions $\lambda^*\ge4\elln$ in rows (a) and (c) are the stated restrictions; in row (b) it is $\Vs\le1/(4\kappa)$. (e) With $Y=b_n\lambda\sim\Gam(a_n,1)$ and mean $a_n$: $\lambda\ge\lambda^*/2\ge4\elln$ is $Y\ge2a_n$, and the Chernoff bound is T-11 \tl{lem:grow}(b).
+\end{proof}
+\lab{(a), (c): \NEW, \PROVED; the claim ``this prior satisfies KP at a genuine faster target'' is \FALSE\ for P2, P3, the log-uniform prior and item 6. For P3 this is the mechanism of \tl{prop:tlg}(c), and for P2 of \tl{prop:P12}(e): a polynomial tail in $K$. (b): conclusion \EXI\ (\tl{cor:A2}, \COND\ on (L4b)); the density check for the log-uniform prior is \NEW. (d): \NEW; \COND\ on (L4b); it rests on Theorem~\ref{thm:III}(b). (e): the claim ``item 5 has a faster row on A/B $\cap$ \Tc'' is \FALSE; \EXI\ (Phase A Proposition 16(e), council-checked (R1)). \emph{Reading of (a).} These priors fail the dimension half for every positive inflation rate. They are covered only where the inflation is absent, that is under (L4b), and by a different argument: under (L4b) the proof never discards the set $K_n$ at an under-smoothing penalty.}
+
+\paragraph{What remains \COND\ on (L4b).} The faster rows for P2, P3, the log-uniform prior and item 6 at every genuine faster target; and for P4 with a fixed default rate on the A/B classes with $\cu(k,\fl)\ge b_K$. In the original coordinates (L4b) is $\sigma_0\fl_{\rm orig}>\tau(1-\tau)$, a calibration of the fixed working scale against the noise (T-11's HQ ruling 3 gives the arithmetic on the paper's designs).
+
+\section{Necessity and limits (stretch, D6)}\label{sec:nec}
+
+\paragraph{N-1. KP is not necessary on calibrated classes (\PROVED, from \EXI\ results).} On an A/B class with $\fl>\tau(1-\tau)$, P2 and P3 have the faster rows (\tl{cor:A2}) and fail \eqref{eq:KP} at every genuine faster target (Proposition~\ref{prop:others}(a)). So the claim ``KP is necessary for the faster rows on every A/B class'' is \FALSE. KP is a sufficient condition designed for the classes on which the evidence can inflate.
+
+\begin{proposition}[the trade-off inside KP; \NEW]\label{prop:trade}
+Let $G_n$ satisfy $\Lambda0$, and let $c>0$ and $0<C_K<\infty$. Let $\lambda_1^*$ and $\lambda_2^*$ be two targets, with $(x_1,W_1',\Lambda_{u,1})$ and $(x_2,W_2')$ their objects, and suppose
+\[
+\int_{\Lambda_{u,1}}e^{cK(\lambda)}\,G_n(d\lambda)\le\frac{C_K}{x_1}\,e^{-C_Dx_1}\,G_n(W_1')\qquad\text{and}\qquad K(\lambda_2^*)>Ax_1 .
+\]
+Then $W_2'\subset\Lambda_{u,1}$, and
+\[
+G_n(W_2')\ \le\ \frac{C_K}{x_1}\,e^{-C_Dx_1}\,G_n(W_1')\,e^{-cK(\lambda_2^*)}\ \le\ \frac{C_K}{x_1}\,e^{-cK(\lambda_2^*)} .
+\]
+Consequently every $B_2$ with $G_n(W_2')\ge\exp\{-B_2\,ne_{o,2}^2\}$ satisfies
+\[
+B_2\ \ge\ \frac{cK(\lambda_2^*)+\log(x_1/C_K)}{ne_{o,2}^2} .
+\]
+At a polynomial truth $ne_{o,2}^2=K(\lambda_2^*)$, and then $B_2\ge c-\log^+(C_K/x_1)/K(\lambda_2^*)$.
+\end{proposition}
+\begin{proof}
+Every $\lambda\in W_2'=[\lambda_2^*/q,\lambda_2^*]\cap[\elln,\infty)$ has $\lambda\ge\elln$ and $K(\lambda)\ge K(\lambda_2^*)>Ax_1$, so $W_2'\subset\Lambda_{u,1}$ and $e^{cK(\lambda)}\ge e^{cK(\lambda_2^*)}$ on $W_2'$. Hence $e^{cK(\lambda_2^*)}G_n(W_2')\le\int_{\Lambda_{u,1}}e^{cK}\,dG_n$.
+\end{proof}
+\lab{\PROVED, pre-review; \NEW; elementary. It is a statement about the hypotheses of Theorem~\ref{thm:III}, not about the posterior. \emph{What it says.} A prior that is to serve two targets, one of which under-smooths relative to the other by more than the factor $A$, and that meets the dimension half of KP at the smoother one with inflation rate $c$, has a window constant at least about $c$ at the rougher one. With $c=\cu(k,\fl)\ge32\sqrt2/\fl$, the radius constant $M_0(1+B)$ of Theorem~\ref{thm:III} is then at least of order $1/\fl$ at that target. A prior that meets the dimension half for \emph{every} $c$, which is what freedom from $\fl$ requires, has $B\to\infty$ there: the factor $b_n$ of P4 with a growing rate is forced by the method. So within Theorem~\ref{thm:III} one cannot have a prior free of the noise and a bounded radius constant at more than one scale of targets.}
+
+\paragraph{N-2. Is some noise dependence necessary over the whole A/B class? \OPEN.} The precise question: \emph{fix a hard-floor prior with $\Lambda0$ that does not depend on the noise, for instance P4 with a fixed rate $b_K$; is there a law in some A/B class, necessarily with $\cu(k,\fl)\ge b_K$ and $\fl\le\tau(1-\tau)$, on which a faster row fails?} I conjecture yes, with a threshold on $b_K$ of order $1/\fl$; it is not proved. What is proved: (1) Lemma~\ref{lem:infl}, the inflation of expected numerators when $\fu<\tau(1-\tau)$; (2) Proposition~\ref{prop:trade}; (3) T-11 \tl{prop:B}: a hard-floor prior whose mass above $\kappa'n^{r-1/2}$ is at most $e^{-C_B\dn}$ has no rate faster than $n^{-1+1/(2r)}$ (\EXI). \emph{Heuristic, not a proof and not claimed.} In a Gaussian sequence analogue with working variance $1$, true variance $v$ and $K$ coordinates with prior variance $s^2$, the expected log-evidence gained per coordinate is $\frac12\{vs^2/(1+s^2)-\log(1+s^2)\}$, which is positive and grows linearly in $v$. A prior tail $e^{-bK}$ loses to it when $b$ is below that gain, and the posterior then moves to the largest dimension the floor allows, where \tl{prop:B} forbids a faster rate. A proof in the present model needs a lower bound on the evidence near the floor and an upper bound at smoother penalties with constants that match up to a factor; T-11's envelope $e^{\cu K}$ is an upper bound only.
+
+\paragraph{N-3. What is not claimed.} That KP is necessary. That the constant $\cu$ of T-11 is sharp. That the pure rate with a noise-free prior is impossible under A and B: T-11's sentence stands, ``the pure rate with neither an extra factor nor a noise-dependent constant is not proved under A, B and a floor''. T-11's O1 (the sharp calibration threshold for (L4b)) stays \OPEN; Lemma~\ref{lem:infl} bears on it from the first-moment side only.
+
+\section{The independent-check list (D7)}\label{sec:check}
+
+Every \NEW\ claim, for the council. None has had a second derivation.
+
+\begin{center}\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.5\textwidth}>{\raggedright\arraybackslash}p{0.3\textwidth}@{}}\toprule
+ & Claim & Rests on\\\midrule
+B1 & Lemma~\ref{lem:infl}: $\E e^{-\ell_i(z)}\ge e^{\bar\Delta z^2/8}$ for $|z|\le s_2$ when $\fu<\tau(1-\tau)$ & Knight's identity; Taylor\\
+B2 & Lemma~\ref{lem:rel}: the five implications, in particular (b) and (e) & T-11 proof of \tl{lem:under}(ii); Phase A $\Lambda3$S\\
+B3 & Lemma~\ref{lem:env}(ii): the pointwise envelope is the display in T-11's proof; the point-mass fallback with $2\cu$ & \tl{lem:under} at \tl{cf5d81e}\\
+B4 & Theorem~\ref{thm:III}(a), Steps 0 to 7: constants free of $B$, $H$ and the prior; the size condition \eqref{eq:size} suffices at each use & \tl{lem:den}, \tl{lem:local}, \tl{lem:shell}(b), Lemma~\ref{lem:env}, Phase A Lemma 5\\
+B5 & Theorem~\ref{thm:III}(b): Case 1 of T-11's proof with the sub-floor term & \tl{lem:lr}(c)\\
+B6 & Corollary~\ref{cor:rows}: the four rows, row (b$'$) with $\Lu=\emptyset$ & \tl{lem:bias}; proofs of \tl{cor:A2}, \tl{rem:kappaV}\\
+B7 & Proposition~\ref{prop:P4}(a),(b): window mass; KP for $b_K>\cu$; the constants $A$, $C_K$ & Gamma integrals\\
+B8 & Proposition~\ref{prop:P4}(c),(d),(e): rows for P4; the onset $b_n\ge2\cu$ & B4 to B7\\
+B9 & Proposition~\ref{prop:others}(a),(c): KP fails for P2, P3, log-uniform, item 6 & masses within a constant factor of the floor\\
+B10 & Proposition~\ref{prop:others}(b),(d): log-uniform density check; item 6 under (L4b) and \Tc & \tl{cor:A2}; B5\\
+B11 & Proposition~\ref{prop:trade} & one line\\\bottomrule
+\end{tabular}
+\end{center}
+
+\section{What this proposal does not settle}\label{sec:open}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+\item \emph{Necessity of noise dependence} over the whole A/B class: \OPEN\ (N-2).
+\item \emph{A faster row with a noise-free prior, no extra factor and no calibration:} not proved; Proposition~\ref{prop:trade} shows that Theorem~\ref{thm:III} cannot give it at more than one scale of targets.
+\item \emph{The constants.} $\cu$, $C_D$ and the onsets are T-11's; they are sufficient and not optimised. With them the growing-rate statement for P4 starts beyond practical $n$, and the onset of Theorem~\ref{thm:III} grows as $\kappa$ decreases, as that of Theorem I does.
+\item \emph{Learned $\sigma$:} out of scope (Track B2). \emph{Truths rougher than the working order} (O4): out of scope. Every statement assumes $\Vs\le\Vb$ at the working order $k$.
+\item \emph{The sharp threshold for (L4b)} (O1): \OPEN.
+\end{itemize}
+
+\end{document}
