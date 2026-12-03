@@ -1,9 +1,13 @@
 # E-T21-2 prototype-1 reading (PROTOTYPE1_SPEC.md §5, rule frozen by HQ 12-03). Post-processing only, base R.
 # P2-lead copy of engineering/E_T21_Audit/proto1/proto1_read.R. The rule and every constant are unchanged. The one addition
-# (alignment register, optional item 5) asserts that, within each case, G and P2 share the truth vector and the chain seeds (paired).
-# Usage: Rscript --vanilla proto1_read_p2.R RES_DIR CPU_CSV
-#   RES_DIR holds the proto1_run.R result files (*.rds, any depth); CPU_CSV has columns file,coreh (Slurm TotalCPU core-h per result
-#   file, file = basename of the .rds).
+# (alignment register, optional item 5) asserts that, within each case, G (and G5) and P2 share the truth vector and the chain seeds (paired).
+# Reported-only additions (HQ 12-03, P8; register pass 2): the secondary comparator G5 = Gamma(1, 5e-4) (S cells), and one spread line per
+# Block A cell: n = 1000, ratio P2 / cmp for seeds 1 (Block A pooled), 2 and 3 (Block B pooled), their mean and range; n = 4000, the
+# per-chain ratio range (paired chains; chain spread only, no seed spread). The spread format follows P3/proto_p3_read.R. The frozen
+# verdict stays on G = Gamma(1, 1e-3), Block A seed 1.
+# Usage: Rscript --vanilla proto1_read_p2.R RES_DIR CPU_CSV [G5_DIR]
+#   RES_DIR holds the proto1_run.R result files (*.rds, any depth); G5_DIR (optional) the proto1g5_run.R files (G5_*.rds); CPU_CSV has
+#   columns file,coreh (Slurm TotalCPU core-h per result file, file = basename of the .rds).
 # Block A (data seed 1, 4 chains): P2 passes a cell iff
 #   (1) MSE(P2) <= 1.05 MSE(G), MSE of the posterior mean pooled over the chains;
 #   (2) split-R-hat <= 1.01 for U = ||D theta||_1, loglik, lambda, sigma and the max over the 41 traced theta indices;
@@ -12,7 +16,7 @@
 # P2 "works well" iff it passes all four Block A cells. The same R-hat and ESS checks are printed for G (no verdict).
 # Block B (seeds 2, 3 at n = 1000, 2 chains) and seed 1 from Block A: per-seed MSE ratio P2 / G, no pass/fail.
 MSE_TOL <- 1.05; RHAT_MAX <- 1.01; ESS_MIN <- 400; N_CHAIN_A <- 4L
-args <- commandArgs(TRUE); stopifnot(length(args) == 2L)
+args <- commandArgs(TRUE); stopifnot(length(args) %in% 2:3)
 dir <- args[1]; cpu <- read.csv(args[2], stringsAsFactors = FALSE)
 rhat <- function(chs) {                  # BDA3 split-R-hat over a list of chains (each split in half)
   hs <- unlist(lapply(chs, function(x) { h <- length(x) %/% 2L; list(x[seq_len(h)], x[h + seq_len(h)]) }), recursive = FALSE)
@@ -20,7 +24,8 @@ rhat <- function(chs) {                  # BDA3 split-R-hat over a list of chain
   if (!is.finite(W) || W == 0) return(NA_real_); sqrt(((n - 1) / n * W + B / n) / W)
 }
 fs <- list.files(dir, pattern = "[.]rds$", recursive = TRUE, full.names = TRUE)
-stopifnot(length(fs) > 0L)
+if (length(args) == 3L) fs <- c(fs, list.files(args[3], pattern = "^G5_.*[.]rds$", recursive = TRUE, full.names = TRUE))
+stopifnot(length(fs) > 0L, !anyDuplicated(basename(fs)))
 R <- lapply(fs, function(f) {
   r <- readRDS(f); ch <- cpu$coreh[cpu$file == basename(f)]
   if (length(ch) != 1L) stop("no core-h for ", basename(f)); r$coreh <- ch; r })
@@ -45,14 +50,14 @@ arm_stats <- function(g) {
        rss = getv("peak_rss_mb"), secs = getv("seconds"))
 }
 S <- lapply(grp, arm_stats)
-for (cc in unique(vapply(R, `[[`, "", "case"))) {          # pairing check across arms (P2 copy only)
-  rG <- Filter(function(r) r$case == cc && r$arm == "G", R); rP <- Filter(function(r) r$case == cc && r$arm == "P2", R)
+for (cc in unique(vapply(R, `[[`, "", "case"))) for (cmp in c("G", "G5")) {   # pairing check across arms (P2 copy only)
+  rG <- Filter(function(r) r$case == cc && r$arm == cmp, R); rP <- Filter(function(r) r$case == cc && r$arm == "P2", R)
   if (length(rG) == 0L || length(rP) == 0L) next
   stopifnot(identical(rG[[1]]$truth, rP[[1]]$truth))
-  sd_G <- setNames(vapply(rG, `[[`, 0L, "chain_seed"), vapply(rG, `[[`, 0L, "chain"))
-  sd_P <- setNames(vapply(rP, `[[`, 0L, "chain_seed"), vapply(rP, `[[`, 0L, "chain"))
-  both <- intersect(names(sd_G), names(sd_P)); stopifnot(identical(sd_G[both], sd_P[both]))
-  cat(sprintf("pairing ok: %s (truth identical; chain seeds %s)\n", cc, paste(sd_G[both], collapse = "/")))
+  sd_G <- setNames(vapply(rG, function(r) as.integer(r$chain_seed), 0L), vapply(rG, `[[`, 0L, "chain"))
+  sd_P <- setNames(vapply(rP, function(r) as.integer(r$chain_seed), 0L), vapply(rP, `[[`, 0L, "chain"))
+  both <- intersect(names(sd_G), names(sd_P)); stopifnot(length(both) > 0L, identical(sd_G[both], sd_P[both]))
+  cat(sprintf("pairing ok: %s %s vs P2 (truth identical; chain seeds %s)\n", cc, cmp, paste(sd_G[both], collapse = "/")))
 }
 fmt <- function(x, d = 3) paste(formatC(x, digits = d, format = "g"), collapse = "/")
 show_arm <- function(lab, s) cat(sprintf(paste0(
@@ -69,11 +74,28 @@ mix_checks <- function(s) c(`R-hat` = all(c(s$rU, s$rLL, s$rL, s$rS, s$rTh) <= R
                             `ESS` = all(c(s$eU, s$eLL, s$eL, s$eTp) >= ESS_MIN))
 finite_ok <- function(s) all(is.finite(unlist(s[c("mse", "rU", "rLL", "rL", "rS", "rTh", "eU", "eLL", "eL", "eS", "eTp")])))
 cases <- unique(vapply(R, `[[`, "", "case"))
+spread_line <- function(cc, cmp) {        # HQ 12-03 spread line, P2 / cmp; reported, not judged (pairing asserted above)
+  tag <- if (cmp == "G") "" else " [secondary comparator, reported, not gating]"
+  if (grepl("_n1000_", cc)) {
+    rr <- vapply(1:3, function(sd) { c2 <- sub("_s1$", sprintf("_s%d", sd), cc); k1 <- paste(c2, cmp); k2 <- paste(c2, "P2")
+      if (!all(c(k1, k2) %in% names(S))) NA_real_ else S[[k2]]$mse / S[[k1]]$mse }, 0)
+    rg <- if (any(is.finite(rr))) range(rr, na.rm = TRUE) else c(NA_real_, NA_real_)
+    cat(sprintf("  spread P2/%s: seed 1 %.3f | seed 2 %.3f | seed 3 %.3f | mean %.3f | range %.3f-%.3f%s\n", cmp, rr[1], rr[2], rr[3],
+                mean(rr, na.rm = TRUE), rg[1], rg[2], tag))
+  } else {
+    k1 <- paste(cc, cmp); k2 <- paste(cc, "P2")
+    if (!all(c(k1, k2) %in% names(S))) { cat(sprintf("  spread P2/%s: (%s missing)%s\n", cmp, cmp, tag)); return(invisible()) }
+    a <- S[[k1]]; p <- S[[k2]]; ch <- intersect(a$chains, p$chains)
+    rc <- p$mse_ch[match(ch, p$chains)] / a$mse_ch[match(ch, a$chains)]
+    cat(sprintf("  spread P2/%s: pooled %.3f | per-chain (chains %s) %s | range %.3f-%.3f (chain spread only; no seed spread)%s\n", cmp,
+                p$mse / a$mse, paste(ch, collapse = "/"), fmt(rc, 4), min(rc), max(rc), tag))
+  }
+}
 cat("== Block A (data seed 1, 4 chains per arm): pre-registered rule\n")
 verdA <- c()
 for (cc in sort(cases[grepl("_s1$", cases)])) {
   cat(sprintf("\n== %s\n", cc)); kG <- paste(cc, "G"); kP <- paste(cc, "P2")
-  for (k in c(kG, kP)) if (k %in% names(S)) show_arm(sub(".* ", "", k), S[[k]])
+  for (k in c(kG, paste(cc, "G5"), kP)) if (k %in% names(S)) show_arm(sub(".* ", "", k), S[[k]])   # G5: S cells, reported only
   if (!all(c(kG, kP) %in% names(S))) { cat("  (incomplete pair)\n"); verdA[cc] <- FALSE; next }
   g <- S[[kG]]; p <- S[[kP]]
   j <- c(`1 MSE<=1.05xG` = p$mse <= MSE_TOL * g$mse, `2 R-hat<=1.01` = mix_checks(p)[["R-hat"]], `3 ESS>=400` = mix_checks(p)[["ESS"]],
@@ -83,6 +105,7 @@ for (cc in sort(cases[grepl("_s1$", cases)])) {
   cat("  P2 checks:", paste(sprintf("%s %s", names(j), ifelse(j, "ok", "FAIL")), collapse = " | "), "\n")
   mg <- mix_checks(g); cat("  G  (no verdict):", paste(sprintf("%s %s", names(mg), ifelse(mg %in% TRUE, "ok", "FAIL")), collapse = " | "), "\n")
   cat(sprintf("  CELL VERDICT (P2): %s\n", if (all(j)) "PASS" else "FAIL")); verdA[cc] <- all(j)
+  for (cmp in c("G", if (startsWith(cc, "S_")) "G5")) spread_line(cc, cmp)
 }
 cat(sprintf("\n== Decision: P2 passes %d of %d Block A cells -> %s\n", sum(verdA), length(verdA),
   if (length(verdA) == 4L && all(verdA)) "P2 WORKS WELL (PLAN_FINAL §3)" else "P2 does NOT meet the pre-registered rule"))
@@ -96,4 +119,7 @@ for (sgl in c("VS", "S")) {
   cat(sprintf("  %-2s | seed 1 %.3f (%s) | seed 2 %.3f (%s) | seed 3 %.3f (%s) | geometric mean %.3f\n", sgl,
     rr[1], ms[1], rr[2], ms[2], rr[3], ms[3], exp(mean(log(rr), na.rm = TRUE))))
 }
-cat(sprintf("\n== Core-h: total %.3f over %d result files\n", sum(vapply(R, `[[`, 0, "coreh")), length(R)))
+arms <- vapply(R, `[[`, "", "arm"); chs <- vapply(R, `[[`, 0, "coreh")
+for (a in unique(arms)) cat(sprintf("%s== Core-h (%s): total %.3f over %d result files\n", if (a == unique(arms)[1]) "\n" else "", a,
+                                    sum(chs[arms == a]), sum(arms == a)))
+cat(sprintf("== Core-h: total %.3f over %d result files\n", sum(chs), length(R)))
