@@ -202,3 +202,6 @@ HQ sent the stop to TD, ED, WD, LD and CD, telling each to cancel its subagents,
 
 - **Cycle day 8:** rerun the **real air-quality application** (`paper/sections/data_application.tex`, §"Air-quality sensor data") with our method and the chosen horse. That application is SPod d, June 15 2018, n = 8,640, τ ∈ {0.01, 0.05, 0.10}, k = 2. The paper currently uses Gamma(n, 1e-2).
 - **Cycle day 9:** rerun the **other application**, the Dutch growth centiles (§"Growth centiles for Dutch children"; 4,817 boys and the girls in the appendix; τ ∈ {0.1, 0.3, 0.5, 0.7, 0.9}; k = 2), with our method. The LMS benchmark is not refit.
+
+## OFFICIAL schedule (Felipe, 12-03 night): **BQTF first**. This supersedes "SMC first".
+See `hq/T21_menu/SCHEDULE_2026-12.md`. BQTF holds NOTS from Fri 12-04 to Sat 12-12; cycle days 7–9 are merged into Sat 12-12; SMC Phase A starts Sun 12-13. SMC BVS HQ has been notified.
