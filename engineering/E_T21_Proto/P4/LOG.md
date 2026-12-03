@@ -185,3 +185,20 @@ H01 scan: max |θ| over traces, bands and means within 4.15 (VS, max|truth| 4) a
   - the H28 re-read with the hardened `p4_read.slurm` (b31d5a1), expected to match 3051864 line for line;
   - test 9 v2i (H27; `p4_test9_v2i.R`, `p4_t9v2i.slurm`; not staged on NOTS);
   - the VS v2 runner (waits for P2's spec).
+
+## 2026-12-03: H03 rerun result (job 3051904, read after the NOTS all-clear): G1(b) v2 PASSED, 3/3
+
+`p4_sampler_test_v2.R` on `code_h01/`: the H01-patched C++ (checksums verified at job start); 3 min 38 s CPU ≈ 0.06 core-h; peak RSS 0.87 GB.
+Direct accept–reject reference, iid; acceptance 0.069 unfloored and free, 0.118 binding.
+
+| Regime | Variant | Reference draws | λ-MH acceptance | min λ/ℓ | max z (θ mean / θ sd / E λ / E σ) |
+|---|---|---|---|---|---|
+| binding (ℓ = 2.223, unfloored median; P = 0.500) | correct | 1,058,383 | 0.80 | 1.0000 | 2.53 / 1.32 / 0.55 / 0.58 |
+| binding | WRONG ASIS unfloored | 1,058,383 | 0.80 | **0.153** | **57.6 / 64.9 / 56.6 / 64.7** |
+| free (ℓ = 2.2e-3) | correct | 1,029,485 | 0.058 | 128 | 1.35 / 1.70 / 0.75 / 1.13 |
+
+- The correct chains match the exact reference: every z < 4, and min λ ≥ ℓ when the floor binds.
+- The WRONG control leaves the support and misses every moment by 56 or more standard errors.
+- The v1 IS reference (λ median 2.226, E λ 4.558) agrees with the exact reference (2.223, 4.553), as the Fable expected.
+  H03 is closed for P4.
+- ED reports that the H01 fix passed (740032f): 0 of 23,100 paired draws at the v1 states differed, so v1 is unaffected.
