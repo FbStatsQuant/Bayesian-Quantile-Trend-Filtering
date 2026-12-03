@@ -24,3 +24,10 @@ The plan is `hq/T21_menu/PLAN_FINAL.md` (7a953b8). The status board is `hq/T21_m
 **Owner clarifications (Felipe, 12-03; OWNER_RULES e58a84f and 2f71fc4).**
 - **T23.** Fable and Astra each write an independent, blind proposal in **every** round, fix rounds included. No round may be a single-adviser pass. After a judge's rulings, both proposers fix blind, and then the round runs as usual: Sol, then merge or arbiter, then council, then judge.
 - **P7.** HQ spawns only its own private advisers. Every working agent lives in its department. The R1 set-up above stays as it is.
+
+**Review scope (owner rule T23, Felipe, 12-03).** This stops the T-11 pattern of one new finding per round.
+- **Round 1.** The council review is **exhaustive**. It is the only round in which new issues on this material can be raised.
+- **Round 2 onward.** The council and the judge rule **only on the fixes**: do the advisers' fixes resolve the issues already flagged and ruled? No new issues may be raised on material already reviewed.
+- **The one exception:** an error introduced by the fix text itself. It is confined to the changed lines and labelled "fix-introduced".
+- **The judge** rules only on issues the council flagged, and adds none of its own.
+- **Briefs.** `COUNCIL_BRIEF.md` and `JUDGE_BRIEF.md`.
