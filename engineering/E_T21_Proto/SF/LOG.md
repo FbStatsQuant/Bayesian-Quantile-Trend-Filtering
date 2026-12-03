@@ -62,3 +62,12 @@ NOTS run folder: `~/BQTF/runs/E-T21-SF-20261203/`. Job-name prefix `bqtf-t21-sf`
   replaced by the repo file at 73256b9 (sha256 `ce4cf22c…59ad1`). `SHA256SUMS_v2` passes (7 files). The R sampler is unchanged at 9f2476f
   (`2d179ae9…fa63`). `sf_task.sh` (staged as `sf_task_v2.sh`) runs from `code_v2/`. `code/` (unpatched) is used only by the v1 smoke.
 - **Hold:** no pilot launch until the ED head confirms that H01 test job 3051868 passed.
+
+## 2026-12-03: NOTS SSH stop and ED wind-down (11:00 CT)
+
+- NOTS refused SSH (ED, URGENT). The one background loop (squeue poll on 3051821) was stopped; no SSH or scp since.
+- Wind-down: no new jobs or code. **Drafted, not launched:** the 84-task fixed-σ pilot (Gg, G, P2, G5), runner v2 on the H01-patched
+  `code_v2/`, staged on NOTS (`sf_run_v2.R` `9fb7d5b6…dc34c70`, `sf_task_v2.sh` `9ccf1ec0…999be`, `sf_read.R` `a454e69d…fa412`).
+  It stays unlaunched until a new go.
+- **Pending on NOTS:** smoke job 3051821 (indices 0–2: Gg, G, P2, VS n1000 ch0; v1 runner; unpatched kernel; timing evidence only).
+  After the NOTS all-clear: fetch its 3 results and sacct core-h, compare against the 0.445 core-h quote, record them here, and report.
