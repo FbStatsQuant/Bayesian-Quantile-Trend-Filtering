@@ -138,3 +138,28 @@ G1 (a) and (b) are now met. (c), Theory's sign-off, is pending through the ED he
   - **H03 (G1(b) IS proposal):** noted; no action until ED reconciles it with the CW Fable. If it stands: a heavier-tailed or
     defensive-mixture proposal for log λ and a rerun (< 0.1 core-h).
   - A4 and I1 (register §6) are in the same reader: `y` checked when stored; burn-in/retained λ ratio printed when present (v2).
+
+## 2026-12-03: v1 read (job 3051864, reader af169ab with H06–H11; frozen rule): P4 passes 2 of 4 Block A cells -> does NOT meet the rule
+
+Rosters complete and paired in every cell (H07); P4 floor valid, floor share 0 in every chain (H08); G files 24, G5 files 12 (S only).
+H01 scan: max |θ| over traces, bands and means within 4.15 (VS, max|truth| 4) and 1.29 (S, max|truth| 1) in every arm: no outlier.
+
+| Block A cell | MSE P4 / G (pooled) | P4 split-R̂ max (U, λ) | P4 pooled ESS min (U, λ) | Verdict | Failing check |
+|---|---|---|---|---|---|
+| VS n1000 | 0.004151 / 0.003001 = **1.383** | 1.0045 | 2350 | **FAIL** | 1 (MSE) |
+| VS n4000 | 0.001404 / 0.002145 = 0.654 | **1.21** (U 1.206, λ 1.212) | **278** (λ), 332 (U) | **FAIL** | 2 (R̂), 3 (ESS) |
+| S n1000 | 0.001072 / 0.002382 = 0.450 | 1.0042 | 2360 | PASS | – |
+| S n4000 | 0.000525 / 0.002141 = 0.245 | 1.0060 | 1875 | PASS | – |
+
+- G (no verdict) at VS n4000 also fails R̂ (θ max 1.021); its other cells pass R̂ and ESS.
+- **VS n4000 mixing:** λ̃ at the end of burn-in was 8.3e5–9.6e5, but the retained median λ is 5.8e5. λ was still drifting when q froze (q = 45–47).
+  That is the case the HQ VS v2 pilot (longer burn-in, dispersed starts) is built to address. v1 is reported as it stands.
+- MSE ratio with spread (HQ format):
+  - VS n1000 P4/G: seed 1 1.38, seed 2 1.13, seed 3 1.11; mean 1.21, range 1.11–1.38.
+  - VS n4000 P4/G: pooled 0.654; per chain 0.645–0.670 (chain spread only; no seed spread).
+  - S n1000 P4/G: 0.450, 0.098, 0.378; mean 0.309, range 0.098–0.450. P4/G5: 0.481, 0.115, 0.447; mean 0.348.
+  - S n4000 P4/G: pooled 0.245; per chain 0.242–0.251. P4/G5: pooled 0.280; per chain 0.275–0.289.
+- Per cell (P4): λ-MH acceptance VS 0.78–0.79 (n1000), 0.86 (n4000); S 0.93 (n1000), 0.96 (n4000). q VS 40–41 / 45–47, S 12–13 / 15.
+  σ̃ 0.133–0.139. Median K VS 36–37 / 47–49, S 11 / 13. Floor share 0 everywhere.
+- Core-h P4: 6.65 over 24 tasks (n1000 0.10–0.16 per chain; n4000 VS 0.64, S 0.51). G/G5 timing is not in P4's table (NA).
+- Exploratory chain-average coverage P4: VS 0.89 / 0.885, S 0.915 / 0.80 (seeds 2, 3 at S: 1.00); G 0.82–0.99.
