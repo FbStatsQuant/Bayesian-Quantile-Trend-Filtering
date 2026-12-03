@@ -21,6 +21,8 @@ NOTS run folder: `~/BQTF/runs/E-T21-P2-20261203/`. Job-name prefix `bqtf-t21-p2`
 | 3051483 | p2_n1000.slurm | 0,1 | 2 | smoke: G and P2, VS n1000, chain 0 |
 | 3051509 | p2_n1000.slurm | 2-7,16-23,32-47 | 30 | Blocks A + B, n1000 (P8 standing approval) |
 | 3051510 | p2_n4000.slurm | 8-15,24-31 | 16 | Block A, n4000 (P8 standing approval) |
+| 3051674 | p2g5_n1000.slurm | G5 0-3,8-11 | 8 | G5 comparator, S n1000 seeds 1-3 (HQ P8; reported, not gating) |
+| 3051675 | p2g5_n4000.slurm | G5 4-7 | 4 | G5 comparator, S n4000 seed 1 (HQ P8; reported, not gating) |
 
 ## 2026-12-03: smoke result (job 3051483, node bb2u16c1)
 
@@ -44,3 +46,11 @@ NOTS run folder: `~/BQTF/runs/E-T21-P2-20261203/`. Job-name prefix `bqtf-t21-p2`
   selected on VS. The comparator is frozen with the rule (PROTOTYPE1_SPEC §2); HQ confirmation of the S choice is pending.
 - **Reader.** `proto1_read_p2.R` (this folder) is the frozen reader plus one assertion: G and P2 share the truth vector and the
   chain seeds in every case. The rule and its constants are unchanged.
+
+## 2026-12-03: G5 secondary comparator (HQ ruling P8; reported, not gating)
+
+- G5 = Gamma(1, 5e-4) on raw λ (the paper's S constant), otherwise identical to G. The frozen rule still uses G = Gamma(1, 1e-3).
+- `proto1g5_run.R` is a copy of `proto1_run.R` with `proto1g5_tasks()` (the G rows of `proto1_tasks()` with signal S, relabelled G5)
+  and B0["G5"] = 5e-4. Cells, data seeds and chain seeds are those of the paired G and P2 tasks. Output: `out_g5/G5_*.rds`.
+- Scope is **12 tasks, not 16**: S n1000 s1 ch0-3 (4), S n4000 s1 ch0-3 (4), S n1000 s2/s3 ch0-1 (4).
+- Staged as `proto1g5_run_v1.R` (sha256 `3c112645…e41b`) and `p2g5_task.sh` (`f29ecb4c…3a4f`). No smoke test (only the constant changes).
