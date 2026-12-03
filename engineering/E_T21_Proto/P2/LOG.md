@@ -54,3 +54,14 @@ NOTS run folder: `~/BQTF/runs/E-T21-P2-20261203/`. Job-name prefix `bqtf-t21-p2`
   and B0["G5"] = 5e-4. Cells, data seeds and chain seeds are those of the paired G and P2 tasks. Output: `out_g5/G5_*.rds`.
 - Scope is **12 tasks, not 16**: S n1000 s1 ch0-3 (4), S n4000 s1 ch0-3 (4), S n1000 s2/s3 ch0-1 (4).
 - Staged as `proto1g5_run_v1.R` (sha256 `3c112645…e41b`) and `p2g5_task.sh` (`f29ecb4c…3a4f`). No smoke test (only the constant changes).
+
+## Adviser findings: lead decisions (alignment register df42734, via the ED head)
+
+| Item | Decision | Reason |
+|---|---|---|
+| P2 arm aligned (a0 = b0 = 1, κ = 1e-4 asserted, prior_scale none, δ frozen, sampler 9f2476f) | No change | No MISALIGNMENT found |
+| R2 units lines | Adopted (section above) | A condition of the accepted type-1 gap (Q5, D4) |
+| R13 G definition | Adopted (section above) | It makes the comparator explicit; HQ confirmation of S at 1e-3 is pending, and G5 was added by HQ (P8) |
+| Report every cell as found (VS n1000 per-chain ratio ≈ 1.13 heads-up) | Adopted | The rule is frozen; no constant changes |
+| Report n_sigma_guard per cell | Adopted | The reader already prints it |
+| Optional: reader asserts identical truth and chain seeds across arms | Adopted in `proto1_read_p2.R` | A cheap guard against mispaired files; the rule is unchanged |
