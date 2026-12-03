@@ -51,6 +51,22 @@ The Engineering head reports to HQ before the lead scales up (E2). HQ approves w
 - P3: (a, α, β) = (1, 1, 1000).
 - P4: v = 1, fixed β = 1. Claim the headline rate only; there are no faster-row claims, so there is no type-2 gap.
 
+## HQ rulings on the alignment register (P8, 12-03; register df42734)
+
+- **R13, the comparator.**
+  - The frozen rule keeps G = Gamma(1, 1e-3) on both designs.
+  - A **secondary, reported, non-gating arm, G5 = Gamma(1, 5e-4)**, the paper's S rate, runs on S only:
+    - n1000 seed 1 with 4 chains, n4000 seed 1 with 4 chains, and n1000 seeds 2–3 with 2 chains each;
+    - the same paired seeds; about 11.5 core-h;
+    - run by lead P2 and read by all three.
+  - Each S cell reports its MSE ratio against both G and G5.
+- **G1 (P4).** The clean v2 powered test and a sampler-level P4 test are approved as one tiny job. Until they pass and TD signs off, P4's numbers are pilot evidence only.
+- **G2 (P3).** The test-14 write-up goes to the TD head for a statement-level check against prop:tlg / merged item 2.
+- **Every cell's reading** adds the MSE ratio with its spread:
+  - at n = 1000, across seeds 1–3 (Block A + B);
+  - at n = 4000, across chains only, labelled as such.
+- **Next spec (after these pilots), from R12.** The final prototype runs use **dispersed chain starts**, so that split-R̂ is meaningful. This is not applied to the current pilots.
+
 ## Slot ledger (Engineering head)
 
 | Time (CT) | Lead | Job | Tasks | Running total |
