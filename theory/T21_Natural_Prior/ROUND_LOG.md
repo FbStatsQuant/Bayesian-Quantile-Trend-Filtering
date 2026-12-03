@@ -274,3 +274,8 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **HQ note, steered into the merge:** k = 0 entries are outside the theorems' scope (k ≥ 1) and are informational only. Felipe confirmed k = 2 as the default working order.
 - **HQ correction:** Felipe confirmed nothing about k. k = 2 is the working order of the designs and the prototypes, as the sources show. The merge was steered: no attribution to Felipe. The k = 0 note stands.
 - **T27 (Felipe, via HQ).** B1 is deprioritised and B2 is on hold, so neither is a next step. The focus is Phase A: convincing Felipe, then Lean, then APPX-1, then prior compliance. O15 is in force. Paper-facing names are "support condition" and "lower-tail condition". PAUSE_STATE is updated. The APPX-1 merge was steered to use the new names.
+- **APPX-1 merge in.** `appendix_design_checks/rounds/R1/merged.{tex,pdf}` (19 pp) and `unification.md`.
+  - No verdict changed. Every number is provenance-tagged [FA]/[F]/[A]/[mg].
+  - Constants are given as functions of σ₀.
+  - Naming follows T27; k = 2 is cited to O16; k = 0 is informational only.
+  - The recompute list is C1–C19. W1–W9 are notes for WD.
