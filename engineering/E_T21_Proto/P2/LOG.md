@@ -72,3 +72,49 @@ NOTS run folder: `~/BQTF/runs/E-T21-P2-20261203/`. Job-name prefix `bqtf-t21-p2`
 | Astra-H H10 (coverage label) | Adopted (mandatory) | Labelled "chain-average (exploratory)"; a pooled interval needs data the v1 files do not keep |
 | Astra-H H11 (ESS per core-h) | Adopted (mandatory) | Printed for U, loglik, λ, σ, θ median and θ p05 |
 | Astra-H H01 (line_core) | Scan only, as the ED head directed | The kernel fix is with HQ/ED. The reader prints max abs θ (41 traced indices, all draws), max abs posterior mean, and max/median of U per cell and arm |
+| CW Fable §6 A4 (store y; assert identical across arms) | Adopted for v2 (runner stores `y`; the v2 reader asserts it) | v1 files do not hold `y`; v1's data identity rests on the same generator call and seed, plus the identical truth check |
+| CW Fable §6 I1, I3, I10 | Adopted (I3 at 60,000 burn-in sweeps at n = 4000, not 20,000) | See VS_PILOT_V2_SPEC.md §8 |
+| CW Fable §6 I2 (starts at multiples of ℓ_n via lambda_init) | Declined | It does not bracket G at n = 4000; 1000ℓ_n is far outside any v1 equilibrium; it gives no θ or σ dispersion. See spec §8 |
+
+## 2026-12-03: v1 read (job 3051834 on a compute node; reader `proto1_read_p2.R` at 9d15e3e, sha256 `519fb0bc…33c9`)
+
+Roster ok: 20 sets, 60 files, chain ids and seeds as specified. All 60 tasks exit 0. Total 21.62 core-h (G 10.51, P2 6.91, G5 4.19).
+
+| Cell | MSE G | MSE P2 | P2/G | R̂ P2 (U, loglik, λ, σ, θ max) | Pooled ESS P2 (U, loglik, λ, θ p05) | Verdict |
+|---|---|---|---|---|---|---|
+| S n1000 | 0.002382 | 0.001218 | 0.511 | 1.0034, 1.0008, 1.0036, 1.0001, 1.0028 | 2469, 10906, 2277, 7254 | **PASS** |
+| S n4000 | 0.002141 | 0.000537 | 0.251 | **1.0118**, 1.0040, **1.0122**, 1.0000, 1.0082 | 1738, 5334, 1511, 5131 | **FAIL** (R̂) |
+| VS n1000 | 0.003001 | 0.003377 | **1.125** | 1.0021, 1.0018, 1.0021, 1.0000, 1.0033 | 2744, 10425, 3071, 6551 | **FAIL** (MSE) |
+| VS n4000 | 0.002145 | 0.001405 | 0.655 | **1.2162**, 1.0025, **1.2470**, 1.0000, **1.0136** | 410, 5943, **299**, 3956 | **FAIL** (R̂, ESS) |
+
+**Decision: P2 passes 1 of 4 Block A cells; P2 does NOT meet the pre-registered rule.**
+
+- **G (no verdict):** R̂ and ESS ok in three cells. At VS n4000, G's R̂ fails on θ max: 1.0210 at index 3600.
+- **Spread, P2/G:**
+  - VS n1000: seeds 1.125 / 1.022 / 1.043; mean 1.064; range 1.022–1.125.
+  - S n1000: seeds 0.511 / 0.114 / 0.402; mean 0.343.
+  - VS n4000: chains 0.640–0.664 (chain spread only).
+  - S n4000: chains 0.242–0.264 (chain spread only).
+- **Spread, P2/G5 (S, reported):**
+  - S n1000: seeds 0.547 / 0.134 / 0.476; mean 0.386.
+  - S n4000: pooled 0.287; chains 0.281–0.299.
+- **G5 MSE:** 0.002227 at S n1000 and 0.001873 at S n4000. G5 is better than G on S at both n.
+- **q, λ̃, σ̃ per cell (G | P2):**
+
+  | Cell | q (G \| P2) | λ̃ (G \| P2) |
+  |---|---|---|
+  | VS n1000 | 51–52 \| 45–46 | 9.9e3 \| 1.46e4 |
+  | VS n4000 | 120–123 \| 48–50 | 4.6e4 \| 4.4e5 (still falling) |
+  | S n1000 | 43 \| 14 | 1.75e4 \| 5.6e5 |
+  | S n4000 | 121–123 \| 16–17 | 4.6e4 \| 2.3e7 |
+
+  σ̃ is 0.137–0.139 everywhere on seed 1 (0.133–0.135 on seeds 2–3).
+- **Floor share, σ-guard and H01 scan:** floor share 0 in every P2 chain, and σ-guard 0 in every chain. The H01 scan found no outlier: max |θ| traced ≤ 4.15 (VS, max |truth| 4.00) and ≤ 1.29 (S, max |truth| 1.00).
+- **Drift:** P2 at VS n4000 is not at equilibrium. Burn-in-to-retained λ ratio is 1.65–1.78, and retained quarter medians fall 20–31% (Q4/Q1 0.69–0.80). Every other arm × cell chain is within about 10% (P2 S n4000 Q4/Q1 0.88–1.14).
+- **Coverage, chain-average (exploratory):** P2 0.928 / 0.887 / 0.912 / 0.800 on VS n1000 / VS n4000 / S n1000 / S n4000; G 0.91–0.96.
+- **Core-h per chain:** G 0.13–0.165 (n1000) and 1.00–1.08 (n4000); P2 0.105–0.16 (n1000) and 0.53–0.68 (n4000); G5 0.13–0.15 (n1000) and 0.77–0.78 (n4000).
+- Full output stays in the NOTS run folder under `read/`. The rds files and the CSV were copied to a PC scratch folder and are not committed.
+
+## 2026-12-03: VS pilot v2 spec (HQ P8)
+
+`VS_PILOT_V2_SPEC.md` and the runner `proto2_run.R` are in this folder. Not launched. The launch waits for the ED head's confirmation and the approved line_core patch (hash placeholder). The reader `proto2_read.R` will be committed before launch.
