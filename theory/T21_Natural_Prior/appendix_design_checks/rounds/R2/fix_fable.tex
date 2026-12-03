@@ -1,0 +1,556 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,float}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+
+\newtheorem{lemma}{Lemma}
+\renewcommand{\thelemma}{D\arabic{lemma}}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[lemma]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pr}{\mathbb{P}}
+\newcommand{\fl}{\underline f}
+\newcommand{\fu}{\overline f}
+\newcommand{\Vb}{\overline V}
+\newcommand{\Vs}{V^*}
+\newcommand{\ts}{\theta^*}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Qs}{Q_*}
+\newcommand{\at}{a_\tau}
+\newcommand{\ct}{c_\tau}
+\newcommand{\dn}{d_n}
+\newcommand{\zt}{z_\tau}
+\newcommand{\PROVED}{\textbf{PROVED}}
+\newcommand{\FALSE}{\textbf{FALSE}}
+\newcommand{\COND}{\textbf{COND}}
+\newcommand{\OPEN}{\textbf{OPEN}}
+\newcommand{\EXI}{\textsc{existing}}
+\newcommand{\NEW}{\textsc{new}}
+\newcommand{\LzS}{$\Lambda3\mathrm S$}
+\newcommand{\Tc}{\textup{(T)}}
+\newcommand{\Mc}{\textup{(M)}}
+\newcommand{\lab}[1]{\par\smallskip\noindent\emph{Label.} #1\par\smallskip}
+\newcommand{\tl}[1]{{\ttfamily\def\_{\textunderscore\allowbreak}#1}}
+\newcommand{\num}{\textit{num.}}
+\newcommand{\sF}{\textsf{[F]}}
+\newcommand{\sA}{\textsf{[A]}}
+\newcommand{\sB}{\textsf{[FA]}}
+\newcommand{\sM}{\textsf{[mg]}}
+\emergencystretch=3em
+
+\begin{document}
+
+\newgeometry{top=0.45in,bottom=0.55in,left=0.6in,right=0.6in}
+\noindent{\large\textbf{T21-APPX-1, Round 1, merged: the T21 noise and truth assumptions on the paper's simulation designs}}
+
+\smallskip
+\noindent{\small Merge of the two blind proposals (Fable, Astra) under OWNER\_RULES T23, by the Fable proposer, 2026-12-03. Sol rated the proposals COMPATIBLE: the same verdict in all $66$ cells. \textbf{PRE-REVIEW}: nothing here is council-checked, and no step is marked as checked. Every number is derived by hand or cited; no interpreter was used. Labels \PROVED\ / \COND\ / \OPEN\ / \FALSE\ are pre-review. A printed grid value is a \emph{numerical estimate}; the label is carried by its analytic admissible bound. \textbf{Tags:} \sB\ derived independently in both proposals; \sF\ single-proposer (Fable); \sA\ single-proposer (Astra); \sM\ a number evaluated by hand in this merge from a proposal's formula (single derivation). \textbf{Round~2 fix copy (Fable):} the round-1 text with the judge's fixes X1 to X20 applied (\tl{rounds/R1/rulings.md}) and nothing else changed; the four fixes that add a proof or formula (X1, X2, X4, X12) are marked ``fix-introduced''.}
+
+\medskip
+\noindent\textbf{Summary sheet.} Designs: $y_i=f(u_i)+\varepsilon_i$, $u_i=i/n$, $f\in\{\mathrm{VS},\mathrm S\}$, Gaussian, mixed-normal or Beta noise, eleven levels $\tau$, working order $k=2$, $n=500$: $2\times3\times11=66$ cells (Section~\ref{sec:spec}). $\zt=\Phi^{-1}(\tau)$, $\at=\min(\tau,1-\tau)$, $\ct=\max(\tau,1-\tau)$, $r=k+1$, $\dn=n^{1/(2r)}$, $p=1+\frac1{2r}$. All four assumptions hold in all $66$ cells (\PROVED, pre-review). The \textbf{primary constants}, as functions of the fixed working scale $\sigma_0$:
+
+\smallskip
+{\footnotesize
+\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}@{}}\toprule
+ & Gaussian, $s(u)=(1+u^2)/4$ & Mixed normal, means $\mp0.2$, variance $0.5$ & Beta$(1,b)$, $b=11-10u$\\\midrule
+A and B, $L=0.1$, original units (Table~\ref{tab:AB}) & $\fl=10\{\Phi(|\zt|+0.2)-\Phi(|\zt|)\}$; $\fu=10\{\Phi(|\zt|)-\Phi(|\zt|-0.4)\}$, $4\varphi(0)$ at the median; exact \sF. Elementary: $\fl=2\varphi(|\zt|+0.4)$, $\fu=4\varphi(0)$ \sA & $\fl=1.356\,\varphi(\zt)\,g_-(m_\tau L)$, $\fu=\min\{\pi^{-1/2},\sqrt2\,\varphi(\zt)\,g_+(m_\tau L)\}$, $m_\tau=\sqrt2|\zt|+1$; bounds \sF. Exact $\fu^*=10\{\Phi(|\zt|)-\Phi(|\zt|-\frac{\sqrt2}{10})\}$, $\pi^{-1/2}$ at the median \sA. Elementary: $\fl=\sqrt2\,\varphi(|\zt|+0.7072)$, $\fu=\pi^{-1/2}$ \sA & $\fl=\min\{1,10\tau\}$ ($\tau\le\frac12$), $10(1-\tau)\{1-(1-\tau)^{\gamma}\}$ ($\tau\ge\frac34$); $\fu$ in Table~\ref{tab:AB}; exact \sF. Elementary: $\fl=\min\{1-\tau,10\tau\}$, $\fu=11$ \sA\\
+Unit-scale form & \multicolumn{3}{>{\raggedright\arraybackslash}p{0.82\textwidth}}{$(L/\sigma_0,\ \sigma_0\fl,\ \sigma_0\fu)$ for every fixed $\sigma_0>0$ (Lemma~\ref{lem:unit}); \PROVED\ \sB.}\\
+$\Vs\le\Vb$, every $n$, $k=2$ (Table~\ref{tab:V}) & $\Vb=7302.2$ (VS), $16\pi^2\le157.92$ (S); the quantile curve adds $0$ \sB & the curve adds at most $1.52$ at the median, $1075$ at all levels (crude) \sF; printed estimate $0.17$ to $1.22$ & the curve adds at most $9.49$ to $45.20$ over the levels (rounded up) \sF\\
+\Tc$(H,t)$, primary (Table~\ref{tab:T}) & $H=1+\sqrt{m_2}/\sigma_0$, $t_n=2(\sqrt{m_2}/\sigma_0)^{p}/\dn$, $m_2=(1+\zt^2)/4$ \sB & same, with $m_2=\frac12+(0.4+|\zt|/\sqrt2)^2$ \sB & $H=\ct/\sigma_0$, $t_n=0$ \sB\\
+\Mc, primary (Table~\ref{tab:M}) & $H_M=2+m_2^{p/2}$, $C_H=2m_2^{p/2}$ \sB & same, with its $m_2$ \sB & $H_M=\ct$, $C_H=0$ \sB\\
+Alternatives kept & \multicolumn{3}{>{\raggedright\arraybackslash}p{0.82\textwidth}}{Sharper levels \sF: Beta $H=\tau(1-\tau)^{1/11}/\sigma_0$; any family $H=(\bar m_\tau+\epsilon)/\sigma_0$, $t_n=v/(\epsilon^2n)$, with $v=(1-\at)^2m_2$ for the two normal families and $v=\frac14\tau^2(1-\tau)^{2/11}$ for Beta, and no level at or below $h_\tau/\sigma_0$ (Proposition~\ref{prop:sharp}). Exact $p$-th moments $K_{\rm G}$, $K_{\rm X}$ in place of $m_2^{p/2}$ \sA.}\\\bottomrule
+\end{tabular}}
+
+\smallskip
+{\footnotesize
+\noindent\textbf{Sol's four conflicts, resolved} (details in the sections named).
+\textbf{(1) $\sigma_0$.} Every constant is a function of $\sigma_0$; no table fixes a value. The sources use three: $\sigma=1$ (the paper's theorem), $\sigma_0=0.15$ (E-21 fixed-scale arms and the design-check script DC1), and $\sigma_{\rm or}(1000)=0.133031$, $\sigma_{\rm or}(4000)=0.132993$ (the SF pilots, one value per size). Fable's ``$0.15$ for the fixed-scale arms of Engineering'' was too broad and Astra's list omitted DC1; Table~\ref{tab:sigma} gives each source and worked values (Section~\ref{sec:sigma0}).
+\textbf{(2) Margin table.} As printed, analytic entries are the four upper suprema of the paper's caption and the Beta lower entry $0.500$ at $\tau=0.05$ \sB, and the Beta lower entries $1.000$ at $\tau=0.25,0.50$ \sF; every other printed entry is a numerical estimate. Table~\ref{tab:AB} gives outward-rounded replacements \sF\ and, beside them, elementary bounds \sA\ that prove A and B without any extremum (Section~\ref{sec:AB}).
+\textbf{(3) Primary forms.} \Tc\ and \Mc: the simple closed forms that both proposals derived (second-moment envelope for the two normal families, $|y_i-\ts_i|\le1$ for Beta). The sharp levels \sF\ and the exact moments \sA\ are alternatives, kept because they change conclusions. Variation: the sharp radius \sF\ is primary, because Astra's derivative-supremum bounds are larger by a factor of $34$ ($\tau=0.05$) to $1.6\times10^4$ ($\tau=0.99$) for the Beta addend and of about $150$ for the mixed-normal addend at the median; the signal bounds differ by at most $3\%$; and $\Vb$ enters the constants squared; Astra's bounds stay as an independent fallback (Sections~\ref{sec:V}, \ref{sec:T}, \ref{sec:M}).
+\textbf{(4) Supplemental orders.} The headline is $k=2$, the order of the paper's designs and of the T21 prototypes and the default working order (OWNER\_RULES O16). $k=1$ and $k=3$ are in one short section; $k=0$ is \emph{outside the theorems' scope (informational only)}, since the T21 theorems are stated for $k\ge1$ (Section~\ref{sec:orders}).
+
+\noindent\textbf{Notes for WD} are in Section~\ref{sec:WD}; \tl{paper/} is not edited. The recompute list for the council is in Section~\ref{sec:check}.\par}
+\restoregeometry
+
+\tableofcontents
+
+\section{Scope, sources and design specification}\label{sec:spec}
+
+\paragraph{Scope.} This note verifies the hypotheses of T21 that are properties of the noise and of the truth: Assumptions A and B, the class radius $\Vs\le\Vb$, the tail condition \Tc\ (\tl{PHASE\_A\_FINAL.tex}, Definition~3; used only by Theorem~2), and the moment condition \Mc\ of the frozen T-11 text (\tl{cf5d81e}, \tl{WRITEUP.tex:446--452}; used by \tl{cor:A1L}). Conditions on the prior are not properties of a design and are not verified. The data are never assumed to follow the working likelihood: every probability and expectation is under the true law of $y$, and the asymmetric Laplace density enters only as the working likelihood. All statements concern one level $\tau$ at a time; nothing concerns the joint posterior. That a hypothesis holds says nothing about the onset $n_0$ of a theorem (T-11, \tl{WRITEUP.tex:1140}).
+
+\paragraph{Names.} This document is paper-facing and uses the names of the naming decision (\tl{hq/T21\_menu/FELIPE\_IDEAS\_2026-12-03.md:70--75}). \emph{Theorem~1} assumes the \emph{support condition}: the prior puts no mass below the rate-level penalty $\kappa n^{r-1/2}$. \emph{Theorem~2} assumes the \emph{lower-tail condition}: the prior mass $p_n$ below that level is small enough (\tl{:74}). The condition has two forms. \emph{At level $H$}: $p_ne^{Hn+D_0\dn}=O(1/\dn)$, with $D_0=B_1+4C_DC_1'$ the explicit constant of Phase~A (Definition~2), which depends on the window constants and on the unit-scale margins and radius, hence on $\sigma_0$; it holds for example if $p_n\le e^{-(H+c)n}$ for some $c>0$; Theorem~2 then needs the tail condition \Tc\ on the noise at the same $H$. \emph{In its strong form}: $-\log p_n/n\to\infty$, which is the condition at every level $H$. (Internal names in \tl{PHASE\_A\_FINAL.tex}: Theorems~I and II; $\Lambda3\mathrm H$ for the support condition; $\Lambda3\mathrm S(H)$ and $\Lambda3\mathrm S^\infty$ for the lower-tail condition at level $H$ and in its strong form.) The default working order is $k=2$ (OWNER\_RULES O16); the theorems need $k\ge1$.
+
+\paragraph{What already exists.} A and B and $\Vs\le\Vb$ at $k=2$: \tl{appendix\_assumptions.tex} in \tl{paper/sections/} (Tables \tl{tab:ass:margins}, \tl{tab:ass:tv}) and the design table of T-11 (\tl{WRITEUP.tex:1096--1107}), which says that admissible constants exist analytically and that the tabulated values are grid estimates; \tl{theory/T07\_Bayes\_Thm3/TABLE7\_MARGINS\_FIX.md} corrected four cells. \Mc: one sentence, ``the paper's simulation designs have all moments, so they satisfy (M)'' (\tl{WRITEUP.tex:121}; also \tl{:820}, \tl{:1101}, \tl{:1140}), with no constants. \Tc: not written for the designs. Those items are \EXI\ and keep their labels. \NEW\ here: certified constants for A and B, a radius valid for every $n$, and the constants of \Tc\ and \Mc.
+
+\begin{table}[H]
+\caption{The design specification, with sources (commit \tl{5a13ca0} and later; T-11 at \tl{cf5d81e}). Both proposals read the same designs from different copies of the generator \sB.}\label{tab:spec}
+\smallskip
+{\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}@{}}\toprule
+Item & Specification & Source\\\midrule
+Grid and $n$ & $u_i=i/n$, $i=1,\dots,n$: $u_i\in(0,1]$, $u_n=1$; $u=0$ is a limit point only. $n=500$ in the two studies; $250$ to $4{,}000$ in the timing study; $16{,}000$ in the variation table & \tl{simulations.tex:7}; \tl{scalability.tex:8}; \tl{appendix\_assumptions.tex:61--77}; generator \tl{method/individual/Individual\_Sampler\_PMALA\_Augmented.R:153}\\
+Signals & $f_{\rm VS}(u)=2+\sin(4u-2)+2\exp\{-30(4u-2)^2\}$; $f_{\rm S}(u)=\sin(2\pi u)$ & \tl{simulations.tex:9--12}; generator \tl{:157--158}\\
+Gaussian & $\varepsilon_i\sim N(0,s(u_i)^2)$, $s(u)=(1+u^2)/4\in(\frac14,\frac12]$; $q_\tau(u)=s(u)\zt$ & \tl{simulations.tex:14}; generator \tl{:167}\\
+Mixed normal & $\varepsilon_i\sim u_iN(-0.2,0.5)+(1-u_i)N(0.2,0.5)$, second argument the variance: $\varsigma=\sqrt{0.5}$; the negative-mean component has probability $u_i$; $q_\tau(u)$ solves $F_u(q)=\tau$ & \tl{simulations.tex:14}; generator \tl{:160}\\
+Beta & $\varepsilon_i\sim\mathrm{Beta}(1,b(u_i))$, $b(u)=11-10u\in[1,11)$; $F_u(x)=1-(1-x)^{b}$ on $[0,1]$; $q_\tau(u)=1-(1-\tau)^{1/b(u)}$ & \tl{simulations.tex:14}; generator \tl{:164--165}\\
+Target & $\ts_i=Q_\tau(u_i)=f(u_i)+q_\tau(u_i)$ & \tl{simulations.tex:14}; generator \tl{:170}\\
+Levels & Single-level study: $\tau\in\{0.05,0.25,0.50,0.75,0.95\}$. Joint study: $\{0.90,0.93,0.96,0.97,0.98,0.99\}$, one response per replication shared by the six fits; the crossing check reports the four upper levels. 100 replications & \tl{simulations.tex:19}, \tl{:92}; \tl{appendix\_simulations.tex:80--83}; \tl{Extreme\_Individual/common\_extreme.R:22} (shared response)\\
+Order $k$ & Paper: $k=2$ throughout; $k=2$ is the default working order (OWNER\_RULES O16). T21 pilots: $k=2$ (VS and S, Gaussian, $\tau=0.5$, $n=1000$ and $4000$). Design-check script DC1: $k=2$, side table $k=1,3$. Kernel tests of the code, on synthetic inputs: $k=1$ ($n=7$); and $k=0$ ($n=4$), which is outside the theorems' scope (informational only) & \tl{numerical.tex:2}; \tl{appendix\_simulations.tex:5}; sampler \tl{:83}; \tl{PROTOTYPE1\_SPEC.md:25,34,35}; \tl{SF\_SPEC.md:32,40}; \tl{PILOT\_V2\_SPEC.md:50--63}; \tl{dc1.R:3,14--27}; \tl{ALIGNMENT\_REGISTER.md:140--146}; \tl{P3/TEST14\_RESULT.md:13} ($n=4$)\\
+Scale $\sigma$ & See Table~\ref{tab:sigma} & \\\bottomrule
+\end{tabular}}
+\end{table}
+
+The generator is the same in every copy compared: \tl{method/joint/} (\tl{Joint\_Sampler\_PMALA\_Augmented.R:156--181}); \tl{engineering/E21\_Hier\_Lambda/sampler/} (lines 161--181); the packages under \tl{experiments/interior\_quantiles/} and \tl{experiments/extreme\_quantiles/}. The engineering specifications are under \tl{engineering/E\_T21\_Audit/}, \tl{engineering/E\_T21\_Proto/} (\tl{SF/}, \tl{P2/}) and \tl{engineering/E\_T21\_DesignChecks/}. The simulated air-quality design (\tl{air\_simulation.tex:7}) is not one of the three families and is outside this note.
+
+\subsection{The working scale: which \texorpdfstring{$\sigma_0$}{sigma0} is used where (Sol's conflict 1)}\label{sec:sigma0}
+
+Phase~A fixes one deterministic $\sigma_0>0$ and works with $y/\sigma_0$, $\ts/\sigma_0$ and $\lambda=\sigma_0\lambda_{\rm raw}$. \Mc\ is stated in the original units and has no $\sigma_0$. \emph{Resolution:} every constant below is stated as a function of $\sigma_0$. Table~\ref{tab:sigma} lists the values that the sources use, and evaluates the constants at each for the only cells in which a fixed scale was run: Gaussian noise, $\tau=0.5$, $k=2$.
+
+\begin{table}[H]
+\caption{The scale conventions and the fixed values in the sources; worked constants at the Gaussian median, $k=2$ (from Tables~\ref{tab:AB}, \ref{tab:V}, \ref{tab:T}). $h_\tau/\sigma_0$ is the infimum of the possible levels (not attained) \sF\ (Proposition~\ref{prop:sharp}); here $h_\tau=\varphi(0)/3=0.13298$. The worked rows are \sM.}\label{tab:sigma}
+\smallskip
+{\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.215\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}@{}}\toprule
+Where (source) & $\sigma_0$ & Unit margins $(L,\fl,\fu)$ & $\Vb/\sigma_0$: VS; S & \Tc: $H$; $2J$; $h_\tau/\sigma_0$\\\midrule
+Paper's theorem, ``any fixed $\sigma$'' (\tl{theory.tex:23}, \tl{:56--66}) & $1$ & $(0.1,\,0.792,\,1.596)$ & $7302.2$; $157.92$ & $1.5$; $0.891$; $0.1329$\\
+E-21 fixed-scale arms DET and V-a$'$ (T-11 \tl{WRITEUP.tex:388}, \tl{:1103}, \tl{:1140}); design-check script (\tl{dc1.R:14}) & $0.15$ & $(0.666,\,0.1188,\,0.2394)$ & $48{,}682$; $1052.8$ & $4.334$; $8.15$; $0.8865$\\
+SF pilot, $n=1000$ (\tl{SF\_SPEC.md:62--80}) & $0.133031$ & $(0.751,\,0.1053,\,0.2124)$ & $54{,}892$; $1187.2$ & $4.759$; $9.374$; $0.9996$\\
+SF pilot, $n=4000$ (same) & $0.132993$ & $(0.751,\,0.1053,\,0.2123)$ & $54{,}907$; $1187.5$ & $4.760$; $9.377$; $0.99990$\\
+Paper's fits: $\sigma\sim\mathrm{IG}(0.1,0.1)$; $\lambda\sim\mathrm{Gamma}(1,10^{-3})$ (VS), $\mathrm{Gamma}(1,5\times10^{-4})$ (S), not truncated below (\tl{simulations.tex:19}). Learned-scale pilots: $\sigma\sim\mathrm{IG}(0.1,0.1)$; arm G, $\lambda\sim\mathrm{Gamma}(1,10^{-3})$ on both signals; arm P2, $\mathrm{Gamma}(1,n^{-3})$ truncated to $\lambda\ge\ell_n$ (\tl{PILOT\_V2\_SPEC.md:49--54}; \tl{PROTOTYPE1\_SPEC.md:22}) & learned & \multicolumn{3}{>{\raggedright\arraybackslash}p{0.47\textwidth}}{no $\sigma_0$: A, B and $\Vb$ apply in the original units (Tables~\ref{tab:AB}, \ref{tab:V}); of the two tail conditions only \Mc\ applies (Table~\ref{tab:M})}\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent The SF value is $\sigma_{\rm or}(n)=\varphi(0)\{\frac13+\frac1{8n}+\frac1{24n^2}\}=n^{-1}\sum_i\E\rho_{1/2}(\varepsilon_i)$, the design's mean check loss at the median \sA: $\sigma_{\rm or}(1000)=0.133031$ ($0.1330306$; \tl{SF\_SPEC.md:68} prints $0.133030$, and the runner computes the formula) and $\sigma_{\rm or}(4000)=0.132993$. Each size is its own fixed-scale comparison (\tl{SF\_SPEC.md}: ``no claim is made about a single $\sigma_0$ sequence across $n$''), while the theorems fix one $\sigma_0$ for all $n$. At the pilot's own $n$ the mean of the average check loss in units of $\sigma_{\rm or}(n)$ is exactly $1$. The last column is the limit $h_\tau$ over that fixed scale, $1/\{1+3/(8n)+1/(8n^2)\}$: $0.999625$ and $0.999906$. \emph{What changed against the proposals:} Fable's specification row said ``fixed-scale arms of Engineering: $\sigma_0=0.15$'' and cited DC1 only; Astra gave the SF values and the E-21 value and did not list DC1. Both attributions are correct for their own source; the table carries all three.
+
+\section{Notation, and what has to be uniform}\label{sec:not}
+
+$F_u$ is the distribution function of the noise at design point $u$ and $q=q_\tau(u)$ its $\tau$-quantile. The error at the truth is $Z_i=y_i-\ts_i=\varepsilon_i-q_\tau(u_i)$, which does not involve the signal. Hence A, B, \Tc\ and \Mc\ depend on the noise family and on $\tau$ only, and each row of their tables serves both VS and S; $\Vs$ depends on the signal, the family and $\tau$. The observations form a triangular array. A constant is admissible only if it serves every $n$ and every $i$, so all infima and suprema are over $u\in(0,1]$; the point $u=0$ enters as a limit (Astra works on the closed interval $[0,1]$, which gives the same constants).
+
+For $z\ne0$ the \emph{chord} is $c_u(z)=\{F_u(q_\tau(u)+z)-\tau\}/z\ge0$, and
+\[
+\fl^*=\inf_{u\in(0,1]}\ \inf_{0<|z|\le L}c_u(z),\qquad \fu^*=\sup_{u\in(0,1]}\ \sup_{0<|z|\le L}c_u(z).
+\]
+A and B hold with $(L,\fl,\fu)$ if and only if $0<\fl\le\fl^*$ and $\fu^*\le\fu<\infty$. Throughout, $L=0.1$ in the original units, the value of \tl{tab:ass:margins}. $\varphi$, $\Phi$ are the standard normal density and distribution function, $h=\varphi\circ\Phi^{-1}$, and $\varsigma=\sqrt{0.5}$, $\delta=0.2$, $\eta=\delta/\varsigma=0.282843$ are the scale, the half-separation and the standardized half-separation of the mixture (Astra: $d$, $a$, $\alpha$). $\kappa=-\log(1-\tau)$ in the Beta formulas of Sections~\ref{sec:AB}, \ref{sec:V} and \ref{sec:orders}; $\kappa$ and $\kappa'$ in Sections~\ref{sec:spec}, \ref{sec:V} ($C_1'$) and \ref{sec:sigma}, and in $b(\kappa)$, are the floor and window constants of Phase~A. $k(t)$ in Lemma~\ref{lem:B} is a function, not the order $k$.
+
+\paragraph{Hand values.} $\Phi$ from a five-place table with linear interpolation; $|\zt|=0$, $0.67449$, $1.28155$, $1.47579$, $1.64485$, $1.75069$, $1.88079$, $2.05375$, $2.32635$ at $\at=0.5$, $0.25$, $0.10$, $0.07$, $0.05$, $0.04$, $0.03$, $0.02$, $0.01$; exponentials and logarithms to six places. Certified constants are rounded outward. Entries within $10^{-4}$ of an extremum were recomputed to six or seven digits by the round-1 council and judge: Gaussian $\fu$ at $\tau=0.96$ ($0.483980\le0.484$); the four close daggered cells of Remark~\ref{rem:round}; the Beta $\fl$ cells at $\tau=0.75$, $0.90$, $0.96$, $0.97$ ($0.881017$, $0.514063$, $0.254146$, $0.200041$, each at least the certified entry); mixed-normal $\fu$ at $\tau=0.25/0.75$ ($0.46993\le0.470$) and $\fl$ at $0.05/0.95$ ($0.12503\ge0.125$).
+
+\section{Assumptions A and B}\label{sec:AB}
+
+Two independent arguments prove A and B in all $33$ family-level pairs. Lemma~\ref{lem:elem} (Astra) is elementary and uses no extremum. Lemmas~\ref{lem:G} to \ref{lem:Mx} (Fable) give the exact extrema for the Gaussian and Beta families and tight bounds for the mixture; they are what replaces the printed table.
+
+\begin{lemma}[elementary margins]\label{lem:elem}
+For $L=0.1$, every $u\in[0,1]$ and every $0<|z|\le L$:
+\begin{align*}
+\text{Gaussian:}\quad&2\varphi(|\zt|+4L)\ \le\ c_u(z)\ \le\ 4\varphi(0);\\
+\text{Mixed normal:}\quad&\varsigma^{-1}\varphi\bigl(|\zt|+(2\delta+L)/\varsigma\bigr)\ \le\ c_u(z)\ \le\ \varphi(0)/\varsigma=1/\sqrt\pi;\\
+\text{Beta:}\quad&\min\{1-\tau,\ \tau/L\}\ \le\ c_u(z)\ \le\ 11 .
+\end{align*}
+\end{lemma}
+\begin{proof}
+\emph{Gaussian.} The chord is an average of the density $\varphi(x/s)/s$ between $s\zt$ and $s\zt+z$, where $|x/s|\le|\zt|+4L$ and $2\le1/s\le4$. \emph{Mixed normal.} The component quantiles bracket the mixture quantile, $\varsigma\zt-\delta\le q\le\varsigma\zt+\delta$, by evaluating $F_u$ at the two ends. For $|x-q|\le L$ both standardized arguments $(x\pm\delta)/\varsigma$ are at most $|\zt|+(2\delta+L)/\varsigma$ in absolute value; average the two component density bounds. \emph{Beta.} Extend $F_u$ by constants outside $[0,1]$ and put $w=1-q$. Inside the support the density $b(1-x)^{b-1}$ decreases and is at most $11$. A left chord ending inside the support averages densities at least $bw^{b-1}\ge1-\tau$. A right chord of length $h\le w$ has increment $w^b\{1-(1-h/w)^b\}\ge hw^{b-1}\ge h(1-\tau)$, since $b\ge1$. A chord that crosses the lower or the upper end has slope $\tau/h$ or $(1-\tau)/h$ with $h\le L$. For the upper constant: a chord inside the support is an average of densities, and a chord that crosses an end has slope at most $\tau/q$ or $(1-\tau)/w$, which are density averages over $[0,q]$ and $[q,1]$.
+\end{proof}
+\lab{\PROVED; \sA. The three upper constants are those of the paper (\tl{appendix\_assumptions.tex:30}, \EXI). The values of the lower constants at the eleven levels are in Table~\ref{tab:AB} \sM.}
+
+\begin{lemma}[Gaussian chords: exact]\label{lem:G}
+Let $a=|\zt|$ and $L=0.1$. If $a\ge0.4$,
+\[
+\fl^*=\frac{\Phi(a+2L)-\Phi(a)}{L},\qquad \fu^*=\frac{\Phi(a)-\Phi(a-4L)}{L},
+\]
+the first attained at $u=1$, the second a limit as $u\to0$. If $a=0$, $\fl^*=\{\Phi(2L)-\frac12\}/L$, attained at $u=1$, and $\fu^*=4\varphi(0)$, a limit.
+\end{lemma}
+\begin{proof}
+$c_u(z)=\{\Phi(\zt+z/s)-\Phi(\zt)\}/z$ with $s\in(\frac14,\frac12]$, so $|z|/s\le0.4$. By symmetry take $\zt=-a\le0$. \emph{Case $a\ge0.4$.} The argument stays in $(-\infty,0]$, where $\Phi$ is convex; slopes of a convex function from a fixed point are nondecreasing in the other point, so $c_u(-L)\le c_u(z)\le c_u(L)$. With $t=1/s\in[2,4)$, $c_u(-L)=\{\Phi(-a)-\Phi(-a-Lt)\}/L$ and $c_u(L)=\{\Phi(-a+Lt)-\Phi(-a)\}/L$ both increase with $t$. \emph{Case $a=0$.} $c_u(z)=\{\Phi(|z|/s)-\frac12\}/|z|$ decreases in $|z|$, with limit $\varphi(0)/s$ at $0$ and value $\{\Phi(Lt)-\frac12\}/L$ at $|z|=L$, increasing in $t$.
+\end{proof}
+\lab{\PROVED; \sF. No level of the paper has $0<a<0.4$. The values agree with all $22$ printed Gaussian entries to the printed precision.}
+
+For the Beta family write $\kappa=-\log(1-\tau)$, $\rho_b=(1-\tau)^{1/b}$, $q_b=1-\rho_b$; $q_b$ decreases in $b$ from $q_1=\tau$ to the limit $q_{11}$. Let $k(t)=-\log(1-Le^{t})$ on $0<t<\log(1/L)$ and $\gamma=\min_tk(t)/t$, attained at the unique $t^*$ with $t^*k'(t^*)=k(t^*)$. For $L=0.1$: $t^*\approx0.870$, $\gamma\approx0.31347$, and $\gamma\ge\gamma_0:=0.31342$ is certified in the proof.
+
+\begin{lemma}[Beta chords: exact]\label{lem:B}
+Let $L=0.1$ and $b\ge1$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=1pt]
+\item On $z\in(0,L]$ the chord decreases, from the density $b\rho_b^{\,b-1}$ to $c_b(L)=\{(1-\tau)-(\rho_b-L)_+^{\,b}\}/L$. On $z\in[-\min(q_b,L),0)$ it increases as $z$ decreases. If $q_b<L$, on $z\in[-L,-q_b)$ the chord is $\tau/|z|\in[\tau/L,\tau/q_b)$.
+\item For every $b\ge1$ and every $\tau$: $c_b(L)\ge(1-\tau)\{1-(1-\tau)^{\gamma_0}\}/L$.
+\item If $q_{11}<L$ and $\kappa\le t^*$ ($\tau\le0.58$; the levels $0.05$, $0.25$, $0.50$): $\fl^*=\min\{1,\tau/L\}$, attained; $\fu^*=\tau/q_{11}=\tau/\{1-(1-\tau)^{1/11}\}$, a limit as $u\to0$.
+\item If $q_{11}\ge L$ and $t^*\le\kappa<11t^*$ (the levels $\tau\ge0.75$): $\fl^*=(1-\tau)\{1-(1-\tau)^{\gamma}\}/L$, the value at $b=\kappa/t^*$; and $\fu^*=\max\bigl\{1,\ [(\rho_{11}+L)^{11}-(1-\tau)]/L\bigr\}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Extended by $0$ below the support and by $1$ above it, $F_b$ is concave on $[0,\infty)$ because $b\ge1$; slopes from $q_b$ are nonincreasing in the other point. Below the support the increment is $\tau$.
+
+(b) If $\rho_b\le L$ then $c_b(L)=(1-\tau)/L$. Otherwise $(\rho_b-L)^b=(1-\tau)\exp\{-b\,k(\kappa/b)\}$. The function $k$ is convex. \emph{Certificate for $\gamma_0=0.31342$ (fix-introduced, X12; the form is council claim A5, \sA).} The function $k(t)-\gamma_0t$ is convex on $0<t<\log(1/L)$, with derivative $Le^t/(1-Le^t)-\gamma_0$. The derivative vanishes at the one point with $Le^t=\gamma_0/(1+\gamma_0)$, that is $t=\log\{\gamma_0/(L(1+\gamma_0))\}=\log(2.38629)=0.86974$, which is inside the interval. There $1-Le^t=1/(1+\gamma_0)$, so the minimum is
+\[
+\log(1+\gamma_0)-\gamma_0\log\frac{\gamma_0}{L(1+\gamma_0)}=0.272634-0.272594=4.1\times10^{-5}>0 .
+\]
+Hence $k(t)\ge\gamma_0t$ for every $t$, $\gamma\ge\gamma_0$, and $(\rho_b-L)^b\le(1-\tau)^{1+\gamma_0}$.
+
+(c), (d), lower constant. By (a), $\inf_zc_b(z)=c_b(L)$ if $q_b\ge L$ and $\min\{c_b(L),\tau/L\}$ if $q_b<L$. Let $\omega(b)=-b\,k(\kappa/b)$ where $Le^{\kappa/b}<1$, so $c_b(L)=(1-\tau)(1-e^{\omega(b)})/L$ there; for the other $b$, $c_b(L)=(1-\tau)/L$, which is larger. Then $\omega'(b)=\chi(\kappa/b)$ with $\chi(t)=tk'(t)-k(t)$, $\chi'=tk''>0$, $\chi(0+)<0$ and $\chi\to\infty$: one zero $t^*$, $\omega$ increases for $b<\kappa/t^*$ and decreases after, and $\omega(\kappa/t^*)=-\gamma\kappa$. In (c), $\kappa/t^*\le1$, so $\inf_bc_b(L)=c_1(L)=1$ (the uniform law, $u=1$), and some $b$ has $q_b<L$, so $\tau/L$ is a chord. In (d), $1\le\kappa/t^*<11$ and no $b$ has $q_b<L$.
+
+(c), upper constant. By (a) the largest chord at $b$ is $\tau/q_b$ if $q_b\le L$ and at most $\tau/L$ otherwise; $\tau/q_b$ increases with $b$ and $q_{11}<L$. (d), upper constant. Every $q_b\ge L$, so the largest chord at $b$ is $c_b(-L)=\{(\rho_b+L)^b-(1-\tau)\}/L$, and $(\rho_b+L)^b=(1-\tau)e^{\psi(b)}$ with $\psi(b)=b\log(1+Le^{\kappa/b})$; $\psi'(b)=\tilde\chi(\kappa/b)$ with $\tilde\chi'(t)=-tLe^t/(1+Le^t)^2<0$, so $\psi$ is convex in $b$ and its supremum over $[1,11)$ is at an end. At $b=1$ the chord is $1$.
+\end{proof}
+\lab{\PROVED; \sF, except: the three suprema $\tau/q_{11}$ of (c) are \sB\ and \EXI\ (\tl{TABLE7\_MARGINS\_FIX.md}), and $\fl^*=0.5$ at $\tau=0.05$ is \sB. Parts (c), (d) reproduce $21$ of the $22$ printed Beta entries to the printed precision (nearest rounding for the grid entries; the three analytic suprema are rounded up); the exception is $\fu$ at $\tau=0.96$, where the exact limit is $1.1951$ and the printed entry is $1.19$ (a daggered cell).}
+
+\begin{lemma}[comparison with the Gaussian profile]\label{lem:iso}
+Let $f$ be a positive $C^2$ density on $\R$ with $-\beta\le(\log f)''\le-\alpha$, $0<\alpha\le\beta$, and distribution function $F$. Then $\sqrt\alpha\,h(p)\le f(F^{-1}(p))\le\sqrt\beta\,h(p)$ for every $p\in(0,1)$.
+\end{lemma}
+\begin{proof}
+Let $I(p)=f(F^{-1}(p))$. Then $I'=(\log f)'(F^{-1}(p))$ and $I\,I''=(\log f)''\in[-\beta,-\alpha]$, while $h\,h''=-1$; $I$ and $h$ are positive on $(0,1)$ and vanish at the ends. If $g=I-\sqrt\alpha\,h$ were negative somewhere, at an interior minimum $p_0$ we would have $g''(p_0)\ge0$ and $0<I<\sqrt\alpha\,h$, hence $I''\le-\alpha/I<-\sqrt\alpha/h=(\sqrt\alpha\,h)''$, a contradiction. The upper bound is the same argument at a positive maximum of $I-\sqrt\beta\,h$.
+\end{proof}
+\lab{\PROVED; \sF.}
+
+\begin{lemma}[mixed-normal chords: certified bounds]\label{lem:Mx}
+Let $f_u$ be the density of the mixture, $u\in[0,1]$, $L=0.1$, $m_\tau=\sqrt2\,|\zt|+1$, $g_-(v)=(1-e^{-v})/v$, $g_+(v)=(e^{v}-1)/v$. Then
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=1pt]
+\item $(\log f_u)''\in[-2,-1.84]$ and $|(\log f_u)'(x)|\le2|x|+0.4$;
+\item $\varsigma\zt-\delta\le q_\tau(u)\le\varsigma\zt+\delta$;
+\item $\sqrt{1.84}\,\varphi(\zt)\le f_u(q_\tau(u))\le\sqrt2\,\varphi(\zt)$;
+\item $\fl^*\ge\sqrt{1.84}\,\varphi(\zt)\,g_-(m_\tau L)$ and $\fu^*\le\min\{1/\sqrt\pi,\ \sqrt2\,\varphi(\zt)\,g_+(m_\tau L)\}$; at $\tau=\frac12$, $\fu^*=1/\sqrt\pi$.
+\item \textup{(Fix-introduced, X2; \sA, council claim A1.)} For $0<|z|\le L$,
+\[
+\bigl|\Phi(\zt+\sqrt{1.84}\,z)-\Phi(\zt)\bigr|\ \le\ \bigl|F_u(q_\tau(u)+z)-\tau\bigr|\ \le\ \bigl|\Phi(\zt+\sqrt2\,z)-\Phi(\zt)\bigr|,
+\]
+with equality on the right at $u=1$. Hence, with $a=|\zt|$: $\fu^*=\{\Phi(a)-\Phi(a-\sqrt2L)\}/L$ for $a\ge\sqrt2L$ (every non-median level), attained at $u=1$, $|z|=L$; $\fu^*=1/\sqrt\pi$ at the median; and $\fl^*\ge\{\Phi(a+\sqrt{1.84}L)-\Phi(a)\}/L$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) $f_u(x)\propto e^{-x^2}\{ue^{-cx}+(1-u)e^{cx}\}$ with $c=\delta/\varsigma^2=0.4$, so $(\log f_u)'=-2x+c\,w(x)$ with $|w|\le1$ and $(\log f_u)''=-2+c^2(1-w^2)$. (b) As in Lemma~\ref{lem:elem}. (c) Lemma~\ref{lem:iso} with $\alpha=1.84$, $\beta=2$, $p=\tau$. (d) For $|x|\le L$, $|q+x|\le\varsigma|\zt|+\delta+L$, so $|(\log f_u)'|\le m_\tau$ on $[q-L,q+L]$ and $f_u(q)e^{-m_\tau|x|}\le f_u(q+x)\le f_u(q)e^{m_\tau|x|}$; the chord is an average of $f_u(q+x)$, and the averages of $e^{\mp m|x|}$ over $[0,z]$ are $g_\mp(m|z|)$. Also $f_u\le1/\sqrt\pi$, with equality at the median of the single component at $u=1$.
+
+(e) \emph{(Fix-introduced, X2.)} Let $T_u=\Phi^{-1}\circ F_u$. Then $T_u(q)=\zt$ and $T_u'(x)=f_u(x)/h(F_u(x))$, which lies in $[\sqrt{1.84},\sqrt2]$ for every $x$, by Lemma~\ref{lem:iso} at $p=F_u(x)$ with the constants of (a). So $T_u(q+z)$ lies between $\zt+\sqrt{1.84}\,z$ and $\zt+\sqrt2\,z$, and applying the increasing function $\Phi$ gives the two inequalities, for either sign of $z$. At $u=1$ the law is $N(-\delta,\varsigma^2)$, so $T_1(x)=\sqrt2(x+\delta)$ and $T_1'\equiv\sqrt2$: equality on the right; and $u=1$ is a design point for every $n$. For the extrema take $\zt=-a\le0$ by symmetry, and let $c$ be $\sqrt{1.84}$ or $\sqrt2$. Since $\varphi(-a+x)\ge\varphi(-a-x)$ for $x\ge0$, $\Phi(-a+cz)-\Phi(-a)\ge\Phi(-a)-\Phi(-a-cz)$ for $z>0$: at equal $|z|$ the comparison chord toward the mode is the larger one. $\Phi$ is convex on $(-\infty,0]$, so its slope from the point $-a$ is nondecreasing in the other point there. \emph{Lower constant} ($c=\sqrt{1.84}$): the comparison chords away from the mode decrease as $|z|$ grows, so the smallest is at $z=-L$, $\{\Phi(-a)-\Phi(-a-cL)\}/L=\{\Phi(a+cL)-\Phi(a)\}/L$. \emph{Upper constant} ($c=\sqrt2$): if $a\ge\sqrt2L$ the comparison chords toward the mode stay in the convex part and increase with $z$, so the largest is at $z=L$, $\{\Phi(-a+\sqrt2L)-\Phi(-a)\}/L=\{\Phi(a)-\Phi(a-\sqrt2L)\}/L$, and it is a chord of $F_1$. If $a=0$ the comparison chord $\{\Phi(\sqrt2|z|)-\frac12\}/|z|$ decreases in $|z|$, because $\Phi$ is concave on $[0,\infty)$, with limit $\sqrt2\,\varphi(0)=1/\sqrt\pi$ as $z\to0$.
+\end{proof}
+\lab{Parts (a) to (d): \PROVED; \sF, except (b) and $\fu^*=1/\sqrt\pi$ at the median, which are \sB. Part (d) gives bounds, not exact values. Each is on the admissible side of the printed estimate and within $7\%$ of it before rounding. One exact check \sF: at $\tau=\frac12$, $u=\frac12$, $|z|=L$ the chord is $\{\Phi(0.42426)-\Phi(0.14142)\}/(2L)=0.5404$, the printed $0.540$. Part (e): \PROVED, pre-review; fix-introduced (X2); \sA, council claim A1. It gives the exact upper constant at every level, $\fu^*=10\{\Phi(a)-\Phi(a-\sqrt2/10)\}$ at the non-median levels and $1/\sqrt\pi$ at the median, and a lower bound that is sharper than (d). Table~\ref{tab:AB} uses (e); (d) stays as a proved, looser bound.}
+
+\begin{table}[H]
+\caption{A and B at $L=0.1$, original units; each row serves VS and S. For each family: \emph{el.}, the elementary lower constant of Lemma~\ref{lem:elem} (formula \sA, value \sM, rounded down); then the certified $\fl$ (rounded down) and $\fu$ (rounded up) of Lemmas~\ref{lem:G}, \ref{lem:B}, \ref{lem:Mx} \sF, each followed in parentheses by the entry printed in \tl{tab:ass:margins}. Elementary upper constants: $4\varphi(0)\le1.596$, $1/\sqrt\pi\le0.5642$, $11$. Marks on printed entries: $^a$ analytic as printed (an exact extremum, rounded outward); $^\dagger$ (Gaussian and Beta columns, and the mixed-normal $\fu$ column) the printed entry is on the non-admissible side of this note's hand value of the exact extremum, that is a printed $\fl$ above $\fl^*$ or a printed $\fu$ below $\fu^*$; unmarked: numerical estimate, not on the non-admissible side of a hand value. For mixed normal the exact $\fu^*$ is available and the exact $\fl^*$ is not: the mixed-normal entries are those of Lemma~\ref{lem:Mx}(e) \sA\ (fix-introduced, X2). There are $23$ daggers in all. Label of every certified entry: \PROVED, pre-review.}\label{tab:AB}
+\smallskip
+\centering{\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l@{\ \ }lll@{\quad}lll@{\quad}lll@{}}\toprule
+ & \multicolumn{3}{c}{Gaussian} & \multicolumn{3}{c}{Beta} & \multicolumn{3}{c}{Mixed normal}\\
+$\tau$ & el. & $\fl$ & $\fu$ & el. & $\fl$ & $\fu$ & el. & $\fl$ & $\fu$\\\midrule
+$.05$ & $.098$ & $.174$ ($.175^\dagger$) & $.566$ ($.566$) & $.50$ & $.500$ ($.500^a$) & $10.75$ ($10.75^a$) & $.035$ & $.125$ ($.125$) & $.164$ ($.164$)\\
+$.25$ & $.447$ & $.590$ ($.591^\dagger$) & $1.419$ ($1.419$) & $.75$ & $1.000$ ($1.000^a$) & $9.69$ ($9.69^a$) & $.217$ & $.410$ ($.411$) & $.470$ ($.470$)\\
+$.50$ & $.736$ & $.792$ ($.793^\dagger$) & $1.596$ ($1.596$) & $.50$ & $1.000$ ($1.000^a$) & $8.19$ ($8.19^a$) & $.439$ & $.539$ ($.540$) & $.565$ ($.565^a$)\\
+$.75$ & $.447$ & $.590$ ($.591^\dagger$) & $1.419$ ($1.419$) & $.25$ & $.881$ ($.881$) & $5.66$ ($5.65^\dagger$) & $.217$ & $.410$ ($.411$) & $.470$ ($.470$)\\
+$.95$ & $.098$ & $.174$ ($.175^\dagger$) & $.566$ ($.566$) & $.05$ & $.304$ ($.305^\dagger$) & $1.45$ ($1.44^\dagger$) & $.035$ & $.125$ ($.125$) & $.164$ ($.164$)\\\midrule
+$.90$ & $.194$ & $.307$ ($.308^\dagger$) & $.891$ ($.890^\dagger$) & $.10$ & $.514$ ($.514$) & $2.60$ ($2.59^\dagger$) & $.078$ & $.217$ ($.218$) & $.272$ ($.271^\dagger$)\\
+$.93$ & $.137$ & $.231$ ($.231$) & $.711$ ($.710^\dagger$) & $.07$ & $.395$ ($.396^\dagger$) & $1.92$ ($1.92$) & $.052$ & $.164$ ($.165$) & $.211$ ($.210^\dagger$)\\
+$.96$ & $.078$ & $.144$ ($.145^\dagger$) & $.484$ ($.484$) & $.04$ & $.254$ ($.254$) & $1.20$ ($1.19^\dagger$) & $.027$ & $.103$ ($.104$) & $.138$ ($.138$)\\
+$.97$ & $.059$ & $.112$ ($.113^\dagger$) & $.394$ ($.393^\dagger$) & $.03$ & $.200$ ($.200$) & $1.00$ ($1.00$) & $.019$ & $.081$ ($.081$) & $.110$ ($.110$)\\
+$.98$ & $.039$ & $.078$ ($.079^\dagger$) & $.291$ ($.291$) & $.02$ & $.141$ ($.141$) & $1.00$ ($1.00$) & $.012$ & $.057$ ($.057$) & $.080$ ($.079^\dagger$)\\
+$.99$ & $.019$ & $.042$ ($.042$) & $.171$ ($.170^\dagger$) & $.01$ & $.076$ ($.076$) & $1.00$ ($1.00$) & $.005$ & $.030$ ($.031$) & $.045$ ($.044^\dagger$)\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{The exact values behind the certified entries} \sF. \emph{Gaussian}, as $(\fl^*,\fu^*)$ at $\at=0.5$, $0.25$, $0.10$, $0.07$, $0.05$, $0.04$, $0.03$, $0.02$, $0.01$: $(0.7926,1.5958)$, $(0.5907,1.4185)$, $(0.3077,0.8901)$, $(0.2311,0.7101)$, $(0.1747,0.5659)$, $(0.1445,0.4840)$, $(0.1127,0.3933)$, $(0.0789,0.2909)$ and $(0.0424,0.1703)$. \emph{Beta:} $\fu^*=10.7477$, $9.6847$, $8.1875$ at $\tau=0.05$, $0.25$, $0.50$; $5.6515$, $2.5924$, $1.9166$, $1.4424$, $1.1951$ at $\tau=0.75$, $0.90$, $0.93$, $0.95$, $0.96$; $1$ at $\tau\ge0.97$. $\fl^*=0.5$, $1$, $1$ at $\tau\le0.5$; with $\gamma=0.31347$: $0.8811$, $0.5141$, $0.3959$, $0.3045$, $0.2542$, $0.2001$, $0.1413$, $0.0764$ at $\tau=0.75$, $0.90$, $0.93$, $0.95$, $0.96$, $0.97$, $0.98$, $0.99$; the table uses $\gamma_0=0.31342$, which gives the bounds $0.881017$, $0.514063$, $0.395821$, $0.304475$, $0.254146$, $0.200041$, $0.141313$, $0.076387$ at the same levels (fix-introduced, X12; the judge's hand values). \emph{Mixed normal} (Lemma~\ref{lem:Mx}(e) \sA; fix-introduced, X2; the judge's hand values), in the same order of $\at$ as the Gaussian list: exact $\fu^*=0.56419$, $0.46993$, $0.27116$, $0.21041$, $0.16364$, $0.13779$, $0.10985$, $0.07917$, $0.04447$; lower bounds $0.539499$, $0.410691$, $0.217875$, $0.164578$, $0.125030$, $0.103750$, $0.081230$, $0.057160$, $0.030916$. The looser bounds of Lemma~\ref{lem:Mx}(d), which the table no longer uses, come from $\varphi(\zt)=0.39894$, $0.31778$, $0.17550$, $0.13427$, $0.10314$, $0.08617$, $0.06804$, $0.04842$, $0.02665$ and $m_\tau L=0.1000$, $0.1954$, $0.2812$, $0.3087$, $0.3326$, $0.3476$, $0.3660$, $0.3904$, $0.4290$, in the same order of $\at$.
+
+\begin{remark}[the printed table: which entries are analytic, and the replacements; Sol's conflict 2]\label{rem:round}
+\emph{As printed.} The caption of \tl{tab:ass:margins} names four analytic entries: $\fu$ for Beta noise at $\tau\le0.50$ and for mixed-normal noise at $\tau=0.50$, each a supremum rounded up. Both proposals prove these four \sB. Both also prove that the Beta entry $\fl=0.500$ at $\tau=0.05$ is the exact infimum \sB. Lemma~\ref{lem:B}(c) adds that the Beta entries $\fl=1.000$ at $\tau=0.25,0.50$ are exact \sF. Every other printed entry is a numerical estimate: the extremum over a grid of $2{,}000$ values of $u$, rounded to the nearest digit. The printed mixed-normal $0.565$ is $1/\sqrt\pi=0.56419$ rounded up and stays; Fable's proposal showed it as $0.5642$, the same number to one more digit.
+
+\emph{What the closed forms add} \sF. For the Gaussian and Beta families the printed estimates coincide with the closed forms of Lemmas~\ref{lem:G} and \ref{lem:B} to the printed precision, with the one exception named in the label of Lemma~\ref{lem:B}, so those columns can be stated as analytic once the council has recomputed them. Nearest rounding puts an estimate on the non-admissible side about half of the time (a printed $\fl$ above $\fl^*$, or a printed $\fu$ below $\fu^*$; the grid also stops short of the limit $u\to0$). The daggers of Table~\ref{tab:AB} mark every Gaussian or Beta cell whose printed entry is on the non-admissible side of this note's hand value of the exact extremum; the gap is always below one printed unit. In four daggered cells the gap is at most $0.00014$; the council recomputed them to six digits and all four stand: Gaussian $\fl$ at $\tau=0.98$ ($0.078940<0.079$), Gaussian $\fu$ at $0.90$ ($0.890097>0.890$) and at $0.93$ ($0.710104>0.710$), Beta $\fl$ at $0.93$ ($0.39586<0.396$). ``The printed table is a table of admissible constants'' is \FALSE\ for the daggered cells; as a finding this is \EXI\ (\tl{TABLE7\_MARGINS\_FIX.md} predicted it for the cells it did not verify). Astra's proposal makes no claim that those decimals are admissible, so there is no disagreement on substance.
+
+\emph{The replacements.} The certified entries of Table~\ref{tab:AB}: for a daggered cell the last digit moves by one; for a Gaussian or Beta cell without a dagger the certified entry is the printed one. For mixed-normal noise (Lemma~\ref{lem:Mx}(e)): four printed $\fu$ entries are on the non-admissible side and are replaced ($\tau=0.90$, $0.93$, $0.98$, $0.99$); the printed $\fl$ at $\tau=0.05/0.95$, $0.97$, $0.98$ are admissible; the admissible side of the printed $\fl$ at $\tau=0.25/0.75$, $0.50$, $0.90$, $0.93$, $0.96$, $0.99$ stays \OPEN\ (it needs an enclosure, which is compute), and the certified bounds of Lemma~\ref{lem:Mx} stand beside them. A and B themselves hold in all $33$ pairs by Lemma~\ref{lem:elem} alone.
+\end{remark}
+
+\begin{lemma}[unit-scale margins]\label{lem:unit}
+If A and B hold for $y$ with $(L,\fl,\fu)$, then for every $\sigma_0>0$ they hold for $y/\sigma_0$, with truth $\ts/\sigma_0$, with $(L/\sigma_0,\ \sigma_0\fl,\ \sigma_0\fu)$, and conversely.
+\end{lemma}
+\begin{proof}
+The distribution function of $y_i/\sigma_0$ is $F_i(\sigma_0\,\cdot)$, so the unit chord at displacement $z$ is $\sigma_0c_u(\sigma_0z)$, and $|\sigma_0z|\le L$ if and only if $|z|\le L/\sigma_0$.
+\end{proof}
+\lab{\PROVED; \sB; \EXI\ as a statement (Phase~A, Section~1). Worked values: Table~\ref{tab:sigma}.}
+
+\section{The truth: \texorpdfstring{$\Vs\le\Vb$}{V* <= Vbar}}\label{sec:V}
+
+The headline order is $k=2$: the order of the paper's designs and of the T21 prototypes (Table~\ref{tab:spec}), and the default working order (OWNER\_RULES O16). \tl{tab:ass:tv} covers it at $n=500$ and $16{,}000$, numerically. This section gives a radius for every $n$ in all $66$ cells. Other orders are in Section~\ref{sec:orders}.
+
+\begin{lemma}[a bound for every $n$]\label{lem:V}
+Let $r=k+1\ge1$ and $Q\in C^{r}[0,1]$, $\ts_i=Q(i/n)$. Then for every $n>r$
+\[
+\Vs=n^{r-1}\|D^{(r)}\ts\|_1\ \le\ \int_0^1|Q^{(r)}(x)|\,dx,
+\]
+and $\Vs$ tends to the right side as $n\to\infty$. If $Q=f+q$, the right side is at most $\int_0^1|f^{(r)}|+\int_0^1|q^{(r)}|$. In the unit-scale coordinates the radius is divided by $\sigma_0$.
+\end{lemma}
+\begin{proof}
+\emph{First proof} \sF. With $h=1/n$, $(D^{(r)}\ts)_j=h^{r}\int_0^rQ^{(r)}(u_j+ht)M_r(t)\,dt$ with $M_r\ge0$ the cardinal B-spline of order $r$ (the Peano kernel). Summing absolute values, $\sum_j|(D^{(r)}\ts)_j|\le h^{r-1}\int_{1/n}^1|Q^{(r)}(x)|\sum_jM_r((x-u_j)/h)\,dx$, and the integer translates of $M_r$ sum to one. \emph{Second proof} \sA. The $r$-th forward difference is the integral of $Q^{(r)}(ih+t_1+\dots+t_r)$ over $[0,h]^r$. Take absolute values and fix the first $r-1$ offsets: the intervals swept by the last offset as $i$ varies have disjoint interiors and lie in $[0,1]$. Integrate.
+\end{proof}
+\lab{\PROVED; \sB\ (two different proofs of the same inequality). The limit is in the paper (\tl{appendix\_assumptions.tex:59}; \tl{theory.tex:21} says that $\Vs$ remains bounded); the inequality for every $n$ is what ``$\Vs\le\Vb$ for all $n$'' needs.}
+
+\paragraph{The signals at $r=3$.} $\int_0^1|f_{\rm S}'''|=(2\pi)^3\cdot2/\pi=16\pi^2=157.914$ \sB. For VS write $x=4u-2$, $f_{\rm VS}=2+\sin x+2\psi(x)$, $\psi(x)=e^{-30x^2}$. Then $\int_0^1|f_{\rm VS}'''|\le16\{\int_{-2}^{2}|\cos x|\,dx+2\,\mathrm{TV}(\psi'')\}$. The bump term is $32\,\mathrm{TV}(\psi'')=32\cdot60\,(2+8e^{-3/2})=7267.28$; Astra's $8c+32c\,e^{-3/2}$ with $c=480$ is the same number \sB. The sine term is $16\cdot2(2-\sin2)=34.90$ in Fable's proposal (the exact integral) and $4^3=64$ in Astra's (a supremum bound). Primary: $\int_0^1|f_{\rm VS}'''|\le7302.2$ \sF; Astra's $7331.3$ is the fallback \sA, \sM. The same decomposition gives the lower bound $7232.3$ \sF; the printed $7282.8$ at $n=16{,}000$ (a numerical estimate) lies between. T-11 has the value ``$\approx7.3\times10^3$'' (\tl{WRITEUP.tex:1136}, \EXI).
+
+\paragraph{The quantile curves at $r=3$.} \emph{Gaussian} \sB: $q_\tau(u)=\zt(1+u^2)/4$ is quadratic, so $q'''=0$ and $D^{(3)}$ annihilates it exactly: the truth's variation is that of $f$ at every level and every $n$. \emph{Beta.} With $w=1/b$ and $dw/du=10w^2$,
+\[
+q'''=1000\kappa\,w^4(6-6\kappa w+\kappa^2w^2)e^{-\kappa w}\qquad\sB,
+\]
+(Astra reaches the same expression through $q=1-e^{\eta}$, $\eta=-\kappa/b$). \emph{Primary} \sF: $q''=100\kappa\,A(w)$ with $A(w)=w^3(2-\kappa w)e^{-\kappa w}$, increasing for $\kappa w\le3-\sqrt3$ and decreasing up to $3+\sqrt3>\kappa$, so
+\[
+c_{\rm B}(\tau):=\int_0^1|q_\tau'''|=\begin{cases}100\kappa\{A(1)-A(\tfrac1{11})\},&\kappa\le3-\sqrt3\ (\tau\le0.71),\\[2pt]
+100\kappa\{2A(w_1)-A(\tfrac1{11})-A(1)\},\ \ w_1=(3-\sqrt3)/\kappa,&\text{otherwise},\end{cases}
+\]
+with $A(1)=(2-\kappa)(1-\tau)$, $A(\frac1{11})=(2-\kappa/11)(1-\tau)^{1/11}/1331$, $A(w_1)=0.419936/\kappa^3$. \emph{Fallback} \sA: $\sup|q'''|\le6000\kappa+6000\kappa^2+1000\kappa^3$, which is $323.7$ at $\tau=0.05$, $7374.7$ at the median and $2.6\times10^5$ at $\tau=0.99$ \sM. \emph{Mixed normal.} $q_\tau$ solves $F(q,u)=\tau$ with $F$ real-analytic and $\partial_qF=f_u>0$, so $q_\tau\in C^\infty[0,1]$ and every $\int_0^1|q_\tau^{(r)}|$ is finite \sB.
+
+\begin{lemma}[mixed normal, $r=3$: a crude explicit bound]\label{lem:q3}
+Let $\xi_{\max}=|\zt|+\eta$, $E=e^{2\eta\xi_{\max}}$ and
+\[
+R_1=2\eta\,e^{\eta^2/2}E,\ \ R_2=E-1,\ \ R_3=\xi_{\max}(E-1)+\eta(E+1),\ \ \Gamma_1=\xi_{\max}+\eta,\ \ \Gamma_2=\max\{1,\Gamma_1^2-1\}.
+\]
+Then $c_{\rm M}(\tau):=\varsigma\,\bigl(6R_1R_2^2+9R_1^2R_2\Gamma_1+3R_1^2R_3+3R_1^3\Gamma_1^2+R_1^3\Gamma_2\bigr)\ \ge\ \int_0^1|q_\tau'''(u)|\,du$.
+\end{lemma}
+\begin{proof}
+Let $\xi=q/\varsigma$, $\varphi_1=\varphi(\xi+\eta)$, $\varphi_2=\varphi(\xi-\eta)$, $D=\Phi(\xi+\eta)-\Phi(\xi-\eta)$, $g=u\varphi_1+(1-u)\varphi_2$. The curve solves $\Phi(\xi-\eta)+uD(\xi)=\tau$, so $\xi'=-D/g$. With $\rho_1=D/g$, $\rho_2=D'/g$, $\rho_3=D''/g$, $\gamma_1=\partial_\xi g/g$, $\gamma_2=\partial_\xi^2g/g$,
+\[
+\xi''=2\rho_1\rho_2-\rho_1^2\gamma_1,\qquad
+\xi'''=-6\rho_1\rho_2^2+9\rho_1^2\rho_2\gamma_1-3\rho_1^2\rho_3-3\rho_1^3\gamma_1^2+\rho_1^3\gamma_2 .
+\]
+On the curve $|\xi|\le\xi_{\max}$. Since $\varphi(\xi\pm\eta)=\varphi(\xi)e^{-\eta^2/2}e^{\mp\eta\xi}$, $g\ge\min(\varphi_1,\varphi_2)\ge\varphi(\xi)e^{-\eta^2/2}e^{-\eta|\xi|}$ and $D\le2\eta\,\varphi(\xi)e^{\eta|\xi|}$: $\rho_1\le R_1$; $|\rho_2|=|\varphi_1-\varphi_2|/g\le R_2$; $D''=-\xi(\varphi_1-\varphi_2)-\eta(\varphi_1+\varphi_2)$ gives $|\rho_3|\le R_3$; $\gamma_1$, $\gamma_2$ are averages of $-(\xi\pm\eta)$ and $(\xi\pm\eta)^2-1$. Finally $q'''=\varsigma\xi'''$.
+\end{proof}
+\lab{\PROVED; \sF; crude. $c_{\rm M}\le1.52$ at the median, $\le15.4$ at $\tau=0.25,0.75$, $\le217$ at $\tau=0.05,0.95$, $\le1075$ at $\tau=0.99$, increasing in $|\zt|$. \emph{Fallback} \sA: Astra differentiates the same implicit equation, $F_xq'''=-3(F_{ux}+F_{xx}q')q''-3F_{uxx}(q')^2-F_{xxx}(q')^3$, with $F(u,x)=F_u(x)$. Put $P=\varphi(0)$, $T=|\zt|+2\eta$, $h_*=\varphi(T)/\varsigma$ and
+\[
+\tilde D=2P/\varsigma,\qquad \tilde C=TP/\varsigma^2,\qquad \tilde G=2TP/\varsigma^2,\qquad \tilde E=(1+T^2)P/\varsigma^3,
+\]
+which bound $|F_{ux}|$, $|F_{xx}|$, $|F_{uxx}|$, $|F_{xxx}|$ at $x=q_\tau(u)$; also $F_x\ge h_*$ there, $|\partial_uF|\le1$ and $F_{uu}=0$. This gives the recursion $\tilde m_1=1/h_*$, $\tilde m_2=(2\tilde D\tilde m_1+\tilde C\tilde m_1^2)/h_*$, $\tilde m_3=\{3(\tilde D+\tilde C\tilde m_1)\tilde m_2+3\tilde G\tilde m_1^2+\tilde E\tilde m_1^3\}/h_*$ for bounds on $|q'|$, $|q''|$, $|q'''|$; at the median $h_*=0.480771$, $\tilde m_1=2.07999$, $\tilde m_2=13.8252$, $\tilde m_3=230.58\le230.6$ \sM. The two derivations of the third derivative are independent; the two bounds differ because Lemma~\ref{lem:q3} bounds $|q'|$ by the ratio $D/g$ and Astra by $1/h_*$. The printed estimate of the same quantity is $0.17$ to $1.22$ (\tl{appendix\_assumptions.tex:79}, \num): both certified bounds lose orders of magnitude at the extreme levels, where the terms nearly cancel. A sharp certified value is \OPEN\ (compute).}
+
+\begin{table}[H]
+\caption{$\Vs\le\Vb$ at $k=2$, original units: certified radius valid for every $n>3$ (Lemma~\ref{lem:V}); divide by $\sigma_0$ for the unit-scale radius. The addends by level: Beta $c_{\rm B}(\tau)\le9.49$, $36.91$, $45.20$, $22.27$, $23.98$ at $\tau=0.05$, $0.25$, $0.50$, $0.75$, $0.95$ and $c_{\rm B}(\tau)\le22.56$, $23.88$, $23.50$, $22.36$, $20.11$, $15.60$ at $\tau=0.90$, $0.93$, $0.96$, $0.97$, $0.98$, $0.99$ (rounded up) \sF; mixed normal $c_{\rm M}(\tau)$ of Lemma~\ref{lem:q3} \sF. Printed values: \tl{tab:ass:tv}, numerical estimates (ranges over the eleven levels).}\label{tab:V}
+\smallskip
+{\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}@{}}\toprule
+Cell & Certified $\Vb$, every $n$, by level & Printed ($n=500$ / $16{,}000$), \num & Label\\\midrule
+VS, Gauss. & $7302.2$, every $\tau$ & $7275.6$ / $7282.8$ & \PROVED; bump term \sB, sine term \sF\\
+VS, Beta & $7302.2+c_{\rm B}(\tau)\le7347.4$ & $7282.9$--$7310.8$ / $7290.6$--$7319.5$ & \PROVED\ \sF\\
+VS, Mixed & $7302.2+c_{\rm M}(\tau)$: $\le7303.8$ (median), $\le8378$ (all) & $7275.5$--$7275.9$ / $7282.7$--$7283.1$ & \PROVED\ \sF, crude; sharp value \OPEN\\
+S, Gauss. & $16\pi^2\le157.92$, every $\tau$; the exact limit & $156.4$ / $157.9$ & \PROVED\ \sB\\
+S, Beta & $157.92+c_{\rm B}(\tau)\le203.2$ & $141.8$--$177.1$ / $143.5$--$179.2$ & \PROVED\ \sF\\
+S, Mixed & $157.92+c_{\rm M}(\tau)$: $\le159.5$ (median), $\le1233$ (all) & $156.3$--$156.6$ / $157.8$--$158.1$ & \PROVED\ \sF, crude; sharp value \OPEN\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Reading.} Every printed value is below its certified radius. The total can be smaller than the signal term, because $f'''$ and $q'''$ can cancel (Astra): the printed S-Beta range starts at $141.8<157.9$. The radius enters the constants of the theorems through $C_1'=\kappa'^{-1/r}+C_{bv}\Vb^2\kappa'^{2-1/r}$ in the unit-scale coordinates, that is with $(\Vb/\sigma_0)^2$; this is why the sharp addends are primary. With Astra's fallback addends the Beta radius at $\tau=0.99$ would be $2.6\times10^5$ in place of $7318$ (VS) and $174$ (S).
+
+\section{The tail condition \Tc\texorpdfstring{$(H,t)$}{(H,t)} for Theorem 2}\label{sec:T}
+
+Definition~3 of Phase~A: \Tc$(H,t)$ holds at the fixed scale $\sigma_0$ if $\pr(\sum_i\rho_\tau(Z_i)>H\sigma_0n)\le t_n$ for every $n>r$, with $t_n\ge0$, $t_n\to0$; $H$ is an exceedance level of the realised average check loss, not a bound on a mean. Lemma~4 of Phase~A: (b) if $\sup_{i,n}\E|Z_i|^p\le H_0$ with $p=1+\frac1{2r}$ and $J=H_0/\sigma_0^p$, then $H=1+J^{1/p}$, $t_n=2J/\dn$; (c) if $|Z_i|\le U$ surely, then $H=(1-\at)U/\sigma_0=\ct U/\sigma_0$, $t_n=0$.
+
+\begin{lemma}[supports and second moments of the errors]\label{lem:mom}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=1pt]
+\item \emph{Beta.} $Z_i\in[-q_\tau(u_i),\,1-q_\tau(u_i)]$ with $q_\tau(u)\in(q_{11},\tau]$, so $|Z_i|\le U_\tau:=\max\{\tau,(1-\tau)^{1/11}\}<1$ \sB. Moreover $\rho_\tau(Z_i)\le\tau(1-\tau)^{1/b(u_i)}\le\tau(1-\tau)^{1/11}$ surely \sF. $U_\tau$ and $\tau(1-\tau)^{1/11}$ are suprema of the essential ranges over the design; no $|Z_i|$ or $\rho_\tau(Z_i)$ equals either with positive probability.
+\item \emph{Gaussian.} $Z_i=s(u_i)(N-\zt)$ with $N$ standard normal, so $\E Z_i^2\le m_2:=(1+\zt^2)/4$, attained at $u=1$ \sB.
+\item \emph{Mixed normal.} $\E Z_i^2=\varsigma^2+u(\delta+q)^2+(1-u)(\delta-q)^2\le m_2:=\varsigma^2+(2\delta+\varsigma|\zt|)^2=\frac12+(0.4+|\zt|/\sqrt2)^2$ \sB.
+\item In \textup{(b)} and \textup{(c)}, $\sup_{i,n}\E|Z_i|^p\le m_2^{p/2}$ for every $p\in[1,2]$ (Lyapunov) \sB.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) $\varepsilon_i\in[0,1]$, and the $\tau$-quantile of a law on $[0,1]$ lies in $[0,1]$; $q_b$ decreases in $b$. For $Z\ge0$, $\rho_\tau(Z)=\tau Z\le\tau(1-q)$; for $Z<0$, $\rho_\tau(Z)=(1-\tau)|Z|\le(1-\tau)q$; and $\tau(1-q)\ge(1-\tau)q$ because $q\le\tau$. (b) $\E(N-\zt)^2=1+\zt^2$, $s\le\frac12$. (c) $Z=\varsigma N+\mu_J-q$ with $\mu_J=\mp\delta$, and $|\delta\pm q|\le2\delta+\varsigma|\zt|$ by Lemma~\ref{lem:Mx}(b).
+\end{proof}
+\lab{\PROVED. \emph{CD's ``$|y_i-\ts_i|\le1$'' is derived in both proposals} \sB\ (pre-review): the support is the shifted interval, and the sharper $U_\tau<1$ holds.}
+
+\begin{corollary}[\Tc\ on the designs: the primary pairs]\label{cor:T}
+At every fixed $\sigma_0>0$ and every $k\ge1$, with $p=1+\frac1{2r}$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=1pt]
+\item Gaussian and mixed normal, by Lemma~4(b) with $H_0=m_2^{p/2}$:
+\[
+H=1+\frac{\sqrt{m_2}}{\sigma_0},\qquad t_n=2J\,n^{-1/(2r)},\qquad J=\Bigl(\frac{\sqrt{m_2}}{\sigma_0}\Bigr)^{p}.
+\]
+\item Beta, by Lemma~4(c) with $U=1$: $H=\ct/\sigma_0$, $t_n=0$.
+\end{enumerate}
+\end{corollary}
+\lab{\PROVED; \sB. Applications of Phase~A Lemma~4 (\PROVED\ there). In (a), $H$ does not depend on $k$. The numbers are in Table~\ref{tab:T}.}
+
+\begin{table}[H]
+\caption{\Tc$(H,t)$: constants in the original units; each row serves VS and S. \emph{Primary} \sB\ (formulas; values \sF): Gaussian and mixed normal, $H=1+\sqrt{m_2}/\sigma_0$ and $t_n=2H_0\,\sigma_0^{-p}n^{-1/(2r)}$, with $H_0=m_2^{7/12}$ shown for $k=2$ ($p=\frac76$); Beta, $H=\ct/\sigma_0$, $t_n=0$. \emph{Alternative, sharper} \sF: the sure Beta level $\tau(1-\tau)^{1/11}/\sigma_0$ with $t_n=0$; and for any family $H=(\bar m_\tau+\epsilon)/\sigma_0$, $t_n=v/(\epsilon^2n)$, with $v=(1-\at)^2m_2$ for the two normal families and $v=\frac14\tau^2(1-\tau)^{2/11}$ for Beta (Proposition~\ref{prop:sharp}). Every entry \PROVED, pre-review.}\label{tab:T}
+\smallskip
+\centering{\footnotesize
+\begin{tabular}{@{}l@{\quad}ccc@{\quad}ccc@{\quad}cc@{}}\toprule
+ & \multicolumn{3}{c}{Gaussian} & \multicolumn{3}{c}{Mixed normal} & \multicolumn{2}{c}{Beta}\\
+$\tau$ & $\sqrt{m_2}$ & $H_0$ & alt.\ $\bar m_\tau$ & $\sqrt{m_2}$ & $H_0$ & alt.\ $\bar m_\tau\le$ & $\ct$ & alt.\ $\tau(1-\tau)^{1/11}$\\\midrule
+$0.05$ & $0.9625$ & $0.9564$ & $0.0516$ & $1.7156$ & $1.8771$ & $0.0953$ & $0.95$ & $0.0498$\\
+$0.25$ & $0.6032$ & $0.5544$ & $0.1589$ & $1.1266$ & $1.1491$ & $0.2471$ & $0.75$ & $0.2436$\\
+$0.50$ & $0.5000$ & $0.4455$ & $0.1995$ & $0.8125$ & $0.7848$ & $0.3044$ & $0.50$ & $0.4695$\\
+$0.75$ & $0.6032$ & $0.5544$ & $0.1589$ & $1.1266$ & $1.1491$ & $0.2471$ & $0.75$ & $0.6612$\\
+$0.95$ & $0.9625$ & $0.9564$ & $0.0516$ & $1.7156$ & $1.8771$ & $0.0953$ & $0.95$ & $0.7236$\\\midrule
+$0.90$ & $0.8128$ & $0.7852$ & $0.0878$ & $1.4854$ & $1.5866$ & $0.1464$ & $0.90$ & $0.7301$\\
+$0.93$ & $0.8914$ & $0.8745$ & $0.0672$ & $1.6075$ & $1.7398$ & $0.1173$ & $0.93$ & $0.7303$\\
+$0.96$ & $1.0081$ & $1.0095$ & $0.0431$ & $1.7841$ & $1.9648$ & $0.0833$ & $0.96$ & $0.7165$\\
+$0.97$ & $1.0651$ & $1.0764$ & $0.0341$ & $1.8689$ & $2.0742$ & $0.0704$ & $0.97$ & $0.7053$\\
+$0.98$ & $1.1422$ & $1.1678$ & $0.0243$ & $1.9827$ & $2.2222$ & $0.0566$ & $0.98$ & $0.6868$\\
+$0.99$ & $1.2661$ & $1.3169$ & $0.0134$ & $2.1638$ & $2.4609$ & $0.0412$ & $0.99$ & $0.6514$\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{The primary form and the two alternatives (Sol's conflict 3)}\label{sec:alt}
+
+\emph{Why the primary form is the simple one.} It is the only form that both proposals derived, it is closed at every level without quadrature or maximization, and it is enough for every statement of the summary. It is not sharp: its level is never below $1$ in the two normal families, and its $t_n$ is below $1$ only for $n>(2J)^{2r}$. Two alternatives are kept because they change conclusions.
+
+\paragraph{Alternative 1: the exact moments} \sA. With $A_p(t)=\E|N-t|^p=\int_0^\infty x^p\{\varphi(x-t)+\varphi(x+t)\}\,dx$, even and nondecreasing in $|t|$,
+\[
+K_{\rm G}=\sup_{i,n}\E|Z_i|^p=2^{-p}A_p(\zt),\qquad
+K_{\rm X}=\varsigma^p\max_{|w-\zt|\le\eta}\bigl\{\omega(w)A_p(w+\eta)+(1-\omega(w))A_p(w-\eta)\bigr\},
+\]
+with $\omega(w)=\{\tau-\Phi(w-\eta)\}/\{\Phi(w+\eta)-\Phi(w-\eta)\}$ the mixture weight at which the standardized quantile is $w$; the supremum over the design is this maximum because the design points are dense in $[0,1]$. Lemma~4(b) holds with $J=K/\sigma_0^p$. The chain $K_{\rm G}\le2^{-p}(1+\zt^2)^{p/2}$ and $K_{\rm X}\le\varsigma^pA_p(|\zt|+2\eta)\le\{\varsigma^2+(\varsigma|\zt|+2\delta)^2\}^{p/2}$ is exactly the primary form \sB. \emph{What it adds:} a smaller $J$, hence a smaller $H$ and $t_n$. The only value evaluated by hand is the Gaussian median, $K_{\rm G}=2^{-p/2}\Gamma(\frac{p+1}2)/\sqrt\pi=0.36084\ldots\le0.3609$ at $k=2$ against $H_0=0.4455$ \sF; decimal values away from the Gaussian median are not tabulated. $K_{\rm G}$ has the series $A_p(t)=2^{p/2}e^{-t^2/2}\pi^{-1/2}\sum_{j\ge0}\Gamma(j+\frac{p+1}2)(2t^2)^j/(2j)!$ \sA\ (council claim A8), and $K_{\rm X}$ is a one-dimensional maximum.
+
+\paragraph{Alternative 2: the level that is actually needed} \sF.
+
+\begin{proposition}[second moments: the sharp level]\label{prop:sharp}
+Let $X_i=\rho_\tau(y_i-\ts_i)$ be independent with $\mathrm{Var}(X_i)\le v$ for all $i,n$, $\mu_n=n^{-1}\sum_{i\le n}\E X_i$ and $\bar\mu=\sup_n\mu_n$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=1pt]
+\item For every $\epsilon>0$ and $\sigma_0>0$, \Tc$(H,t)$ holds with $H=(\bar\mu+\epsilon)/\sigma_0$ and $t_n=v/(\epsilon^2n)$. \textup{(Fix-introduced, X1.)} If $H\sigma_0>\limsup_n\mu_n$, put $\delta=(H\sigma_0-\limsup_n\mu_n)/2$ and take $N_0$ with $\mu_n\le\limsup_n\mu_n+\delta$ for $n\ge N_0$. Then \Tc$(H,t)$ holds with $t_n=1$ for $n<N_0$ and $t_n=v/(\delta^2n)$ for $n\ge N_0$.
+\item If $H\sigma_0<\liminf_n\mu_n$, then $\pr(\sum_iX_i>H\sigma_0n)\to1$: \Tc$(H,t)$ fails for every sequence $t_n\to0$.
+\item \Mc\ holds, for every $k\ge1$, with $H=\bar\mu+\epsilon$ and $C_H=v/\epsilon^2$; no pair with $H<\liminf_n\mu_n$ satisfies \Mc. \textup{(Fix-introduced, X1.)} \Mc\ holds for every $H>\limsup_n\mu_n$, with $C_H=\max\{v/\delta^2,\,N_0^{1/(2r)}\}$, where $\delta$ and $N_0$ are those of \textup{(a)} at $\sigma_0=1$.
+\item \textup{(Fix-introduced, X1; \sA, council claim A2.)} On the designs, $\pr(\sum_iX_i>h_\tau n)\to\frac12$, with $h_\tau$ defined below. So \Tc$(h_\tau/\sigma_0,t)$ fails for every null sequence $t$, and \Mc\ fails at $H=h_\tau$.
+\end{enumerate}
+For the designs, $\mu_n\to h_\tau:=\int_0^1\E\rho_\tau(\varepsilon_u-q_\tau(u))\,du$, $\bar\mu\le\bar m_\tau:=\sup_u\E\rho_\tau(\varepsilon_u-q_\tau(u))$, and one may take $v=(1-\at)^2m_2$ (Gaussian, mixed normal) or $v=\frac14\tau^2(1-\tau)^{2/11}$ (Beta). Gaussian: $\E\rho_\tau(Z_i)=s(u_i)\varphi(\zt)$, so $h_\tau=\varphi(\zt)/3$, $\bar m_\tau=\varphi(\zt)/2$. Mixed normal: $\E\rho_\tau(Z_i)=2\delta u(1-u)D+\varsigma^2f_u(q)$ with $D=\Phi((q+\delta)/\varsigma)-\Phi((q-\delta)/\varsigma)\le0.2228$, so $0.6782\,\varphi(\zt)\le h_\tau\le\bar m_\tau\le0.7072\,\varphi(\zt)+0.0223$. Beta: $\E\rho_\tau(Z_i)=(1-\tau)q_bb/(b+1)$, so $h_\tau\le\bar m_\tau\le\frac{11}{12}\tau(1-\tau)$.
+\end{proposition}
+\begin{proof}
+(a) Chebyshev: $\pr(\sum_iX_i>(\bar\mu+\epsilon)n)\le nv/(\epsilon n)^2$. (b) With $\epsilon_n=\mu_n-H\sigma_0$, eventually bounded below by a positive number, $\pr(\sum_iX_i\le H\sigma_0n)\le v/(\epsilon_n^2n)\to0$. (c) is (a) and (b) at $\sigma_0=1$, with $n^{-1}\le n^{-1/(2r)}$. For the designs: $\E X_i$ is a continuous function of $u_i$ and $\mu_n$ its Riemann sum; $X_i^2\le(1-\at)^2Z_i^2$; a variable in $[0,c]$ has variance at most $c^2/4$. The mean check losses follow from $\E\rho_\tau(X-q_\tau)=\tau\E X-\E[X\ind\{X\le q_\tau\}]$, with $\E[X\ind\{X\le q\}]=\mu\Phi(a)-\varsigma\varphi(a)$ for $N(\mu,\varsigma^2)$, $a=(q-\mu)/\varsigma$, and Lemma~\ref{lem:Mx}(c).
+
+\emph{The fix-introduced parts (X1).} (a), second sentence. For $n\ge N_0$ put $\epsilon_n=H\sigma_0-\mu_n\ge\delta$. By Chebyshev's inequality, $\pr(\sum_iX_i>H\sigma_0n)=\pr(\sum_i(X_i-\E X_i)>\epsilon_nn)\le nv/(\epsilon_nn)^2\le v/(\delta^2n)$. For $n<N_0$ the bound $t_n=1$ holds trivially, and Definition~3 of Phase~A admits $t_n\ge1$; the sequence is null. (c), last sentence. Take $\sigma_0=1$ in (a). For $n\ge N_0$, $\pr(n^{-1}\Qs>H)\le v/(\delta^2n)\le(v/\delta^2)\,n^{-1/(2r)}$. For $n<N_0$, $C_Hn^{-1/(2r)}\ge(N_0/n)^{1/(2r)}>1$.
+
+(d) Let $m(u)=\E\rho_\tau(\varepsilon_u-q_\tau(u))$ and $s^2(u)=\mathrm{Var}\,\rho_\tau(\varepsilon_u-q_\tau(u))$ for $u\in[0,1]$, so that $\E X_i=m(u_i)$ and $h_\tau=\int_0^1m$. \emph{Means.} By the three formulas above, $m$ is $C^1$ on $[0,1]$: it is $s(u)\varphi(\zt)$ for Gaussian noise, $(1-\tau)q_bb/(b+1)$ with $b=11-10u$ for Beta noise, and $2\delta u(1-u)D+\varsigma^2f_u(q)$ for the mixture, where $q=q_\tau(u)$ is smooth by the implicit function theorem. A right-endpoint Riemann sum of a $C^1$ function has error at most $\sup|m'|/(2n)$, so $|\mu_n-h_\tau|\le\sup|m'|/(2n)$. \emph{Variances.} In each family the density of $\varepsilon_u$ and the quantile $q_\tau(u)$ are continuous in $u$, and the second moments are dominated (bounded support, or the bounded-scale normal envelopes), so $s^2$ is continuous on $[0,1]$; it is positive, because $\varepsilon_u$ has a density and $\rho_\tau(\varepsilon_u-q)$ is not constant. Hence $B_n^2:=\sum_{i\le n}s^2(u_i)$ satisfies $B_n^2/n\to v_*:=\int_0^1s^2>0$. \emph{Third moments.} $\E|X_i-\E X_i|^3\le8\,\E|Z_i|^3\le c_3<\infty$ for all $i,n$: $|Z_i|\le1$ for Beta noise, and $Z_i$ is a normal variable with scale at most $\frac12$ (Gaussian) or $\varsigma$ (each mixture component) and a bounded shift. \emph{Central limit theorem.} The Lyapunov ratio $\sum_i\E|X_i-\E X_i|^3/B_n^3\le nc_3/B_n^3$ is of order $n^{-1/2}$, so $(\sum_iX_i-n\mu_n)/B_n$ converges in law to $N(0,1)$ (Lyapunov's theorem for independent triangular arrays). Now
+\[
+\pr\Bigl(\sum_iX_i>h_\tau n\Bigr)=\pr\Bigl(\frac{\sum_iX_i-n\mu_n}{B_n}>\frac{n(h_\tau-\mu_n)}{B_n}\Bigr),\qquad \Bigl|\frac{n(h_\tau-\mu_n)}{B_n}\Bigr|\le\frac{\sup|m'|}{2B_n}\to0,
+\]
+and the limit law is continuous, so the probability tends to $1-\Phi(0)=\frac12$. A sequence that tends to $\frac12$ is bounded by no null sequence $t_n$, and by no $C_Hn^{-1/(2r)}$.
+\end{proof}
+\lab{\PROVED; \sF; elementary. The second sentence of (a), the last sentence of (c), and (d) are fix-introduced (X1); (d) is \sA, council claim A2. \emph{Why they are needed:} (a) with $\bar\mu$ and (b) leave a gap, because $\bar\mu=\sup_n\mu_n$ can exceed $h_\tau=\lim_n\mu_n$. For Gaussian noise $\mu_n=\varphi(\zt)\{\frac13+\frac1{8n}+\frac1{24n^2}\}$ decreases in $n$, so at $k=2$ ($n\ge4$) $\bar\mu=\mu_4=0.3672\,\varphi(\zt)$ against $h_\tau=0.3333\,\varphi(\zt)$ ($0.14649$ against $0.13298$ at the median). \emph{What it adds:} (i) the levels for which \Tc\ holds with some null sequence are exactly $H>h_\tau/\sigma_0$; (ii) above $\bar m_\tau/\sigma_0$ the sequence is of order $1/n$, below the rate term $C/\dn$ of Theorem~2; (iii) it decides coverage by a prior with a finite exponent (Section~\ref{sec:sigma}). Gaussian, median: $h_\tau=0.1330$; this is ``$0.133$ on average'' in T-11 (\tl{WRITEUP.tex:1103}, \EXI), the analytic limit of \tl{dc1.R:49}, and the limit of the SF value $\sigma_{\rm or}(n)$ \sA.}
+
+\paragraph{The Beta alternatives} \sF. Lemma~4(c) with the sharp $U_\tau$ gives $H=\ct U_\tau/\sigma_0$; the sure bound of Lemma~\ref{lem:mom}(a) gives $H=\tau(1-\tau)^{1/11}/\sigma_0$, $t_n=0$, the last column of Table~\ref{tab:T}. At $\tau=0.05$ the primary level is $0.95/\sigma_0$ and the sure level $0.0498/\sigma_0$, a factor $19$: Lemma~4(c) charges the larger of $\tau$, $1-\tau$ to both signs of a one-sided error.
+
+\subsection{The dependence on \texorpdfstring{$\sigma_0$}{sigma0}, and what a prior covers}\label{sec:sigma}
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+\item \emph{How $H$ depends on $\sigma_0$} \sB. Decreasing $\sigma_0$ raises every level: proportionally to $1/\sigma_0$ in Lemma~4(c) and in the two sharp forms, affinely with intercept $1$ in Lemma~4(b); the coefficient of $t_n$ in Lemma~4(b) carries $\sigma_0^{-p}$. Worked values at the fixed scales of the sources are in Table~\ref{tab:sigma}. At $\sigma_0=0.15$, Gaussian, median, $k=2$: primary $H=4.334$, $t_n=8.15\,n^{-1/6}$, above $1$ for $n<(2J)^6=64(10/3)^7\approx2.93\times10^5$ ($2.89$ at $n=500$); with the exact moment, $H=3.783$ \sM; Proposition~\ref{prop:sharp} with $\epsilon=0.1$ gives $H=1.997$, $t_n=6.25/n$, and no level at or below $\varphi(0)/0.45=0.88653\ldots$ is possible \sF.
+\item \emph{Priors with the lower-tail condition in its strong form (menu rows 5 to 7 of Phase~A).} The strong form is the condition at every level $H$, so the noise hypotheses of Theorem~2 hold in all $66$ cells at every fixed $\sigma_0>0$: \PROVED\ \sB. $M$ and $C$ do not depend on $H$; the onset $n_0(H)$ and the term $t_n$ still depend on $\sigma_0$, and so do the unit-scale margins and radius. The prior condition itself is a property of the law of the transformed penalty $\sigma_0\lambda_{\rm raw}$ and needs its own check \sA.
+\item \emph{Priors with a finite exponent $b(\kappa)=\liminf_n(-\log p_n)/n$} (Phase~A, Proposition~R2.2). The lower-tail condition at level $H$ holds for $H<b(\kappa)$ and fails for $H>b(\kappa)$; at $H=b(\kappa)$ the exponent decides nothing, and Lemma~2(f) of Phase~A suffices if $(-\log p_n-Hn)/\dn\to\infty$ \sA. So a design is covered at a displayed level $H$ if $H<b(\kappa)$, subject to the window and the other prior hypotheses: \COND\ \sB. By Proposition~\ref{prop:sharp}, some admissible $H$ exists below $b(\kappa)$ if and only if $b(\kappa)>h_\tau/\sigma_0$: coverage is the condition $b(\kappa)>h_\tau/\sigma_0$, \COND\ \sF. $b(\kappa)$ is computed for the law of $\sigma_0\lambda_{\rm raw}$ at the unit-scale floor; for a prior stated in raw units $b(\kappa)$ itself changes with $\sigma_0$. The primary pairs alone give the sufficient condition $b(\kappa)>1+\sqrt{m_2}/\sigma_0$ for the two normal families, which no prior with $b(\kappa)\le1$ can meet, and $b(\kappa)>\ct/\sigma_0$ for Beta noise. When no level is available Theorem~2 is silent; that is not a statement that contraction fails.
+\item \emph{Priors with the support condition (Theorem~1).} No tail condition is used: on the data side A, B and $\Vs\le\Vb$ suffice at every $\sigma_0$. The prior must also be data-free and have the window mass of Phase~A ($\Lambda0$, $\Lambda1$); those conditions are not verified here.
+\end{enumerate}
+
+\section{The moment condition \Mc\ for \texttt{cor:A1L}}\label{sec:M}
+
+\Mc\ (T-11; original units, the scale is learned): there are fixed $H,C_H$ with $\pr(n^{-1}\Qs>H)\le C_Hn^{-1/(2r)}$ for every $n$, $\Qs=\sum_i\rho_\tau(Z_i)$. \tl{prop:moment}(a): if $\sup_{i,n}\E|Z_i|^p\le H_0$, then \Mc\ holds with $H=2+H_0$, $C_H=2H_0$.
+
+\begin{corollary}[\Mc\ on the designs: the primary pairs]\label{cor:M}
+For every $k\ge1$, with $p=1+\frac1{2r}$: Gaussian and mixed normal, $H=2+H_0$ and $C_H=2H_0$ with $H_0=m_2^{p/2}$ (moment used: order $p$, bounded through the second); Beta, $H=\ct$ and $C_H=0$ (support; no moment needed).
+\end{corollary}
+\lab{\PROVED; \sB. That \Mc\ holds on the designs is \EXI\ (T-11, \tl{WRITEUP.tex:121}, \tl{:1101}); the constants are \NEW. \emph{Alternatives:} $K_{\rm G}$, $K_{\rm X}$ in place of $H_0$ \sA; the truncation proof at $\sigma_0=1$ gives the smaller level $1+H_0^{1/p}=1+\sqrt{m_2}$ with the same $C_H$ \sB; Beta $H=\tau(1-\tau)^{1/11}$, $C_H=0$ \sF; and $H=\bar m_\tau+\epsilon$, $C_H=v/\epsilon^2$ with $v=(1-\at)^2m_2$ for the two normal families and $v=\frac14\tau^2(1-\tau)^{2/11}$ for Beta, with no pair below $h_\tau$ (Proposition~\ref{prop:sharp}(c)) \sF. Phase~A Lemma~4(a) converts any pair to \Tc\ with $H=H_M/\sigma_0$, $t_n=C_H/\dn$.}
+
+\begin{table}[H]
+\caption{\Mc\ at $k=2$ ($p=\frac76$), original units; each row serves VS and S and both levels $\tau$, $1-\tau$. Primary pairs \sB\ (formulas; values \sF): $H_0=m_2^{7/12}$ rounded up, $H=2+H_0$, $C_H=2H_0$; Beta $H=\ct=1-\at$, $C_H=0$. For other $k$, $H_0=(\sqrt{m_2})^{p}$ with $\sqrt{m_2}$ from Table~\ref{tab:T}. Every entry \PROVED, pre-review.}\label{tab:M}
+\smallskip
+\centering{\footnotesize
+\begin{tabular}{@{}l@{\qquad}ccc@{\qquad}ccc@{\qquad}cc@{}}\toprule
+ & \multicolumn{3}{c}{Gaussian} & \multicolumn{3}{c}{Mixed normal} & \multicolumn{2}{c}{Beta}\\
+$\at$ & $H_0$ & $H$ & $C_H$ & $H_0$ & $H$ & $C_H$ & $H$ & $C_H$\\\midrule
+$0.50$ & $0.4455$ & $2.4455$ & $0.8910$ & $0.7848$ & $2.7848$ & $1.5696$ & $0.50$ & $0$\\
+$0.25$ & $0.5544$ & $2.5544$ & $1.1088$ & $1.1491$ & $3.1491$ & $2.2982$ & $0.75$ & $0$\\
+$0.10$ & $0.7852$ & $2.7852$ & $1.5704$ & $1.5866$ & $3.5866$ & $3.1732$ & $0.90$ & $0$\\
+$0.07$ & $0.8745$ & $2.8745$ & $1.7490$ & $1.7398$ & $3.7398$ & $3.4796$ & $0.93$ & $0$\\
+$0.05$ & $0.9564$ & $2.9564$ & $1.9128$ & $1.8771$ & $3.8771$ & $3.7542$ & $0.95$ & $0$\\
+$0.04$ & $1.0095$ & $3.0095$ & $2.0190$ & $1.9648$ & $3.9648$ & $3.9296$ & $0.96$ & $0$\\
+$0.03$ & $1.0764$ & $3.0764$ & $2.1528$ & $2.0742$ & $4.0742$ & $4.1484$ & $0.97$ & $0$\\
+$0.02$ & $1.1678$ & $3.1678$ & $2.3356$ & $2.2222$ & $4.2222$ & $4.4444$ & $0.98$ & $0$\\
+$0.01$ & $1.3169$ & $3.3169$ & $2.6338$ & $2.4609$ & $4.4609$ & $4.9218$ & $0.99$ & $0$\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{What \Mc\ does and does not give.} These rows verify the data condition of \tl{cor:A1L}(b) in all $66$ cells. The corollary also needs its prior conditions: $\sigma\sim\mathrm{IG}(a_\sigma,b_\sigma)$ independent of a data-free raw penalty prior that meets the support condition and has enough mass in a window at the rate-level penalty. The paper's fitted prior is an untruncated Gamma law, with positive mass below every positive level, so it does not meet the support condition and the data condition alone gives no conclusion for the paper's fits \sB; contraction on these designs with $\sigma$ learned and such a prior is \OPEN\ (T-11, item O2, \EXI). The constants $M$, $C$, $n_0$ of \tl{cor:A1L} depend on the $H$ of \Mc\ and are not explicit in T-11.
+
+\section{Supplemental orders (Sol's conflict 4)}\label{sec:orders}
+
+The headline tables are at $k=2$. Fable's proposal added $k=1$ and $k=3$ (the side table of the design-check script, Gaussian median cells); Astra's added $k=1$ and $k=0$ (the orders of the code's kernel tests); $k=0$ is outside the theorems' scope (informational only). Lemma~\ref{lem:V} holds for every $r\ge1$, and \Tc, \Mc\ have the same form at every $k$ with $p=1+\frac1{2r}$ ($p=\frac54,\frac76,\frac98$ at $k=1,2,3$).
+
+\begin{table}[H]
+\caption{Supplemental orders: radius $\int_0^1|f^{(r)}|+\int_0^1|q_\tau^{(r)}|$, original units. No cell of the paper uses these orders; the cells of the design-check script are Gaussian at the median, where the quantile curve is zero.}\label{tab:orders}
+\smallskip
+{\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}@{}}\toprule
+$k$ & Signals: VS; S & Quantile-curve addend & Status\\\midrule
+$1$ & $161.7$ \sF\ (Astra: $166.4$ \sM; the bump term $150.34$ is \sB); $8\pi\le25.14$ \sB & Gaussian $|\zt|/2$ \sB; Beta $\le3.42$ over the levels \sF\ (Astra: $200\kappa+100\kappa^2$); mixed normal $\varsigma R_1(2R_2+R_1\Gamma_1)$, $0.37$ at the median \sF\ (Astra: $\tilde m_2$) & \PROVED, pre-review. In the theorems' scope ($k\ge1$)\\
+$3$ & $4.18\times10^5$ \sF; $32\pi^3\le992.3$ \sB & Gaussian $0$ \sB; Beta $1000\,\kappa^{-3}\mathrm{TV}(B;[\kappa/11,\kappa])$, $B(s)=s^4(s^2-6s+6)e^{-s}$, $804.4$ at the median \sF; mixed normal finite \sB, with the crude bound $\tilde m_4$ given below the table \sA\ (council claim A7; fix-introduced, X4), no value tabulated; sharp value \OPEN & \PROVED, pre-review. In the theorems' scope\\
+$0$ & $8$; $4$ \sA & Gaussian $|\zt|/2$; Beta $10\kappa$; mixed normal $\tilde m_1=1/h_*$ \sA\ (the exact mixed-normal integral is $2\delta=0.4$ \sF) & \textbf{Outside the theorems' scope (informational only).} The T21 theorems are stated for $k\ge1$; $k=0$ occurs only in kernel tests of the code at $n=4$\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent At $k=1$ the Beta addend is $10\kappa\{(1-\tau)-(1-\tau)^{1/11}/121\}$ for $\kappa\le2$ and $10\kappa\{8e^{-2}/\kappa^2-(1-\tau)-(1-\tau)^{1/11}/121\}$ for $\kappa>2$ \sF. The VS values use $\mathrm{TV}(\psi')=4\sqrt{60}\,e^{-1/2}=18.793$ and $\mathrm{TV}(\psi''')=60^{3/2}\cdot4\,(1.380119+0.374897)=3262.6$, the latter from the extrema of $(t^3-3t)e^{-t^2/2}$ at $t^2=3\mp\sqrt6$ \sF. The $k=0$ row is not presented as covered by any theorem of T21.
+
+\paragraph{Mixed normal at $k=3$: a crude explicit bound} (fix-introduced, X4; \sA, council claim A7). Write $F(u,x)=F_u(x)$, which is linear in $u$, so $F_{uu}=0$ and every derivative with two or more $u$'s vanishes. Differentiating $F(u,q(u))=\tau$ four times in $u$ gives in turn
+\begin{align*}
+0&=F_u+F_xq',\\
+0&=2F_{ux}q'+F_{xx}q'^2+F_xq'',\\
+0&=F_xq'''+3(F_{ux}+F_{xx}q')q''+3F_{uxx}q'^2+F_{xxx}q'^3,\\
+F_xq''''&=-4(F_{ux}+F_{xx}q')q'''-3F_{xx}q''^2-12F_{uxx}q'q''-6F_{xxx}q'^2q''-4F_{uxxx}q'^3-F_{xxxx}q'^4 .
+\end{align*}
+The fourth line is the derivative of the third: $\frac{d}{du}(F_xq''')=(F_{ux}+F_{xx}q')q'''+F_xq''''$; $\frac{d}{du}(3F_{ux}q'')=3F_{uxx}q'q''+3F_{ux}q'''$; $\frac{d}{du}(3F_{xx}q'q'')=3(F_{uxx}+F_{xxx}q')q'q''+3F_{xx}q''^2+3F_{xx}q'q'''$; $\frac{d}{du}(3F_{uxx}q'^2)=3F_{uxxx}q'^3+6F_{uxx}q'q''$; $\frac{d}{du}(F_{xxx}q'^3)=(F_{uxxx}+F_{xxxx}q')q'^3+3F_{xxx}q'^2q''$. With the notation of the label of Lemma~\ref{lem:q3} ($P=\varphi(0)$, $T=|\zt|+2\eta$, $h_*=\varphi(T)/\varsigma$, $\tilde D$, $\tilde C$, $\tilde G$, $\tilde E$, $\tilde m_1$, $\tilde m_2$, $\tilde m_3$), and since at $x=q_\tau(u)$ both standardized arguments $(x\pm\delta)/\varsigma$ are at most $T$ in absolute value, $|F_{uxxx}|\le2\tilde E$ (from $|\varphi''(t)|=|t^2-1|\varphi(t)\le(1+T^2)P$) and $|F_{xxxx}|\le(T^3+3T)P/\varsigma^4$ (from $|\varphi'''(t)|=|t^3-3t|\varphi(t)\le(T^3+3T)P$). Hence $\int_0^1|q_\tau''''|\le\sup|q_\tau''''|\le\tilde m_4$ with
+\[
+\tilde m_4=\frac{4(\tilde D+\tilde C\tilde m_1)\tilde m_3+3\tilde C\tilde m_2^2+6(\tilde E\tilde m_1^2+2\tilde G\tilde m_1)\tilde m_2+8\tilde E\tilde m_1^3+(T^3+3T)P\,\tilde m_1^4/\varsigma^4}{h_*}.
+\]
+No value is tabulated. A sharp value is \OPEN.
+
+\section{Appendix-ready summary}\label{sec:summary}
+
+The paragraph is written for the paper's appendix on the assumptions. It uses only primary constants; the tail and moment conditions are not yet in the paper, so WD adapts the references. One optional sentence, in brackets, uses Proposition~\ref{prop:sharp}; after the round-1 rulings it no longer needs to wait (W8).
+
+\begin{quote}\small
+\textbf{Verification for the simulation designs.} The designs are $y_i=f(u_i)+\varepsilon_i$ with $u_i=i/n$, $f$ the VS or the S signal, and Gaussian, mixed-normal or Beta noise whose law depends on $u_i$; the target is $\theta^*_i=f(u_i)+q_\tau(u_i)$, and $y_i-\theta^*_i=\varepsilon_i-q_\tau(u_i)$ does not involve the signal. \emph{Margins.} With $L=0.1$, Assumptions A and B hold at all eleven levels with the constants of Table~\ref{tab:AB}; elementary admissible values are $\underline f=2\varphi(|z_\tau|+0.4)$, $\sqrt2\,\varphi(|z_\tau|+0.7072)$ and $\min\{1-\tau,10\tau\}$, and $\overline f=4\varphi(0)$, $1/\sqrt\pi$ and $11$, for Gaussian, mixed-normal and Beta noise. For Beta noise at small $\tau$ the lower margin comes from the increment of the distribution function across the lower end of the support, not from a density bound. When the working scale is fixed at $\sigma_0$ the results are applied to $y/\sigma_0$, and the constants become $(L/\sigma_0,\sigma_0\underline f,\sigma_0\overline f)$; a radius $\bar V$ for the truth becomes $\bar V/\sigma_0$. \emph{Truth.} For every order $k\ge1$ and every $n>k+1$, $V^*\le\int_0^1|f^{(k+1)}|+\int_0^1|q_\tau^{(k+1)}|$. At $k=2$ the first term is at most $7302.2$ for VS and equals $16\pi^2\approx157.9$ for S. The second is zero for Gaussian noise, whose quantile curve is quadratic; it is at most $45.2$ for Beta noise; and it is finite for mixed-normal noise, where a numerical estimate of it is $0.17$ to $1.22$ and the certified bound is cruder ($1.52$ at the median, $1075$ over the eleven levels). \emph{Tails.} Theorem~2, and the corollary for a learned scale, also need a bound on the check loss at the truth, $Q_*=\sum_i\rho_\tau(y_i-\theta^*_i)$. Beta errors are bounded, $|y_i-\theta^*_i|\le1$, so $Q_*/n\le\max(\tau,1-\tau)$. Gaussian and mixed-normal errors have $E(y_i-\theta^*_i)^2\le m_2$, with $m_2=(1+z_\tau^2)/4$ and $m_2=\tfrac12+(0.4+|z_\tau|/\sqrt2)^2$. With $k\ge1$, $r=k+1$ and $p=1+1/(2r)$, the tail condition of Theorem~2 holds at every fixed $\sigma_0$ with $H=1+\sqrt{m_2}/\sigma_0$ and $t_n=2(\sqrt{m_2}/\sigma_0)^pn^{-1/(2r)}$ (Beta: $H=\max(\tau,1-\tau)/\sigma_0$, $t_n=0$), and the moment condition of the learned-scale corollary holds with $H_M=2+m_2^{p/2}$ and $C_H=2m_2^{p/2}$ (Beta: $H_M=\max(\tau,1-\tau)$, $C_H=0$). The level $H$ grows as $\sigma_0$ decreases. [Optional: The level is not sharp. For Gaussian and mixed-normal noise, by Chebyshev's inequality $P(Q_*/n>\bar m_\tau+\epsilon)\le(1-a_\tau)^2m_2/(\epsilon^2n)$, where $\bar m_\tau$ bounds the mean check loss ($\varphi(z_\tau)/2$ for Gaussian noise), and no level at or below the average mean check loss in units of $\sigma_0$, which is $\varphi(z_\tau)/(3\sigma_0)$ for Gaussian noise, is possible.] These checks verify conditions on the data only. The conditions on the prior are not verified here. The prior fitted in the simulations is a fixed, untruncated Gamma law for $\lambda$, with $\sigma$ learned. Its mass below the rate-level penalty tends to one, so it meets neither the support condition nor the lower-tail condition at any level, and Theorems~1 and 2 are stated for a fixed scale. The paper's own configuration is therefore covered by none of Theorem~1, Theorem~2 and the learned-scale corollary, which needs the support condition, and no conclusion follows for the paper's fits. That the hypotheses hold also says nothing about the sample size from which a theorem's conclusion applies. None of these checks uses the asymmetric Laplace likelihood, which is a working model only.
+\end{quote}
+
+\section{Notes for WD}\label{sec:WD}
+
+These are wording points on the paper; \tl{paper/} is not edited here. Line numbers are those of \tl{paper/sections/appendix\_assumptions.tex}.
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,label=W\arabic*.]
+\item \textbf{l.57, last sentence: ``Assumption~B would fail for a design that reaches $b<1$.''} \FALSE\ as stated; \sB, with a blindness qualification (Section~\ref{sec:check}). B bounds chords from the quantile, not the density. \emph{Astra's counterexample:} for $b=\frac12$ throughout and any $\tau$, a chord inside the support has slope $1/(\sqrt{1-q}+\sqrt{1-q-z})\le1/(1-\tau)$, and crossing an end only lowers it; so B holds. \emph{Fable's general bound:} for $0<b<1$, $F_b$ is convex on $[0,1]$ and every chord from the quantile is at most $\max\{\tau/q_b,(1-\tau)^{1-1/b}\}$, bounded over any range $b\ge b_{\min}>0$; B fails only if $b\to0$ along the design. What fails at $b<1$ is a pointwise density bound when the upper end is within $L$ of the quantile, and the same appendix says two paragraphs earlier that B is not a pointwise density bound. Suggested wording: ``A pointwise bound on the density would fail for a design that reaches $b<1$; Assumption~B would still hold as long as $b$ stays bounded and away from zero.'' All simulated designs have $b\ge1$.
+\item \textbf{\tl{tab:ass:margins}: labels.} The caption's four analytic entries are derived in both proposals \sB\ (pre-review). The Beta lower entries $0.500$ ($\tau=0.05$; \sB) and $1.000$ ($\tau=0.25,0.50$; \sF) are exact as well. The Gaussian and Beta columns are closed forms (Lemmas~\ref{lem:G}, \ref{lem:B}; \sF), confirmed by the council's recomputation. The mixed-normal $\fu$ column is also a closed form (Lemma~\ref{lem:Mx}(e); \sA); the mixed-normal $\fl$ column stays numerical.
+\item \textbf{\tl{tab:ass:margins}: outward rounding} \sF. Daggered cells, whose last digit changes (printed $\to$ certified). Gaussian $\fl$: $0.175\to0.174$ ($\tau=0.05,0.95$), $0.591\to0.590$ ($0.25,0.75$), $0.793\to0.792$ ($0.50$), $0.308\to0.307$ ($0.90$), $0.145\to0.144$ ($0.96$), $0.113\to0.112$ ($0.97$), $0.079\to0.078$ ($0.98$). Gaussian $\fu$: $0.890\to0.891$ ($0.90$), $0.710\to0.711$ ($0.93$), $0.393\to0.394$ ($0.97$), $0.170\to0.171$ ($0.99$). Beta $\fl$: $0.396\to0.395$ ($0.93$), $0.305\to0.304$ ($0.95$). Beta $\fu$: $5.65\to5.66$ ($0.75$), $2.59\to2.60$ ($0.90$), $1.44\to1.45$ ($0.95$), $1.19\to1.20$ ($0.96$). All $19$ Gaussian and Beta replacements are needed. The printed Beta $\fl$ at $\tau=0.75$, $0.90$, $0.96$, $0.97$ are admissible and stay. Mixed-normal $\fu$ \sA: $0.271\to0.272$ ($0.90$), $0.210\to0.211$ ($0.93$), $0.079\to0.080$ ($0.98$), $0.044\to0.045$ ($0.99$). Mixed-normal $\fl$ entries stay as numerical estimates; three are certified admissible ($0.125$, $0.081$, $0.057$). Alternatively the text can keep the printed table as estimates and cite the elementary constants of Lemma~\ref{lem:elem} as the admissible ones.
+\item \textbf{l.57: ``$s(u)\in[0.25,0.5]$''} \sF, a nit. On the design $s(u)\in(0.25,0.5]$, since $u=0$ is not a design point; the value $1.596$ is a supremum that is approached as $u\to0$, as the appendix already says for the Beta limits. Astra works on the closed interval as a limiting design, which gives the same constants; the edit is optional.
+\item \textbf{l.79: ``between $9.5$ and $45.1$''} \sF. The limit of the Beta contribution ranges from $9.488$ ($\tau=0.05$) to $45.197$ ($\tau=0.50$); the printed maximum is the value at $n=16{,}000$. Say ``between $9.5$ and $45.2$ in the limit'', or keep $45.1$ and name the grid.
+\item \textbf{l.57: the upper end of the support} \sF. ``The quantile stays at distance at least $1-\tau$ from it'' is correct, with equality at $u=1$. At $\tau>0.9$ that distance is below $L$ for the design points nearest $u=1$ ($u>0.985$, $0.960$, $0.900$ at $\tau=0.93$, $0.96$, $0.99$), and there the increment form of A applies at the upper end; one clause would say so.
+\item \textbf{l.30: ``Assumptions hold in all $33$ combinations.''} Derived by two independent arguments \sB\ (pre-review).
+\item \textbf{New material.} The tail condition and the moment condition are not in the paper. If Theorem~2 or the learned-scale corollary enters the paper, Section~\ref{sec:summary} gives the paragraph and Tables~\ref{tab:T}, \ref{tab:M} the constants. The paper's own configuration (learned $\sigma$, untruncated Gamma prior) is covered by neither result; the paragraph must not suggest otherwise. The optional sentence of that paragraph no longer needs to wait. \emph{A naming collision:} ``Theorem~1'' and ``Theorem~2'' are the T21 names; in the paper as it stands, Theorem~2 is \tl{thm:joint} (several levels, \tl{theory.tex:96}). The paper's numbering is decided when WD integrates the text.
+\item \textbf{Names and order.} This document already uses ``Theorem~1 (support condition)'' and ``Theorem~2 (lower-tail condition)'' (\tl{hq/T21\_menu/FELIPE\_IDEAS\_2026-12-03.md:70--75}), and $k=2$ as the default working order (OWNER\_RULES O16). The two source proposals used the internal names; the mapping is given once, in Section~\ref{sec:spec}.
+\end{enumerate}
+
+\section{Further remarks}\label{sec:rem}
+
+Material that no table needs; kept short.
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+\item \emph{Where the per-$u$ laws matter} \sF. The constants are extrema over the design points and sit at different points: Gaussian $\fl^*$ at $u=1$ and $\fu^*$ as $u\to0$; Beta $\fu^*$ as $u\to0$ or at $u=1$, $\fl^*$ at $u=1$ or at the interior point $b=\kappa/t^*$ ($u\approx0.94$ at $\tau=0.75$, $0.57$ at $\tau=0.99$); mixed normal: $\fu^*$ at $u=1$; $\fl^*$ not located. The distance $q_\tau(u)$ from the Beta quantile to the lower support end is below $L$ for every $u$ at $\tau=0.05$, for $u<0.827$ at $\tau=0.25$, for $u<0.442$ at $\tau=0.50$ ($u<\{11-\kappa/(-\log0.9)\}/10$), and for no $u$ at $\tau\ge0.75$. The quantile curve enters $\Vs$ only because the law changes with $u$.
+\item \emph{$C_1$ at $L=0.1$} \sF. In the unit-scale coordinates $C_1=\max\{\sigma_0\fu/2,\sigma_0/L\}=10\sigma_0$ for all three families, because $\fu\le11<2/L$. The product $\fl L$ and the ratio $\fu/\fl$ do not depend on $\sigma_0$.
+\item \emph{CD's reading} (\tl{communications/requests/2026-12-03\_R01\_design\_assumption\_checks.md}). Its three conclusions hold \sB: Beta $|y_i-\ts_i|\le1$ and Lemma~4(c); the two normal families through Lemma~4(b); $H$ grows as $\sigma_0$ shrinks. Qualifications. The Beta bound holds after subtracting the design quantile, which is itself in $[0,1]$ \sB. For the normal families the moment is that of $\varepsilon_i-q_\tau(u_i)$ and grows with $|\zt|$ \sB. That the strong form of the lower-tail condition is not affected is right for the hypothesis; the onset and $t_n$ still depend on $\sigma_0$ \sB. For a finite exponent the level to compare with $b(\kappa)$ is $h_\tau/\sigma_0$, not the level of Lemma~4 \sF. A sentence on the unit-scale conversion is enough for A and B only together with certified constants \sB.
+\item \emph{Two lower bounds on the mixed-normal addend} \sF: $\int_0^1|q'''|\ge|q''(1)-q''(0)|\approx0.2245$ at the median and $\approx0.1429$ at the quartiles, consistent with the printed minimum $0.17$ (a numerical estimate).
+\end{enumerate}
+
+\section{Labels, limits, and the recompute list for the council}\label{sec:check}
+
+\paragraph{Labels in one place.} \PROVED\ (pre-review): A and B in all $33$ family-level pairs (two independent arguments); the unit-scale form; $\Vs\le\Vb$ for every $n$ in all $66$ cells at $k=2$; \Tc\ and \Mc\ with the primary pairs, and with the alternatives. \COND: coverage of a design by a prior with a finite exponent. \FALSE: the sentence on $b<1$ (W1); admissibility of the daggered printed cells. \OPEN: a sharp certified mixed-normal addend to $\Vs$; the admissible side of the printed mixed-normal $\fl$ at $\tau=0.25/0.75$, $0.50$, $0.90$, $0.93$, $0.96$, $0.99$ (four printed mixed-normal $\fu$ entries are on the non-admissible side and are replaced; the printed $\fl$ at $\tau=0.05/0.95$, $0.97$, $0.98$ are admissible). Decimal values of the exact moments $K_{\rm G}$, $K_{\rm X}$ away from the Gaussian median are not tabulated. \EXI\ and unchanged: contraction with $\sigma$ learned and a prior without the support condition is \OPEN\ (T-11, O2); the onsets at the plan's $\kappa$ are far above the paper's $n$.
+
+\paragraph{What this note does not do.} It verifies no condition on a prior, does not address the joint fit, gives no numerical enclosure, treats $k=0$ as informational only, and does not use Padilla's Lemma~19 or Lemma~24.
+
+\paragraph{Blindness note.} The Fable proposer saw the subject line of commit \tl{f05f486}, which named Astra's wording point at l.57, before finishing its proposal, and reports deriving its own argument. The council should treat the shared l.57 finding (W1) as not fully blind; the two arguments are different (a fixed counterexample; a general chord bound). All other content was blind (\tl{ROUND\_LOG.md}, l.271).
+
+\paragraph{Recompute list.} This is Sol's full list (\tl{divergence\_sol.md}), with one added row for the numbers that first appear in this merge. No row has been checked by anyone but its author.
+\begin{enumerate}[leftmargin=2.2em,itemsep=1pt,label=C\arabic*.]
+\item \sF\ Lemma~\ref{lem:G}: the convexity argument, the two monotonicities in $1/s$, attainment at the ends, and the $18$ values of $\Phi$ behind the nine pairs (for example $\Phi(1.84485)=0.96747$, $\Phi(1.24485)=0.89341$, $\Phi(0.87449)=0.80907$, $\Phi(0.27449)=0.60815$).
+\item \sF\ Lemma~\ref{lem:B}: the chord shape; the signs of $\chi'$ and $\tilde\chi'$; $t^*\approx0.870$, $\gamma\approx0.31347$; the tangent certificate $\gamma_0=0.313$ ($e^{0.87}=2.386911$); $q_{11}=0.004652$, $0.025814$, $0.061069$; the five limits at $\tau\ge0.75$; the whole exact Beta table.
+\item \sF\ Lemma~\ref{lem:iso}: $I\,I''=(\log f)''$ and the maximum-principle step. Lemma~\ref{lem:Mx}: the curvature interval $[-2,-1.84]$, the slope bound, the nine products with $g_-$, $g_+$, and the chord $0.5404$ at $u=\frac12$.
+\item \sF\ Every dagger and every replacement of Table~\ref{tab:AB} and of W3: reconcile the hand precision, the provenance of the printed grid, and the direction and precision of each rounding.
+\item \sB\ Lemma~\ref{lem:V}: the Peano-kernel representation and the partition of unity (Fable), the integral on $[1/n,1]$, the limit; and the iterated-integral proof (Astra).
+\item \sF\ The signals: $\mathrm{TV}(\psi')$, $\mathrm{TV}(\psi'')$, $\mathrm{TV}(\psi''')$, the extrema $1.380119$ and $0.374897$, the bounds $161.7$, $7302.2$, $4.18\times10^5$ and the lower bound $7232.3$.
+\item \sF\ The Beta quantile curve: the turning points, the constant $0.419936=s_1^3(2-s_1)e^{-s_1}$ at $s_1=3-\sqrt3$, the eleven values of $c_{\rm B}$, the $k=1$ bound $3.42$, the $k=3$ formula and $804.4$, and the limit range $9.49$ to $45.20$ against the printed range.
+\item \sF\ Lemma~\ref{lem:q3}: the identity for $\xi'''$ (checked by the author only on the test equations $\xi+u=\tau$ and $\xi(1+u)=\tau$), the five bounds, the values $1.52$, $15.4$, $217$, $1075$, the lower bounds $0.2245$ and $0.1429$, the $k=1$ value $0.37$; and the status of the printed $0.17$ to $1.22$ in the summary (a numerical estimate).
+\item \sF\ Lemma~\ref{lem:mom} and Proposition~\ref{prop:sharp}: the Beta support and the sure bound; both $m_2$; the three mean check-loss identities; the Gaussian median moments $0.34452$, $0.36084$, $0.36964$, that is at most $0.3446$, $0.3609$, $0.3697$, at $k=1,2,3$ with $\Gamma(\frac98)=0.9417$, $\Gamma(\frac{13}{12})=0.9583$, $\Gamma(\frac{17}{16})=0.9676$; the wording on attainment of $U_\tau$ (reworded here: suprema of essential ranges).
+\item \sF\ Tables~\ref{tab:T} and \ref{tab:M}: the $18$ values of $\sqrt{m_2}$ and of $m_2^{7/12}$, the Beta columns, and the factor $19$ at $\tau=0.05$.
+\item \sF\ Proposition~\ref{prop:sharp}: parts (a) to (c), the variance constants, the mean-loss bounds, the exclusion below $h_\tau$, the finite-exponent cutoff (conditional on the other prior hypotheses), and the example at $\sigma_0=0.15$: $J=4.075$, $(2J)^6\approx2.93\times10^5$, $H=1.997$, $t_n=6.25/n$, cutoff $0.8865$.
+\item \sF\ W1: the chord bound for $0<b<1$ bounded away from zero, the claim about $b\to0$, and the distinction from a pointwise density bound.
+\item \sF\ Additional derivations and wording: $C_1=10\sigma_0$; invariance of $\fl L$ and $\fu/\fl$; the worked margin conversion; the Beta support-crossing cutoffs $u<0.827$ and $u<0.442$ ($u<\{11-\kappa/(-\log0.9)\}/10$); the exact mixed-normal integral $0.4$ at $r=1$, that is $k=0$, which is outside the theorems' scope (informational only); the provenance of the endpoint wording for $s(u)$ (W4).
+\item \sA\ The elementary A/B package, Lemma~\ref{lem:elem}: the three lower-slope formulas, including the support-crossing proof of $\min\{1-\tau,\tau/L\}$ for Beta.
+\item \sA\ The variation package: the iterated-integral proof; the VS bounds $(8,\ 16+8\sqrt{960}\,e^{-1/2},\ 64+3840+15360\,e^{-3/2})$; the three Beta derivative suprema; the $k=0$ ($r=1$) radius, with the first VS bound, the Gaussian supremum at $r=1$ and the first Beta supremum, all of which are outside the theorems' scope (informational only); the mixed-normal recursion $\tilde m_1,\tilde m_2,\tilde m_3$ with $h_*$ and the constants $\tilde D$, $\tilde C$, $\tilde G$, $\tilde E$.
+\item \sA\ The exact mixed-normal moment: the scalar maximum over $w\in[\zt-\eta,\zt+\eta]$ with the solved weight $\omega(w)$, the density argument for the supremum, the intermediate bound $\varsigma^pA_p(|\zt|+2\eta)$, and the resulting \Tc/\Mc\ choices; the shifted Gaussian integral $A_p$.
+\item \sA\ W1, the example $b=\frac12$: the bound $1/(1-\tau)$ by rationalization and the extension across the support ends.
+\item \sA\ The pilot scale and the prior details: the formula for $\sigma_{\rm or}(n)$, its two rounded values and the scope of the SF comparison; the unit penalty convention; the Lemma~2(f) test at $H=b(\kappa)$; the support-condition and window qualification of \tl{cor:A1L}.
+\item \sM\ Numbers first evaluated in this merge: the $27$ elementary lower constants of Table~\ref{tab:AB} (for example $2\varphi(0.4)=0.7365$, $\sqrt2\,\varphi(0.7071)=0.4394$); Astra's VS values $7331.3$ and $166.4$ and the agreement of the bump terms ($7267.28$, $150.34$); Astra's Beta supremum $323.7$, $7374.7$, $2.6\times10^5$ and mixed-normal $m_3=230.6$ at the median; Table~\ref{tab:sigma} ($\sigma_{\rm or}=0.133031$, $0.132993$; $J=4.687$, $4.689$ at the SF scales; $H=3.783$ at $\sigma_0=0.15$ from $K_{\rm G}=0.3608$).
+\end{enumerate}
+
+\end{document}

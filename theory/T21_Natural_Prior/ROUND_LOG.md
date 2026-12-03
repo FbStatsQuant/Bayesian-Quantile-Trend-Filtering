@@ -312,3 +312,4 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **APPX-1 R2 started.** `rounds/R2/FIX_TASK.md`: both proposers fix blind, X1–X20 only.
 - **APPX-1 R2 Astra fix in** (22 pp). Ledger: X1–X20. Table 3 now has 23 daggered cells. It flags a citation discrepancy in X17: the ruling says "Definition 2", but D₀ is in Phase A Definition 1 (def:Lambda). The Fable fix is pending and blind.
 - **X17 citation checked by the head.** D₀ is in Phase A def:Lambda, which compiles as Definition 1, not 2. Recorded in `appendix_design_checks/rounds/R2/MERGE_NOTES.md` for the merge.
+- **APPX-1 R2 proposer F fix in** (23 pp). X1–X20 are applied; no verdict changed. Head's decisions for the merge are in MERGE_NOTES 2–4: the header is editorial; revert the §8 "no longer needs to wait"; update stale restatements for consistency only; apply the unification edits. Sol is next.
