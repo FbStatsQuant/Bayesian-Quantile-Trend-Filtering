@@ -124,6 +124,7 @@ Then Sol rates divergence → merge or fresh-Fable ruling → council → judge.
 - **H12:** P3 wording fix.
 - **SF σ_or(n):** an oracle pilot setting. Comparisons are per size only, with no varying-scale claim. Any theorem-level use goes through TD.
 - **VS v2:** pre-registered, with dispersed starts and a burn-in criterion stated in advance. It is held until the I4 ASIS-grid diagnostic (approved, about 2 core-h) reads out.
+- **I4 (ASIS grid {25, 50, 100}, P2 VS n4000, df56077): INCONCLUSIVE.** MSE and the burn-in transient are unchanged; split-R̂ is still about 1.16, so the grid is not the bottleneck. HQ ruling: v2 keeps the grid {10, 20, 40}, with I4 recorded as inconclusive in the spec rationale, so that v2 tests only the dispersed-start and burn-in fix, without a confound.
 - **FS-03 (soft-floor prototypes run `rough = "m1"` with λ sampled):** OK in principle (HQ, P8), because M1 is exact. This extends E25(b) beyond the fixed-λ arms, on one condition: before any SF pilot launches, an exactness test of M1 with λ sampled must pass in the actual SF configuration (RP with M1, and Gg with M1). Applies when SF resumes.
 
 ## 5. Not in scope now
