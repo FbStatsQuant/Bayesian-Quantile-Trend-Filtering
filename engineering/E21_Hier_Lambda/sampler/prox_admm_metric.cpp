@@ -427,7 +427,12 @@ static double line_core(const double* e, const double* u, int n, const double* d
     x0[i] = P[i]; x1[i] = P[i + 1]; double s = sl[i];
     bool b0 = i > 0 || flo, b1 = i < K - 1 || fhi;
     if (b0 && b1) { double dx = x1[i] - x0[i], sd = s * dx;
-      lm[i] = std::fabs(sd) < 1e-12 ? F[i] + std::log(dx) : F[i] + std::max(sd, 0.0) + std::log(-std::expm1(-std::fabs(sd))) - std::log(std::fabs(s));
+      // E-T21 H01 (Astra-H, 12-03; HQ GO): a rising segment (s > 0, left of the mode) takes its log mass from the STORED right-end height
+      // F[i+1]. F[i] was built as F[i+1] - s dx, and F[i] + s dx loses F[i+1] to cancellation when s dx is huge (a far breakpoint e_i / u_i
+      // with a tiny u_i): height -2 with a rise of 1e20 came back as 0. Same law, same uniforms. wrong = 2: TEST HOOK ONLY, the old formula.
+      lm[i] = std::fabs(sd) < 1e-12 ? F[i] + std::log(dx)
+            : (s > 0 && wrong != 2) ? F[i + 1] + std::log(-std::expm1(-sd)) - std::log(s)
+            : F[i] + std::max(sd, 0.0) + std::log(-std::expm1(-std::fabs(sd))) - std::log(std::fabs(s));
     } else {
       if ((!b0 && s <= 0) || (b0 && !b1 && s >= 0)) stop("line_draw: non-integrable tail");
       lm[i] = (b0 ? F[i] : F[i + 1]) - std::log(std::fabs(s));
