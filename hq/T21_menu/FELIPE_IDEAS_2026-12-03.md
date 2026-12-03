@@ -64,3 +64,12 @@ HQ's candidate names (for discussion; not dispatched):
 2. Choose the new names for the two theorems and settle the structure (two theorems or a unified one).
 3. The TD confirmation pass on the unified statement (awaits sign-off).
 4. The E17 second copy: set up the PC puller, or accept NOTS as the only copy (awaits Felipe).
+
+## Naming decision (Felipe, 12-03)
+
+"Go with a), we just name them theorem 1 and 2 and describe them as in a)."
+
+- The theorems are called **Theorem 1** and **Theorem 2**.
+- **Theorem 1** is described by the **support condition**: the prior puts no mass below the rate-level penalty.
+- **Theorem 2** is described by the **lower-tail condition**: the prior's mass below that level vanishes super-exponentially.
+- The words "hard floor" and "soft floor" are retired from the paper-facing text. WD and TD apply this once Felipe signs off on that work.
