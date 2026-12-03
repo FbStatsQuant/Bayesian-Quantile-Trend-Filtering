@@ -1,7 +1,7 @@
 # BQTF OFFICIAL schedule, Dec 2026 (Felipe, 12-03 night)
 
 **Status:** OFFICIAL, per Felipe ("this is the official schedule save it"; he confirmed "BQTF first").
-**NOTS order:** **BQTF first.** This reverses the earlier "SMC first" decision of 12-03. SMC BVS Phase A starts when BQTF sends "NOTS released", planned for Sun 12-13.
+**NOTS order:** **BQTF first** (SMC BVS HQ confirmed 12-03; during 12-04 to 12-12 BQTF batch notices to SMC are FYI only; an SMC dry run before 12-13, about 20 tasks and 40 core-h, needs a notice and BQTF HQ's go). This reverses the earlier "SMC first" decision of 12-03. SMC BVS Phase A starts when BQTF sends "NOTS released", planned for Sun 12-13.
 **Rules:**
 - Each day starts only on Felipe's greenlight (O15).
 - Everything runs on NOTS (item 12).
