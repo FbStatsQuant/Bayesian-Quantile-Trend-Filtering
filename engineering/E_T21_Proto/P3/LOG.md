@@ -140,3 +140,11 @@ The v1 read was held until these were fixed. The frozen rule is unchanged; only 
   - Until it passes, P3 is quoted as kernel-tested with that qualification.
 - **H09:** no v1 verdict depends on the loosened check 4. In read job 3051901, every G summary that `finite_ok` covers was finite in
   all four Block A cells: no FLAG or SANITY line was printed. So the old rule (G must be finite) gives the same check 4 in every cell.
+
+## 2026-12-03: ED wind-down status (11:00 CT; NOTS SSH paused)
+
+- **Ran:** smoke and 24 v1 tasks (3051499, 3051596, 3051597); tests and repro (3051497, 3051498); v1 read (3051861 pre-H28, 3051901).
+  v1 verdict: 1 of 4 Block A cells.
+- **Pending on NOTS, unread:** 3051907, the H02 test-14 rerun on `code_h01/`. Read it after the all-clear; it goes to TD for G2.
+- **Not built or launched:** the P3 arm of VS pilot v2. It waits for P2's spec; A4 and I1 are adopted for its runner.
+- **Merge items:** I6, I7, I9.
