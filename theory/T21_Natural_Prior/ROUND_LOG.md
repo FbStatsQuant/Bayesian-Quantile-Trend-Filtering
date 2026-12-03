@@ -88,3 +88,12 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Head's note on C4 (R6, statement level).** At cf5d81e, lem:den assumes only (L1). The floor enters only through λ ∈ W′, and "Under (L3), G_n(W′) = G_n(W)" is a separate remark. The proof's prior-mass step uses λ ≥ ℓ_n only for λ ∈ W′. The council must still check lem:jc.
 - **Merge sent** to the original Fable adviser (the HQ-spawned proposer thread, T23 and P7), with `rounds/R1/MERGE_TASK.md`. It carries the six conflicts, the H2 questions with HQ's revised D4 wording as given, the G-L flag, and the independent-check list. Outputs: `merged.{tex,pdf}` and `unification.md`.
 - **Owner rule T23, review scope (Felipe, via HQ).** The round-1 council is exhaustive. From R2, the council and the judge rule on fixes only, plus "fix-introduced" errors on changed lines. The judge rules only on council claims. This is written into the README, `COUNCIL_BRIEF.md` and `JUDGE_BRIEF.md`.
+- **Merge in** (original Fable adviser). Files: `rounds/R1/merged.{tex,pdf}` (25 pp, decision sheet on p. 1) and `unification.md`.
+  - **Theorem II.** Λ3S(H) takes the residual form p_n·exp{Hn + D₀d_n} ≤ C_R/d_n. Λ3S^∞ is Λ3S(H) at every H.
+  - **D4.** "Not tuning-free" is withdrawn for exponential sub-floor mass. With a preassigned exponent the prior passes D4, and it is COND on H < b.
+  - **G-L.** Learned σ with a soft floor stays OPEN, and its sentence is removed.
+  - **H2 answers.**
+    - Q1: raw λ ⊥ σ (cor:A1L). ψ = σλ is OPEN.
+    - Q5: κ = 10⁻⁴ on raw λ. Its D4 status is left to the judge.
+    - Q3: keep (1, 1, 1000) on raw λ.
+  - **Independent-check list.** C1–C7 plus S1–S14.
