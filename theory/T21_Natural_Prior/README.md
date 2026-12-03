@@ -1,0 +1,17 @@
+# T21 Natural Prior
+
+**Purpose.** The T21 natural-prior track (OWNER_RULES T21, T23–T26). It aims at:
+- a Ghosal-style contraction theorem that uses only stated properties of the prior on λ, at fixed σ₀ under general A/B noise;
+- several natural priors, each with a proof that it satisfies those properties;
+- a prototype, built with Engineering.
+
+The plan is `hq/T21_menu/PLAN_FINAL.md` (7a953b8). The status board is `hq/T21_menu/ASSUMPTION_TRACKER.md`, kept by HQ from judge rulings only.
+
+**Status.** ACTIVE. Felipe gave the go on Thu 2026-12-03. Round 1, the assumption round, is running under T23. Every result is PRE-REVIEW.
+
+**Key files.**
+- `ROUND_LOG.md`: protocol steps and rulings, dated by the commit calendar (CT).
+- `rounds/R1/PROPOSAL_TASK.md`: the round-1 task for the two standing proposers.
+- `rounds/R1/proposal_{fable,astra}.{tex,pdf}`: the blind proposals, when they land.
+
+**Base.** T-11 v1, frozen at cf5d81e (`theory/T11_Random_Lambda/WRITEUP.tex`). Every restated result carries its T-11 label and is checked against that text.
