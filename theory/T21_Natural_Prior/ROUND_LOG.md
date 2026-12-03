@@ -235,3 +235,4 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Necessity of noise dependence over all of A/B:** OPEN.
   - **Checks.** The new claims are B1–B11. The council must check the use of the envelope display inside the proof of lem:under(ii).
 - **B1 Sol spawned next.**
+- **B1 Sol spawned** (fresh gpt-6.2-sol, high): `thread:delegated-task:command%3Amcp%3Ad327b194-7b6f-4486-858e-9f7697efd7d0%3Adelegate-task%3A055335cf-49cd-4470-8105-2f9e1d15cb67`.
