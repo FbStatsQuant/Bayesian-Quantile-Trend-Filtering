@@ -137,3 +137,4 @@ HQ sent the stop to TD, ED, WD, LD and CD, telling each to cancel its subagents,
 ## ED plan for 12-04 (Felipe, 12-03 night, verbatim, in order; HQ to remind Felipe on 12-04)
 
 1. "Tomorrow we leave all samplers up and running." This covers all the T21 samplers: P1, P2, P3, P4, prior 5 (growing-shape Gamma) and prior 6 (ramp-Pareto).
+2. "Saturday is experiments day to select either 1 for all or 1 for S/VS and 1 for air data." On Saturday 12-05 the experiments select the running horse(s). The outcome is either one prior for everything, or one prior for S/VS and a separate one for the air data. That choice is Felipe's, made from the Saturday results.
