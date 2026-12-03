@@ -110,3 +110,11 @@ G1 (a) and (b) are now met. (c), Theory's sign-off, is pending through the ED he
 
 - **G1 closed at TD** (theory/T21_Natural_Prior/SIGNOFFS.md, 0743d44): `hyper = "p4"` signed off at statement level; P4 results may be quoted as a kernel-tested arm, headline rate only. TD notes (no gaps): keep the prior_scale "none" assertion in every P4 runner; keep passing the ruled v = 1, β = 1, κ = 1e-4 explicitly (code defaults κ = 1e-2, β = log n are not the ruled ones; ED fixes them at merge); faster rows belong to Track B1.
 - Adviser findings (ALIGNMENT_REGISTER, df42734), decisions: R2 adopted (units lines above); R15 accepted as type 1 (exact-invariance MH, acceptance 0.73–0.93 at the pilot's settings, so no ARS); R16 adopted (runner asserts prior_scale "none" from 7441a3e; the running v1 runner already passed "none"); G1 (a) and (b) done (ca271c1), (c) signed off as above. No finding declined; no MISALIGNMENT or type-2 item.
+- Register §6 advisory suggestions (87092ea), decisions:
+  - **A4 adopted, for v2:** the v2 runner stores `y`; the reader asserts `y` identical across arms when both files carry it (v1 files do not;
+    v1 relies on the same generator, data seed and asserted `truth`, and is read as it stands per HQ). The reader change waits until the
+    v1 read has run, so the v1 read uses the reader already staged.
+  - **I1 adopted, for v2:** the v2 runner saves a thinned burn-in λ trace and the ratio of the burn-in median λ to the retained median λ;
+    the reader prints the ratio.
+  - **I5, I6, I8: agreed, deferred to the merge (ED).** I5 (3–5 λ-MH steps per sweep): small gain at acceptance 0.79–0.96. I6 (P4 parity
+    row as test 13(c); fold the G1 scripts into `run_tests()`). I8 (P4 start at 1.01ℓ_n like P2/P3; today max(m, ℓ_n), in the support).
