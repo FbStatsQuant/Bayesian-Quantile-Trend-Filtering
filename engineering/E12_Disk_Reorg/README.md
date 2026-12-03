@@ -2,6 +2,8 @@
 
 > Note (2026-12-02): the Owls layout below, with its `ops/`, `runs/` and `tmp/`, is unreachable. Owls down since 2026-12-02; this is not running on the PC.
 
+> Update (2026-12-03): the NOTS side was extended by E-27 (clean-up of NOTS, with a holding folder `~/BQTF/_to_delete/` and the E17 results moved from `tmp/` to `runs/`). The current NOTS layout, protected paths and the three filesystems are in [`../E27_NOTS_Cleanup/NOTS_LAYOUT.md`](../E27_NOTS_Cleanup/NOTS_LAYOUT.md); the run index is `../E27_NOTS_Cleanup/RUNS_INDEX.md`.
+
 Felipe's rule is one BQTF folder per machine.
 - **Owls:** the repo `/home/fb31/Bayesian-Quantile-Trend-Filtering` (ROOT), which holds three git-ignored top-level folders: `ops/`, `runs/` and `tmp/`.
 - **NOTS:** `~/BQTF` → `/projects/ml75/fb31/BQTF`, a checkout of the same repo with the same three git-ignored folders.
