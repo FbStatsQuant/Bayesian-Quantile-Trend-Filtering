@@ -100,7 +100,9 @@ e21_fit <- function(task, sweeps = 30000L, burn = 10000L) {
     prior_scale = if (is.null(arm$prior_scale)) prior_scale else arm$prior_scale, cmap = FALSE, kappa = kappa_metric, adapt_all = TRUE, K = K_theta, asis = TRUE,
     tol = admm_tol, asis_q = "fixed", block = 0L, block_mode = block_mode, verbose = FALSE,
     hyper = arm$hyper, h_alpha = if (is.na(arm$h_alpha)) 1 else arm$h_alpha, h_beta = if (is.na(arm$h_beta)) 1000 else arm$h_beta,
-    null_gibbs = isTRUE(task$ng), metric_sqrt = isTRUE(task$cf), line_q = if (isTRUE(task$cf)) 40L else 0L, p4v = if (is.null(arm$p4v)) 1 else arm$p4v, p4kappa = if (is.null(arm$p4kappa)) 1e-2 else arm$p4kappa)
+    null_gibbs = isTRUE(task$ng), metric_sqrt = isTRUE(task$cf), line_q = if (isTRUE(task$cf)) 40L else 0L, p4v = if (is.null(arm$p4v)) 1 else arm$p4v, p4kappa = if (is.null(arm$p4kappa)) 1e-2 else arm$p4kappa,
+    p4beta = if (identical(arm$hyper, "p4")) log(length(dat$y)) else NULL)   # pinned 12-03 (HQ P8, merge item M3): the value these
+    # P4 arms ran with (beta_n = log n), so the planned change of the sampler's p4 default to the ruled beta = 1 leaves them unchanged
   post <- seq.int(burn + 1L, sweeps); th <- fit$theta
   est <- colMeans(th); q <- apply(th, 2L, quantile, probs = c(0.025, 0.975)); lo <- q[1, ]; hi <- q[2, ]
   d2_draw <- rowMeans((th - rep(dat$truth, each = nrow(th)))^2)              # Delta^2_n(theta - theta*) per kept draw

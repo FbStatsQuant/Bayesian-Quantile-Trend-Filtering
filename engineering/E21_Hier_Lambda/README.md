@@ -123,3 +123,11 @@ These are candidates. None of them is adopted in this design.
 - **Runner:** `pilot/e21_pilot_run.R` and `pilot/e21_pilot.slurm`.
 - **Earlier test scripts:** `capdiag/test7_reference.R` and `capdiag/tests_followup.R`.
 - **B1 (2026-12-02):** `sampler/` gains `rough_step` (Block 1d: M1, the amplitude move at fixed λ; M2, the collapsed amplitude–λ move) and the `gibbs_pmala_aug` arguments `rough = "none" | "m1" | "m2"` (default "none": the sweep and its RNG stream are unchanged) and `test_rough_wrong` (test hook). The moves sit after Block 1 and before the collapsed line draws. Test 13 passed in job 3039610 (`results/test13_job3039610.log`). Not for production until Theory signs off (HQ 12-02).
+
+## Note (2026-12-03): `p4beta` pinned in `e21_run.R` (merge item M3)
+
+HQ (P8) ruled that the shared sampler's P4 defaults change to the T21 ruled values when the T21 priors are merged: `p4beta` from log n to 1, and `p4kappa` from 1e-2 to 1e-4. See `engineering/E_T21_Proto/ALIGNMENT_REGISTER.md`, merge checklist M1–M5.
+
+The P4 arms of `e21_run.R` never passed `p4beta`, so they relied on the default. To keep them reproducible, `e21_run.R` now passes `p4beta = log(n)` explicitly for `hyper = "p4"`. That is the value they ran with, so the record is unchanged. They already pass `p4kappa`.
+
+`p4eff` keeps its own default, β_n = max(1, log log n). Per HQ's ruling it stays reachable, labelled "exploratory, no theorem".
