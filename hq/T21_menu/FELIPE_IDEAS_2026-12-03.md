@@ -40,3 +40,7 @@ HQ's private Fable adviser (CP, high) is now drafting `hq/T21_menu/unified_theor
 - Literature: Felipe's "Ghosal logistic" paper (four shrinkage families, including normal-gamma) is the template. Locate it in `literature/` before starting.
 
 **Status:** a brainstorm only. Nothing is dispatched.
+
+**I2 addendum (Felipe):** "If need I'm fine with a proof for horseshoe and one for Laplace if they turn out to be structurally different proofs."
+
+So a single abstract theorem covering every shrinkage family is preferred, but it is not required. If the horseshoe argument turns out to be structurally different, separate theorems for Laplace and horseshoe are acceptable. Still not dispatched.
