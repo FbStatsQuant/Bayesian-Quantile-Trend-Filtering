@@ -130,3 +130,13 @@ The v1 read was held until these were fixed. The frozen rule is unchanged; only 
   equilibrium when q was frozen (q 49–51 at VS n4000, 17–18 at S n4000).
 - Floor share 0 everywhere. H01 scan: max |θ| ≤ 4.15 (VS, truth range [1, 4.0]) and ≤ 1.29 (S, truth range [−1, 1]). No outlier.
 - Core-h: P3 total 6.251 (smoke 0.135, n1000 0.105–0.136 per chain, n4000 0.51–0.57 per chain).
+
+## 2026-12-03: H02 reconciled (register §7, 8255184); H09 note
+
+- **H02 is real** (the CW Fable and Astra-H agree). Of the two acceptable fixes, I chose **Astra-H's exact accept–reject reference**
+  (1faca4d), not the defensive Gamma-mixture IS proposal. Accept–reject gives iid draws, so the reference SEs are sd/√N with no
+  weight-moment condition at all.
+  - The rerun is job 3051907: test 14 (a, b, c) with every WRONG control, on `code_h01/` (H01-patched kernel, fresh snapshot).
+  - Until it passes, P3 is quoted as kernel-tested with that qualification.
+- **H09:** no v1 verdict depends on the loosened check 4. In read job 3051901, every G summary that `finite_ok` covers was finite in
+  all four Block A cells: no FLAG or SANITY line was printed. So the old rule (G must be finite) gives the same check 4 in every cell.
