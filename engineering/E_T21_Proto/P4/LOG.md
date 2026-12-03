@@ -1,0 +1,74 @@
+# E-T21 P4 lead: run log (P4, capped Gamma on K(λ), headline only)
+
+NOTS run folder: `~/BQTF/runs/E-T21-P4-20261203/`. Job-name prefix `bqtf-t21-p4`. Slot cap 200.
+
+Defaults (Theory R1 rulings, 7a905f8): raw λ independent of σ, σ learned (type-1 gap), r = 3, v = 1, fixed β = 1, κ = 1e-4.
+Only the headline rate is claimed, so β = 1 is not a type-2 gap. In unit-scale terms β_u = σ₀^{1/r}·β (AUDIT §2); at σ ≈ 0.14 that is
+β_u ≈ 0.52. Engineering notes this only; it is not a gap under the headline-only claim.
+
+## 2026-12-03: staging
+
+- `code/` copied from `~/BQTF/runs/E21-E1-20261202/code/`; `sha256sum -c SHA256SUMS` passes (7 files).
+- The snapshot sampler's sha256 `2d179ae9…fa63` equals the repo's
+  `engineering/E21_Hier_Lambda/sampler/Individual_Sampler_PMALA_Augmented.R` (last changed 9f2476f). No sampler change.
+- Copied from this folder at e030e37 (HEAD blobs, LF):
+  - `proto_p4_run.R` as `proto_p4_run_v1.R` (sha256 `fda61639…c82f`);
+  - `p4_test9_powered.R` (`c402c47c…d38e`), `proto_p4_read.R` (`32b0fd09…6ece`), `p4_task.sh` (`3c1cc6b0…6726`);
+  - `p4_n1000.slurm` (4G, 1:30:00), `p4_n4000.slurm` (6G, 2:00:00), `p4_test9.slurm` (2G, 0:30:00); commons, 1 CPU.
+- Task grid `proto_p4_tasks()`: the proto1 cells, data seeds and chain seeds, P4 arm only. 24 tasks.
+  - n1000: 0-3 (VS s1), 8-11 (S s1), 16-23 (Block B: VS s2, VS s3, S s2, S s3; 2 chains each).
+  - n4000: 4-7 (VS s1), 12-15 (S s1).
+
+## Slot use
+
+| Job | Script | Indices | Tasks | Purpose |
+|---|---|---|---|---|
+| 3051491 | p4_test9.slurm | – | 1 | powered test 9 |
+| 3051492 | p4_n1000.slurm | 0 | 1 | smoke: P4, VS n1000, chain 0 |
+| 3051575 | p4_diag9.slurm | – | 1 | diagnostic for the two non-passing test-9 checks |
+
+## 2026-12-03: powered test 9 (job 3051491, 31 s, ≈ 0.009 core-h)
+
+Script `p4_test9_powered.R`; n = 1000, r = 3, m = 997, v = 1. Three seeds per row. Every correct chain stays on [ℓ, ∞).
+
+| Row | β, κ | S | M | Correct: acc, KS p (3 seeds) | WRONG: KS p vs target |
+|---|---|---|---|---|---|
+| T9-free (control) | log n, 1e-4 | m/1e5 | 2e5 | 0.28; **5e-7**, 0.012, 0.32 | 0, 0, 0 |
+| **T9-bind (powered)** | log n, 1e-2 | (sh−1)/ℓ | 2e5 | 0.61; 0.75, 0.68, 0.24 | **0, 0, 0** |
+| T9-tang (tangent branch) | log n, 1e-2 | 1.05(sh−1)/ℓ | 5e4 | 0.76; 0.84, 0.98, 0.52 | ≤ 1e-65 |
+| PIL-bind | 1, 1e-4 | (sh−1)/ℓ | 5e4 | 0.75; 0.39, 0.41, 0.76 | ≤ 1e-67 |
+| PIL-VS (λ ≈ 1e4) | 1, 1e-4 | (sh−1)/1e4 | 5e4 | 0.73; 0.66, 0.46, 0.017 | ≤ 1e-66 |
+| PIL-S (λ ≈ 1.5e4) | 1, 1e-4 | (sh−1)/1.5e4 | 5e4 | 0.76; 0.022, 0.86, 0.56 | ≤ 1e-56 |
+| PIL-smooth (λ ≈ 5e5) | 1, 1e-4 | (sh−1)/5e5 | 5e4 | 0.92; 0.89, 0.54, 0.23 | ≤ 2e-6 (report only) |
+
+- Batch-means z for E[η] of the correct kernel: all |z| ≤ 2.4.
+- The script's verdict was **FAILED**, on two of 42 checks:
+  - the T9-free correct kernel, seed 1: KS p = 5e-7;
+  - the T9-bind WRONG chain, seed 2, against the proposal law: KS p = 3.8e-4.
+- The WRONG kernel fails in all 18 powered (row, seed) pairs.
+
+## 2026-12-03: diagnostic (job 3051575, 23 s), `p4_test9_diag.R`
+
+- **`rtgamma_lower` is exact.** 12 × 1e5 iid draws (T9-bind, T9-tang, PIL-bind) match the exact pgamma CDF: KS p 0.10–0.997. The grid CDF
+  differs from the exact one by ≤ 4e-9. The reproduced T9-bind seed-2 WRONG chain gives p = 3.8e-4 on its 9,900 thinned draws, but
+  p = 0.33 on all 198,000 of its iid draws. That is chance on the subset (one of 21 such tests).
+- **The T9-free KS failure is caused by dependence, not by bias.** At β = log n, floor-free, acceptance is 0.27 and τ_int(η) = 32–81.
+  The longest rejection run is 2,584 sweeps (seed 1). Thinning by 20 therefore does not give near-iid draws, and KS is anti-conservative.
+  In seed 1, KS p rises to 0.05 at thinning 100. In seeds 4–8 (thin 400), KS p is 0.58–0.98. Quantile batch-means z are within ±3.
+- So the test design (KS on thin-20 draws) is too weak for rows with low acceptance. The kernel is not at fault.
+  - Fix for a v2 of the test, not run: thin each chain by 2τ̂, or judge on the batch-means quantile z.
+  - This is the β = log n setting only. At the pilot's β = 1 the acceptance is 0.73–0.92.
+
+## 2026-12-03: smoke, P4 VS n1000 chain 0 (job 3051492_0)
+
+- TotalCPU 466 s = **0.130 core-h**, 0.72× the 0.18 quote. Peak RSS 1.0 GB. Node bb2u16c1.
+- λ-MH acceptance **0.790**; θ acceptance 0.488; δ 0.062.
+- q = 40, λ̃_burn 2.08e4, σ̃_burn 0.139, K̃ = nλ^{−1/3} 36.3. Floor ℓ = 3162; floor share 0.
+- ESS (20k): θ median 2458, p05 1514; U 667; loglik 2014; λ 759.
+- MSE 0.00411, coverage 0.890 (exploratory).
+- **Over-smoothing.** The P2 lead's G chain 0 on the same data and seed (job 3051483_0, from its log) has:
+  - q = 51, λ̃ 9.77e3, MSE 0.00299, coverage 0.956;
+  - ESS U 776, loglik 3674, λ 828.
+  
+  The single-chain MSE ratio is **1.37**. The likely cause is the prior cost βK. Going from λ = 1e4 to 2e4 saves about 10 nats under P4 (β = 1).
+  Under G, Gamma(1, 1e-3) charges about 10 nats for the same move. The net tilt is about 20 nats toward larger λ.
