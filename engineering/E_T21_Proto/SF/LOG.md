@@ -71,3 +71,24 @@ NOTS run folder: `~/BQTF/runs/E-T21-SF-20261203/`. Job-name prefix `bqtf-t21-sf`
   It stays unlaunched until a new go.
 - **Pending on NOTS:** smoke job 3051821 (indices 0–2: Gg, G, P2, VS n1000 ch0; v1 runner; unpatched kernel; timing evidence only).
   After the NOTS all-clear: fetch its 3 results and sacct core-h, compare against the 0.445 core-h quote, record them here, and report.
+
+## 2026-12-03: smoke result, job 3051821 (read after the NOTS all-clear; one fetch, no loop)
+
+Runner v1, **unpatched** kernel (pre-H01), so this is **timing and sanity evidence only, not pilot data**. Single chain (chain 0, start ½ℓ_n), VS n1000, seed 1, σ fixed at σ_or(1000) = 0.13303.
+
+| Task | Node | TotalCPU core-h | Quote | Ratio | MaxRSS | q (predicted) | λ̃ | λ̃ / 2ℓ_n | λ rel sd | share λ < ℓ_n | MSE (1 chain) | acc | δ | ESS θ med / p05 | ESS U | ESS loglik | ESS λ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0: Gg | bb2u19c1 | 0.167 | 0.17 | 0.98 | 1.04 GB | 60 (60) | 6.34e3 | 1.002 | 1.11% | 0 | 0.00298 | 0.480 | 0.0637 | 2674 / 1750 | 9460 | 2611 | 20000 |
+| 1: G | bb2u19c1 | 0.155 | 0.14 | 1.11 | 1.06 GB | 52 (51) | 9.78e3 | 1.547 | 17.5% | 0 | 0.00300 | 0.496 | 0.0613 | 2624 / 1555 | 963 | 3133 | 1050 |
+| 2: P2 | bb2u20c1 | 0.170 | 0.135 | 1.26 | 1.07 GB | 46 (46) | 1.45e4 | 2.288 | 18.2% | 0 (floor share 0) | 0.00334 | 0.505 | 0.0595 | 2493 / 1430 | 621 | 1808 | 640 |
+
+- **Cost:** total 0.492 core-h against the 0.445 quote, **1.11×**. Every task is under 1.5× its own quote, so the gate of SF_SPEC §7 would have
+  passed. Nothing was scaled up: ED wind-down, and the pilot stays unlaunched.
+- **Sanity:** every exit is 0, and σ is fixed at σ_or in every arm.
+  - P2's start was raised from 0.5ℓ_n to 1.01ℓ_n (3.19e3) as specified.
+  - Gg pins λ at 1.002 × 2ℓ_n, with a relative sd of 1.1%, as predicted.
+  - Gg's share of λ below ℓ_n is 0.
+- **M1:** Gg's U ESS is 9,460, against 963 for G and 621 for P2 on the plain kernel. That is consistent with the E1 evidence behind the M1 decision.
+- **Look only, not the rule** (one chain, unpatched kernel): the single-chain MSE ratio Gg/G is 0.993 and P2/G is 1.11. The fixed-σ comparator
+  values match the learned-σ pilot: G 0.00299–0.00303 and P2 0.00332–0.00343.
+- The 3 result files stay in `out/` on NOTS as v1 evidence. The pilot (84 tasks, v2, `code_v2/` with the H01 fix, which passed at 740032f) stays **unlaunched**.
