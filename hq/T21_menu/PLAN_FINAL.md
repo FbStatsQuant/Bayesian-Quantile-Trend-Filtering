@@ -30,7 +30,7 @@ The track delivers:
 **D3. Necessity.** Round 1 delivers the sub-floor necessity statement from prop:C (a), (b) and (c), and prop:B for the upper tail, each with its class, quantifiers and τ = ½ scope stated. We do **not** promise that every assumption is individually necessary. No window-necessity claim is made under A/B.
 
 **D4. Definitions, fixed before proofs.**
-- **Tuning-free.** The prior is stated on the unit-scale penalty σ₀λ, or on K(λ). In those units it contains no constant that depends on the noise law or on V*. Its only n-dependence is the floor order. Its default constants are fixed numbers, as κ = 10⁻⁴ is today, and the user never sets them. The floor constant is Theorem 1's c: it cannot be removed, and it is accepted as a fixed default.
+- **Tuning-free.** The prior is stated on the unit-scale penalty σ₀λ, or on K(λ). In those units it contains no constant that depends on the noise law or on V*. *(Revised by HQ, 12-03, after Astra's R1 proposal pointed out that the original wording, "its only n-dependence is the floor order", excluded P2, log-uniform and the growing-shape Gamma.)* It may depend on n and k only through explicit, fixed, known functions, such as the n^r scale, the floor order n^{r−1/2}, or a shape like n log(en). This mirrors Large Prior's dimension-dependent deterministic scale. Its default constants are fixed numbers, as κ = 10⁻⁴ is today, and the user never sets them. The floor constant is Theorem 1's c: it cannot be removed, and it is accepted as a fixed default.
 - **Natural.** A standard family, stated on σ₀λ or on K(λ), interpretable as a prior on the amount of smoothing, and conjugate or one-dimensional to sample.
 
 **D5. Menu for round 1 (verification against Theorem I or II).**
