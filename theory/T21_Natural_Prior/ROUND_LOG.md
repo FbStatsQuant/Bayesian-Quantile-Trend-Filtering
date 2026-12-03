@@ -158,3 +158,8 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - X4: no default α proposed.
   - Additions beyond the judge's literal wording are flagged in `fix_fable.md` (X13, X14, X16).
 - **R2 Sol spawned** (fresh gpt-6.2-sol, high): `thread:delegated-task:command%3Amcp%3A2968756e-862e-4fe3-a6a2-fb24927a5e1d%3Adelegate-task%3A3e0e246c-80ce-45f8-a848-b5cbc90eca2b`. It rates the divergence, maps the NEW statements against the minimal-fix principle, and flags edits outside X1–X18.
+- **R2 Sol: COMPATIBLE** (9 LOW, 9 COMPATIBLE, 0 EXTREME). Minimal-fix table:
+  - **Keep:** the X5 half-mean estimate and one onset bound; Lemma 2(f); both X11 counterexamples; the X12 trichotomy and its witnesses; the X2/X4 fallback with α = 1; the X18 sketch.
+  - **Defer:** the X5 arbitrary-fraction generalisation and the X12 every-H coverage.
+  - **Extras beyond the fixes, both sides:** listed by Sol.
+- **R2 merge sent** to the standing Fable proposer with `rounds/R2/MERGE_TASK.md` and `MERGE_NOTES.md` items 1–3.
