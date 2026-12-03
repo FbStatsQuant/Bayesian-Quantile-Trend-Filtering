@@ -1,8 +1,8 @@
 # E-T21 P3 pilot reading (PROTOTYPE1_SPEC.md §5, rule frozen by HQ 12-03; unchanged). Post-processing only, base R.
 # Derived from engineering/E_T21_Audit/proto1/proto1_read.R with the comparison arm a parameter (default P3).
 # Usage: Rscript --vanilla proto_p3_read.R ARM_DIR G_DIR CPU_CSV [ARM]
-#   ARM_DIR holds the test arm's result files (*.rds, any depth; proto_p3_run.R for P3); G_DIR holds lead P2's G-arm files (G_*.rds), read
-#   only. CPU_CSV has columns file,coreh (Slurm TotalCPU core-h per result file, file = basename of the .rds): required for every ARM file,
+#   ARM_DIR holds the test arm's result files (*.rds, any depth; proto_p3_run.R for P3); G_DIR holds lead P2's G-arm files (G_*.rds) and,
+#   when present, the secondary arm G5 = Gamma(1, 5e-4) (G5_*.rds, S design only; HQ 12-03: reported, not gating), any depth, read only. CPU_CSV has columns file,coreh (Slurm TotalCPU core-h per result file, file = basename of the .rds): required for every ARM file,
 #   optional for G files (NA when absent; G's core-h is lead P2's to report).
 # Block A (data seed 1, 4 chains): ARM passes a cell iff
 #   (1) MSE(ARM) <= 1.05 MSE(G), MSE of the posterior mean pooled over the chains;
@@ -13,6 +13,9 @@
 # P3 only: R-hat and ESS of b are printed (reported, not judged: b is not in the frozen rule).
 # Cross-arm checks (as the P4 reader): identical truth in G and ARM per case (stop otherwise); a NOTE when the chain seeds are not paired.
 # Block B (seeds 2, 3 at n = 1000, 2 chains) and seed 1 from Block A: per-seed MSE ratio ARM / G, no pass/fail.
+# Spread line per Block A cell (HQ 12-03; reported, not judged): n = 1000, ratio ARM / G for seeds 1 (Block A pooled), 2 and 3 (Block B
+# pooled), their mean and range; n = 4000, the per-chain ratio range (paired chains; chain spread only, no seed spread). S cells: the same
+# against G5. The frozen verdict stays on G = Gamma(1, 1e-3), Block A seed 1.
 MSE_TOL <- 1.05; RHAT_MAX <- 1.01; ESS_MIN <- 400; N_CHAIN_A <- 4L
 args <- commandArgs(TRUE); stopifnot(length(args) %in% 3:4)
 dirA <- args[1]; dirG <- args[2]; cpu <- read.csv(args[3], stringsAsFactors = FALSE); ARM <- if (length(args) == 4L) args[4] else "P3"
@@ -23,14 +26,14 @@ rhat <- function(chs) {                  # BDA3 split-R-hat over a list of chain
   if (!is.finite(W) || W == 0) return(NA_real_); sqrt(((n - 1) / n * W + B / n) / W)
 }
 fA <- list.files(dirA, pattern = "[.]rds$", recursive = TRUE, full.names = TRUE)
-fG <- list.files(dirG, pattern = "^G_.*[.]rds$", recursive = TRUE, full.names = TRUE)
-stopifnot(length(fA) > 0L, length(fG) > 0L)
+fG <- list.files(dirG, pattern = "^G5?_.*[.]rds$", recursive = TRUE, full.names = TRUE)
+stopifnot(length(fA) > 0L, length(fG) > 0L, !anyDuplicated(basename(fA)), !anyDuplicated(basename(fG)))
 rd <- function(f, need) {
   r <- readRDS(f); ch <- cpu$coreh[cpu$file == basename(f)]
   if (length(ch) != 1L) { if (need) stop("no core-h for ", basename(f)); ch <- NA_real_ }
   r$coreh <- ch; r }
 R <- c(lapply(fA, rd, need = TRUE), lapply(fG, rd, need = FALSE))
-R <- R[vapply(R, function(r) r$arm %in% c(ARM, "G"), NA)]
+R <- R[vapply(R, function(r) r$arm %in% c(ARM, "G", "G5"), NA)]
 stopifnot(any(vapply(R, `[[`, "", "arm") == ARM))
 key <- vapply(R, function(r) paste(r$case, r$arm), "")
 grp <- split(R, key)
@@ -74,11 +77,32 @@ mix_checks <- function(s) c(`R-hat` = all(c(s$rU, s$rLL, s$rL, s$rS, s$rTh) <= R
                             `ESS` = all(c(s$eU, s$eLL, s$eL, s$eTp) >= ESS_MIN))
 finite_ok <- function(s) all(is.finite(unlist(s[c("mse", "rU", "rLL", "rL", "rS", "rTh", "eU", "eLL", "eL", "eS", "eTp")])))
 cases <- unique(vapply(R, `[[`, "", "case"))
+pair_ok <- function(k1, k2) {            # cross-arm: same data; note unpaired chain seeds
+  stopifnot(identical(S[[k1]]$truth, S[[k2]]$truth))
+  if (!identical(S[[k1]]$chains, S[[k2]]$chains) || !identical(S[[k1]]$seeds, S[[k2]]$seeds))
+    cat(sprintf("  NOTE: %s vs %s: chain seeds differ (not paired)\n", k1, k2)) }
+spread_line <- function(cc, cmp) {        # HQ 12-03 spread line, ARM / cmp; reported, not judged
+  tag <- if (cmp == "G") "" else " [secondary comparator, reported, not gating]"
+  if (grepl("_n1000_", cc)) {
+    rr <- vapply(1:3, function(sd) { c2 <- sub("_s1$", sprintf("_s%d", sd), cc); k1 <- paste(c2, cmp); k2 <- paste(c2, ARM)
+      if (!all(c(k1, k2) %in% names(S))) return(NA_real_); pair_ok(k1, k2); S[[k2]]$mse / S[[k1]]$mse }, 0)
+    rg <- if (any(is.finite(rr))) range(rr, na.rm = TRUE) else c(NA_real_, NA_real_)
+    cat(sprintf("  spread %s/%s: seed 1 %.3f | seed 2 %.3f | seed 3 %.3f | mean %.3f | range %.3f-%.3f%s\n", ARM, cmp, rr[1], rr[2], rr[3],
+                mean(rr, na.rm = TRUE), rg[1], rg[2], tag))
+  } else {
+    k1 <- paste(cc, cmp); k2 <- paste(cc, ARM)
+    if (!all(c(k1, k2) %in% names(S))) { cat(sprintf("  spread %s/%s: (%s missing)%s\n", ARM, cmp, cmp, tag)); return(invisible()) }
+    pair_ok(k1, k2); a <- S[[k1]]; p <- S[[k2]]; ch <- intersect(a$chains, p$chains)
+    rc <- p$mse_ch[match(ch, p$chains)] / a$mse_ch[match(ch, a$chains)]
+    cat(sprintf("  spread %s/%s: pooled %.3f | per-chain (chains %s) %s | range %.3f-%.3f (chain spread only; no seed spread)%s\n", ARM, cmp,
+                p$mse / a$mse, paste(ch, collapse = "/"), fmt(rc, 4), min(rc), max(rc), tag))
+  }
+}
 cat(sprintf("== Arm %s against G (lead P2's files, read only)\n== Block A (data seed 1, 4 chains per arm): pre-registered rule\n", ARM))
 verdA <- c()
 for (cc in sort(cases[grepl("_s1$", cases)])) {
   cat(sprintf("\n== %s\n", cc)); kG <- paste(cc, "G"); kP <- paste(cc, ARM)
-  for (k in c(kG, kP)) if (k %in% names(S)) show_arm(sub(".* ", "", k), S[[k]])
+  for (k in c(kG, paste(cc, "G5"), kP)) if (k %in% names(S)) show_arm(sub(".* ", "", k), S[[k]])   # G5: S cells, reported only
   if (!all(c(kG, kP) %in% names(S))) { cat("  (incomplete pair)\n"); verdA[cc] <- FALSE; next }
   g <- S[[kG]]; p <- S[[kP]]
   stopifnot(identical(g$truth, p$truth))                                           # cross-arm: the same data in both arms
@@ -90,6 +114,7 @@ for (cc in sort(cases[grepl("_s1$", cases)])) {
   cat(sprintf("  %s checks:", ARM), paste(sprintf("%s %s", names(j), ifelse(j, "ok", "FAIL")), collapse = " | "), "\n")
   mg <- mix_checks(g); cat("  G  (no verdict):", paste(sprintf("%s %s", names(mg), ifelse(mg %in% TRUE, "ok", "FAIL")), collapse = " | "), "\n")
   cat(sprintf("  CELL VERDICT (%s): %s\n", ARM, if (all(j)) "PASS" else "FAIL")); verdA[cc] <- all(j)
+  for (cmp in c("G", if (startsWith(cc, "S_")) "G5")) spread_line(cc, cmp)
 }
 cat(sprintf("\n== Decision: %s passes %d of %d Block A cells -> %s\n", ARM, sum(verdA), length(verdA),
   if (length(verdA) == 4L && all(verdA)) sprintf("%s WORKS WELL (PLAN_FINAL §3)", ARM) else sprintf("%s does NOT meet the pre-registered rule", ARM)))
