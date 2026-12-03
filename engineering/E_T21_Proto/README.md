@@ -1,15 +1,16 @@
 # E-T21 prototype teams (OWNER_RULES E26, 1548c5a): coordination
 
-Owner: the Engineering head. There are four leads (SF added 12-03), each an Opus 5.5 on Claude Work at high effort. Each lead works only in its own folder.
+Owner: the Engineering head. There are five leads (SF-G and SF-RP added 12-03, Felipe's order via HQ), each an Opus 5.5 on Claude Work at high effort. Each lead works only in its own folder.
 
 | Lead | Prior | Repo folder | NOTS run folder (`~/BQTF/runs/`) | Slurm job-name prefix | Slot cap (queued + running) |
 |---|---|---|---|---|---|
-| P2 | floored rescaled Gamma (prototype 1); also runs the **shared G arm** | `engineering/E_T21_Proto/P2/` | `E-T21-P2-20261203/` | `bqtf-t21-p2` | 150 |
-| P3 | two-level Gamma, joint law floored | `engineering/E_T21_Proto/P3/` | `E-T21-P3-20261203/` | `bqtf-t21-p3` | 125 |
-| P4 | capped Gamma on K(λ), headline only | `engineering/E_T21_Proto/P4/` | `E-T21-P4-20261203/` | `bqtf-t21-p4` | 125 |
-| SF | soft floor: growing-shape Gamma (no truncation), then ramp-Pareto; **σ fixed only** (HQ P8, 12-03) | `engineering/E_T21_Proto/SF/` | `E-T21-SF-20261203/` | `bqtf-t21-sf` | 200 |
+| P2 | floored rescaled Gamma (prototype 1); also runs the **shared G arm** (σ learned) and G5 | `engineering/E_T21_Proto/P2/` | `E-T21-P2-20261203/` | `bqtf-t21-p2` | 120 |
+| P3 | two-level Gamma, joint law floored | `engineering/E_T21_Proto/P3/` | `E-T21-P3-20261203/` | `bqtf-t21-p3` | 120 |
+| P4 | capped Gamma on K(λ), headline only | `engineering/E_T21_Proto/P4/` | `E-T21-P4-20261203/` | `bqtf-t21-p4` | 120 |
+| SF-G | soft floor: growing-shape Gamma (no truncation); **σ fixed only**; also runs the **shared fixed-σ G and P2 arms** and owns the common soft-floor spec `SF/SF_SPEC.md` | `engineering/E_T21_Proto/SF/` | `E-T21-SF-20261203/` | `bqtf-t21-sf` | 120 |
+| SF-RP | soft floor: ramp-Pareto (α = 1, knee 2ℓ_n, ramp n·log(en)); **σ fixed only**; reads SF-G's fixed-σ G/P2 files | `engineering/E_T21_Proto/SF_RP/` | `E-T21-SFRP-20261203/` | `bqtf-t21-sfrp` | 120 |
 
-**Combined cap: 600 tasks, Slurm arrays and jobs together (E23).** The per-lead caps add up to exactly that (rebalanced 12-03 for lead SF: 150 + 125 + 125 + 200; every lead was far below its new cap at the time). A lead that needs more asks the Engineering head, who reallocates.
+**Combined cap: 600 tasks, Slurm arrays and jobs together (E23).** The per-lead caps add up to exactly that (rebalanced 12-03 for five leads: 5 × 120; every lead was far below 120 at the time). A lead that needs more asks the Engineering head, who reallocates.
 
 ## Shared rules
 
