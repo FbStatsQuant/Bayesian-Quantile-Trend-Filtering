@@ -112,3 +112,11 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - Fable on claude-personal: `thread:delegated-task:command%3Amcp%3A878f80d1-7ba7-4f7a-8fa6-1665d37ecc7b%3Adelegate-task%3A11385e1f-f565-4923-b043-85eef2183964`
   - Astra (gpt-6.2-astra) on codex: `thread:delegated-task:command%3Amcp%3A878f80d1-7ba7-4f7a-8fa6-1665d37ecc7b%3Adelegate-task%3A6352acc1-26bf-4d56-a588-36aaf35f9f05`
   - Neon (gemini-4-neon, thought_level high) on antigravity: `thread:delegated-task:command%3Amcp%3A878f80d1-7ba7-4f7a-8fa6-1665d37ecc7b%3Adelegate-task%3A0a4111a0-f034-4a5d-8e63-2d0f4492259d`
+- **Council in** (all three blind).
+  - **Neon:** 6 minor claims, nothing major or fatal. C1–C7 and S1–S14 check. Accept with minor fixes.
+  - **Fable:** 9 minor claims, nothing major or fatal. C1–C7 and S1–S14 check, including C4 through lem:den and lem:jc. F8 lists 5 statements missing from the check list, which Fable checked and found correct.
+  - **Astra:** 18 claims, 7 rated major (A1, A2, A3, A5, A6, A7, A10). All seven steps of Theorem II check, and the residual Λ3S(H) suffices. Revise before acceptance.
+    - **A1.** A necessary decay rate for total mass below a prescribed floor is FALSE. Counterexample: ½δ_{ℓ/2} + ½δ_ℓ meets Theorem I at floor κ/2. The head checked this (R6), and it holds.
+  - **Relabel.** All three confirm the A-5/S13 relabel: P4 and log-uniform are "window NEW", and P3's general window is EXISTING.
+  - **Overlap.** N1, F5 and A4 are the same finding: t_n can exceed 1.
+- **Judge** spawned next (fresh Fable on CP, `JUDGE_BRIEF.md`).
