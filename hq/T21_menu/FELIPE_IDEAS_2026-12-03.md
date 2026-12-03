@@ -191,3 +191,4 @@ HQ sent the stop to TD, ED, WD, LD and CD, telling each to cancel its subagents,
   - ED builds and tests the joint version during SMC's Phase A window, about 12-06 to 12-09. BQTF can't run heavy compute then anyway, and the build needs only small test batches.
   - The candidate prior comes from Saturday's choice.
   - Joint extreme-quantile fits (paper levels τ ∈ {0.90, 0.93, 0.96, 0.97, 0.98, 0.99}) are added as extra cycle days after the six-day inner/air cycle.
+**Joint decision (Felipe, 12-03 night)** supersedes HQ's proposed timing above. The joint running horse is set **during the three VS/S inner-quantile days** by a separate, independent Opus lead (CW). The inner-quantile cycle has its own Opus lead. Each lead may spawn workers and helpers. See OWNER_RULES E30. BQTF keeps one NOTS batch in flight at a time, at most 500 tasks.
