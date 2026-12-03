@@ -93,3 +93,40 @@ The v1 read was held until these were fixed. The frozen rule is unchanged; only 
   all retained sweeps) and the band endpoints, against the range of the truth. This is reported with the v1 read.
 - **H02 (test 14(b, c) IS weights may have infinite variance): held**, pending the ED head's reconciliation with the CW Fable. If it
   stands: a heavier-tailed IS proposal and a rerun (< 0.1 core-h).
+
+## 2026-12-03: H28, H01 snapshot, H02 rerun setup
+
+- **H28 (read job exit status): FIXED (3da7fed).** `p3_read.slurm` runs under `set -euo pipefail`, checks that every output is non-empty,
+  and writes to a fresh per-job folder `read_<jobid>/`. It cannot read an earlier CPU file, and any failing step exits non-zero.
+  - The pre-H28 read (job 3051861) is kept as `read_3051861_preH28/`.
+  - The H28 rerun (job 3051901, exit 0) gives byte-identical `read_result.txt`.
+- **H01:** the v1 snapshot `code/` is untouched. A fresh snapshot `code_h01/` = `code/` + `prox_admm_metric.cpp` from 73256b9
+  (sha256 `ce4cf22c…`) + the P3 sampler from 1faca4d (sha256 `209e012a…`; only `test_p3` changed, the sampler code is as at b1dc6ea).
+  The H02 rerun and v2 use `code_h01/`, or a successor of it.
+- **H02 (HQ: approved): FIXED in the test (1faca4d).** Test 14(b, c) now uses an exact accept–reject reference instead of IS:
+  - (λ, b) from the jointly floored prior; the k = 0 differences iid Laplace(λ);
+  - (b): θ₁ from its Gaussian factor, accept with prob ∏_{i≥2} exp(−aᵢ(θᵢ − rᵢ)²/2);
+  - (c): σ ~ IG(a_σ + n − 1, b_σ), θ₁ = y₁ − ALD(σ, τ), accept with prob exp(−Σ_{i≥2} ρ_τ(yᵢ − θᵢ)/σ);
+  - iid accepted draws (≥ 2e5), so the SEs are sd/√N. ℓ_med comes from an unfloored accept–reject run.
+  - The chains, chain seeds and WRONG controls are unchanged, and so is part (a).
+  - Job 3051907 on `code_h01/`.
+
+## 2026-12-03: v1 read (job 3051901; frozen rule, as it stands, no re-cut)
+
+| Block A cell | MSE P3/G | split-R̂ max (P3) | pooled ESS min (P3) | Verdict |
+|---|---|---|---|---|
+| VS n1000 | 1.095 (rule 1 FAIL) | 1.0028 | U 2124 | **FAIL** (accuracy) |
+| VS n4000 | 0.659 | λ 1.2495, U 1.2248 | λ 270, U 361 | **FAIL** (R̂, ESS) |
+| S n1000 | 0.557 | 1.0031 | λ 2563 | **PASS** |
+| S n4000 | 0.259 | λ 1.0124, U 1.0103 | λ 1312 | **FAIL** (R̂) |
+
+- **Decision: P3 passes 1 of 4 Block A cells. P3 does NOT meet the pre-registered rule.**
+- Spread lines:
+  - VS n1000: seeds 1.095 / 1.027 / 1.041 (mean 1.055).
+  - S n1000: 0.557 / 0.146 / 0.432 (mean 0.378); against G5: 0.596 / 0.171 / 0.510.
+  - VS n4000, per chain: 0.656–0.666.
+  - S n4000, per chain: 0.252–0.264; against G5: 0.285–0.304.
+- Burn-in λ̃ / retained median λ (I1): VS n4000 1.62–1.69, S n4000 0.83–0.93; about 1 elsewhere. Both n4000 failures go with λ not at
+  equilibrium when q was frozen (q 49–51 at VS n4000, 17–18 at S n4000).
+- Floor share 0 everywhere. H01 scan: max |θ| ≤ 4.15 (VS, truth range [1, 4.0]) and ≤ 1.29 (S, truth range [−1, 1]). No outlier.
+- Core-h: P3 total 6.251 (smoke 0.135, n1000 0.105–0.136 per chain, n4000 0.51–0.57 per chain).
