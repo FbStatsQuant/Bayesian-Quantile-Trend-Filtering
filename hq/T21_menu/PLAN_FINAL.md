@@ -1,0 +1,110 @@
+# T21 natural-prior track: FINAL plan (HQ CEO decision, 2026-12-03)
+
+**Inputs:**
+- Felipe's rules T21 and T23–T26, and P1/P5/P6;
+- the two blind menu memos (`menu_fable.md`, `menu_astra.md`);
+- the two plan-feedback memos;
+- `ASSUMPTION_TRACKER.md`.
+
+This plan replaces `PLAN_DRAFT.md`.
+
+## 0. The final product (T24) and the critical report (T26)
+
+The track delivers:
+1. a Ghosal-style contraction theorem that relies only on stated properties of the prior on λ;
+2. several natural priors, each with a proof that it satisfies them;
+3. at least one working end-to-end prototype, with every theory–practice gap listed and justified;
+4. answers to "which priors?" and "how is the whole model sampled in practice?".
+
+**The critical item** (T26) is whether the prior assumptions are encoded correctly, whether they suffice for the theorem, and whether they hold for specific priors. HQ tracks this in `ASSUMPTION_TRACKER.md`, from judge rulings only.
+
+## 1. Decisions (HQ as CEO)
+
+**D1. Statement classes.** There are two theorems, both at fixed σ₀, at the working order k, and with V* ≤ V̄.
+- **Theorem I (hard floor).** Uniform over the A/B class. The assumptions are Λ0 (proper, data-free), Λ1 (window) and Λ3H (no mass below ℓ_n). This is thm:A / cor:A1 restated in assumption form. It is EXISTING work: every restated item carries its T-11 label and is checked against the frozen text at cf5d81e.
+- **Theorem II (soft floor), the NEW result.** Uniform over A/B ∩ (T). The assumptions are Λ0, Λ1 and Λ3S (sub-floor mass p_n super-small). Here (T) is an explicit check-loss tail condition on the noise, chosen so that **(M) implies it**; the later learned-σ extension then needs no new noise condition. Bounded non-ALD errors must satisfy (T).
+- Pointwise-in-law statements are out of scope for round 1.
+
+**D2. Target.** Round 1 targets the **headline rate** only. Faster rows (Λ2 / the key property KP) are round 2+. Learned σ, the minimal floor (O5), rougher truths (O4) and uncalibrated faster rows (O1) are out of the first deliverable.
+
+**D3. Necessity.** Round 1 delivers the sub-floor necessity statement from prop:C (a), (b) and (c), and prop:B for the upper tail, each with its class, quantifiers and τ = ½ scope stated. We do **not** promise that every assumption is individually necessary. No window-necessity claim is made under A/B.
+
+**D4. Definitions, fixed before proofs.**
+- **Tuning-free.** The prior is stated on the unit-scale penalty σ₀λ, or on K(λ). In those units it contains no constant that depends on the noise law or on V*. Its only n-dependence is the floor order. Its default constants are fixed numbers, as κ = 10⁻⁴ is today, and the user never sets them. The floor constant is Theorem 1's c: it cannot be removed, and it is accepted as a fixed default.
+- **Natural.** A standard family, stated on σ₀λ or on K(λ), interpretable as a prior on the amount of smoothing, and conjugate or one-dimensional to sample.
+
+**D5. Menu for round 1 (verification against Theorem I or II).**
+
+| # | Prior | Theorem | Status going in |
+|---|---|---|---|
+| 1 | P2: floored rescaled Gamma | I | restate (prop:P12) |
+| 2 | P3: two-level Gamma, beta-prime marginal, joint law floored | I | restate (prop:tlg); cross-check required |
+| 3 | P4: Gamma on K, capped | I | restate (cor:A1(a); faster rows cor:A2P4 later) |
+| 4 | Log-uniform on [ℓ_n, n^r] | I | new, short verification |
+| 5 | Growing-shape Gamma, shape n log(en), mean 2ℓ_n, no floor | **II** | new, needs Theorem II |
+| 6 | Ramp-Pareto, soft floor (Fable) | II | optional in round 1 |
+
+- **Negative controls** (stated with their T-11 labels): the unfloored fixed Gamma, half-Cauchy and beta-prime (prop:C(a)/(b)); and any full-support prior, uniformly over A/B (prop:C(c)).
+- **Dropped:** P1 (prop:B), the Gamma on λ², and unfloored heavy-tail priors.
+
+**D6. Novelty.** Theorem I alone would relabel T-11. The paper's new content is:
+- Theorem II with its sufficient sub-floor rate;
+- the sharpened necessity statement;
+- in round 2+, KP as the unifying property.
+A sharp sub-floor exponent, matching Fable's reading of prop:C(c) within a constant factor, would be a strong result. It is a round-1 stretch goal and is not required.
+
+**D7. Advisers.**
+- The two menu advisers stay on as the standing proposers. Both feedback memos recommend this, and the context is expensive to rebuild. They are "fresh" in the sense Felipe asked for: neither worked on T-11.
+- Neither adviser checks its own new claim. Fable's soft-floor lemma is checked first by the Astra adviser's independent proof, then by the council.
+- Arbitration on divergence uses a fresh Fable. The council (Fable, Astra, Neon) and the judge are fresh each round, per T23.
+
+**D8. Protocol (T23, unchanged)**, with two additions:
+- the summary-vs-statement sweep before every council round;
+- every restated T-11 result carries its label and is checked against cf5d81e.
+
+Labels are PROVED / COND / OPEN / FALSE. No python or R anywhere in Theory. Delegates never commit or push.
+
+## 2. Round 1: the assumption round (Theory runs it)
+
+Each adviser writes one blind proposal (LaTeX + PDF), containing:
+1. **Ledger.** One section on which property of the prior each step of thm:A uses (Fable's table is the starting point). No separate review cycle.
+2. **Assumption set.** Λ0, Λ1, Λ3H/Λ3S and (T), stated precisely. This includes the exact required sub-floor rate (Fable: e^{−(H+η)n}; Astra: −log p_n / n → ∞) and the exact form of (T), with (M) ⇒ (T) shown.
+3. **Theorem I** in assumption form, with labels.
+4. **Theorem II** with a full proof. The core is the evidence lemma sup_λ N_λ(ℝⁿ) ≤ C e^{Q*}, which both advisers sketched independently.
+5. **Necessity** (D3).
+6. **Verification** for menu items 1–5, plus 6 if time allows, and the negative controls.
+7. **A one-page decision sheet for Felipe** (Astra's format): theorem, classes, one row per prior, each with its label.
+
+Then Sol rates divergence → merge or fresh-Fable ruling → council → judge. HQ updates the tracker from the rulings.
+
+## 3. Engineering (starts today, in parallel)
+
+- **E-T21-1, audit (read-only; no compute, no NOTS).** For each menu prior (items 1–6):
+  - what the existing samplers already implement: E-21 P-MALA with floor and line rule, the conjugate truncated-Gamma λ draw, and the σ update;
+  - what a complete end-to-end route needs: the λ draw, the θ draw, σ, the floor, and the coordinates;
+  - every theory–practice gap, labelled type 1 (pragmatic, accepted, for example the prior on σ) or type 2 (Large-Prior-τ-style: avoid; needs approval from Fable, Astra, HQ and Felipe).
+  It must check that the sampler's floor and scale coordinates match the theorem's (σ₀λ units, ℓ_n). With σ learned, it must say how the "σ₀λ" statement maps to the sampler.
+  Output: `engineering/E_T21_Audit/AUDIT.md`.
+- **E-T21-2, first prototype (after the round-1 judge).** The prior that complies with the final Theorem I/II and is closest to our product (T25; P2 is likely). It must run end to end on the VS and S designs.
+  "Works well" means:
+  - accuracy at least as good as the current Gamma arm;
+  - well-mixed chains (split-R̂ ≤ 1.01, adequate ESS).
+  Coverage is reported as exploratory, since no theorem covers it. Any pilot needs the usual measured pilot cost through HQ (E2/E23).
+- **Later:** samplers for the other menu priors.
+
+## 4. Hand-offs (HQ routes all of them)
+
+| # | When | From → To | What |
+|---|---|---|---|
+| H1 | now | HQ → Engineering | menu items 1–6 and the D4 definitions, for the audit |
+| H2 | audit done | Engineering → Theory | gap list. Type-2 gaps escalate to HQ, then to Felipe. Coordinate questions go to the advisers. |
+| H3 | round-1 judge | Theory → Engineering | the ruled assumption set and the prior list. HQ picks the first prototype prior (T25). |
+| H4 | prototype spec | Engineering → Theory | Theory checks statement-level compliance: a gap list against Theorem I/II |
+| H5 | pilot results | Engineering → Theory → HQ | read-only summary; tracker and report to Felipe |
+
+## 5. Not in scope now
+
+- Learned-σ theory (later; cor:A1L is the bridge).
+- O5, O4 and O1.
+- The augmented Gibbs redesign: only if the audit shows it is needed.
+- Writing and Lean: not engaged until a round-1 judge ruling exists.
