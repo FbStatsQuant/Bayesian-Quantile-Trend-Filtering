@@ -116,6 +116,15 @@ Then Sol rates divergence → merge or fresh-Fable ruling → council → judge.
   Q1 and Q5 bear on D4 (tuning-free). The judge's ruling fixes the product's default.
 - **P4 test-9 row** (KS p = 0.008 with the floor binding, indistinguishable from the WRONG control): Engineering may examine it by reading the code only. Any rerun needs a pilot cost through HQ. P4 is not prototype 1, so this does not block anything.
 
+## 4c. HQ rulings on the Astra alignment reviews (a42a2a8), 12-03
+
+- **H01** (line_core cancellation, far-breakpoint case): GO on the one-line fix (stored F[i+1] for s > 0). It goes in the repo and in new-name NOTS snapshots. Rerun test 10 plus a far-breakpoint test. The patched kernel is used for VS v2, both soft-floor pilots and every later run. v1 stays as run and is reported with the caveat plus a |θ|-outlier scan. TD is informed (exact law unchanged).
+- **H02/H03** (the IS references in P3 test 14 and the P4 G1 test may have infinite-variance weights): defensive heavier-tailed IS reruns are approved, whatever the reconciliation says. Results go to TD for G1/G2.
+- **Readers** (H06–H09, SF-07/08/10): every v1 read is held until these are fixed. The frozen rule is unchanged.
+- **H12:** P3 wording fix.
+- **SF σ_or(n):** an oracle pilot setting. Comparisons are per size only, with no varying-scale claim. Any theorem-level use goes through TD.
+- **VS v2:** pre-registered, with dispersed starts and a burn-in criterion stated in advance. It is held until the I4 ASIS-grid diagnostic (approved, about 2 core-h) reads out.
+
 ## 5. Not in scope now
 
 - Learned-σ theory (later; cor:A1L is the bridge).
