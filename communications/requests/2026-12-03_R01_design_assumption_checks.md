@@ -2,7 +2,7 @@
 
 - **From:** Felipe, in the CD discussion of 2026-12-03.
 - **Route:** CD → HQ → TD (Felipe asked that HQ assign it to TD). CD does no theory work.
-- **Status:** sent to HQ, 2026-12-03.
+- **Status:** assigned to TD 12-03 (HQ task T21-APPX-1, full T23 protocol; output to `theory/T21_Natural_Prior/appendix_design_checks/`).
 
 ## Felipe's request
 
