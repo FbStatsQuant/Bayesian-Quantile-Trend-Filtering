@@ -279,3 +279,11 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - Constants are given as functions of σ₀.
   - Naming follows T27; k = 2 is cited to O16; k = 0 is informational only.
   - The recompute list is C1–C19. W1–W9 are notes for WD.
+- **APPX-1 pre-council sweep in** (`sweep.md`): 5 must-fix, 10 should-fix, 9 nits.
+  - **Must-fix:**
+    - M1: k = 0 labels missing (4 places in merged.tex, 2 in unification.md);
+    - M2: the summary paragraph does not state that the paper's own configuration is not covered;
+    - M3: the naming is cited to T27, but the source is FELIPE_IDEAS:73–75 (the head's steer had pointed to T27);
+    - M4: the Lemma D3 label overstates ("all 22");
+    - M5: a grid value is read as a bound.
+  - **Decision.** A narrow correction pass by the merger, as in Phase A.
