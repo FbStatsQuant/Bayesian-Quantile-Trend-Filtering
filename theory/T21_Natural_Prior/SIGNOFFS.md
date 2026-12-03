@@ -15,7 +15,7 @@ This file records Theory's statement-level sign-offs on Engineering prototype co
 4. **Joint vs conditional floor.** This is the joint-floor law, not "truncate λ | b". Test 14's WRONG control (3) separates the two where the floor binds. ✓
 5. **Defaults and coordinates.**
    - Runner: (a, α, β) = (1, 1, 1000) and κ = 10⁻⁴ on raw λ, independent of σ. This matches the R1 rulings: Q3 for the defaults, Q1 and Q5 for raw λ and κ. Learned σ is the D4 type-1 gap.
-   - The starting value b = 10⁻³ = E b and the start clamp at 1.01ℓ_n only affect initialisation.
+   - The starting value b = 10⁻³ and the start clamp at 1.01ℓ_n only affect initialisation. *(Corrected 12-03, ED note H12.)* The start b = 10⁻³ is valid, but it is not E b. Under the joint floor at a = α = 1, the marginal of b is ∝ b^{α−1}e^{−b(β+ℓ_n)} = Exp(β + ℓ_n), so E b = 1/(β + ℓ_n) = 1/(1000 + ℓ_n). The original note's "= E b" was wrong. The verdict does not change.
    - M2 is refused under p3. That is correct: M2 is not signed off for p3.
 
 **Notes, not gaps.**
@@ -52,3 +52,15 @@ This file records Theory's statement-level sign-offs on Engineering prototype co
 - The shared sampler does not refuse `p4` under prior_scale "sigma" (register R16). The runner's assertion is what keeps P4 on raw λ, so any other runner must assert the same.
 - The code defaults (κ = 1e-2, β = log n) differ from the ruled defaults. Changing them in the shared sampler, or passing them explicitly as done here, is ED's choice.
 - The faster rows for P4 (cor:A2P4, which needs a noise-dependent threshold at fixed rate) are not claimed. Track B1 is studying them.
+
+## Notes after sign-off (ED, 12-03)
+
+- **H01: `line_core` numerical fix (73256b9; HQ GO).**
+  - **The defect.** On a rising segment left of the mode, the log mass was computed as F[i] + s·dx after setting F[i] = F[i+1] − s·dx. This loses F[i+1] to cancellation when s·dx is huge.
+  - **The fix.** Use the stored F[i+1]. The law and the uniforms are the same.
+  - **Effect on sign-offs.** It is a floating-point repair of an exact kernel that Theory already signed off (the cap fix), and it does not change the target law. So the statement-level sign-offs G1 and G2, and the cap-fix sign-off, stand unchanged.
+  - **Evidence.** ED's test 10 (far breakpoint, with a WRONG control on the old formula, and paired draws at the v1 states) is the numerical evidence. Theory notes it and needs no new sign-off.
+- **H02/H03: test calibration.** The importance-sampling references in P3 test 14(b,c) and in P4's sampler-level G1 test have infinite-variance weights, so their standard errors are not calibrated. Astra-H found this and ED's CW Fable confirmed it.
+  - The statement-level verdicts never rested on those standard errors. They rest on the conditionals and kernels checked above.
+  - The WRONG controls fail at z of 26–72, so the test evidence still discriminates.
+  - The defensive reruns are a mixture proposal for b (P3) and an asymmetric-Laplace component (P4). They will be appended here when ED reports them.
