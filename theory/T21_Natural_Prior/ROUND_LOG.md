@@ -287,3 +287,6 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
     - M4: the Lemma D3 label overstates ("all 22");
     - M5: a grid value is read as a bound.
   - **Decision.** A narrow correction pass by the merger, as in Phase A.
+- **HQ naming rulings, steered into the correction pass.**
+  - "Lower-tail condition" covers the whole Λ3S family: Λ3S(H) is "the lower-tail condition at level H" and Λ3S^∞ is "the lower-tail condition in its strong form". Source: FELIPE_IDEAS:74 (39c9d53); the decision is at FELIPE_IDEAS:70–75.
+  - "Theorem 1 / Theorem 2" stay as the T21-internal names. W8 keeps its warning about thm:joint.

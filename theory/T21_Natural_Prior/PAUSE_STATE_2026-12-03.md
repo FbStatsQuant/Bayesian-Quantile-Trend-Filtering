@@ -11,7 +11,7 @@
   3. the design-assumption checks (T21-APPX-1, which continues);
   4. prior compliance.
 - **O15.** Nothing beyond T21-APPX-1 starts without Felipe's sign-off.
-- **Naming in paper-facing text.** Theorem 1 uses the **support condition** and Theorem 2 the **lower-tail condition**. The "hard/soft floor" wording is retired.
+- **Naming in paper-facing text** (source: `hq/T21_menu/FELIPE_IDEAS_2026-12-03.md:70–75`). Theorem 1 uses the **support condition** and Theorem 2 the **lower-tail condition**, which covers the whole Λ3S family: Λ3S(H) is "at level H" and Λ3S^∞ is "in its strong form". The "hard/soft floor" wording is retired.
 - **O16.** The default working order is k = 2.
 - **The queued items** below (τ ≠ ½, G-L, O5) are not next steps either.
 
