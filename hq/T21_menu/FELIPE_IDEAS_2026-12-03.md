@@ -23,3 +23,20 @@ HQ's private Fable adviser (CP, high) is now drafting `hq/T21_menu/unified_theor
 - a main theorem with no "floor" in its name;
 - what moves to the appendix;
 - costs, i.e. (T) against the hard floor's (T)-free guarantee, plus the learned-σ bridge.
+
+## I2. Laplace is not the only option: other shrinkage priors on Dθ, e.g. a horseshoe with a bounded global scale
+
+**Felipe** (verbatim in substance): "with this Laplace prior, we say that we get contraction rate if the penalty sampled from is not too low, that's the whole idea of the soft / hard flooring. In principle, we could also set a Horseshoe prior and set tau - global sparsity parameter - low enough so there is enough contraction rate. We could try to encode the property that we used from Laplace and show it also applies to Horseshoe if something happens to tau, can be a strict upper bound as in Ghosal. We would need to build a new sampler from ground up but that's doable. This is not for today. But what I'm saying is, there is literally no reason to think Laplace is the unique option. We are doing something very similar to Ghosal Logistic, one of the 4 distributions he mentions is Normal-Gamma, which is basically Laplace, but with a restriction that makes the scale very low, i.e, the penalty very high, pretty much analogous to what we did, although our model is way more complicated."
+
+**The parallel, as HQ reads it:**
+- Our floor λ ≥ ℓ_n is an upper bound on the prior scale of Dθ, since scale ~ 1/λ.
+- In the Ghosal-style shrinkage results, the analogue is an upper bound on the global scale τ, as an explicit function of n.
+- The T21 programme would then go one level up. Today it lists conditions on the prior on λ, for a Laplace prior on Dθ. The next step would list conditions on the whole prior on Dθ (local and global scales), with Laplace, normal-gamma, horseshoe and others as instances.
+
+**What a future task would be (not dispatched; Felipe: "not for today"):**
+- TD extracts which properties of the Laplace prior on Dθ the T-11/T21 proofs actually use. Candidates: the small-ball mass near the truth (lem:den, the shift F5), the complexity/tail control behind T-11 thm:A, and lem:ev, which looks prior-generic.
+- TD then states them as abstract conditions and checks them for a horseshoe with τ ≤ an explicit function of n and k. That bound must be tuning-free in the D4 sense.
+- ED builds a new sampler from scratch, later.
+- Literature: Felipe's "Ghosal logistic" paper (four shrinkage families, including normal-gamma) is the template. Locate it in `literature/` before starting.
+
+**Status:** a brainstorm only. Nothing is dispatched.
