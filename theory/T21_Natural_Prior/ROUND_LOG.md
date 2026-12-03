@@ -319,3 +319,4 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - Sol's six conflicts resolved.
   - Changed-line ranges listed. Six items deliberately left unchanged, with reasons.
   - Sweep next.
+- **APPX-1 R2 sweep in.** 1 must-fix (M1, r:140: an unruled phrase crediting the R1 council), 2 head decisions, 6 advisories. Scope is clean: all 53 hunks are listed, and the ruled wording matches character by character. Head's decisions are in MERGE_NOTES item 5. A narrow correction pass follows.
