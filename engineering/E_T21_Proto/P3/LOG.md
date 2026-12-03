@@ -72,3 +72,24 @@ NOTS run folder: `~/BQTF/runs/E-T21-P3-20261203/`. Job-name prefix `bqtf-t21-p3`
   - v1 shows the reason: at VS n4000 the ratio is about 1.6 (λ̃ at burn-in end 6.7–7.7e5, retained median 4.1–4.5e5).
 - **I2 (dispersed starts) and I3 (longer n = 4000 burn-in):** these come through P2's common v2 spec.
 - **I6 (P3 parity row in the test-13(c) style), I7 (ASIS clamp at the floor), I9 (one parameterised runner and reader):** deferred to the merge, as the ED head ruled.
+
+## 2026-12-03: Astra-H alignment review (ALIGNMENT_REVIEW_ASTRA.md, a42a2a8): decisions (MISALIGNMENTs are mandatory)
+
+The v1 read was held until these were fixed. The frozen rule is unchanged; only its implementation in `proto_p3_read.R` is fixed.
+
+- **H07 (exact roster): FIXED.** For P3 and G, all 8 cases must be present. Each must hold exactly chains 0–3 (Block A) or 0–1 (Block B), once each,
+  with chain_seed = 30001 + 10·cell + 100000·chain and the expected cell label. Anything else, or any unexpected case, stops the read.
+  A G5 S-case that is present must be exact; a missing one is printed, not gating. Spreads compare only exact, identical rosters.
+- **H08 (floor sanity): FIXED.** Check 4 now requires, in every P3 chain, a finite floor > 0, the same in every chain and equal to
+  floor_kappa·n^{2.5}, and finite floor shares in [0, 1]. A positive share is allowed. G and G5 have no floor and are not checked.
+- **H09 (comparator gating): FIXED.** Only a missing G fit or a non-finite or non-positive G MSE fails check 4. A non-finite G mixing
+  diagnostic prints a FLAG and does not veto P3. Every P3 summary must still be finite.
+- **H10: FIXED.** Coverage and width are labelled "chain-average (exploratory)": they average the per-chain intervals.
+- **H11: FIXED.** ESS per core-h is printed for U, loglik, λ, σ, θ median and θ p05. Unavailable comparator timing is labelled as such.
+- **H12: FIXED** in `proto_p3_run.R`, comments only. b0 = 1e-3 is a valid start and is E b of the UNfloored hierarchy. Under the joint
+  floor at a = α = 1, b's marginal is Exp(β + ℓ_n), with mean 1/(1000 + ℓ_n). The start is unchanged.
+  The staged `proto_p3_run_v1.R` (b1dc6ea) differs from the repo file only in these comment lines, so the v1 runs are unaffected.
+- **H01 (shared `line_core` endpoint): with HQ and the ED head.** The reader now prints max |θ| per cell, over the saved draws (41 indices,
+  all retained sweeps) and the band endpoints, against the range of the truth. This is reported with the v1 read.
+- **H02 (test 14(b, c) IS weights may have infinite variance): held**, pending the ED head's reconciliation with the CW Fable. If it
+  stands: a heavier-tailed IS proposal and a rerun (< 0.1 core-h).

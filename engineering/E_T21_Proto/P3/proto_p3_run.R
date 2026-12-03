@@ -4,7 +4,8 @@
 # It runs ONLY the P3 arm (24 tasks); the G arm is lead P2's. P3 = the two-level Gamma with the floor on the JOINT law of (b, lambda),
 # hyper = "p3" of the patched sampler (P3/sampler/Individual_Sampler_PMALA_Augmented_p3.R, staged in the run snapshot under the shared
 # file name): (a, alpha, beta) = (1, 1, 1000) on raw lambda (Theory R1 ruling Q3), floor ell_n = 1e-4 n^(r - 1/2) on raw lambda (Q5),
-# b starts at b0 = 1e-3 = E b (as arm BP), sigma learned (D4 learned-sigma clause, a type-1 gap).
+# b starts at b0 = 1e-3 (a valid positive start, as arm BP; 1e-3 is E b of the UNfloored hierarchy, alpha / beta. Under the joint floor
+# the marginal of b at a = alpha = 1 is Exp(beta + ell_n), mean 1 / (1000 + ell_n): Astra-H H12), sigma learned (D4 learned-sigma clause, a type-1 gap).
 # Usage, from the run snapshot's code/ folder:  Rscript proto_p3_run.R CODE OUT INDEX     (INDEX zero-based, see proto_p3_tasks())
 proto_p3_tasks <- function() {
   # The proto1_tasks() grid restricted to its P2 rows, relabelled P3 (cells, seeds and chains unchanged), re-indexed from 0:
@@ -21,7 +22,7 @@ proto_p3_tasks <- function() {
   g
 }
 A0 <- 1; ALPHA <- 1; BETA <- 1000         # P3 (a, alpha, beta) on raw lambda (Theory R1 ruling Q3)
-B_START <- 1e-3                           # starting b (= b0 argument; the hier path starts b at b0) = E b = alpha / beta, as arm BP
+B_START <- 1e-3                           # starting b (= b0 argument; the hier path starts b at b0), as arm BP; the UNfloored E b (H12)
 KAPPA_FLOOR <- 1e-4                       # floor constant on raw lambda (Q5), the sampler's default floor_kappa
 LINE_C <- 1.1                             # OWNER_RULES E24 line rule
 N_THETA_TRACE <- 41L                      # theta traces kept at 41 equally spaced indices (spec §4)
