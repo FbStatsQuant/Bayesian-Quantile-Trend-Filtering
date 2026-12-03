@@ -14,3 +14,12 @@ NOTS run folder: `~/BQTF/runs/E-T21-SF-20261203/`. Job-name prefix `bqtf-t21-sf`
 
 | Job | Script | Indices | Tasks | Purpose |
 |---|---|---|---|---|
+| 3051821 | sf_n1000.slurm | 0-2 | 3 | smoke: Gg, G, P2 at VS n1000 ch0 (fixed σ_or) |
+
+## 2026-12-03: staging and smoke
+
+- Spec committed 62705c7 (hash sent to the ED head before any fit). The Astra alignment review (ALIGNMENT_REVIEW_ASTRA_SF.md, not mine,
+  untracked) passed the runner and found 3 reader misalignments (SF-07/08/10); the reader was hardened before launch, 0f7d491. Rule unchanged.
+- `code/` copied from `~/BQTF/runs/E21-E1-20261202/code/`; `sha256sum -c SHA256SUMS` passes (7 files). Sampler sha256 `2d179ae9…fa63`
+  = repo 9f2476f. Staged from HEAD blobs: `sf_run_v1.R` `b9f77c51…ac20`, `sf_task.sh` `7d8759f6…bb17`, `sf_n1000.slurm` `f53c23ef…ac20`,
+  `sf_n4000.slurm` `cb2f59bc…639a`, `sf_read.R` (0f7d491) `b3f6f8d4…8912`.
