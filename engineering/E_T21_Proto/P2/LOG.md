@@ -133,3 +133,16 @@ Roster ok: 20 sets, 60 files, chain ids and seeds as specified. All 60 tasks exi
 | ED correction: the max abs θ scan does not detect H01 | Noted | The max abs θ per cell stays in the reports as a basic sanity check only |
 | CW Fable §7 (8255184) on H09 | Recorded | **No v1 verdict depends on the loosened check 4.** In the v1 read every G set was complete (4 or 2 chains, roster ok), with a finite positive MSE and every judged G summary finite; no "G FLAG" line was printed. The old check 4 (`finite_ok(g)`) gives the same four verdicts |
 | CW Fable §7 advisory: largest one-sweep loglik fall per chain as the H01 sanity line | Adopted in `proto1_read_p2.R` and `proto2_read.R` | It is sharper than max abs θ, and the loglik traces are already saved. It is printed per chain with each chain's loglik median. It will be in the re-run v1 read |
+
+## 2026-12-03: v2 scope widened to n = 4000, VS + S (HQ P8); wind-down
+
+- The spec was renamed with `git mv` from `VS_PILOT_V2_SPEC.md` to `PILOT_V2_SPEC.md`. Its scope is now n = 4000, VS and S, for all arms; VS n1000 is out.
+- It is committed as it stood when the tightened order arrived, marked **DRAFT, NOT LAUNCHED**. It holds the S ladder, the 60,000 burn-in for both designs, the requote (lead P2 35.2 core-h, all arms 60.4) and the I4 grid placeholder.
+- **Not yet updated to the widened scope, per the order (no new code):** the committed runner `proto2_run.R` and reader `proto2_read.R` still implement the earlier VS draft (n = 1000 + 4000, Block B). They must be aligned to PILOT_V2_SPEC §2–3 before any launch.
+- **Not done (no SSH, then the wind-down):**
+  - the v2 snapshot on NOTS;
+  - staging the H28-fixed read jobs;
+  - the v1 re-read with the H28 job.
+- **Pending on NOTS:**
+  - I4, job 3051908 (2 tasks; submitted 09:4x, before the outage);
+  - read job 3051834, which finished before the outage (its output was already fetched and reported).
