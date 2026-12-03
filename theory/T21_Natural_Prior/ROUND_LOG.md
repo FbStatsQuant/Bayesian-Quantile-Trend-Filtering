@@ -292,3 +292,4 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - "Theorem 1 / Theorem 2" stay as the T21-internal names. W8 keeps its warning about thm:joint.
 - **APPX-1 correction pass done** (unification §4). It fixes all must-fix, should-fix and nit items, plus HQ's naming rulings. No verdict or certified number changed.
 - **Council task written** (`appendix_design_checks/rounds/R1/COUNCIL_TASK.md`). The council is exhaustive, every reviewer covers every C1–C19 row, and primaries are assigned across proposers.
+- **APPX-1 council launched** (all fresh, blind, at high). Under command 7b341fb4: Fable on CP (`…ad1eda52…`), Astra on codex (`…d4172561…`), Neon on antigravity (`…0d37f61f…`).
