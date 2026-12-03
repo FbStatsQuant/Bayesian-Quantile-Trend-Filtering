@@ -157,3 +157,4 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - X18: an unchecked sketch.
   - X4: no default α proposed.
   - Additions beyond the judge's literal wording are flagged in `fix_fable.md` (X13, X14, X16).
+- **R2 Sol spawned** (fresh gpt-6.2-sol, high): `thread:delegated-task:command%3Amcp%3A2968756e-862e-4fe3-a6a2-fb24927a5e1d%3Adelegate-task%3A3e0e246c-80ce-45f8-a848-b5cbc90eca2b`. It rates the divergence, maps the NEW statements against the minimal-fix principle, and flags edits outside X1–X18.
