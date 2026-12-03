@@ -180,3 +180,14 @@ HQ sent the stop to TD, ED, WD, LD and CD, telling each to cancel its subagents,
 - **BQTF's small Fri 12-04 and Sat 12-05 work** (sampler tests and selection experiments) runs alongside, inside the shared 600-task cap and the E28 notices.
 - **BQTF's six fit-cycle days** (VS/S, then air: Onizuka, ADMM, our candidate) start when SMC sends "NOTS released", around 12-09, and run to about 12-15. The day order is unchanged; only the dates shift.
 - **SMC Phase B** waits until BQTF's cycles finish.
+
+## Joint (multi-quantile) sampler with the new prior (Felipe, 12-03 night)
+
+"how about the joint quantile? when are we going to build it, theorem or not for that case, we need to build it."
+
+- **Requirement.** Build the joint sampler with the chosen candidate prior, with or without a theorem. No T21 theorem covers the joint case (single τ only), and that is accepted.
+- **Today.** `method/joint/Joint_Sampler_PMALA_Augmented.R` uses λ_j ~ Gamma(a0, b0) per level, with no floor, coupled across levels by the ordering (non-crossing) indicator. The individual sampler already has the pieces needed: the exact truncated draw `rtgamma_lower` and the floored ASIS.
+- **HQ's proposed timing** (not dispatched; needs Felipe's greenlight):
+  - ED builds and tests the joint version during SMC's Phase A window, about 12-06 to 12-09. BQTF can't run heavy compute then anyway, and the build needs only small test batches.
+  - The candidate prior comes from Saturday's choice.
+  - Joint extreme-quantile fits (paper levels τ ∈ {0.90, 0.93, 0.96, 0.97, 0.98, 0.99}) are added as extra cycle days after the six-day inner/air cycle.
