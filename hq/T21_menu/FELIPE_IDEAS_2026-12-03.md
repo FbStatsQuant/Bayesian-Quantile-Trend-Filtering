@@ -147,3 +147,4 @@ HQ sent the stop to TD, ED, WD, LD and CD, telling each to cancel its subagents,
 6. "inner is in my paper from 5% to 95%." The levels are τ ∈ {0.05, 0.25, 0.50, 0.75, 0.95}, as in `paper/sections/simulations.tex:19`.
    - In the paper the Onizuka comparators are its **Laplace and horseshoe Gibbs samplers** (`BQTF.MCMC.Lap.multi`, `BQTF.MCMC.HS.multi`), not CVB.
    - Unless Felipe says otherwise, Sunday uses the same two.
+7. "Sunday to fit Onizuka all sizes MCMC Lap and Hs." Confirmed. On Sunday 12-06 ED fits `BQTF.MCMC.Lap.multi` and `BQTF.MCMC.HS.multi` on VS and S, at n ∈ {500, 1000, 2000} and τ ∈ {0.05, 0.25, 0.50, 0.75, 0.95}.
