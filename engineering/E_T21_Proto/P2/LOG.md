@@ -23,6 +23,8 @@ NOTS run folder: `~/BQTF/runs/E-T21-P2-20261203/`. Job-name prefix `bqtf-t21-p2`
 | 3051510 | p2_n4000.slurm | 8-15,24-31 | 16 | Block A, n4000 (P8 standing approval) |
 | 3051674 | p2g5_n1000.slurm | G5 0-3,8-11 | 8 | G5 comparator, S n1000 seeds 1-3 (HQ P8; reported, not gating) |
 | 3051675 | p2g5_n4000.slurm | G5 4-7 | 4 | G5 comparator, S n4000 seed 1 (HQ P8; reported, not gating) |
+| 3051834 | p2_read_v1.slurm | - | 1 | v1 read (post-processing) |
+| 3051908 | i4.slurm | I4 0-1 | 2 | diagnostic I4: P2 VS n4000 ch0-1, asis_q 25/50/100 (HQ P8) |
 
 ## 2026-12-03: smoke result (job 3051483, node bb2u16c1)
 
@@ -118,3 +120,11 @@ Roster ok: 20 sets, 60 files, chain ids and seeds as specified. All 60 tasks exi
 ## 2026-12-03: VS pilot v2 spec (HQ P8)
 
 `VS_PILOT_V2_SPEC.md`, the runner `proto2_run.R` and the reader `proto2_read.R` (parse-checked; a NOTS fixture test comes before launch) are in this folder. Not launched. The launch waits for the ED head's confirmation and the approved line_core patch (hash placeholder).
+
+## 2026-12-03: diagnostic I4 (HQ P8; separate from v1 and v2)
+
+- The CW Fable's hypothesis: the ASIS grid {10, 20, 40} is badly placed at VS n4000, where the effective dimension is about 50.
+- Run: P2, VS n4000, seed 1, chains 0-1, v1 chain seeds, v1 snapshot (current kernel), asis_q = c(25, 50, 100). Everything else at v1 settings.
+- Files: `i4_asisgrid_run.R` (staged as `i4_asisgrid_run_v1.R`, sha256 `6b77adaf…3625`), `i4_task.sh`, `i4.slurm` and `i4_read.R`. Output in `out_i4/`.
+- Job 3051908, 2 tasks.
+- The v2 launch is held until I4 reads out. The v2 spec was already committed (d71816b) before the hold arrived. Any grid change will go in as a new commit with I4's result in its rationale.
