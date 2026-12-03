@@ -73,3 +73,9 @@ HQ's candidate names (for discussion; not dispatched):
 - **Theorem 1** is described by the **support condition**: the prior puts no mass below the rate-level penalty.
 - **Theorem 2** is described by the **lower-tail condition**: the prior's mass below that level vanishes super-exponentially.
 - The words "hard floor" and "soft floor" are retired from the paper-facing text. WD and TD apply this once Felipe signs off on that work.
+
+## Decision: the default trend order is k = 2 (Felipe, 12-03)
+
+"set k by default to 2, the user has no native idea if the data comes from a true constant or linear model."
+
+This is recorded as OWNER_RULES O16. The code default (`order = 2L`) is queued for the shared-sampler merge and waits for Felipe's sign-off.
