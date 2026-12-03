@@ -2,6 +2,19 @@
 
 **Why.** Felipe ordered Theory to stop immediately (relayed by HQ). The rounds in flight were **not** finished. Theory is idle until HQ relays Felipe's go.
 
+## Update: Felipe's priorities (OWNER_RULES T27, 5536a4b; O15, O16)
+- **B1 is deprioritised and B2 is on hold.** The theory assumes σ known, as in the Large Prior proof. B2 is revisited only if referees ask. The B1 and B2 drafts stay as they are.
+- **They are NOT next steps.** The restart procedures below are kept only for the record, for use if Felipe re-opens a track.
+- **The focus is Phase A,** in this order:
+  1. Felipe fully convinced;
+  2. the Lean formalisation;
+  3. the design-assumption checks (T21-APPX-1, which continues);
+  4. prior compliance.
+- **O15.** Nothing beyond T21-APPX-1 starts without Felipe's sign-off.
+- **Naming in paper-facing text.** Theorem 1 uses the **support condition** and Theorem 2 the **lower-tail condition**. The "hard/soft floor" wording is retired.
+- **O16.** The default working order is k = 2.
+- **The queued items** below (τ ≠ ½, G-L, O5) are not next steps either.
+
 ## Read this first: nothing in Phase B is reviewed
 Every Phase B result below (Theorem III, KP, Theorem IV, every per-prior label) is an **adviser self-label**. No council and no judge has seen any of it. The only Phase B step completed is B1's Sol rating, which rates divergence, not correctness.
 
@@ -34,7 +47,7 @@ Every Phase B result below (Theorem III, KP, Theorem IV, every per-prior label) 
 - **P2, P3, log-uniform, item 6:** KP FALSE; COND on L4b.
 - **Item 5:** FALSE.
 
-**Exact restart step.** Re-send `rounds/B1/R1/MERGE_TASK.md`, unchanged, to the standing Fable proposer: `thread:delegated-task:command%3Amcp%3Aa270fa30-55ef-49e9-b2d6-999927baf511%3Adelegate-task%3Af3b5bde8-9ac0-499e-acbd-4528491a5110`. Then run, in order:
+**Restart procedure (record only; NOT a next step under T27).** Re-send `rounds/B1/R1/MERGE_TASK.md`, unchanged, to the standing Fable proposer: `thread:delegated-task:command%3Amcp%3Aa270fa30-55ef-49e9-b2d6-999927baf511%3Adelegate-task%3Af3b5bde8-9ac0-499e-acbd-4528491a5110`. Then run, in order:
 1. the pre-council sweep;
 2. the exhaustive R1 council (fresh Fable on CP, Astra, Neon), with the check list from `divergence_sol.md`;
 3. the judge.
@@ -56,7 +69,7 @@ Every Phase B result below (Theorem III, KP, Theorem IV, every per-prior label) 
 - **Default κ on ψ.** Fable recommends 1.5 × 10⁻⁵, for continuity with today's raw floor on the pilot designs; the other option is 10⁻⁴. This is HQ's and Felipe's product decision.
 - **No code was changed.**
 
-**Exact restart step.** Spawn a fresh Sol (gpt-6.2-sol, high) on `rounds/B2/R1/proposal_{fable,astra}.tex` against `rounds/B2/R1/PROPOSAL_TASK.md`. Then follow the protocol:
+**Restart procedure (record only; NOT a next step under T27).** Spawn a fresh Sol (gpt-6.2-sol, high) on `rounds/B2/R1/proposal_{fable,astra}.tex` against `rounds/B2/R1/PROPOSAL_TASK.md`. Then follow the protocol:
 1. the merge, by B2's standing Fable: `thread:delegated-task:command%3Amcp%3Abee7945d-1db3-4bda-8e44-efda89d5d8a4%3Adelegate-task%3A1d36ed52-f504-4e5a-95d1-79509fc37bc9`;
 2. the sweep;
 3. the exhaustive council;
