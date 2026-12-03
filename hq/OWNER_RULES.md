@@ -38,7 +38,7 @@ Every theory and engineering decision is judged against this goal.
 
 | # | Rule | Set | Source |
 |---|---|---|---|
-| O1 | HQ on Felipe's PC is the CEO. The PC department threads (Theory, Engineering, Writing, Lean) are the managers of record. The Owls threads are superseded. | 12-02 | Felipe to HQ |
+| O1 | HQ on Felipe's PC is the CEO. The PC department threads (Theory, Engineering, Writing, Lean, Communications) are the managers of record. The Owls threads are superseded. | 12-02 | Felipe to HQ |
 | O2 | Felipe takes questions only when they set the project's direction. HQ decides everything else and reports what happened. | 12-02 | Felipe to HQ |
 | O3 | HQ deploys its own advisers (Fable and Astra) as agents inside the HQ thread. | 12-02 | Felipe to HQ |
 | O4 | Departments may message each other directly. Engineering and Theory keep a standing direct line. Decisions are copied to HQ. | 12-02 | Felipe to HQ |
@@ -51,6 +51,7 @@ Every theory and engineering decision is judged against this goal.
 | O11 | Report progress at every milestone, unprompted and short. Never stay silent for hours while work is running. Never overclaim. Label results PRE-REVIEW until a round comes back clean. | 12-01 | T-11 BRIEF §6; HANDOFF_STATE §2 |
 | O12 | The E-19 default-prior question was delegated to HQ by the owner: HQ pre-registered the design before any fit, and no E-19 fit ran before that. | 11-26 | engineering/E19_Default_Prior/README.md:3 |
 | O13 | The whole repo must be fully organised: "it must be a faceless mass of files right now, I want it fully organized". The work is led by an HQ Sonnet organiser, with the Haiku scribe on mechanical work. Every browsable folder gets a README, and `hq/REPO_MAP.md` indexes everything. Moves follow an HQ-approved move map (`hq/REORG_MOVE_MAP.md`). Active areas are frozen until their work ends. | 12-02 | Felipe to HQ |
+| O14 | **Communications Department (CD)** (thread `mcp:launch:0804db57f5e9373bf24327bed39f0603cbb7d09bee4085a6a48b87e7bc180596`) (Felipe, 12-03: "Create a new department called Communications Department (CD) managed by Neon orchestrator. Give it access to all TD and ED results. I will talk with him about the proof itself."). CD manager: Antigravity `gemini-pro-orchestrator-neon`. Its job is to discuss the T21 proof and results with Felipe. Read access: all TD results (`theory/`, mainly `theory/T21_Natural_Prior/`), all ED results (`engineering/`, mainly `engineering/E_T21_Proto/` and `engineering/E_T21_Audit/`), plus `hq/T21_menu/` and `writing/T21_Brief/`. Writes only to `communications/`; commits locally; HQ pushes. Runs no R, Python or NOTS jobs, opens no rounds and changes no TD or ED file. Points needing new work go to HQ. Abbreviations: TD, ED, WD, LD, CD. | 12-03 | Felipe to HQ |
 
 ## 2. Providers, models and effort
 
