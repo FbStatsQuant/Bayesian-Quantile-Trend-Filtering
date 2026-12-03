@@ -49,7 +49,7 @@
 
 \begin{center}\vspace*{-2\baselineskip}
 {\Large\textbf{The T21 natural-prior result: assumptions and theorems}}\\[2pt]
-{\small Brief for Felipe \enspace$\cdot$\enspace Writing Department \enspace$\cdot$\enspace v1.1, 2026-12-03}
+{\small Brief for Felipe \enspace$\cdot$\enspace Writing Department \enspace$\cdot$\enspace v1.1a, 2026-12-03}
 \end{center}
 
 \noindent\textbf{What this is.} The two theorems on priors for the penalty $\lambda$, every assumption they use, and where the prototypes stand. The theory is from the T21 Phase~A document (\tl{PHASE\_A\_FINAL.tex}, commit \tl{15aa20a}) and the round-2 judge's rulings (\tl{rounds/R2/rulings.md}).
@@ -264,7 +264,7 @@ From the Engineering and Theory records of 2026-12-03. Engineering runs five pro
 \item \emph{P4.} The gate tests passed (job 3051687). TD signed off at statement level on 2026-12-03 (gate G1, commit \tl{0743d44}). The alignment register (v3) records both gates as closed.
 \end{itemize}
 
-\cond{Alignment register} (code against theorem, for P2, P3 and P4; v3, commit \tl{87092ea}). It counts \textbf{0 misalignments, 0 type-2 gaps and 17 type-1 gaps}, and states that no bug was found. Type~1 is a pragmatic, accepted difference between theorem and code; type~2 is one to avoid. The main type-1 gaps:
+\cond{Alignment register} (code against theorem, for P2, P3 and P4; v3, commit \tl{87092ea}). It counts \textbf{0 type-2 gaps and 17 type-1 gaps}. Its count of 0 misalignments is out of date: two independent reviews by Astra (commit \tl{a42a2a8}, one for P2--P4 and one for the soft-floor pilots) found misalignments, and still no type-2 item. The main one, H01, is a numerical defect in the shared line-draw kernel (cancellation in an extreme far-breakpoint case); its one-line fix is approved, the exact law is unchanged, and the v1 pilots are believed unaffected, pending a scan for outlying $|\theta|$. The others are reader defects (H06--H09; SF-07, SF-08, SF-10), being fixed before any official read with the frozen pass rule unchanged, and two importance-sampling tests whose weights may have infinite variance (H02, H03), for which stronger reruns are approved. Type~1 is a pragmatic, accepted difference between theorem and code; type~2 is one to avoid. The main type-1 gaps:
 \begin{itemize}[leftmargin=1.5em,itemsep=0pt,topsep=2pt]
 \item \emph{Learned $\sigma$.} Theorem~I fixes $\sigma_0$; the code samples $\sigma$, independent of $\lambda$. \tl{cor:A1L} under (M) is the bridge.
 \item \emph{Finite MCMC.} The theorem is about the exact posterior; the code runs a finite chain.

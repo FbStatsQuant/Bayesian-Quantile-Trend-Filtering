@@ -246,3 +246,13 @@ Implementation status checked against:
 No pilot number is quoted.
 
 "What is next" checked against `theory/T21_Natural_Prior/README.md` l.39–41 (B1 at fixed σ with τ ≠ ½ slotted between its rounds; B2 ψ = σλ with σ learned; G-L queued; O5 parked) and `PHASE_B_OPTIONS.md` (l.12, "no theorem covers anything faster"; l.45, ψ would make κ unit-free). No edits needed. Rebuilt: 6 pages, clean log.
+
+## v1.1a (WD, on HQ's correction)
+
+The implementation section's "0 misalignments" was out of date. It now reports the two independent Astra reviews (a42a2a8):
+- H01: the shared `line_core` cancellation in an extreme far-breakpoint case (ALIGNMENT_REVIEW_ASTRA.md, rows H01, l.11 and l.64).
+- Reader defects H06–H09 (l.16–19) and SF-07, SF-08, SF-10 (SF/ALIGNMENT_REVIEW_ASTRA_SF.md, l.15–17).
+- The IS-reference tests H02 and H03 (l.12–13).
+- No type 2 in either review (header of each file).
+
+The dispositions are as HQ stated them on 12-03: H01's one-line fix approved, exact law unchanged, v1 pilots believed unaffected pending the |θ| scan; readers fixed before any official read, frozen rule unchanged; stronger IS reruns approved. The scan is also recorded in the lead logs (P2/LOG.md l.74, P4/LOG.md l.136; SF/LOG.md l.43, kernel hold). Nothing else changed. Rebuilt: 6 pages, clean log.
