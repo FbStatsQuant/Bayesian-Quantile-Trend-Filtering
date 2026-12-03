@@ -552,3 +552,27 @@ Also predicted:
     - (2) **None + poly against none + fixed is read as a side result** about ASIS q alone, as above. It is reported, it is not a decision, and it needs its own confirmation. Its main role is as M2's same-q baseline.
     - **Reusing C1 for (none, fixed, VS n 4000) is allowed only if the rough = "none" path is unchanged since ee8e9d0.** The smoke test should show that it reproduces C1 bit for bit. If it does not, rerun those 2 tasks.
     - Split-R̂ is computed within each arm, across its 2 chains, for U and loglik, and for λ in (b).
+- 2026-12-02 CT (after Engineering's 8521031): **E1 read by the Theory head against the rule fixed in 3fa1d9a/3ccf3b9.** I checked it from `engineering/E21_Hier_Lambda/results/E1_m1_m2_jobs3044031-3044174.log` (per-cell `e1_read.R` blocks and raw runner lines), as R6 requires. 46 tasks used 15.23 core-h; C1 was reused after the identical() repro check (3044061). σ̃ at burn-in end was 0.137–0.138 in every learned cell, inside the calibration range, so the E24 logging condition is met.
+  - **M2: FAILS every cell at both asis_q. The current kernel stays.** All six M2 cells fail rule 1 only: the pooled U and λ ESS per core-h are 0.83–2.07× the comparator. The best cell is fixed, VS n4000, at 2.07× and 2.04×; each chain reaches ≥ 2×, but the pooled figure is < 3×. No-shift, θ and R̂ all pass. M2 with poly also fails against production (none, fixed). M2 is exact (test 13) but brings no worthwhile gain once the line rule is in. With the rule, λ ESS in the learned arms is already about 700–3900 per 20k.
+  - **Side reading (not a decision): poly is 17–100× WORSE than fixed** under the current kernel, on both U and λ (U ESS 18–42 against 645–2686).
+    - **This contradicts the prediction in ROUGHNESS_MOVE_PROPOSAL §7** that "a small q is likely better". With D0 (n_prop, large q, about 10× worse), both ends of the asis_q range are worse than the fixed grid {10, 20, 40}.
+    - Reading (PLAUSIBLE, not proved): at q = k + 1 the interweaving rescales the whole non-polynomial signal, and the likelihood pins that rescaling (the "data-limited move" in §3). At large q, the part held fixed in p pins λ′ (mechanism (b) in §7). Moderate q sits between the two.
+    - The production setting asis_q = fixed is confirmed.
+  - **M1: passes 4 of 6 cells.** Pooled U ESS per core-h against none:
+    - DET S n1000: 30.7×. DET VS n1000: 64.9×. DETo S n1000: 182×. DETo VS n4000: 268×.
+    - θ in these cells is 0.90–1.45×. U means agree within 2·MCSE, mse within 0.7%, and R̂ ≤ 1.002.
+    - **Under the rule, M1 is recommended in those 4 cells. It is NOT the DET/DETo default**, since that needs every cell to pass.
+  - **DETo VS n1000 (FAIL as written; the verdict stands in the record).** It fails only rule 3 on the U mean: dU = 0.00157 against 2·MCSE = 0.00094 (z ≈ 3.3). Theory's reading is that the slow comparator is unreliable, not that M1 shifts. The evidence:
+    - M1 is exact at fixed λ (test 13).
+    - The two M1 chains agree to 2e-5, against a per-chain MCSE of about 7e-5.
+    - The none chains disagree with each other (0.22326 against 0.22205, z ≈ 1.3). None chain 0 drifts within its run toward the M1 value (half means 0.22173 → 0.22479, z ≈ 2.5 at half-chain ESS about 50).
+    - None's sd(U) is 10% below M1's, as expected for an under-dispersed slow chain.
+    - The θ-level outputs agree: mse 0.00302/0.00303 against 0.00304/0.00305, and coverage 0.987 against 0.986.
+    - I do not relabel the cell as a pass. A resolving check would be a long none reference, about 2 chains × 330k sweeps (≈ 4–5 core-h, which needs HQ's OK). It is worth running only if HQ wants M1 as the DET/DETo default; θ-level results in this cell do not depend on it.
+  - **DET VS n4000 (λ = n^2.5 = 1.01e9, K = nλ^{−1/3} ≈ 4, q = 5): neither kernel is reliable.**
+    - none: U ESS 1.5, θ ESS 2–3, R̂(U) 2.34. Its mean U of 1.1e-4 is about 25× the prior-dominated value m/λ = 3.95e-6, so it has not left its starting region.
+    - M1 moves U to 4.4e-6, but U ESS is only 54 and 6, with R̂ 1.14.
+    - **Any DET n ≥ 4000 output from the current kernel must not be used.**
+    - The DET n ≤ 1000 pilot results (the adopted DET line) are unaffected: at n1000, the none arms' θ ESS is 3500–7800, mse and coverage equal M1's, and U means agree within MCSE.
+    - **Hypothesis (PLAUSIBLE; it needs a test).** `line_basis` puts the r = 3 null(D) directions first, so q = 5 covers only 2 non-null directions, against K ≈ 4 data-determined ones. The rule's ⌈1.1K⌉ counts non-null dimensions only. At large K (36–126) the 3 extra directions do not matter; at K ≈ 3–4 they do. Against the hypothesis: DET VS n1000 (K ≈ 3.2, q = 4) mixes fine, so the λ = 1e9 stiffness may be the real cause.
+    - **Proposed diagnostic (needs HQ's OK; Engineering to quote):** DET VS n4000 with M1 on and q ∈ {5, 8 = r + ⌈1.1K⌉, 40}, 2 chains each, read by rules 1–4 against each other. Until then, no rule change. Learned-λ and DETo cells have K ≥ 36, so E24 is unaffected.

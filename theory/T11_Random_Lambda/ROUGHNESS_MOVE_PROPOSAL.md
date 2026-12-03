@@ -112,3 +112,9 @@ where Q is the regularised upper incomplete gamma (Q ≡ 1 when there is no floo
   - Exactness (B1, test 13) does not depend on q.
 - **Single-factor baseline D0b: done** (job 3039733). It confirms q as the cause and shows frozen δ is safe at n = 4000. D1 against D0b shows learning λ costs nothing in θ ESS (108 against 110), and that U mixes far better with λ learned (235) than with λ fixed (43). So M1 is aimed mainly at the fixed-λ arms, and the binding large-n problem in the learned arms is per-coordinate θ (D3).
 - **Production settings are unaffected:** the pilot and V-e use `asis_q = "fixed"`.
+
+## 8. E1 result (2026-12-02 CT; Engineering 8521031; read in ENG_THEORY_PLAN)
+
+- **M2 is not adopted.** It is exact but brings < 3× in every cell, at 0.83–2.07×. The current kernel with the line rule already mixes λ and U well in the learned arms.
+- **M1** passes in 4 of 6 fixed-λ cells (30–270× in U, θ not worse). DETo VS n1000 fails no-shift on an unreliable comparator; DET VS n4000 is unconverged under both kernels. So M1 is not the default for DET/DETo.
+- **§7's prediction "a small q is likely better" is contradicted.** asis_q = poly is 17–100× worse than fixed, and n_prop was 10× worse (D0). The interweaving gain peaks at moderate q, and asis_q = fixed stays.
