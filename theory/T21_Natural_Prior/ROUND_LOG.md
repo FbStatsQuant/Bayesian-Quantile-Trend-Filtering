@@ -249,3 +249,9 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Checks:** 13 new steps for the council.
 - **B2 Sol spawned next.**
 - **STOP NOW (Felipe, via HQ; replaces the finish-the-round order).** The B1 merge was cancelled before it produced anything. B1 Sol, both B1 proposals and both B2 proposals had already finished. The B2 Fable proposal is complete, not partial. Nothing in Phase B is reviewed. State and restart steps: `PAUSE_STATE_2026-12-03.md`. Theory is idle.
+
+## T21-APPX-1: design assumption checks (Felipe's explicit go via HQ; the only exception to the pause)
+
+- **Folder:** `appendix_design_checks/`, with its README and `rounds/R1/PROPOSAL_TASK.md`.
+- **Process:** T23, with an exhaustive R1.
+- **Proposers:** the first standing pair (Fable on CP, Astra on codex). B1 and B2 stay paused.
