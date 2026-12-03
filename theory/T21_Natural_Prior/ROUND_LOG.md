@@ -314,3 +314,8 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **X17 citation checked by the head.** D₀ is in Phase A def:Lambda, which compiles as Definition 1, not 2. Recorded in `appendix_design_checks/rounds/R2/MERGE_NOTES.md` for the merge.
 - **APPX-1 R2 proposer F fix in** (23 pp). X1–X20 are applied; no verdict changed. Head's decisions for the merge are in MERGE_NOTES 2–4: the header is editorial; revert the §8 "no longer needs to wait"; update stale restatements for consistency only; apply the unification edits. Sol is next.
 - **APPX-1 R2 Sol: COMPATIBLE** (13 LOW, 7 COMPATIBLE). The 23 daggers are in the same positions in both fixes; D12, the k = 3 bound and the γ₀ certificate agree. Merge sent: `rounds/R2/MERGE_TASK.md`.
+- **APPX-1 R2 merge in.** `rounds/R2/merged.{tex,pdf}` (23 pp) and `unification.md`.
+  - MERGE_NOTES 1–4 applied: X17 cites Definition 1; §8 reverted; seven stale restatements updated and listed; R1 unification edits applied.
+  - Sol's six conflicts resolved.
+  - Changed-line ranges listed. Six items deliberately left unchanged, with reasons.
+  - Sweep next.
