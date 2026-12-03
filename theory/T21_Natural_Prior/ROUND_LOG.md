@@ -135,3 +135,7 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 ## Round 2: fix round (X1–X18)
 
 - **Task.** `rounds/R2/FIX_TASK.md`. Both of Theory's new standing proposers (P7) fix blind, limited to X1–X18. Outputs: `fix_{fable,astra}.{tex,pdf,md}`.
+- **Theory's standing proposers spawned** (P7). They stay for every later round. Both have the R2 fix task.
+  - Fable on claude-personal, high: `thread:delegated-task:command%3Amcp%3Aa270fa30-55ef-49e9-b2d6-999927baf511%3Adelegate-task%3Af3b5bde8-9ac0-499e-acbd-4528491a5110`
+  - Astra (gpt-6.2-astra) on codex, high: `thread:delegated-task:command%3Amcp%3Aa270fa30-55ef-49e9-b2d6-999927baf511%3Adelegate-task%3A34492a65-95a3-44a1-9b19-86ed46d558ec`
+  - The HQ-spawned R1 proposers are retired.
