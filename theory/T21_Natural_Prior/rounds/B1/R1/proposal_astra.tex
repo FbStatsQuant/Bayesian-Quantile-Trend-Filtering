@@ -1,0 +1,291 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.93in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx,enumitem,microtype}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\setlist[itemize]{nosep,leftmargin=*}
+\newcommand{\E}{\mathbb E}\newcommand{\PP}{\mathbb P}\newcommand{\RR}{\mathbb R}
+\newcommand{\fl}{\underline f}\newcommand{\fu}{\overline f}
+\newcommand{\truth}{\theta^*}\newcommand{\Vs}{V^*}\newcommand{\Vb}{\overline V}
+\newcommand{\elln}{\ell_n}\newcommand{\Ko}{K_0}\newcommand{\cK}{c_K}
+\newcommand{\bad}{\mathcal U}\newcommand{\TV}{\mathrm{TV}^{(r)}}
+\newcommand{\ind}{\mathbf 1}\newcommand{\loss}{\Delta_n^2(\theta-\truth)}
+\newcommand{\src}[1]{\texttt{#1}}
+\newcommand{\newp}{\textsc{New, proved}}\newcommand{\oldp}{\textsc{Existing, proved}}
+\newcommand{\con}{\textsc{Cond}}\newcommand{\opn}{\textsc{Open}}\newcommand{\fal}{\textsc{False}}
+\newcommand{\gam}{\operatorname{Gamma}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newtheorem{prop}{Proposition}
+\newtheorem*{theoremIII}{Theorem III}
+\newtheorem*{rows}{Corollary (working-order rows)}
+\begin{document}
+\begin{center}
+{\small T21 Natural Prior \quad Track B1, Round 1 \quad Astra \quad PRE-REVIEW}\\[5pt]
+{\LARGE Faster contraction from a weighted prior tail}\\[2pt]
+{\large Decision sheet for Felipe}
+\end{center}
+\small
+\noindent\textbf{Theorem III} (\newp). At fixed $\sigma_0$, a proper data-free prior with sufficient mass in the oracle window and KP has expected posterior tail at most $C/(ne_o^2)$ outside squared radius $M(1+B)e_o^2$, uniformly over the fixed A/B class with $\Vs\le\Vb$. For a soft floor add $t_n$ on the common check-loss tail class $(T)(H,t)$. Here $x=4ne_o^2$, $B$ prices the window, and the target obeys the size bounds in Section~\ref{sec:kp}.
+
+\medskip\noindent\textbf{KP.} Let $K(\lambda)=n\lambda^{-1/r}$, $\elln=\kappa n^{r-1/2}$, $K_0=K(\elln)$, $U=\{\lambda\ge\elln:K(\lambda)>Ax\}$ and $p_n=G_n((0,\elln))$. In unit-scale coordinates require, eventually and uniformly in the targets claimed,
+\[
+ e^{(C_D+B+1)x}\int_U e^{c_K K(\lambda)}G_n(d\lambda)
+       +x\,p_n e^{Hn+(C_D+B)x}\ \le\ C_{\rm KP}.
+\]
+The second summand is zero for a hard floor. The constants $A,C_{\rm KP}$ are fixed; $c_K=b_*(k,\fl)/2$ uses the unit lower margin and $C_D$ uses the unit upper margin and margin width. KP is a deterministic test at the proposed target. The likelihood calibration $\fl>\tau(1-\tau)$ gives a separate proof when the weighted tail is large.
+
+\medskip\noindent\textbf{Rows.} At bounded Sobolev radius the squared rate is $n^{-2r/(2r+1)}$. For $(\log n)^{2r}/\sqrt n\le\Vs\le1/(4\kappa)$ it is $(\Vs)^{1/r}n^{-1+1/(2r)}$. For polynomials it is $z_n/n$ on the range in Section~\ref{sec:rows}. A growing Gamma rate multiplies these radii by $b_n$.
+
+\medskip\noindent
+\begin{tabularx}{\linewidth}{@{}p{.21\linewidth}Y@{}}
+\toprule
+Prior & Verdict at genuinely faster targets ($x=o(K_0)$)\\\midrule
+P4, fixed rate $\beta$ on $K$ & KP \textsc{proved} for $\beta>c_K$ and \textsc{false} for $\beta\le c_K$. T-11 \src{cor:A2P4} already proves the rows for $\beta\ge2b_*$. The stated KP is sufficient and fails for some P4 laws that attain all three rows (Section~\ref{sec:necessity}).\\
+P4, growing $b_n$ & KP and all three rows \textsc{proved} with radius factor $b_n$, unchanged tail and class-dependent onset, for $b_n\to\infty$, $1\le b_n\le\log n$ eventually.\\
+P2, floored Gamma & KP \fal. Window holds. Faster rows \con\ on calibration (\src{prop:P12}, \src{cor:A2}).\\
+P3, floored beta-prime & KP \fal. Positive mass near the floor. Same \con\ rows (\src{prop:tlg}, \src{cor:A2}).\\
+Log-uniform & KP \fal. Window cost grows as $O(\log\log n)$. Same \con\ rows.\\
+5. Growing-shape Gamma & KP \fal. Separated oracle windows are too thin. Phase A \src{prop:v5}(e) rules out a genuinely faster radius on the fixed tail class.\\
+6. Ramp-Pareto & KP \fal. Its upper branch funds the windows. Faster rows \con\ on calibration and $(T)$, with additive $t_n$.\\\bottomrule
+\end{tabularx}
+
+\medskip\noindent\textbf{D4 and the open question.} P4 is natural on $K$. Choosing a fixed rate from $\fl$ requires tuning. A numerical default is tuning-free as a specification, but its guarantee then requires a class check. A prescribed growing rate, e.g.\ $b_n=\max\{1,\log\log(en)\}$, is tuning-free and eventually passes on every fixed class. Its price is the radius factor and onset. The necessity of a noise-dependent constant for pure-rate adaptation over all A/B margin classes remains \opn.
+\normalsize\newpage
+
+\section{Coordinates, posterior and budget}\label{sec:kp}
+All labels are PRE-REVIEW for this proposal. \textsc{Existing} refers to T-11 at \src{cf5d81e} or to the settled Phase A document, whose labels are identified explicitly. A comparison penalty is an analytical choice indexing a bound; the same prior and posterior are used at every target.
+
+Fix $\tau\in(0,1)$, $k\ge1$, $r=k+1$, and $\sigma_0>0$. In original units divide $y,\theta,\truth$ by $\sigma_0$ and put $\lambda=\sigma_0\lambda_{\rm raw}$. All subsequent formulas use these units. The independent observations have $\tau$-quantiles $\theta_i^*$ and satisfy
+\[
+ \fl |z|\le |F_i(\theta_i^*+z)-F_i(\theta_i^*)|\le\fu|z|,
+ \qquad |z|\le L .
+\]
+Here $L>0$, $0<\fl\le\fu$ and $\fu<\infty$ are fixed across all $i,n$ and laws. The common constants become $(L_{\rm raw}/\sigma_0,\sigma_0\fl_{\rm raw},\sigma_0\fu_{\rm raw})$. With $D=D^{(r)}$ the forward difference, $m=n-r$, assume $\Vs=n^{r-1}\|D\truth\|_1\le\Vb$ (the raw bound divided by $\sigma_0$). Write $\|v\|_n^2=\|v\|_2^2/n$ and $\Delta_n^2(v)=n^{-1}\sum_i\min\{|v_i|,v_i^2\}$. Returning to original units costs at most $\max\{\sigma_0,\sigma_0^2\}$ in the squared radius (T-11 \src{sec:sigma}).
+
+Let $\rho_\tau(v)=v(\tau-\ind_{\{v<0\}})$, $Q_y(\theta)=\sum_i\rho_\tau(y_i-\theta_i)$, $Q_*=Q_y(\truth)$, and $\widehat L(\delta)=Q_y(\truth+\delta)-Q_*$. The prior $G_n$ is a probability on $(0,\infty)$ for every $n>r$ and is data-free ($\Lambda0$, T-11 L1). In $\theta=Na+Su$, $N$ has orthonormal columns spanning $\ker D$, $DS=I_m$ and $u=D\theta$. Let $\nu_\lambda$ be the image of Lebesgue measure in $a$ times the product Laplace law with rate $\lambda$ in $u$. Define
+\[
+ N_\lambda(E)=\int_E e^{-\widehat L(\theta-\truth)}\,d\nu_\lambda(\theta),\qquad
+ Z(E)=\int N_\lambda(E)\,G_n(d\lambda),\qquad \Pi(E\mid y)=Z(E)/Z(\RR^n).
+\]
+These are T-11 \src{eq:mix} in relative-likelihood units. Finiteness and positivity follow from Phase A \src{lem:ev}. Only the working likelihood has been specified. All probabilities and expectations below are under the true laws.
+
+For a deterministic comparison penalty $\lambda^*>0$ (which may index the truth) put
+\begin{align}
+ e_o^2&=(\lambda^*)^{-1/r}+
+ \min_g \{\|g-\truth\|_n^2+(\lambda^*)^2\|Dg\|_2^2/n\},
+ & x&=4ne_o^2,\qquad K(\lambda)=n\lambda^{-1/r}. \label{eq:x}
+\end{align}
+Fix $\kappa>0$, $q\ge1$, $\elln=\kappa n^{r-1/2}$, $d_n=n^{1/(2r)}$, $\Ko=K(\elln)=\kappa^{-1/r}d_n$. Choose $B=B_{n,\truth,\lambda^*}\ge0$ deterministically and set
+\begin{equation}
+ W'=[\lambda^*/q,\lambda^*]\cap[\elln,\infty),\qquad
+ G_n(W')\ge e^{-Bne_o^2}.                                    \label{eq:window}
+\end{equation}
+This is the target-specific L2. Phase A's $\Lambda1$ at a floor-order target does not fund a disjoint window. We allow $B$ to grow and use the following common size budget for some fixed $\Upsilon<\infty$ and sufficiently large $n$:
+\begin{equation}
+ 1\le ne_o^2\le\Upsilon d_n,\qquad (1+B)ne_o^2\le\Upsilon d_n\log n . \label{eq:size}
+\end{equation}
+The original \src{thm:A} size bound $(1+B)ne_o^2\le\Upsilon d_n$ is included. The logarithmic allowance is used explicitly in the proof, as in T-11 \src{lem:num} and \src{rem:relaxed}.
+
+\paragraph{Constants.} Use the $r$-dependent constants $c_F,c_{\rm op},C_{sb}$ of the frozen spline and small-ball bounds (T-11 facts (F3)--(F4)). Set
+\begin{align*}
+ C_D &=\tfrac54\max\{\fu/2,1/L\}+\tfrac32+C_{sb}(1+q),&
+ T_r&=4^{2r}c_F^2,\\
+ M_2&=\max\{1024/\fl^2,16(T_r+1)/\fl\},&
+ C_3&=\sqrt{2M_2}+1+T_r,\qquad \cK=C_3+1=b_*/2 .
+\end{align*}
+These are the constants in T-11 \src{lem:den} and the proof of \src{lem:under}. Fix $A\ge\max\{r,2,c_{\rm op}^{1/r}\}$. Define the measurable set $\bad=\{\lambda\ge\elln:K(\lambda)>Ax\}$ and $p_n=G_n((0,\elln))$. Equality at the floor is assigned to the localized part; equality at $Ax$ to ordinary shells.
+
+\paragraph{Key property (KP).} For all $n$ after a common onset and for every truth and target in the asserted collection, with the same $A,q,\kappa$ and a finite common $C_{\rm KP}$,
+\begin{equation}
+ \boxed{\quad
+ e^{(C_D+B+1)x}\int_{\bad}e^{\cK K(\lambda)}G_n(d\lambda)
+       +x p_n e^{Hn+(C_D+B)x}\le C_{\rm KP}.\quad}             \label{eq:kp}
+\end{equation}
+For a hard floor $\Lambda3\mathrm H$ ($p_n=0$ for all $n>r$), omit $H$ altogether. For a soft floor fix a dimensionless $H\ge0$ and a common sequence $t_n\ge0$, $t_n\to0$, with $\Pr(Q_*>Hn)\le t_n$ (Phase A $(T)(H,t)$; here and below $\Pr=\mathbb P$). This defines a class of laws. In original units the event is $\sum_i\rho_\tau(y_i-\theta_i^*)>H\sigma_0n$. KP itself has no sample event or unknown likelihood integral in its definition. It is checkable from $G_n$ given the target, class constants and, in the soft case, $H$. The input $\truth$ affects $x$ and the windows selected. Thus its numerical threshold depends on the A/B class.
+
+The first summand prices the envelope $I_n(\lambda)=\cK K(\lambda)$ on the above-floor part of the tracker's region. The second pays separately for \emph{every} sub-floor penalty via the all-data envelope; this matters even if $\Ko\le Ax$. Its second summand implements the unclaimed oracle observation in Phase A \src{rem:oracle} (R1 Remark 9); Theorem III below proves the extension with a target-specific weighted condition. Its fixed-headline $\Lambda3\mathrm S(H)$ uses its own $D_0d_n$; for a new target the exponent to verify here is $(C_D+B)x$. Phase A $\Lambda3\mathrm S^\infty$ suffices for the second summand at each finite $H$, since \eqref{eq:size} gives $(C_D+B)x+\log x=O(d_n\log n)=o(n)$. It supplies no control of $\bad$.
+
+\paragraph{Where $\Lambda2$ enters.} For hard floors T-11 (L4a) asks for $G_n(K>t)\le C_Ge^{-bt}$ for $t\ge Ax$, with $b\ge b_*=2\cK$ and $bA\ge2(C_D+B+1)$ when $\Ko>Ax$. Integration by parts (including atoms via strict tails) gives
+\[
+ \int_{K>Ax}e^{\cK K}\,dG_n
+ \le C_G\!\left(1+\frac{\cK}{b-\cK}\right)e^{-(b-\cK)Ax}
+ \le 2C_G e^{-(C_D+B+1)x}.
+\]
+Thus (L4a) supplies KP; the first integral vanishes at an empty trigger. For a soft prior the same calculation works with the tail restricted to $\lambda\ge\elln$, and one must also pay the leakage summand. The calculation uses a tail bound only as one sufficient way to verify the integral. T-11 (L4b) instead controls the localized numerator of \emph{large trend error}; it need not imply \eqref{eq:kp}.
+
+\section{Faster-row ledger and oracle inequality}
+
+\begin{tabularx}{\linewidth}{@{}p{.21\linewidth}Y@{}}
+\toprule
+Frozen step & Prior input and its use\\\midrule
+\src{lem:den}, \src{lem:jc} & L1 and $G_n(W')$. The fixed-$\lambda$ small-ball estimate uses $\lambda\ge\elln$ only on $W'$. Nonnegativity allows the full mixture denominator to include arbitrarily small penalties.\\
+\src{lem:local} & Common localization for each $\lambda\ge\elln$, using the factor $\elln/\lambda$ in the difference-coordinate Gamma bound. L3 puts all prior mass there. With leakage, apply the bound only to the above-floor part.\\
+\src{lem:shell} & At $K\le Ax$ the score event and the Laplace moment bound give a summable shell estimate uniform in $\lambda$. Only total prior mass $\le1$ is used in integrating that estimate.\\
+\src{lem:under}(i),(ii) & The dyadic score event in (i) costs $O(1/x)$ and uses the common cap $\Ko$. The proof of (ii) bounds an expectation at each $\lambda\in\bad$ \emph{before} invoking (L4a). KP integrates that per-penalty bound. Its use here does not assume the conclusion of (ii) without (L4a).\\
+\src{lem:lr} & On the calibration branch the unit lower margin exceeds $\tau(1-\tau)$. The localized bad-error likelihood bound is then uniform in $\lambda$. Total mass is sufficient after localization; a soft floor still costs its leakage term.\\
+Phase A \src{lem:ev} & At every $\lambda>0$ and every data vector, $N_\lambda(\RR^n)\le r!V_r a_\tau^{-r}e^{Q_*}$, $a_\tau=\min(\tau,1-\tau)$, $V_r$ the unit $r$-ball volume. This controls the portion omitted by localization.\\
+\bottomrule
+\end{tabularx}
+
+\paragraph{Why A/B does not give the calibrated estimate.}
+At unit scale and $\tau=1/2$, take independent uniform errors on $[-a,a]$ with $a>2$, zero truth and $f=1/(2a)<1/4$. These obey A/B on, for example, $[-1,1]$. For $0<z<1$ put $l(z)=(|Y-z|-|Y|)/2$. Integrating the CDF difference gives $\E l(z)=fz^2/2$. Off $0<Y<z$, $l(z)^2=z^2/4$; on that set of probability $fz$, $|l(z)|\le z/2$. Taylor expansion with bounded remainder gives
+\[
+ \E e^{-l(z)}=1+\tfrac12(1/4-f)z^2+O(z^3)>1
+\]
+for small $z>0$. Thus the decaying expected likelihood ratio of \src{lem:lr}(a) is \fal\ under A/B alone (\newp\ counterexample). This explains the gap in that proof for under-smoothing penalties. It makes no posterior impossibility claim.
+
+\begin{theoremIII}[KP at a comparison penalty, \newp, PRE-REVIEW]\label{thm:iii}
+In the setting of Section~\ref{sec:kp}, assume \eqref{eq:window}, \eqref{eq:size} and \eqref{eq:kp}. Then for all sufficiently large $n$,
+\begin{equation}
+ \E\,\Pi\{\loss>M_0(1+B)e_o^2\mid y\}
+ \ \le\ \frac{C_0}{ne_o^2}+
+ \begin{cases}
+ 0,&\text{hard floor, A/B},\\
+ t_n,&\text{soft floor, A/B}\cap(T)(H,t).
+ \end{cases}                                                   \label{eq:oracle}
+\end{equation}
+The bound is uniform in the laws, truths and deterministic targets satisfying the common assumptions, at the working order. $M_0$ depends only on $r,L,\fl,\fu,q,A$. $C_0$ may also depend on $C_{\rm KP},\tau$. The onset may also depend on $\kappa,\Vb,\Upsilon$ and the common onsets of the hypotheses. No constant or onset is asserted uniform as the margins vary. A growing window price enters the radius explicitly.
+\end{theoremIII}
+
+\begin{proof}
+Use $\delta=\theta-\truth$ and write $K_n$ for the deterministic T-11 localization set of errors (writing $N_\lambda(K_n)$ for its translate). Specifically,
+\[
+ K_n=\{\|\delta\|_n\le\rho_n,\ n^{r-1}\|D\delta\|_1\le4n^r/\elln\},
+ \quad \rho_n^2=n^{-(2r-1)/(2r+1)}\log n,\quad \alpha_n=\fl n\rho_n^2/4 .
+\]
+T-11 \src{lem:den} gives an event $\Omega_E$ with complement probability $\le5/(4x)$ and, by \eqref{eq:window},
+\[
+ Z(\RR^n)\ge G_n(W')V_r(\sqrt x/2)^r e^{-C_D x}
+ \ge d_E:= V_r(\sqrt x/2)^r e^{-(C_D+B)x}.
+\]
+Here $Bne_o^2=Bx/4$; using $Bx$ deliberately weakens the bound. For the numerator lemmas that assume L3, use the data-free probability $G_n^+=G_n(\cdot\mid\lambda\ge\elln)$, which exists whenever \eqref{eq:window} holds. The fixed-penalty bounds and their events then apply to the restriction of $G_n$, of mass at most one. The denominator above is for the original $G_n$.
+
+\emph{Ordinary shells.} Choose $C_f=4c_F^2(512/\fl^2)^{2r-1}$ and
+\[
+ m_0=\max\left\{1,\frac{256(r+1)}{\fl^2},\frac{512c_{\rm op}^{1/r}}{\fl^2},
+ (C_f A^{2r})^{1/(2r-1)},\frac{16}{\fl}(C_D+B+2+r)\right\}
+ \le C_m(1+B)
+\]
+with $C_m$ independent of $B,n$. The minimizer $u^\circ$ of T-11 \src{lem:bias}(a) satisfies \src{eq:Hx} of \src{lem:num}: $\|P_{\ker D}^{\perp} S(D\truth-u^\circ)\|_2\le\sqrt{x}/2$ and $\|u^\circ\|_2\le\sqrt{x}/(2\lambda^*)\le(\sqrt{x}/2)(x/(4n))^r$. These follow termwise from \eqref{eq:x}. Also $m_0x\le4C_m\Upsilon d_n\log n$. Apply \src{lem:num}(a),(b),(d), which collect \src{lem:local} and the ordinary \src{lem:shell}(b) estimates without (L4a). There is one event $\Omega_N$ with $\PP(\Omega_N^c)\le C_N/x$. The outside-$K_n$ bound on this event is uniform in $\lambda\ge\elln$. After division by $d_E$, its two terms from \src{lem:local}(b) are bounded together by
+\[
+ C n^{C'}(e^{-\alpha_n/2}+e^{-n/4})e^{(C_D+B)x}\le1/x
+\]
+eventually, because $(C_D+B)x=O(d_n\log n)=o(n\rho_n^2)$ for $r\ge2$, and $x=O(d_n)$.
+
+On $K_n$, $\|\delta\|_\infty\le s_0=\min(1,L,3\fl/(4\fu))$ eventually and $\Delta_n^2(\delta)=\|\delta\|_n^2$. For $a_j=2^j m_0$ let $E_j=\{\|\delta\|_\infty\le s_0,\ a_j x<\|\delta\|_2^2\le2a_j x\}$. Part (b) gives, for $K(\lambda)\le Ax$,
+\[
+ \E[\ind_{\Omega_N}N_\lambda(E_j)]
+ \le V_r(2a_j x)^{r/2}\exp\{-(\fl/8)a_j x+2x\}.
+\]
+Dividing by $d_E$ and summing leaves at most $\sum_{j\ge0}(8a_j)^{r/2}e^{-(\fl/16)a_jx}\le C/x$. Indeed $(\fl/16)m_0 x\ge4r$, giving a geometric ratio at most $2^{r/2}e^{-4r}$. For the first term use $\sup_{v>0}v^{r/2}e^{-v}<\infty$ and $x^{-r/2}\le1/x$. Tonelli integrates the bound over the ordinary above-floor penalties.
+
+\emph{Under-smoothing.} When $\bad$ is nonempty take the event $\Omega_u$ of \src{lem:under}(i). In the notation of frozen fact (F8) for the score event (equivalently its label \src{F:score}), it is the intersection of $\Omega_\zeta(J)\cap\{|\langle S^\top(I-P_J)\zeta,D\truth\rangle|\le J\}$ over dyadic $Ax/2<J\le K_0$. Here $\zeta_i=\tau-\ind_{\{y_i-\theta_i^*\le0\}}$ and $P_J$ is the T-11 spline projection. If $K_0\le Ax$ take the whole sample space. The lemma gives
+\[
+ \PP(\Omega_u^c)\le(2+11r)/(Ax)+\log_2(n)/(2n)+4/(3A^2x)=O(1/x).
+\]
+The window and oracle identities already checked are exactly its target hypotheses. For a fixed $\lambda\in\bad$, the calculation before the final integration in the proof of \src{lem:under}(ii) gives on taking expectation
+\begin{equation}
+ \E[\ind_{\Omega_u}N_\lambda(K_n)]
+ \le 3V_r(2M_2K(\lambda))^{r/2}e^{C_3K(\lambda)}
+ \le C_u e^{\cK K(\lambda)},\quad C_u=3r!V_r(2M_2)^{r/2}. \label{eq:point}
+\end{equation}
+Specifically it takes $J=2^{\lfloor\log_2 K\rfloor}$, scales $y_0=K$, $\xi=J$, and applies \src{lem:shell}(a) on the ball and (b) on dyadic shells outside $M_2K$. The cap $K\le K_0$ gives the common onset for the Laplace moment bound; \src{lem:local}(a) places $K_n$ in those ball and shells. The last inequality uses $K^{r/2}\le r!e^K$. The tail assumption in the \emph{statement} of \src{lem:under}(ii) is used only after \eqref{eq:point} in its proof. Here Tonelli, \eqref{eq:point} and the first term of \eqref{eq:kp} bound the localized under-smoothing numerator in expectation on $\Omega_u$ by $C_u C_{\rm KP} e^{-(C_D+B+1)x}$. Its ratio to $d_E$ is $O(e^{-x})$, since $x\ge4$.
+
+\emph{Leakage and conclusion.} In the soft case intersect also with $\{Q_*\le Hn\}$. Phase A \src{lem:ev} gives a bound $r!V_r a_\tau^{-r}p_ne^{Hn}$ on the \emph{entire} sub-floor numerator on that event. After division by $d_E$ it costs $O(C_{\rm KP}/x)$ by the second term of \eqref{eq:kp}. In the hard case this integral vanishes identically. On the intersection of the events, the three regions above the floor plus the entire sub-floor part cover the bad-error numerator at squared radius $m_0x/n$. Nonnegativity allows each expectation to use its own event. Off the intersection the posterior probability is at most one, and the union bound costs $O(1/x)$ and, only in the soft case, $t_n$. Since $m_0x/n\le 4C_m(1+B)e_o^2$, this proves \eqref{eq:oracle}.
+\end{proof}
+
+\paragraph{Calibration alternative (\oldp\ for the hard case under the original size bound, T-11 \src{lem:lr}, \src{thm:A}; soft extension \newp, conditional on calibration).}
+On the same size and window assumptions, one may replace the \emph{first} summand of \eqref{eq:kp} by $\fl>\tau(1-\tau)$. Indeed \src{lem:local}(a) eventually gives $\sup_{K_n}\|\delta\|_\infty\le s_1$ of \src{lem:lr}, whose part (c) bounds the bad localized numerator for every $\lambda$ by $(2\pi/c_H)^{r/2}e^{-c_H m_c x/2}$ in expectation, with $c_H=(\fl-\tau(1-\tau))/4$ and squared Euclidean cutoff $m_c x$. Take $m_c=2(C_D+B+1)/c_H$, integrate over $\lambda\ge\elln$, and divide by $d_E$. This costs $O(e^{-x})$. Outside $K_n$ and below the floor the preceding proof applies unchanged, yielding \eqref{eq:oracle}, with constants allowed to depend on the calibration gap. A/B alone permits arbitrarily small $\fl$.
+\section{Three oracle targets}\label{sec:rows}
+\begin{rows}[\newp\ under KP; rates and targets \textsc{existing}, T-11 \src{cor:A2}, \src{cor:A2P4}, \src{tab:rates}]
+At each row take $q=2$. With the window and KP at that row, suppose $B$ is uniformly bounded. Then the squared radius is $M R_n$ and the tail is $C/(nR_n)$, plus $t_n$ in the soft case. If $B$ grows within \eqref{eq:size}, the squared radius becomes $M(1+B)R_n$ with the same tail.
+\begin{center}\small
+\begin{tabular}{@{}p{.40\linewidth}ll@{}}
+\toprule
+Truth and range & $\lambda^*$ & $R_n$\\\midrule
+(a) $n^{r-1/2}\|D\truth\|_2\le B_S$, fixed $B_S>0$
+& $n^{2r^2/(2r+1)}B_S^{-2r/(2r+1)}$ & $B_S^{2/(2r+1)}n^{-2r/(2r+1)}$\\[3pt]
+(b) $(\log n)^{2r}n^{-1/2}\le\Vs\le1/(4\kappa)$
+& $n^{r-1/2}/\Vs$ & $(\Vs)^{1/r}d_n/n$\\[3pt]
+(c) polynomial of degree $\le k$,
+$(\log n)^2\le z_n\le(2\kappa)^{-1/r}d_n$
+& $(n/z_n)^r$ & $z_n/n$\\\bottomrule
+\end{tabular}
+\end{center}
+In (a) take $n\ge\max\{B_S^{-2},(2\kappa)^{2(2r+1)}B_S^{4r}\}$ as well as the common large-$n$ onset. At fixed $B_S$ the tail in (a) is $O(n^{-1/(2r+1)})$.
+\end{rows}
+\begin{proof}
+In (a) T-11 \src{lem:bias}(c) bounds squared bias by $B_S^2(\lambda^*)^2n^{-2r}=R_n$, with $(\lambda^*)^{-1/r}=R_n$. The two onset inequalities give $\lambda^*\le n^r$ and $\lambda^*/2\ge\elln$. The sampled Sobolev class $f(i/n)$, $f\in W^{r,2}[0,1]$, $\|f^{(r)}\|_2\le B_S$, obeys the discrete bound (T-11 \src{lem:mass}); also $\Vs\le B_S$. In (b), eventually $r^r\le\lambda^*\le(n/2)^r$ and $\lambda^*\ge4\elln$. By \src{lem:bias}(b) the bias is bounded in squared norm per observation by $C_{bv}(\Vs)^2(\lambda^*)^{2-1/r}n^{-(2r-1)}=C_{bv}R_n$; the variance term equals $R_n$. In (c) \src{lem:bias}(d) gives zero bias, $ne_o^2=z_n$, and $\lambda^*/2\ge\elln$. Hence $R_n\le e_o^2\le C R_n$ in each row, and $1\le ne_o^2\le C d_n$. The lower bounds on $nR_n$ diverge faster than $\log n$, uniformly on the indicated ranges at fixed $B_S$. This proves the conclusion by Theorem III and verifies \eqref{eq:size} in particular for $B=O(\log n)$. The trigger in (a) is eventually active for every fixed $A$. In (c) it is empty exactly when $z_n\ge K_0/(4A)$. In (b) it is empty if $\Vs\ge(4A)^{-r}/\kappa$, and emptiness implies $\Vs\ge[4A(1+C_{bv})]^{-r}/\kappa$, by the preceding two bounds on $e_o^2$ (T-11 \src{cor:A2}, label).
+\end{proof}
+
+\paragraph{Boundary of the small-variation row.}
+For $\kappa\Vs>1/4$ and $\Vs\le\Vb$, use $\lambda^*=4\elln$, $W'=[2\elln,4\elln]$. T-11 \src{rem:kappaV} is the floor-order fallback under its stated density or P4 hypotheses. In fixed-scale Theorem III the same algebra gives, whenever the window and any required sub-floor term hold,
+\[
+ e_o^2\le(\Vs)^{1/r}\{1+C_{bv}(4\kappa\Vs)^{2-1/r}\}d_n/n,\qquad
+ ne_o^2\ge(4\kappa)^{-1/r}d_n .
+\]
+Indeed \src{lem:bias}(b) gives the sum of $(4\kappa)^{-1/r}$ and $C_{bv}(\Vs)^2(4\kappa)^{2-1/r}$ times $d_n/n$, and $(4\kappa)^{-1/r}<(\Vs)^{1/r}$. Also $K_0\le4^{1/r-1}x\le Ax$. Thus the expected tail is $O(1/d_n)$ (plus $t_n$ if applicable); the radius retains the window factor $1+B$. For $V^*$ in this range this is floor order, not a genuinely faster exponent.
+
+\section{Verification for the priors}\label{sec:priors}
+Call a sequence of targets \emph{genuinely faster} here if $x=o(K_0)$; in particular the Sobolev row with fixed $B_S$ and the polynomial row with $z_n=(\log n)^2$ are of this kind. All failure statements below concern that regime with $A$ fixed. At any target with $K_0\le Ax$ the first term of KP is zero for every prior. Between these regimes no universal failure is asserted.
+
+\begin{prop}[P4, direct Gamma test, \newp]\label{p:p4}
+Let $K\sim\gam(s,\beta)$ (shape, rate), conditioned on $K\le K_0$, with fixed $s>0$. For the three targets above, every fixed $\beta>\cK$ satisfies KP with some fixed $A$, and all three pure rates follow. For fixed $0<\beta\le\cK$ this specific KP fails at genuinely faster targets. A prescribed $\beta=b_n\to\infty$ with $1\le b_n\le\log n$ eventually satisfies KP at all three targets, with radius multiplier $b_n$ and common constants independent of $n$.
+\end{prop}
+\begin{proof}
+Write $v=K(\lambda^*)=(\lambda^*)^{-1/r}n$. The window in $K$ is $[v,2^{1/r}v]\subseteq(0,K_0]$. At these rows $v=nR_n\to\infty$ uniformly on their ranges (and $v\le ne_o^2$). Its conditional mass is at least the unconditioned mass. Integrating $t^{s-1}$ on this interval and bounding the exponential at its right endpoint gives the lower bound
+\[
+ c_{s,r}(\beta v)^s e^{-2\beta v},\qquad
+ c_{s,r}=(2^{s/r}-1)/\Gamma(s+1).
+\]
+For $\beta v$ large this is at least $e^{-3\beta v}$, so $B=3\beta$ suffices in \eqref{eq:window}. The conditioning probability exceeds $1/2$ eventually since $\beta K_0\to\infty$ and the shape is fixed.
+
+Write $d=(\beta-\cK)/2>0$. Exponential tilting gives
+\[
+ \int_{\bad}e^{\cK K}\,dG_n
+ \le 2e^{-dAx}\E_{\rm unc}e^{(\cK+d)K}
+ =2\left(\frac{2\beta}{\beta-\cK}\right)^s e^{-dAx}.
+\]
+Choose $A$ at least the geometric minimum and with $dA\ge C_D+3\beta+1$. This proves the fixed-rate claim, with $p_n=0$. With growing $\beta$, take $n$ large enough for $\beta\ge\max(1,2\cK)$. Then $d\ge\beta/4$, the prefactor is at most $2\cdot4^s$, and a single $A\ge 12+4(C_D+1)$ above the geometric minimum suffices. The rows satisfy \eqref{eq:size}, including the parts of (b),(c) where the original \src{thm:A} size restriction can fail. For the converse, eventually $Ax<K_0/2$ on every genuinely faster sequence. With $\beta\le\cK$, the tilted conditional integral dominates
+\[
+ \frac{\beta^s}{\Gamma(s)}\int_{K_0/2}^{K_0}t^{s-1}e^{(\cK-\beta)t}\,dt
+ \ \ge\ \frac{\beta^s(1-2^{-s})}{\Gamma(s+1)}K_0^s\to\infty .
+\]
+No finite $C_{\rm KP}$ works, including at equality.
+\end{proof}
+
+\paragraph{Frozen result and D4.}
+T-11 \src{cor:A2P4} (\oldp) checks (L4a) using $b=\beta/2$, $C_G=2^{s+1}$, $b\ge b_*$, hence $\beta\ge2b_*$. The MGF at $\beta/2$ gives the stated tail after conditioning. With $B=3\beta$ take $A\ge12+4(C_D+1)/\beta$ as well as the geometric minimum. Proposition~\ref{p:p4} computes the weighted integral itself and has a lower threshold for this KP. Neither threshold is a necessary rate for contraction. If a rate is stated on $K(\lambda_{\rm raw})$, its value in the theorem is $\beta=\sigma_0^{1/r}\beta_{\rm raw}$ with $\fl=\sigma_0\fl_{\rm raw}$. D4 specifies the prior on the unit-coordinate penalty or $K$. P4 is a standard Gamma family on effective dimension with a one-dimensional update (Phase A \src{prop:v3}). A fixed rate selected by consulting the margin fails D4's tuning-free test; a fixed numerical default passes the specification test but its pure-rate guarantee via KP is conditional on exceeding $\cK$. For example, the Phase A numerical rate $1$ falls below $\cK$. Its windows still qualify for the calibration alternative.
+
+A fixed default $s=1,\ \kappa=10^{-4}$ and the known function $b_n=\max\{1,\log\log(en)\}$ give a D4 tuning-free, natural P4 without a noise or truth input. In the frozen route the onset includes $b_n\ge2b_*(k,\fl)$ and \src{rem:relaxed} supplies the enlarged size range. For this sequence and $2b_*>1$ that threshold alone requires $n\ge\exp(\exp(2b_*)-1)$. The direct uniform bound above instead uses $b_n\ge2\cK$ eventually. Neither is an empirical onset estimate. A growing rate pays a multiplier on the squared radius; its expected tail remains $C/(nR_n)$. A fixed threshold chosen for a known class and a growing data-free rate have different D4 verdicts even though both satisfy KP eventually.
+
+\paragraph{P2, P3 and log-uniform (KP \fal; calibrated rows \con).}
+Use the Phase A laws \src{prop:v1}, \src{prop:v2}, \src{prop:v4}, all proper and hard-floored. P2 has unit-scale $\gam(a_0,b_0n^{-r})$ conditioned above $\elln$. T-11 \src{prop:P12}(d) gives $g_n(\lambda)\ge c n^{-a_0/2}/\lambda$ on $[\elln,n^r]$. P3 is the joint-floored two-level Gamma with fixed $a,\alpha,\beta_3>0$. Once $\elln\ge\beta_3$, T-11 \src{prop:tlg}(b) gives $g_n(\lambda)\ge c\elln^\alpha\lambda^{-\alpha-1}$ there, hence $g_n(\lambda)\ge c' n^{-\alpha/2}/\lambda$. Its constant-order mass near $K_0$ is precisely the obstruction in \src{prop:tlg}(c); a polynomial rather than exponential cost in the range of $K$ suffices to violate the tail test. The log-uniform density is $1/\{\lambda\log(n^r/\elln)\}$ on that interval for $n>\max(r,\kappa^2)$, with the Phase A point mass $\delta_{\elln}$ at earlier indices. Its window mass is $\log2/\log(n^r/\elln)$.
+
+For all three, integration of their lower densities over $[\lambda^*/2,\lambda^*]\subseteq[\elln,n^r]$ gives window cost $O(\log n)$, at most $ne_o^2$ on the three rows eventually. Thus $B=1$ suffices. On $[\elln,2\elln]$, $K\ge2^{-1/r}K_0$, and this entire interval is in $\bad$ whenever $Ax<2^{-1/r}K_0$. Its mass is bounded below respectively by $c n^{-a_0/2}$, a positive constant, and $\log2/\log(n^r/\elln)$. Multiplying by $\exp(\cK2^{-1/r}K_0)$ forces the KP integral to diverge. Calibration yields all three pure rates by \src{cor:A2} (log-uniform meets its density condition for large $n$). At empty triggers the hard-floor rows with the window need no calibration. Uncalibrated genuinely faster rates for these priors on unrestricted A/B remain \opn; T-11 O1 specifically concerns P2 and P3.
+
+\paragraph{Item 5, unfloored Gamma (\fal\ for KP and for a uniform genuinely faster radius on a nonempty fixed tail class).}
+Let $a_n=n\log(en)$ and the mean be $2\elln$. Phase A \src{prop:v5}(b),(c) gives $p_n\le e^{-(\log2-1/2)a_n}$ and mass $1-o(1)$ on $[\elln,4\elln]$. The leakage summand passes for each fixed $H$, while the same argument on this interval with $K\ge4^{-1/r}K_0$ makes the weighted integral diverge. Moreover $K(\lambda^*)\le x/4=o(K_0)$ implies $\lambda^*/\elln\to\infty$. At any fixed $q$, writing $\psi(u)=u-1-\log u$, Chernoff bounds the window mass by $\exp[-a_n\psi(\lambda^*/(2q\elln))]$ eventually. Its negative log exceeds the possible $Bne_o^2=O(d_n\log n)$. Calibration alone cannot repair the window.
+
+Phase A \src{prop:v5}(e) records a spread obstruction outside its headline claims. We give its argument here for the faster-row conclusion. Indeed, condition on $\lambda\ge\elln$. Its probability is $1-o(1)$ and its conditional upper tail beyond $4\elln$ is at most $2e^{-a_n\psi(2)}$, eventually below the threshold of T-11 \src{prop:B}. That proposition bounds the expected posterior mass in the ball of squared radius $c_0d_n/n$ for the conditional hard-floor prior by $C/d_n$, for every working-order truth in the class, polynomials included. The posterior in this conditional experiment equals the positive-floor branch of the original posterior. Phase A Theorem II(a), \src{thm:II}, bounds the original expected posterior weight below $\elln$ by $C/d_n+t_n$. Adding gives the same order for the original small-ball probability, tending to zero. This contradicts contraction in any ball of squared radius $o(d_n/n)$ on such a tail class, including for bounded non-ALD errors. The soft-prior conclusion uses the tail class; \src{prop:B} by itself assumes hard support.
+
+\paragraph{Item 6, ramp-Pareto (KP \fal; calibrated soft rows \con, new verification).}
+Use $\rho=2\elln$, $a_n=n\log(en)$ and fixed $\alpha>0$ (default 1). Phase A \src{prop:v6} gives $p_n=\alpha 2^{-a_n}/(a_n+\alpha)$ and
+$G_n([\rho,2\rho])=a_n(1-2^{-\alpha})/(a_n+\alpha)$. The first makes the leakage term bounded for each fixed $H$; the second, bounded away from zero, makes KP fail at $x=o(K_0)$ by the argument for item 5. Its upper tail yields a different window conclusion. Put $v=\lambda^*\in[\rho,n^r]$ and use $q=2$.
+For $v\ge2\rho$ the window mass from the Pareto branch is
+\[
+ \frac{a_n}{a_n+\alpha}(2^\alpha-1)(\rho/v)^\alpha
+ \ge c n^{-\alpha/2}.
+\]
+For $\rho\le v\le\sqrt2\rho$, the window contains $[\rho/\sqrt2,\rho]$, of mass $\alpha(1-2^{-a_n/2})/(a_n+\alpha)$. For $\sqrt2\rho\le v\le2\rho$ it contains $[\rho,\sqrt2\rho]$, of mass $a_n(1-2^{-\alpha/2})/(a_n+\alpha)$. These formulas integrate the two branches in Phase A \src{prop:v6}. In particular the knee endpoint also has at most logarithmic window cost. Thus \eqref{eq:window} holds with $B=1$ at all three rows. The calibration alternative on A/B $\cap(T)(H,t)$ yields squared radius $MR_n$ and expected tail $C/(nR_n)+t_n$. To obtain the displayed hard-case tail order one also needs $t_n=O(1/(nR_n))$ or an equivalent bound on the actual exceedance probability. At an empty trigger the window and leakage alone suffice. At genuinely faster targets without calibration the contraction question for item~6 remains \opn.
+
+\section{How much of KP can be necessary?}\label{sec:necessity}
+\begin{prop}[the specified numerical envelope is not necessary, \newp]
+Fix an A/B class and its constants and choose P4 with fixed rate $\beta=C_3+3/4$. This prior violates \eqref{eq:kp} at every genuinely faster sequence. Nevertheless the three pure rates hold uniformly on that fixed class without (L4b).
+\end{prop}
+\begin{proof}
+Failure follows from Proposition~\ref{p:p4} since $\beta<\cK=C_3+1$. For sufficiency keep the first bound in \eqref{eq:point}. Since $\sup_{v>0}v^{r/2}e^{-v/2}<\infty$, the same localized expectation is at most $C'e^{(C_3+1/2)K}$. The integration argument of Proposition~\ref{p:p4} now has $d=(\beta-C_3-1/2)/2=1/8>0$. Choose a fixed $A$ with $dA\ge C_D+3\beta+1$ and above the geometric minimum. The resulting integrated numerator is $O(e^{-(C_D+B+1)x})$ for $B=3\beta$. All other steps of Theorem III and its row corollary use only that numerator bound, the size budget and the window already verified. This proves the assertion for the whole fixed class. The choice of $\beta$ in this example uses its lower margin.
+\end{proof}
+
+Thus necessity of \emph{this} deterministic integral is \fal, with L2 in force. This counterexample compares two valid upper bounds on the same expected evidence. It does not identify the true evidence exponent. Item~5 supplies the opposite behavior, with both failure of KP and a genuine spread lower bound. The existence of a sharp necessary weighted condition for adaptation on general A/B, and whether one noise-free D4 default gives all pure rows across classes without calibration or a growing multiplier, remain \opn. The uniform-noise local calculation in the ledger rules out only one likelihood argument. T-11 O1's proposed sharp calibration remains open; O4 concerns different truth orders and is outside these statements.
+\end{document}

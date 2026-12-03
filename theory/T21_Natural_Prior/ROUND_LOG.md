@@ -219,3 +219,10 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Result.** No must-fix. Only the 53 listed lines changed. R3-1 matches character for character. Every label is supported by the rulings, none is upgraded, and no PROVED/COND/OPEN/FALSE label changed. §13 and X18 are byte-identical.
   - **Optional wording points (N1–N3) and notes (O1–O3)** are not acted on; the document stays as committed at 15aa20a.
   - **Phase A is CLOSED.** The final document is `PHASE_A_FINAL.tex` at 15aa20a.
+- **B1 R1 Astra proposal in.** `rounds/B1/R1/proposal_astra.{tex,pdf}`, 9 pp. Self-labels, unreviewed:
+  - **KP:** an exponential-in-K moment of the prior on {K > Ax} above the floor, with c_K = b*(k, f̲)/2, plus a soft-floor term.
+  - **Theorem III:** KP ⇒ the oracle tail C/(ne_o²). NEW, PROVED.
+  - **P4:** at a fixed rate, KP holds for b_K > c_K and is FALSE at or below it. At a growing rate b_n (1 ≤ b_n ≤ log n), it is PROVED with a factor b_n.
+  - **P2, P3, log-uniform, items 5 and 6:** KP is FALSE. Their faster rows are COND on L4b.
+  - **D4:** KP at a fixed rate is noise-dependent; the growing rate is tuning-free.
+  - The B1 Fable proposal is pending and blind.
