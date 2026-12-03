@@ -26,7 +26,7 @@ rhat <- function(chs) {                  # BDA3 split-R-hat over a list of chain
   if (!is.finite(W) || W == 0) return(NA_real_); sqrt(((n - 1) / n * W + B / n) / W)
 }
 fA <- list.files(dirA, pattern = "[.]rds$", recursive = TRUE, full.names = TRUE)
-fG <- list.files(dirG, pattern = "^G5?_.*[.]rds$", recursive = TRUE, full.names = TRUE)
+fG <- unlist(lapply(strsplit(dirG, ",", fixed = TRUE)[[1]], list.files, pattern = "^G5?_.*[.]rds$", recursive = TRUE, full.names = TRUE))   # G_DIR: one folder or a comma-separated list (e.g. P2 out,out_g5)
 stopifnot(length(fA) > 0L, length(fG) > 0L, !anyDuplicated(basename(fA)), !anyDuplicated(basename(fG)))
 rd <- function(f, need) {
   r <- readRDS(f); ch <- cpu$coreh[cpu$file == basename(f)]
