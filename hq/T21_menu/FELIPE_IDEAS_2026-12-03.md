@@ -106,3 +106,11 @@ This is recorded as OWNER_RULES O16. The code default (`order = 2L`) is queued f
 If a cell can be neither proved nor verified, it is reported to Felipe before any Lean work.
 
 **Open naming point for Felipe:** the paper already has a Theorem 1 (the frequentist result) and a Theorem 2 (`thm:joint`). "Theorem 1 and 2" is the T21-internal naming. The final numbering in the paper is decided when WD integrates the result (for example, Theorems 3 and 4). That decision is Felipe's.
+
+## FULL STOP (Felipe, 12-03 evening): "Tell everyone to stop immediately and to continue later"
+
+HQ sent the stop to TD, ED, WD, LD and CD, telling each to cancel its subagents, commit locally and go idle.
+
+- **TD:** T21-APPX-1 was stopped at the R2 judge, which was cancelled. Restart: re-run the R2 judge on the council reviews (e6c23e8), then the close-out pass, then hand off to WD.
+- **Everything else:** already idle or paused. Phase B is paused (`PHASE_B_PAUSED.md`).
+- **Resume:** only on Felipe's go. The 12-04 agenda is above (the compliance matrix, then the gate to Lean).
