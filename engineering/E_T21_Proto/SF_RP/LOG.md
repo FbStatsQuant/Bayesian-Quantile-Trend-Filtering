@@ -32,6 +32,21 @@ NOTS run folder: `~/BQTF/runs/E-T21-SFRP-20261203/`. Job-name prefix `bqtf-t21-s
   - WRONG block controls run with the block alone (in (c) and in (d) with `asis = FALSE`), so a correct ASIS move cannot attenuate them;
     the sampler-level ASIS-Jacobian control (block exact, ASIS on) is reported; the ASIS control is gated in (c), where ASIS runs alone.
 
+## 2026-12-03: decisions on reviewer findings (advisers advise, the lead decides)
+
+| Finding | Label | Decision | Reason |
+|---|---|---|---|
+| Astra-SF SF-13: test 15(c,d) IS reference for E λ has infinite variance at m = 3, α = 2.5 | MISALIGNMENT | **Fixed** (before any run) | Both remedies: the fixture moved to α = 2.75 (2α > m + 2, so the E λ influence function has a finite second moment; m < 2α, so the IS weight has finite variance; the k₊ branch stays a Gamma, shape 0.25), and the bounded statistic P(λ < knee) is gated alongside E λ and the θ moments (with a binomial variance floor). The WRONG controls run in this setting; their results go with test 15's job output. |
+| Astra-SF SF-11: scalar k₊ branch integrates on a finite range | type 1 | **Accepted** | exp(−800) truncation; the branch is used only when m ≤ α, never at these n. |
+| Astra-SF SF-10, SF-12 (SF-G's reader) | MISALIGNMENT | **Applied in `proto_rp_read.R`** | The finite check covers per-chain MSE; the verdict needs the four named Block A cells and label/task consistency. |
+| Sol review, 5 numerical findings | bug / risk | **All fixed** (2e38c44) | See the entry above. |
+
+## 2026-12-03: kernel H01
+
+- ED head: H01 is patched in the shared C++ kernel (73256b9; `prox_admm_metric.cpp` sha256 `ce4cf22c…9ad1`). The SF-RP snapshot uses the
+  patched kernel for test 15, test 11, the repro check and the smoke. **Repro kernel:** the 9f2476f R code and the RP-patched R code both run
+  on the same, patched kernel (one `load_prox_cpp` call; the script prints the kernel's md5). Nothing ran on the old kernel.
+
 ## Slot use
 
 | Job | Script | Indices | Tasks | Purpose |

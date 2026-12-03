@@ -1,6 +1,6 @@
 # E-T21 SF-RP repro check: the RP-patched sampler must leave every existing hyper bit-identical to the 9f2476f sampler.
 # As engineering/E_T21_Proto/P3/p3_repro.R: both preambles (everything above "# ---- Main") are evaluated into separate environments;
-# the C++ kernel is loaded once (the same file for both). Short production-setting chains (n = 250, VS, data seed 1, 3000 sweeps,
+# the C++ kernel is loaded once (the same file for both: the snapshot's kernel, H01-patched at 73256b9; ED head 12-03). Short production-setting chains (n = 250, VS, data seed 1, 3000 sweeps,
 # 1000 burn-in, warm 200, line rule on, ASIS "fixed", cap fix on) for hyper "fixed", "gamma_rate", "p1" and "p2" at the same chain seed,
 # sigma learned, and once more for "fixed" and "p2" with sigma_fixed (the fixed-sigma comparator path); every field of the returned fit
 # except the wall-clock "seconds" must be identical(). Then one short "rp" chain (sigma fixed) on the patched sampler: reported, not compared.
@@ -9,6 +9,8 @@ args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) == 2L)
 code <- normalizePath(args[1], mustWork = TRUE); f_orig <- normalizePath(args[2], mustWork = TRUE)
 sdir <- file.path(code, "method", "individual"); f_new <- file.path(sdir, "Individual_Sampler_PMALA_Augmented.R")
 cat(sprintf("orig md5 %s | patched md5 %s\n", unname(tools::md5sum(f_orig)), unname(tools::md5sum(f_new))))
+f_cpp <- file.path(sdir, "prox_admm_metric.cpp")     # ONE kernel for both R codes: the snapshot's (H01-patched, 73256b9, sha256 ce4cf22c...)
+cat(sprintf("C++ kernel %s md5 %s (both R codes run on this kernel)\n", f_cpp, unname(tools::md5sum(f_cpp))))
 pre <- function(f) { l <- readLines(f); k <- grep("^# ---- Main", l); stopifnot(length(k) == 1L); parse(text = l[seq_len(k - 1L)]) }
 old <- setwd(sdir)
 envO <- new.env(parent = globalenv()); eval(pre(f_orig), envO)
