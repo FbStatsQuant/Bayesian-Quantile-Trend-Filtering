@@ -131,3 +131,7 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
     - Q3: P3 stays at (1, 1, 1000) on raw λ.
   - **Flag to HQ.** D4's first sentence has no literal reading when σ is learned.
   - **Tracker.** The tracker rows are in rulings §5.
+
+## Round 2: fix round (X1–X18)
+
+- **Task.** `rounds/R2/FIX_TASK.md`. Both of Theory's new standing proposers (P7) fix blind, limited to X1–X18. Outputs: `fix_{fable,astra}.{tex,pdf,md}`.
