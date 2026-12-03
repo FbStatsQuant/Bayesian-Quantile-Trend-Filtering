@@ -79,3 +79,20 @@ HQ's candidate names (for discussion; not dispatched):
 "set k by default to 2, the user has no native idea if the data comes from a true constant or linear model."
 
 This is recorded as OWNER_RULES O16. The code default (`order = 2L`) is queued for the shared-sampler merge and waits for Felipe's sign-off.
+
+## 12-04 goal (Felipe, end of 12-03)
+
+"tomorrow we need to make sure everything we used, noise distributions, baselines, new priors etc comply and align with the theorem."
+
+**HQ's proposed plan.** Nothing has been dispatched; each item needs Felipe's sign-off (O15). The deliverable is one **compliance matrix**: every ingredient we used, against every hypothesis of Theorems 1 and 2, with each cell giving where it is proved, where it is checked numerically, and where the code matches.
+
+| Ingredient | Hypotheses | Source | Who |
+|---|---|---|---|
+| Noise laws: Gaussian, mixed normal, Beta × 11 levels | A/B, (T), (M) | T21-APPX-1 (running) | TD |
+| Baselines VS and S, with θ* = baseline + q_τ(u), over all 66 cells | V* ≤ V̄, bounded in n | T21-APPX-1, analytic; extend DC1 numerically to all 66 cells | TD + ED |
+| Priors P2, P3, P4 (and LU) at their defaults | Λ0, Λ1, support condition | Phase A proofs (prop:P12, prop:tlg, P4) | TD |
+| Lower-tail priors (items 5 and 6) at their defaults | Λ0, Λ1, lower-tail condition | Phase A (prop:v5, prop:v6) | TD |
+| Code against theorem, for each prior | the prior as sampled = the prior in the theorem; κ, ℓ_n, the hyperparameters, k = 2 | Alignment registers (v4, plus the SF register), Astra reviews, H01–H03 | ED |
+| Product choices | σ learned (type 1; theory assumes σ known), raw-λ units (type 1), finite MCMC (type 1) | D4, PLAN_FINAL | HQ, listed for Felipe |
+
+**Output.** TD and ED fill in the matrix. WD then typesets it as an appendix-ready table, using the new names (Theorem 1: support condition; Theorem 2: lower-tail condition).
