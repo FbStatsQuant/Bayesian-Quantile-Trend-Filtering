@@ -26,6 +26,8 @@ Only the headline rate is claimed, so β = 1 is not a type-2 gap. In unit-scale 
 | 3051491 | p4_test9.slurm | – | 1 | powered test 9 |
 | 3051492 | p4_n1000.slurm | 0 | 1 | smoke: P4, VS n1000, chain 0 |
 | 3051575 | p4_diag9.slurm | – | 1 | diagnostic for the two non-passing test-9 checks |
+| 3051635 | p4_n1000.slurm | 1-3, 8-11, 16-23 | 15 | pilot, n1000 (Block A + B), ED head GO 12-03 |
+| 3051636 | p4_n4000.slurm | 4-7, 12-15 | 8 | pilot, n4000 (Block A) |
 
 ## 2026-12-03: powered test 9 (job 3051491, 31 s, ≈ 0.009 core-h)
 
@@ -46,6 +48,8 @@ Script `p4_test9_powered.R`; n = 1000, r = 3, m = 997, v = 1. Three seeds per ro
   - the T9-free correct kernel, seed 1: KS p = 5e-7;
   - the T9-bind WRONG chain, seed 2, against the proposal law: KS p = 3.8e-4.
 - The WRONG kernel fails in all 18 powered (row, seed) pairs.
+- **Recorded verdict (ED head, 12-03): FAILED (2/42, both test-design artefacts, diagnosed in 3051575).** A v2 of the test
+  (thinning at about 2× the autocorrelation time, or judging on the quantile z) is deferred until P4 goes further.
 
 ## 2026-12-03: diagnostic (job 3051575, 23 s), `p4_test9_diag.R`
 
