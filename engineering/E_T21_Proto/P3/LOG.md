@@ -1,0 +1,42 @@
+# E-T21 P3 lead: run log (two-level Gamma, floor on the joint law)
+
+NOTS run folder: `~/BQTF/runs/E-T21-P3-20261203/`. Job-name prefix `bqtf-t21-p3`. Slot cap 200.
+
+## 2026-12-03: code (b1dc6ea)
+
+- `sampler/Individual_Sampler_PMALA_Augmented_p3.R`: a copy of the shared sampler at 9f2476f with `hyper = "p3"` added.
+  - `hier <- hyper %in% c("gamma_rate", "p3")`, `flr <- hyper %in% c("p1", "p2", "p3")`: the λ draw is `rtgamma_lower(a0 + m, b + U, ℓ_n)` at the
+    current b, Block 3c is unchanged, ASIS holds b on η ≥ log ℓ_n, the start is clamped to ≥ 1.01ℓ_n. `rough = "m2"` is refused under P3 (no test).
+  - Test 14 `test_p3()` (added to `run_tests()` after test 11): (a) prior-only Gibbs vs the truncated Beta; (b) (θ, λ, b) Gibbs + ASIS vs IS;
+    (c) `gibbs_pmala_aug(hyper = "p3")`, σ learned, vs IS. WRONG controls: λ untruncated, ASIS unfloored, the "truncate λ | b" law.
+    Binding and free regimes.
+- `proto_p3_run.R` (24 tasks: the proto1 grid's P2 rows relabelled P3; same cells, data seeds, chain seeds), `proto_p3_read.R`
+  (comparison arm a parameter; G read from lead P2's folder), `p3_tests.R`, `p3_repro.R`, `p3_task.sh`, Slurm scripts.
+
+## 2026-12-03: staging
+
+- `code/` copied from `~/BQTF/runs/E21-E1-20261202/code/`; `sha256sum -c SHA256SUMS` passes (7 files). The sampler sha256 `2d179ae9…fa63`
+  (9f2476f) is kept as `orig/Individual_Sampler_PMALA_Augmented_9f2476f.R`.
+- `code/method/individual/Individual_Sampler_PMALA_Augmented.R` replaced by the patched copy, sha256 `6c588d59…97cb`.
+- `proto_p3_run.R` staged as `proto_p3_run_v1.R` (`c474e91f…d98b`); all staged files equal their b1dc6ea blobs.
+
+## Slot use
+
+| Job | Script | Indices | Tasks | Purpose |
+|---|---|---|---|---|
+| 3051497 | p3_check.slurm tests | – | 1 | test 11 + test 14 on the patched sampler |
+| 3051498 | p3_check.slurm repro | – | 1 | fixed / gamma_rate / p1 / p2 identical to 9f2476f (n = 250) |
+| 3051499 | p3_n1000.slurm | 0 | 1 | smoke: P3 VS n1000 chain 0 |
+
+## 2026-12-03: results of the checks and the smoke (all on node bb2u16c1)
+
+- **3051497 tests: PASS.** Test 11 on the patched copy passes, with the same lines as signed off. Test 14 passes, and every WRONG control fails where the floor binds:
+  - (a) prior only: WRONG untruncated KS p = 0; WRONG "truncate λ | b" KS p = 1e-277.
+  - (b) WRONG untruncated: max z 36, min λ/ℓ 0.07. WRONG ASIS unfloored: z 38, min λ/ℓ 0.08. WRONG "truncate λ | b": E b z 26.3.
+  - (c) WRONG ASIS unfloored: z 33, min λ/ℓ 0.04.
+  - Where the floor is free, all variants pass, the WRONG ones included. Correct variants: max z ≤ 2.12 in (b) and ≤ 0.94 in (c); KS p ≥ 0.32 in (a).
+  - 6.8 min TotalCPU, peak RSS 1.6 GB.
+- **3051498 repro: PASS.** fixed, gamma_rate, p1 and p2 at n = 250 (3000 sweeps, production settings) give `identical()` results on all 40 fit fields
+  (everything except seconds) to 9f2476f. The p3 short chain stays ≥ the floor; floor share 0. 1.8 min.
+- **3051499_0 smoke, P3 VS n1000 ch0:** TotalCPU 486.7 s = **0.135 core-h** (0.75 × the 0.18 quote). q = 46, λ̃ = 1.39e4 (ℓ_n = 3162), σ̃ = 0.139,
+  b̃ = 1.14e-4, floor share 0. MSE 0.00327, coverage 0.936. ESS: U 553, λ 558, loglik 3186, θ p05 1345. Peak RSS 1.07 GB.
