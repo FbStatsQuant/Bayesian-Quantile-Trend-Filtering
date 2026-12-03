@@ -25,7 +25,7 @@ frozen T-11 text. No Astra check was spawned: every identity used is a displayed
 | **MISALIGNMENT** | **0** | none |
 | **type 2** | **0** | none |
 | **type 1** | 17 | R1–R17 |
-| Open verification gates (not theorem–code differences) | 2 | G1 (P4), G2 (P3) |
+| Open verification gates (not theorem–code differences) | 1 open, 1 closed | G1 (P4) open; G2 (P3) closed 12-03 (TD sign-off c711fcc) |
 
 - **No bug was found.** In all three arms the coded prior is the ruled prior, with the ruled constants reaching the sampler, and every block of the retained sweep leaves the intended posterior invariant.
 - **No type-2 gap.** P4 claims the headline rate only, so its fixed β = 1 needs no threshold. Learned σ on raw λ is the accepted type-1 gap.
@@ -73,7 +73,7 @@ These are about evidence that the code samples the stated posterior (`sec:algo` 
 | id | Prior | Status | What is missing | Proposed gate |
 |---|---|---|---|---|
 | G1 | P4 | WRITEUP Q:test: P4's test is **not signed off** and "P4 stays gated". The powered replacement (job 3051491) has recorded verdict **FAILED** (2 of 42 checks; ED head, 12-03), diagnosed in job 3051575 as test-design artefacts. | (a) A clean pass of a v2 test. (b) A **sampler-level** test of `gibbs_pmala_aug(hyper = "p4")` on raw λ with σ learned: test 9(c) is a hand-rolled sweep at fixed (z, σ), and its WRONG control covers only the MH weight, not the floored P4 ASIS term. P2 has test 11(c) and P3 has test 14(c); P4 has no counterpart. (c) Theory's sign-off. | P4 pilot numbers are pilot evidence only until (a)–(c). My reading: the kernel and its wiring are exact (§3, items 4, 6, 7), and the 12 correct-kernel checks at the pilot's settings (β = 1, κ = 1e-4) all pass with the WRONG control failing in the 9 powered ones. |
-| G2 | P3 | Test 14 passes on the patched copy with every WRONG control failing where the floor binds (job 3051497); the repro check shows the other four `hyper` values bit-identical to 9f2476f (job 3051498); the ED head approved the diff. | Theory's Q:test sign-offs cover the P1/P2 floor and the unfloored b block separately. The combination `hyper = "p3"` is new code and has no Theory sign-off. | Route test 14's log to Theory for sign-off before P3 results are quoted as a kernel-tested arm. I found nothing wrong in the diff (§3, item 5). |
+| G2 | P3 | Test 14 passes on the patched copy with every WRONG control failing where the floor binds (job 3051497); the repro check shows the other four `hyper` values bit-identical to 9f2476f (job 3051498); the ED head approved the diff. | Theory's Q:test sign-offs cover the P1/P2 floor and the unfloored b block separately. The combination `hyper = "p3"` is new code and has no Theory sign-off. | Route test 14's log to Theory for sign-off before P3 results are quoted as a kernel-tested arm. I found nothing wrong in the diff (§3, item 5). **CLOSED 12-03:** TD head SIGNED OFF at statement level (`theory/T21_Natural_Prior/SIGNOFFS.md`, c711fcc). b \| λ, λ \| b, θ at the current b, conditional ASIS and the joint floor all checked against prop:tlg(b); defaults as ruled. TD's note (not a gap): the window bound needs ℓ_n ≥ β, i.e. n ≳ 631 at κ = 1e-4, k = 2; it holds at n = 1000 and 4000. |
 
 ## 3. Checked and found aligned
 
