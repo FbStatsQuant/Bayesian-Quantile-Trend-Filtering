@@ -33,3 +33,14 @@ NOTS run folder: `~/BQTF/runs/E-T21-P2-20261203/`. Job-name prefix `bqtf-t21-p2`
 - ESS (chain 0): G θ med/p05 2564/1464, ‖Dθ‖₁ 776, loglik 3674, λ 828; P2 2411/1445, 731, 2892, 789.
 - Single-chain MSE ratio P2/G = 1.11 (not the rule; the rule uses the 4-chain pooled mean). Watch item, not a stop.
 - Under HQ's P8 standing approval (replacing the smoke stop), the remaining 46 tasks were launched at once.
+
+## Units and comparator (alignment register R2, R13; ED head 12-03)
+
+- **Units (R2).** y is used in the designs' native units, as `simulate_data` returns it. Neither the runner nor the sampler rescales y.
+  Both arms put their prior on raw λ (`prior_scale = "none"`). P2's floor is κ = 1e-4 on raw λ, which is **not unit-equivariant**:
+  with σ learned, the unit-scale floor is σκ and moves with σ (σ̃ ≈ 0.138–0.139 in the smoke). This is the accepted type-1 gap (rulings Q5; D4).
+- **G arm (R13).** Gamma(a0 = 1, b0 = 1e-3) on raw λ on **both** designs, `hyper = "fixed"`, on the same E-21 kernel as P2
+  (sampler 9f2476f: cap fix, line rule, δ frozen). On S this differs from the paper's b0 = 5e-4. b0 = 1e-3 is the value the paper
+  selected on VS. The comparator is frozen with the rule (PROTOTYPE1_SPEC §2); HQ confirmation of the S choice is pending.
+- **Reader.** `proto1_read_p2.R` (this folder) is the frozen reader plus one assertion: G and P2 share the truth vector and the
+  chain seeds in every case. The rule and its constants are unchanged.
