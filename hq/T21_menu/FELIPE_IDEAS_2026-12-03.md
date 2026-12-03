@@ -148,3 +148,4 @@ HQ sent the stop to TD, ED, WD, LD and CD, telling each to cancel its subagents,
    - In the paper the Onizuka comparators are its **Laplace and horseshoe Gibbs samplers** (`BQTF.MCMC.Lap.multi`, `BQTF.MCMC.HS.multi`), not CVB.
    - Unless Felipe says otherwise, Sunday uses the same two.
 7. "Sunday to fit Onizuka all sizes MCMC Lap and Hs." Confirmed. On Sunday 12-06 ED fits `BQTF.MCMC.Lap.multi` and `BQTF.MCMC.HS.multi` on VS and S, at n ∈ {500, 1000, 2000} and τ ∈ {0.05, 0.25, 0.50, 0.75, 0.95}.
+8. "Monday is to run ADMM." **Monday 12-07:** ED runs the ADMM comparator (`method/admm_qtf/ADMM_QTF_Individual.R`) on VS and S, at n ∈ {500, 1000, 2000} and τ ∈ {0.05, 0.25, 0.50, 0.75, 0.95}.
