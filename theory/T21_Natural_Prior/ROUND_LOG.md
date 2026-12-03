@@ -72,3 +72,18 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - The Step 5 exponent arithmetic is consistent with C_S = B_1 + 4C_D C_1′ + 1.
   - The proof of prop:N(a) from eq:evcomp, with θ̃ = y, is consistent.
 - **Sol spawned** by Theory (P7): a fresh gpt-6.2-sol at high. Output: `rounds/R1/divergence_sol.md`. Sol also maps Fable's C1–C7 against Astra's proof, so the council knows which steps remain unchecked.
+- **Sol: COMPATIBLE** (`rounds/R1/divergence_sol.md`). The original Fable adviser merges.
+  - **Conflicts (6):**
+    - Theorem II's hypothesis form and class;
+    - D4 and the finite exponent;
+    - the labels of prop:N and cor:N;
+    - ramp-Pareto: PROVED vs OPEN;
+    - provenance labels;
+    - the negative-control wording.
+  - **C1–C7 coverage by Astra's proof:**
+    - C1–C3 and C6: independently established.
+    - C4 (lem:den with sub-floor mass): only asserted.
+    - C5 (split algebra): only stated.
+    - C7: the shared arithmetic is established; Fable's exact C_S calibration is left implicit.
+  - **Head's note on C4 (R6, statement level).** At cf5d81e, lem:den assumes only (L1). The floor enters only through λ ∈ W′, and "Under (L3), G_n(W′) = G_n(W)" is a separate remark. The proof's prior-mass step uses λ ≥ ℓ_n only for λ ∈ W′. The council must still check lem:jc.
+- **Merge sent** to the original Fable adviser (the HQ-spawned proposer thread, T23 and P7), with `rounds/R1/MERGE_TASK.md`. It carries the six conflicts, the H2 questions with HQ's revised D4 wording as given, the G-L flag, and the independent-check list. Outputs: `merged.{tex,pdf}` and `unification.md`.
