@@ -175,3 +175,13 @@ H01 scan: max |θ| over traces, bands and means within 4.15 (VS, max|truth| 4) a
 - **H27 adopted (advisory):** `p4_test9_v2i.R` = test 9 v2 with the reference weight −βnλ^{−1/r} and the floor κn^{r−1/2} written out by
   hand (no `p4_logw`, no `p4_floor` on the reference side). Same seeds, rows and thresholds, so v2's chains are tested against an
   independently written CDF. Job `p4_t9v2i.slurm` (< 0.05 core-h), separate from 3051904, which was already submitted.
+
+## 2026-12-03: ED wind-down (11:00 CT); NOTS refusing SSH since ~09:50 (HQ E23: no SSH until the ED all-clear)
+
+- All P4 loops are stopped. No SSH or scp to NOTS since the HQ hold.
+- **Submitted, result not yet read:** 3051904 (H03 rerun, `p4_sampler_test_v2.R` on `code_h01/`). After the all-clear: fetch, read under the
+  pre-registered assertions, commit, report.
+- **Not submitted; stays pending:**
+  - the H28 re-read with the hardened `p4_read.slurm` (b31d5a1), expected to match 3051864 line for line;
+  - test 9 v2i (H27; `p4_test9_v2i.R`, `p4_t9v2i.slurm`; not staged on NOTS);
+  - the VS v2 runner (waits for P2's spec).
