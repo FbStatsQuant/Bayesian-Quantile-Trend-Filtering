@@ -118,3 +118,23 @@ G1 (a) and (b) are now met. (c), Theory's sign-off, is pending through the ED he
     the reader prints the ratio.
   - **I5, I6, I8: agreed, deferred to the merge (ED).** I5 (3–5 λ-MH steps per sweep): small gain at acceptance 0.79–0.96. I6 (P4 parity
     row as test 13(c); fold the G1 scripts into `run_tests()`). I8 (P4 start at 1.01ℓ_n like P2/P3; today max(m, ℓ_n), in the support).
+
+## 2026-12-03: Astra-H review (ALIGNMENT_REVIEW_ASTRA.md, a42a2a8): reader MISALIGNMENT fixes before the v1 read
+
+- **Read 3051820 (old reader) ran before the hold arrived.** The background loop submitted it at 09:37, when P2's 24 G files appeared;
+  the ED hold came later. Its output is not used and was not read; the v1 read is the one with the fixed reader below.
+- Decisions (all MISALIGNMENT items are mandatory; all adopted, in `proto_p4_read.R` and `p4_read.slurm`; the frozen rule is unchanged):
+  - **H06 adopted:** G5 is read from P2's `out_g5/` (new COMP2_DIR argument); a missing or incomplete G5 S cell is printed explicitly.
+  - **H07 adopted:** P4 and G must each hold exactly chains 0–3 (Block A) or 0–1 (Block B) per cell, once each, with the expected
+    paired seeds 30001 + 10·cell + 100000·chain, or the read stops. G5 cells failing that are reported as incomplete and not used.
+    Spreads pair chains by roster.
+  - **H08 adopted:** check 4 requires, for every P4 chain, a finite floor > 0 equal across chains and floor shares finite in [0, 1].
+  - **H09 adopted:** check 4 needs only a finite comparator MSE (missing comparator fits stop the read under H07); a non-finite G mixing
+    diagnostic prints a FLAG and does not veto P4.
+  - **H10 adopted:** coverage and width labelled "chain-average (exploratory)".
+  - **H11 adopted:** ESS per core-hour for U, loglik, λ, σ, θ median and θ p05 (NA, labelled, where the comparator has no timing row).
+  - **H01 (shared line_core; ED owns the fix):** the reader prints max |θ| per cell and arm over the 41 full traces, the band endpoints
+    and the posterior mean, against max |truth|.
+  - **H03 (G1(b) IS proposal):** noted; no action until ED reconciles it with the CW Fable. If it stands: a heavier-tailed or
+    defensive-mixture proposal for log λ and a rerun (< 0.1 core-h).
+  - A4 and I1 (register §6) are in the same reader: `y` checked when stored; burn-in/retained λ ratio printed when present (v2).
