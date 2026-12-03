@@ -39,6 +39,10 @@ One line per paper: what it gives us, and which section of the T-03 memo uses it
 - `Kowal_Dynamic_Shrinkage.pdf`. Kowal, Matteson & Ruppert (2019, JRSS-B), *Dynamic shrinkage processes*. Shrinkage-prior trend filtering under a Gaussian likelihood. Its theorems are prior shrinkage profiles, not contraction. Background only.
 - `Pereyra 2016.pdf`. **This file is actually** Durmus, Moulines & Pereyra (2016/18), *Efficient Bayesian computation by proximal MCMC: when Langevin meets Moreau*. Moreau–Yosida and MYULA theory. It concerns computation only and plays no role in the contraction memo.
 
+## Template for the natural-prior track (OWNER_RULES T21)
+
+- `Wei_Ghosal_2020_ShrinkagePriorsLogistic.pdf`. Wei & Ghosal (2020, J. Statist. Plann. Inference), *Contraction properties of shrinkage priors in logistic regression*. **Felipe's chosen template for T21** (added 2026-12-02). It gives abstract conditions on the prior density, (3)–(6): concentration near zero, total mass of the near-zero coordinates, a lower bound on the density over [−E, E] (tail thickness), and a remaining-mass bound. Theorem 2.1 derives contraction from them. Section 3 then verifies the conditions for four priors, each under its own hyperparameter restrictions: spike-and-slab, Dirichlet–Laplace, horseshoe and normal–gamma. The proof uses Atchadé-style tests together with a prior-mass lower bound. The T21 target is the same structure for the prior on λ: key conditions that drive contraction, then verification for several priors.
+
 ## Links (DOI or arXiv) for every paper
 
 Verified against Crossref (DOIs) and arxiv.org (arXiv ids) on 2026-11-22. `TODO` means not verified.
@@ -63,4 +67,5 @@ Verified against Crossref (DOIs) and arxiv.org (arXiv ids) on 2026-11-22. `TODO`
 | `Onizuka_2023.pdf` | Onizuka, Hashimoto & Sugasawa (2023/24), Stat. Comput. | https://doi.org/10.1007/s11222-023-10327-y ; https://arxiv.org/abs/2211.04666 |
 | `Kowal_Dynamic_Shrinkage.pdf` | Kowal, Matteson & Ruppert (2019), JRSS-B 81(4) | https://doi.org/10.1111/rssb.12325 |
 | `Pereyra 2016.pdf` (actually Durmus, Moulines & Pereyra) | Durmus, Moulines & Pereyra (2018), SIAM J. Imaging Sci. 11(1) | https://doi.org/10.1137/16M1108340 |
+| `Wei_Ghosal_2020_ShrinkagePriorsLogistic.pdf` | Wei & Ghosal (2020), J. Statist. Plann. Inference (Elsevier accepted manuscript, from Felipe) | https://www.sciencedirect.com/science/article/pii/S0378375819301235 (DOI TODO) |
 | *not obtained* | Li & Shao (2001), *Gaussian processes: inequalities, small ball probabilities and applications* | TODO (Handbook of Statistics 19; not verified) |
