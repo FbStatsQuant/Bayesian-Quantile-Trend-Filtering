@@ -18,6 +18,7 @@ Writing edits the paper only on HQ's instruction. Theory results reach the paper
 | W-08 | `W08_Repo/` | Public-repo arrangement and the root `README.md` | Done (9ed57f5). Later prose fixes are under W-10 |
 | W-09 | `W09_Thm1_Guide/` | Reading guide to the proof of Theorem 1 (19 pp) | Done (b05be37). Statements still in step: Theorems 1–2 and Appendix A are unchanged since its check at 9ed57f5. The 12-02 wording changes in §3.4 and Appendix B (W-10) touch only its §3.4 paraphrase, which was updated on 12-02 |
 | W-10 | `W10_PC_Review/` | PC review round and audit fixes (2026-12-02): build check, Lean corrections, theorem index, README prose, `CITATION.cff`, HQ-approved paper fixes | Paper fixes done (8e69a59 … 0f03379). Open items are listed in its README |
+| T21 brief | `T21_Brief/` | Brief for Felipe on the T21 natural-prior result: assumptions and Theorems I–II (5 pp), from T21 R1 `merged.tex` and `rulings.md`. Written by Fable 5.2 on claude-personal, checked by WD (`CHECK.md`) | v1 done (a25dfe8, 12-03). v1.1 HELD until HQ's go after the R2 judge rules: align X1 (t_n) with R2's ruled form, add the ramp-Pareto default α, add the class-free Λ3S form. Same writer and check discipline |
 
 ## Waiting for HQ
 
