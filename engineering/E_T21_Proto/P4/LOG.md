@@ -163,3 +163,15 @@ H01 scan: max |θ| over traces, bands and means within 4.15 (VS, max|truth| 4) a
   σ̃ 0.133–0.139. Median K VS 36–37 / 47–49, S 11 / 13. Floor share 0 everywhere.
 - Core-h P4: 6.65 over 24 tasks (n1000 0.10–0.16 per chain; n4000 VS 0.64, S 0.51). G/G5 timing is not in P4's table (NA).
 - Exploratory chain-average coverage P4: VS 0.89 / 0.885, S 0.915 / 0.80 (seeds 2, 3 at S: 1.00); G 0.82–0.99.
+
+## 2026-12-03: register §7 (CW Fable reconciled with Astra-H, 8255184): decisions
+
+- **H09: no v1 verdict depends on the loosened check 4.** In read 3051864 every G (and G5) mixing diagnostic was finite (no FLAG line);
+  check 4 passed in all four Block A cells; the two failing cells fail checks 1 (VS n1000) and 2–3 (VS n4000), not check 4.
+- **H03: rerun as approved, with Astra-H's direct accept–reject reference** (`p4_sampler_test_v2.R`, job 3051904, H01-patched
+  snapshot `code_h01/`), not the defensive mixture. The ED brief allowed either. The accept–reject reference gives exact iid target draws
+  with plain iid standard errors, so there is no proposal-tail question left at all. The Fable's point is noted: the v1 divergence needs
+  ‖Dθ‖₁ < e^{−145}, so v1's computed reference was finite in practice. The rerun is the calibration.
+- **H27 adopted (advisory):** `p4_test9_v2i.R` = test 9 v2 with the reference weight −βnλ^{−1/r} and the floor κn^{r−1/2} written out by
+  hand (no `p4_logw`, no `p4_floor` on the reference side). Same seeds, rows and thresholds, so v2's chains are tested against an
+  independently written CDF. Job `p4_t9v2i.slurm` (< 0.05 core-h), separate from 3051904, which was already submitted.
