@@ -215,3 +215,7 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Equivariance** is exact only if the IG scale b_σ is carried to c·b_σ. A fixed numerical b_σ is FALSE even at y = 0.
   - **Augmented σ draw:** shape + m, scale + ψ‖Dθ‖₁.
   - The B2 Fable proposal is pending and stays blind.
+- **Phase A close-out sweep: clean** (`PHASE_A_CLOSEOUT_SWEEP.md`; support role, not a review round).
+  - **Result.** No must-fix. Only the 53 listed lines changed. R3-1 matches character for character. Every label is supported by the rulings, none is upgraded, and no PROVED/COND/OPEN/FALSE label changed. §13 and X18 are byte-identical.
+  - **Optional wording points (N1–N3) and notes (O1–O3)** are not acted on; the document stays as committed at 15aa20a.
+  - **Phase A is CLOSED.** The final document is `PHASE_A_FINAL.tex` at 15aa20a.
