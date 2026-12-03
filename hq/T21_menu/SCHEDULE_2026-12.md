@@ -15,9 +15,7 @@
 | Sat 12-12 | 4 | BQTF | Air simulation: Onizuka MCMC, Laplace and HS |
 | Sun 12-13 | 5 | BQTF | Air simulation: ADMM |
 | Mon 12-14 | 6 | BQTF | Air simulation: our pre-registered candidate |
-| Tue 12-15 | 7 | BQTF | Extremes at n = 500: refit our individual and joint rows; the rest of the table stays |
-| Wed 12-16 | 8 | BQTF | Real air-quality data (SPod d), our method |
-| Thu 12-17 | 9 | BQTF | Dutch growth centiles, our method |
-| Fri 12-18 | — | BQTF releases → SMC Phase B | |
+| Tue 12-15 | 7 | BQTF | **All three in one day (Felipe, 12-03):** extremes at n = 500 (refit our individual and joint rows; the rest of the table stays), plus real air-quality data (SPod d) and Dutch growth centiles, both with our method. The long fits (real air n = 8,640, growth) go into the first batch; the short extreme-quantile batches follow. If ED's quote overflows the day, the remainder runs into the next morning. |
+| Wed 12-16 | — | BQTF releases → SMC Phase B | |
 
 **Settings for days 1–6:** τ ∈ {0.05, 0.25, 0.50, 0.75, 0.95}; n ∈ {500, 1000, 2000}; k = 2; individual sampler.
