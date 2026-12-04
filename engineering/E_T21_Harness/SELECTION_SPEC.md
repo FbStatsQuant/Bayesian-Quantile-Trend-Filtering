@@ -1,4 +1,4 @@
-# E31 prior-selection experiment: design (v1.2, §6 FROZEN: v1 + HQ's non-Gaussian veto amendment + Sol's amendment-check fixes)
+# E31 prior-selection experiment: design (v1.3, §6 FROZEN: v1.2 + HQ's pre-run amendment of the §5 band-validation tolerance; no other change)
 
 **Author and date:** ED head, 2026-12-04.
 
@@ -87,7 +87,13 @@ The 14 Normal-noise designs are the ranking designs. The 4 veto designs use the 
 - **Validation, frozen before selection:**
   - On seed 101 of every design, each chain also saves its θ draws thinned by 20 (1,000 per chain).
   - The grid-pooled band is checked against the band from the pooled thinned draws.
-  - Tolerance: |Δcoverage| ≤ 0.005 and |ΔMCIW| / MCIW ≤ 1% in every validation cell.
+  - Tolerance (v1.3, HQ 12-04, amended before any selection data existed): |Δcoverage| ≤ max(0.005, 3·SE_ref) and |ΔMCIW| / MCIW ≤ 1%, in every validation cell.
+  - **How SE_ref is computed (batch means):**
+    - The reference is the 4 chains × 1,000 thinned draws. It is split into 8 batches, the two halves of each chain, 500 draws each.
+    - For each batch b, the coverage c_b of that batch's own 95% band is computed.
+    - Then SE_ref = sd(c_1, …, c_8) / √8.
+    - SE_ref is the Monte Carlo SE of the 4,000-draw reference coverage, including between-chain variation.
+  - SE_ref and the applied tolerance are reported for every validation cell.
   - If the tolerance fails, coverage comes from the thinned draws on the validation seed only, and the selection waits for HQ.
 - **The old chain-average band** is kept as a secondary column, so that the smoke can be compared.
 
@@ -251,3 +257,15 @@ All of this is parse-checked on the PC, then gets one small dry-read on NOTS.
 | Only R had to converge, so a failed G could supply ratios; per-candidate extensions could expose metrics | blocking | All arms, including G and G3, are gated in all 18 designs, with all extensions decided before any metric is read; a persistent G failure makes the design unevaluable (§6.7 item 1) |
 | "Not evaluable" had no defined transition; §3 and the costs implied learned σ for all | should-fix | Fallback arms are left out of F_v automatically, pending HQ, and their veto tasks are not in the manifest; the cost row is conditional (§6.7 item 7, §7) |
 | The limits are meaningful on Beta and Mixed noise; coverage must use the returned `truth` (Beta's median shift is positive) | note | The reader uses `simulate_data`'s `truth` for every noise, as the runner already does |
+
+## 12. v1.3 amendment (HQ, 12-04, pre-run; no selection data existed)
+
+**What changed:** only the §5 band-validation coverage tolerance.
+- **Before:** |Δcoverage| ≤ 0.005.
+- **After:** |Δcoverage| ≤ max(0.005, 3·SE_ref), where SE_ref is the batch-means Monte Carlo SE of the thinned-draw reference coverage (8 batches).
+
+**Why:** a fixed 0.005 was tight relative to the reference's own Monte Carlo noise, so a failure could have reflected the reference rather than the method. HQ chose the cheaper of its two options. The other, a larger reference, would cost about 4× the validation storage.
+
+**Unchanged:** the MCIW tolerance (1%) and all of §6.
+
+Sol gave it a one-line check before the re-freeze.

@@ -1,4 +1,4 @@
-# E31 selection reader (ED head), implementing SELECTION_SPEC v1.2 (section 6 frozen at 0e716ec). Post-processing only; run on NOTS as a
+# E31 selection reader (ED head), implementing SELECTION_SPEC v1.3 (section 6 frozen at 0e716ec; v1.3 amends only the s5 band-validation tolerance). Post-processing only; run on NOTS as a
 # read job (never on the PC).
 # Usage: Rscript --vanilla select_read.R STAGE OUT_DIR MANIFESTS PREFIX [dry]
 #   STAGE  "gate": s6.1 / s6.7 item 1 completeness and convergence for EVERY (arm, design, seed), comparators included; writes the extension
@@ -125,8 +125,13 @@ for (u in units) { L <- load_unit(u); ok <- Filter(function(r) is.na(r$error) &&
   if (as.integer(ok[[1]]$task$data_seed) == VALIDATION_SEED && all(vapply(ok, function(r) !is.null(r$draws_val), NA))) {
     th <- do.call(rbind, lapply(ok, `[[`, "draws_val")); bv <- apply(th, 2L, quantile, probs = c(.025, .975), names = FALSE, type = 7L)
     cv <- mean(truth >= bv[1, ] & truth <= bv[2, ]); wv <- mean(bv[2, ] - bv[1, ])
-    VAL[[u]] <- data.frame(unit = u, coverage_grid = M[[u]]$coverage, coverage_draws = cv, mciw_grid = M[[u]]$mciw, mciw_draws = wv,
-      pass = abs(M[[u]]$coverage - cv) <= TOL_COV && abs(M[[u]]$mciw - wv) / wv <= TOL_W) } }
+    # v1.3 tolerance (HQ 12-04): max(TOL_COV, 3 SE_ref), SE_ref by batch means over 8 batches (the two halves of each chain's thinned draws)
+    cb <- unlist(lapply(ok, function(r) { d <- r$draws_val; h <- nrow(d) %/% 2L
+      lapply(list(seq_len(h), h + seq_len(h)), function(ix) { b <- apply(d[ix, , drop = FALSE], 2L, quantile, probs = c(.025, .975), names = FALSE, type = 7L)
+        mean(truth >= b[1, ] & truth <= b[2, ]) }) }))
+    se_ref <- sd(cb) / sqrt(length(cb)); tol_cov <- max(TOL_COV, 3 * se_ref)
+    VAL[[u]] <- data.frame(unit = u, coverage_grid = M[[u]]$coverage, coverage_draws = cv, se_ref = se_ref, tol_cov = tol_cov,
+      mciw_grid = M[[u]]$mciw, mciw_draws = wv, pass = abs(M[[u]]$coverage - cv) <= tol_cov && abs(M[[u]]$mciw - wv) / wv <= TOL_W) } }
 M <- do.call(rbind, M); U <- merge(U, M, by = "unit", all.x = TRUE)
 VAL <- if (length(VAL)) do.call(rbind, VAL) else data.frame(unit = character(), pass = logical()); write.csv(VAL, paste0(pre, "_validation.csv"), row.names = FALSE)
 val_ok <- nrow(VAL) > 0L && all(VAL$pass)
