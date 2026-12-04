@@ -33,7 +33,7 @@ for (k in unique(man$key)) {
     error = if (length(err)) err[[1]]$error else NA_character_,
     sigma_mode = ok[[1]]$sigma_mode, sigma_fixed = if (is.null(ok[[1]]$sigma_fixed)) NA_real_ else ok[[1]]$sigma_fixed, rough = ok[[1]]$rough,
     mse = mean((est - truth)^2), coverage_chainavg = mean(g("coverage")), width_chainavg = mean(g("band_width")),
-    rhat_U = rhat(lapply(ok, `[[`, "U_post")), rhat_loglik = rhat(lapply(ok, `[[`, "loglik_post")), rhat_lambda = rhat(lapply(ok, `[[`, "lambda_post")),
+    rhat_U = rhat(lapply(ok, `[[`, "U_post")), rhat_loglik = rhat(lapply(ok, `[[`, "loglik_post")), rhat_lambda = rhat(lapply(ok, `[[`, "lambda_post")), rhat_loglambda = rhat(lapply(ok, function(r) log(r$lambda_post))),
     rhat_sigma = if (ok[[1]]$sigma_mode == "fixed") NA_real_ else rhat(lapply(ok, `[[`, "sigma_post")), rhat_theta_max = max(rth, na.rm = TRUE),
     ess_U = sum(g("ess_U")), ess_lambda = sum(g("ess_lambda")), ess_loglik = sum(g("ess_loglik")), ess_theta_p05 = unname(quantile(essT, .05)),
     runtime_s = secs, ess_U_per_s = sum(g("ess_U")) / secs, ess_lambda_per_s = sum(g("ess_lambda")) / secs, ess_theta_p05_per_s = unname(quantile(essT, .05)) / secs,
@@ -65,7 +65,7 @@ T <- do.call(rbind, lapply(unique(tk), function(k) { x <- C[tk == k, ]
   data.frame(prior = x$prior[1], baseline = x$baseline[1], n = x$n[1], tau = x$tau[1], n_seeds = nrow(x), chains = sum(x$n_chains), failures = sum(x$n_fail),
     sigma_mode = x$sigma_mode[1], mse = mean(x$mse), mse_ratio_G_learned_mean = mean(x$mse_ratio_G_learned, na.rm = TRUE), lambda_over_ell = mean(x$lambda_over_ell), lambda_over_G = mean(x$lambda_over_G, na.rm = TRUE), mse_ratio_G_mean = agg(x$mse_ratio_G)[["mean"]], mse_ratio_G_min = agg(x$mse_ratio_G)[["min"]],
     mse_ratio_G_max = agg(x$mse_ratio_G)[["max"]], mse_ratio_best_mean = mean(x$mse_ratio_best, na.rm = TRUE), coverage_chainavg = mean(x$coverage_chainavg),
-    rhat_max = max(c(x$rhat_U, x$rhat_loglik, x$rhat_lambda, x$rhat_sigma, x$rhat_theta_max), na.rm = TRUE),
+    rhat_max = max(c(x$rhat_U, x$rhat_loglik, x$rhat_lambda, x$rhat_sigma, x$rhat_theta_max), na.rm = TRUE), rhat_loglambda_max = max(x$rhat_loglambda, na.rm = TRUE),
     ess_U_min = min(x$ess_U), ess_lambda_min = min(x$ess_lambda), ess_theta_p05_per_s = mean(x$ess_theta_p05_per_s), ess_U_per_s = mean(x$ess_U_per_s),
     runtime_s_per_chain = sum(x$runtime_s) / sum(x$n_chains), share_below_ell = mean(x$share_below_ell), burn_ratio_max = max(x$burn_ratio_max),
     stringsAsFactors = FALSE) }))
