@@ -4,13 +4,13 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=4G
 #SBATCH --time=01:30:00
-#SBATCH --array=1-8
+#SBATCH --array=1-10
 #SBATCH --output=logs/%x_%A_%a.out
-# E31 Lead A: FS-03 exactness test of P5's configuration (fs03_test.R; 8 tasks, one variant each). E29: <= 500 tasks; this array is 8.
+# E31 Lead A: FS-03 exactness test of P5's configuration (fs03_test.R v2; 10 tasks, one variant each). E29: <= 500 tasks; this array is 10.
 # Runs against the shared-harness snapshot (READ ONLY): ~/BQTF/runs/E-T21-H-20261204/code (sampler sha256 597fbcf0..., H01 kernel ce4cf22c...).
 # Run folder ~/BQTF/runs/E-T21-E31A-20261204/ holds this file, fs03_test.R, logs/ and fs03/ (outputs). Submit from the run folder:
 #   cd ~/BQTF/runs/E-T21-E31A-20261204 && sbatch fs03.slurm
-# Each task exits 0 iff its pre-registered gate passes (correct: max z < 4 and the checks; WRONG: max z > 8).
+# Each task exits 0 iff its pre-registered gate passes (correct: one-step, chain and PIT max z < 4 and the checks; WRONG: one-step max z > 8).
 set -uo pipefail
 if [ "${SLURM_ARRAY_TASK_COUNT:-0}" -gt 500 ]; then echo "E29 violation: array of ${SLURM_ARRAY_TASK_COUNT} tasks > 500" >&2; exit 2; fi
 R=$HOME/BQTF/runs/E-T21-E31A-20261204; CODE=$HOME/BQTF/runs/E-T21-H-20261204/code; i=${SLURM_ARRAY_TASK_ID:?}

@@ -142,3 +142,20 @@ Until then the guard below should make the harness refuse it.
 **`g_floor_read.R` + `g_floor_read.slurm` (1 task).** A free read of the v1 G outputs (`E-T21-P2-20261203/out/G_*.rds`, 24 files) and the G5 outputs (`out_g5/`, 12 files). Per cell it reports min λ/ℓ_n, the share below ℓ_n and below 1.01 ℓ_n, q0.001 and the median. Estimate < 0.05 core-h.
 
 Parse checks only (PC). Pending: Sol review (task 5), then the ED head stages and submits.
+
+## 2026-12-04: task 5, Sol readiness review of 327c74d (gpt-6.2-sol, high): verdict NOT READY; findings and decisions
+
+Sol confirmed the four prior laws as stated: parametrisation, the P2 rate n^{-3} applied once, truncation, start clamps, the ASIS Jacobian, P5 unrestricted, M1 at the current λ before the line draws. It also confirmed the FS-03 reference is exact for its target, the n = 10 path has no deterministic stop, and the pins match.
+
+| # | Sol | Finding | Decision |
+|---|---|---|---|
+| S1 | BLOCKER | A P5 manifest row can override to σ learned (and to rough "none") | **σ: ACCEPT.** The `harness_run.R` guard diff above goes to the ED head (harness file, not mine). **rough "none": REJECT as a blocker.** P5 without M1 is the plain exact sweep; it changes mixing only, and the resolved setting is stored in the RDS. It should be labelled, not refused. |
+| S2 | BLOCKER | FS-03 is toy scale: n = 10, one q = 4 projector, σ₀ = 0.25, calibrated b0 | **PARTLY ACCEPT.** M1's exactness is structural: a fixed projector, Jacobian n − q, the conditional on z and λ. It does not depend on n, σ₀ or b0. An exact reference at the production n (500+) is not feasible. **Fixed in v2:** regime D (n = 24) cycles three spline projectors q ∈ {4, 5, 6} one per sweep, as production does; B and C keep the production a_n magnitudes. **Offered to the ED head (optional, compute):** a production-size no-shift twin, i.e. P5 smoke rows with rough "none" (8 tasks). Posterior means and λ should agree with P5-M1 within MC error. |
+| S3 | MAJOR | The WRONG controls' power is unverified (attenuation by the other kernels); E λ is weak when the prior is concentrated; calibration differs across variants | **ACCEPT, fixed in v2:** (1) a one-step invariance check of M1 on 1e5 exact iid reference states (z drawn exactly), with paired z on θ means, θ squares, U and log U and no MCMC attenuation; the WRONG gate is now this check (> 8), and chain-level power is reported. (2) The conditional PIT of λ given U in the chain (correct gate < 4). (3) Calibration, reference and chain seed are shared by all variants of a (regime, τ). (4) The penalty's pull on U is reported (E U against the likelihood-only mean). |
+| S4 | MAJOR | `rtgamma_lower` envelope stall just above the mode (P1/P2) | **FORWARD to the ED head** (harness sampler). Efficiency only; exactness is unaffected. Not expected in the smoke (v1 floor share 0; the G free read will confirm). If any P1/P2 cell shows floor activity, switch to `rtgamma_lower_rp`'s branch rule in a new-name snapshot, with a test 11(a) case just above the mode. |
+| S5 | MAJOR | `harness_run.R`: a caught error exits 0, a re-queue skips the error RDS, and the rename is unchecked | **FORWARD to the ED head** (harness runner). Reasonable fix: a non-zero exit after saving the error record; skip only RDS files with `is.na(error)`; check `file.rename`. |
+| S6 | MAJOR | G reader: silent partial or duplicated roster; missing case pools | **ACCEPT, fixed in v2:** directories must exist; the roster is checked (24 G, 12 G5); duplicates, missing case or chain, and bad draws stop the read; labelled v1 / pre-H01. |
+| S7 | MINOR | Median of medians and min of chain quantiles; σ coverage | **ACCEPT, fixed:** pooled quantiles; chains with σ counted. |
+| S8 | NOTE | MC calibration: 110 checks; 50 batches | **ACCEPT:** z at 25 and 100 batches is reported; the gate stays at 50, as pre-registered. The draw_z clamp is the sampler's documented guard (out of FS-03's scope). |
+
+FS-03 is now **v2: 10 tasks** (adds D M1 and D WRONG qjac), estimated ≤ 3 core-h (wall limit 1:30 each). The gates were rewritten in the file header before any submission.
