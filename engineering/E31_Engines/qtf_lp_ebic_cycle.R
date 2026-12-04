@@ -13,11 +13,18 @@
 
 # ---- E31 cycle additions (the rest of this file is the pinned qtf_lp_ebic.R, line for line, except the marked discard block) ----
 # Effective eBIC settings for a task of size n (HQ final spec, P7b): cfg$admm with df_tol = df_tol_base (df_tol_n_ref / n)^2 when
-# df_tol_scaled (a knot jump scales like n^-2), else df_tol_base. The lambda grid is cfg$admm$lambda_grid, the same at every n.
+# df_tol_scaled (a knot jump scales like n^-2), else df_tol_base. The lambda grid is the task's: cfg$admm$lambda_log_grid_by_n[[n]] (HQ O17/E34;
+# n = 500 exp(0..12), n >= 1000 exp(1..13)), exponentiated here into p$lambda_grid; a config with the older single field lambda_log_grid still works.
 # The earlier package behaviour (grid exp(-6..10) in 0.25 steps, df_tol 1e-6 at every n) is recoverable from the config fields.
 admm_effective_params <- function(cfg, n) {
   p <- cfg$admm
   p$df_tol <- if (isTRUE(p$df_tol_scaled)) p$df_tol_base * (p$df_tol_n_ref / n)^2 else p$df_tol_base
+  if (!is.null(p$lambda_log_grid_by_n)) {
+    g <- p$lambda_log_grid_by_n[[as.character(n)]]
+    if (is.null(g)) stop("no ADMM lambda grid for n = ", n, " in cfg$admm$lambda_log_grid_by_n")
+    p$lambda_log_grid <- g
+  }
+  p$lambda_grid <- exp(p$lambda_log_grid)
   p
 }
 # ---- end of the E31 addition ----

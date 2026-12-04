@@ -60,9 +60,9 @@ by_nt <- stats::aggregate(cbind(top_df_pos = top_df_pos, top = top, discarded = 
                                                       data = transform(per, top_df_pos = as.numeric(top_df_pos), top = as.numeric(top), discarded = as.numeric(discarded)),
                                                       FUN = function(v) mean(v, na.rm = TRUE), na.action = na.pass)
 tops <- per[which(per$top_df_pos), c("index", "baseline", "noise", "n", "tau", "seed", "df_selected", "MSE")]
+g500 <- if (!is.null(cfg$admm$lambda_log_grid)) cfg$admm$lambda_log_grid else cfg$admm$lambda_log_grid_by_n[["500"]]   # E33 config, or the per-n config
 lines <- c(sprintf("E33 ADMM pilot: %d tasks, finished %d, failed (missing/invalid) %d, discarded %d; grid exp(%g..%g) %d points; piqp %s",
-                   nrow(grid), sum(ok), sum(!ok), sum(per$discarded), min(cfg$admm$lambda_log_grid),
-                   max(cfg$admm$lambda_log_grid), length(cfg$admm$lambda_grid), paste(unique(per$piqp), collapse = "/")), "",
+                   nrow(grid), sum(ok), sum(!ok), sum(per$discarded), min(g500), max(g500), length(g500), paste(unique(per$piqp), collapse = "/")), "",
            "By n (seconds = wall time of the fit only; failure = no valid result; discard = a grid point failed after the retry):",
            capture.output(print(format(by_n, digits = 3), row.names = FALSE)), "",
            "Share of fits at the top of the grid (top_df_pos: with df > 0, the fallback trigger) and discard rate, by n x tau:",

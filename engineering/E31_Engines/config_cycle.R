@@ -25,16 +25,18 @@ cfg <- list(
                  aux_shape = 0.5,               # banded sampler only: shape of the nu_i, xi, nu updates; 0.5 = pinned; decision (a) is 0.5 -> 1
                  banded_draw = "chol"),         # banded sampler only: "chol" (default) or "perturb" (fallback)
   # ADMM: HQ's final spec (P7b, 12-04), which follows Brantley's eBIC term for term (adviser memo
-  # hq/T21_menu/advisers/ONIZUKA_BRANTLEY_CHECK_2026-12-04.md): a 25-point log grid exp(seq(0, 12, by = 0.5)), the same at every n;
-  # df_tol = 1e-6 (500/n)^2; the replication is discarded if any grid point fails. The new tables use only this spec.
+  # hq/T21_menu/advisers/ONIZUKA_BRANTLEY_CHECK_2026-12-04.md): 25-point log grids; df_tol = 1e-6 (500/n)^2; the replication is discarded
+  # if any grid point fails. The new tables use only this spec. Grid by n, fixed a priori (HQ O17/E34 ruling, after the E33 pilot):
+  # n = 500 exp(seq(0, 12, by = 0.5)); n >= 1000 exp(seq(1, 13, by = 0.5)) for ALL replications (no pick at the bottom at n >= 1000 in the pilot).
   # Three df tolerances exist in the repo: 1e-9 in Brantley's own code (exact LP vertex solutions), 1e-6 in the pinned engine
   # (PIQP, calibrated at n = 500) and 1e-4 in method/admm_qtf/ADMM_QTF_Individual.R l.84 (the earlier interior NOTS campaign).
   # None of the older values is used for the cycle tables; the n-scaled 1e-6 is.
-  # The earlier package behaviour is recoverable by setting lambda_log_grid = seq(-6, 10, by = 0.25), df_tol_scaled = FALSE and
+  # The earlier package behaviour is recoverable by setting every lambda_log_grid_by_n entry to seq(-6, 10, by = 0.25), df_tol_scaled = FALSE and
   # discard_on_failure = FALSE (the pinned engine drops a failed lambda instead).
   admm = list(
-    lambda_log_grid = seq(0, 12, by = 0.5),     # 25 points, lambda 1 .. 162,755. The adviser's fallback is seq(1, 13, by = 0.5): see lambda_log_grid_fallback
-    lambda_log_grid_fallback = seq(1, 13, by = 0.5),   # NOT USED. For HQ if the pilot shows picks at the top with df > 0: copy it into lambda_log_grid
+    lambda_log_grid_by_n = list(`500`  = seq(0, 12, by = 0.5),   # 25 points, lambda 1 .. 162,755 (HQ P7b)
+                                `1000` = seq(1, 13, by = 0.5),   # 25 points, lambda e .. 442,413 (HQ O17/E34: the shifted grid at n >= 1000)
+                                `2000` = seq(1, 13, by = 0.5)),  # admm_effective_params(cfg, n) picks the task's grid
     df_tol_base = 1e-6,                         # absolute tolerance at n = df_tol_n_ref
     df_tol_n_ref = 500L,                        # n at which df_tol_base was calibrated
     df_tol_scaled = TRUE,                       # df_tol(n) = df_tol_base (df_tol_n_ref / n)^2: a knot jump scales like n^-2. Separate from the grid
@@ -47,7 +49,6 @@ cfg <- list(
   data_freeze = "required",
   concurrency = 400L
 )
-cfg$admm$lambda_grid <- exp(cfg$admm$lambda_log_grid)
 # Optional overlay (sealed runs and pilots): if E31_CFG_OVERLAY names an R file, it is sourced here and may change fields of cfg, e.g.
 # config_overlay_xunit.R (X = i/n, decision (d) pilot) or config_overlay_pinned.R (switch to the pinned sampler). The saved result of every
 # task carries the resulting cfg, and the reader requires it to equal the config it is given, so an overlay cannot go unrecorded.
@@ -68,8 +69,10 @@ validate_config <- function(x, production = FALSE) {
     "the pinned sampler has no aux_shape switch: aux_shape must be 0.5 with onizuka_impl = 'pinned'" =
       identical(x$onizuka_impl, "banded") || x$onizuka$aux_shape == 0.5,
     x$onizuka$banded_draw %in% c("chol", "perturb"),
-    length(x$admm$lambda_log_grid) >= 2L, all(is.finite(x$admm$lambda_log_grid)), !is.unsorted(x$admm$lambda_log_grid, strictly = TRUE),
-    isTRUE(all.equal(x$admm$lambda_grid, exp(x$admm$lambda_log_grid))), all(x$admm$lambda_grid > 0),
+    "cfg$admm$lambda_log_grid_by_n needs one grid per n of cfg$ns" = is.list(x$admm$lambda_log_grid_by_n) &&
+      all(as.character(x$ns) %in% names(x$admm$lambda_log_grid_by_n)),
+    all(vapply(x$admm$lambda_log_grid_by_n, function(g) length(g) >= 2L && all(is.finite(g)) && !is.unsorted(g, strictly = TRUE), logical(1))),
+    is.null(x$admm$lambda_log_grid), is.null(x$admm$lambda_grid),   # the single-grid fields are gone: no second source of truth
     x$admm$df_tol_base > 0, x$admm$df_tol_n_ref == 500L, is.logical(x$admm$df_tol_scaled), length(x$admm$df_tol_scaled) == 1L,
     !is.na(x$admm$df_tol_scaled), is.logical(x$admm$discard_on_failure), x$admm$ebic_gamma == 1,
     x$onizuka$x_mode %in% c("index", "unit"), x$onizuka$n_ess_coords >= 2L,
@@ -77,8 +80,11 @@ validate_config <- function(x, production = FALSE) {
     length(x$data_freeze) == 1L, x$data_freeze %in% c("required", "off"))
   if (isTRUE(production)) stopifnot(
     "noise family not decided: set cfg$noises and cfg$noise_decided = TRUE" = isTRUE(x$noise_decided),
-    "production ADMM uses HQ's final grid (exp(seq(0, 12, by = 0.5)), or its flagged fallback exp(seq(1, 13, by = 0.5))), 25 points" =
-      isTRUE(all.equal(x$admm$lambda_log_grid, seq(0, 12, by = 0.5))) || isTRUE(all.equal(x$admm$lambda_log_grid, seq(1, 13, by = 0.5))),
+    "production ADMM grid by n (HQ O17/E34): n = 500 exp(seq(0, 12, by = 0.5)); n = 1000 and 2000 exp(seq(1, 13, by = 0.5)); 25 points each" =
+      identical(sort(names(x$admm$lambda_log_grid_by_n)), sort(c("500", "1000", "2000"))) &&
+      isTRUE(all.equal(x$admm$lambda_log_grid_by_n[["500"]], seq(0, 12, by = 0.5))) &&
+      isTRUE(all.equal(x$admm$lambda_log_grid_by_n[["1000"]], seq(1, 13, by = 0.5))) &&
+      isTRUE(all.equal(x$admm$lambda_log_grid_by_n[["2000"]], seq(1, 13, by = 0.5))),
     "production ADMM df_tol is 1e-6 (500/n)^2" = isTRUE(x$admm$df_tol_scaled) && x$admm$df_tol_base == 1e-6,
     "production ADMM discards failed replications (paper)" = isTRUE(x$admm$discard_on_failure),
     "production seeds are 1:100" = identical(x$seeds, 1:100),
