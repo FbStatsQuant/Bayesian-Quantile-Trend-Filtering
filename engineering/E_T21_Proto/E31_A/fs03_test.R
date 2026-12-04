@@ -70,8 +70,6 @@ REGIMES <- list(A = list(n = 10L, a0 = 10 * log(exp(1) * 10), asisq = "fixed", l
                 C = list(n = 10L, a0 = 2000 * log(exp(1) * 2000), asisq = "fixed", lq = 6L),
                 D = list(n = 24L, a0 = 24 * log(exp(1) * 24), asisq = c(4, 5, 6), lq = 20L))
 ORD <- 2L; SIGMA0 <- 0.25; ACC_TARGET <- 0.02; N_REF <- 250000L; N_ONE <- 100000L; ITER <- 200000L; BURN <- 10000L; WARM <- 200L
-rg <- REGIMES[[v$regime]]; n <- rg$n; m <- n - ORD - 1L; tau <- v$tau; a0 <- rg$a0
-key <- paste(v$regime, tau); kseed <- 1000L * match(key, unique(paste(VARIANTS$regime, VARIANTS$tau)))   # shared by the variants of a (regime, tau)
 
 # ---- load the harness sampler exactly as harness_run.R does --------------------------------------------------------------------------
 sdir <- file.path(code, "method", "individual"); sfile <- file.path(sdir, "Individual_Sampler_PMALA_Augmented_h.R")
@@ -82,6 +80,11 @@ kern <- readLines(file.path(sdir, "prox_admm_metric.cpp")); stopifnot(any(grepl(
 stopifnot(identical(eval(formals(gibbs_pmala_aug)$order), 2L), exists("line_sweep_c"), exists("pmala_move_sqrt"))
 cat(sprintf("fs03 v2 | %s | sampler md5 %s | kernel md5 %s\n", v$id, unname(tools::md5sum(sfile)), unname(tools::md5sum(file.path(sdir, "prox_admm_metric.cpp")))))
 RNGkind("Mersenne-Twister", "Inversion", "Rejection"); t_start <- proc.time()[["elapsed"]]
+# v2.2 (job 3076442 fix): the test's constants are set AFTER the sampler is sourced into globalenv, whose settings block assigns n, tau, a0
+# (500, 0.5, 1); in v2.1 they overwrote these and every task ran at n = 500 and ran out of memory before any gate.
+rg <- REGIMES[[v$regime]]; n <- rg$n; m <- n - ORD - 1L; tau <- v$tau; a0 <- rg$a0
+key <- paste(v$regime, tau); kseed <- 1000L * match(key, unique(paste(VARIANTS$regime, VARIANTS$tau)))   # shared by the variants of a (regime, tau)
+stopifnot(n %in% c(10L, 24L), tau == v$tau, a0 == REGIMES[[v$regime]]$a0, m == n - 3L)
 q_grid <- asis_q_grid(n, ORD, rg$asisq); Ps <- lapply(q_grid, function(q) asis_projector(n, q, ORD))   # as gibbs_pmala_aug builds them
 
 # ---- data and constants ---------------------------------------------------------------------------------------------------------------
