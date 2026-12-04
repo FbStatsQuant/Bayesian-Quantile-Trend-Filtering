@@ -2,7 +2,15 @@
 
 - **From:** Felipe, in the CD discussion of 2026-12-04.
 - **Route:** CD → HQ → WD (Felipe asked to send a memo to HQ so WD updates the writing of Theorem II). CD does not edit `paper/`, `writing/`, or `theory/`.
-- **Status:** sent to HQ 2026-12-04.
+- **Status:** assigned to WD 2026-12-04 (HQ task **W12**; brief `writing/T21_Brief` v1.2 updating now; `paper/` version queued under T28).
+
+## HQ routing notes (2026-12-04)
+
+- Memo pushed by HQ (`2f044c9`).
+- **T21 brief (`writing/T21_Brief`, v1.2):** updating now (same Fable CP writer, with WD's source check).
+- **Paper version:** queued until paper write-up resumes (postponed a few days, T28).
+- **Level/rate pairing correction:** WD will pair each rate with its level — the primary level $H = 1 + \sqrt{m_2}/\sigma_0$ gives $t_n = O(n^{-1/(2r)})$, while the $O(1/n)$ Chebyshev rate holds at the sharper level $H = (\bar m_\tau + \epsilon)/\sigma_0$ (APPX-1 `prop:sharp`).
+- **Appendix link:** will point to TD's `APPX1_FINAL` (currently being finalised).
 
 ## Felipe's directive
 
