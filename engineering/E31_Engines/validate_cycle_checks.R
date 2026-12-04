@@ -48,7 +48,7 @@ stopifnot(!anyDuplicated(vapply(seq_len(nrow(g)), function(i) task_root_of("R", 
 validate_config(cfg, production = TRUE)          # the HQ 12-04 / P7b spec is the production default
 stopifnot(identical(cfg$noises, c("Normal", "Beta", "Mixed")), isTRUE(cfg$noise_decided), cfg$mcmc_iter == 8000L, cfg$mcmc_burn == 2000L,
           identical(cfg$onizuka$sig.init, c(1, 1)), identical(cfg$seeds, 1:100), identical(cfg$onizuka$x_mode, "index"),
-          identical(cfg$onizuka_impl, "pinned"), cfg$onizuka$aux_shape == 0.5, length(cfg$admm$lambda_grid) == 25L,
+          identical(cfg$onizuka_impl, "banded"), cfg$onizuka$aux_shape == 0.5, length(cfg$admm$lambda_grid) == 25L,
           isTRUE(all.equal(cfg$admm$lambda_grid, exp(seq(0, 12, by = 0.5)))), isTRUE(cfg$admm$df_tol_scaled), isTRUE(cfg$admm$discard_on_failure))
 stopifnot(inherits(try(validate_config(modifyList(cfg, list(onizuka_impl = "banded", onizuka = modifyList(cfg$onizuka, list(aux_shape = 1)))), production = TRUE), silent = TRUE), "try-error"))
 cat("CHECK_OK cycle config valid and carries the HQ spec; task grid", nrow(g), "rows with n and noise columns; production refuses shape-1 Onizuka\n")

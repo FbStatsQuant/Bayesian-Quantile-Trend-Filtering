@@ -1,0 +1,17 @@
+task,impl,prior,baseline,n,tau,noise,data_seed,chain,iter,burn
+bvL_pinned_lap_S_n500_t0.50_Normal_s1_ch4,pinned,lap,S,500,0.50,Normal,1,4,8000,2000
+bvL_pinned_lap_S_n500_t0.50_Normal_s1_ch5,pinned,lap,S,500,0.50,Normal,1,5,8000,2000
+bvL_pinned_lap_S_n500_t0.50_Normal_s1_ch6,pinned,lap,S,500,0.50,Normal,1,6,8000,2000
+bvL_pinned_lap_S_n500_t0.50_Normal_s1_ch7,pinned,lap,S,500,0.50,Normal,1,7,8000,2000
+bvL_pinned_lap_S_n500_t0.50_Normal_s1_ch8,pinned,lap,S,500,0.50,Normal,1,8,8000,2000
+bvL_pinned_lap_S_n500_t0.50_Normal_s1_ch9,pinned,lap,S,500,0.50,Normal,1,9,8000,2000
+bvL_pinned_lap_S_n500_t0.50_Normal_s1_ch10,pinned,lap,S,500,0.50,Normal,1,10,8000,2000
+bvL_pinned_lap_S_n500_t0.50_Normal_s1_ch11,pinned,lap,S,500,0.50,Normal,1,11,8000,2000
+bvL_banded_lap_S_n500_t0.50_Normal_s1_ch4,banded,lap,S,500,0.50,Normal,1,4,8000,2000
+bvL_banded_lap_S_n500_t0.50_Normal_s1_ch5,banded,lap,S,500,0.50,Normal,1,5,8000,2000
+bvL_banded_lap_S_n500_t0.50_Normal_s1_ch6,banded,lap,S,500,0.50,Normal,1,6,8000,2000
+bvL_banded_lap_S_n500_t0.50_Normal_s1_ch7,banded,lap,S,500,0.50,Normal,1,7,8000,2000
+bvL_banded_lap_S_n500_t0.50_Normal_s1_ch8,banded,lap,S,500,0.50,Normal,1,8,8000,2000
+bvL_banded_lap_S_n500_t0.50_Normal_s1_ch9,banded,lap,S,500,0.50,Normal,1,9,8000,2000
+bvL_banded_lap_S_n500_t0.50_Normal_s1_ch10,banded,lap,S,500,0.50,Normal,1,10,8000,2000
+bvL_banded_lap_S_n500_t0.50_Normal_s1_ch11,banded,lap,S,500,0.50,Normal,1,11,8000,2000

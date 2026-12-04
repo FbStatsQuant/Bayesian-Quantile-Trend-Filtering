@@ -18,7 +18,7 @@ cfg <- list(
   order = 2L,                                   # k = 2 (third differences)
   mcmc_iter = 8000L, mcmc_burn = 2000L,         # DECIDED, HQ 12-04 (b): paper's 8,000 sweeps, 2,000 burn-in
   sampler_seed_offset = 1000L,                  # data RNG seed s, MCMC RNG seed s + 1000
-  onizuka_impl = "pinned",                      # "pinned": the authors' dense sampler, unchanged. "banded": BQTF-function_banded.R (Stage A)
+  onizuka_impl = "banded",                      # HQ P7b: the banded engine is adopted (see VALIDATION_BASIS.md). "pinned": the authors' dense sampler, switchable with this one field (or the overlay config_overlay_pinned.R)
   onizuka = list(sig.init = c(1, 1), sparse = FALSE,   # sig.init = IG(1, 1) on sigma^2, as in the paper
                  x_mode = "index",              # "index": X = 1..n (pinned behaviour; HQ 12-04 (d): stays, decided after the pilot). "unit": X = i/n
                  n_ess_coords = 41L,            # ESS is computed on this many equally spaced coordinates of theta
@@ -44,6 +44,10 @@ cfg <- list(
   concurrency = 400L
 )
 cfg$admm$lambda_grid <- exp(cfg$admm$lambda_log_grid)
+# Optional overlay (sealed runs and pilots): if E31_CFG_OVERLAY names an R file, it is sourced here and may change fields of cfg, e.g.
+# config_overlay_xunit.R (X = i/n, decision (d) pilot) or config_overlay_pinned.R (switch to the pinned sampler). The saved result of every
+# task carries the resulting cfg, and the reader requires it to equal the config it is given, so an overlay cannot go unrecorded.
+if (nzchar(Sys.getenv("E31_CFG_OVERLAY"))) source(Sys.getenv("E31_CFG_OVERLAY"))
 
 # Cycle validation. production = TRUE additionally requires the HQ Brantley check of the ADMM range and df tolerance, the
 # paper's Onizuka settings and the paper's replication count; batch_table() calls it.

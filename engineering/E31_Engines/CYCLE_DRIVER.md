@@ -1,0 +1,51 @@
+# Onizuka cycle on the banded engine: pilot, batches, seed map, reader (driver note for the ED head)
+
+**Engine** (HQ P7b wording): "Onizuka et al.'s published sampler with an exact Cholesky θ update, retaining its auxiliary updates and numerical clamps." Basis: `VALIDATION_BASIS.md`. The default is `cfg$onizuka_impl = "banded"` in `config_cycle.R`; **one field switches to the pinned sampler** (`cfg$onizuka_impl = "pinned"`, or export `E31_CFG_OVERLAY=code/E31_Engines/config_overlay_pinned.R`). The batch files carry `E31_EXPECT_IMPL`, and the worker refuses to run if the config disagrees, because the time limits assume one implementation. Nothing here has been run: no production Onizuka run before HQ's go and the pilot.
+
+**Spec** (from `config_cycle.R`): Laplace and HS × VS and S × 5 τ (0.05, 0.25, 0.50, 0.75, 0.95) × 3 n (500, 1000, 2000) × 3 noises (Normal, Beta, Mixed) × 100 replications = **18,000 fits, one per task**; 8,000 sweeps, 2,000 burn-in, IG(1, 1) on σ², `aux_shape = 0.5`, `x_mode = "index"` (changed only by decision (d) after the pilot).
+
+## 1. Pilot (runs first, once HQ rules)
+
+72 tasks: Laplace and HS × VS and S × n ∈ {500, 1000, 2000} × τ ∈ {0.05, 0.50, 0.95} × seeds 1 and 2, Normal noise (`cycle_pilot_indices.txt`, `cycle_pilot.slurm`, array 1-72, 6 GB, 2 h). It records the wall time per fit, the share of w² draws at the 1e-6 floor (mean and maximum over the retained sweeps), the ESS of θ at 41 coordinates and of σ².
+
+**Cost: about 3.5 core-hours per run** (n = 500: 24 fits × about 1 min, measured 43-74 s per 8,000 sweeps in job 3078464; n = 1000: 24 × about 2.5 min; n = 2000: 24 × about 5.5 min; the last two are extrapolated). **Run it twice** for decision (d), in two run folders so the results do not collide: about **7 core-hours in total**.
+
+```
+# run folders share the code snapshot through a symlink
+mkdir pilot_index pilot_unit; ln -s ../code pilot_index/code; ln -s ../code pilot_unit/code
+sbatch cycle_pilot.slurm pilot_index                                  # X = 1..n
+E31_CFG_OVERLAY=code/E31_Engines/config_overlay_xunit.R sbatch cycle_pilot.slurm pilot_unit   # X = i/n
+```
+
+Read each with the same overlay exported: `Rscript --vanilla code/E31_Engines/cycle_onizuka_read.R pilot_index pilot_index_summary cycle_pilot_indices.txt` (and `pilot_unit` with `E31_CFG_OVERLAY` exported). `aggregate_report.txt` gives, by method, baseline, n and x_mode, the mean and maximum seconds per sweep and minutes per fit, the w² floor share and the ESS. **Decision (d):** the floor share is the hazard; compare it between the two x_modes (it can only be measured with the banded sampler, the pinned one does not return w). The pilot also sets the time limits: tighten the n = 1000 and 2000 limits in `make_cycle_batches.sh` from the maximum minutes per fit, then regenerate.
+
+## 2. Production batches
+
+**36 batches of 500 tasks** (`cycle_batches/banded/`, 36 Slurm files, `batches.tsv`): each batch is one (method, baseline, noise, n) block, all 5 τ × 100 seeds, **one array 1-500 with the E29 cap in the file** (guard exits above 500). Order: n = 500 (batches 1-12), n = 1000 (13-24), n = 2000 (25-36); within an n: Laplace then HS, VS then S, Normal, Beta, Mixed. Global index of a task: 1 + (seed−1) + 100(τ_i−1) + 500(noise_i−1) + 1500(n_i−1) + 4500(base_i−1) + 9000(method_i−1) with methods admm, onizuka_lap, onizuka_hs (so the ADMM cycle uses indices 1-9000 of the same grid and these batches use 9001-27000).
+
+| n | time limit | memory | est. minutes per fit | batches | est. core-hours |
+|---|---|---|---|---|---|
+| 500 | 00:30:00 | 4G | about 1.1 (measured 0.7-1.2 per 8,000 sweeps, plus summaries) | 12 | about 110 |
+| 1000 | 01:00:00 | 4G | about 2.5 (extrapolated) | 12 | about 250 |
+| 2000 | 02:00:00 | 6G | about 5.5 (extrapolated) | 12 | about 550 |
+
+**Total: about 900 core-hours** (extrapolated for n ≥ 1000; between 300 and 1,000 is plausible, the pilot narrows it); about 2-3 GB of results. The limits are 20 times or more the estimates. For the pinned fallback: `make_cycle_batches.sh pinned DIR` (n = 500 2 h, n = 1000 4 h, n = 2000 refused until `PINNED_N2000_TIME` is set: the extrapolated 9-11 h per fit exceeds the standard 8 h; decision (e)); the pinned HS draw is not exact (VALIDATION_BASIS.md).
+
+**Driver (one batch in flight, the next only after the previous finishes):** from the run folder,
+```
+bash code/E31_Engines/cycle_driver.sh code/E31_Engines/cycle_batches/banded list     # batches in order, tasks done, state
+bash code/E31_Engines/cycle_driver.sh code/E31_Engines/cycle_batches/banded next     # submits the next batch if none is in flight and all earlier ones are complete (500 SUCCESS markers)
+```
+Each `next` is the E28 hand-off point with SMC. Failed or missing tasks: `cycle_onizuka_read.R` writes `retry_indices.txt`; resubmit with `sbatch --array=1-N cycle_retry.slurm RUN_DIR retry_indices.txt` (N ≤ 500).
+
+## 3. Checks before submitting (no compute)
+
+`cd code && Rscript --vanilla E31_Engines/cycle_batches_check.R E31_Engines/cycle_batches/banded/batches.tsv ../cycle_pilot_indices.txt [HARNESS_MANIFEST]` verifies that the grid index matches the closed form, that the 36 batches are 500-task blocks of one (method, baseline, noise, n) each and cover the 18,000 Onizuka tasks exactly once, that the production config is valid, that the pilot is the intended 72 tasks, and (with a harness manifest) that the candidate cycle uses the same data seeds.
+
+## 4. Data freeze and seed map
+
+Every method fits the same replications: replication s (1 to 100) is data seed s for each baseline (VS, S), noise (Normal, Beta, Mixed) and n (500, 1000, 2000). The data are `simulate_extreme(s, n, baseline, noise, taus)`, which equals `simulate_data(seed = s, n, tau, baseline, noise)` of the interior harness (identity checked by `validate_cycle_checks.R`: y, baseline and truth, n ∈ {500, 1000, 2000}, the interior τ, VS and S, three noises). The Onizuka MCMC seed is s + 1000 (`sampler_seed_offset`); the ADMM fit uses no random numbers. The ADMM cycle comes from the same `task_grid`, so its tasks cover exactly the same (baseline, noise, n, seed) set (`cycle_batches_check.R` asserts it); the candidate's harness manifests must use `data_seed` 1:100 on the same cells (the optional manifest argument checks it). `process`-time check: `cycle_onizuka_read.R` requires identical y and truth across Laplace and HS on each replication, and the full campaign processing script checks the same across all methods.
+
+## 5. Reader
+
+`cycle_onizuka_read.R RUN_ROOT OUTDIR [INDICES]` writes `cell_summary.csv` (one row per method × baseline × noise × n × τ, 180 rows for the cycle: MSE against the true quantile curve with its standard error, coverage, MCIW, ESS of θ (mean minimum and median over 41 coordinates) and of σ², mean and maximum seconds, w² floor share, impl, x_mode, **ok and failed counts**), `per_task.csv.gz`, `failures.csv`, `retry_indices.txt` and `aggregate_report.txt`; every task is hash-verified and checked against the config. The summary CSV is far below 5 MB.

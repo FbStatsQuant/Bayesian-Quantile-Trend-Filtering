@@ -1,4 +1,5 @@
 # Onizuka BQTF MCMC worker for the E31 cycle (Laplace or horseshoe prior).
+# Engine description (HQ P7b wording, ASCII theta, for onizuka_impl = "banded"): "Onizuka et al.'s published sampler with an exact Cholesky theta update, retaining its auxiliary updates and numerical clamps."
 # Usage: Rscript --vanilla worker_onizuka_cycle.R RUN_DIR INDEX
 # Copy of Extreme_Onizuka/worker_onizuka.R. With cfg$onizuka_impl = "pinned" (default) it runs the original, unchanged
 # BQTF-function.R from CODE/Extreme_Onizuka/source/ (hash-pinned; NOT copied or edited here). Changes against the pinned worker:
@@ -10,7 +11,7 @@
 #   - cfg$onizuka$x_mode: "index" (X = 1..n, the pinned behaviour, default) or "unit" (X = i/n; decided after the pilot);
 #   - cfg$onizuka_impl = "banded": CODE/E31_Engines/BQTF-function_banded.R (Stage A, exact banded theta draw, the same
 #     conditionals; aux_shape and banded_draw from cfg$onizuka). It also returns sigma^2 and the share of w at its floor, which
-#     are saved in diag. NOT to be used for production until the banded validation has passed (README, pre-registered rule).
+#     are saved in diag. Adopted by HQ (P7b) on the basis in VALIDATION_BASIS.md; no production run before HQ's go.
 # The pinned sampler returns only the theta draws (mc x n): sigma^2, w, v, tau^2, gamma are not available from it.
 options(warn = 1)
 args <- commandArgs(trailingOnly = TRUE)
@@ -20,6 +21,8 @@ code_root <- file.path(run_root, "code")
 source(file.path(code_root, "E31_Engines", "config_cycle.R"))
 source(file.path(code_root, "E31_Engines", "common_cycle.R"))
 validate_config(cfg)
+# Safety for batch files whose time limits assume one implementation: E31_EXPECT_IMPL (set in the Slurm file) must match the config.
+if (nzchar(Sys.getenv("E31_EXPECT_IMPL"))) stopifnot("config onizuka_impl differs from the batch file's E31_EXPECT_IMPL" = identical(Sys.getenv("E31_EXPECT_IMPL"), cfg$onizuka_impl))
 grid <- task_grid(cfg)
 index <- suppressWarnings(as.integer(args[2]))
 stopifnot(!is.na(index), as.character(index) == args[2], index %in% grid$index)

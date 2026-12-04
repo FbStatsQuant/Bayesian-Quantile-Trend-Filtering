@@ -1,4 +1,5 @@
 # Onizuka BQTF MCMC, Laplace and horseshoe priors: Stage A banded-theta copy (E31, 12-04).
+# Engine description (HQ P7b wording, ASCII theta): "Onizuka et al.'s published sampler with an exact Cholesky theta update, retaining its auxiliary updates and numerical clamps."
 # Derived from experiments/extreme_quantiles/packages/Extreme_Onizuka/source/BQTF-function.R (SHA-256 58e073e2...3553,
 # hash-pinned, NOT edited). Only the MCMC samplers BQTF.MCMC.HS.multi (pinned lines 17-156) and BQTF.MCMC.Lap.multi
 # (161-292) are carried over, under the names BQTF.MCMC.HS.multi.banded and BQTF.MCMC.Lap.multi.banded.
