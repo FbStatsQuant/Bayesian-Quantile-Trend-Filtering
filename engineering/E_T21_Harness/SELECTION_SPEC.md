@@ -1,8 +1,10 @@
-# E31 prior-selection experiment: design (DRAFT v0, for HQ and a Sol review)
+# E31 prior-selection experiment: design (DRAFT v1, after the Sol review)
 
 **Author and date:** ED head, 2026-12-04.
 
-**Status:** draft. Nothing has been built or run. HQ decides the open items in §8 (P8).
+**Status:** v0 (5cc5093) was reviewed by Sol (GPT-6.1 Sol, high), who returned "ready after fixes", with 3 blocking and 4 should-fix findings. v1 addresses all seven; the trace is in §10.
+
+**Nothing has been built or run.** HQ decides the open items in §8 (P8).
 
 **Inputs:**
 - the smoke readout (`results/smoke_3080030/SMOKE_READ.md`, job 3080030);
@@ -17,128 +19,188 @@ Pick the "running horse" among the λ priors P1–P6, using G as the comparator.
 - calibration (pointwise coverage and the mean credible-interval width, MCIW);
 - convergence and cost.
 
-The test case is the paper's Gaussian interior designs, at the sample sizes where the priors differ. This is a selection experiment, not the paper's production run.
+**Scope:** the paper's Gaussian interior designs (VS and S, with Normal noise s(u)). The selection applies only to this scope, and RESULT.md says so. "No acceptable winner" is an allowed outcome.
 
 ## 2. Arms (σ learned, IG(0.1, 0.1), for every arm)
 
 | Arm | Prior on λ | Role |
 |---|---|---|
-| **G** | Gamma(1, b) with b = 5e-4 on S and 1e-3 on VS (the paper's rates) | **Comparator for every ratio.** |
-| G3 | Gamma(1, 1e-3) on S | Secondary: the frozen smoke comparator on S. On S it is also the base that defines P1. On VS it is identical to G, so it is not run there. |
+| **G** | Gamma(1, b) with b = 5e-4 on S and 1e-3 on VS (the paper's rates) | **The comparator for every ratio, P1 included.** |
+| G3 | Gamma(1, 1e-3) on S | Secondary: the frozen smoke comparator on S. On S it is also the base that defines P1 (§4). On VS it is identical to G, so it is not run there. |
 | P1 | Gamma(1, 1e-3) truncated at ℓ_n | Conditional; see §4. |
 | P2 | Gamma(1, n⁻³) truncated at ℓ_n | Candidate. |
 | P3 | two-level Gamma (1, 1, 1000), joint-law floor | Candidate. |
 | P4 | capped Gamma on K, v = 1, β = 1, κ = 1e-4 | Candidate. |
 | P5 | Gamma(a_n, a_n / (2ℓ_n)), a_n = n log(en) | Candidate. Learned σ only if FS-03s (E32) passes; otherwise fixed σ at σ_or, labelled "fixed-σ fallback". |
-| P6 | ramp-Pareto, knee 2ℓ_n, α = 1 | Candidate. The same σ rule as P5, gated on Lead B's test. |
+| P6 | ramp-Pareto, knee 2ℓ_n, α = 1 | Candidate. Learned σ only if Lead B's round-2 test 15C (E32) passes; otherwise the same fallback as P5. |
 
 **No fixed-σ arms:** there are no matched fixed-σ arms (HQ, 12-04). Fixed σ returns only as a fallback for an arm that misbehaves (it does not converge, or shows a σ–λ pathology), and then only after HQ approves.
 
-**Common settings:** the same as the smoke, i.e. `harness_run.R` as committed.
+**Common settings:** the same as the smoke, i.e. `harness_run.R`.
 - prior_scale "none", k = 2, square-root metric, collapsed line draws with the E24 rule, ASIS, δ frozen;
-- rough "none" for G, P1–P4, and "m1" for P5 and P6 (the table defaults);
+- rough "none" for G, P1–P4, and "m1" for P5 and P6;
 - 30,000 sweeps with 10,000 burn-in, and 200 warm sweeps;
 - 4 chains with dispersed λ starts (LAMBDA_MULT 1.01, 10, 100 and 1000 times ℓ_n), and chain seeds paired across arms.
 
-## 3. Designs
+## 3. Designs: one stage, all arms, tails included (Sol: no elimination at the median)
 
-### Stage 1: all arms at the median
+| Block | Designs | Count |
+|---|---|---|
+| Median | τ = 0.5 × n ∈ {500, 2000, 4000} × {VS, S} | 6 |
+| Tails | τ ∈ {0.05, 0.25} × n ∈ {500, 2000} × {VS, S} | 8 |
 
-- **Designs:** baseline VS and S × n ∈ {500, 1000, 2000, 4000} × τ = 0.5, with Normal noise s(u).
-- **Data seeds:** 8 per design (101–108), fresh, not the smoke's seed 1.
-- **Why n = 4000 is in:** it is where G's posterior sits entirely below ℓ_n (Lead A's G-floor read), so it is where the priors should separate most.
+- **Data seeds:** 8 per design (101–108), fresh and paired across arms.
+- **Why n = 1000 is out:** it is dropped in favour of the tail block, on Sol's advice. Dropping it saves about 75 core-h.
+- **Why n = 4000 is kept:** it is where G's posterior sits entirely below ℓ_n (Lead A's G-floor read).
+- **Finalist top-up:** this is the only later stage, and it is pre-registered in §6.5.
 
-### Stage 2: the tails, for the shortlist only
+## 4. P1 (HQ, 12-04; Sol's labelling)
 
-- **When:** only after the Stage 1 readout and HQ's go.
-- **Designs:** τ ∈ {0.05, 0.25} × n ∈ {500, 2000} × VS and S, with the same 8 seeds.
-- **Arms:** G, plus G3 on S, plus at most 3 shortlisted arms.
-- **Why:** this is the deliverable's "per τ" axis. The τ scan is limited to the sizes that bracket the cost.
+- **The rule:**
+  - P1's posterior is G3's posterior restricted to λ ≥ ℓ_n.
+  - Where G3's retained λ draws have no share below ℓ_n in any of the 4 chains of a seed, P1 is not run.
+  - Its row is filled from G3 and labelled **"G3 proxy; no observed activity"**.
+  - P1 is run, in a second batch after G3's, only in the (design, seed) units where some share is above 0.
+- **What zero activity is reported with**, per unit, since zero observed activity is not proof of zero excluded mass:
+  - the minimum of λ/ℓ_n over all retained draws;
+  - the shares below 1.01ℓ_n and below 1.5ℓ_n;
+  - a 95% upper bound on the excluded mass of 3 / ESS(1{λ < 1.5ℓ_n}), where that ESS is computed by batch means on the indicator; it falls back to 3 / ESS_λ if the indicator is constant.
+- **Where P1 is run**, it is also compared with G3's draws conditioned on λ ≥ ℓ_n. This is a cheap consistency check.
+- **Scoring:** P1 is scored against G, like every arm; G3 is secondary.
 
-## 4. P1 (HQ, 12-04)
-
-- **Why it can skip compute:** P1's posterior is G3's posterior restricted to λ ≥ ℓ_n. Where the share of G3's retained λ draws below ℓ_n is 0 in all 4 chains of a seed, P1 cannot be told apart from G3 at this Monte Carlo size.
-- **Where it is not run:** there it is not run. It is entered in the table as "P1 = G3 (share below ℓ_n = 0, 4/4 chains)", with that share as the check.
-- **Where it is run:** only in the (design, seed) units where the share is above 0, as a second batch after G3's batch.
-- **Comparator on S:** on S, G3 is run anyway, so G3 is the comparator for P1.
-- **Expected outcome:** going by the smoke (P1 = G at n ≤ 2000) and the G-floor read, P1 runs mainly at n = 4000.
-
-## 5. Metrics (per arm × design, paired by seed, chains pooled)
+## 5. Metrics (per arm × design, paired by seed)
 
 **Co-primary (HQ, 12-04):**
-1. **MSE ratio to G:** the geometric mean over seeds of MSE(arm)/MSE(G), with a 95% paired t interval on the log ratio. The same ratio to the best arm is also reported.
-2. **Coverage:** the mean over coordinates of the 95% pointwise band's coverage of the truth, averaged over seeds.
-3. **MCIW ratio to G:** the geometric mean over seeds of the mean band width relative to G's.
+1. **MSE ratio to G:** the geometric mean over seeds, with a 95% paired t interval on the log ratio.
+2. **Coverage of the pooled 95% pointwise band:** the mean over coordinates, averaged over seeds, with a seed-level 95% t interval.
+3. **MCIW ratio to G:** the geometric mean over seeds, with a 95% paired t interval on the log ratio.
+
+**Pooled bands (Sol):** a band computed from the pooled draws of the 4 chains.
+- **What each chain saves:** its marginal quantiles of θ_i at a fixed tail grid, probs 0.0025, 0.005, …, 0.05 and 0.95, …, 0.9975 (20 + 20 values, plus the median). That is about 1.3 MB per task at n = 4000. Saving all draws would take about 640 MB per task.
+- **How the reader pools them:** the pooled endpoints are the 0.025 and 0.975 quantiles of the equal-weight mixture of the 4 chains' CDFs. Each chain's CDF is interpolated linearly in its grid; the mixture is inverted by root-finding.
+- **Validation, frozen before selection:**
+  - On seed 101 of every design, each chain also saves its θ draws thinned by 20 (1,000 per chain).
+  - The grid-pooled band is checked against the band from the pooled thinned draws.
+  - Tolerance: |Δcoverage| ≤ 0.005 and |ΔMCIW| / MCIW ≤ 1% in every validation cell.
+  - If the tolerance fails, coverage comes from the thinned draws on the validation seed only, and the selection waits for HQ.
+- **The old chain-average band** is kept as a secondary column, so that the smoke can be compared.
 
 **Secondary:**
 - split-R̂ (BDA3) for log λ, U, log-likelihood, σ and the worst of 41 θ coordinates;
-- pooled ESS for U, λ and θ (p05), and ESS per second;
+- pooled ESS for U and λ, bulk ESS and tail ESS (on 1{θ_i ≤ q₀.₀₂₅} and 1{θ_i ≥ q₀.₉₇₅}) at the 41 traced coordinates, and ESS per second;
 - runtime per chain;
-- λ/ℓ_n, λ/λ_G, the share of λ draws below ℓ_n and below 1.01ℓ_n, and the burn-in drift ratio;
+- λ/ℓ_n, λ/λ_G, the shares below ℓ_n and below 1.01ℓ_n, and the burn-in drift ratio;
 - failures, non-finite values and σ-guard hits.
 
-**Bands:** each chain's band comes from its own draws, and the reported band is the average over chains, as in the smoke. Pooled-draw bands would need all θ draws saved, which is about 64 MB per task at n = 4000. With R̂ ≤ 1.01 required (§6), the chain average is a close stand-in. This choice is stated in RESULT.md.
+## 6. Selection rule (frozen when HQ approves this spec, before any result is read)
 
-## 6. Selection rule (to be frozen before Stage 1 is read)
+### 6.1 Completeness and convergence gate, per arm × design
 
-1. **Convergence gate, per arm × design:**
-   - 0 failures and 0 non-finite values;
-   - max split-R̂ ≤ 1.01 in at least 7 of 8 seeds, and ≤ 1.05 in all 8.
+- **Complete:** all 4 chains of all 8 seeds are present, with no errors and no non-finite values. The reader does not average over missing chains.
+- **Converged:**
+  - max split-R̂ ≤ 1.01 in at least 7 of 8 seeds, and ≤ 1.05 in all 8;
+  - pooled bulk ESS ≥ 400 for U, λ and log-likelihood;
+  - pooled tail ESS ≥ 400 at all 41 traced coordinates, in every seed.
+- **Bounded extension**, decided on gate status only and before any performance metric is read:
+  - seeds that fail are rerun once, at 2× the sweeps (60,000 with 20,000 burn-in) and with the same seeds;
+  - if a seed still fails, the arm **fails the design**.
+- **Consequence:** an arm that fails any design cannot be recommended. It is reported with its failures.
 
-   An arm that fails the gate in a design is flagged there.
+### 6.2 Harm limits, per design, relative to G (Sol)
 
-   An arm that fails it in more than one design is not eligible. HQ may approve a rerun with longer chains.
-2. **Calibration floor:** coverage ≥ 0.90 in every Stage 1 design.
-3. **The co-primary triple, per eligible arm:**
-   - the geometric mean over designs of the MSE ratio;
-   - the geometric mean over designs of the MCIW ratio;
-   - the worst-design coverage shortfall, max(0, 0.95 − coverage).
-4. **Recommendation:**
-   - Take the Pareto front of eligible arms on the triple.
-   - If the front holds one arm, it is recommended.
-   - Otherwise recommend the front arm with the lowest MSE, unless another front arm has an MSE within 5% of it and an MCIW at least 10% smaller; in that case recommend that other arm.
-   - Remaining ties are broken by ESS per second.
-   - Every non-dominated arm is reported with its triple, so that Felipe sees the trade-off.
-5. **Shortlist for Stage 2:** the front arms, up to 3, plus any arm within 5% of the best MSE.
+An arm is **admissible** only if in every one of the 14 designs:
+- (a) the upper end of the 95% paired interval for the MSE ratio is ≤ 1.10;
+- (b) the geometric-mean MCIW ratio is ≤ 1.25;
+- (c) the mean coverage is ≥ 0.90. This is a screening floor.
+
+Coverage above 0.95 is not penalised by itself. The MCIW limit (b) and the MCIW criterion below are what make over-wide bands cost something.
+
+### 6.3 The co-primary triple, per admissible arm
+
+The triple is aggregated with equal weight over the 14 designs:
+- the geometric mean of the MSE ratio;
+- the geometric mean of the MCIW ratio;
+- the worst-design coverage shortfall, max(0, 0.95 − coverage).
+
+Per-design values are always shown next to the aggregates, so that a geometric mean cannot hide a bad design.
+
+### 6.4 Recommendation (deterministic)
+
+1. Take the Pareto front of the admissible arms on the triple. If no arm is admissible, the outcome is "no acceptable winner".
+2. Let A* be the front arm with the minimum MSE.
+3. The qualifiers are the front arms whose MSE is within 5% of A*'s and whose MCIW is at least 10% smaller than A*'s.
+4. If there are qualifiers, recommend the one with the smallest MCIW. Otherwise recommend A*.
+5. Remaining ties are broken by ESS per second, then by the lowest arm ID.
+6. Every front arm is reported with its triple and its per-design values.
+
+### 6.5 Finalists and seed top-up (pre-registered)
+
+- **Finalists:** the recommended arm, plus at most 2 others. These are the front arms with the next-lowest MSE whose 95% interval for the MSE ratio to the recommended arm contains 1, in at least 4 of the 14 designs. That makes at most 3 finalists.
+- **Top-up:** if there is more than one finalist, all finalists and G get 8 more seeds (109–116) in the designs where the finalists' intervals overlap.
+- **Rule on the top-up:** §6.1–6.4 are then rerun on all 16 seeds, unchanged. The top-up result is final.
+
+### 6.6 Large effects versus close calls (Sol)
+
+RESULT.md reports two separate things:
+- "Improvement over G": the MSE interval excludes 1;
+- "Ranking among candidates": the 5% comparisons.
+
+The second is called conclusive only where its intervals separate.
 
 ## 7. Cost and batches (E29: at most 500 tasks per batch, one BQTF batch in flight)
 
 **Runtime per chain** for 30,000 sweeps, measured in the smoke:
 - about 280 s at n = 500;
 - about 1,300 s at n = 2000, where P2, P3, P4 and P6 take about 950 s;
-- n = 1000 is interpolated at about 650 s;
-- n = 4000 is extrapolated at about 2,800 s.
+- n = 4000 is extrapolated at about 2,800 s, before compilation and post-processing.
 
-These are rough figures, since only one seed was measured.
-
-| Stage | Arm × design units | Tasks (8 seeds × 4 chains) | Core-h (approx.) | Batches |
+| Block | Arm × design units | Tasks (8 seeds × 4 chains) | Core-h (approx.) | Batches |
 |---|---|---|---|---|
-| 1 | 8 × (G, P2–P6) + 4 × G3 = 52 | 1,664 | 580 | 4, ordered by n, ending with n = 4000 |
-| 1 (P1) | about 2 (mostly n = 4000) | about 64 | about 50 | 1 |
-| 2 | 8 × (G + up to 3) + 4 × G3 = up to 36 | up to 1,152 | up to 250 | 3 |
+| Median | 6 × (G, P2–P6) + 3 × G3 = 39 | 1,248 | 507 | 3 |
+| Tails | 8 × (G, P2–P6) + 4 × G3 = 52 | 1,664 | 365 | 4 |
+| P1 | about 2–4 units (mostly n = 4000) | about 64–128 | about 50–100 | 1 |
+| Reserve | gate reruns at 2× sweeps, plus the §6.5 top-up | — | about 15% plus up to 250 | as needed |
 
-**Option, if HQ wants it smaller:** 5 seeds instead of 8 cuts the cost by 37%, to about 365 + 30 + 160 core-h. The paired MSE intervals would then be about 1.3 times wider. The smoke's S-design differences (0.13–0.15× G) would still resolve; the VS ties near 1.0 might not.
+- **Batch order:** the tails at n = 500, then n = 2000, then the median block, with n = 4000 last. No batch exceeds 500 tasks.
+- **Benchmark before n = 4000:** before the n = 4000 batch, one full n = 4000 task of each of G and P6 runs as a benchmark (2 tasks, about 2 core-h). The n = 4000 wall-time request is set from that benchmark ×1.5.
+- **Wall time:** about 0.5–1 h per batch of 500 if Slurm runs it fully in parallel.
 
-**Wall time:** each batch of 500 needs about 0.5–1 h if Slurm runs it fully in parallel. The n = 4000 batch needs up to about 1.5 h.
+**Option, if HQ wants it smaller:** 5 seeds per design. Sol's correction: the paired log-ratio interval is then 48% wider (half-width 1.242s against 0.836s for 8 seeds), not 30%. That is enough to show the large S-design gains over G, but likely not enough to rank close candidates. Not recommended.
 
-**Coordination:** SMC is off NOTS today (E28a). Stage 1 uses at most 500 of the 600 cap.
+**Coordination:** SMC is off NOTS today (E28a). Each batch uses at most 500 of the 600 cap.
 
 ## 8. Open items for HQ
 
-1. 8 seeds, or 5.
-2. Whether n = 1000 is in Stage 1. It costs about 75 core-h; dropping it leaves 500, 2000 and 4000.
-3. Whether to freeze the §6 rule as drafted, after the Sol review.
-4. P5 and P6: learned σ, or the fixed-σ fallback, as E32 decides.
+1. Approve the single-stage design with the tails included and n = 1000 dropped (about 870 core-h plus reserve), or keep v0's median-first design (about 580 core-h plus up to 250).
+2. Freeze §6 as written.
+3. P5 and P6: learned σ, or the fixed-σ fallback, as E32 decides.
 
-## 9. Plumbing needed before Stage 1 (decision-free)
+## 9. Plumbing needed before the run (decision-free)
 
 All of this is parse-checked on the PC, then gets one small dry-read on NOTS.
-- `harness_priors.R`: a `G5` entry, Gamma(1, 5e-4) with hyper "fixed". The manifest then maps "G" to G5 on S and to G on VS, and runs G3 on S.
-- `harness_run.R`: lift the P5/P6 guard for learned σ, only after E32 passes.
+- `harness_priors.R`: a `G5` entry, Gamma(1, 5e-4) with hyper "fixed". The manifest maps "G" to G5 on S and to the 1e-3 Gamma on VS, and runs G3 on S.
+- `harness_run.R`:
+  - save the per-chain θ quantile grid (§5);
+  - save the thinned draws when the seed is 101;
+  - save the near-floor shares and min λ/ℓ_n;
+  - lift the P5/P6 guard for learned σ, only after E32 passes.
 - `harness_read.R`:
-  - the comparator per baseline (G5 on S, G on VS) and the G3 ratio as secondary;
-  - the MCIW ratio, and the paired log-ratio interval for MSE;
-  - the coverage shortfall;
-  - P1 = G3 rows, with their check;
-  - the §6 triple and the Pareto front.
-- `make_manifest.sh`: the Stage 1 manifests, split per batch at ≤ 500 rows, and the P1 manifest built from G3's share below ℓ_n.
+  - comparator G per baseline, and the G3 ratio as secondary;
+  - pooled bands by mixture inversion, and the validation;
+  - the paired intervals for MSE and MCIW, and the coverage interval;
+  - the completeness gate, and tail ESS at 41 coordinates;
+  - the P1 proxy rows with their checks;
+  - the §6 admissibility, the triple, the Pareto front and the recommendation.
+- `make_manifest.sh`: the per-batch manifests (≤ 500 rows each), the benchmark manifest, and the P1 manifest built from G3's shares.
+
+## 10. Sol review trace (v0 → v1)
+
+| Sol finding | Severity | v1 change |
+|---|---|---|
+| §6 can pick an over-wide or locally harmful arm | blocking | Per-design harm limits relative to G (§6.2); coverage 0.90 is a screening floor with a seed-level interval; "no acceptable winner" allowed |
+| Incomplete decision procedure; the shortlist can exceed 3; P1 used the wrong comparator | blocking | Deterministic §6.4 (min-MCIW qualifier, then ESS, then ID); at most 3 finalists (§6.5); no separate Stage 2 rule needed; P1 scored against G |
+| Convergence failures could enter the selection; the reader averaged over missing chains | blocking | Completeness gate (all 32 chains); a failed design blocks recommendation; a bounded 2× extension decided on gate status only; tail-ESS gate (§6.1) |
+| 8 seeds suffice for screening only; the 5-seed width was misquoted | should-fix | Keep 8; paired intervals for MCIW too; a pre-registered top-up (§6.5); large effects reported separately from close calls (§6.6); 48% corrected |
+| Chain-average bands are not pooled bands | should-fix | Pooled bands by mixture-CDF inversion from a per-chain quantile grid, validated against thinned draws on seed 101 with frozen tolerances (§5) |
+| Zero observed P1 activity is not equivalence | should-fix | The "G3 proxy; no observed activity" label; near-floor shares, min λ/ℓ_n and an excluded-mass bound; a conditional-G3 comparison where P1 runs (§4) |
+| Median-first selection can drop tail specialists; reserves; storage at n = 4000 is 640 MB; wall time | should-fix | Tails screened in the main stage with n = 1000 dropped (§3); reserves (§7); the quantile grid instead of full draws; an n = 4000 benchmark before setting wall times (§7) |
