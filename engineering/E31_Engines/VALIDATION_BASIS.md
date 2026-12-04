@@ -2,7 +2,13 @@
 
 **Engine, in the words HQ approved:** "Onizuka et al.'s published sampler with an exact Cholesky θ update, retaining its auxiliary updates and numerical clamps."
 
-**Status:** HQ ruling P7b, 2026-12-04, after the Astra verification (`hq/T21_menu/advisers/BANDED_HS_VERIFY_2026-12-04.md`). The banded engine is **adopted for the horseshoe**; for **Laplace** it is **conditionally adopted**, pending the targeted rerun described in section 4. This file records the original rule, its verdict, why that rule cannot be the acceptance criterion for HS, and the basis that replaces it. Nothing below changes the original rule or its verdict.
+**Status:** HQ ruling P7b, 2026-12-04, after the Astra verification (`hq/T21_menu/advisers/BANDED_HS_VERIFY_2026-12-04.md`). The banded engine is **adopted for the horseshoe**. For **Laplace** it was conditionally adopted pending the targeted rerun in section 4, and is now **CLEARED** (HQ P7b, 2026-12-04; section 5). **Both banded engines (HS and Laplace) are the Onizuka cycle engines.** This file records:
+- the original rule and its verdict;
+- why that rule cannot be the acceptance criterion for HS;
+- the basis that replaces it;
+- the Laplace clearance.
+
+Nothing below changes the original rule or its verdict.
 
 ## 1. The original pre-registered rule (verbatim from `README.md`, written before the layer-2 run)
 
@@ -82,3 +88,47 @@ A reference that does not draw from the conditional it claims to draw from canno
 3. **The HQ decision (P7b):** the banded engine is used for both priors, with the engine described exactly as above; the exactness claim is limited to the θ update, and the comparator implemented is the published sampler with its auxiliary updates (shape 1/2, decision (a) held) and its numerical clamps. The pinned sampler remains selectable with one config field (`onizuka_impl`) and the cycle's time limits are provided for both.
 4. **Laplace, conditional adoption.** The left-boundary coordinate of the S / Normal / τ = 0.5 cell crossed the registered limit (pinned minus banded −0.00715 at j = 1, z = −4.903 against 4.5; the fixed-state Laplace energy checks came from VS / Normal). HQ's ruling: one targeted rerun of that cell at n = 500 with 8 new independent pinned chains and 8 new banded chains on the same data, compared with both the old pinned and the old banded sets, reporting the signed j = 1 difference with between-chain uncertainty alongside the original within-chain-ESS statistic; and, in the same job, the conditional check (κ, max|QA − I|, negative eigenvalues, energy by sums and by the quadratic form) on a Laplace S-cell state. If the discrepancy persists, the Laplace decision is reopened. Files: `banded_lapS_manifest.csv`, `lapS_rerun_batch.slurm` (18 tasks, about 1.6 core-hours), `banded_energy_check.R`, `lapS_rerun_read.R`.
 5. **Not done, by decision:** no full A/A pinned-versus-pinned run (cancelled by HQ, P7b iii).
+
+## 5. Laplace clearance (HQ ruling P7b, 2026-12-04)
+
+**Evidence:** job 3082223 (18 tasks) and reader job 3082451. Summaries are in `results/lapS_rerun_3082223/` (commit 2dff880).
+
+**The cell:** Laplace | S | τ = 0.5 | Normal, n = 500, data seed 1, at coordinate j = 1. Differences are first minus second. The SE is the between-chain (Welch) standard error. z_ESS is the original statistic, based on within-chain ESS.
+
+| Comparison | Chains | Difference at j = 1 | Between-chain SE | t (p) | z_ESS |
+|---|---|---|---|---|---|
+| The original: old pinned − old banded | 4 v 4 | −0.00715 | 0.00127 | −5.63 (0.002) | −4.90 |
+| **Fresh: new pinned − new banded** | 8 v 8 | **+0.00020** | 0.00099 | **+0.20 (0.84)** | +0.19 |
+| A/A pinned: new − old | 8 v 4 | +0.00412 | 0.00127 | +3.25 (0.017) | +3.24 |
+| A/A banded: new − old | 8 v 4 | −0.00323 | 0.00099 | −3.26 (0.012) | −2.57 |
+| All pinned − all banded | 12 v 12 | −0.00225 | 0.00106 | −2.13 (0.045) | −2.67 |
+
+### Findings
+
+1. **The fresh 8 v 8 comparison shows no difference.**
+   - At j = 1, t = 0.20.
+   - Over all 41 coordinates, max |z_ESS| = 2.63, and 2.4% of the between-chain p-values are below 0.05.
+2. **The original gap is matched by same-engine A/A controls.**
+   - In each engine, the old 4-chain group lies about 3.25 between-chain SEs from the new 8-chain group of the same engine.
+   - The two deviations point in opposite directions, so the original −5.6 is about their sum. It is not an engine effect.
+   - The pooled 12 v 12 value, t = −2.13, is carried by those two old groups.
+3. **The cell summaries of all four groups agree within 1%:** MSE 0.00376–0.00384, coverage 0.962–0.966, MCIW 0.270–0.272, σ² 0.1349–0.1350.
+4. **The exactness check on a Laplace S-cell state passes** (task 18, `banded_energy_check.R`).
+   - The state: κ(Q) = 1.25e8, max |QA − I| = 7.7e-5, no negative eigenvalues.
+   - Energy by sums (mean/n, var/(2n)): banded 1.000 / 0.989, EXACT; pinned 0.9995 / 1.016, exact within error.
+   - The banded energy by sums and by the quadratic form agree to 2.3e-11.
+   - For comparison, on the HS state (task 17, κ(Q) = 1.28e13): banded 1.000 / 0.989, EXACT; pinned 250.2 / 4581, NOT EXACT. This is consistent with section 3.
+
+### Caveat for every later comparison
+
+**The between-chain SE is anti-conservative at boundary coordinates.** At j = 1, same-engine groups of chains differ by about 3 between-chain SEs (the A/A rows above), more than the chain-to-chain spread predicts.
+
+At boundary coordinates, between-chain p-values of about 0.01–0.05, and within-chain-ESS z values of about 3, are therefore **not evidence of a sampler difference on their own**. Any such comparison should carry a same-engine A/A control, or use more chains per group.
+
+### Ruling
+
+**Banded Laplace is CLEARED (HQ P7b).** With section 3 and section 4, both banded engines (HS and Laplace) are the Onizuka cycle engines, described as follows:
+
+"Onizuka et al.'s published sampler with an exact Cholesky θ update, retaining its auxiliary updates and numerical clamps."
+
+The original pre-registered rule and its FAIL verdict (sections 1 and 2) stand as recorded.
