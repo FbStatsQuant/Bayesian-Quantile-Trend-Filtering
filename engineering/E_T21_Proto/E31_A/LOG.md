@@ -203,3 +203,30 @@ Overall G: 160,000 of 480,000 retained draws are below ℓ_n, all of them at n =
 - **What happened:** all 10 tasks exited 3 within 1 s, with no compute. The harness sampler in `code/` had been replaced by the S4 patch (563a700, sha256 efff9055…), and `fs03.slurm` pinned the old 597fbcf0. The pin did its job.
 - **Why re-pinning is safe:** the patch changes only `rtgamma_lower`'s branch condition, i.e. the envelope applies only when ℓ ≥ ~1 sd past the mode. The law is unchanged. P5's path (hyper "fixed") never calls `rtgamma_lower`.
 - **Action:** `fs03.slurm` is re-pinned to efff9055…. Resubmission needed (10 tasks).
+
+## 2026-12-04: FS-03 v2.2 results, job 3077648: ALL 10 GATES PASS
+
+Run on the harness sampler efff9055… (a745240 + S4 patch 563a700) and the H01 kernel ce4cf22c…. All 10 tasks COMPLETED with exit 0, in 1:33–2:53 wall each, about 0.33 core-h in total, peak RSS ≤ 0.85 GB. Test constants verified in the log: n 10/24, the a0 of each regime, and τ 0.5/0.3. draw_z clamp hits: 0 in every task. Burn-in end line q: 6 (n = 10), 20 (n = 24).
+
+| # | variant | a0 | λ̄ = 2ℓ | one-step max z (s z) | chain max z (nb 25/50/100) | PIT z (mean / sq) | gate |
+|---|---|---|---|---|---|---|---|
+| 1 | A τ.5 M1 | 33.0 | 0.263 | 1.06 (0.20) | 2.27 / 2.37 / 2.26 | 1.38 / 1.00 | **PASS** |
+| 2 | A τ.5 twin, rough none | 33.0 | 0.263 | 1.06 (0.20) | 2.10 / 2.23 / 2.15 | 1.61 / 1.57 | **PASS** |
+| 3 | A τ.5 WRONG qjac | 33.0 | 0.263 | **58.89** (58.89) | 56.70 / 59.05 / 59.59 | 25.51 / 23.65 | **PASS** (fails as required; chain power yes) |
+| 4 | A τ.5 WRONG M1 at 2λ | 33.0 | 0.263 | **133.86** (131.55) | 158.74 / 160.43 / 150.57 | 66.16 / 62.09 | **PASS** (fails as required; chain power yes) |
+| 5 | A τ.3 M1 | 33.0 | 0.224 | 2.29 (1.83) | 2.63 / 2.94 / 2.71 | 1.31 / 1.47 | **PASS** |
+| 6 | B τ.5 M1 (a_500) | 3607 | 0.306 | 2.08 (0.07) | 2.33 / 2.65 / 2.55 | 1.20 / 0.61 | **PASS** |
+| 7 | B τ.5 WRONG qjac | 3607 | 0.306 | **58.67** (58.67) | 57.62 / 60.06 / 60.26 | 3.70 / 3.34 | **PASS** (fails as required; chain power yes) |
+| 8 | C τ.5 M1 (a_2000) | 17202 | 0.305 | 1.55 (0.37) | 2.38 / 2.47 / 2.57 | 0.30 / 0.14 | **PASS** |
+| 9 | D τ.5 M1 (n 24, q 4/5/6 cycled) | 100.3 | 0.067 | 2.52 (0.01) | 2.40 / 2.27 / 2.32 | 1.80 / 1.46 | **PASS** |
+| 10 | D τ.5 WRONG qjac | 100.3 | 0.067 | **29.72** (29.72) | 21.18 / 22.00 / 21.79 | 10.31 / 9.68 | **PASS** (fails as required; chain power yes) |
+
+**Teeth.**
+- The penalty pulls E U to 0.49–0.77 of its likelihood-only value, so it binds on θ.
+- The reference's Rao–Blackwell E λ agrees with the plain mean to ≤ 5e-4 relative.
+- In the correct variants the M1 moves are live: mean |s| is 0.14–0.26.
+- The WRONG Jacobian lowers E U by 6.4% in one step, and by 6–10% at chain level. M1 at 2λ lowers E U by 16% in one step and 20% in the chain.
+
+**Verdict:** FS-03 exactness test PASSED in the actual configuration: `hyper "fixed"`, a0 at P5's n = 500 and n = 2000 magnitudes, σ fixed, M1, line draws with the line rule, ASIS, data start, δ frozen, cycled projectors (D). This discharges the condition of HQ PLAN_FINAL §4c (FS-03) for P5 (Gg). Type-1 gap A-3 is now accepted, not conditional.
+
+**Scope note** (from the Sol review, S2): this is a toy-n test. M1's exactness does not depend on n, σ₀ or b0, and the production-size no-shift check (P5 with rough "none" against P5 + M1) is in the smoke (ED 8636173).
