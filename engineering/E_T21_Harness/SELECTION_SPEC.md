@@ -88,16 +88,20 @@ The 14 Normal-noise designs are the ranking designs. The 4 veto designs use the 
   - On seed 101 of every design, each chain also saves its θ draws thinned by 20 (1,000 per chain).
   - The grid-pooled band is checked against the band from the pooled thinned draws.
   - Tolerance (v1.3, HQ 12-04, amended before any selection data existed): |Δcoverage| ≤ max(0.005, 3·SE_ref) and |ΔMCIW| / MCIW ≤ 1%, in every validation cell.
-  - **How SE_ref is computed (chain-stratified block bootstrap; Sol, v1.3):**
-    - The reference is the 4 chains × 1,000 thinned draws.
-    - In each of 200 replicates, each chain's draws are resampled as 20 blocks of 50 consecutive draws, with replacement and within that chain.
-    - The pooled 4,000-draw reference band is rebuilt, and its coverage of the truth recomputed.
-    - SE_ref is the SD of the replicate coverages.
-    - For speed, only the coordinates whose reference CDF at the truth lies in [0.005, 0.06] or [0.94, 0.995] are re-evaluated. A coordinate outside those windows would need a CDF shift of more than 0.02 (about 4 SE at 4,000 draws) to change its status.
-  - **Bias and stability of the reference:**
-    - On validation-seed cells with n = 500, each chain also saves its θ draws thinned by 5 (4,000 per chain), and the coverage of this 16,000-draw long reference is computed.
+  - **How SE_ref is computed (chain-stratified block bootstrap; Sol, two checks):**
+    - The reference is the 4 chains × 1,000 thinned draws (thinned by 20 from 20,000 retained).
+    - In each replicate, each chain's draws are resampled as blocks of consecutive draws, with replacement and within that chain.
+    - The pooled 4,000-draw type-7 band is rebuilt, and its coverage recomputed at **every** coordinate.
+    - There are 200 replicates per block length. The block lengths are 25, 50 and 100 thinned draws, i.e. 500, 1,000 and 2,000 sweeps.
+    - SE_ref is the **largest** of the three SDs. All three are reported, as the block-length sensitivity check.
+    - The computation is exact and done by counting. Coordinate by coordinate, the type-7 quantile is placed by counting the draws at or below the truth; the two order statistics are computed only where the count sits on the interpolation index.
+    - The reader checks that the counting identity reproduces the directly computed reference coverage.
+  - **Thinning stability:**
+    - On every validation cell with n = 500, each chain also saves its θ draws thinned by 5, i.e. 4,000 per chain. This **long reference is required**: a missing one fails the check.
     - The 4,000-draw reference must satisfy |coverage_ref − coverage_long| ≤ max(0.005, 3·SE_ref).
     - A failure flags the validation, and the selection waits for HQ.
+    - The two references come from the same chains over the same duration. So this checks thinning stability, **not** mixing bias. Mixing adequacy is the job of the §6.1 gate (split-R̂, bulk ESS and tail ESS).
+  - The bootstrap seeds are a stable keyed hash of the unit's key.
   - SE_ref, the applied tolerance and the long-reference coverage are reported for every validation cell.
   - If the tolerance fails, coverage comes from the thinned draws on the validation seed only, and the selection waits for HQ.
 - **The old chain-average band** is kept as a secondary column, so that the smoke can be compared.
@@ -267,11 +271,13 @@ All of this is parse-checked on the PC, then gets one small dry-read on NOTS.
 
 **What changed:** only the §5 band-validation coverage tolerance.
 - **Before:** |Δcoverage| ≤ 0.005.
-- **After:** |Δcoverage| ≤ max(0.005, 3·SE_ref), where SE_ref is the Monte Carlo SE of the thinned-draw reference coverage from a chain-stratified block bootstrap (200 replicates, blocks of 50). A long-reference bias check is run on the n = 500 validation cells.
+- **After:** |Δcoverage| ≤ max(0.005, 3·SE_ref). SE_ref is the largest, over block lengths 25, 50 and 100, of the SD of the reference coverage under an exact all-coordinate chain-stratified block bootstrap (200 replicates each). There is also a required thinning-stability check against a 16,000-draw reference on the n = 500 validation cells.
 - **Sol's first check** rejected the earlier batch-means SE (8 half-chain batches): for an indicator-based, discontinuous coverage, the √8 scaling is not established. The bootstrap rebuilds the actual 4,000-draw statistic instead, and the long reference tests the reference's bias.
 
 **Why:** a fixed 0.005 was tight relative to the reference's own Monte Carlo noise, so a failure could have reflected the reference rather than the method. HQ chose the cheaper of its two options. The other, a larger reference, would cost about 4× the validation storage.
 
 **Unchanged:** the MCIW tolerance (1%) and all of §6.
 
-Sol checks it again before the re-freeze.
+- **Sol's second check** asked for four more things, all done: block-length sensitivity; every coordinate bootstrapped, replacing the window approximation; the long reference required where it is expected, with the check renamed to thinning stability (not mixing bias); and a stable keyed seed.
+
+Sol checks it a third time before the re-freeze.
