@@ -82,3 +82,16 @@ these array tasks; elapsed × 1 CPU used).
 - No silent skips in 15B: every gated control asserted; the fixture power conditions held.
 
 **Status: P3, P4 and P6 are ready on the merged harness sampler.** P6's open gate is only FG-6 (TD statement-level sign-off; TD paused).
+
+## 2026-12-04: E32 (Felipe: P6 may learn σ, type 1): test 15C written (not run)
+
+- Harness sampler 6dffccb (sha256 0f6cc26d…) relaxes the rp guard (ED). Also new since round 1: 563a700 (Lead A S4) changes `rtgamma_lower`'s
+  envelope rule: same law, a different RNG path for P3's Block 3 and P4's proposal. So round 2 reruns test 14 (P3) and test 9 (P4) on it.
+- `b_test15c.R`: P6 with σ learned ~ IG(0.1, 0.1) (the harness value, kept; the ED head allowed IG(5, 1.25) as in Lead A's test, but the
+  production value is used, with data on a small scale so the prior and the data agree on σ's scale and the accept–reject proposal fits).
+  Exact accept–reject reference now includes σ. **Gates pre-registered in the file header** before any run: correct runs max |z| < 4 (θ means
+  and sds, log σ mean and sd, E log λ, P(λ < ϱ)); WRONG must have max |z| > 8: σ–λ coupling in Block 4 (σ update with shape + m, rate + λU,
+  the sigma-scale form), ASIS without the Jacobian (ASIS alone), X4 from k₊ only (Block 3 alone); reported only: σ update with the previous
+  sweep's θ (stale value). Part C n = 4, k = 0; part D n = 8, k = 2 with the production flags.
+- `b2_repro.R`: a745240 vs 6dffccb identical for fixed, gamma_rate, rp σ fixed (M1 and not); p3/p4 reported; one rp σ-learned chain runs.
+- `b2_check.slurm`: 5 tasks, ≈ 0.6 core-h. (A stray `python -` in a local shell command waited on stdin and was stopped; it ran nothing.)

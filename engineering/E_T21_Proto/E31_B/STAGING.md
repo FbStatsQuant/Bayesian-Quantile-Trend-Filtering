@@ -24,3 +24,21 @@ short n = 250 chains; tasks 5–6 about 0.2–0.4 each). Wall-time limit 2 h per
 Pass criteria, in the logs `logs/bqtf-t21-e31b-check_<job>_<i>.out`: task 1 prints `REPRO PASS`; tasks 2–6 print `E31-B TESTS PASSED`
 (each test stops on any failed gate). Lead B reads the logs and records every line that the reviews asked for (FG-1: skipped controls,
 the sampler-level ASIS control's z).
+
+## Round 2 (E32: P6 with σ learned), job `b2_check.slurm`
+
+Same run folder `~/BQTF/runs/E-T21-E31B-20261204/` (output: `logs/bqtf-t21-e31b-check2_<job>_<i>.out`). Reads the harness snapshot `code/`
+as staged by the ED head on 12-04: sampler `_h.R` = 6dffccb (sha256 `0f6cc26d…`, md5 `a8b888f0…663b`), kernel sha256 `ce4cf22c…`
+(md5 `408cf0b5…f465`); both md5s and the H01 marker are checked by the scripts.
+
+| Run folder path | Source | sha256 |
+|---|---|---|
+| `b2_check.slurm` | this folder | `168fed1f…10e8` |
+| `b2_tests.R` | this folder | `61018711…8f28` |
+| `b2_repro.R` | this folder | `adc535a5…97ff` |
+| `b_test15c.R` | this folder | `123946ee…1356` |
+| `ref/Individual_Sampler_PMALA_Augmented_h_a745240.R` | `git show a745240:engineering/E_T21_Harness/sampler/Individual_Sampler_PMALA_Augmented_h.R` | `597fbcf0…7c03` (md5 `e69388fe…276b`) |
+
+Submit: `cd ~/BQTF/runs/E-T21-E31B-20261204 && sbatch b2_check.slurm` (5 tasks). Estimate ≈ 0.6 core-h (round 1 took 0.62 for comparable
+work: test 14 ≈ 0.1, test 9 ≈ 0.05, repro2 ≈ 0.1, 15C parts ≈ 0.15 each). Limits 2 h, 6 GB per task.
+Pass: task 1 `REPRO2 PASS`; tasks 2–5 `E31-B ROUND 2 TESTS PASSED`.
