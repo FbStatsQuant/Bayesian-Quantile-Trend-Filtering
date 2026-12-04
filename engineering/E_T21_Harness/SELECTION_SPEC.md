@@ -1,4 +1,4 @@
-# E31 prior-selection experiment: design (v1.1: v1 plus HQ's non-Gaussian veto amendment; §6 to be frozen after Sol's check)
+# E31 prior-selection experiment: design (v1.2, §6 FROZEN: v1 + HQ's non-Gaussian veto amendment + Sol's amendment-check fixes)
 
 **Author and date:** ED head, 2026-12-04.
 
@@ -98,7 +98,7 @@ The 14 Normal-noise designs are the ranking designs. The 4 veto designs use the 
 - λ/ℓ_n, λ/λ_G, the shares below ℓ_n and below 1.01ℓ_n, and the burn-in drift ratio;
 - failures, non-finite values and σ-guard hits.
 
-## 6. Selection rule (frozen when HQ approves this spec, before any result is read)
+## 6. Selection rule (FROZEN in v1.2, 12-04, per HQ P7b, before any result exists)
 
 ### 6.1 Completeness and convergence gate, per arm × design
 
@@ -153,16 +153,32 @@ RESULT.md reports two separate things:
 
 The second is called conclusive only where its intervals separate.
 
-### 6.7 Non-Gaussian veto (HQ, 12-04)
+### 6.7 Non-Gaussian veto (HQ, 12-04; Sol amendment check, fixes applied)
 
-The 4 veto designs (§3) do not enter the triple, the Pareto front or any MSE ranking. They are used only as follows:
-1. Let R be the arm that §6.4 recommends on the 14 ranking designs.
-2. **Veto test:** R must be complete and converged (§6.1) and meet the harm limits (a)–(c) of §6.2 against G in each of the 4 veto designs. The extension rule of §6.1 applies, decided on gate status only.
-3. **On a veto:** if R fails the veto test in any veto design, R is removed. §6.4 is then rerun on the remaining front arms (A* recomputed), and the veto test is applied again to the new R. This repeats until an arm passes or the front is exhausted.
-4. **If the front is exhausted,** the outcome is "no acceptable winner on the full scope". The Gaussian-only recommendation and the veto failures are reported side by side.
-5. **Fallback arms:** an arm running the fixed-σ fallback (§2) cannot be fitted on the veto designs, because the oracle σ formula is Gaussian only. Its veto test is "not evaluable", and it cannot be recommended without an HQ ruling.
-6. **Reporting:** every veto, with the design and the limit that triggered it, is reported in RESULT.md.
-7. **Order with §6.5:** the veto runs before the §6.5 finalists are formed, so finalists come only from arms that pass the veto test. The top-up seeds apply to the ranking designs only. The veto designs stay at 8 seeds.
+The 4 veto designs (§3) do not enter the triple, the Pareto front or any MSE ranking. The whole procedure runs in this fixed order:
+
+1. **Gate everything first.**
+   - The §6.1 completeness and convergence gate is applied to every arm, **including G and G3**, in all 18 designs (14 ranking, 4 veto).
+   - Every failing (arm, design, seed) gets its one §6.1 extension at the same time, and all extensions are decided before any performance metric (MSE, coverage, MCIW) is read.
+   - **If G still fails a design after its extension, that design is "unevaluable":**
+     - **For a ranking design:** no recommendation is made until HQ rules.
+     - **For a veto design:** no full-scope recommendation is made, and the Gaussian-only result is reported.
+2. **Freeze the Gaussian front.** F is the Pareto front of §6.3, computed on the admissible arms (§6.2) over the 14 ranking designs. F is frozen at this point.
+3. **Veto every arm in F.** Each arm in F is tested, on 8 seeds, against the harm limits (a)–(c) of §6.2 relative to G in each of the 4 veto designs, having passed the step-1 gate there.
+   - An arm that fails in any veto design is **vetoed**.
+   - F_v is F minus the vetoed arms.
+   - A vetoed arm is never reintroduced, including after the §6.5 top-up.
+4. **Recommend within F_v.** §6.4 is applied with "front" read as F_v: A* is the minimum-MSE arm of F_v, and the qualifiers come from F_v.
+5. **Finalists and top-up within F_v.**
+   - The §6.5 finalists are drawn from F_v.
+   - The top-up reruns §6.1–6.4 on the ranking designs for those finalists only.
+   - The 8-seed veto decisions are kept; the veto designs get no top-up seeds.
+6. **If F_v is empty,** the outcome is "no acceptable winner on the full scope". The Gaussian-only recommendation (§6.4 on F) and every veto are reported side by side.
+7. **Fixed-σ fallback arms (§2):**
+   - **Why they can't be veto-tested:** they cannot be fitted on the veto designs, because the oracle σ formula is Gaussian only. Their veto-design tasks are therefore not in the manifest.
+   - **What happens to them:** each such arm gets the status "veto not evaluable, pending HQ ruling" and is left out of F_v automatically. The procedure then continues without it.
+   - **If HQ later rules it eligible,** it re-enters as if it had passed the veto test.
+8. **Reporting:** RESULT.md lists every veto (the arm, the design and the limit that triggered it), every unevaluable design, and every fallback arm's status.
 
 ## 7. Cost and batches (E29: at most 500 tasks per batch, one BQTF batch in flight)
 
@@ -175,7 +191,7 @@ The 4 veto designs (§3) do not enter the triple, the Pareto front or any MSE ra
 |---|---|---|---|---|
 | Median | 6 × (G, P2–P6) + 3 × G3 = 39 | 1,248 | 507 | 3 |
 | Tails | 8 × (G, P2–P6) + 4 × G3 = 52 | 1,664 | 365 | 4 |
-| Veto | 4 × (G, P2–P6) + 2 × G3 = 26 | 832 | about 300 | 2 |
+| Veto | 4 × (G, P2–P6) + 2 × G3 = 26 (fewer if P5 or P6 is on its fixed-σ fallback, §6.7 item 7) | up to 832 | up to about 300 | 2 |
 | P1 | about 2–4 units (mostly n = 4000) | about 64–128 | about 50–100 | 1 |
 | Reserve | gate reruns at 2× sweeps, plus the §6.5 top-up | — | about 15% plus up to 250 | as needed |
 
@@ -226,3 +242,12 @@ All of this is parse-checked on the PC, then gets one small dry-read on NOTS.
 | Chain-average bands are not pooled bands | should-fix | Pooled bands by mixture-CDF inversion from a per-chain quantile grid, validated against thinned draws on seed 101 with frozen tolerances (§5) |
 | Zero observed P1 activity is not equivalence | should-fix | The "G3 proxy; no observed activity" label; near-floor shares, min λ/ℓ_n and an excluded-mass bound; a conditional-G3 comparison where P1 runs (§4) |
 | Median-first selection can drop tail specialists; reserves; storage at n = 4000 is 640 MB; wall time | should-fix | Tails screened in the main stage with n = 1000 dropped (§3); reserves (§7); the quantile grid instead of full draws; an n = 4000 benchmark before setting wall times (§7) |
+
+## 11. Amendment check trace (v1.1 → v1.2; Sol, "freeze after fixes")
+
+| Sol finding | Severity | v1.2 change |
+|---|---|---|
+| The iteration stopped at the first passing arm, leaving other finalists untested; the top-up did not preserve veto exclusions | blocking | Freeze F; veto every arm in F first; recommend, pick finalists and top up only within F_v; vetoed arms are never reintroduced (§6.7 items 2–5) |
+| Only R had to converge, so a failed G could supply ratios; per-candidate extensions could expose metrics | blocking | All arms, including G and G3, are gated in all 18 designs, with all extensions decided before any metric is read; a persistent G failure makes the design unevaluable (§6.7 item 1) |
+| "Not evaluable" had no defined transition; §3 and the costs implied learned σ for all | should-fix | Fallback arms are left out of F_v automatically, pending HQ, and their veto tasks are not in the manifest; the cost row is conditional (§6.7 item 7, §7) |
+| The limits are meaningful on Beta and Mixed noise; coverage must use the returned `truth` (Beta's median shift is positive) | note | The reader uses `simulate_data`'s `truth` for every noise, as the runner already does |
