@@ -6,7 +6,7 @@
 #SBATCH --time=00:45:00
 #SBATCH --output=logs/%x_%j.out
 # E31 generator-identity and config checks (validate_cycle_checks.R). One task (E29: well under 500). Estimated cost 0.1-0.2 core-hours.
-# Needs code/E31_Engines/ and code/Extreme_Individual/source/Individual_Sampler_PMALA_Augmented.R (the pinned PMALA source, for simulate_data).
+# Needs code/E31_Engines/ and code/Extreme_Individual/source/Individual_Sampler_PMALA_Augmented.R (the pinned PMALA source file, parsed for simulate_data only; its .cpp is not needed).
 # Submit from the run folder:  sbatch validate_cycle_checks.slurm
 set -uo pipefail
 R=$(pwd)

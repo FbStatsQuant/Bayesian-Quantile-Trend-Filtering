@@ -78,10 +78,12 @@ bqtf_banded_factor <- function(D, wvec, cc) {
 .bqtf_vec <- function(m) as.numeric(as.matrix(m))
 
 # One exact draw from N(Q^-1 B, sig2 Q^-1).
-#   draw = "chol":    theta = mu + sqrt(sig2) L^-T z, z ~ N(0, I_n)  (n normals, as mvrnorm). The first call with check = TRUE
-#                     verifies that the solves used for "L" and "Lt" are the two triangular solves of the factor that the
-#                     "A" solve uses: L'^-1 L^-1 b == Q^-1 b. If this fails the semantics of the installed Matrix differ
-#                     from what is assumed; stop and use draw = "perturb".
+#   draw = "chol":    theta = mu + sqrt(sig2) x with L' x = z, z ~ N(0, I_n)  (n normals, as mvrnorm), i.e. x = L^-T z, Cov(x) = Q^-1.
+#                     The first call with check = TRUE verifies, without any permutation assumption, that the "Lt" solve returns
+#                     an x with x'Qx = z'z. That holds iff the solve inverts a factor M' of Q = M M' (for the unpermuted L'),
+#                     which is exactly what exactness needs; a permuted or otherwise different factor fails it. (The earlier
+#                     check read ch@perm, whose representation differs across Matrix versions: it was removed.)
+#                     If it fails, stop and use draw = "perturb".
 #   draw = "perturb": theta = Q^-1 (B + sqrt(sig2) (Dw' z1 + sqrt(cc) z2)), z1, z2 ~ N(0, I_n): exact too
 #                     (Dw' z1 + sqrt(cc) z2 ~ N(0, Q)); uses only the "A" solve; 2n normals. A fallback, not the default.
 bqtf_banded_draw <- function(fac, B, sig2, draw = "chol", check = FALSE) {
@@ -89,12 +91,13 @@ bqtf_banded_draw <- function(fac, B, sig2, draw = "chol", check = FALSE) {
   mu <- .bqtf_vec(Matrix::solve(ch, matrix(B, ncol = 1L)))
   if (identical(draw, "chol")) {
     z <- rnorm(n)
-    if (isTRUE(check)) {
-      if (!identical(as.integer(ch@perm), seq_len(n) - 1L)) stop("Cholesky permutation is not the identity (perm = FALSE ignored?)")
-      u <- .bqtf_vec(Matrix::solve(ch, matrix(.bqtf_vec(Matrix::solve(ch, matrix(B, ncol = 1L), system = "L")), ncol = 1L), system = "Lt"))
-      if (max(abs(u - mu)) > 1e-8 * (1 + max(abs(mu)))) stop("Matrix solve(system = 'L'/'Lt') is not the triangular pair of the factor; use draw = 'perturb'")
-    }
     x <- .bqtf_vec(Matrix::solve(ch, matrix(z, ncol = 1L), system = "Lt"))
+    if (isTRUE(check)) {
+      xQx <- sum(x * .bqtf_vec(fac$Q %*% x)); zz <- sum(z^2)
+      if (!is.finite(xQx) || abs(xQx - zz) > 1e-6 * zz)
+        stop("Matrix solve(system = 'Lt') does not invert a Cholesky factor of Q (x'Qx = ", format(xQx), " vs z'z = ", format(zz),
+             "); use draw = 'perturb'")
+    }
     mu + sqrt(sig2) * x
   } else if (identical(draw, "perturb")) {
     rough <- .bqtf_vec(Matrix::crossprod(fac$Dw, rnorm(n))) + sqrt(fac$cc) * rnorm(n)

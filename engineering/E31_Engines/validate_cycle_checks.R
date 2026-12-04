@@ -1,6 +1,6 @@
 # Static equivalence checks for the E31 engine cycle. NOT YET RUN: a check script for NOTS, run from a code snapshot
-# directory that holds E31_Engines/ (this folder) and Extreme_Individual/source/ (the pinned PMALA source, which
-# defines simulate_data). Extension of Extreme_Individual/validate_checks.R:
+# directory that holds E31_Engines/ (this folder) and Extreme_Individual/source/ (the pinned PMALA source file, from which only
+# the simulate_data definition is parsed out; its .cpp sibling is not needed). Extension of Extreme_Individual/validate_checks.R:
 # 1. simulate_extreme() (verbatim copy in common_cycle.R) reproduces simulate_data() exactly, same response and
 #    same truth, at n in {500, 1000, 2000}, the interior tau set, baselines VS and S, all three noise families
 #    (HQ 12-04: all three are in the cycle), seeds 1-3. The pinned check covered n = 500 and the extreme tau only.
@@ -11,13 +11,15 @@
 # Cost: dominated by the Mixed noise at n = 2000 (simulate_data solves n root problems per tau); a few minutes.
 options(warn = 1)
 source("E31_Engines/config_cycle.R"); source("E31_Engines/common_cycle.R"); source("E31_Engines/qtf_lp_ebic_cycle.R")
-load_defs <- function(dir, file) {
-  old <- setwd(dir); on.exit(setwd(old))
-  lines <- readLines(file, warn = FALSE); main <- grep("^# ---- Main", lines); stopifnot(length(main) == 1L)
-  env <- new.env(parent = globalenv()); eval(parse(text = lines[seq_len(main - 1L)]), envir = env)
-  list(env = env)
-}
-ind <- load_defs("Extreme_Individual/source", "Individual_Sampler_PMALA_Augmented.R")
+# The reference generator: simulate_data() is extracted from the pinned PMALA source by parsing the file (nothing is executed
+# except that one function definition), as the E-T21 harness runner does. Sourcing or evaluating the whole file is not possible
+# here: its preamble calls .script_dir() and needs prox_admm_metric.cpp next to it, which this check does not use.
+gen_src <- file.path("Extreme_Individual", "source", "Individual_Sampler_PMALA_Augmented.R")
+defs <- parse(gen_src, keep.source = FALSE)
+gen <- Filter(function(e) is.call(e) && identical(e[[1L]], quote(`<-`)) && identical(e[[2L]], quote(simulate_data)), as.list(defs))
+stopifnot(length(gen) == 1L)
+ref_env <- new.env(parent = globalenv()); eval(gen[[1L]], ref_env)
+ind <- list(env = ref_env)
 
 # 1. Generator identity.
 ns_check <- c(500L, 1000L, 2000L); taus_check <- c(0.05, 0.25, 0.50, 0.75, 0.95)

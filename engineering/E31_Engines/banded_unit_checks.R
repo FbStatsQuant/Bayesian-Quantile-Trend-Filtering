@@ -139,8 +139,10 @@ for (nm in c("BQTF.MCMC.Lap.multi.banded", "BQTF.MCMC.HS.multi.banded")) for (dr
                 error = function(e) conditionMessage(e))
   ok <- is.list(r) && identical(dim(r$theta), c(30L, 60L)) && all(is.finite(r$theta)) && length(r$sigma2) == 30L && all(r$sigma2 > 0) &&
     length(r$w_floor) == 30L && all(is.finite(r$w_floor))
-  plain <- tryCatch(B[[nm]](X = 1:60, Y = y60, TForder = 2, pp = 0.3, mc = 5L), error = function(e) conditionMessage(e))
-  check(ok && is.matrix(plain) && identical(dim(plain), c(5L, 60L)), sprintf("smoke %s draw=%s aux_shape=%g", nm, dr, ash), if (!ok) as.character(r)[1] else "")
+  plain <- tryCatch(B[[nm]](X = 1:60, Y = y60, TForder = 2, pp = 0.3, mc = 5L, draw = dr, aux_shape = ash), error = function(e) conditionMessage(e))
+  why <- c(if (!ok) paste("extras call:", if (is.character(r)) r[1] else "returned a list that failed the shape/finite/positivity tests"),
+           if (!(is.matrix(plain) && identical(dim(plain), c(5L, 60L)))) paste("plain call:", if (is.character(plain)) plain[1] else "not a 5 x 60 matrix"))
+  check(ok && is.matrix(plain) && identical(dim(plain), c(5L, 60L)), sprintf("smoke %s draw=%s aux_shape=%g", nm, dr, ash), paste(why, collapse = " | "))
 }
 
 cat("=== (iv) timing, informational (seconds per sweep, setup subtracted) ===\n")
