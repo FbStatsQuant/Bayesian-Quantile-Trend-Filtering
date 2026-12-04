@@ -1,4 +1,4 @@
-# E31 prior-selection experiment: design (DRAFT v1, after the Sol review)
+# E31 prior-selection experiment: design (v1.1: v1 plus HQ's non-Gaussian veto amendment; §6 to be frozen after Sol's check)
 
 **Author and date:** ED head, 2026-12-04.
 
@@ -19,7 +19,10 @@ Pick the "running horse" among the λ priors P1–P6, using G as the comparator.
 - calibration (pointwise coverage and the mean credible-interval width, MCIW);
 - convergence and cost.
 
-**Scope:** the paper's Gaussian interior designs (VS and S, with Normal noise s(u)). The selection applies only to this scope, and RESULT.md says so. "No acceptable winner" is an allowed outcome.
+**Scope:**
+- **Ranking:** the paper's Gaussian interior designs (VS and S, with Normal noise s(u)).
+- **Veto (§6.7):** Beta and mixed-normal noise at τ = 0.5, n = 2000, on VS and S (HQ, 12-04). These designs are not ranked. They can only veto an arm that the Gaussian designs would recommend.
+- RESULT.md states this scope. "No acceptable winner" is an allowed outcome.
 
 ## 2. Arms (σ learned, IG(0.1, 0.1), for every arm)
 
@@ -48,6 +51,9 @@ Pick the "running horse" among the λ priors P1–P6, using G as the comparator.
 |---|---|---|
 | Median | τ = 0.5 × n ∈ {500, 2000, 4000} × {VS, S} | 6 |
 | Tails | τ ∈ {0.05, 0.25} × n ∈ {500, 2000} × {VS, S} | 8 |
+| Veto (not ranked; §6.7) | noise ∈ {Beta, Mixed} × τ = 0.5 × n = 2000 × {VS, S} | 4 |
+
+The 14 Normal-noise designs are the ranking designs. The 4 veto designs use the paper's generator `simulate_data` with noise ids "Beta" (Beta(1, 11 − 10u)) and "Mixed", and the same seeds, chains and sweeps. σ is learned in every arm.
 
 - **Data seeds:** 8 per design (101–108), fresh and paired across arms.
 - **Why n = 1000 is out:** it is dropped in favour of the tail block, on Sol's advice. Dropping it saves about 75 core-h.
@@ -147,6 +153,17 @@ RESULT.md reports two separate things:
 
 The second is called conclusive only where its intervals separate.
 
+### 6.7 Non-Gaussian veto (HQ, 12-04)
+
+The 4 veto designs (§3) do not enter the triple, the Pareto front or any MSE ranking. They are used only as follows:
+1. Let R be the arm that §6.4 recommends on the 14 ranking designs.
+2. **Veto test:** R must be complete and converged (§6.1) and meet the harm limits (a)–(c) of §6.2 against G in each of the 4 veto designs. The extension rule of §6.1 applies, decided on gate status only.
+3. **On a veto:** if R fails the veto test in any veto design, R is removed. §6.4 is then rerun on the remaining front arms (A* recomputed), and the veto test is applied again to the new R. This repeats until an arm passes or the front is exhausted.
+4. **If the front is exhausted,** the outcome is "no acceptable winner on the full scope". The Gaussian-only recommendation and the veto failures are reported side by side.
+5. **Fallback arms:** an arm running the fixed-σ fallback (§2) cannot be fitted on the veto designs, because the oracle σ formula is Gaussian only. Its veto test is "not evaluable", and it cannot be recommended without an HQ ruling.
+6. **Reporting:** every veto, with the design and the limit that triggered it, is reported in RESULT.md.
+7. **Order with §6.5:** the veto runs before the §6.5 finalists are formed, so finalists come only from arms that pass the veto test. The top-up seeds apply to the ranking designs only. The veto designs stay at 8 seeds.
+
 ## 7. Cost and batches (E29: at most 500 tasks per batch, one BQTF batch in flight)
 
 **Runtime per chain** for 30,000 sweeps, measured in the smoke:
@@ -158,10 +175,13 @@ The second is called conclusive only where its intervals separate.
 |---|---|---|---|---|
 | Median | 6 × (G, P2–P6) + 3 × G3 = 39 | 1,248 | 507 | 3 |
 | Tails | 8 × (G, P2–P6) + 4 × G3 = 52 | 1,664 | 365 | 4 |
+| Veto | 4 × (G, P2–P6) + 2 × G3 = 26 | 832 | about 300 | 2 |
 | P1 | about 2–4 units (mostly n = 4000) | about 64–128 | about 50–100 | 1 |
 | Reserve | gate reruns at 2× sweeps, plus the §6.5 top-up | — | about 15% plus up to 250 | as needed |
 
-- **Batch order:** the tails at n = 500, then n = 2000, then the median block, with n = 4000 last. No batch exceeds 500 tasks.
+**Total:** about 1,170 core-h, plus the reserve. HQ set no core-hour cap; Saturday's wall time is what binds.
+
+- **Batch order:** the tails at n = 500, then the tails at n = 2000, then the veto block, then the median block at n = 500 and n = 2000, then the n = 4000 benchmark, then n = 4000 last. No batch exceeds 500 tasks.
 - **Benchmark before n = 4000:** before the n = 4000 batch, one full n = 4000 task of each of G and P6 runs as a benchmark (2 tasks, about 2 core-h). The n = 4000 wall-time request is set from that benchmark ×1.5.
 - **Wall time:** about 0.5–1 h per batch of 500 if Slurm runs it fully in parallel.
 
@@ -169,11 +189,12 @@ The second is called conclusive only where its intervals separate.
 
 **Coordination:** SMC is off NOTS today (E28a). Each batch uses at most 500 of the 600 cap.
 
-## 8. Open items for HQ
+## 8. HQ rulings (12-04, P7b)
 
-1. Approve the single-stage design with the tails included and n = 1000 dropped (about 870 core-h plus reserve), or keep v0's median-first design (about 580 core-h plus up to 250).
-2. Freeze §6 as written.
-3. P5 and P6: learned σ, or the fixed-σ fallback, as E32 decides.
+1. **Single stage: APPROVED.** n = 4000 runs last, with its benchmark first. There is no core-hour cap.
+2. **Freeze §6 as written, plus the non-Gaussian veto block (§3, §6.7).** Sol checks the amendment, then §6 is frozen.
+3. **Seeds:** 8.
+4. **Still open:** P5 and P6 run with learned σ or the fixed-σ fallback, as E32 decides.
 
 ## 9. Plumbing needed before the run (decision-free)
 
@@ -192,6 +213,7 @@ All of this is parse-checked on the PC, then gets one small dry-read on NOTS.
   - the P1 proxy rows with their checks;
   - the §6 admissibility, the triple, the Pareto front and the recommendation.
 - `make_manifest.sh`: the per-batch manifests (≤ 500 rows each), the benchmark manifest, and the P1 manifest built from G3's shares.
+- **Keys:** the reader keys cells by noise as well (veto designs), and `cellcode` stays noise-free, so chain seeds are paired across noises too; that is harmless, since the data differ.
 
 ## 10. Sol review trace (v0 → v1)
 
