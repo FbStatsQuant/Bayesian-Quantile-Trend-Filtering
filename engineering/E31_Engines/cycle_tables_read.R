@@ -33,7 +33,7 @@ labels_noise <- c(Beta = "Beta", Mixed = "Mixed normal", Normal = "Gaussian")   
 labels_signal <- c(VS = "the varying-smoothness (VS) signal", S = "the smooth (S) signal")
 stopifnot(all(grid$method %in% names(labels_method)), all(grid$noise %in% names(labels_noise)), all(grid$baseline %in% names(labels_signal)))
 
-y_ref <- list(); tr_ref <- list(); rows <- vector("list", nrow(grid)); fail <- character(nrow(grid))
+y_ref <- list(); tr_ref <- list(); fz_ref <- list(); rows <- vector("list", nrow(grid)); fail <- character(nrow(grid))
 for (i in seq_len(nrow(grid))) {
   row <- grid[i, , drop = FALSE]
   rows[[i]] <- tryCatch({
@@ -46,11 +46,14 @@ for (i in seq_len(nrow(grid))) {
     dkey <- paste(row$baseline, row$noise, row$n, row$seed, sep = "|"); tkey <- paste(dkey, row$tau, sep = "|")
     if (is.null(y_ref[[dkey]])) y_ref[[dkey]] <- x$y else stopifnot("y differs from another method's on this replication" = identical(y_ref[[dkey]], x$y))
     if (is.null(tr_ref[[tkey]])) tr_ref[[tkey]] <- x$truth else stopifnot("truth differs from another method's" = identical(tr_ref[[tkey]], x$truth))
+    stopifnot("task's data_freeze mode differs from the config" = identical(x$data_freeze$mode, cfg$data_freeze))   # HQ O17 (8a19a66)
+    if (identical(cfg$data_freeze, "required")) { fkey <- paste(row$baseline, row$noise, row$n, sep = "|")   # one frozen file per cell, every method and run root
+      if (is.null(fz_ref[[fkey]])) fz_ref[[fkey]] <- x$data_freeze$sha256 else stopifnot("frozen-data sha256 differs from another task's" = identical(fz_ref[[fkey]], x$data_freeze$sha256)) }
     mse <- mad <- ciw <- cov <- NA_real_
     if (!disc) {
       stopifnot(all(is.finite(x$est)))
       e <- x$est - x$truth; mse <- mean(e^2); mad <- mean(abs(e))
-      stopifnot(isTRUE(all.equal(mse, unname(x$MSE[1]), tolerance = 1e-12)))
+      stopifnot(isTRUE(all.equal(mse, unname(x$MSE[1]), tolerance = 1e-12)), isTRUE(all.equal(mad, unname(x$MAD[1]), tolerance = 1e-12)))
       if (!is.null(x$lo)) {
         cov <- mean(x$truth >= x$lo & x$truth <= x$hi); ciw <- mean(x$hi - x$lo)
         stopifnot(isTRUE(all.equal(cov, unname(x$coverage[1]), tolerance = 1e-12)), isTRUE(all.equal(ciw, unname(x$MCIW[1]), tolerance = 1e-12)))
