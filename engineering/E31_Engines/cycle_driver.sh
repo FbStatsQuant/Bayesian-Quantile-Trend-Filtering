@@ -3,7 +3,7 @@
 # holds code/ and tasks/). Needs the batch directory made by make_cycle_batches.sh (committed for banded: cycle_batches/banded/).
 #   cycle_driver.sh BATCHDIR list            the batches in order with the number of completed tasks (SUCCESS markers) in the run folder
 #   cycle_driver.sh BATCHDIR status          the same, for every batch, and which is next
-#   cycle_driver.sh BATCHDIR next [--force]  submit the next batch if (a) no e31_onz job of this user is queued or running and
+#   cycle_driver.sh BATCHDIR next [--force]  submit the next batch if (a) no job of this user at all is queued or running and
 #                                            (b) every earlier batch has all 500 tasks complete (--force skips (b) only)
 # State: ./cycle_submitted.tsv (order, job id, UTC time). Nothing is resubmitted automatically; a failed or incomplete batch is retried
 # with cycle_retry.slurm from the indices that cycle_onizuka_read.R writes (retry_indices.txt).
@@ -29,8 +29,8 @@ case $cmd in
   list|status) show;;
   next)
     if grep -q SET_FROM_PILOT "$tsv"; then echo "refuse: time limits not set in $tsv (set them in make_cycle_batches.sh from the pilot and regenerate)" >&2; exit 5; fi
-    inflight=$(squeue -h -u "$USER" -o %j 2>/dev/null | grep -c '^e31_onz' || true)
-    [ "$inflight" -eq 0 ] || { echo "refuse: $inflight e31_onz job(s) still queued or running (one batch in flight at a time)" >&2; exit 2; }
+    inflight=$(squeue -h -u "$USER" -o %j 2>/dev/null | grep -c . || true)   # ANY job of this user (Onizuka, ADMM, E30 joint, selection): one in flight
+    [ "$inflight" -eq 0 ] || { echo "refuse: $inflight job(s) of $USER still queued or running (one batch in flight at a time, across projects)" >&2; exit 2; }
     prev_ok=1; nxt=""
     while IFS=$'\t' read -r order name m b nz n first last tasks time mem file impl; do
       d=$(done_count "$m" "$b" "$nz" "$n")
