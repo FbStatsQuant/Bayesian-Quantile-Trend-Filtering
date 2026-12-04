@@ -23,7 +23,7 @@ fval <- function(v) if (is.null(v)) NA_real_ else as.numeric(v)[1]
 y_ref <- list(); tr_ref <- list(); rows <- vector("list", nrow(grid)); fail <- character(nrow(grid))
 for (i in seq_len(nrow(grid))) {
   row <- grid[i, , drop = FALSE]
-  rows[[i]] <- tryCatch({
+  rows[i] <- list(tryCatch({   # rows[i] <- list(NULL) keeps the slot; rows[[i]] <- NULL would delete it
     x <- read_task_result(task_root_of(run_root, row))
     stopifnot(isTRUE(all.equal(x$task, row, check.attributes = FALSE)), identical(x$config, cfg), !isTRUE(x$discarded), nrow(x$est) == row$n, all(is.finite(x$est)), !is.null(x$lo))
     mse <- mean((x$est - x$truth)^2); stopifnot(isTRUE(all.equal(unname(mse), unname(x$MSE), tolerance = 1e-12)))
@@ -38,7 +38,7 @@ for (i in seq_len(nrow(grid))) {
       seconds = x$seconds, s_per_sweep = x$seconds / cfg$mcmc_iter, w2_floor_mean = fval(d$w_floor_mean), w2_floor_max = fval(d$w_floor_max),
       w2_ceil_mean = fval(d$w_ceil_mean), tau2_floor = fval(d$tau2_floor_share), tau2_ceil = fval(d$tau2_ceil_share),
       impl = as.character(d$impl), x_mode = as.character(d$X), aux_shape = fval(d$aux_shape), stringsAsFactors = FALSE)
-  }, error = function(e) { fail[i] <<- conditionMessage(e); NULL })
+  }, error = function(e) { fail[i] <<- conditionMessage(e); NULL }))
   if (i %% 1000L == 0L) cat("READ", i, "of", nrow(grid), utc(), "\n")
 }
 ok <- !vapply(rows, is.null, logical(1)); per <- do.call(rbind, rows[ok])

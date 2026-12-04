@@ -36,7 +36,7 @@ stopifnot(all(grid$method %in% names(labels_method)), all(grid$noise %in% names(
 y_ref <- list(); tr_ref <- list(); fz_ref <- list(); rows <- vector("list", nrow(grid)); fail <- character(nrow(grid))
 for (i in seq_len(nrow(grid))) {
   row <- grid[i, , drop = FALSE]
-  rows[[i]] <- tryCatch({
+  rows[i] <- list(tryCatch({   # rows[i] <- list(NULL) keeps the slot; rows[[i]] <- NULL would delete it
     tr <- vapply(roots, function(r) task_root_of(r, row), character(1))
     hit <- which(file.exists(file.path(tr, "SUCCESS")))
     if (!length(hit)) stop("missing SUCCESS marker in every run root")
@@ -62,7 +62,7 @@ for (i in seq_len(nrow(grid))) {
     data.frame(index = row$index, method = row$method, baseline = row$baseline, noise = row$noise, n = row$n, tau = row$tau, seed = row$seed,
                root = hit[1], status = if (disc) "discarded" else "ok", MSE = mse, MAD = mad, MCIW = ciw, coverage = cov,
                has_ci = !is.null(x$lo), seconds = x$seconds, stringsAsFactors = FALSE)
-  }, error = function(e) { fail[i] <<- conditionMessage(e); NULL })
+  }, error = function(e) { fail[i] <<- conditionMessage(e); NULL }))
   if (i %% 1000L == 0L) cat("READ", i, "of", nrow(grid), utc(), "\n")
 }
 ok <- !vapply(rows, is.null, logical(1)); per <- do.call(rbind, rows[ok])
