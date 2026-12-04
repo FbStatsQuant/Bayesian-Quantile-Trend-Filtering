@@ -88,6 +88,28 @@ argument would error), `order = 2L`, and the H01 kernel (asserted by the runner)
 **Open gates (evidence, not gaps):** FG-1 (test 15, test 11, repro on the merged file: this job), FG-2 (H01 check: the ED head's), FG-6
 (TD statement-level sign-off for rp: TD paused), FS-06 (below).
 
+**B-2 update (HQ like-for-like ruling, 12-04; ED 5632718, 9d49428):** every hard-floor arm (G, P1–P4, so P3 and P4) now also runs at
+σ fixed at the same oracle value, and the reader keeps the σ modes apart. So P6 has like-for-like comparators at fixed σ; B-2's comparability
+note is resolved. P3 and P4 at σ fixed are inside Theorem I as stated (fixed σ₀), with no σ gap at all.
+
+### P6 cannot run with σ learned
+
+- **Code.** The merged sampler refuses it: under `hyper = "rp"`, `stopifnot(…, !is.null(sigma_fixed), …)` (`_h.R`, the RP constants block).
+  A manifest row with `prior = P6, sigma_mode = learned` stops with an error, which the runner records as a failed task.
+- **Theory.** Theorem II (the soft-floor theorem) is at fixed σ₀. There is no learned-σ version for a soft floor. HQ has **not** accepted
+  learned σ under P6 as a type-1 gap (unlike B-1 for the hard floors, where cor:A1L supports it). PHASE_A_FINAL l.689 records only an
+  unsketched, OPEN expectation that a learned-scale soft floor needs sub-floor mass of order e^{−(1+η) n log n}. P6's exact mass is
+  e^{−(log 2) n log(en) + O(log n)}, with log 2 < 1, so P6 would not meet that rate if it were the requirement. This decides nothing, but it is
+  a warning sign.
+- **What lifting it would take** (in order of what decides it):
+  1. *Theory.* Either a proved learned-σ soft-floor result (a Theorem II analogue of cor:A1L, stating the sub-knee mass P6 needs when σ
+     is learned), or, failing that, acceptance as a **type-2** gap under T25(3): the Fable adviser, the Astra adviser, HQ and Felipe. TD is
+     paused, and T27 puts the learned-σ work (B2) on hold, so neither route is quick.
+  2. *Code* (small, once 1 allows it). Drop `!is.null(sigma_fixed)` from the rp `stopifnot`. Under `prior_scale = "none"`, λ's conditional
+     does not involve σ, and Block 4 (σ | θ, z) does not involve λ's prior, so no kernel line changes. The knee stays 2ℓ_n on raw λ.
+  3. *Test.* A test 15 (d)/15B variant with σ ~ IG(a_σ, b_σ) learned, against an exact accept–reject reference that includes σ (as test
+     14(c) did for P3), with WRONG controls. Then the repro check, and a new harness table entry (or the manifest override).
+
 ## 4. Readout caveat for P6 (FS-06), advisory for the harness reader
 
 Under α = 1 the posterior of λ keeps the prior's λ^{−2} tail: E[λ | y] = ∞. `harness_read.R` reports `rhat_lambda` and `ess_lambda` on raw λ

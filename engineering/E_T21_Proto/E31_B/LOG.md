@@ -24,3 +24,9 @@ Lead B, Opus 5.5 on Claude Third (OWNER_RULES E31). Reports to the ED head. Harn
   - FG-5 / RP-2: every WRONG control asserted; the knee is chosen from a fixed grid so the controls have power, asserted by `stopifnot`.
     One control (M1 Jacobian with all moves on) is printed as REPORTED, not gated, with its reason.
 - `b_check.slurm`: one array of 6 tasks (repro, test 11, 14, 15, 15B-A, 15B-B), ≈ 1.5 core-h. `STAGING.md`: what to copy and the md5s.
+
+## 2026-12-04: ED design update (HQ like-for-like ruling; 5632718, 9d49428)
+
+- P3 and P4 now also run at the oracle fixed σ. B-2's comparability note is resolved.
+- P6 with σ learned: refused by the sampler, and not accepted by HQ as a type-1 gap. What it would take to lift that: `MERGE_CHECK.md` §3,
+  "P6 cannot run with σ learned". In short: theory or a type-2 approval first, then a one-line code change and a σ-learned exactness test.
