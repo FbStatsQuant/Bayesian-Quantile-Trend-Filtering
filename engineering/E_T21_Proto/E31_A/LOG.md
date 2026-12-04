@@ -230,3 +230,24 @@ Run on the harness sampler efff9055… (a745240 + S4 patch 563a700) and the H01 
 **Verdict:** FS-03 exactness test PASSED in the actual configuration: `hyper "fixed"`, a0 at P5's n = 500 and n = 2000 magnitudes, σ fixed, M1, line draws with the line rule, ASIS, data start, δ frozen, cycled projectors (D). This discharges the condition of HQ PLAN_FINAL §4c (FS-03) for P5 (Gg). Type-1 gap A-3 is now accepted, not conditional.
 
 **Scope note** (from the Sol review, S2): this is a toy-n test. M1's exactness does not depend on n, σ₀ or b0, and the production-size no-shift check (P5 with rough "none" against P5 + M1) is in the smoke (ED 8636173).
+
+## 2026-12-04: E32 (Felipe: P5 may learn σ, type 1): FS-03s σ-learned exactness test written (fs03s_test.R + fs03s.slurm, 10 tasks); NOT submitted
+
+- **Configuration:** P5's actual configuration with σ LEARNED, i.e. Block 4, IG, `sigma_fixed = NULL`, on the harness sampler at 6dffccb (sha256 0f6cc26d…, pinned). It reuses FS-03 v2.2: regimes A–D, accept–reject at 2% acceptance, shared calibration and seeds.
+- **The σ prior in the test is IG(5, 1.25), not the production IG(0.1, 0.1).** In the toy (n = 10/24, θ with n free coordinates) the data barely identify σ, so under IG(0.1, 0.1) the posterior of σ is essentially that prior: median about 170, E σ infinite, and every moment check void. This follows tests 10(g), 11(c), 14(c) and H03, which used IG(5, 2). Block 4 is the same code for any (a_σ, b_σ).
+- **Reference:** σ from its prior, θ = y − ALD(σ) noise, λ ~ Gamma(a0 + m, b0), accepted w.p. e^{−λU}. This gives exact iid draws (θ, λ, σ). The Rao–Blackwell E σ is printed as a check.
+- **Checks:**
+  - one-step M1 on exact states (now at each state's σ);
+  - one-step **Block 4** on exact states (σ′ given θ and z);
+  - the chain against the reference (θ, λ, U, σ mean and sd);
+  - the PITs of λ given θ and **σ given θ ~ IG(AS + n, BS + R(θ))** on the end-of-sweep states.
+- **WRONG controls:**
+  - **"qjac"** (A, D): the M1 Jacobian error.
+  - **"sigma_ps"** (A, B): the σ–λ coupling error. Block 4 draws σ with the Park–Casella coupling (rate + λ‖Dθ‖₁, shape + m) while the λ prior stays on raw λ, i.e. a prior-scale mismatch between the blocks.
+  - The brief's examples ("σ update ignoring λ", "λ_eff from the previous sweep") are not errors under prior scale "none": the correct σ update does not involve λ, and λ_eff = λ is the current state at each sweep's start. The scale mismatch is the live coupling error.
+- **Gates (pre-registered in the header):**
+  - correct: every one-step, chain and PIT z < 4, plus the checks;
+  - qjac: one-step M1 z > 8;
+  - sigma_ps: one-step Block 4 z > 8;
+  - chain power reported.
+- **Estimate:** about 0.4 core-h (v2.2 took 0.33 core-h; Block 4 adds little); wall limit 2:30.
