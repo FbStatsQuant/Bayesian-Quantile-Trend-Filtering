@@ -51,9 +51,13 @@ test_rp_b <- function(part = c("A", "B")) {
       list(draws = cbind(TH, log(lam), as.numeric(lam < rho)),
            logacc = -rowSums(rho_tau(rep(yy[nS], each = N) - TH[, nS, drop = FALSE], tt)) / sg) } }
   hold_draw <- function(m, U, rho, an, alpha, wrong = "none") get("lambda", envir = parent.frame(), inherits = FALSE)   # Block 3 = identity
+  rough_orig <- get("rough_step", envir = genv); m1_cnt <- new.env()
+  rough_count <- function(...) { r <- rough_orig(...); m1_cnt$calls <- m1_cnt$calls + 1L; m1_cnt$moved <- m1_cnt$moved + (r$s != 0); r }
 
   fit_rp <- function(fx, rho, asis, rough, wrong = "none", rough_wrong = "none", asis_only = FALSE, Mg = 200000L, seed = 171L) {
     if (asis_only) { assign("rp_lambda_draw", hold_draw, envir = genv); on.exit(assign("rp_lambda_draw", rp_draw_orig, envir = genv), add = TRUE) }
+    if (rough == "m1") { m1_cnt$calls <- 0L; m1_cnt$moved <- 0L                 # (Sol 5) count M1 calls and moves; behaviour and RNG unchanged
+      assign("rough_step", rough_count, envir = genv); on.exit(assign("rough_step", rough_orig, envir = genv), add = TRUE) }
     nn <- length(fx$y); set.seed(seed)
     gibbs_pmala_aug(fx$y, fx$tau, order = fx$ord, a0 = 1, b0 = 1, a_sigma = .1, b_sigma = .1, gibbs_iter = Mg, gibbs_burn = fx$burn,
       delta_init = delta_init, lambda_init = NULL, adapt_target = adapt_target, adapt_gain = adapt_gain, adapt_kappa = adapt_kappa,
@@ -70,29 +74,32 @@ test_rp_b <- function(part = c("A", "B")) {
   } else {
     set.seed(162); fx <- list(y = 2 * (seq_len(8) / 8)^2 + rnorm(8, 0, 0.3), ord = 2L, S = c(1L, 4L, 8L), tau = 0.3, sg = 0.6, burn = 10000L,
                               iters = admm_iter, warm = 200L, asis_q = "fixed", line_q = 4L, prod = TRUE)
-    qg <- asis_q_grid(8L, 2L, "fixed"); stopifnot(identical(qg, 4L))             # the B-spline projector (q = 4 > k + 1), not the polynomial one
+    qg <- asis_q_grid(8L, 2L, "fixed"); stopifnot(length(qg) == 1L, qg == 4)   # (Sol 2: the grid is a double)           # the B-spline projector (q = 4 > k + 1), not the polynomial one
   }
   nn <- length(fx$y); mm <- nn - fx$ord - 1L; al <- 1; an <- rp_ramp(nn)
   cat(sprintf("== test 15B part %s (E31 Lead B): hyper \"rp\" at alpha = 1, sigma fixed %.2f, n = %d, k = %d, tau %.2f, a_n = %.4f | asis_q %s, line_q %d (rule c = 1.1), adapt %s, warm %d | exact accept-reject reference ==\n",
               part, fx$sg, nn, fx$ord, fx$tau, an, fx$asis_q, fx$line_q, fx$prod, fx$warm))
 
   # knee: a fixed grid around the Pareto-only posterior scale (m - alpha) / ||D y||_1; keep the knees where the rho-free weight factor
-  # exp((a_n + alpha) log rho) is at least e^3 away from 1 (power of the "weights" control) and P(lambda < rho) is in [0.1, 0.6] (power of
+  # exp((a_n + alpha) log rho) is at least e^3 away from 1 (power of the "weights" control) and P(lambda < rho) is in [0.005, 0.95] (power of
   # the "k+ only" control, and both kernels active); take the one with P(lambda < rho) nearest 0.3. A fixture without power stops the test.
-  lam0 <- (mm - al) / sum(abs(diff(fx$y, differences = fx$ord + 1L))); cands <- lam0 * 2^(-3:3)
+  # (Sol 1, 12-04: the first grid 2^(-3:3) with P in [0.1, 0.6] had no admissible knee. Power is set by the separation instead: "k+ only"
+  # puts zero mass below the knee, so with N ~ 2e5 retained draws its z is about sqrt(P N), > 30 already at P = 0.005; "weights" moves the
+  # branch odds by e^(+-3) or more. The grid is extended upward, where the ramp holds more of the mass.)
+  lam0 <- (mm - al) / sum(abs(diff(fx$y, differences = fx$ord + 1L))); cands <- lam0 * 2^(-3:8)
   cal <- t(vapply(cands, function(rh) { set.seed(163)
     r <- tryCatch(ar_ref(gen_rp(fx$y, fx$ord, fx$S, fx$sg, fx$tau, rh, an, al), need = 20000L, batch = 200000L, max_prop = 2e8), error = function(e) NULL)
     if (is.null(r)) c(rh, NA, NA) else c(rh, r$m[nn + 2L], r$acc) }, numeric(3)))
   for (i in seq_len(nrow(cal))) cat(sprintf("   knee candidate rho = %.5g | (a_n + alpha) log rho = %6.2f | pilot P(lambda < rho) = %.4f | acceptance %.4g\n",
                                             cal[i, 1], (an + al) * log(cal[i, 1]), cal[i, 2], cal[i, 3]))
-  ok <- which(abs((an + al) * log(cal[, 1])) >= 3 & !is.na(cal[, 2]) & cal[, 2] >= 0.1 & cal[, 2] <= 0.6)
+  ok <- which(abs((an + al) * log(cal[, 1])) >= 3 & !is.na(cal[, 2]) & cal[, 2] >= 0.005 & cal[, 2] <= 0.95)
   if (!length(ok)) stop("test 15B: no knee candidate gives the WRONG controls power (FG-5: no silent skip)")
   rho <- cal[ok[which.min(abs(cal[ok, 2] - 0.3))], 1]
   set.seed(164); ref <- ar_ref(gen_rp(fx$y, fx$ord, fx$S, fx$sg, fx$tau, rho, an, al), need = if (part == "A") 400000L else 200000L)
   pb <- ref$m[nn + 2L]; fac <- (an + al) * log(rho)
   cat(sprintf("   knee rho = %.6g (kappa %.6g) | rho-free weight factor exp(%.2f) | reference: %d iid draws, acceptance %.4g | E log lambda %.5f (se %.5f) | P(lambda < rho) %.5f (se %.5f)\n",
               rho, rho / (2 * nn^(fx$ord + 0.5)), fac, ref$N, ref$acc, ref$m[nn + 1L], ref$se_m[nn + 1L], pb, ref$se_m[nn + 2L]))
-  stopifnot(abs(fac) >= 3, pb >= 0.05, pb <= 0.95)                               # FG-5: the WRONG controls below are powered, asserted
+  stopifnot(abs(fac) >= 3, pb >= 0.005, pb <= 0.95)                             # FG-5: the WRONG controls below are powered, asserted
 
   # hook self-check: with ASIS off and Block 3 held, lambda never moves; the original draw is restored afterwards
   fh <- fit_rp(fx, rho, asis = FALSE, rough = "none", asis_only = TRUE, Mg = fx$burn + 50L)
@@ -115,7 +122,10 @@ test_rp_b <- function(part = c("A", "B")) {
   res <- character()
   for (k in seq_along(runs)) { cs <- runs[[k]]
     fit <- fit_rp(fx, rho, cs$asis, cs$rough, cs$wrong %||% "none", cs$rough_wrong %||% "none", isTRUE(cs$asis_only), seed = 170L + k)
-    stopifnot(fit$hyper == "rp", isTRUE(all.equal(fit$rp$rho, rho)), fit$rp$alpha == 1, isTRUE(all.equal(fit$rp$a_n, an)), all(fit$sigma == fx$sg))
+    stopifnot(fit$hyper == "rp", isTRUE(all.equal(fit$rp$rho, rho)), fit$rp$alpha == 1, isTRUE(all.equal(fit$rp$a_n, an)), all(fit$sigma == fx$sg),
+              identical(get("rough_step", envir = genv), rough_orig), identical(get("rp_lambda_draw", envir = genv), rp_draw_orig))
+    if (cs$rough == "m1") { stopifnot(m1_cnt$calls == 200000L - fx$warm, m1_cnt$moved > 0L)   # M1 ran every post-warm sweep and moved theta
+      cat(sprintf("   (%s%d) M1 executed in %d sweeps, moved theta in %d\n", part, k, m1_cnt$calls, m1_cnt$moved)) }
     post <- seq.int(fx$burn + 1L, length(fit$lambda)); L <- fit$lambda[post]
     z <- c(zsf(fit$theta, sub_ref(ref, seq_len(nn))), loglam = zsc(log(L), c(ref$m[nn + 1L], ref$se_m[nn + 1L])),
            below = zsb(as.numeric(L < rho), c(pb, ref$se_m[nn + 2L])))

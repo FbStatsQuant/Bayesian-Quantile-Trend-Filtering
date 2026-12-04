@@ -30,3 +30,19 @@ Lead B, Opus 5.5 on Claude Third (OWNER_RULES E31). Reports to the ED head. Harn
 - P3 and P4 now also run at the oracle fixed σ. B-2's comparability note is resolved.
 - P6 with σ learned: refused by the sampler, and not accepted by HQ as a type-1 gap. What it would take to lift that: `MERGE_CHECK.md` §3,
   "P6 cannot run with σ learned". In short: theory or a type-2 approval first, then a one-line code change and a σ-learned exactness test.
+
+## 2026-12-04: Sol readiness review (codex gpt-6.2-sol, high; read only; scope: the 4 merge hunks, the P6 kernel, Lead B's scripts)
+
+Verdicts: (1) merge **clean** (all 4 conflicts reproduced; only other edit `order = 2L`; p4ell/p4lp order, return list and RNG paths
+preserved). (2) P6 kernel **correct for the runtime configuration** (branch masses, truncated draws, ASIS term log g(e^η) + η).
+(3) test 15B **blocked** (findings 1, 2); accept–reject target exact; hook valid; gated statistics finite-variance; repro meaningful.
+
+| # | Sol finding | Severity | Decision |
+|---|---|---|---|
+| 1 | 15B knee calibration: no candidate reaches P(λ < ϱ) ≥ 0.1 (Sol replay: best 0.091 in A, ~0.037 in B), so the test stops | BLOCKER | **Fixed.** Grid extended to λ₀·2^(−3:8); admissible P ∈ [0.005, 0.95], power argued from the separation (k₊-only: z ≈ √(P N) > 30 at P = 0.005; weights: odds × e^{±3}); final assert P ≥ 0.005 |
+| 2 | `identical(asis_q_grid(8, 2, "fixed"), 4L)` is FALSE (the grid is a double) | BLOCKER | **Fixed:** `length(qg) == 1L, qg == 4` |
+| 3 | Harness sampler `rp_tail_Z` / `rp_plus_scalar` (scalar k₊ branch, m ≤ α only) can underflow and drop the k₊ mass at extreme α (e.g. α = 10997, Uϱ = 1e-30) | MAJOR (in the harness file) | **Not a deployment issue; routed to the ED head.** The branch needs m ≤ α; at α = 1 and n ≥ 500, m ≥ 497, so it is unreachable in every E31 configuration. Type 1 numerical (FS-05/SF-11 class). Fix (rescale by the local decay, fail on a zero normaliser) before any use with α ≥ m |
+| 4 | RP start guard stops on data that are exactly a degree-k polynomial (posterior still proper) | MAJOR (in the harness file) | **Accepted as a known limitation; routed to the ED head.** Same behaviour as P4's F8 guard; simulated and real data are never exactly polynomial. Type 1 |
+| 5 | M1 could be silently bypassed and the correct runs still pass | MINOR | **Fixed:** test-local counting wrapper on `rough_step` (behaviour and RNG unchanged, restored on exit); every M1 run asserts M1 ran in all post-warm sweeps and moved θ at least once |
+| 6 | `b_tests.R` with an empty selector prints PASSED | MINOR | **Fixed:** `length(tests) > 0L` |
+| – | Test 15 (in the sampler) still skips some WRONG assertions conditionally | (note) | Kept as is (shared file). Its log prints the ϱ-free factor per case; Lead B will list every skipped control when reading (FG-1). 15B gates its own controls hard |

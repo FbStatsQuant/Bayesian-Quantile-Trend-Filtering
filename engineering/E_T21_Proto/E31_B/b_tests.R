@@ -6,7 +6,7 @@
 # Usage:  Rscript --vanilla b_tests.R CODE TESTS     (CODE = the harness run snapshot's code/ folder; TESTS = comma list of the names above)
 args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) == 2L)
 code <- normalizePath(args[1], mustWork = TRUE); tests <- strsplit(args[2], ",", fixed = TRUE)[[1]]
-stopifnot(all(tests %in% c("test_floor", "test_p3", "test_rp", "test_rp_b_A", "test_rp_b_B")))
+stopifnot(length(tests) > 0L, all(tests %in%c("test_floor", "test_p3", "test_rp", "test_rp_b_A", "test_rp_b_B")))
 here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))))
 sdir <- file.path(code, "method", "individual"); f_smp <- file.path(sdir, "Individual_Sampler_PMALA_Augmented_h.R"); f_cpp <- file.path(sdir, "prox_admm_metric.cpp")
 lines <- readLines(f_smp)
