@@ -1,0 +1,14 @@
+[2026-12-04T14:22:26-06:00] host=bb2u16c1 job=3082481_1
+old md5 e69388fe725e4865a8fb778a1645276b (expected e69388fe725e4865a8fb778a1645276b)
+new md5 a8b888f01fd3f8ac2ff89a15229d663b (expected a8b888f01fd3f8ac2ff89a15229d663b)
+cpp md5 408cf0b54d59ab3a0e13da8daf0cf465 (expected 408cf0b54d59ab3a0e13da8daf0cf465)
+a745240 vs 6dffccb: fixed                            | 40 fields | identical TRUE  | lambda median 406.6 / 406.6
+a745240 vs 6dffccb: gamma_rate                       | 40 fields | identical TRUE  | lambda median 408 / 408
+a745240 vs 6dffccb: rp sigma fixed, M1, start 10 ell | 41 fields | identical TRUE  | lambda median 366.1 / 366.1
+a745240 vs 6dffccb: rp sigma fixed, no M1            | 41 fields | identical TRUE  | lambda median 365.9 / 365.9
+reported only (563a700 changes their RNG path, same law):
+a745240 vs 6dffccb: p3 (1, 1, 1000), start 10 ell    | 40 fields | identical TRUE  | lambda median 384.3 / 384.3
+a745240 vs 6dffccb: p4 (1, 1, 1e-4), start 10 ell    | 40 fields | identical TRUE  | lambda median 621 / 621
+6dffccb rp sigma LEARNED, M1: ran | sigma median 0.1291, distinct 2000 | lambda median 371.9 | knee 197.6 | share < knee 0.000 | acc 0.589
+REPRO2 PASS: fixed, gamma_rate and rp (sigma fixed, with and without M1) bit-identical between a745240 and 6dffccb
+[2026-12-04T14:25:28-06:00] exit=0

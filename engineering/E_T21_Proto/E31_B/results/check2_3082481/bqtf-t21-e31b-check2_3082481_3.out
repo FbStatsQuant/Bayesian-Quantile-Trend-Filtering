@@ -1,0 +1,18 @@
+[2026-12-04T14:22:26-06:00] host=bb2u18c1 job=3082481_3
+sampler ~/BQTF/runs/E-T21-H-20261204/code/method/individual/Individual_Sampler_PMALA_Augmented_h.R md5 a8b888f01fd3f8ac2ff89a15229d663b (expected a8b888f01fd3f8ac2ff89a15229d663b)
+kernel ~/BQTF/runs/E-T21-H-20261204/code/method/individual/prox_admm_metric.cpp md5 408cf0b54d59ab3a0e13da8daf0cf465 (expected 408cf0b54d59ab3a0e13da8daf0cf465)
+== test 9 (E-21): P4 lambda prior -- direct prior vs density; lambda kernel vs density (free / floor binding); n = 3 joint chain vs grid ==
+   prior: ell = 3.16e+05, min draw / ell = 597.0430, KS p = 0.785
+   kernel floor free  correct | ell 3.16e+03 | median 1.05e+05 | acc 0.28 | KS p = 0.77
+   kernel floor free  WRONG   | ell 3.16e+03 | median 1e+05 | acc 1.00 | KS p = 0
+   kernel floor binds correct | ell 3.16e+05 | median 3.16e+05 | acc 0.99 | KS p = 0.0082
+   kernel floor binds WRONG   | ell 3.16e+05 | median 3.16e+05 | acc 1.00 | KS p = 0.87
+   joint raw correct | lambda acc 0.57 | max |mean z| 2.26 | max |sd z| 0.59 | E lam 4.380 vs 4.393, E log lam 1.0650 vs 1.0628, E 1/lam 0.4367 vs 0.4377, P(lam<2) 0.3610 vs 0.3625 | lambda z 0.28/0.57/0.91/0.70
+   joint raw WRONG   | lambda acc 1.00 | max |mean z| 5.61 | max |sd z| 46.87 | E lam 4.112 vs 4.393, E log lam 0.9816 vs 1.0628, E 1/lam 0.4698 vs 0.4377, P(lam<2) 0.4092 vs 0.3625 | lambda z 2.89/27.92/32.03/28.16
+   joint eff correct | lambda acc 0.60 | max |mean z| 1.32 | max |sd z| 0.47 | E lam 3.857 vs 3.849, E log lam 0.9395 vs 0.9422, E 1/lam 0.4875 vs 0.4866, P(lam<2) 0.4372 vs 0.4364 | lambda z 0.17/0.89/0.80/0.39
+   joint eff WRONG   | lambda acc 1.00 | max |mean z| 4.55 | max |sd z| 27.19 | E lam 3.688 vs 3.849, E log lam 0.8910 vs 0.9422, E 1/lam 0.5065 vs 0.4866, P(lam<2) 0.4656 vs 0.4364 | lambda z 2.18/16.45/16.78/14.68
+   Effective P4 prior: beta_n = 1.933, ell = 31.6, median psi 2.05e+10, KS p = 0.058
+   F8 guard: ||D th||_1 polynomial -> 4.34e-02 (unchanged non-poly: TRUE) | lambda step at 0 refused: TRUE | polynomial data refused: TRUE | null draw keeps ||D th||_1: TRUE | p4eff chain from a polynomial start: min ||D th||_1 1.80e-02 over the 380 post-warm-up sweeps
+[test_p4: 86 s]
+E31-B ROUND 2 TESTS PASSED (test_p4)
+[2026-12-04T14:24:04-06:00] exit=0

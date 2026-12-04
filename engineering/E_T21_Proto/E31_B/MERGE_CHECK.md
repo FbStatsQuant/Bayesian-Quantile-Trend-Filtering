@@ -84,6 +84,7 @@ argument would error), `order = 2L`, and the H01 kernel (asserted by the runner)
 | B-5 | P6 | Numerical guards of the exact draws: a rounding miss within 1e-10 of the truncation point nudged inside, else stop; scalar k₊ branch truncated at e^{−800} (never used at these n) (FS-05, SF-11) | 1 | `D:num` class of `sec:algo` |
 | B-6 | P4 | Block 3 is an independence MH with the exact invariant law, not tab:sampler's exact draw | none | G1: a different exact kernel, not a theory gap |
 | B-7 | P3, P4, P6 | ASIS q grid, line draws (cap fix), δ adapted in burn-in then frozen, warm-up with λ held | none | exact kernels / burn-in only; signed off with the cap fix |
+| B-8 | P6 | **σ learned** (IG(0.1, 0.1)) under the soft floor; Theorem II is at fixed σ₀ and has no learned-σ version | 1 (E32) | Felipe 12-04 (E32): accepted as type 1, as for P1/P2 and as in Large Prior. Kernel exactness with σ learned verified by test 15C (job 3082481: parts C and D, all gated runs as pre-registered; LOG.md). Production arm in selection; fixed-σ P6 secondary |
 
 **Open gates (evidence, not gaps):** FG-1 (test 15, test 11, repro on the merged file: this job), FG-2 (H01 check: the ED head's), FG-6
 (TD statement-level sign-off for rp: TD paused), FS-06 (below).

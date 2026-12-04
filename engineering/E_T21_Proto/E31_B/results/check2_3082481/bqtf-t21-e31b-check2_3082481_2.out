@@ -1,0 +1,31 @@
+[2026-12-04T14:22:26-06:00] host=bb2u18c1 job=3082481_2
+sampler ~/BQTF/runs/E-T21-H-20261204/code/method/individual/Individual_Sampler_PMALA_Augmented_h.R md5 a8b888f01fd3f8ac2ff89a15229d663b (expected a8b888f01fd3f8ac2ff89a15229d663b)
+kernel ~/BQTF/runs/E-T21-H-20261204/code/method/individual/prox_admm_metric.cpp md5 408cf0b54d59ab3a0e13da8daf0cf465 (expected 408cf0b54d59ab3a0e13da8daf0cf465)
+== test 14 (E-T21 P3): two-level Gamma, floor on the JOINT law -- prior-only Gibbs vs truncated Beta; (theta, lambda, b) Gibbs + ASIS vs an exact accept-reject reference; sampler (p3) vs accept-reject ==
+   (a) prior only, binding ell = 3.14: correct                    | min lambda / ell 1.0002 | KS p = 0.804 (n = 19800 thinned)
+   (a) prior only, binding ell = 3.14: WRONG untruncated lambda   | min lambda / ell 0.0090 | KS p = 0 (n = 19800 thinned)
+   (a) prior only, binding ell = 3.14: WRONG truncate lambda | b  | min lambda / ell 1.0001 | KS p = 2.99e-252 (n = 19800 thinned)
+   (a) prior only, free    ell = 0.00314: correct                    | min lambda / ell 1.7094 | KS p = 0.321 (n = 19800 thinned)
+   (a) prior only, free    ell = 0.00314: WRONG untruncated lambda   | min lambda / ell 8.9576 | KS p = 0.497 (n = 19800 thinned)
+   (a) prior only, free    ell = 0.00314: WRONG truncate lambda | b  | min lambda / ell 2.8679 | KS p = 0.555 (n = 19800 thinned)
+   (b) binding ell = 2.661 | unfloored P(lambda < ell) = 0.5 | accept-reject: 240015 iid draws, acceptance 0.060 | reference E lambda 5.2084 (se 0.0064), E b 0.7263 (se 0.0006)
+   (b) binding block only                 | min lambda / ell 1.0000 | at-floor share 0.011 | max |mean z| 1.27 | max |sd z| 1.68 | E lambda 5.2374 vs 5.2084 (z 1.19) | E b 0.7231 vs 0.7263 (z 1.77)
+   (b) binding ASIS only                  | min lambda / ell 1.0000 | at-floor share 0.012 | max |mean z| 1.29 | max |sd z| 1.15 | E lambda 5.2389 vs 5.2084 (z 1.28) | E b 0.7227 vs 0.7263 (z 1.86)
+   (b) binding block + ASIS               | min lambda / ell 1.0000 | at-floor share 0.011 | max |mean z| 0.92 | max |sd z| 2.14 | E lambda 5.1852 vs 5.2084 (z 1.39) | E b 0.7276 vs 0.7263 (z 0.84)
+   (b) binding WRONG untruncated lambda   | min lambda / ell 0.0536 | at-floor share 0.071 | max |mean z| 24.50 | max |sd z| 32.23 | E lambda 3298216597.1006 vs 5.2084 (z 5.86) | E b 0.4538 vs 0.7263 (z 93.24)
+   (b) binding WRONG ASIS unfloored       | min lambda / ell 0.0634 | at-floor share 0.280 | max |mean z| 32.89 | max |sd z| 52.15 | E lambda 4.1600 vs 5.2084 (z 73.86) | E b 0.8095 vs 0.7263 (z 55.40)
+   (b) binding WRONG truncate lambda | b  | min lambda / ell 1.0000 | at-floor share 0.017 | max |mean z| 3.25 | max |sd z| 5.54 | E lambda 4.4928 vs 5.2084 (z 40.98) | E b 0.9830 vs 0.7263 (z 48.59)
+   (b) free    ell = 0.002661 | unfloored P(lambda < ell) = 0 | accept-reject: 233987 iid draws, acceptance 0.039 | reference E lambda 3.4262 (se 0.0059), E b 0.8942 (se 0.0008)
+   (b) free    block only                 | min lambda / ell 49.4188 | at-floor share 0.000 | max |mean z| 1.33 | max |sd z| 1.61 | E lambda 3.4496 vs 3.4262 (z 0.81) | E b 0.8922 vs 0.8942 (z 0.66)
+   (b) free    ASIS only                  | min lambda / ell 27.5710 | at-floor share 0.000 | max |mean z| 1.52 | max |sd z| 1.40 | E lambda 3.4364 vs 3.4262 (z 0.48) | E b 0.8933 vs 0.8942 (z 0.34)
+   (b) free    block + ASIS               | min lambda / ell 42.2292 | at-floor share 0.000 | max |mean z| 0.21 | max |sd z| 0.71 | E lambda 3.3840 vs 3.4262 (z 2.43) | E b 0.8982 vs 0.8942 (z 1.74)
+   (b) free    WRONG untruncated lambda   | min lambda / ell 28.0598 | at-floor share 0.000 | max |mean z| 1.18 | max |sd z| 1.64 | E lambda 3.4548 vs 3.4262 (z 1.60) | E b 0.8902 vs 0.8942 (z 1.74)
+   (b) free    WRONG ASIS unfloored       | min lambda / ell 42.2292 | at-floor share 0.000 | max |mean z| 0.21 | max |sd z| 0.71 | E lambda 3.3840 vs 3.4262 (z 2.43) | E b 0.8982 vs 0.8942 (z 1.74)
+   (b) free    WRONG truncate lambda | b  | min lambda / ell 16.0960 | at-floor share 0.000 | max |mean z| 1.14 | max |sd z| 1.12 | E lambda 3.4147 vs 3.4262 (z 0.64) | E b 0.8945 vs 0.8942 (z 0.16)
+   (c) gibbs_pmala_aug(hyper = "p3"), n = 4, binding ell = 2.319 (unfloored P(lambda < ell) 0.5): correct              | accept-reject 208884 iid, acceptance 0.042 | acc 0.95 | min lambda / ell 1.0000 | at-floor 0.012 | max |mean z| 1.77 | max |sd z| 2.51 | E lambda 4.5608 vs 4.5547 (z 0.54) | E b 0.7699 vs 0.7713 (z 1.20) | E sigma 0.3653 vs 0.3650 (z 0.51)
+   (c) gibbs_pmala_aug(hyper = "p3"), n = 4, binding ell = 2.319 (unfloored P(lambda < ell) 0.5): WRONG ASIS unfloored | accept-reject 208884 iid, acceptance 0.042 | acc 0.96 | min lambda / ell 0.0608 | at-floor 0.268 | max |mean z| 60.03 | max |sd z| 64.77 | E lambda 3.7190 vs 4.5547 (z 89.34) | E b 0.8476 vs 0.7713 (z 57.98) | E sigma 0.3764 vs 0.3650 (z 16.52)
+   (c) gibbs_pmala_aug(hyper = "p3"), n = 4, free    ell = 0.002319 (unfloored P(lambda < ell) 0): correct              | accept-reject 224021 iid, acceptance 0.032 | acc 0.95 | min lambda / ell 27.5247 | at-floor 0.000 | max |mean z| 1.41 | max |sd z| 0.72 | E lambda 3.0083 vs 3.0063 (z 0.20) | E b 0.9303 vs 0.9297 (z 0.37) | E sigma 0.3652 vs 0.3653 (z 0.28)
+test 14 passed
+[test_p3: 369 s]
+E31-B ROUND 2 TESTS PASSED (test_p3)
+[2026-12-04T14:28:47-06:00] exit=0

@@ -1,0 +1,28 @@
+[2026-12-04T14:22:25-06:00] host=bb3u12c1 job=3082481_4
+sampler ~/BQTF/runs/E-T21-H-20261204/code/method/individual/Individual_Sampler_PMALA_Augmented_h.R md5 a8b888f01fd3f8ac2ff89a15229d663b (expected a8b888f01fd3f8ac2ff89a15229d663b)
+kernel ~/BQTF/runs/E-T21-H-20261204/code/method/individual/prox_admm_metric.cpp md5 408cf0b54d59ab3a0e13da8daf0cf465 (expected 408cf0b54d59ab3a0e13da8daf0cf465)
+== test 15C part C (E31 Lead B, E32): hyper "rp", alpha = 1, SIGMA LEARNED ~ IG(0.1, 0.1), n = 4, k = 0, tau 0.30, a_n = 9.5452 | asis_q poly, line_q 3 (rule c = 1.1), adapt FALSE, warm 0 | exact accept-reject reference incl. sigma ==
+   knee candidate rho = 2.7852 | (a_n + alpha) log rho =  10.80 | pilot P(lambda < rho) = 0.0238 | acceptance 0.04107
+   knee candidate rho = 5.5704 | (a_n + alpha) log rho =  18.11 | pilot P(lambda < rho) = 0.0400 | acceptance 0.06574
+   knee candidate rho = 11.141 | (a_n + alpha) log rho =  25.42 | pilot P(lambda < rho) = 0.0605 | acceptance 0.0915
+   knee candidate rho = 22.281 | (a_n + alpha) log rho =  32.73 | pilot P(lambda < rho) = 0.0802 | acceptance 0.109
+   knee candidate rho = 44.563 | (a_n + alpha) log rho =  40.04 | pilot P(lambda < rho) = 0.0902 | acceptance 0.1145
+   knee candidate rho = 89.126 | (a_n + alpha) log rho =  47.35 | pilot P(lambda < rho) = 0.0930 | acceptance 0.1143
+   knee candidate rho = 178.25 | (a_n + alpha) log rho =  54.66 | pilot P(lambda < rho) = 0.0925 | acceptance 0.114
+   knee candidate rho = 356.5 | (a_n + alpha) log rho =  61.97 | pilot P(lambda < rho) = 0.0924 | acceptance 0.114
+   knee candidate rho = 713.01 | (a_n + alpha) log rho =  69.28 | pilot P(lambda < rho) = 0.0936 | acceptance 0.1141
+   knee candidate rho = 1426 | (a_n + alpha) log rho =  76.59 | pilot P(lambda < rho) = 0.0935 | acceptance 0.1141
+   knee candidate rho = 2852 | (a_n + alpha) log rho =  83.90 | pilot P(lambda < rho) = 0.0937 | acceptance 0.114
+   knee candidate rho = 5704.1 | (a_n + alpha) log rho =  91.20 | pilot P(lambda < rho) = 0.0937 | acceptance 0.1141
+   knee rho = 5704.06 | factor exp(91.20) | reference: 459162 iid draws, acceptance 0.1148 | E log lambda 9.54533 (se 0.00148) | P(lambda < rho) 0.09458 (se 0.00043) | E log sigma -2.93716 (se 0.00088), sd 0.59371
+   (C1) correct: all moves (B3 X4 + ASIS + M1 + lines)   | acc 0.94 | q 2 | M1 200000/200000 | max |mean z|   0.91 | max |sd z|   0.38 (theta, log sigma) | E log sigma -2.9362 vs -2.9372 | E log lambda 9.5365 vs 9.5453 (z   2.21) | P(lambda < rho) 0.0964 vs 0.0946 (z   1.80) | sigma guard 5000 | PASS
+   (C2) correct: ASIS alone + M1                         | acc 0.94 | q 2 | M1 200000/200000 | max |mean z|   0.65 | max |sd z|   0.32 (theta, log sigma) | E log sigma -2.9363 vs -2.9372 | E log lambda 9.5490 vs 9.5453 (z   1.06) | P(lambda < rho) 0.0939 vs 0.0946 (z   0.63) | sigma guard 5000 | PASS
+   (C3) WRONG sigma-lambda coupling in Block 4           | acc 0.94 | q 2 | M1 200000/200000 | max |mean z| 1049.47 | max |sd z|  97.94 (theta, log sigma) | E log sigma -0.6726 vs -2.9372 | E log lambda 9.5509 vs 9.5453 (z   1.44) | P(lambda < rho) 0.0956 vs 0.0946 (z   0.94) | sigma guard 5000 | FAILS AS REQUIRED
+   (C4) WRONG asis_jac, ASIS alone                       | acc 0.94 | q 2 | M1 200000/200000 | max |mean z|   1.19 | max |sd z|   0.26 (theta, log sigma) | E log sigma -2.9362 vs -2.9372 | E log lambda 9.0319 vs 9.5453 (z 245.84) | P(lambda < rho) 0.1897 vs 0.0946 (z  75.99) | sigma guard 5000 | FAILS AS REQUIRED
+   (C5) WRONG plus_only, Block 3 alone                   | acc 0.94 | q 2 | M1 200000/200000 | max |mean z|   0.30 | max |sd z|   0.44 (theta, log sigma) | E log sigma -2.9369 vs -2.9372 | E log lambda 9.6377 vs 9.5453 (z  14.42) | P(lambda < rho) 0.0000 vs 0.0946 (z 119.57) | sigma guard 5000 | FAILS AS REQUIRED
+   (C6) WRONG stale theta in Block 4                     | STOPPED: RP: ||D theta||_1 = 0 and m >= alpha, so lambda's full conditional is improper (k_+ is not integrable)
+Error in test_rp_c("C") : 
+  test 15C: a correct or reported run stopped: RP: ||D theta||_1 = 0 and m >= alpha, so lambda's full conditional is improper (k_+ is not integrable)
+Calls: <Anonymous> -> test_rp_c
+Execution halted
+[2026-12-04T14:26:39-06:00] exit=1

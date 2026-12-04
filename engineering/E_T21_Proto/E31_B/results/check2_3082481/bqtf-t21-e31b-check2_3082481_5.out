@@ -1,0 +1,26 @@
+[2026-12-04T14:22:25-06:00] host=bb3u12c1 job=3082481_5
+sampler ~/BQTF/runs/E-T21-H-20261204/code/method/individual/Individual_Sampler_PMALA_Augmented_h.R md5 a8b888f01fd3f8ac2ff89a15229d663b (expected a8b888f01fd3f8ac2ff89a15229d663b)
+kernel ~/BQTF/runs/E-T21-H-20261204/code/method/individual/prox_admm_metric.cpp md5 408cf0b54d59ab3a0e13da8daf0cf465 (expected 408cf0b54d59ab3a0e13da8daf0cf465)
+== test 15C part D (E31 Lead B, E32): hyper "rp", alpha = 1, SIGMA LEARNED ~ IG(0.1, 0.1), n = 8, k = 2, tau 0.30, a_n = 24.6355 | asis_q fixed, line_q 4 (rule c = 1.1), adapt TRUE, warm 200 | exact accept-reject reference incl. sigma ==
+   knee candidate rho = 3.9655 | (a_n + alpha) log rho =  35.32 | pilot P(lambda < rho) = 0.0037 | acceptance 0.01256
+   knee candidate rho = 7.931 | (a_n + alpha) log rho =  53.09 | pilot P(lambda < rho) = 0.0090 | acceptance 0.02271
+   knee candidate rho = 15.862 | (a_n + alpha) log rho =  70.85 | pilot P(lambda < rho) = 0.0163 | acceptance 0.03657
+   knee candidate rho = 31.724 | (a_n + alpha) log rho =  88.62 | pilot P(lambda < rho) = 0.0245 | acceptance 0.05186
+   knee candidate rho = 63.448 | (a_n + alpha) log rho = 106.39 | pilot P(lambda < rho) = 0.0313 | acceptance 0.06402
+   knee candidate rho = 126.9 | (a_n + alpha) log rho = 124.16 | pilot P(lambda < rho) = 0.0353 | acceptance 0.07088
+   knee candidate rho = 253.79 | (a_n + alpha) log rho = 141.93 | pilot P(lambda < rho) = 0.0385 | acceptance 0.07394
+   knee candidate rho = 507.58 | (a_n + alpha) log rho = 159.70 | pilot P(lambda < rho) = 0.0390 | acceptance 0.07475
+   knee candidate rho = 1015.2 | (a_n + alpha) log rho = 177.47 | pilot P(lambda < rho) = 0.0392 | acceptance 0.07514
+   knee candidate rho = 2030.3 | (a_n + alpha) log rho = 195.24 | pilot P(lambda < rho) = 0.0392 | acceptance 0.07514
+   knee candidate rho = 4060.7 | (a_n + alpha) log rho = 213.01 | pilot P(lambda < rho) = 0.0391 | acceptance 0.07516
+   knee candidate rho = 8121.3 | (a_n + alpha) log rho = 230.78 | pilot P(lambda < rho) = 0.0391 | acceptance 0.07519
+   knee rho = 1015.17 | factor exp(177.47) | reference: 225514 iid draws, acceptance 0.07517 | E log lambda 7.88456 (se 0.00211) | P(lambda < rho) 0.03862 (se 0.00041) | E log sigma -3.79607 (se 0.00097), sd 0.46112
+   (D1) correct: all moves (B3 X4 + ASIS + M1 + lines)   | acc 0.52 | q 4 | M1 199800/199800 | max |mean z|   1.48 | max |sd z|   0.82 (theta, log sigma) | E log sigma -3.7956 vs -3.7961 | E log lambda 7.8784 vs 7.8846 (z   1.36) | P(lambda < rho) 0.0389 vs 0.0386 (z   0.31) | sigma guard 10000 | PASS
+   (D2) correct: ASIS alone + M1                         | acc 0.51 | q 4 | M1 199800/199800 | max |mean z|   1.38 | max |sd z|   1.63 (theta, log sigma) | E log sigma -3.7957 vs -3.7961 | E log lambda 7.8727 vs 7.8846 (z   2.38) | P(lambda < rho) 0.0390 vs 0.0386 (z   0.43) | sigma guard 10000 | PASS
+   (D3) WRONG sigma-lambda coupling in Block 4           | acc 0.52 | q 4 | M1 199800/199800 | max |mean z| 1673.48 | max |sd z| 197.90 (theta, log sigma) | E log sigma -0.6736 vs -3.7961 | E log lambda 7.8836 vs 7.8846 (z   0.23) | P(lambda < rho) 0.0384 vs 0.0386 (z   0.33) | sigma guard 10000 | FAILS AS REQUIRED
+   (D4) WRONG asis_jac, ASIS alone                       | acc 0.51 | q 4 | M1 199800/199800 | max |mean z|   2.66 | max |sd z|   2.11 (theta, log sigma) | E log sigma -3.7925 vs -3.7961 | E log lambda 7.3797 vs 7.8846 (z 171.96) | P(lambda < rho) 0.0772 vs 0.0386 (z  46.69) | sigma guard 10000 | FAILS AS REQUIRED
+   (D5) WRONG plus_only, Block 3 alone                   | acc 0.51 | q 4 | M1 199800/199800 | max |mean z|   2.47 | max |sd z|   1.72 (theta, log sigma) | E log sigma -3.7953 vs -3.7961 | E log lambda 7.9373 vs 7.8846 (z   5.86) | P(lambda < rho) 0.0000 vs 0.0386 (z  64.36) | sigma guard 10000 | FAILS AS REQUIRED
+test 15C part D passed
+[test_rp_c_D: 298 s]
+E31-B ROUND 2 TESTS PASSED (test_rp_c_D)
+[2026-12-04T14:27:34-06:00] exit=0

@@ -95,3 +95,31 @@ these array tasks; elapsed × 1 CPU used).
   sweep's θ (stale value). Part C n = 4, k = 0; part D n = 8, k = 2 with the production flags.
 - `b2_repro.R`: a745240 vs 6dffccb identical for fixed, gamma_rate, rp σ fixed (M1 and not); p3/p4 reported; one rp σ-learned chain runs.
 - `b2_check.slurm`: 5 tasks, ≈ 0.6 core-h. (A stray `python -` in a local shell command waited on stdin and was stopped; it ran nothing.)
+
+## 2026-12-04: round 2, job 3082481 (5 tasks; logs in `results/check2_3082481/`, NOTS paths shortened to `~/BQTF`)
+
+| Task | Result |
+|---|---|
+| 1 repro2 | **REPRO2 PASS.** a745240 vs 6dffccb identical: fixed, gamma_rate, rp σ fixed with and without M1. Reported: p3 and p4 also identical in this run (the 563a700 rule did not change their path at n = 250: the floor did not bind). rp with σ learned ran: σ median 0.129, 2000 distinct values |
+| 2 test 14 (P3) | **PASSED** on 6dffccb. Correct runs max z ≤ 2.51; binding WRONG controls z 93 / 74 / 49 / 89 |
+| 3 test 9 (P4) | **PASSED** on 6dffccb |
+| 4 test 15C C | **exit 1, but every gated run as pre-registered** (below) |
+| 5 test 15C D | **PASSED** (all 5 runs as pre-registered) |
+
+**Test 15C** (P6, σ learned ~ IG(0.1, 0.1), α = 1, exact reference incl. σ):
+- C (n = 4): knee 5704, reference 459,162 iid, acceptance 0.115. Correct: all moves max z 2.21; ASIS alone + M1 1.06. WRONG: **σ–λ coupling
+  z 1049** (E log σ −0.67 vs −2.94); **ASIS-Jacobian (ASIS alone) z 246**; k₊ only z 120. Reported C6 (stale θ in Block 4): the chain
+  STOPPED (‖Dθ‖₁ = 0 with m ≥ α: the WRONG kernel drove θ to a constant). My script treated a stopped reported run as fatal and exited 1.
+- D (n = 8, production flags): knee 1015, reference 225,514 iid, acceptance 0.075. Correct: max z 1.48 and 2.38; WRONG: **coupling z 1673**;
+  **ASIS-Jacobian z 172**; k₊ only z 64.
+- **Ruling (Lead B): 15C PASSES on its gated content.** The exit 1 came from C6, which is pre-registered as reported, not gated. Every
+  per-run assertion for C1–C5 ran before its line was printed (hooks restored, M1 in all 200,000 sweeps and moving θ, σ learned with
+  > 1000 distinct values), the power assertions ran before the runs, and the hooks were checked restored after C6 too. The only step
+  not reached is the final tally of the gated verdicts, which the printed lines give directly: C1, C2 PASS; C3, C4, C5 FAIL AS REQUIRED.
+  The fatal handling of a stopped reported run was a design error in my script: a WRONG kernel that stops the chain is a detected one.
+- **"sigma guard 5000 / 10000":** expected at these n. The guard (E-13a) acts in burn-in only: σ > 10 σ₀ is reset to σ₀, with σ₀ the
+  mean check loss of the data-only pilot fit. At n = 4 and 8 the pilot fit nearly interpolates, so σ₀ is tiny and every burn-in draw is
+  reset (5000 = part C's burn-in, 10000 = part D's). After burn-in σ is free; the retained chain is exact, and the σ moments match the
+  reference (z ≤ 2.4). At the harness sizes the pilot fit does not interpolate; the runner stores `n_sigma_guard` per chain and the
+  reader sums it, so the smoke can confirm it is ~0 there.
+- **B-8 logged** (`MERGE_CHECK.md` §3): P6 with σ learned, type 1 under E32.
