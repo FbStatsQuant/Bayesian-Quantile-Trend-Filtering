@@ -80,6 +80,8 @@ fit_onizuka <- function(dat, row) {
     d$sigma2_ess <- as.numeric(coda::effectiveSize(coda::mcmc(d$sigma2)))
     d$w_floor_mean <- mean(extra$w_floor[keep]); d$w_floor_max <- max(extra$w_floor[keep])
     d$w_ceil_mean <- mean(extra$w_ceil[keep]); d$v_floor_mean <- mean(extra$v_floor[keep])
+    # HS only: share of retained sweeps with the global scale tau^2 at its clamp [1e-5, 1e5] (the other smoothing cap; decision (d))
+    if (!is.null(extra$tau2)) { d$tau2_floor_share <- mean(extra$tau2[keep] <= 1e-5 * (1 + 1e-9)); d$tau2_ceil_share <- mean(extra$tau2[keep] >= 1e5 * (1 - 1e-9)) }
     d$not_returned_by_sampler <- character(0)
   } else d$not_returned_by_sampler <- c("sigma2", "w", "v", "tau2", "gamma", "nu", "xi")
   list(est = colMeans(post), lo = q[1, ], hi = q[2, ], diag = d)

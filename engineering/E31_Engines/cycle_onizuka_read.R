@@ -36,6 +36,7 @@ for (i in seq_len(nrow(grid))) {
     data.frame(index = row$index, method = row$method, baseline = row$baseline, noise = row$noise, n = row$n, tau = row$tau, seed = row$seed,
       MSE = mse, coverage = cov, MCIW = ciw, ess_min = min(d$ess), ess_median = stats::median(d$ess), sigma2_ess = fval(d$sigma2_ess),
       seconds = x$seconds, s_per_sweep = x$seconds / cfg$mcmc_iter, w2_floor_mean = fval(d$w_floor_mean), w2_floor_max = fval(d$w_floor_max),
+      w2_ceil_mean = fval(d$w_ceil_mean), tau2_floor = fval(d$tau2_floor_share), tau2_ceil = fval(d$tau2_ceil_share),
       impl = as.character(d$impl), x_mode = as.character(d$X), aux_shape = fval(d$aux_shape), stringsAsFactors = FALSE)
   }, error = function(e) { fail[i] <<- conditionMessage(e); NULL })
   if (i %% 1000L == 0L) cat("READ", i, "of", nrow(grid), utc(), "\n")
@@ -66,6 +67,7 @@ if (!is.null(per)) {
     m <- merge(ak[i, , drop = FALSE], per)
     data.frame(ak[i, , drop = FALSE], fits = nrow(m), mean_s_per_sweep = mean(m$s_per_sweep), max_s_per_sweep = max(m$s_per_sweep), mean_minutes_per_fit = mean(m$seconds) / 60,
       max_minutes_per_fit = max(m$seconds) / 60, mean_w2_floor = nz(mean, m$w2_floor_mean), max_w2_floor = nz(max, m$w2_floor_max),
+      mean_w2_ceil = nz(mean, m$w2_ceil_mean), mean_tau2_floor = nz(mean, m$tau2_floor), max_tau2_floor = nz(max, m$tau2_floor), mean_tau2_ceil = nz(mean, m$tau2_ceil),
       median_ess_min = stats::median(m$ess_min), median_sigma2_ess = nz(stats::median, m$sigma2_ess), mean_MSE = mean(m$MSE), mean_coverage = mean(m$coverage), row.names = NULL)
   }))
 }
@@ -73,7 +75,7 @@ sz <- vapply(c("cell_summary.csv", "per_task.csv.gz"), function(f) if (file.exis
 lines <- c(sprintf("tasks read %d, ok %d, failed %d (retry_indices.txt has %d indices); impl in the configs: %s; seeds %d..%d", nrow(grid), sum(ok), sum(!ok), sum(!ok),
                    cfg$onizuka_impl, min(grid$seed), max(grid$seed)),
            sprintf("file sizes: cell_summary.csv %.0f bytes, per_task.csv.gz %.0f bytes", sz[[1]], sz[[2]]), "",
-           "By method, baseline, n, x_mode (pilot: the time limits and decision (d), floor share = share of the w^2 draws at the 1e-6 floor):",
+           "By method, baseline, n, x_mode (pilot: the time limits and decision (d), floor share = share of the w^2 draws at the 1e-6 floor; w2_ceil = share at the 1e6 ceiling; tau2_floor/ceil = HS share of sweeps with tau^2 at 1e-5/1e5):",
            if (!is.null(agg)) capture.output(print(format(agg, digits = 3), row.names = FALSE)) else "no successful task")
 writeLines(lines, file.path(outdir, "aggregate_report.txt")); cat(lines, sep = "\n")
 if (sum(!ok)) { cat("FAILURES:", sum(!ok), "- first problems:\n"); print(head(failures[c("index", "problem")], 10), row.names = FALSE) }
