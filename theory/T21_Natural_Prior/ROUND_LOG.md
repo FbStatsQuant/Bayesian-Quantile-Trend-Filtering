@@ -334,3 +334,4 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 **Fri 2026-12-04.** HQ resumed T21-APPX-1 only (O17; Felipe's "continue later"). Everything else in TD stays paused.
 - **R2 judge re-spawned:** a fresh Fable on CP at high, with the same brief plus the final status labels. Thread `…8d02a77b…` (command ff0bdf5b).
 - **Next:** apply the rulings to `appendix_design_checks/APPX1_FINAL.{tex,pdf}` with the final labels. No new round unless a fix is non-trivial; if one is, report to HQ first.
+- **Felipe (via HQ):** once APPX1_FINAL is committed and reported, TD stops all theory work and goes idle. No follow-ups, no new rounds, no queued items until HQ says otherwise.
