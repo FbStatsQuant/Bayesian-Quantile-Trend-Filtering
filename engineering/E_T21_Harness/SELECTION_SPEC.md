@@ -96,6 +96,7 @@ The 14 Normal-noise designs are the ranking designs. The 4 veto designs use the 
     - SE_ref is the **largest** of the three SDs. All three are reported, as the block-length sensitivity check.
     - The computation is exact and done by counting. Coordinate by coordinate, the type-7 quantile is placed by counting the draws at or below the truth; the two order statistics are computed only where the count sits on the interpolation index.
     - The reader checks that the counting identity reproduces the directly computed reference coverage.
+    - The lower endpoint uses the count at or below the truth, and the upper endpoint the count strictly below it, so ties with the truth are exact.
   - **Thinning stability:**
     - On every validation cell with n = 500, each chain also saves its θ draws thinned by 5, i.e. 4,000 per chain. This **long reference is required**: a missing one fails the check.
     - The 4,000-draw reference must satisfy |coverage_ref − coverage_long| ≤ max(0.005, 3·SE_ref).
@@ -103,6 +104,7 @@ The 14 Normal-noise designs are the ranking designs. The 4 veto designs use the 
     - The two references come from the same chains over the same duration. So this checks thinning stability, **not** mixing bias. Mixing adequacy is the job of the §6.1 gate (split-R̂, bulk ESS and tail ESS).
   - The bootstrap seeds are a stable keyed hash of the unit's key.
   - SE_ref, the applied tolerance and the long-reference coverage are reported for every validation cell.
+  - **Every** validation-seed cell must produce a validation row. A missing one, from incomplete chains or absent draws, means the validation is not done, and the selection waits for HQ.
   - If the tolerance fails, coverage comes from the thinned draws on the validation seed only, and the selection waits for HQ.
 - **The old chain-average band** is kept as a secondary column, so that the smoke can be compared.
 
@@ -272,7 +274,7 @@ All of this is parse-checked on the PC, then gets one small dry-read on NOTS.
 **What changed:** only the §5 band-validation coverage tolerance.
 - **Before:** |Δcoverage| ≤ 0.005.
 - **After:** |Δcoverage| ≤ max(0.005, 3·SE_ref). SE_ref is the largest, over block lengths 25, 50 and 100, of the SD of the reference coverage under an exact all-coordinate chain-stratified block bootstrap (200 replicates each). There is also a required thinning-stability check against a 16,000-draw reference on the n = 500 validation cells.
-- **Sol's first check** rejected the earlier batch-means SE (8 half-chain batches): for an indicator-based, discontinuous coverage, the √8 scaling is not established. The bootstrap rebuilds the actual 4,000-draw statistic instead, and the long reference tests the reference's bias.
+- **Sol's first check** rejected the earlier batch-means SE (8 half-chain batches): for an indicator-based, discontinuous coverage, the √8 scaling is not established. The bootstrap rebuilds the actual 4,000-draw statistic instead, and the long reference checks thinning stability (not bias: it comes from the same chains).
 
 **Why:** a fixed 0.005 was tight relative to the reference's own Monte Carlo noise, so a failure could have reflected the reference rather than the method. HQ chose the cheaper of its two options. The other, a larger reference, would cost about 4× the validation storage.
 
@@ -280,4 +282,8 @@ All of this is parse-checked on the PC, then gets one small dry-read on NOTS.
 
 - **Sol's second check** asked for four more things, all done: block-length sensitivity; every coordinate bootstrapped, replacing the window approximation; the long reference required where it is expected, with the check renamed to thinning stability (not mixing bias); and a stable keyed seed.
 
-Sol checks it a third time before the re-freeze.
+- **Sol's third check** asked for two more fixes, both done:
+  - the upper endpoint is decided from the count strictly below the truth, so ties are handled exactly;
+  - every validation-seed cell must yield a validation row, otherwise the validation is not done and the selection waits for HQ.
+
+Sol checks it a fourth time before the re-freeze.

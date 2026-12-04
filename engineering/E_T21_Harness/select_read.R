@@ -115,34 +115,41 @@ pooled_band <- function(QL, probs) {                         # equal-weight mixt
     for (it in 1:45) { mid <- (lo + hi) / 2; f <- Fmix(mid)$F; up <- f < target; lo[up] <- mid[up]; hi[!up] <- mid[!up] }
     x <- (lo + hi) / 2; list(x = x, out = Fmix(x)$out) }
   L <- solve(.025); H <- solve(.975); list(lo = L$x, hi = H$x, n_outside = sum(L$out | H$out)) }
-# Chain-stratified block bootstrap of the reference coverage (v1.3, Sol x2): blocks of consecutive thinned draws are resampled with replacement
+# Chain-stratified block bootstrap of the reference coverage (v1.3, Sol x3): blocks of consecutive thinned draws are resampled with replacement
 # within each chain, the pooled N-draw reference band (type-7 quantiles) is rebuilt and its coverage recomputed at EVERY coordinate; BOOT_R
 # replicates per block length, block lengths BOOT_BLS (sensitivity); SE_ref = the LARGEST of the per-block-length SDs.
-# Exact and fast by counting: with c = #(resampled draws <= truth) and h = (N - 1) p + 1, j = floor(h), the type-7 quantile is
-# x(j) + (h - j)(x(j+1) - x(j)); so truth >= q_lo iff c >= j_lo + 1, or c == j_lo and truth >= the interpolated value; truth <= q_hi iff
-# c <= j_hi - 1, or c == j_hi and truth <= the interpolated value. Only the c == j coordinates need their order statistics (computed exactly).
+# Exact and fast by counting. Type-7: h = (N - 1) p + 1, j = floor(h), q = x(j) + (h - j)(x(j+1) - x(j)).
+#   Lower, with c_le = #(x <= truth): c_le >= j+1 -> x(j+1) <= truth -> covered; c_le <= j-1 -> x(j) > truth -> not; c_le == j -> exact.
+#   Upper, with c_lt = #(x < truth):  c_lt <= j-1 -> x(j) >= truth -> covered; c_lt >= j+1 -> x(j+1) < truth -> not; c_lt == j -> exact.
+#   (Strict count for the upper endpoint, so ties of draws with the truth are handled exactly; Sol check 3.)
 BOOT_R <- 200L; BOOT_BLS <- c(25L, 50L, 100L)
-cov_from_counts <- function(cnt, X, truth, N) {             # X: the N x n resampled draws (only columns with c == j are touched)
+cov_from_counts <- function(c_le, c_lt, X, truth, N) {       # X: the N x n resampled draws (only the boundary columns are touched)
   hl <- (N - 1) * .025 + 1; jl <- floor(hl); hu <- (N - 1) * .975 + 1; ju <- floor(hu)
-  lo_ok <- cnt >= jl + 1; up_ok <- cnt <= ju - 1
-  for (j in which(cnt == jl)) { s <- sort(X[, j], partial = c(jl, min(jl + 1, N)))[c(jl, min(jl + 1, N))]; lo_ok[j] <- truth[j] >= s[1] + (hl - jl) * (s[2] - s[1]) }
-  for (j in which(cnt == ju)) { s <- sort(X[, j], partial = c(ju, min(ju + 1, N)))[c(ju, min(ju + 1, N))]; up_ok[j] <- truth[j] <= s[1] + (hu - ju) * (s[2] - s[1]) }
+  os <- function(v, j) { k <- c(j, min(j + 1, N)); sort(v, partial = k)[k] }
+  lo_ok <- c_le >= jl + 1; up_ok <- c_lt <= ju - 1
+  for (j in which(c_le == jl)) { s <- os(X[, j], jl); lo_ok[j] <- truth[j] >= s[1] + (hl - jl) * (s[2] - s[1]) }
+  for (j in which(c_lt == ju)) { s <- os(X[, j], ju); up_ok[j] <- truth[j] <= s[1] + (hu - ju) * (s[2] - s[1]) }
   mean(lo_ok & up_ok) }
 boot_cov_se <- function(dl, truth, cv_direct) {
-  K <- length(dl); m <- nrow(dl[[1]]); all <- do.call(rbind, dl); N <- nrow(all); ind <- all <= rep(truth, each = N)
-  stopifnot(abs(cov_from_counts(colSums(ind), all, truth, N) - cv_direct) < 1e-12)       # the counting identity reproduces the direct coverage
+  K <- length(dl); m <- nrow(dl[[1]]); all <- do.call(rbind, dl); N <- nrow(all); tt <- rep(truth, each = N)
+  ile <- all <= tt; ilt <- all < tt; rm(tt)
+  stopifnot(abs(cov_from_counts(colSums(ile), colSums(ilt), all, truth, N) - cv_direct) < 1e-12)   # counting identity = direct coverage
+  jl <- floor((N - 1) * .025 + 1); ju <- floor((N - 1) * .975 + 1)
   sds <- vapply(BOOT_BLS, function(bl) { nb <- m %/% bl; stopifnot(nb >= 5L, m %% bl == 0L)
-    Cb <- do.call(rbind, lapply(seq_len(K), function(k) t(vapply(seq_len(nb), function(b) colSums(ind[(k - 1L) * m + (b - 1L) * bl + seq_len(bl), , drop = FALSE]), numeric(ncol(all))))))
+    bsum <- function(ind) do.call(rbind, lapply(seq_len(K), function(k) t(vapply(seq_len(nb), function(b)
+      colSums(ind[(k - 1L) * m + (b - 1L) * bl + seq_len(bl), , drop = FALSE]), numeric(ncol(all))))))
+    Cle <- bsum(ile); Clt <- bsum(ilt)
     sd(vapply(seq_len(BOOT_R), function(r) {
       sel <- unlist(lapply(seq_len(K), function(k) (k - 1L) * nb + sample.int(nb, nb, replace = TRUE)))
-      cnt <- colSums(Cb[sel, , drop = FALSE]); need <- which(cnt == floor((N - 1) * .025 + 1) | cnt == floor((N - 1) * .975 + 1))
+      c_le <- colSums(Cle[sel, , drop = FALSE]); c_lt <- colSums(Clt[sel, , drop = FALSE]); need <- which(c_le == jl | c_lt == ju)
       X <- if (length(need)) { idx <- unlist(lapply(sel, function(s) { k <- (s - 1L) %/% nb; b <- (s - 1L) %% nb; k * m + b * bl + seq_len(bl) }))
         Z <- matrix(NA_real_, N, ncol(all)); Z[, need] <- all[idx, need, drop = FALSE]; Z } else NULL
-      cov_from_counts(cnt, X, truth, N) }, 0)) }, 0)
+      cov_from_counts(c_le, c_lt, X, truth, N) }, 0)) }, 0)
   c(se = max(sds), setNames(sds, paste0("sd_bl", BOOT_BLS))) }
 seed_of <- function(s) { v <- utf8ToInt(s); as.integer(sum(as.numeric(v) * (seq_along(v) * 7919 + 104729)) %% 2147483646) + 1L }   # stable keyed seed
 M <- list(); VAL <- list()
 # pass 2 (gate resolved): the metrics, one unit at a time
+VAL_EXPECTED <- unique(man$unit[man$data_seed == VALIDATION_SEED])   # every validation-seed unit must yield a validation row (Sol check 3)
 for (u in units) { L <- load_unit(u); ok <- Filter(function(r) is.na(r$error) && !isTRUE(r$nonfinite), L$rr); if (length(ok) != NCH) next
   truth <- ok[[1]]$truth; est <- Reduce(`+`, lapply(ok, `[[`, "est")) / NCH
   pb <- pooled_band(lapply(ok, `[[`, "qgrid"), ok[[1]]$qgrid_probs)
@@ -167,7 +174,9 @@ for (u in units) { L <- load_unit(u); ok <- Filter(function(r) is.na(r$error) &&
       thinning_ok = if (need_long) is.finite(cl) && abs(cv - cl) <= tol_cov else TRUE) } }
 M <- do.call(rbind, M); U <- merge(U, M, by = "unit", all.x = TRUE)
 VAL <- if (length(VAL)) do.call(rbind, VAL) else data.frame(unit = character(), pass = logical()); write.csv(VAL, paste0(pre, "_validation.csv"), row.names = FALSE)
-val_ok <- nrow(VAL) > 0L && all(VAL$pass) && all(VAL$thinning_ok)
+val_missing <- setdiff(VAL_EXPECTED, VAL$unit)                     # incomplete chains or absent draws_val: the validation is not done
+if (length(val_missing)) cat(sprintf("validation: %d expected cell(s) without a validation row: %s\n", length(val_missing), paste(head(val_missing, 10), collapse = ", ")))
+val_ok <- nrow(VAL) > 0L && !length(val_missing) && all(VAL$pass) && all(VAL$thinning_ok)
 # P1 rows (s4): P1 units that were not run are filled from G3 (same design and seed) and labelled "G3 proxy; no observed activity"
 P1 <- list(); U$p1_proxy <- FALSE
 for (k in unique(U$design[U$prior == "G"])) for (s in unique(U$seed[U$design == k & U$prior == "G"])) {
