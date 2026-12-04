@@ -46,3 +46,39 @@ preserved). (2) P6 kernel **correct for the runtime configuration** (branch mass
 | 5 | M1 could be silently bypassed and the correct runs still pass | MINOR | **Fixed:** test-local counting wrapper on `rough_step` (behaviour and RNG unchanged, restored on exit); every M1 run asserts M1 ran in all post-warm sweeps and moved θ at least once |
 | 6 | `b_tests.R` with an empty selector prints PASSED | MINOR | **Fixed:** `length(tests) > 0L` |
 | – | Test 15 (in the sampler) still skips some WRONG assertions conditionally | (note) | Kept as is (shared file). Its log prints the ϱ-free factor per case; Lead B will list every skipped control when reading (FG-1). 15B gates its own controls hard |
+
+## 2026-12-04: readiness job 3075263 (6 tasks, submitted by the ED head; `~/BQTF/runs/E-T21-E31B-20261204/`): ALL PASS
+
+All tasks COMPLETED, exit 0. md5 of the merged sampler (`e69388fe…`), the H01 kernel (`408cf0b5…`) and the three `ref/` files matched.
+Cost: elapsed 5:13 + 3:08 + 6:20 + 10:28 + 6:26 + 5:20 = 36.9 min on 1 core each ≈ **0.62 core-h** (sacct TotalCPU is not populated for
+these array tasks; elapsed × 1 CPU used).
+
+| Task | Check | Result |
+|---|---|---|
+| 1 | repro | **REPRO PASS.** 11 comparisons, all `identical()` on every field (40, or 41 under rp): vs 9f2476f fixed, gamma_rate, p1, p2, p4 (v 1, β 1, κ 1e-4), fixed and p2 at σ fixed; vs the p3 copy (p3 at (1, 1, 1000)); vs the rp copy (rp with M1 and without); `order` omitted = 2L |
+| 2 | test 11 | **PASSED** (174 s) |
+| 3 | test 14 | **PASSED** (366 s): (b) correct max \|z\| within gates; binding-regime WRONG untruncated z 93, unfloored ASIS z 56, "truncate λ\|b" z 40/37; (c) WRONG unfloored ASIS z 90 |
+| 4 | test 15 | **PASSED** (613 s); details below |
+| 5 | test 15B A | **PASSED** (371 s) |
+| 6 | test 15B B | **PASSED** (305 s) |
+
+**FG-1, test 15 (shared, unchanged) — controls not asserted, by its own guards:**
+- (a) `WRONG untruncated` at "no truncation" (the target is untruncated there); `WRONG naive inverse` wherever F(u) is representable (it is
+  exact there). It is asserted where F(u) underflows (far tail, n = 1000 k₋ deep: 200,000 bad draws, fails as required).
+- (b) `WRONG weights` not asserted at n = 4 deep ramp and n = 1000 deep ramp (both weights are 1: no power); `WRONG k+ only` not asserted at
+  n = 1000 "k₊ mode at knee" (weight 0.0032, between the 1e-5 and 0.02 thresholds; KS p 0.21). All other (b) controls asserted and failed (KS p = 0).
+- (c) free regime: WRONG controls reported, not gated; they fail anyway (z 15.7, 15.7, 33.0). Ramp regime: all gated (weights factor
+  exp(−38.7)): weights z 59.6, k₊ only z 59.6, ASIS without Jacobian z 109.5.
+- (d) weights (factor exp(−31.5), gated) z 95.4; plus_only z 95.4; **sampler-level `asis_jac` with Block 3 on: z 67.95 (reported, not gated).**
+  Correct runs: max z 1.74 / 2.19 / 0.51.
+
+**Test 15B (closes FG-3, FG-4, FG-5 and FS-04 on the merged sampler at α = 1, exact reference):**
+- A (n = 4, k = 0, σ₀ 0.4): knee ϱ = 219.9 (factor exp(56.9)); reference 458,211 iid draws, P(λ < ϱ) 0.0953. Correct: Block 3 + ASIS + M1
+  max z 0.52; without M1 0.98; **ASIS alone + M1 0.96**. WRONG, gated: **ASIS alone without Jacobian z 254.9**; weights z 1139.7; k₊ only
+  z 120.0. Reported: M1 Jacobian (qjac) with all moves z 36.2 (it is detected even through the exact θ moves). M1 ran in all 200,000 sweeps.
+- B (n = 8, k = 2, production flags: B-spline ASIS q 4, M1, line rule q 4, δ adapted in burn-in, warm 200; σ₀ 0.6): ϱ = 25.39 (factor
+  exp(82.9)); reference 201,972 iid draws, P(λ < ϱ) 0.0391. Correct production moves max z 2.50; **ASIS alone (q 4) + M1 1.68**. WRONG,
+  gated: **ASIS alone without Jacobian z 169.6**; k₊ only z 63.1. M1 ran in all 199,800 post-warm sweeps.
+- No silent skips in 15B: every gated control asserted; the fixture power conditions held.
+
+**Status: P3, P4 and P6 are ready on the merged harness sampler.** P6's open gate is only FG-6 (TD statement-level sign-off; TD paused).
