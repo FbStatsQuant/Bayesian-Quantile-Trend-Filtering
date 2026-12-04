@@ -71,9 +71,9 @@ Rscript --vanilla code/E31_Engines/data_freeze_check.R . [admm_pilot ...]   # op
 
 ## 7. ADMM production batches (day 2; prepared, not run)
 
-`cycle_batches/admm/` (18 Slurm files and `batches.tsv`, from `make_admm_batches.sh` and `cycle_batch_admm.slurm.tmpl`): one (baseline, noise, n) block of 500 consecutive indices each, indices 1-9000, **n = 500 (a01-a06), 1000 (a07-a12), 2000 (a13-a18)**, within an n VS then S, Normal, Beta, Mixed. 2 GB, E29 guard in each, submitted from the run folder (`sbatch cycle_batches/admm/aNN_....slurm`), data freeze required. **The time limit is the one marked parameter**, three values at the top of `make_admm_batches.sh` (`ADMM_TIME_N500`, `ADMM_TIME_N1000`, `ADMM_TIME_N2000`, also settable from the environment); while unset the files carry `--time=SET_FROM_PILOT`, which sbatch rejects. Fill them from `admm_pilot_read.R`'s `suggested_time_limit` and regenerate: `ADMM_TIME_N500=.. ADMM_TIME_N1000=.. ADMM_TIME_N2000=.. bash make_admm_batches.sh cycle_batches/admm`. Check: `cd code && Rscript --vanilla E31_Engines/admm_batches_check.R ../cycle_batches/admm/batches.tsv` (prints `ADMM_BATCHES_CHECK_SUCCESS` only when the limits are set). `cycle_driver.sh` drives Onizuka batches only (job prefix `e31_onz`); the ADMM batches are submitted by hand, one at a time or together within the E29 rule.
+`cycle_batches/admm/` (18 Slurm files and `batches.tsv`, from `make_admm_batches.sh` and `cycle_batch_admm.slurm.tmpl`): one (baseline, noise, n) block of 500 consecutive indices each, indices 1-9000, **n = 500 (a01-a06), 1000 (a07-a12), 2000 (a13-a18)**, within an n VS then S, Normal, Beta, Mixed. 2 GB, E29 guard in each, submitted from the run folder (`sbatch cycle_batches/admm/aNN_....slurm`), data freeze required. **Time limits (HQ O17/E34):** 00:30:00 at n = 500, 00:45:00 at n = 1000, 01:00:00 at n = 2000, the one marked parameter block at the top of `make_admm_batches.sh` (also settable from the environment); regenerate with `bash make_admm_batches.sh cycle_batches/admm`. Check: `cd code && Rscript --vanilla E31_Engines/admm_batches_check.R ../cycle_batches/admm/batches.tsv` (in a job). `cycle_driver.sh` drives Onizuka batches only (job prefix `e31_onz`); the ADMM batches are submitted by hand, one at a time or together within the E29 rule.
 
-**Outputs for the cycle tables:** every task result (ADMM and Onizuka) carries `est`, `truth` (the frozen truth), `y`, `MSE`, `MAD` (mean |est − truth|, simulations.tex l.21), `coverage` and `MCIW` (NA for ADMM, which has no interval; `lo`/`hi` NULL), `discarded` (ADMM: a grid point failed after the retry; estimate, MSE and MAD NA; excluded from averages, counted), `task`, `config`, `data_freeze`, `seconds`, `diag`. `process_campaign` now also reports `mean_MAD` and `se_MAD`.
+**Outputs for the cycle tables:** every task result (ADMM and Onizuka) carries `est`, `truth` (the frozen truth), `y`, `MSE`, `MAD` (mean |est − truth|, simulations.tex l.21), `coverage` and `MCIW` (NA for ADMM, which has no interval; `lo`/`hi` NULL), `discarded` (always FALSE for production ADMM, which never discards at run time; see section 8), `task`, `config`, `data_freeze`, `seconds`, `diag`. `process_campaign` now also reports `mean_MAD` and `se_MAD`.
 
 ## 6. Cycle tables (all methods)
 
@@ -90,3 +90,39 @@ Decision (d) is final: **X = 1..n** (`x_mode = "index"`). The properties below b
 - **X = i/n is not usable with the published starts and clamps:** 70 of 72 unit-mode pilot fits stopped on the first sweep (κ(Q) of order 256 n⁴ with w = 1; at n = 2000 not numerically positive definite). With no clamp binding it is the same model as X = 1..n with the clamps and the start of w rescaled by n⁴.
 
 The production values of the shares are written by `cycle_tables_read.R` in the footnote under every Onizuka table and in `tables_report.txt` (worker diag `tau2_floor_share`, `w_floor_mean`).
+
+## 8. ADMM rules for the cycle tables (HQ O17/E34)
+
+**Solver: variant (i), adopted.** PIQP at eps 1e-9 (absolute, relative and duality gap), a first try capped at 5,000 iterations and **one retry capped at 300,000**, with no cost scaling. The grid is per n, fixed a priori: `exp(seq(0, 12, 0.5))` at n = 500 and `exp(seq(1, 13, 0.5))` at n = 1000 and 2000, 25 points each. `validate_config(production = TRUE)` asserts all of this, together with `discard_on_failure = FALSE`.
+
+**Evidence** (E33 solver test, job 3087764, `results/e33_admm_solver_test_3087764/`, pre-registered rule in `ADMM_SOLVER_TEST_README.md`):
+- (i) rescued **124 of the 156** grid points that failed in the pilot. The pilot's discards fell from **108 to 30** of 270 fits.
+- (i) leaves the converged solutions unchanged: the `ref` solve reproduced the pilot exactly, and (i) has 0 new failures.
+- No variant passed the pre-registered rule.
+  - (i) fails only the 95% rescue line.
+  - (ii) (tol 1e-8, 148 rescued) and (iii) (cost scaling, 155 rescued) changed the selected point in 2 and 3 of the 30 agreement fits.
+- In the 108 discarded fits there is no provisional pick at log λ 0 or 0.5 at n ≥ 1000.
+- Cost of (i) at n = 2000: a rescued point takes a median of 105 s and at most 253 s.
+
+**Run time: never discard.** Every ADMM fit runs to completion. The worker saves, per fit:
+- (a) the status of **every** grid point (`diag$path`: status, iterations, `iterations_total`, df at tol and eBIC where it converged);
+- (b) `pick_converged`: the eBIC argmin over the converged points (k, λ, log λ, df, eBIC); its θ is `est`, from which `MSE` and `MAD` are computed;
+- (c) `n_failed_points` and the **margin**:
+  - for each failed point, take the nearest converged point on each side;
+  - the margin is the minimum of those points' eBIC, minus the pick's eBIC;
+  - it is 0 if a failed point is next to the pick, and NA if no point failed;
+  - `margin_lt2` and `margin_lt10` flag margins below 2 and 10;
+- (d) `at_grid_top_df_pos`;
+- (e) `paper_discard = n_failed_points > 0`.
+
+**Tables** (`cycle_tables_read.R`): two ADMM rules from the same fits.
+- **Primary (i+B):** the ADMM rows of the MSE, MAD/MCIW and coverage tables.
+  - eBIC over the converged grid points; every replication is kept.
+  - Per cell (`cell_summary.csv`): the share of fits with at least one excluded λ; the share where an excluded λ was within eBIC margin < 10 of the pick, and < 2 as well; and the share of picks at the top of the grid with df > 0.
+  - An ADMM footnote under each table states the rule and these shares for the signal and n of the table. The Onizuka rows and footnote are unchanged.
+- **Secondary (i+D):** the paper's rule as a sensitivity table, `tables/<sig>_int_admm_rules_n<N>.tex`, reader-side only.
+  - ADMM's mean MSE and MAD over the non-discarded fits (`paper_discard` FALSE), next to the primary means.
+  - The discard rate per cell, and the primary shares above.
+  - A footnote states both rules.
+
+The paper's wording is WD's, later.

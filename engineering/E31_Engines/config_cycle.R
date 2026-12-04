@@ -40,9 +40,13 @@ cfg <- list(
     df_tol_base = 1e-6,                         # absolute tolerance at n = df_tol_n_ref
     df_tol_n_ref = 500L,                        # n at which df_tol_base was calibrated
     df_tol_scaled = TRUE,                       # df_tol(n) = df_tol_base (df_tol_n_ref / n)^2: a knot jump scales like n^-2. Separate from the grid
-    discard_on_failure = TRUE,                  # discard the replication if any grid point fails to converge after the retry (the paper)
+    # HQ O17/E34 (after the E33 solver test, results/e33_admm_solver_test_3087764): variant (i) = retry cap 300,000 at eps 1e-9, no cost
+    # scaling (qtf_lp_solve sets no preconditioner option: PIQP default). NEVER DISCARD AT RUN TIME: every fit runs to completion and picks by
+    # eBIC over the converged grid points; the worker records every point's status, the margin and paper_discard (= any point failed), and
+    # cycle_tables_read.R derives both rules from the same fits: primary (i+B) all replications kept; secondary (i+D) the paper's discard.
+    discard_on_failure = FALSE,                 # FALSE in production: the paper's discard is applied reader-side only (diag$paper_discard)
     ebic_gamma = 1,
-    piqp_tol = 1e-9, piqp_max_iter = 5000L, piqp_retry_max_iter = 50000L),
+    piqp_tol = 1e-9, piqp_max_iter = 5000L, piqp_retry_max_iter = 300000L),
   # Frozen data (HQ O17): "required" = run_cycle_task takes y and truth from RUN_DIR/data_freeze/<baseline>/<noise>/n_NNNN.rds (data_freeze.R),
   # asserts they equal the regenerated values, records the file's sha256, and STOPS if the file is absent (no silent regeneration).
   # "off" = regenerate only (pilots run before the freeze exists): config_overlay_nofreeze.R. Production requires "required".
@@ -86,7 +90,10 @@ validate_config <- function(x, production = FALSE) {
       isTRUE(all.equal(x$admm$lambda_log_grid_by_n[["1000"]], seq(1, 13, by = 0.5))) &&
       isTRUE(all.equal(x$admm$lambda_log_grid_by_n[["2000"]], seq(1, 13, by = 0.5))),
     "production ADMM df_tol is 1e-6 (500/n)^2" = isTRUE(x$admm$df_tol_scaled) && x$admm$df_tol_base == 1e-6,
-    "production ADMM discards failed replications (paper)" = isTRUE(x$admm$discard_on_failure),
+    "production ADMM never discards at run time (HQ O17/E34; the paper's discard is reader-side)" = identical(x$admm$discard_on_failure, FALSE),
+    "production ADMM solver is variant (i): eps 1e-9, first cap 5,000, retry cap 300,000, no cost scaling (HQ O17/E34)" =
+      x$admm$piqp_tol == 1e-9 && x$admm$piqp_max_iter == 5000L && x$admm$piqp_retry_max_iter == 300000L &&
+      !any(grepl("scale_cost|precond", names(x$admm))),
     "production seeds are 1:100" = identical(x$seeds, 1:100),
     "production Onizuka sweeps are 8000 with 2000 burn-in (paper)" = x$mcmc_iter == 8000L && x$mcmc_burn == 2000L,
     "production Onizuka keeps the published shape 1/2 (HQ P7b: no shape-1 production runs)" = x$onizuka$aux_shape == 0.5,

@@ -3,12 +3,12 @@
 #SBATCH --partition=commons
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=2G
-#SBATCH --time=SET_FROM_PILOT
+#SBATCH --time=00:30:00
 #SBATCH --array=1-500
 #SBATCH --output=logs/%x_%A_%a.out
 # E31 ADMM cycle batch 6 of 18 (day 2): admm | S | noise Mixed | n = 500 | all 5 taus x 100 seeds = 500 tasks
-# (global task_grid indices 5501 to 6000 of config_cycle.R; HQ P7b spec; frozen data required, cfg$data_freeze = "required").
-# Time limit: from make_admm_batches.sh (ADMM_TIME_N500 / N1000 / N2000, set from admm_pilot_read.R's suggested limits).
+# (global task_grid indices 5501 to 6000 of config_cycle.R; solver variant (i), grid by n; frozen data required, cfg$data_freeze = "required").
+# Time limit: from make_admm_batches.sh (ADMM_TIME_N500 / N1000 / N2000 = 00:30:00 / 00:45:00 / 01:00:00, HQ O17/E34). ADMM never discards at run time.
 # E29: AT MOST 500 TASKS PER BATCH. This array has 500 tasks; the guard below refuses anything above 500.
 # Submit from the run folder (code/, data_freeze/ and tasks/ live there):  sbatch a06_admm_S_n0500_Mixed.slurm   [RUN_DIR]
 set -uo pipefail

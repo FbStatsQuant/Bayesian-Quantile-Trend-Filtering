@@ -5,11 +5,11 @@
 # One batch = one (baseline, noise, n) block of 500 consecutive indices (5 taus x 100 seeds). Order: n = 500 (batches 1-6), 1000 (7-12),
 # 2000 (13-18); within an n: VS then S; Normal, Beta, Mixed. cycle_batches_check.R-style verification: admm_batches_check.R.
 # ======== THE ONE MARKED PARAMETER: time limit per n (HH:MM:SS), from admm_pilot_read.R "suggested_time_limit". ========
-ADMM_TIME_N500=${ADMM_TIME_N500:-SET_FROM_PILOT}
-ADMM_TIME_N1000=${ADMM_TIME_N1000:-SET_FROM_PILOT}
-ADMM_TIME_N2000=${ADMM_TIME_N2000:-SET_FROM_PILOT}
+ADMM_TIME_N500=${ADMM_TIME_N500:-00:30:00}     # HQ O17/E34
+ADMM_TIME_N1000=${ADMM_TIME_N1000:-00:45:00}   # HQ O17/E34
+ADMM_TIME_N2000=${ADMM_TIME_N2000:-01:00:00}   # HQ O17/E34
 # ==========================================================================================================================
-# While a value is SET_FROM_PILOT the generated file carries "#SBATCH --time=SET_FROM_PILOT", which sbatch rejects (nothing can run unset).
+# Set by HQ O17/E34 after the E33 pilot and solver test (variant (i), retry cap 300,000). A value of SET_FROM_PILOT would give "#SBATCH --time=SET_FROM_PILOT", which sbatch rejects.
 set -euo pipefail
 out=${1:?OUTDIR}; dir=$(cd "$(dirname "$0")" && pwd); mkdir -p "$out"
 for t in "$ADMM_TIME_N500" "$ADMM_TIME_N1000" "$ADMM_TIME_N2000"; do

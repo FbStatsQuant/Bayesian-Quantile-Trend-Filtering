@@ -23,6 +23,13 @@
 # of retained sweeps at the lower clamps in these fits (worker diag w_floor_mean and tau2_floor_share), by n for tau^2.
 # Rows: Onizuka (Laplace), Onizuka (Horseshoe), ADMM, in the paper's order. The paper's Bayesian-PMALA row (between Horseshoe and ADMM) is not a
 # cycle method and is not produced here. A table whose cells miss tasks carries "% INCOMPLETE" in its header and is flagged in the report.
+# ADMM, two rules from the SAME fits (HQ O17/E34; the worker never discards at run time and records diag$paper_discard, n_failed_points, the
+# bracket margin, margin_lt2/lt10 and at_grid_top_df_pos):
+#   PRIMARY (i+B), the ADMM rows of the MSE, MAD/MCIW and coverage tables: eBIC over the converged grid points, every replication kept. Per cell,
+#     cell_summary.csv reports the share of fits with >= 1 excluded lambda, the shares where an excluded lambda was within eBIC margin < 10 and
+#     < 2 of the pick, and the share of picks at the top of the grid with df > 0. An ADMM footnote under each table states the rule and shares.
+#   SECONDARY (i+D), tables/<sig>_int_admm_rules_n<N>.tex: the paper's rule as a sensitivity table, reader-side only: ADMM's mean MSE and MAD over
+#     the fits with no failed grid point (paper_discard FALSE), the discard rate per cell, beside the primary values and shares.
 options(warn = 1)
 args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) >= 2L)
 outdir <- args[1]; roots <- normalizePath(args[-1], mustWork = TRUE)
@@ -52,6 +59,9 @@ for (i in seq_len(nrow(grid))) {
     stopifnot("task's data_freeze mode differs from the config" = identical(x$data_freeze$mode, cfg$data_freeze))   # HQ O17 (8a19a66)
     if (identical(cfg$data_freeze, "required")) { fkey <- paste(row$baseline, row$noise, row$n, sep = "|")   # one frozen file per cell, every method and run root
       if (is.null(fz_ref[[fkey]])) fz_ref[[fkey]] <- x$data_freeze$sha256 else stopifnot("frozen-data sha256 differs from another task's" = identical(fz_ref[[fkey]], x$data_freeze$sha256)) }
+    adm <- row$method == "admm"
+    if (adm && !disc) stopifnot("ADMM result lacks the O17/E34 fields (paper_discard, n_failed_points, margin)" =
+      !is.null(x$diag$paper_discard) && !is.null(x$diag$n_failed_points) && !is.null(x$diag$margin_lt10) && !is.null(x$diag$at_grid_top_df_pos))
     mse <- mad <- ciw <- cov <- NA_real_
     if (!disc) {
       stopifnot(all(is.finite(x$est)))
@@ -65,6 +75,9 @@ for (i in seq_len(nrow(grid))) {
     data.frame(index = row$index, method = row$method, baseline = row$baseline, noise = row$noise, n = row$n, tau = row$tau, seed = row$seed,
                root = hit[1], status = if (disc) "discarded" else "ok", MSE = mse, MAD = mad, MCIW = ciw, coverage = cov,
                has_ci = !is.null(x$lo), seconds = x$seconds, w2_floor = fval(x$diag$w_floor_mean), tau2_floor = fval(x$diag$tau2_floor_share),
+               paper_discard = if (adm) disc || isTRUE(x$diag$paper_discard) else NA, admm_failed_points = if (adm) fval(x$diag$n_failed_points) else NA_real_,
+               admm_margin = if (adm) fval(x$diag$margin) else NA_real_, admm_margin_lt2 = if (adm) isTRUE(x$diag$margin_lt2) else NA,
+               admm_margin_lt10 = if (adm) isTRUE(x$diag$margin_lt10) else NA, admm_top_df_pos = if (adm) isTRUE(x$diag$at_grid_top_df_pos) else NA,
                stringsAsFactors = FALSE)
   }, error = function(e) { fail[i] <<- conditionMessage(e); NULL }))
   if (i %% 1000L == 0L) cat("READ", i, "of", nrow(grid), utc(), "\n")
@@ -83,12 +96,20 @@ cells <- do.call(rbind, lapply(seq_len(nrow(keys)), function(i) {
   m <- if (is.null(per)) per else merge(k, per); if (is.null(m)) m <- data.frame(status = character(0), MSE = numeric(0), MAD = numeric(0),
     MCIW = numeric(0), coverage = numeric(0), has_ci = logical(0), seconds = numeric(0), w2_floor = numeric(0), tau2_floor = numeric(0))
   v <- m[m$status == "ok", , drop = FALSE]
+  is_adm <- k$method == "admm"; sh <- function(z) if (is_adm && length(z)) mean(z) else NA_real_
+  pd <- v[v$paper_discard %in% FALSE, , drop = FALSE]                      # ADMM secondary rule (i+D): the fits the paper would keep
   data.frame(k, n_tasks = tot, n_valid = nrow(v), n_discarded = sum(m$status == "discarded"), n_failed = tot - nrow(m),
     has_ci = nrow(v) > 0L && all(v$has_ci),
     mean_MSE = nz(mean, v$MSE), se_MSE = se(v$MSE), mean_MAD = nz(mean, v$MAD), se_MAD = se(v$MAD),
     mean_MCIW = nz(mean, v$MCIW), se_MCIW = se(v$MCIW), mean_coverage = nz(mean, v$coverage), se_coverage = se(v$coverage),
     mean_seconds = nz(mean, m$seconds), max_seconds = nz(max, m$seconds), mean_w2_floor = nz(mean, v$w2_floor),
-    mean_tau2_floor = nz(mean, v$tau2_floor), max_tau2_floor = nz(max, v$tau2_floor), row.names = NULL, stringsAsFactors = FALSE)
+    mean_tau2_floor = nz(mean, v$tau2_floor), max_tau2_floor = nz(max, v$tau2_floor),
+    admm_share_excluded = sh(v$admm_failed_points > 0), admm_share_margin_lt10 = sh(v$admm_margin_lt10), admm_share_margin_lt2 = sh(v$admm_margin_lt2),
+    admm_share_top_df_pos = sh(v$admm_top_df_pos), admm_n_paper_discard = if (is_adm) sum(v$paper_discard %in% TRUE) else NA_integer_,
+    admm_paper_discard_rate = sh(v$paper_discard %in% TRUE),
+    admm_paper_mean_MSE = if (is_adm) nz(mean, pd$MSE) else NA_real_, admm_paper_se_MSE = if (is_adm) se(pd$MSE) else NA_real_,
+    admm_paper_mean_MAD = if (is_adm) nz(mean, pd$MAD) else NA_real_, admm_paper_se_MAD = if (is_adm) se(pd$MAD) else NA_real_,
+    row.names = NULL, stringsAsFactors = FALSE)
 }))
 write.csv(cells, file.path(outdir, "cell_summary.csv"), row.names = FALSE)
 
@@ -146,18 +167,56 @@ footnote <- function(sig, n) {
     "scales to $w\\in[10^{-6},10^{6}]$ and, for the horseshoe, the global scale to $\\tau^2\\in[10^{-5},10^{5}]$.", s1, s2, "}"))
 }
 with_foot <- function(x, ft) append(x, ft, after = length(x) - 1L)   # before \end{table}
+# ADMM footnotes (HQ O17/E34): the rule of each table, with the shares in THESE fits (signal sig, size n).
+grid_txt <- function(n) if (n == 500L) "$\\log\\lambda=0,0.5,\\dots,12$" else "$\\log\\lambda=1,1.5,\\dots,13$"
+admm_fits <- function(sig, n) if (is.null(per)) per else per[per$method == "admm" & per$baseline == sig & per$n == n & per$status == "ok", , drop = FALSE]
+admm_footnote <- function(sig, n, rules_lab) {
+  a <- admm_fits(sig, n); if (is.null(a) || !nrow(a)) return(character(0))
+  pc <- function(z) sprintf("%.0f\\%%", 100 * mean(z))
+  c("\\par\\smallskip", paste0("\\parbox{\\linewidth}{\\footnotesize ADMM: $\\lambda$ is chosen by extended BIC over the 25-point grid ", grid_txt(n),
+    " among the grid points at which the linear-programming solver converged; grid points that did not converge are excluded and every replication is kept. ",
+    sprintf("In these fits %s of the ADMM fits excluded at least one $\\lambda$; in %s an excluded $\\lambda$ was within 10 eBIC units of the selected one (%s within 2); ",
+            pc(a$admm_failed_points > 0), pc(a$admm_margin_lt10), pc(a$admm_margin_lt2)),
+    sprintf("%s of the selected $\\lambda$ were at the top of the grid with nonzero degrees of freedom. ", pc(a$admm_top_df_pos)),
+    sprintf("Table~\\ref{%s} applies the paper's rule instead (a replication is discarded if the solver failed at any grid point).}", rules_lab)))
+}
+admmtab <- function(sub, n, cap, lab) {
+  a <- sub[sub$method == "admm", , drop = FALSE]; if (!nrow(a) || all(a$n_valid == 0L)) return(NULL)
+  rw <- function(nzz, col, digits, label) { r <- a[a$noise == nzz, , drop = FALSE]; r <- r[match(taus, r$tau), , drop = FALSE]
+    sprintf("%s & %s \\\\", label, paste(ifelse(is.na(r[[col]]), "NA", sprintf(paste0("%.", digits, "f"), r[[col]])), collapse = " & ")) }
+  body <- unlist(lapply(seq_along(noises), function(j) { z <- noises[j]; c(if (j > 1L) "\\addlinespace[3pt]",
+    sprintf("\\multicolumn{%d}{@{}l}{\\textit{%s}} \\\\", 1L + length(taus), labels_noise[[z]]),
+    rw(z, "mean_MSE", 6, "MSE, all replications (primary)"), rw(z, "admm_paper_mean_MSE", 6, "MSE, paper's discard rule"),
+    rw(z, "mean_MAD", 4, "MAD, all replications (primary)"), rw(z, "admm_paper_mean_MAD", 4, "MAD, paper's discard rule"),
+    rw(z, "admm_paper_discard_rate", 2, "Discarded by the paper's rule"), rw(z, "admm_share_excluded", 2, "$\\ge 1$ $\\lambda$ excluded"),
+    rw(z, "admm_share_margin_lt10", 2, "Excluded $\\lambda$ within 10 eBIC"), rw(z, "admm_share_margin_lt2", 2, "Excluded $\\lambda$ within 2 eBIC"),
+    rw(z, "admm_share_top_df_pos", 2, "Top-of-grid pick, df $>0$")) }))
+  foot <- c("\\par\\smallskip", paste0("\\parbox{\\linewidth}{\\footnotesize Sensitivity of ADMM to the treatment of non-converged grid points, from the same fits. ",
+    "Primary rule (main tables): extended BIC over the converged grid points, every replication kept. Paper's rule: a replication is discarded if the ",
+    "solver failed at any grid point of ", grid_txt(n), ", and the means are over the remaining replications. Shares are over all replications of the cell.}"))
+  c(header_lines(sub, lab), "\\begin{table}[htbp]", "\\centering", "\\small", sprintf("\\caption{%s}", cap), sprintf("\\label{%s}", lab),
+    sprintf("\\begin{tabular}{@{}l%s@{}}", strrep("r", length(taus))), "\\toprule", sprintf("ADMM & %s \\\\", taus_hdr), "\\midrule", body,
+    "\\bottomrule", "\\end{tabular}", foot, "\\end{table}")
+}
 report <- c(sprintf("cycle tables, %s; run roots: %s", utc(), paste(roots, collapse = ", ")),
             sprintf("tasks in the grid %d, read %d (ok %d, discarded %d), missing or failed %d (retry_indices.txt)", nrow(grid), sum(ok),
                     if (is.null(per)) 0L else sum(per$status == "ok"), if (is.null(per)) 0L else sum(per$status == "discarded"), sum(!ok)), "")
 for (sig in unique(grid$baseline)) for (n in sort(unique(grid$n))) {
   sub <- cells[cells$baseline == sig & cells$n == n, , drop = FALSE]; s <- tolower(sig)
-  ft <- footnote(sig, n); sfx <- if (n == 500L) "" else sprintf("_n%d", n); f <- function(kind) file.path(outdir, "tables", sprintf("%s_int_%s_n%04d.tex", s, kind, n))
+  sfx <- if (n == 500L) "" else sprintf("_n%d", n); f <- function(kind) file.path(outdir, "tables", sprintf("%s_int_%s_n%04d.tex", s, kind, n))
+  rules_lab <- sprintf("tab:%s_int_admm_rules%s", s, sfx)
+  ft <- c(footnote(sig, n), admm_footnote(sig, n, rules_lab))                # Onizuka footnote unchanged, then the ADMM rule footnote
   writeLines(msetab(sub, sig, n, "mean_MSE", 6, sprintf("Mean squared error (MSE) for %s ($k=2$), $n=%d$, at interior quantile levels.",
              labels_signal[[sig]], n), sprintf("tab:%s_int_mse%s", s, sfx)) |> with_foot(ft), f("mse"))
   writeLines(madtab(sub, sig, n, sprintf("Interior-quantile MAD and MCIW for the %s signal, $n=%d$ (--: ADMM gives no intervals).", sig, n),
              sprintf("tab:%s_int_mad_mciw%s", s, sfx)) |> with_foot(ft), f("mad_mciw"))
   writeLines(msetab(sub, sig, n, "mean_coverage", 3, sprintf("Coverage of the pointwise $95\\%%$ intervals for %s ($k=2$), $n=%d$, at interior quantile levels (--: ADMM gives no intervals).",
              labels_signal[[sig]], n), sprintf("tab:%s_int_cov%s", s, sfx)) |> with_foot(ft), f("cov"))
+  at <- admmtab(sub, n, sprintf("ADMM under the two rules for non-converged grid points, %s, $n=%d$.", labels_signal[[sig]], n), rules_lab)
+  if (!is.null(at)) writeLines(at, f("admm_rules"))
+  a <- admm_fits(sig, n)
+  if (!is.null(a) && nrow(a)) report <- c(report, sprintf("%s n = %d ADMM: fits %d; >= 1 excluded lambda %.3f; margin < 10 %.3f, < 2 %.3f; top df > 0 %.3f; paper's rule discards %.3f",
+    sig, n, nrow(a), mean(a$admm_failed_points > 0), mean(a$admm_margin_lt10), mean(a$admm_margin_lt2), mean(a$admm_top_df_pos), mean(a$paper_discard)))
   report <- c(report, sprintf("%s n = %d: cells %d, valid fits per cell %d to %d, discarded %d, missing or failed %d%s", sig, n, nrow(sub),
                               min(sub$n_valid), max(sub$n_valid), sum(sub$n_discarded), sum(sub$n_failed), if (sum(sub$n_failed)) "  INCOMPLETE" else ""),
               sprintf("  clamp shares (retained sweeps, mean over fits): HS tau^2 floor %.3f (max %.3f), w^2 floor Laplace %.3f, HS %.3f", nz(mean, sub$mean_tau2_floor[sub$method == "onizuka_hs"]),

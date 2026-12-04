@@ -55,17 +55,17 @@ qtf_ebic_path <- function(y, tau, order, p) {
   fits <- vector("list", length(p$lambda_grid))
   rows <- lapply(seq_along(p$lambda_grid), function(i) {
     lam <- p$lambda_grid[i]
-    s <- qtf_lp_solve(y, tau, lam, D, A, b, p$piqp_tol, p$piqp_max_iter); retried <- FALSE
+    s <- qtf_lp_solve(y, tau, lam, D, A, b, p$piqp_tol, p$piqp_max_iter); retried <- FALSE; it_total <- s$iterations
     if (s$status != "solved" || is.null(s$theta)) {
-      s <- qtf_lp_solve(y, tau, lam, D, A, b, p$piqp_tol, p$piqp_retry_max_iter); retried <- TRUE
+      s <- qtf_lp_solve(y, tau, lam, D, A, b, p$piqp_tol, p$piqp_retry_max_iter); retried <- TRUE; it_total <- it_total + s$iterations
     }
     ok <- s$status == "solved" && !is.null(s$theta)
-    if (!ok) return(data.frame(lambda = lam, status = s$status, retried = retried, iterations = s$iterations,
+    if (!ok) return(data.frame(lambda = lam, status = s$status, retried = retried, iterations = s$iterations, iterations_total = it_total,
                                check_loss = NA_real_, objective = NA_real_, df = NA_integer_, ebic = NA_real_))
     fits[[i]] <<- s$theta
     r <- y - s$theta; loss <- sum(r * (tau - (r < 0))); dth <- as.numeric(D %*% s$theta)
     df <- sum(abs(dth) > p$df_tol)
-    data.frame(lambda = lam, status = s$status, retried = retried, iterations = s$iterations,
+    data.frame(lambda = lam, status = s$status, retried = retried, iterations = s$iterations, iterations_total = it_total,
                check_loss = loss, objective = loss + lam * sum(abs(dth)), df = df,
                ebic = 2 * loss / sig + log(n) * df + 2 * p$ebic_gamma * lchoose(m, df))
   })
@@ -82,7 +82,17 @@ qtf_ebic_path <- function(y, tau, order, p) {
   # E31 additions (pilot checks, HQ P7b / adviser memo): df of the selected fit, whether the pick is at the top of the grid with
   # df > 0 (then HQ may shift the grid to its fallback), and df at tol/4, tol, 4 tol for the selected lambda (the three should agree).
   dth_sel <- abs(as.numeric(D %*% fits[[sel]]))
-  list(est = fits[[sel]], path = path, selected = sel, lambda = path$lambda[sel],
+  # HQ O17/E34 (no run-time discard): margin = the E33-diagnosis bracket margin. For each failed grid point, take the nearest converged point
+  # on each side; margin = min over failed points of min(their eBIC) - eBIC of the pick (0 if a failed point is next to the pick; Inf if a
+  # failed point has no converged neighbour on either side; NA if no point failed). paper_discard = any point failed (the paper's rule).
+  failed <- which(path$status != "solved")
+  margin <- if (!length(failed)) NA_real_ else min(vapply(failed, function(k) {
+    lo <- solved[solved < k]; hi <- solved[solved > k]
+    min(c(if (length(lo)) path$ebic[max(lo)], if (length(hi)) path$ebic[min(hi)], Inf))
+  }, numeric(1))) - path$ebic[sel]
+  list(est = fits[[sel]], n_failed_points = length(failed), paper_discard = length(failed) > 0L,
+       margin = margin, margin_lt2 = isTRUE(margin < 2), margin_lt10 = isTRUE(margin < 10),
+       pick_converged = list(k = sel, lambda = path$lambda[sel], log_lambda = log(path$lambda[sel]), df = path$df[sel], ebic = path$ebic[sel]), path = path, selected = sel, lambda = path$lambda[sel],
        boundary = sel %in% c(1L, nrow(path)), n_failed = sum(path$status != "solved"),
        n_retried = sum(path$retried), piqp_version = as.character(utils::packageVersion("piqp")),
        df_selected = path$df[sel], at_grid_top = sel == nrow(path), at_grid_top_df_pos = sel == nrow(path) && path$df[sel] > 0,
