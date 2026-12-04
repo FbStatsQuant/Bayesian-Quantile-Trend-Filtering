@@ -1,0 +1,69 @@
+ADMM solver-variant test: 414 of 414 task results present; piqp 0.6.2
+formerly failed points covered by (i): 156 (expected 156)
+ref reproduces the pilot at every agree-set point (status, df, eBIC within 1e-6): YES
+
+[i_cap300k] FAILS
+  1 rescue: 124 of 156 formerly failed points (need >= 149 of 156): FAIL
+      n=500: rescued 18/20; iterations of rescued median 91914 p90 188006 max 290231
+      n=1000: rescued 39/50; iterations of rescued median 117133 p90 265639 max 290674
+      n=2000: rescued 67/86; iterations of rescued median 115178 p90 239977 max 295161
+  2 new failures at points solved in the pilot: 0 (max 7): ok
+  3-5 lines 3-5 by construction: hold (ref reproduces the pilot) -> selected ok, df ok, theta ok
+  cost: production-equivalent iterations on the formerly failed points 26200900; seconds per solve at n=2000: median 105.35 p90 230.30 max 253.48
+  discarded pilot fits no longer discarded under i_cap300k: 78 of 108 (n=500 13, 1000 31, 2000 34)
+
+[ii_tol1e8] FAILS
+  1 rescue: 148 of 156 formerly failed points (need >= 149 of 156): FAIL
+      n=500: rescued 20/20; iterations of rescued median 390 p90 24469 max 29562
+      n=1000: rescued 48/50; iterations of rescued median 529 p90 13269 max 45907
+      n=2000: rescued 80/86; iterations of rescued median 1864 p90 25490 max 52373
+  2 new failures at points solved in the pilot: 2 (max 7): ok
+  3-5 agree fits 30/30; same selected point 28; df equal at selected 27; df equal at 89.87% of 750 common points; theta diff/sd(y) at selected max Inf; all points p99 6.24e-04 max 1.79e-03 -> selected FAIL, df FAIL, theta FAIL
+  cost: production-equivalent iterations on the formerly failed points 1423236; seconds per solve at n=2000: median 0.05 p90 1.03 max 45.86
+  discarded pilot fits no longer discarded under ii_tol1e8: 98 of 108 (n=500 15, 1000 40, 2000 43)
+
+[iii_scalecost] FAILS
+  1 rescue: 155 of 156 formerly failed points (need >= 149 of 156): ok
+      n=500: rescued 20/20; iterations of rescued median 20 p90 23 max 23
+      n=1000: rescued 50/50; iterations of rescued median 22 p90 26 max 33
+      n=2000: rescued 85/86; iterations of rescued median 28 p90 37 max 245
+  2 new failures at points solved in the pilot: 6 (max 7): ok
+  3-5 agree fits 30/30; same selected point 27; df equal at selected 24; df equal at 95.19% of 748 common points; theta diff/sd(y) at selected max Inf; all points p99 3.12e-04 max 7.51e-04 -> selected FAIL, df FAIL, theta FAIL
+  cost: production-equivalent iterations on the formerly failed points 59193; seconds per solve at n=2000: median 0.03 p90 0.03 max 34.13
+  discarded pilot fits no longer discarded under iii_scalecost: 103 of 108 (n=500 13, 1000 40, 2000 50)
+
+NO VARIANT PASSES
+info: (i) vs ii_tol1e8 on 118 points both rescued: theta diff/sd(y) median 5.21e-05 max 4.30e-03
+info: (i) vs iii_scalecost on 123 points both rescued: theta diff/sd(y) median 9.90e-07 max 2.44e-03
+
+(a) top-of-grid check, 10 flagged fits at n >= 1000, pick on HQ's grid log lambda 1..13:
+  ref: inside (below e^13) 6 of 10; at e^13 1; not computable (a point failed) 3
+  ii_tol1e8: inside (below e^13) 9 of 10; at e^13 1; not computable (a point failed) 0
+  iii_scalecost: inside (below e^13) 6 of 10; at e^13 2; not computable (a point failed) 2
+ index    n  tau pilot_pick_log_lambda hq_grid_pick_log_lambda inside
+  6502 1000 0.05                    12                      12   TRUE
+  6703 1000 0.50                    12                      12   TRUE
+  6802 1000 0.75                    12                      12   TRUE
+  7103 1000 0.25                    12                      12   TRUE
+  7602 2000 0.25                    12                      12   TRUE
+  7802 2000 0.75                    12                      NA     NA
+  8002 2000 0.05                    12                      NA     NA
+  8101 2000 0.25                    12                      NA     NA
+  8601 2000 0.25                    12                      12   TRUE
+  8701 2000 0.50                    12                      13  FALSE
+ df_at_pick
+          3
+          2
+          2
+          2
+          3
+         NA
+         NA
+         NA
+          2
+          2
+
+(b) provisional picks of the 108 discarded fits (eBIC argmin over the pilot's solved points): picks at log lambda 0 or 0.5 at n >= 1000: 0
+  n=500: 15 fits, lowest pick log lambda 5.5, median 10.0, at the top (12) 1
+  n=1000: 42 fits, lowest pick log lambda 6.0, median 9.0, at the top (12) 1
+  n=2000: 51 fits, lowest pick log lambda 7.0, median 10.5, at the top (12) 5
