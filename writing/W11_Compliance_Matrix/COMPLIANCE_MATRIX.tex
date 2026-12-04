@@ -1,0 +1,554 @@
+\documentclass[10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,longtable,pdflscape,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=black]{hyperref}
+
+% File paths: typewriter, with line breaks allowed after / _ . -
+\urlstyle{tt}
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\/\do\_\do\.\do\-}
+\makeatother
+\newcommand{\fp}[1]{\path{#1}}
+\newcommand{\lb}[1]{\texttt{#1}}          % a LaTeX label or a short code word
+
+% Mathematics
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pr}{\mathbb{P}}
+\newcommand{\fl}{\underline f}
+\newcommand{\fu}{\overline f}
+\newcommand{\Vb}{\overline V}
+\newcommand{\Vs}{V^*}
+\newcommand{\ts}{\theta^*}
+\newcommand{\elln}{\ell_n}
+\newcommand{\dn}{d_n}
+\newcommand{\Gam}{\mathrm{Gamma}}
+\newcommand{\zt}{z_\tau}
+\newcommand{\at}{a_\tau}
+\newcommand{\ct}{c_\tau}
+\newcommand{\Tc}{\textup{(T)}}
+\newcommand{\Mc}{\textup{(M)}}
+\newcommand{\De}{\Delta_n^2(\theta-\ts)}
+
+% The three status words
+\newcommand{\Pv}{\textbf{proved}}
+\newcommand{\PR}{\textbf{proved, pre-review}}
+\newcommand{\EV}{\textbf{empirically verified}}
+\newcommand{\Gap}{\textbf{gap}}
+
+% Short names of the sources
+\newcommand{\PA}{\textsf{PA}}
+\newcommand{\AX}{\textsf{AX}}
+\newcommand{\TE}{\textsf{T11}}
+\newcommand{\DC}{\textsf{DC1}}
+\newcommand{\OR}{\textsf{OR}}
+\newcommand{\LA}{\textsf{LA}}
+\newcommand{\LB}{\textsf{LB}}
+\newcommand{\MC}{\textsf{MC}}
+\newcommand{\SF}{\textsf{SF}}
+\newcommand{\FI}{\textsf{FI}}
+\newcommand{\RL}{\textsf{RL}}
+\newcommand{\SL}{\textsf{SEL}}
+\newcommand{\AR}{\textsf{AR}}
+\newcommand{\HR}{\textsf{HR}}
+\newcommand{\lraw}{\lambda_{\rm raw}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{\fill}
+\setlength{\tabcolsep}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\emergencystretch=3em
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries T21 compliance matrix}\\[4pt]
+{\large The hypotheses of Theorem~1, Theorem~2 and the learned-$\sigma$ corollary,\\
+against the data designs, the priors, $\sigma$ and the code}\\[6pt]
+{\small Writing Department, task W11, 2026-12-04. Revised after one clarity review and one correctness review; the rulings are in \fp{REVIEW_LOG.md}, next to this file.}
+\end{center}
+
+\section{What this document is}\label{sec:what}
+
+This document puts every hypothesis of Theorem~1, Theorem~2\footnote{``Theorem~1'' and ``Theorem~2'' are the T21 Theorems~I and II of \fp{PHASE_A_FINAL.tex} (labels \lb{thm:I} and \lb{thm:II}). They are \emph{not} the Theorem~1 and Theorem~2 of the paper as it stands today (the fixed-penalty result, and the result for several levels, \lb{thm:joint}). The numbering inside the paper is decided later (\FI\ l.108).} and the learned-$\sigma$ corollary next to everything the project uses: the simulation designs, the priors on the penalty, the scale $\sigma$, and the code. Each cell gives a status and a source.
+
+Nothing here is new. Every statement is copied from a result that already exists, and no status is upgraded. No number was computed for this document: every number is copied from a source.
+
+\paragraph{Project words.} T21 is the project's theory track on the prior for the penalty. HQ is the project's headquarters thread, which relays Felipe's decisions. TD, ED and WD are the Theory, Engineering and Writing Departments. E31 is the Engineering task that made the six samplers ready; it has two leads, Lead~A and Lead~B (\OR\ rule E31).
+
+\subsection*{Legend: the status words}
+
+\begin{description}[leftmargin=1.5em,itemsep=2pt,topsep=2pt]
+\item[\Pv] A written proof exists, and its source has finished its review. The cell also quotes the source's own label: \textsc{existing} (restated from T-11), \textsc{new} (proved in Phase~A), and ``council-checked (R1)'' or ``(R2)'' (checked by the review council of that round).
+\item[\PR] A written proof exists, but the review of its source is not finished. This is the status of the whole data side (Section~\ref{sec:data}).
+\item[\EV] A numerical run agrees with the claim. This is a check, not a proof. It is used only for the Engineering run DC1, which calls itself ``a sanity display, not a proof'' (\DC\ l.3). It is always written next to another status and never replaces it.
+\item[\Gap] As the status of a cell: no theorem covers the cell. The word also appears in Engineering's registers, with a wider meaning: there a ``gap'' is any recorded difference between the product and a named theorem. Such a row can still have a supporting theorem; rows A-1 and B-1 of Section~\ref{sec:code} do. A gap of \emph{type~1} is a pragmatic difference that has been accepted and is stated. A gap of \emph{type~2} is accepted only if unavoidable, and needs the approval of four parties: the Fable adviser, the Astra adviser, HQ and Felipe (\OR\ rule T25).
+\end{description}
+
+The sources have labels of their own (\textsc{proved}, \textsc{open}, \textsc{false}). They appear below in small capitals, and only when a source's label is quoted or reported.
+
+\subsection*{The result in five lines}
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+\item \textbf{Data side} (Tables~\ref{tab:data} and \ref{tab:V}). Every data hypothesis holds on all three noise families and both signals: \PR. The review is unfinished: the round-2 judge never ran, and seven review claims are open, on five distinct small issues. None of them changes a verdict. Two rows are also \EV\ by the Engineering run DC1, for Gaussian noise at the median only.
+\item \textbf{Prior side} (Tables~\ref{tab:names} and \ref{tab:prior}). The priors P1, P2, P3 and P4 meet the conditions of Theorem~1. P5 and P6 meet the conditions of Theorem~2 in its strong form. All six: \Pv.
+\item \textbf{$\sigma$} (Table~\ref{tab:sigma}). Both theorems fix $\sigma$. With $\sigma$ learned, the corollary covers P1 to P4 under the moment condition \Mc: \Pv. With $\sigma$ learned, P5 and P6 have no theorem: a \Gap\ of type~1, approved by Felipe (\OR\ rule E32).
+\item \textbf{Code} (Tables~\ref{tab:code} and \ref{tab:gaps}). Engineering's registers list type-1 gaps A-1 to A-5 and B-1 to B-5, a later row B-8 for learned $\sigma$ under P6, and no type-2 gap. The exactness tests passed, including the two for learned $\sigma$ under P5 and P6; one of those ended with an error code and passes by its lead's ruling, which Engineering has acted on (Section~\ref{sec:gap}). One sign-off (FG-6) is deferred.
+\item \textbf{Out of scope} (Section~\ref{sec:out}). The air data. The paper's current configuration meets neither prior condition, and no result in this document covers it.
+\end{enumerate}
+
+To check one hypothesis: Table~\ref{tab:who} says which result uses it; Tables~\ref{tab:data} and \ref{tab:V} cover the designs; Table~\ref{tab:prior} the priors; Table~\ref{tab:sigma} a learned $\sigma$; Tables~\ref{tab:code} and \ref{tab:gaps} the code. Section~\ref{sec:list} lists everything that is not ``proved''.
+
+\subsection*{Sources and how they are cited}
+
+A pointer such as ``\PA\ \lb{prop:v5}, l.568'' means: the file \PA, the \LaTeX\ label \lb{prop:v5}, line 568. ``Q1'' and ``Q3'' in a pointer to \PA\ are the names of two questions answered in its Section~9. Line numbers are those of the files at commit \lb{8b17e64} (2026-12-04). Engineering's logs \LA, \LB\ and \MC\ were extended on that day while this document was being written; this document follows their later state. All paths are relative to the repository root.
+
+{\footnotesize
+\begin{longtable}{@{}L{0.07\textwidth}L{0.50\textwidth}L{0.37\textwidth}@{}}
+\caption{The sources and their short names.}\label{tab:src}\\
+\toprule
+Name & File & What it is\\
+\midrule
+\endfirsthead
+\toprule
+Name & File & What it is\\
+\midrule
+\endhead
+\PA & \fp{theory/T21_Natural_Prior/PHASE_A_FINAL.tex} & Phase~A final: Theorems~I and II, the conditions on the prior, and the prior-by-prior verification. Its assumption set and menu were settled by its round-2 judge (\PA\ l.55, l.101).\\
+\AX & \fp{theory/T21_Natural_Prior/appendix_design_checks/rounds/R2/merged.tex} & T21-APPX-1, round-2 merged text: the noise and truth assumptions on the simulation designs. Pre-review.\\
+R2-F, R2-N, R2-A & \fp{council_fable.md}, \fp{council_neon.md}, \fp{council_astra.md}, in the same folder as \AX & The three round-2 council reviews of \AX.\\
+\RL & \fp{theory/T21_Natural_Prior/ROUND_LOG.md} & Theory's round log.\\
+\TE & \fp{theory/T11_Random_Lambda/WRITEUP.tex} & T-11 v1, frozen at commit \lb{cf5d81e} after a clean round (\OR\ rule T22).\\
+\DC & \fp{engineering/E_T21_DesignChecks/RESULT.md} & Engineering's numerical design check DC1.\\
+\LA & \fp{engineering/E_T21_Proto/E31_A/LOG.md} & E31 Lead~A's log: priors P1, P2, P5, and the comparator G. G is a Gamma prior without a cut-off, as in the paper (Section~\ref{sec:paper}).\\
+\LB, \MC & \fp{engineering/E_T21_Proto/E31_B/LOG.md}, \fp{engineering/E_T21_Proto/E31_B/MERGE_CHECK.md} & E31 Lead~B's log and its gap table: priors P3, P4, P6.\\
+\SF & \fp{engineering/E_T21_Proto/SF/ALIGNMENT_REGISTER_SF.md} & The code--theory alignment register of the two lower-tail prototypes.\\
+\AR & \fp{engineering/E_T21_Proto/ALIGNMENT_REGISTER.md} & The earlier code--theory alignment register, for P2, P3 and P4.\\
+\SL & \fp{engineering/E_T21_Harness/SELECTION_SPEC.md} & The design of the prior-selection experiment.\\
+\HR & \fp{engineering/E_T21_Harness/harness_run.R} & The shared runner of the six samplers.\\
+\OR & \fp{hq/OWNER_RULES.md} & Felipe's rules.\\
+\FI & \fp{hq/T21_menu/FELIPE_IDEAS_2026-12-03.md} & Felipe's naming decision and the plan for this matrix.\\
+\bottomrule
+\end{longtable}}
+
+\section{Setting, symbols and the three results}\label{sec:setting}
+
+\subsection{Symbols}
+
+\paragraph{Data.} $\tau\in(0,1)$ is the quantile level. $k\ge1$ is the trend order used by the model; the default is $k=2$ (\OR\ rule O16). $r=k+1$. $n>r$ is the sample size. The observations $y_1,\dots,y_n$ are independent. $F_i$ is the distribution function of $y_i$, and $\ts_i$ is its $\tau$-quantile, the truth. The design points $u_i=i/n$ are fixed and equally spaced. $D^{(r)}$ is the matrix of $r$-th forward differences.
+
+\paragraph{The truth and the loss.} $\Vs=n^{r-1}\|D^{(r)}\ts\|_1$ measures how rough the truth is, and $\Vb$ is a fixed bound for it (the class radius). The check loss is $\rho_\tau(u)=u(\tau-\mathbf 1\{u<0\})$. $Q_*=\sum_{i=1}^n\rho_\tau(y_i-\ts_i)$ is the check loss of the data at the truth, in the original units. The error of a trend $\theta$ is $\De$, with $\Delta_n^2(v)=n^{-1}\sum_i\min\{|v_i|,v_i^2\}$.
+
+\paragraph{The working model.} The likelihood is the asymmetric Laplace density with scale $\sigma_0$. It is a working model only: the data are never assumed to follow it (\PA\ l.60, l.112). Given the raw penalty $\lraw$, the coordinates of $D^{(r)}\theta$ are independent Laplace with rate $\lraw$, and the polynomial part of $\theta$ (degree at most $k$) carries a flat measure (\PA\ l.114). In Theorems~1 and 2 the scale $\sigma_0>0$ is \emph{fixed}, and the theorems are stated in unit-scale coordinates: $y$, $\theta$ and $\ts$ are divided by $\sigma_0$, and the penalty is $\lambda=\sigma_0\lraw$ (\PA\ l.116). So in this document $\lraw$ is always the raw penalty, the one the code uses, and $\lambda$ without a subscript is the unit-scale penalty. $G_n$ is the prior law of the penalty: of $\lambda$ in Theorems~1 and 2, and of $\lraw$ in the learned-$\sigma$ corollary.
+
+\paragraph{The rate.} $\kappa>0$ is a fixed constant; the product default is $\kappa=10^{-4}$ on $\lraw$ (\PA\ l.675). The \emph{rate-level penalty} is $\elln=\kappa n^{r-1/2}$. Also $\dn=n^{1/(2r)}$. The target rate is $n^{-1+1/(2r)}=\dn/n$. The prior mass below the rate-level penalty is $p_n=G_n((0,\elln))$. At $k=2$: $r=3$, $\elln=\kappa n^{5/2}$, $\dn=n^{1/6}$, and the rate is $n^{-5/6}$.
+
+\subsection{The hypotheses}
+
+{\footnotesize
+\begin{longtable}{@{}L{0.17\textwidth}L{0.58\textwidth}L{0.19\textwidth}@{}}
+\caption{The hypotheses, as the sources state them.}\label{tab:hyp}\\
+\toprule
+Name & Statement & Source\\
+\midrule
+\endfirsthead
+\toprule
+Name & Statement & Source\\
+\midrule
+\endhead
+Independence, fixed design & The $y_i$ are independent, on the equally spaced grid. & \PA\ l.112\\
+A and B (margins) & There are fixed $L>0$, $\fl>0$ and $\fu<\infty$ with $\fl|z|\le|F_i(\ts_i+z)-F_i(\ts_i)|\le\fu|z|$ for all $n$, all $i$ and all $|z|\le L$. Nothing else is assumed about the noise. & \PA\ l.112\\
+Unit-scale form of A and B & For $y/\sigma_0$ the constants become $(L/\sigma_0,\ \sigma_0\fl,\ \sigma_0\fu)$, and the radius becomes $\Vb/\sigma_0$. & \PA\ l.116\\
+$\Vs\le\Vb$ & The truth lies in the class of radius $\Vb$ at the working order $k$. & \PA\ l.60, l.229\\
+$\Lambda0$ & $G_n$ is a probability law on $(0,\infty)$ that does not depend on the data. & \PA\ \lb{def:Lambda}, l.164\\
+$\Lambda1$ (window) & There are fixed $\kappa'\ge\kappa$, $B_1\ge0$ and $n_1$ with $G_n([\elln,\kappa'n^{r-1/2}])\ge\exp(-B_1\dn)$ for every $n\ge n_1$. & \PA\ \lb{def:Lambda}, l.165--169\\
+\textbf{Support condition} ($\Lambda3\mathrm H$) & $p_n=0$ for every $n>r$: the prior puts no mass below $\elln$. & \PA\ \lb{def:Lambda}, l.170\\
+\textbf{Lower-tail condition at level $H$} ($\Lambda3\mathrm S(H)$) & For a level $H\in[0,\infty)$ there are $C_R<\infty$ and $n_S$ with $p_n\exp\{Hn+D_0\dn\}\le C_R/\dn$ for every $n\ge n_S$. Here $D_0=B_1+4C_DC_1'$ is an explicit constant; $C_D$ and $C_1'$ depend on $\kappa$, $\kappa'$, the unit-scale margins and the radius. It is enough that $(-\log p_n-Hn)/\dn\to\infty$, for example $p_n\le e^{-(H+\eta)n}$ with $\eta>0$. & \PA\ \lb{def:Lambda}, l.171--179; \lb{lem:forms}(c),(f), l.184--190\\
+\textbf{Lower-tail condition, strong form} ($\Lambda3\mathrm S^\infty$) & $-\log p_n/n\to\infty$: the mass below $\elln$ is super-exponentially small. It is the condition at level $H$ for every $H<\infty$, with $C_R=1$. & \PA\ l.180; \lb{lem:forms}(e), l.189\\
+\Tc$(H,t)$ (tail of the noise) & For a level $H\ge0$ and a sequence $t_n\ge0$ with $t_n\to0$: $\pr\bigl(Q_*>H\sigma_0n\bigr)\le t_n$ for every $n>r$. $H$ is a level that the realised average check loss, in units of $\sigma_0$, exceeds with small probability. It does not bound a mean. & \PA\ \lb{def:T}, l.198--204\\
+\Mc\ (moment condition) & In the original units, there are fixed $H_M$ and $C_H$ with $\pr(n^{-1}Q_*>H_M)\le C_Hn^{-1/(2r)}$ for every $n$. It holds if $\sup_{i,n}\E|y_i-\ts_i|^{1+1/(2r)}<\infty$. \Mc\ implies \Tc\ with $H=H_M/\sigma_0$ and $t_n=C_H/\dn$. & \TE\ l.446--452; \PA\ \lb{lem:T}(a), l.209\\
+\bottomrule
+\end{longtable}}
+
+\subsection{The three results}
+
+\paragraph{Theorem~1 (support condition).} Assume A and B, $\Vs\le\Vb$, a fixed $\sigma_0$, $\Lambda0$, $\Lambda1$ and the support condition. Then there are $M$, $C_I$ and $n_I$ such that for every $n\ge n_I$
+\[
+\E\,\Pi\bigl(\De>Mn^{-1+1/(2r)}\bigm|y\bigr)\ \le\ C_I\,n^{-1/(2r)},
+\]
+uniformly over the laws that satisfy A and B. Here $\Pi(\cdot\mid y)$ is the posterior and $\E$ is taken under the true law of the data. Source: \PA\ \lb{thm:I}, l.228--235. Label there: ``\textsc{proved} in T-11 v1; \textsc{existing}''; it is \TE\ \lb{cor:A1}(a), l.334--335.
+
+\paragraph{Theorem~2 (lower-tail condition).} Assume A and B, $\Vs\le\Vb$, a fixed $\sigma_0$, $\Lambda0$, $\Lambda1$ and the lower-tail condition at level $H$. Then there is $n_0$ such that for every $n\ge n_0$, on \emph{every} law that satisfies A and B, two bounds hold, with an explicit constant $C_-$:
+\begin{itemize}[leftmargin=1.4em,itemsep=0pt,topsep=2pt]
+\item[(a)] the posterior probability of penalties below $\elln$ is small: $\E\,\Pi(\lambda<\elln\mid y)\le C_-\,n^{-1/(2r)}+\pr(Q_*>H\sigma_0n)$;
+\item[(b)] the rate: the probability bounded in Theorem~1 is at most $(C_I+C_-)\,n^{-1/(2r)}+\pr(Q_*>H\sigma_0n)$.
+\end{itemize}
+The tail condition \Tc\ is what makes these bounds uniform and vanishing: on the laws that also satisfy \Tc$(H,t)$, with the same $H$, the last term is at most $t_n$. If moreover $t_n\le C_Tn^{-1/(2r)}$, the bound in (b) is $(C_I+C_-+C_T)\,n^{-1/(2r)}$, the form of Theorem~1. Under the strong form all this holds for every $H$, with the same $M$, $C_I$ and $C_-$; only the sample size $n_0(H)$ from which it holds depends on $H$. Source: \PA\ \lb{thm:II}, l.269--287. Label there: ``\textsc{proved}, council-checked (R1); \textsc{new}''.
+
+\paragraph{The learned-$\sigma$ corollary.} It is \TE\ \lb{cor:A1L}: the rate of Theorem~1 when $\sigma$ has an inverse-Gamma prior, written $\sigma\sim\mathrm{IG}(a_\sigma,b_\sigma)$, for priors with the support condition, under \Mc. Its exact hypotheses are in Section~\ref{sec:sigma}. Label there: ``\textsc{proved}''.
+
+{\footnotesize
+\begin{longtable}{@{}L{0.30\textwidth}L{0.18\textwidth}L{0.20\textwidth}L{0.23\textwidth}@{}}
+\caption{Which result uses which hypothesis.}\label{tab:who}\\
+\toprule
+Hypothesis & Theorem~1 & Theorem~2 & Learned-$\sigma$ corollary\\
+\midrule
+\endfirsthead
+\toprule
+Hypothesis & Theorem~1 & Theorem~2 & Learned-$\sigma$ corollary\\
+\midrule
+\endhead
+Independence, fixed design & yes & yes & yes\\
+A and B; $\Vs\le\Vb$ & yes (unit scale) & yes (unit scale) & yes (original units)\\
+The scale & fixed $\sigma_0$ & fixed $\sigma_0$ & $\sigma\sim\mathrm{IG}(a_\sigma,b_\sigma)$, independent of $\lraw$\\
+$\Lambda0$ and $\Lambda1$ & yes, for $\lambda=\sigma_0\lraw$ & yes, for $\lambda=\sigma_0\lraw$ & yes, for $\lraw$\\
+Support condition & yes & no & yes, for $\lraw$\\
+Lower-tail condition & no & yes & no\\
+\Tc$(H,t)$ & no & not for bounds (a) and (b) themselves; yes for the uniform bound with $t_n$ & no\\
+\Mc & no & no & yes, for the rate in its part (b) (Section~\ref{sec:sigma})\\
+\bottomrule
+\end{longtable}}
+
+\section{Data side}\label{sec:data}
+
+\subsection{What is checked, and its status}
+
+\paragraph{The designs.} $y_i=f(u_i)+\varepsilon_i$ with $u_i=i/n$. The signal $f$ is one of the paper's two signals, which it calls VS and S: $f_{\rm VS}(u)=2+\sin(4u-2)+2\exp\{-30(4u-2)^2\}$ and $f_{\rm S}(u)=\sin(2\pi u)$. The noise is one of three families, and its law changes with $u_i$:
+\begin{itemize}[leftmargin=1.4em,itemsep=0pt,topsep=2pt]
+\item Gaussian: $\varepsilon_i\sim N(0,s(u_i)^2)$ with $s(u)=(1+u^2)/4$;
+\item mixed normal: $\varepsilon_i\sim u_i\,N(-0.2,0.5)+(1-u_i)\,N(0.2,0.5)$, where $0.5$ is the variance;
+\item Beta: $\varepsilon_i\sim\mathrm{Beta}(1,b(u_i))$ with $b(u)=11-10u$.
+\end{itemize}
+The truth is $\ts_i=f(u_i)+q_\tau(u_i)$, where $q_\tau(u)$ is the $\tau$-quantile of the noise at $u$. The paper uses eleven levels $\tau$: $0.05,0.25,0.50,0.75,0.95$ in the single-level study and $0.90,0.93,0.96,0.97,0.98,0.99$ in the joint study. That makes $2\times3\times11=66$ cells. Source: \AX\ Table~1 (\lb{tab:spec}), l.90--106.
+
+\paragraph{Status of the whole side: \PR.} \AX\ proves all four assumptions (A and B, $\Vs\le\Vb$, \Tc, \Mc) in all 66 cells, with constants (\AX\ l.55, l.527). Its own text says ``\textsc{pre-review}'' (\AX\ l.52). The review works in rounds. Two proposers, Fable and Astra, write the text and fix it. A council of three reviewers, Fable, Neon and Astra, checks it. A judge then rules on each claim. Here the round-1 judge ruled, and both proposers applied the fixes. The three round-2 council reviews are in, and all three say that the verdicts of all 66 cells stand. The \textbf{round-2 judge was cancelled before writing anything} (\RL\ l.332), so the open items of Section~\ref{sec:open} have no ruling.
+
+\paragraph{The numerical check.} Engineering's DC1 (\DC) simulated two of the rows below. It covers Gaussian noise at $\tau=0.5$ only, on VS and S. Where it supports a cell, the cell says \EV\ next to \PR, and says exactly what DC1 looked at. DC1 did not check A and B, did not check the mixed-normal or Beta families, and did not check any $\tau\ne0.5$.
+
+\paragraph{Extra symbols for this section.} $\varphi$ and $\Phi$ are the standard normal density and distribution function. $\zt=\Phi^{-1}(\tau)$, $\ct=\max(\tau,1-\tau)$, and $p=1+\frac1{2r}$, which is $\frac76$ at $k=2$. $m_2$ is a bound on the second moment of the error $y_i-\ts_i$ (\AX\ \lb{lem:mom}, l.336).
+
+\begin{landscape}
+{\footnotesize\setlength{\LTcapwidth}{0.9\linewidth}
+\begin{longtable}{@{}L{0.125\linewidth}L{0.195\linewidth}L{0.195\linewidth}L{0.165\linewidth}L{0.125\linewidth}L{0.105\linewidth}@{}}
+\caption{Data side at $k=2$. Each row serves both signals, VS and S, because $y_i-\ts_i=\varepsilon_i-q_\tau(u_i)$ does not involve the signal (\AX\ l.132). The row $\Vs\le\Vb$ depends on the signal and is in Table~\ref{tab:V}.}\label{tab:data}\\
+\toprule
+Hypothesis (used by) & Gaussian & Mixed normal & Beta & Status & Source in \AX\\
+\midrule
+\endfirsthead
+\toprule
+Hypothesis (used by) & Gaussian & Mixed normal & Beta & Status & Source in \AX\\
+\midrule
+\endhead
+Independence; fixed design (all three results) & \multicolumn{3}{L{0.57\linewidth}}{Holds by construction. The generator draws the $\varepsilon_i$ independently, one per design point, and $u_i=i/n$ is fixed.} & \PR\ (by construction; nothing to compute) & Table~1 (\lb{tab:spec}), l.90--106, and the generator lines it cites\\
+\addlinespace
+A and B, original units, $L=0.1$ (all three results) & Lower: $\fl=10\{\Phi(|\zt|+0.2)-\Phi(|\zt|)\}$.\newline\rule{0pt}{2.7ex}Upper: $\fu=10\{\Phi(|\zt|)-\Phi(|\zt|-0.4)\}$; at the median $\fu=4\varphi(0)$.\newline Both exact.\newline At $\tau=0.5$: $\fl=0.792$, $\fu=1.596$.\newline Simpler valid pair: $2\varphi(|\zt|+0.4)$ and $4\varphi(0)$. & Lower: $\fl=10\{\Phi(|\zt|+w_1)-\Phi(|\zt|)\}$ with $w_1=\sqrt{1.84}/10$; a lower bound, not the exact constant.\newline\rule{0pt}{2.7ex}Upper: $\fu=10\{\Phi(|\zt|)-\Phi(|\zt|-w_2)\}$ with $w_2=\sqrt2/10$; exact; at the median $\fu=\pi^{-1/2}$.\newline At $\tau=0.5$: $\fl=0.539$, $\fu=0.565$.\newline Simpler valid pair: $\sqrt2\,\varphi(|\zt|+0.7072)$ and $\pi^{-1/2}$. & Lower: $\fl=\min\{1,10\tau\}$ for $\tau\le\frac12$; $\fl=10(1-\tau)\{1-(1-\tau)^{\gamma_0}\}$ for $\tau\ge\frac34$, with the certified number $\gamma_0=0.31342$. The second is a lower bound; the exact constant has $\gamma\approx0.31347$ in place of $\gamma_0$. No level of the paper lies between $\frac12$ and $\frac34$.\newline\rule{0pt}{2.7ex}Upper: $\fu$ by level, in Table~3 of \AX.\newline At $\tau=0.5$: $\fl=1.000$, $\fu=8.19$.\newline Simpler valid pair: $\min\{1-\tau,10\tau\}$ and $11$. & \PR, in all 33 pairs of family and level, by two independent arguments. DC1 did not test it. & Summary sheet, l.61; Lemmas D1, D2, D3, D5 (\lb{lem:elem} l.146, \lb{lem:G} l.159, \lb{lem:B} l.173, \lb{lem:Mx} l.205); Table~3 (\lb{tab:AB}), l.226--245\\
+\addlinespace
+Unit-scale form of A and B (Theorems~1 and 2) & \multicolumn{3}{L{0.57\linewidth}}{For every fixed $\sigma_0>0$ the constants are $(L/\sigma_0,\ \sigma_0\fl,\ \sigma_0\fu)$. Worked example, Gaussian noise at the median: $(0.1,\,0.792,\,1.596)$ at $\sigma_0=1$, and $(0.666,\,0.1188,\,0.2394)$ at $\sigma_0=0.15$.} & \PR & Lemma D7 (\lb{lem:unit}), l.257--263; Table~2 (\lb{tab:sigma}), l.114--126\\
+\addlinespace
+\Tc$(H,t)$ at a fixed $\sigma_0$ (Theorem~2 only) & $H=1+\sqrt{m_2}/\sigma_0$ and $t_n=2(\sqrt{m_2}/\sigma_0)^{p}/\dn$, with $m_2=(1+\zt^2)/4$. & The same $H$ and $t_n$, with $m_2=\frac12+(0.4+|\zt|/\sqrt2)^2$. & $H=\ct/\sigma_0$ and $t_n=0$, because the errors are bounded: $|y_i-\ts_i|\le1$. & \PR. Gaussian column, $\tau=0.5$, $\sigma_0=0.15$: also \EV, but at DC1's own levels $0.900$, $0.933$ and $1.000$, not for the pair $(H,t_n)$ of this row (\DC\ l.46--79; note~3). & Corollary D11 (\lb{cor:T}), l.349--359; Table~5 (\lb{tab:T}), l.361--380\\
+\addlinespace
+\Mc, original units (learned-$\sigma$ corollary only) & $H_M=2+m_2^{p/2}$ and $C_H=2m_2^{p/2}$. At $\tau=0.5$: $2.4455$ and $0.8910$. & The same formulas with its $m_2$. At $\tau=0.5$: $2.7848$ and $1.5696$. & $H_M=\ct$ and $C_H=0$. At $\tau=0.5$: $0.50$ and $0$. & \PR. DC1 did not test the \Mc\ bound (note~4). & Corollary D13 (\lb{cor:M}), l.433--436; Table~6 (\lb{tab:M}), l.438--455\\
+\bottomrule
+\end{longtable}}
+\end{landscape}
+
+{\footnotesize
+\begin{longtable}{@{}L{0.15\textwidth}L{0.31\textwidth}L{0.23\textwidth}L{0.23\textwidth}@{}}
+\caption{$\Vs\le\Vb$ at $k=2$, original units: a radius that is valid for every $n>3$. Divide by $\sigma_0$ for the unit-scale radius. Used by all three results. Source: \AX\ Lemma D8 (\lb{lem:V}), l.269--279; Lemma D9 (\lb{lem:q3}), l.294--313; Table~4 (\lb{tab:V}), l.315--328. $c_{\rm B}(\tau)$ and $c_{\rm M}(\tau)$ are what the Beta and mixed-normal quantile curves add to the signal's variation.}\label{tab:V}\\
+\toprule
+Cell & Certified $\Vb$ & DC1: computed $\Vs$ at $\tau=0.5$ (l.18--37) & Status\\
+\midrule
+\endfirsthead
+\toprule
+Cell & Certified $\Vb$ & DC1: computed $\Vs$ at $\tau=0.5$ (l.18--37) & Status\\
+\midrule
+\endhead
+VS, Gaussian & $7302.2$, at every $\tau$ & $7275.6$ at $n=500$; $7282.8$ at $n=16{,}000$ & \PR; \EV\ ($\tau=0.5$ only)\\
+VS, Beta & $7302.2+c_{\rm B}(\tau)\le7347.4$ & not run & \PR\\
+VS, mixed normal & $7302.2+c_{\rm M}(\tau)$: at most $7303.8$ at the median, at most $8378$ over all levels & not run & \PR. The bound is crude; \AX\ leaves a sharp value open.\\
+S, Gaussian & $16\pi^2\le157.92$, at every $\tau$ & $156.42$ at $n=500$; $157.87$ at $n=16{,}000$ & \PR; \EV\ ($\tau=0.5$ only)\\
+S, Beta & $157.92+c_{\rm B}(\tau)\le203.2$ & not run & \PR\\
+S, mixed normal & $157.92+c_{\rm M}(\tau)$: at most $159.5$ at the median, at most $1233$ over all levels & not run & \PR. Crude, as above.\\
+\bottomrule
+\end{longtable}}
+
+\paragraph{Notes on Tables~\ref{tab:data} and \ref{tab:V}.}
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
+\item \emph{Which levels of $H$ work for \Tc.} The pairs in Table~\ref{tab:data} are the simple ones that both proposers derived. They are not sharp. \AX\ also proves that \Tc\ holds with some sequence $t_n\to0$ exactly for the levels $H>h_\tau/\sigma_0$, where $h_\tau$ is the limit of the mean of $Q_*/n$ (\AX\ Proposition D12, \lb{prop:sharp}, l.395--416; \PR, with parts added by the round-2 fix X1). For Gaussian noise at the median $h_\tau=\varphi(0)/3\approx0.1330$.
+\item \emph{What this gives Theorem~2.} For a prior with the lower-tail condition in its strong form, the noise hypotheses of Theorem~2 hold in all 66 cells at every fixed $\sigma_0>0$ (\AX\ l.424; \PR). P5 and P6 are of this kind (Section~\ref{sec:prior}).
+\item \emph{What DC1 shows for \Tc.} With $\sigma_0=0.15$, $1000$ noise draws per sample size and $n$ from $250$ to $16{,}000$, the mean of $Q_*/(n\sigma_0)$ settles at about $0.8865$. The share of draws above the level $0.900$ falls from $0.413$ to $0.009$, and the share above $1.000$ is $0.000$ from $n=1000$ on (\DC\ l.63--79). The value $0.8865$ is the $h_\tau/\sigma_0$ of note~1: \DC\ l.57 gives the limit as $0.13298$ in the original units, ``which is $0.8865$ at $\sigma_0=0.15$''. So DC1 shows the concentration that note~1 describes, at three levels just above $h_\tau/\sigma_0$. It does not test the pair $(H,t_n)$ of Table~\ref{tab:data}: at $\sigma_0=0.15$ that pair is $H=4.334$ with a $t_n$ that is above $1$ over DC1's whole range of $n$, so it says nothing there (\AX\ l.423).
+\item \emph{DC1 and \Mc.} DC1 also reports $Q_*/n$ in the original units, which is the quantity in \Mc. But it does not test the bound that \Mc\ asks for, at every $n$ and with the rate $n^{-1/(2r)}$, and \DC\ presents itself as a check of \Tc\ and of $\Vs$ only (\DC\ l.1). So the \Mc\ row carries no ``empirically verified''.
+\item \emph{One DC1 entry to read with care.} For S at $k=2$ and $n=256{,}000$, \DC\ l.28 prints $\Vs=157.92$. \AX\ proves $\Vs\le16\pi^2\approx157.914$ for every $n$. So the printed value is slightly above the proved bound; the two agree to four digits. \DC\ l.41--42 diagnoses floating-point cancellation at very large $n$ for $k=3$, and for VS at $k=2$. It gives no diagnosis for this S entry; cancellation is a plausible cause, not a stated one. Table~\ref{tab:V} quotes DC1 only at $n=500$ and $n=16{,}000$, where it matches the paper's own table to the printed digit (\DC\ l.32--37).
+\item \emph{Scope.} Every statement is for one level $\tau$ at a time. Nothing concerns the joint posterior over several levels (\AX\ l.84). That a hypothesis holds says nothing about the sample size from which a theorem's bound applies (\AX\ l.84).
+\item \emph{Two things \AX\ leaves open inside itself.} A sharp certified value of the mixed-normal addend $c_{\rm M}(\tau)$; and whether six distinct printed mixed-normal values of the paper's margin table, at seven levels, are admissible (\AX\ l.527). Neither affects a verdict: A and B hold in all 33 pairs with the certified constants.
+\item \emph{What was known before and what is new in \AX.} That A and B, $\Vs\le\Vb$ at $k=2$ and \Mc\ hold on these designs was already stated in the paper's appendix and in T-11; \AX\ calls these \textsc{existing}. New in \AX\ are the certified constants for A and B, a radius valid for every $n$, and the constants of \Tc\ and \Mc\ (\AX\ l.88). \AX\ also tags each item by who derived it. A and B are proved by two independent arguments, but some of the sharp formulas in Table~\ref{tab:data} come from one proposer only: the exact Gaussian and Beta constants from Fable, the mixed-normal ones from Astra (\AX\ l.61, l.144). The pairs for \Tc\ and \Mc\ were derived by both.
+\item \emph{Numerical estimates that are not DC1.} The paper's own margin table holds numerical estimates of the A and B constants over a grid (\AX\ l.250). They are estimates, not a test of A and B, and 23 of the printed values are on the wrong side of the exact constant (Section~\ref{sec:open}). So no cell gets a status from them.
+\end{enumerate}
+
+\subsection{Open review items on the data side}\label{sec:open}
+
+These are the claims that the three round-2 council reviewers, Fable, Neon and Astra, raised against the round-2 fix text. The judge has not ruled on them. F1, F2 and N1 are the reviewers' own labels. X2, X11, X17 and X19 are fixes ordered by the round-1 judge; Astra rules these four ``not resolved'' and explains each in a claim, A1 to A4. There are seven claims on five distinct issues, because three claims concern one list of decimals. The severity is the reviewer's own word. The ``margin table'' is the table of the A and B constants in the paper's appendix. A ``dagger'' marks a cell of that table whose printed value lies on the wrong side of the exact constant; \AX\ Table~3 gives the corrected values, and there are 23 daggers.
+
+{\footnotesize
+\begin{longtable}{@{}L{0.10\textwidth}L{0.15\textwidth}L{0.42\textwidth}L{0.25\textwidth}@{}}
+\caption{Open items of T21-APPX-1, round 2.}\label{tab:open}\\
+\toprule
+Item & Reviewer, severity & What it is about & Effect, as the reviewer states it\\
+\midrule
+\endfirsthead
+\toprule
+Item & Reviewer, severity & What it is about & Effect, as the reviewer states it\\
+\midrule
+\endhead
+F1; N1; Astra X2 (claim A1) & Fable: trivial (display). Neon: minor (display). Astra: minor; rules fix X2 ``not resolved''. & One list of nine six-decimal values at \AX\ l.247, the mixed-normal lower bounds. Fable: four are off in the last digit, the median value by two units, and three are rounded up although they are lower bounds. Neon: the sixth decimal is off at five levels, most at the median ($0.539499$ against $0.539497$). Astra: the same list. & None on any cell, dagger, label or verdict; the certified three-decimal entries stand (R2-F l.40--53; R2-N l.36--43; R2-A l.12, l.34--41).\\
+F2 & Fable; trivial (notation) & The fix text reuses three symbols for two things each: $s(u)$, $\delta$ and $c$ (\AX\ l.220--222, l.398--410). & None on correctness (R2-F l.55--61).\\
+Astra X11 (claim A2) & Astra rules fix X11 ``not resolved''; minor & \AX\ l.252 says that in four close daggered cells the gap is ``at most $0.00014$''. For the Beta lower constant at $\tau=0.93$ the gap is slightly larger than that. & All four daggers stand (R2-A l.21, l.43--48).\\
+Astra X17 (claim A3) & Astra rules fix X17 ``not resolved''; minor & \AX\ l.425 says that, for a prior stated in raw units, the exponent $b(\kappa)$ ``itself changes with $\sigma_0$''. Astra: it \emph{can} depend on $\sigma_0$, but need not. ($b(\kappa)$ is the exponential rate at which $p_n$ decays, when that rate is finite.) & The coverage criterion stands (R2-A l.27, l.50). It concerns priors with a finite exponent; none of P1 to P6 is one.\\
+Astra X19 (claim A4) & Astra rules fix X19 ``not resolved''; minor & A note to the Writing Department about the paper's wording (\AX\ l.508, W6). The cutoff ``$u>0.960$'' at $\tau=0.96$ is rounded the wrong way; the threshold is about $0.960206$. & Local to that note (R2-A l.29, l.52--56).\\
+\bottomrule
+\end{longtable}}
+
+The three reviewers end differently; in their words ``WD'' is the Writing Department, which would move the text into the paper. Fable: ``The document is ready for WD'', with F1 and F2 as a close-out edit (R2-F l.165). Neon: ``Ready for WD'' (R2-N l.115). Astra: ``WD handoff should wait for A1--A4'' (R2-A l.141). All three agree that the mathematics behind the 66 verdicts stands.
+
+\section{Prior side}\label{sec:prior}
+
+\subsection{The names}
+
+HQ lists the priors as P1, P2, P3, P4, prior~5 and prior~6. \PA\ numbers its menu items differently. Table~\ref{tab:names} is the mapping used in this document.\footnote{Checks of this mapping: \OR\ rule E31 (``Lead~A \ldots\ priors P1, P2 and prior~5 (the Gamma family). Lead~B \ldots\ priors P3, P4 and prior~6''); \FI\ l.139 (``prior~5 (growing-shape Gamma) and prior~6 (ramp-Pareto)''); \LA\ l.34 and l.47 (P2 is ``menu row~1'', P5 is ``menu row~5''); \LB\ l.10--11.} In the last column, \lb{hyper} is the argument of the sampler that selects the prior.
+
+{\footnotesize
+\begin{longtable}{@{}L{0.11\textwidth}L{0.12\textwidth}L{0.32\textwidth}L{0.14\textwidth}L{0.21\textwidth}@{}}
+\caption{The names of the priors.}\label{tab:names}\\
+\toprule
+HQ name & Item in \PA & The prior & Where proved & Name in the code (\lb{hyper}), E31 lead\\
+\midrule
+\endfirsthead
+\toprule
+HQ name & Item in \PA & The prior & Where proved & Name in the code (\lb{hyper}), E31 lead\\
+\midrule
+\endhead
+P1 & none; it is T-11's P1 & Gamma with fixed parameters, cut off below $\elln$ (``floored Gamma'') & \TE\ \lb{prop:P12} & \lb{"p1"}; Lead~A\\
+P2 & item 1 & Gamma with rate $b_0n^{-r}$, cut off below $\elln$ & \PA\ \lb{prop:v1} & \lb{"p2"}; Lead~A\\
+P3 & item 2 & Two-level Gamma, cut off below $\elln$ & \PA\ \lb{prop:v2} & \lb{"p3"}; Lead~B\\
+P4 & item 3 & Gamma on the effective dimension $K$, capped & \PA\ \lb{prop:v3} & \lb{"p4"}; Lead~B\\
+(log-uniform) & item 4 & Log-uniform between $\elln$ and $n^r$ & \PA\ \lb{prop:v4} & not one of the six E31 samplers\\
+prior 5, P5 & item 5 & Gamma with growing shape $n\log(en)$, not cut off & \PA\ \lb{prop:v5} & \lb{"fixed"} with $a_0=n\log(en)$; Lead~A. Called ``Gg'' or ``SF-G'' in \SF.\\
+prior 6, P6 & item 6 & Ramp-Pareto & \PA\ \lb{prop:v6} & \lb{"rp"}; Lead~B. Called ``RP'' or ``SF-RP'' in \SF.\\
+\bottomrule
+\end{longtable}}
+
+Two points need care. First, the numbers agree only for 5 and 6: \PA's item~1 is P2, not P1. Second, P1 is not on the \PA\ menu at all; \LA\ l.64 records that the plan dropped it from the round-1 menu and that it runs on Felipe's instruction. \PA\ also has an item~7, a Laplace prior centred at $2\elln$. It is a ``witness outside the menu'' (\PA\ \lb{prop:v7}, l.612), is not in HQ's list, and is left out here. Engineering also runs a seventh arm, the comparator G. It is not a candidate: it is the Gamma prior without a cut-off of Section~\ref{sec:paper}.
+
+\subsection{The matrix}
+
+Table~\ref{tab:prior} mixes two kinds of numbers, and labels each. The formulas and bounds are those of the propositions, which are stated for the unit-scale penalty $\lambda=\sigma_0\lraw$, as in \PA\ (l.116). The ``harness setting'' in the first column is the value the shared runner passes to the sampler, and it is on the raw penalty $\lraw$. Note~3 below the table gives the conversion between the two. Throughout, $\Gam(a,b)$ has shape $a$ and rate $b$, so its mean is $a/b$. Extra symbols: $\psi(x)=x-1-\log x$, so $\psi(\frac12)=\log2-\frac12>0.193$ and $\psi(2)=1-\log2>0.306$; $K(\lambda)=n\lambda^{-1/r}$ is the effective dimension; $a_n=n\log(en)$. ``For large $n$'' means that the source gives no explicit $n_1$. $\Lambda0$ holds for all six priors: each is a probability law on $(0,\infty)$ that does not use the data.
+
+\begin{landscape}
+{\footnotesize\setlength{\LTcapwidth}{0.9\linewidth}
+\begin{longtable}{@{}L{0.175\linewidth}L{0.26\linewidth}L{0.165\linewidth}L{0.09\linewidth}L{0.115\linewidth}L{0.10\linewidth}@{}}
+\caption{Prior side. For each prior: $\Lambda0$, $\Lambda1$ with its constants $(\kappa',B_1,n_1)$, and the support condition or the lower-tail condition. In the first column $\lambda$ is the unit-scale penalty of the proposition; the harness setting is on $\lraw$.}\label{tab:prior}\\
+\toprule
+Prior, and its harness setting & $\Lambda0$, and $\Lambda1$: window mass and $(\kappa',B_1,n_1)$ & Third condition & Result that applies & Status and the source's label & Source\\
+\midrule
+\endfirsthead
+\toprule
+Prior, and its harness setting & $\Lambda0$, and $\Lambda1$: window mass and $(\kappa',B_1,n_1)$ & Third condition & Result that applies & Status and the source's label & Source\\
+\midrule
+\endhead
+\textbf{P1.} $\lambda\sim\Gam(a_0,b_0)$ given $\lambda\ge\elln$; $a_0,b_0,\kappa>0$ fixed. Harness setting on $\lraw$: $(a_0,b_0)=(1,10^{-3})$, $\kappa=10^{-4}$ (\LA\ l.20). & $\Lambda0$ holds. Window mass at least $1-(\kappa'/\kappa)^{a_0}\exp\{-b_0(\kappa'-\kappa)n^{r-1/2}\}$, which is at least $\frac12$ for large $n$. Any $\kappa'>\kappa$; $B_1=1$; for large $n$. & \textbf{Support condition} holds: $p_n=0$. & Theorem~1, on A and B & \Pv. ``\textsc{proved}'' in T-11 v1; \textsc{existing}. & \TE\ \lb{prop:P12}(a)--(c), l.344--363; \lb{cor:A1}(a), l.334--342\\
+\addlinespace
+\textbf{P2} (item 1). $\lambda\sim\Gam(a_0,b_0n^{-r})$ given $\lambda\ge\elln$. Harness setting on $\lraw$: $a_0=b_0=1$, $\kappa=10^{-4}$ (\LA\ l.32). & $\Lambda0$ holds. Window mass at least $c_1n^{-a_0/2}$, with $c_1=(b_0\kappa)^{a_0}\{(\kappa'/\kappa)^{a_0}-1\}e^{-b_0\kappa'}/\Gamma(a_0+1)$. Any $\kappa'>\kappa$; $B_1=1$; for large $n$. At $a_0=b_0=1$ in the proposition's coordinates, with $\kappa'=4\kappa$, the mass is exactly $1-\exp(-3\kappa n^{-1/2})$. & \textbf{Support condition} holds: $p_n=0$. & Theorem~1, on A and B & \Pv. ``\textsc{proved}, \textsc{existing}'' (\TE\ \lb{prop:P12}); the exact mass is \textsc{new}, council-checked (R1). & \PA\ \lb{prop:v1}, l.525--530\\
+\addlinespace
+\textbf{P3} (item 2). $(b,\lambda)$ with joint density proportional to $b^{a+\alpha-1}e^{-b(\beta+\lambda)}\lambda^{a-1}$ on $\lambda\ge\elln$. Harness setting on $\lraw$: $(a,\alpha,\beta)=(1,1,1000)$, $\kappa=10^{-4}$ (\PA\ l.683; \LB\ l.10). & $\Lambda0$ holds. Once $\elln\ge\beta$: window mass at least $2^{-(a+\alpha)}\{1-(\kappa/\kappa')^{\alpha}\}$. Any $\kappa'>\kappa$; any $B_1>0$; for large $n$. At the harness setting, with $B_1=1$, $k=2$ and $\kappa'=4\kappa$, $n_1$ is between $150$ and $200$ (hand arithmetic, \PA\ l.681). & \textbf{Support condition} holds: $p_n=0$. & Theorem~1, on A and B & \Pv. ``\textsc{proved}, \textsc{existing}'' (\TE\ \lb{prop:tlg}(b), \lb{cor:A1}(a)). & \PA\ \lb{prop:v2}, l.532--542; Q3, l.678--683\\
+\addlinespace
+\textbf{P4} (item 3). $K(\lambda)\sim\Gam(s_K,b_K)$ given $K\le K_0=\kappa^{-1/r}\dn$, which is the same as $\lambda\ge\elln$. Harness setting on $\lraw$: $s_K=b_K=1$, $\kappa=10^{-4}$ (\MC\ l.55--56; note~4). & $\Lambda0$ holds. For $b_KK_0\ge1$: window mass at least $\{1-(\kappa/\kappa')^{s_K/r}\}\exp\{-b_K\kappa^{-1/r}\dn\}/\Gamma(s_K+1)$. Any $\kappa'>\kappa$; $B_1=b_K\kappa^{-1/r}+1$; for large $n$. At $s_K=b_K=1$ in the proposition's coordinates, with $\kappa'=4\kappa$: $B_1=4^{-1/r}\kappa^{-1/r}+1$. & \textbf{Support condition} holds: $p_n=0$. & Theorem~1, on A and B & \Pv. ``\textsc{proved}''; conclusion \textsc{existing} (\lb{cor:A1}(a)), window \textsc{new}, council-checked (R1). & \PA\ \lb{prop:v3}, l.544--554\\
+\addlinespace
+\textbf{P5} (item 5). $\lambda\sim\Gam(a_n,b_n)$ with shape $a_n=n\log(en)$ and mean $a_n/b_n=2\elln$. No cut-off. Harness: the same law on $\lraw$, with $\kappa=10^{-4}$ (\LA\ l.36--37). & $\Lambda0$ holds. $G_n([\elln,4\kappa n^{r-1/2}])\ge1-e^{-a_n\psi(1/2)}-e^{-a_n\psi(2)}\to1$. $\kappa'=4\kappa$; any $B_1>0$; for large $n$. & Support condition \emph{fails}: the support is $(0,\infty)$. \textbf{Lower-tail condition, strong form}, holds: $0<p_n\le\exp\{-\psi(\frac12)\,n\log(en)\}\le e^{-0.193\,n\log(en)}$. & Theorem~2, strong form, for every $H$, from $n_0(H)$ on; uniform on A and B with \Tc$(H,t)$ & \Pv. ``\textsc{proved}, council-checked (R1); \textsc{new}''; the Chernoff bounds are \textsc{existing}; the two-sided bound on $p_n$ is council-checked (R2). & \PA\ \lb{prop:v5}(a)--(d), l.568--592\\
+\addlinespace
+\textbf{P6} (item 6). Ramp-Pareto: density $c_n\lambda^{-1}(\lambda/\varrho_n)^{a_n}$ below the knee $\varrho_n=2\elln$ and $c_n\lambda^{-1}(\lambda/\varrho_n)^{-\alpha}$ above it, with $c_n=a_n\alpha/(a_n+\alpha)$ and $a_n=n\log(en)$. Harness: the same law on $\lraw$, with $\alpha=1$, $\kappa=10^{-4}$ (\LB\ l.11). & $\Lambda0$ holds. $G_n([\elln,4\kappa n^{r-1/2}])\ge a_n(1-2^{-\alpha})/(a_n+\alpha)\ge\frac12(1-2^{-\alpha})$ for $a_n\ge\alpha$. $\kappa'=4\kappa$; any $B_1>0$; for large $n$. & Support condition \emph{fails}. \textbf{Lower-tail condition, strong form}, holds: $p_n=\alpha2^{-a_n}/(a_n+\alpha)\le2^{-n\log(en)}$. & Theorem~2, strong form, for every $H$, from $n_0(H)$ on; uniform on A and B with \Tc$(H,t)$ & \Pv. ``\textsc{proved}, council-checked (R1); \textsc{new}''; from one proposer (Fable); the default $\alpha=1$ was checked in round~2. & \PA\ \lb{prop:v6}, l.596--610\\
+\bottomrule
+\end{longtable}}
+\end{landscape}
+
+\paragraph{Notes on Table~\ref{tab:prior}.}
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
+\item \emph{The log-uniform prior} (item~4 of \PA). HQ lists it only as a footnote, so it is a note here and not a row. For $n>\max\{r,\kappa^2\}$ its density is $\{\lambda\log(\sqrt n/\kappa)\}^{-1}$ on $[\elln,n^r]$. For the early indices $r<n\le\kappa^2$, where that interval is not usable, the prior is the point mass at $\elln$; there is no such index at the default $\kappa=10^{-4}$. With both cases, $\Lambda0$ and the support condition hold at every $n>r$. For $n>\max\{r,\kappa^2\}$ the window mass is exactly $\log(\kappa'/\kappa)/\log(\sqrt n/\kappa)$ when $\kappa<\kappa'\le\sqrt n$, so $\Lambda1$ holds with any $B_1>0$ for large $n$, and Theorem~1 applies. Status: \Pv; the source's label is ``\textsc{proved}; conclusion \textsc{existing}, verification \textsc{new}, council-checked (R1)'' (\PA\ \lb{prop:v4}, l.556--566).
+\item \emph{Summary in the source.} \PA\ Table \lb{tab:verif} (l.633--650) has one row per prior with ``yes'' for $\Lambda0$ and $\Lambda1$, and H or S$^\infty$ for the third condition. It agrees with Table~\ref{tab:prior}.
+\item \emph{Raw or unit-scale penalty.} The code states every prior on $\lraw$ with $\kappa=10^{-4}$. At a fixed $\sigma_0$ that is the same prior on $\lambda=\sigma_0\lraw$ with converted constants: $\kappa_u=\sigma_0\kappa$ for all; the rate $b_0/\sigma_0$ for P1 and P2; $\sigma_0\beta$ for P3; $\sigma_0^{1/r}b_K$ for P4. The theorems hold for all fixed positive constants, so only the constants and the starting sample size change (\TE\ l.1795 for P1 and P2; \PA\ l.658; for P5 and P6, \SF\ row FS-02, l.37). So a harness value such as $b_0=1$ is not the $b_0=1$ of the proposition's exact formulas, which are in unit-scale coordinates.
+\item \emph{P4 in the code.} Engineering writes P4's parameters as $v$ and $\beta$: $K\sim\Gam(v,\beta)$ on $K\le K(\elln)$, with $v=1$ and $\beta=1$ passed explicitly by the runner (\MC\ l.55--56). These are $s_K$ and $b_K$. The sampler's own fall-back values are different and are not used (\MC\ l.56).
+\item \emph{What ``for every $H$'' costs.} For P5 and P6 the bound of Theorem~2 is uniform, with a vanishing last term, only on laws that satisfy \Tc; Theorem~1 needs no such condition. The constants $M$, $C_I$ and $C_-$ do not depend on $H$, but the starting sample size $n_0(H)$ does (\PA\ l.412).
+\item \emph{The starting sample size.} The theorems are asymptotic. With the constants of the proofs and $\kappa=10^{-4}$, the sample size $n_I$ from which Theorem~1 applies is ``far above practical sample sizes'' (\PA\ l.235; \TE\ l.363). Engineering lists this as type-1 gaps A-5 and B-4 (Section~\ref{sec:code}).
+\end{enumerate}
+
+\section{The scale \texorpdfstring{$\sigma$}{sigma}}\label{sec:sigma}
+
+\subsection{The theorems assume a fixed \texorpdfstring{$\sigma$}{sigma}}
+
+Theorems~1 and 2 are stated at a fixed, known scale $\sigma_0$ (\PA\ l.60: ``The scale is fixed at $\sigma_0$''). The product learns $\sigma$. The owner rule reads: ``The theory assumes $\sigma$ known, as in the Large Prior paper; the learned $\sigma$ in the product is a stated type-1 gap'' (\OR\ rule T27).
+
+\subsection{Learned \texorpdfstring{$\sigma$}{sigma} with the support condition: the corollary}
+
+The corollary is \TE\ \lb{cor:A1L} (l.454--469). Its hypotheses, exactly:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item the statement is in the original coordinates, at every $\tau\in(0,1)$;
+\item A and B, and $\Vs\le\Vb$;
+\item $\sigma\sim\mathrm{IG}(a_\sigma,b_\sigma)$, an inverse-Gamma prior with fixed $a_\sigma,b_\sigma>0$, independent of $\lraw$;
+\item the prior on $\lraw$ satisfies L1 and L3 with any fixed $\kappa>0$. L1 is $\Lambda0$, and L3 is the support condition (\PA\ l.164, l.170);
+\item the window: $G_n([\elln,\kappa'n^{r-1/2}])\ge\exp(-B_1\dn)$ for some fixed $\kappa'\ge\kappa$ and $B_1\ge0$, on $\lraw$;
+\item the working model is that of Section~\ref{sec:setting}, with the flat measure on the polynomial part.
+\end{itemize}
+Its conclusions:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item[(a)] For every fixed $H>0$ there are $M$, $C$ and $n_0$, all depending on $H$, such that for $n\ge n_0$
+\[
+\E\,\Pi\bigl(\De>Mn^{-1+1/(2r)}\bigm|y\bigr)\ \le\ Cn^{-1/(2r)}+\pr\bigl(n^{-1}Q_*>H\bigr).
+\]
+\item[(b)] Under \Mc, with the $H$ of \Mc, the right side is at most $C'n^{-1/(2r)}$.
+\item[(c)] Let the check losses $X_i=\rho_\tau(y_i-\ts_i)$ be uniformly integrable with $\sup\E X_i\le H_0$, or uniformly integrable on average with $\sup_nn^{-1}\sum_{i\le n}\E X_i\le H_0$ (\TE\ \lb{prop:moment}(c), l.478). Then, with $H=H_0+1$ in (a) and the $M$ that belongs to that $H$, the left side of (a) tends to zero. No rate is given.
+\end{itemize}
+So \Mc\ is the condition for the rate in (b); (c) needs less and gives less.
+
+{\footnotesize
+\begin{longtable}{@{}L{0.17\textwidth}L{0.33\textwidth}L{0.23\textwidth}L{0.19\textwidth}@{}}
+\caption{Learned $\sigma$, prior by prior.}\label{tab:sigma}\\
+\toprule
+Prior, or data condition & Is it covered with $\sigma$ learned? & Status & Source\\
+\midrule
+\endfirsthead
+\toprule
+Prior, or data condition & Is it covered with $\sigma$ learned? & Status & Source\\
+\midrule
+\endhead
+P1, P2, P3 & Yes, by the corollary, under \Mc. & \Pv. Source: ``\textsc{proved}''; \textsc{existing}. & \TE\ label of \lb{cor:A1L}, l.469; \PA\ Q1, l.662\\
+P4 (and log-uniform) & Yes, by the corollary, under \Mc. The window computation holds with raw constants; for the log-uniform prior that includes the point-mass convention at early indices (note~1 of Table~\ref{tab:prior}). & \Pv. Source: conclusion \textsc{existing}, window \textsc{new}, council-checked (R1). & \PA\ Q1, l.662--666\\
+P5, P6 & No. The corollary needs the support condition, and these priors do not have it. & \Gap, type~1, approved by Felipe (Section~\ref{sec:gap}). & \PA\ l.666, l.686; \OR\ rule E32\\
+\midrule
+Data condition: \Mc\ on the designs & Needed for part (b). Holds in all 66 cells. & \PR\ (Table~\ref{tab:data}). & \AX\ Corollary D13, l.433\\
+\bottomrule
+\end{longtable}}
+
+Two remarks. First, with $\sigma$ learned the constant $\kappa=10^{-4}$ is on $\lraw$ and has units. HQ's rule D4 accepts this as a type-1 gap on two conditions, quoted in \PA\ l.358: ``the units of $y$ are fixed by a data-free convention, and the write-up states that the default is not unit-equivariant''. Second, Engineering records learned $\sigma$ under P1 to P4 as type-1 gaps A-1 and B-1. Here ``gap'' has the registers' wider meaning (see the Legend): the product differs from the fixed-$\sigma$ Theorems~1 and 2, but a theorem, the corollary, does cover it under \Mc\ (\LA\ l.59; \MC\ l.80).
+
+\subsection{Learned \texorpdfstring{$\sigma$}{sigma} with P5 and P6: a type-1 gap approved by Felipe}\label{sec:gap}
+
+Status: \Gap, type~1. No theorem covers it. \PA\ says so itself: it labels learned $\sigma$ with the priors of items 5 to 7 as \textsc{open}, and it says that Theorem~2 (its Theorem~II) ``is a fixed-scale statement only'' (\PA\ l.686).
+
+Felipe's ruling, \OR\ rule E32, quoted in full for the two relevant parts:
+\begin{quote}\small
+``\textbf{Learned $\sigma$ first} for every selection arm; fixed $\sigma$ only as a fallback if needed (Felipe: `Let's try learned sigma first, if we need to fix it to a specific value we can do that'). (1) \textbf{P5 and P6 may learn $\sigma$} (`If possible yes'). Learned $\sigma$ under the lower-tail priors is a type-1 gap, treated like P1/P2 and as in Large Prior (the theory assumes $\sigma$ known). This overrides PLAN\_FINAL \S4b Q2's refusal. ED lifts the fixed-$\sigma$-only guard once a $\sigma$-learned exactness test passes in the actual configuration. The selection experiments then include learned-$\sigma$ P5/P6 (the production setting), alongside the matched fixed-$\sigma$ arms.''
+\end{quote}
+
+Three facts from the sources, so that the gap is read correctly:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item For P1 and P2 the gap has a supporting theorem (the corollary). For P5 and P6 it has none.
+\item The last sentence of the quotation and the selection design differ on one point. E32 speaks of ``matched fixed-$\sigma$ arms''. The selection design has none: every arm learns $\sigma$, and a fixed $\sigma$ ``returns only as a fallback'' for an arm that misbehaves, after HQ approves (\SL\ l.27, l.40; \LA\ l.283). Both sources agree that learned $\sigma$ under P5 and P6 is a type-1 gap.
+\item E32 asks for an exactness test of the sampler with $\sigma$ learned. Such a test runs short chains at a very small $n$ and compares them with exact draws from the posterior; deliberately wrong versions of the sampler must fail. A ``gated'' check decides pass or fail; a ``reported'' check is printed only. Both tests ran on 2026-12-04, while this document was being written.
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=1pt]
+\item P5, test ``FS-03s'', job 3082480: ``ALL 10 GATES PASS'' (\LA\ l.255--281). The test uses the prior $\sigma\sim\mathrm{IG}(5,1.25)$, not the production $\mathrm{IG}(0.1,0.1)$; the log gives the reason (\LA\ l.237).
+\item P6, test ``15C'', job 3082481, in two parts, C and D: part D ``PASSED''; part C ended with exit code~1, ``but every gated run as pre-registered''. Lead~B's ruling is ``15C PASSES on its gated content'': the exit came from a control that was registered as reported, not gated (\LB\ l.99--125). Engineering acted on that ruling: the shared runner now lets P6 learn $\sigma$ and records the reason (\HR\ l.36--38). That is an operational acceptance; no rerun of part~C is recorded.
+\end{itemize}
+The selection design had made learned $\sigma$ for P5 and P6 conditional on these two tests (\SL\ l.37--38). Engineering then recorded the gap as type~1 under E32: row A-2, updated, for P5 (\LA\ l.283), and a new row B-8 for P6 (\MC\ l.87). These tests check that the code samples the stated posterior. They are not a theorem about that posterior.
+\end{itemize}
+
+\section{Code alignment}\label{sec:code}
+
+This section only points to Engineering's E31 registers. Each count and status below was checked in the file named. The cells here do not use the four status words of the Legend. They report what the registers report: the type of each gap (type~1 or type~2, in the registers' wider meaning of ``gap''), and the outcome of the sampler tests. Those tests are exactness tests, as described in Section~\ref{sec:gap}, and reproduction checks, which confirm that a new version of the sampler returns identical output where nothing should have changed. Test names such as FS-03 or 15B, and job numbers, are Engineering's own; they are kept so that each result can be found in the logs.
+
+{\footnotesize
+\begin{longtable}{@{}L{0.14\textwidth}L{0.12\textwidth}L{0.27\textwidth}L{0.09\textwidth}L{0.27\textwidth}@{}}
+\caption{Engineering's registers.}\label{tab:code}\\
+\toprule
+Register & Priors & Type-1 gaps & Type-2 gaps & Tests\\
+\midrule
+\endfirsthead
+\toprule
+Register & Priors & Type-1 gaps & Type-2 gaps & Tests\\
+\midrule
+\endhead
+\LA\ (Lead~A) & G, P1, P2, P5 & A-1 to A-5 (\LA\ l.57--63); A-2 was rewritten after E32 (\LA\ l.283). A sixth row, A-6, is marked ``not a code gap''. & ``none found'' (\LA\ l.66) & The coded law is ``exact'' for each of the four, by reading (\LA\ l.17, l.29, l.34, l.47). Test FS-03 of P5's configuration at a fixed $\sigma$: ``ALL 10 GATES PASS'' (job 3077648, \LA\ l.207--230). Test FS-03s, the same with $\sigma$ learned: ``ALL 10 GATES PASS'' (job 3082480, \LA\ l.255--281).\\
+\LB\ and \MC\ (Lead~B) & P3, P4, P6 & B-1 to B-5 (\MC\ l.80--84), and B-8, added after E32 (\MC\ l.87). Two more rows, B-6 and B-7, have type ``none''. & ``No type 2'' (\LB\ l.12; \MC\ l.76) & Readiness job 3075263, six tasks: ``ALL PASS'' (a reproduction check and tests 11, 14, 15, 15B-A, 15B-B; \LB\ l.50--63). Round-2 job 3082481: reproduction check and tests 14 and 9 passed; test 15C (P6, $\sigma$ learned) ``PASSES on its gated content'' (\LB\ l.99--125; see Section~\ref{sec:gap}).\\
+\SF\ (adviser's register, 2026-12-03) & P5, P6 and their comparators at a fixed $\sigma$ & 10 rows, FS-01 to FS-10 (\SF\ l.22) & 0, with five watch items (\SF\ l.21) & None had run when it was written (\SF\ l.14). It lists 0 misalignments and 7 ``open gates'', FG-1 to FG-7: pieces of evidence still missing, not differences (\SF\ l.20--23). Later: test 15B ``closes FG-3, FG-4, FG-5 and FS-04'' (\LB\ l.75), and FS-03 passed for P5 (\LA\ l.230).\\
+\bottomrule
+\end{longtable}}
+
+{\footnotesize
+\begin{longtable}{@{}L{0.06\textwidth}L{0.12\textwidth}L{0.74\textwidth}@{}}
+\caption{The type-1 gaps of the E31 leads, in short: A-1 to A-5, B-1 to B-5, and the later B-8. Full wording: \LA\ l.57--63 and l.283; \MC\ l.80--84 and l.87.}\label{tab:gaps}\\
+\toprule
+Gap & Priors & What differs between theorem and code\\
+\midrule
+\endfirsthead
+\toprule
+Gap & Priors & What differs between theorem and code\\
+\midrule
+\endhead
+A-1 & G, P1, P2 & $\sigma$ is learned; the prior and $\kappa=10^{-4}$ are on $\lraw$, while the theorems are stated for $\lambda=\sigma_0\lraw$. G has no cut-off: for G, $\kappa$ only defines the level $\elln$ against which its draws are compared (\LA\ l.15, l.50).\\
+A-2 & P5 & First version: $\sigma$ is fixed at an oracle value $\sigma_{\rm or}(n,\tau)$ built from the design's noise law. It is fixed within each run but changes with $n$, while the theorem fixes one $\sigma_0$ for all $n$ (\SF\ l.36); a pilot setting, not a product default. Updated after E32: P5 with $\sigma$ learned is a type-1 gap, because Theorem~2 is proved at a fixed $\sigma_0$ only; learned $\sigma$ is the production arm, and a fixed $\sigma$ is a fallback.\\
+A-3 & P5 & An extra exact move for $\theta$ (``M1'') is used while the penalty is sampled. First conditional on test FS-03; ``now accepted, not conditional'' after it passed (\LA\ l.230).\\
+A-4 & all & The sampler adds exact moves to the documented sweep, with the same target: ASIS (an interweaving move for the penalty), line draws (exact draws of $\theta$ along lines) and M1.\\
+A-5 & P1, P2, P5 & The theorems are asymptotic; at $\kappa=10^{-4}$ they start far above $n\le4000$.\\
+\addlinespace
+B-1 & P3, P4 & $\sigma$ is learned; Theorem~1 is at a fixed $\sigma_0$; the corollary is the supporting theory.\\
+B-2 & P6 & $\sigma$ is fixed at the oracle value $\sigma_{\rm or}(n,\tau)$, as in the first version of A-2; a pilot setting, not a product default.\\
+B-3 & P6 & The move M1 is used while the penalty is sampled; accepted on test 15B.\\
+B-4 & P3, P4, P6 & The theorems are asymptotic; at the sizes of the smoke run (a first end-to-end trial of the runner), $n=500$ and $2000$, the cut-offs and the knee are not exercised. (The exactness tests are different: they are built so that the knee is exercised.)\\
+B-5 & P6 & Numerical guards in the exact draws of the penalty: a draw that misses the cut-off point by rounding, within $10^{-10}$, is moved just inside, and anything else stops the run; one branch is cut off where its integrand is $e^{-800}$, and that branch is never used at these $n$.\\
+B-8 & P6 & $\sigma$ is learned; Theorem~2 is at a fixed $\sigma_0$ and has no learned-$\sigma$ version. Type~1 under E32.\\
+\bottomrule
+\end{longtable}}
+
+\paragraph{One product-level gap that the leads' tables do not list: the finite chain.} The theorems are about the exact posterior. The product reports a finite run of a Markov chain. Felipe's plan for this matrix lists ``finite MCMC (type~1)'' among the product choices (\FI\ l.96). The earlier register records it as an accepted type-1 row, R3, for P2, P3 and P4 (\AR\ l.63), and T-11 says that no result covers the error of the chain (\TE\ l.432). A passed exactness test says that the sampler targets the right posterior. It does not bound the error of a finite run.
+
+\paragraph{The one open item on the code side: FG-6.} The Theory Department's statement-level sign-off for P6 (\lb{hyper = "rp"}) does not exist (\SF\ l.58). \LB\ l.84: ``P6's open gate is only FG-6''. Felipe deferred it (\OR\ rule E32, part 0): it ``is done only if P6 is chosen as a running horse, and before P6 enters the paper or Lean; otherwise not needed''.
+
+\paragraph{Three things to know when reading the registers.}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \textbf{A caveat on test 15C.} Its part C ended with exit code 1. Lead~B rules that the test passes on its gated content, and Engineering has acted on that ruling (Section~\ref{sec:gap}). It is a caveat on a passed test, not an open item.
+\item \textbf{B-2 predates E32.} It describes P6 at a fixed oracle $\sigma$. After E32 the production setting for P5 and P6 is a learned $\sigma$ (rows A-2 and B-8).
+\item \textbf{One watch item is partly overtaken.} \SF\ row W1 (l.125) lists three steps that would each be a type-2 gap: shipping a lower-tail prior with a fixed $\sigma$, with a $\sigma$ plugged in from the data, or with a learned $\sigma$. E32 is later and is Felipe's own ruling. It covers the third step only, and makes it a type-1 gap. \OR\ wins where an older document disagrees (\OR\ l.8). The other two steps of W1 are untouched.
+\end{itemize}
+
+\section{Explicitly out of scope}\label{sec:out}
+
+\subsection{The air data}
+
+No theory check is made of the air-quality simulation or of the real air data. Felipe: ``air data is just for applications'' (\OR\ rule T28).
+
+\subsection{The paper's current configuration}\label{sec:paper}
+
+The paper's simulations fit $\lraw\sim\Gam(1,10^{-3})$ on the VS signal and $\lraw\sim\Gam(1,5\times10^{-4})$ on the S signal, not cut off below, with $\sigma\sim\mathrm{IG}(0.1,0.1)$ learned (\AX\ Table~2, l.124, citing \fp{paper/sections/simulations.tex} l.19). Engineering's comparator ``G'' is this kind of prior, with one difference between two uses of the name. In the selection experiment, G has the paper's two rates (\SL\ l.31). In the earlier pilots of \LA, G had the rate $10^{-3}$ on both signals (\LA\ l.9--10); the selection design calls that arm ``G3'' on S (\SL\ l.32).
+
+Of the two conditions that every result shares, this prior meets one. It is a fixed law that does not use the data, so $\Lambda0$ holds. For the window, T-11 records that the Gamma prior with a fixed rate ``fails L3, and fails L2 at every row'' (\TE\ l.119); L3 is the support condition, and L2 at the rate-level target is the window $\Lambda1$ (\PA\ l.169, l.170).
+
+It meets \textbf{neither} of the two alternative conditions on the mass below $\elln$:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\item \emph{The support condition fails.} A Gamma law that is not cut off has positive mass below every positive level, so $p_n>0$ (\AX\ l.457).
+\item \emph{The lower-tail condition fails.} The prior does not change with $n$, while $\elln\to\infty$. So its mass below $\elln$ tends to one (\AX\ l.495), and $p_n$ is not super-exponentially small: the strong form fails, and so does the condition at every level $H$. \PA\ says the same for every prior without a cut-off that keeps mass $e^{-o(n)}$ on a fixed window $[c,2c]$: the support condition fails and the lower-tail condition ``fails at every $H>0$'' (\PA\ Table \lb{tab:verif}, l.647, with the reason at l.652).
+\item \emph{$\sigma$ is learned.} Theorems~1 and 2 are for a fixed scale, and the corollary needs the support condition.
+\end{itemize}
+So the paper's own configuration is covered by none of Theorem~1, Theorem~2 and the learned-$\sigma$ corollary (\AX\ l.495). T-11 says the same: ``nothing is proved; \textsc{open}'' (\TE\ l.130).
+
+\paragraph{The negative controls.} \PA\ \lb{prop:neg}(a) (l.624--631) lists the fixed Gamma without a cut-off among its negative controls. The claim that the target rate $n^{-1+1/(2r)}$ holds under A and B alone for these priors is labelled \textsc{false} there. The reason is \TE\ \lb{prop:C}(a),(b) (l.536--546): on one bounded noise law that satisfies A and B, the posterior is inconsistent. The scope of that counterexample is narrow, and should be stated: a fixed scale, the median, a zero truth, and a noise law built for the purpose. It is not one of our designs. On our designs, with $\sigma$ learned and this prior, contraction is neither proved nor disproved (\AX\ l.457).
+
+\paragraph{One empirical reading from Engineering.} It comes from the first pilots, at $\tau=0.5$ with Gaussian noise, and it must be read by rate (\LA\ l.182--200; pilot evidence on the earlier kernel). With the rate $10^{-3}$, which is the paper's rate on VS and was the pilot's rate on both signals: at $n=4000$ every retained draw of $\lraw$ was below $\elln$, on VS and on S, with median about $0.46\,\elln$. With the rate $5\times10^{-4}$ on S, the paper's rate there (pilot arm ``G5''): at $n=4000$ the share of draws below $\elln$ was $0.970$, with median about $0.77\,\elln$. At $n=1000$ no draw was below $\elln$ in either arm. This is a reading of pilot output, not a status.
+
+\section{What is not ``proved'': the full list}\label{sec:list}
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
+\item \textbf{The data side is \PR.} The round-2 judge of T21-APPX-1 has not ruled; items F1, F2, N1 and Astra's X2, X11, X17, X19 are open (Table~\ref{tab:open}).
+\item \textbf{DC1 covers little.} ``Empirically verified'' applies to $\Vs$, and to the concentration behind \Tc\ at DC1's own three levels, for Gaussian noise at $\tau=0.5$ only. DC1 did not test A and B, the \Mc\ bound, or the mixed-normal and Beta families. The paper's margin table has numerical estimates of the A and B constants, but they are not a test.
+\item \textbf{Learned $\sigma$ under P5 and P6} is a \Gap\ of type~1, approved by Felipe (E32). No theorem covers it. Its two sampler tests have passed; test 15C passes by Lead~B's ruling on its gated content (Section~\ref{sec:gap}).
+\item \textbf{Learned $\sigma$ under P1 to P4} is \Pv\ through the corollary under \Mc, and \Mc\ on the designs is \PR. Engineering records it as type-1 gaps A-1 and B-1, in the registers' wider meaning: a difference from Theorems~1 and 2 that a theorem covers.
+\item \textbf{The other type-1 gaps} of Table~\ref{tab:gaps}, and the ten type-1 rows of \SF.
+\item \textbf{The finite chain} is a type-1 product choice (Section~\ref{sec:code}). No result bounds its error.
+\item \textbf{FG-6} is deferred until P6 is chosen (E32).
+\item \textbf{Out of scope:} the air data, and the paper's current configuration.
+\end{enumerate}
+
+\end{document}
