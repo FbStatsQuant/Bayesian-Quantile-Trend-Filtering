@@ -30,6 +30,7 @@ y <- dat$y; truth <- dat$truth; n <- length(y); order <- 2L; ell <- ell_n(n, ord
 sig_mode <- if (identical(task$sigma_mode, "default")) pr$sigma else task$sigma_mode; stopifnot(sig_mode %in% c("learned", "fixed"))
 rough <- if (identical(task$rough, "default")) pr$rough else task$rough
 stopifnot(task$noise == "Normal" || sig_mode == "learned")                     # the oracle sigma formula is for the Gaussian designs
+if (task$prior %in% c("P5", "P6") && sig_mode != "fixed") stop("soft-floor priors (P5, P6) run with sigma fixed only (PLAN_FINAL 4b Q2)")   # Lead A / Sol
 sig_fix <- if (sig_mode == "fixed") sigma_oracle(n, task$tau) else NULL
 lam0 <- LAMBDA_MULT[task$chain + 1L] * ell
 cellcode <- match(task$baseline, c("VS", "S")) * 100L + match(task$n, c(500L, 1000L, 2000L, 4000L)) * 10L + match(round(task$tau, 2), c(.05, .25, .5, .75, .95, .1, .9))

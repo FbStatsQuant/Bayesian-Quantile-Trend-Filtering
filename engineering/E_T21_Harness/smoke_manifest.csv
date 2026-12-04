@@ -95,3 +95,11 @@ smokefx_P4_S_n500_t0.5_s1_ch0,P4,S,500,0.5,Normal,1,0,fixed,default,30000,10000
 smokefx_P4_S_n500_t0.5_s1_ch1,P4,S,500,0.5,Normal,1,1,fixed,default,30000,10000
 smokefx_P4_S_n2000_t0.5_s1_ch0,P4,S,2000,0.5,Normal,1,0,fixed,default,30000,10000
 smokefx_P4_S_n2000_t0.5_s1_ch1,P4,S,2000,0.5,Normal,1,1,fixed,default,30000,10000
+smokep5r_P5_VS_n500_t0.5_s1_ch0,P5,VS,500,0.5,Normal,1,0,default,none,30000,10000
+smokep5r_P5_VS_n500_t0.5_s1_ch1,P5,VS,500,0.5,Normal,1,1,default,none,30000,10000
+smokep5r_P5_VS_n2000_t0.5_s1_ch0,P5,VS,2000,0.5,Normal,1,0,default,none,30000,10000
+smokep5r_P5_VS_n2000_t0.5_s1_ch1,P5,VS,2000,0.5,Normal,1,1,default,none,30000,10000
+smokep5r_P5_S_n500_t0.5_s1_ch0,P5,S,500,0.5,Normal,1,0,default,none,30000,10000
+smokep5r_P5_S_n500_t0.5_s1_ch1,P5,S,500,0.5,Normal,1,1,default,none,30000,10000
+smokep5r_P5_S_n2000_t0.5_s1_ch0,P5,S,2000,0.5,Normal,1,0,default,none,30000,10000
+smokep5r_P5_S_n2000_t0.5_s1_ch1,P5,S,2000,0.5,Normal,1,1,default,none,30000,10000
