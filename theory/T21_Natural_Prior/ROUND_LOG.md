@@ -341,3 +341,7 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Final labels** are given by entry family. C1–C21 are complete.
   - **Sign-off: READY.** Apply K1–K6 verbatim in a close-out pass. No R3 is needed.
   - **OPEN:** the sharp mixed-normal V* addend at k = 2; the admissible side of 6 printed mixed-normal lower margins; the sharp addend at k = 3; T-11 O2 (EXISTING).
+- **APPX-1 CLOSED.** `appendix_design_checks/APPX1_FINAL.{tex,pdf}`, 24 pp.
+  - **Contents:** K1–K6 verbatim, the final-label table (Table 8) and a new header.
+  - **Head's diff check:** 21 hunks, every one listed in `APPX1_CLOSEOUT.md`. K1–K3 verified in the text. No "pre-review" and no "hard/soft floor" remain.
+  - **Next:** per Felipe, TD now stops all theory work and goes idle.

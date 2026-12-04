@@ -87,7 +87,7 @@ B2's standing Astra is `thread:delegated-task:command%3Amcp%3Abee7945d-1db3-4bda
 - **SF-RP kernel.** ED's SF-RP two-kernel mixture is expected for a statement-level check. Answering it during the pause is allowed; starting a review round is not.
 - **Phase A wording.** The three optional wording points from the close-out sweep (N1–N3) stand unless HQ wants them applied.
 
-## T21-APPX-1: stopped mid-R2 (Felipe: "stop immediately and continue later", via HQ)
+## T21-APPX-1: COMPLETED Fri 2026-12-04 (APPX1_FINAL signed off; see appendix_design_checks/README.md). The restart notes below are historical.
 
 **State at the stop.**
 - **R1:** closed. The judge's rulings are `appendix_design_checks/rounds/R1/rulings.md` (X1–X20; "ready for WD after a fixes-only R2").
