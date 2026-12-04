@@ -8,6 +8,8 @@ KAPPA <- 1e-4
 ell_n <- function(n, order = 2L) KAPPA * n^(order + 1 - 0.5)
 harness_priors <- list(
   G  = list(lead = "A", sigma = "learned", rough = "none", args = function(n, order) list(hyper = "fixed", a0 = 1, b0 = 1e-3)),
+  # G5: the paper's comparator rate on S (Gamma(1, 5e-4)); SELECTION_SPEC: the comparator is G5 on S and G on VS; G on S = "G3" (secondary)
+  G5 = list(lead = "A", sigma = "learned", rough = "none", args = function(n, order) list(hyper = "fixed", a0 = 1, b0 = 5e-4)),
   P1 = list(lead = "A", sigma = "learned", rough = "none", args = function(n, order) list(hyper = "p1", a0 = 1, b0 = 1e-3, floor_kappa = KAPPA)),
   P2 = list(lead = "A", sigma = "learned", rough = "none", args = function(n, order) list(hyper = "p2", a0 = 1, b0 = 1, floor_kappa = KAPPA)),
   P5 = list(lead = "A", sigma = "fixed", rough = "m1",                                 # growing-shape Gamma, no truncation (R2 item 5)
@@ -26,3 +28,7 @@ sigma_oracle <- function(n, tau) mean((1 + (seq_len(n) / n)^2) / 4) * dnorm(qnor
 # Dispersed lambda starts (R12, HQ 12-04): chain c starts at LAMBDA_MULT[c + 1] * ell_n, the same absolute value for every prior (the floored
 # priors clamp to >= 1.01 ell_n in the sampler); spans under- and over-smoothing on both designs.
 LAMBDA_MULT <- c(1.01, 10, 100, 1000, 3, 30, 300, 3000)
+# Selection run (SELECTION_SPEC v1.1 section 5): per-chain theta quantile grid (for pooled bands by mixture-CDF inversion) and the band-
+# validation seed, on which each chain also saves its theta draws thinned by THIN_VALIDATION.
+QGRID <- c(seq(.0025, .05, by = .0025), .5, seq(.95, .9975, by = .0025))
+VALIDATION_SEED <- 101L; THIN_VALIDATION <- 20L

@@ -3,6 +3,9 @@
 #   CODE     = run snapshot code/ (method/individual/ holds the harness sampler Individual_Sampler_PMALA_Augmented_h.R and the H01-patched
 #              prox_admm_metric.cpp; experiments/... holds the paper's generator simulate_data)
 #   MANIFEST = CSV, one row per task: task,prior,baseline,n,tau,noise,data_seed,chain,sigma_mode,rough,iter,burn
+#              (noise: "Normal", "Beta" or "Mixed", the paper's simulate_data ids; sigma "fixed" is allowed for Normal only)
+#   Selection run (SELECTION_SPEC v1.2): every result also carries the per-chain theta quantile grid (QGRID), near-floor lambda shares, and on
+#   the validation seed the theta draws thinned by THIN_VALIDATION (harness_priors.R).
 #              (sigma_mode / rough may be "default" = the prior table's value)
 #   INDEX    = 1-based row of the manifest (= SLURM_ARRAY_TASK_ID)
 # Settings common to every prior (PROTOTYPE1_SPEC lineage): prior_scale "none", k = order = 2 (O16), square-root metric + collapsed line
@@ -54,6 +57,8 @@ if (inherits(fit, "error")) {                                                 # 
 } else {
   post <- seq.int(as.integer(task$burn) + 1L, as.integer(task$iter)); th <- fit$theta
   est <- colMeans(th); band <- apply(th, 2L, quantile, probs = c(.025, .975), type = 7L)
+  qgrid <- apply(th, 2L, quantile, probs = QGRID, names = FALSE, type = 7L)   # SELECTION_SPEC s5: per-chain tail grid -> pooled bands in the reader
+  draws_val <- if (as.integer(task$data_seed) == VALIDATION_SEED) th[seq.int(THIN_VALIDATION, nrow(th), by = THIN_VALIDATION), , drop = FALSE] else NULL
   ess_theta <- as.numeric(coda::effectiveSize(th)); tix <- unique(as.integer(round(seq(1, n, length.out = 41))))
   sg <- fit$sigma[post]; lam <- fit$lambda[post]
   chk <- apply(th, 1L, function(v) { u <- y - v; sum(u * (task$tau - (u < 0))) }); ll <- -chk / sg - n * log(sg)
@@ -65,6 +70,8 @@ if (inherits(fit, "error")) {                                                 # 
     lambda_median = median(lam), sigma_median = median(sg), line_q = fit$line_q, line_lambda_tilde = fit$line_lambda_tilde,
     burn_ratio = median(fit$lambda[burn_w]) / median(lam),
     share_below_ell = mean(lam < ell), share_below_1.01ell = mean(lam < 1.01 * ell),
+    share_below_1.5ell = mean(lam < 1.5 * ell), min_lambda_over_ell = min(lam) / ell, ess_ind_1.5ell = esz(as.numeric(lam < 1.5 * ell)),
+    qgrid = qgrid, qgrid_probs = QGRID, draws_val = draws_val,
     ess_U = esz(fit$SD[post]), ess_lambda = esz(lam), ess_loglik = esz(ll), ess_sigma = esz(sg),
     ess_theta = ess_theta, ess_theta_med = median(ess_theta), ess_theta_p05 = unname(quantile(ess_theta, .05)),
     acc_post = fit$acc_post, delta_final = fit$delta_final, n_sigma_guard = fit$n_sigma_guard, lambda_acc = fit$lambda_acc,
