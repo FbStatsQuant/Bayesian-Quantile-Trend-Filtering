@@ -75,6 +75,30 @@ Robustness note (efficiency only; exactness is unaffected):
 - `rtgamma_lower`'s tangent envelope (l.506) stalls when ℓ_n sits just past the conditional mode (a proposal rate near 0). This is the reason RP got `rtgamma_lower_rp`.
 - For P1/P2 this needs the floor to bind at the conditional mode. In v1 the floor share was 0 everywhere, so this is not expected. It is worth watching in `seconds` if a design pushes λ to the floor.
 
+### P5 with σ learned (ED head's question, 12-04, after HQ's like-for-like ruling)
+
+**Can it run?** Technically yes. P5 uses `hyper = "fixed"`, which has no σ guard; only the `"rp"` hyper refuses learned σ (l.665).
+- A manifest row with `prior = P5, sigma_mode = learned` would run without error.
+- Block 3 and ASIS do not involve σ under prior_scale `"none"`, so the sampler would target a well-defined posterior: Gamma(a_n, a_n/(2ℓ_n)) on raw λ, independent of σ ~ IG(0.1, 0.1).
+
+**Why it doesn't run.**
+- **No theorem.** Theorem II (PHASE_A_FINAL thm:II, prop:v5(d)) is proved at a fixed σ₀ only, over A/B ∩ (T).
+- **HQ ruling.** PLAN_FINAL §4b Q2: "soft-floor prototypes: σ fixed only, until a theorem covers learned σ with a soft floor … NOT accepted as a type-1 gap, because no theorem backs it."
+- **Status.** Running it would be a gap with no accepted type, i.e. type 2 by default. Its results could not be presented as covered. At most they could be an explicitly labelled exploratory arm, and that needs a ruling.
+- **Comparison with the hard-floor arms.** They are covered both ways: σ learned by cor:A1L, σ fixed by cor:A1 and Theorem I.
+
+**What it would take** (my reading of the route; Theory must confirm):
+1. **Theory.** A learned-σ version of Theorem II, i.e. a soft-floor analogue of cor:A1L / thm:AL.
+   - The natural route mirrors T-11's learned-scale argument. Lemma `lem:scaleloc` localises σ's posterior to a compact [s_−, s_+] on {Q_* ≤ Hn}, up to mass e^{−n}, and the fixed-scale argument is run at the endpoints.
+   - With a soft floor, the sub-floor mass p_n of the unit-scale penalty σλ must stay super-small uniformly over σ ∈ [s_−, s_+]. Since the prior is on raw λ, that means G_n(λ < ℓ_n/s_−) must satisfy Λ3S.
+   - For P5 this looks plausible: the Chernoff bound gives e^{−ψ(x) a_n} at any level x < 1 below the mean. But it would need a proof, with (M) or (T) handling the scale, and then the T23 protocol: council and judge.
+2. **Approval.** Felipe + TD + HQ accept the result, and HQ lifts the §4b Q2 restriction.
+3. **Engineering.**
+   - an exactness test of P5's configuration with σ learned (the FS-03 test is at σ fixed; it would need a σ-learned twin with an IG reference);
+   - the guard proposed below changed from "refuse" to "allow".
+
+Until then the guard below should make the harness refuse it.
+
 ## 2026-12-04: task 3, P1 configuration
 
 **Entry confirmed** (above).
