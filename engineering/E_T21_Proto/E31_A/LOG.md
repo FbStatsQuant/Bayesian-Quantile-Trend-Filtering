@@ -170,3 +170,31 @@ FS-03 is now **v2: 10 tasks** (adds D M1 and D WRONG qjac), estimated ≤ 3 core
 | — | — | The 90-minute limit is untimed for D | Wall limit raised to 2:30. The estimate stays ≤ 3 core-h for the 10 tasks (the limit is a cap). |
 
 Two Sol passes are done. The remaining open item is empirical (the measured power), and the gates themselves measure it. I stop the review loop here and report to the ED head.
+
+## 2026-12-04: results of jobs 3076442 (FS-03 v2.1) and 3076443 (G floor read)
+
+**FS-03, job 3076442: did not run (my bug). No gate was evaluated.**
+- Sourcing the sampler into globalenv overwrote the test's `n`, `tau` and `a0` with the sampler's settings block (500, 0.5, 1). The logs show `n 500 … a0 1.0000 … prior CV 1.0000` for every task, and τ 0.50 for the τ = 0.3 task.
+- At n = 500 the accept–reject batch is 2.5e8 doubles, so all 10 tasks ended OUT_OF_MEMORY after 38–49 s (exit 137). Total cost about 0.12 core-h.
+- **Fix: v2.2 (9ffc4fb).** The constants are now set after the sampler is sourced, with an assert on n, τ, a0 and m. That is the only change; the gates are unchanged. I checked the sampler's top-level names: only n, tau and a0 collide with the test's variables.
+- Resubmission of 10 tasks is needed.
+
+**G floor read, job 3076443: COMPLETED** (7 s). This is v1 evidence, pre-H01 kernel, retained draws only. The roster was exact: 24 G, 12 G5.
+
+| arm | cell | n | min λ/ℓ_n | share < ℓ_n | pooled q0.001 | pooled median λ/ℓ_n |
+|---|---|---|---|---|---|---|
+| G | VS n1000 s1 / s2 / s3 | 1000 | 1.415 / 1.218 / 1.475 | 0 / 0 / 0 | 1.78 / 1.68 / 1.73 | 3.14 / 2.99 / 3.15 |
+| G | S n1000 s1 / s2 / s3 | 1000 | 2.236 / 1.993 / 1.828 | 0 / 0 / 0 | 2.80 / 2.38 / 2.55 | 5.53 / 4.69 / 5.02 |
+| G | VS n4000 s1 | 4000 | **0.251** | **1.000** | 0.300 | **0.457** |
+| G | S n4000 s1 | 4000 | **0.263** | **1.000** | 0.304 | **0.457** |
+| G5 | S n1000 s1 / s2 / s3 | 1000 | 3.13 / 2.79 / 2.92 | 0 | 4.36 / 3.49 / 3.84 | 9.29 / 7.62 / 8.26 |
+| G5 | S n4000 s1 | 4000 | 0.422 | 0.970 | 0.491 | 0.774 |
+
+Overall G: 160,000 of 480,000 retained draws are below ℓ_n, all of them at n = 4000.
+
+**Reading.**
+- **At n = 1000, P1 ≡ G numerically.** G never goes below ℓ_n: the minimum is 1.22 ℓ_n and the median is 3–5.5 ℓ_n. P1's posterior is G's conditioned on λ ≥ ℓ_n, so the two coincide.
+- **At n = 4000 they do NOT coincide.** G's whole posterior sits at about 0.46 ℓ_n, so the floor removes all of it and P1 is a genuinely different arm there. G's posterior median λ/ℓ_n falls from about 3–5 at n = 1000 to 0.46 at n = 4000; G's λ grows more slowly than n^{2.5}.
+- **The smoke's n = 2000 lies between** and is not covered by this read. The smoke's `share_below_ell` for G will show it.
+- **Consequence for S4** (the `rtgamma_lower` envelope stall just above the conditional mode). Under P1 at large n, the λ conditional's untruncated mode sits below ℓ_n, so the floor binds. If, through the θ feedback, P1's chain settles with the conditional mode just under ℓ_n, the envelope rate s = rate − (shape − 1)/ℓ_n approaches 0 and the draw stalls. **Upgrade S4 from "not expected" to "possible for P1 (and P2) at n ≥ ~2000".** Watch the P1/P2 `seconds` in the smoke.
+- The v1 note "the floor never binds; floor share 0 everywhere" was about P2, P3 and P4. G's own posterior would have violated the floor at n = 4000.
