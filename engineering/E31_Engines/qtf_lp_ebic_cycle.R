@@ -11,17 +11,13 @@
 # Solver: PIQP (interior point). detrendr's free LP backends were rejected after a local check:
 # GLPK returned non-optimal status or slightly suboptimal points at large lambda, and lpSolve failed often.
 
-# ---- E31 cycle addition (the rest of this file is the pinned qtf_lp_ebic.R, line for line) ----
-# Effective eBIC settings for a task of size n. cfg$admm_ncal = FALSE (default): the package settings, unchanged
-# (lambda grid exp(-6..10), df_tol = 1e-6). cfg$admm_ncal = TRUE: n-calibrated, df_tol = 1e-6 (500/n)^2 (a knot's
-# jump scales like 1/n^2) and the lambda grid extended to exp(13) (cfg$admm_ncal_grid). At n = 500 the df_tol is the
-# package value either way; only the grid differs. Audit item 5; the ADMM specification itself is PENDING FELIPE (c).
+# ---- E31 cycle additions (the rest of this file is the pinned qtf_lp_ebic.R, line for line, except the marked discard block) ----
+# Effective eBIC settings for a task of size n (HQ final spec, P7b): cfg$admm with df_tol = df_tol_base (df_tol_n_ref / n)^2 when
+# df_tol_scaled (a knot jump scales like n^-2), else df_tol_base. The lambda grid is cfg$admm$lambda_grid, the same at every n.
+# The earlier package behaviour (grid exp(-6..10) in 0.25 steps, df_tol 1e-6 at every n) is recoverable from the config fields.
 admm_effective_params <- function(cfg, n) {
   p <- cfg$admm
-  if (isTRUE(cfg$admm_ncal)) {
-    p$df_tol <- p$df_tol * (cfg$admm_ncal_n_ref / n)^2
-    p$lambda_grid <- cfg$admm_ncal_grid
-  }
+  p$df_tol <- if (isTRUE(p$df_tol_scaled)) p$df_tol_base * (p$df_tol_n_ref / n)^2 else p$df_tol_base
   p
 }
 # ---- end of the E31 addition ----
@@ -68,9 +64,20 @@ qtf_ebic_path <- function(y, tau, order, p) {
   })
   path <- do.call(rbind, rows)
   solved <- which(path$status == "solved")
+  # ---- E31 discard block (HQ 12-04 (c), the paper: "a replication is discarded when any candidate on the grid fails to converge").
+  # Off (p$discard_on_failure not TRUE): the pinned behaviour below, unchanged. On: a failed grid point after the retry discards the fit.
+  if (isTRUE(p$discard_on_failure) && any(path$status != "solved"))
+    return(list(discarded = TRUE, path = path, n_failed = sum(path$status != "solved"), n_retried = sum(path$retried),
+                piqp_version = as.character(utils::packageVersion("piqp"))))
+  # ---- end of the discard block ----
   if (!length(solved)) stop("PIQP failed at every lambda")
   sel <- solved[which.min(path$ebic[solved])]
+  # E31 additions (pilot checks, HQ P7b / adviser memo): df of the selected fit, whether the pick is at the top of the grid with
+  # df > 0 (then HQ may shift the grid to its fallback), and df at tol/4, tol, 4 tol for the selected lambda (the three should agree).
+  dth_sel <- abs(as.numeric(D %*% fits[[sel]]))
   list(est = fits[[sel]], path = path, selected = sel, lambda = path$lambda[sel],
        boundary = sel %in% c(1L, nrow(path)), n_failed = sum(path$status != "solved"),
-       n_retried = sum(path$retried), piqp_version = as.character(utils::packageVersion("piqp")))
+       n_retried = sum(path$retried), piqp_version = as.character(utils::packageVersion("piqp")),
+       df_selected = path$df[sel], at_grid_top = sel == nrow(path), at_grid_top_df_pos = sel == nrow(path) && path$df[sel] > 0,
+       df_tol_sensitivity = c(quarter = sum(dth_sel > p$df_tol / 4), tol = sum(dth_sel > p$df_tol), four = sum(dth_sel > 4 * p$df_tol)))
 }

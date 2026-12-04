@@ -3,34 +3,50 @@
 # interior tau, n as a per-task column, noise taken from the task grid, cycle validate_config.
 # The pinned original is untouched. PMALA is not part of this config (individual fits of the two
 # engines only); the methods are the three engine arms.
+# Spec (HQ 12-04, the paper's own design, paper/sections/simulations.tex l.14 and l.19): the three Onizuka noise families,
+# 100 replications per configuration with every method on the same data, Onizuka samplers 8,000 sweeps / 2,000 burn-in /
+# IG(1,1) on sigma^2, ADMM eBIC over a 25-point log grid with the replication discarded when any grid point fails.
 cfg <- list(
-  schema_version = 2L, campaign = "e31_engines_cycle", validation = FALSE,
-  seeds = 1:100,
+  schema_version = 3L, campaign = "e31_engines_cycle", validation = FALSE,
+  seeds = 1:100,                                # 100 replications; every method fits the same data (data seed s)
   ns = c(500L, 1000L, 2000L),                   # n is a task-grid column, not a scalar (audit item 1)
   baselines = c("VS", "S"),
-  noises = "Normal",                            # PENDING FELIPE: placeholder only, the noise family is not decided
-  noise_decided = FALSE,                        # set TRUE only after Felipe fixes cfg$noises; production checks require it
+  noises = c("Normal", "Beta", "Mixed"),        # DECIDED, HQ 12-04: Gaussian N(0, s(u)^2), s = (1+u^2)/4; Beta(1, 11-10u); mixed normal
+  noise_decided = TRUE,                         # HQ 12-04
   taus = c(0.05, 0.25, 0.50, 0.75, 0.95),       # interior set
   methods = c("admm", "onizuka_lap", "onizuka_hs"),
   order = 2L,                                   # k = 2 (third differences)
-  mcmc_iter = 10000L, mcmc_burn = 3000L,        # Onizuka: total sweeps, discarded burn-in. PENDING FELIPE (b): 8000/2000 or 10000/3000
+  mcmc_iter = 8000L, mcmc_burn = 2000L,         # DECIDED, HQ 12-04 (b): paper's 8,000 sweeps, 2,000 burn-in
   sampler_seed_offset = 1000L,                  # data RNG seed s, MCMC RNG seed s + 1000
-  onizuka = list(sig.init = c(1, 1), sparse = FALSE,
-                 x_mode = "index",              # "index": X = 1..n (pinned behaviour). "unit": X = i/n. PENDING FELIPE (d)
-                 n_ess_coords = 41L),           # ESS is computed on this many equally spaced coordinates of theta
+  onizuka_impl = "pinned",                      # "pinned": the authors' dense sampler, unchanged. "banded": BQTF-function_banded.R (Stage A)
+  onizuka = list(sig.init = c(1, 1), sparse = FALSE,   # sig.init = IG(1, 1) on sigma^2, as in the paper
+                 x_mode = "index",              # "index": X = 1..n (pinned behaviour; HQ 12-04 (d): stays, decided after the pilot). "unit": X = i/n
+                 n_ess_coords = 41L,            # ESS is computed on this many equally spaced coordinates of theta
+                 aux_shape = 0.5,               # banded sampler only: shape of the nu_i, xi, nu updates; 0.5 = pinned; decision (a) is 0.5 -> 1
+                 banded_draw = "chol"),         # banded sampler only: "chol" (default) or "perturb" (fallback)
+  # ADMM: HQ's final spec (P7b, 12-04), which follows Brantley's eBIC term for term (adviser memo
+  # hq/T21_menu/advisers/ONIZUKA_BRANTLEY_CHECK_2026-12-04.md): a 25-point log grid exp(seq(0, 12, by = 0.5)), the same at every n;
+  # df_tol = 1e-6 (500/n)^2; the replication is discarded if any grid point fails. The new tables use only this spec.
+  # Three df tolerances exist in the repo: 1e-9 in Brantley's own code (exact LP vertex solutions), 1e-6 in the pinned engine
+  # (PIQP, calibrated at n = 500) and 1e-4 in method/admm_qtf/ADMM_QTF_Individual.R l.84 (the earlier interior NOTS campaign).
+  # None of the older values is used for the cycle tables; the n-scaled 1e-6 is.
+  # The earlier package behaviour is recoverable by setting lambda_log_grid = seq(-6, 10, by = 0.25), df_tol_scaled = FALSE and
+  # discard_on_failure = FALSE (the pinned engine drops a failed lambda instead).
   admm = list(
-    lambda_grid = exp(seq(-6, 10, by = 0.25)),  # package grid: 65 values, 0.0025 to 22026. PENDING FELIPE (c): or the paper's 25-point spec
+    lambda_log_grid = seq(0, 12, by = 0.5),     # 25 points, lambda 1 .. 162,755. The adviser's fallback is seq(1, 13, by = 0.5): see lambda_log_grid_fallback
+    lambda_log_grid_fallback = seq(1, 13, by = 0.5),   # NOT USED. For HQ if the pilot shows picks at the top with df > 0: copy it into lambda_log_grid
+    df_tol_base = 1e-6,                         # absolute tolerance at n = df_tol_n_ref
+    df_tol_n_ref = 500L,                        # n at which df_tol_base was calibrated
+    df_tol_scaled = TRUE,                       # df_tol(n) = df_tol_base (df_tol_n_ref / n)^2: a knot jump scales like n^-2. Separate from the grid
+    discard_on_failure = TRUE,                  # discard the replication if any grid point fails to converge after the retry (the paper)
     ebic_gamma = 1,
-    df_tol = 1e-6,                              # package value, calibrated at n = 500
     piqp_tol = 1e-9, piqp_max_iter = 5000L, piqp_retry_max_iter = 50000L),
-  admm_ncal = FALSE,                            # FALSE: package behaviour, unchanged. TRUE: df_tol = 1e-6 (500/n)^2 and the grid below
-  admm_ncal_grid = exp(seq(-6, 13, by = 0.25)), # same start and step as the package grid, extended to exp(13): 77 values
-  admm_ncal_n_ref = 500L,                       # n at which df_tol = 1e-6 was calibrated
   concurrency = 400L
 )
+cfg$admm$lambda_grid <- exp(cfg$admm$lambda_log_grid)
 
-# Cycle validation. production = TRUE additionally requires the noise decision to be recorded and the
-# package settings (65-point grid, 10000/3000 sweeps unless ncal) to be intact; batch_table() calls it.
+# Cycle validation. production = TRUE additionally requires the HQ Brantley check of the ADMM range and df tolerance, the
+# paper's Onizuka settings and the paper's replication count; batch_table() calls it.
 validate_config <- function(x, production = FALSE) {
   stopifnot(identical(x$taus, c(0.05, 0.25, 0.50, 0.75, 0.95)),
     length(x$ns) >= 1L, !anyDuplicated(x$ns), all(x$ns %in% c(500L, 1000L, 2000L)), is.integer(x$ns),
@@ -39,16 +55,25 @@ validate_config <- function(x, production = FALSE) {
     length(x$methods) >= 1L, all(x$methods %in% c("admm", "onizuka_lap", "onizuka_hs")), !anyDuplicated(x$methods),
     x$order == 2L, x$mcmc_iter > x$mcmc_burn, x$mcmc_burn >= 1L, x$sampler_seed_offset == 1000L,
     length(x$seeds) >= 1L, !anyDuplicated(x$seeds), all(x$seeds >= 1L),
-    all(x$admm$lambda_grid > 0), !is.unsorted(x$admm$lambda_grid, strictly = TRUE), x$admm$ebic_gamma == 1,
-    is.logical(x$admm_ncal), length(x$admm_ncal) == 1L, !is.na(x$admm_ncal),
-    all(x$admm_ncal_grid > 0), !is.unsorted(x$admm_ncal_grid, strictly = TRUE),
-    isTRUE(max(x$admm_ncal_grid) >= exp(13) * (1 - 1e-12)), x$admm_ncal_n_ref == 500L,
+    x$onizuka_impl %in% c("pinned", "banded"), x$onizuka$aux_shape %in% c(0.5, 1),
+    "the pinned sampler has no aux_shape switch: aux_shape must be 0.5 with onizuka_impl = 'pinned'" =
+      identical(x$onizuka_impl, "banded") || x$onizuka$aux_shape == 0.5,
+    x$onizuka$banded_draw %in% c("chol", "perturb"),
+    length(x$admm$lambda_log_grid) >= 2L, all(is.finite(x$admm$lambda_log_grid)), !is.unsorted(x$admm$lambda_log_grid, strictly = TRUE),
+    isTRUE(all.equal(x$admm$lambda_grid, exp(x$admm$lambda_log_grid))), all(x$admm$lambda_grid > 0),
+    x$admm$df_tol_base > 0, x$admm$df_tol_n_ref == 500L, is.logical(x$admm$df_tol_scaled), length(x$admm$df_tol_scaled) == 1L,
+    !is.na(x$admm$df_tol_scaled), is.logical(x$admm$discard_on_failure), x$admm$ebic_gamma == 1,
     x$onizuka$x_mode %in% c("index", "unit"), x$onizuka$n_ess_coords >= 2L,
     is.logical(x$noise_decided), length(x$noise_decided) == 1L, x$concurrency == 400L)
   if (isTRUE(production)) stopifnot(
-    "noise family is PENDING FELIPE: set cfg$noises and cfg$noise_decided = TRUE" = isTRUE(x$noise_decided),
+    "noise family not decided: set cfg$noises and cfg$noise_decided = TRUE" = isTRUE(x$noise_decided),
+    "production ADMM uses HQ's final grid (exp(seq(0, 12, by = 0.5)), or its flagged fallback exp(seq(1, 13, by = 0.5))), 25 points" =
+      isTRUE(all.equal(x$admm$lambda_log_grid, seq(0, 12, by = 0.5))) || isTRUE(all.equal(x$admm$lambda_log_grid, seq(1, 13, by = 0.5))),
+    "production ADMM df_tol is 1e-6 (500/n)^2" = isTRUE(x$admm$df_tol_scaled) && x$admm$df_tol_base == 1e-6,
+    "production ADMM discards failed replications (paper)" = isTRUE(x$admm$discard_on_failure),
     "production seeds are 1:100" = identical(x$seeds, 1:100),
-    "production run needs the package grid when admm_ncal = FALSE" = isTRUE(x$admm_ncal) || length(x$admm$lambda_grid) == 65L,
+    "production Onizuka sweeps are 8000 with 2000 burn-in (paper)" = x$mcmc_iter == 8000L && x$mcmc_burn == 2000L,
+    "production Onizuka keeps the published shape 1/2 (HQ P7b: no shape-1 production runs)" = x$onizuka$aux_shape == 0.5,
     identical(x$onizuka$sig.init, c(1, 1)), !x$onizuka$sparse)
   invisible(TRUE)
 }

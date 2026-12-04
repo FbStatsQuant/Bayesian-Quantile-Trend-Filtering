@@ -88,9 +88,12 @@ run_cycle_task <- function(run_root, code_root, row, task_root, cfg, report_taus
     out <- fit_fun(dat, row)
     seconds <- proc.time()[["elapsed"]] - started
     as_col <- function(v) if (is.null(dim(v))) matrix(v, ncol = 1L) else v
-    est <- as_col(out$est)
-    stopifnot(nrow(est) == n, all(is.finite(est)))
+    # A discarded replication (ADMM: a grid point failed to converge, the paper's rule; HQ 12-04 (c)) is recorded as a
+    # completed task with discarded = TRUE and an all-NA estimate; the processing script excludes it from every average.
+    discarded <- isTRUE(out$discarded)
     truth <- dat$truth[, tau_label(row_taus(row, report_taus)), drop = FALSE]
+    est <- if (discarded) matrix(NA_real_, n, ncol(truth)) else as_col(out$est)
+    stopifnot(nrow(est) == n, discarded || all(is.finite(est)))
     stopifnot(ncol(est) == ncol(truth))
     colnames(est) <- colnames(truth)
     # Interval conventions as in Individual_Sampler_PMALA_Augmented.R:566-573:
@@ -102,7 +105,7 @@ run_cycle_task <- function(run_root, code_root, row, task_root, cfg, report_taus
       stopifnot(identical(dim(lo), dim(est)), identical(dim(hi), dim(est)), all(is.finite(lo)), all(is.finite(hi)), all(lo <= hi))
       coverage <- colMeans(truth >= lo & truth <= hi); MCIW <- colMeans(hi - lo)
     }
-    result <- list(schema_version = 2L, method = method, task = row, config = cfg,
+    result <- list(schema_version = 3L, method = method, task = row, config = cfg, discarded = discarded,
       y = dat$y, truth = truth, est = est, lo = lo, hi = hi, MSE = colMeans((est - truth)^2),
       coverage = coverage, MCIW = MCIW,
       diag = out$diag, seconds = seconds,
@@ -116,7 +119,7 @@ run_cycle_task <- function(run_root, code_root, row, task_root, cfg, report_taus
     marker <- file.path(task_root, paste0("SUCCESS.tmp-", Sys.getpid()))
     writeLines(attempt, marker)
     stopifnot(file.rename(marker, file.path(task_root, "SUCCESS")))
-    cat(sprintf("WORKER_SUCCESS %s n=%d %s | MSE %s | coverage %s | %.0fs\n", method, n, basename(task_root),
+    cat(sprintf("WORKER_SUCCESS%s %s n=%d %s | MSE %s | coverage %s | %.0fs\n", if (discarded) " (DISCARDED replication)" else "", method, n, basename(task_root),
                 paste(sprintf("%.6f", result$MSE), collapse = "/"),
                 paste(sprintf("%.3f", result$coverage), collapse = "/"), seconds))
     0L
@@ -134,12 +137,21 @@ row_taus <- function(row, report_taus) if (!is.null(row$tau)) row$tau else repor
 # Scalar diagnostics kept in the per-task table (method-specific; NA where not applicable).
 task_diag_row <- function(x) {
   d <- x$diag; first <- function(v) if (is.null(v)) NA_real_ else as.numeric(v)[1]
-  ess <- if (x$method %in% c("onizuka_lap", "onizuka_hs") && !is.null(d$ess)) as.numeric(d$ess) else NA_real_
+  is_adm <- x$method == "admm"; is_onz <- x$method %in% c("onizuka_lap", "onizuka_hs")
+  ess <- if (is_onz && !is.null(d$ess)) as.numeric(d$ess) else NA_real_
+  sens <- if (is_adm && !is.null(d$df_tol_sensitivity)) as.numeric(d$df_tol_sensitivity) else rep(NA_real_, 3)
   data.frame(seconds = x$seconds, coverage = first(x$coverage), MCIW = first(x$MCIW),
     ess_min = suppressWarnings(min(ess)), ess_median = stats::median(ess),
-    admm_lambda = if (x$method == "admm") first(d$lambda) else NA_real_,
-    admm_boundary = if (x$method == "admm") isTRUE(d$boundary) else NA,
-    admm_failed_candidates = if (x$method == "admm") first(d$n_failed) else NA_real_)
+    # horseshoe/Laplace local scales (w^2 in the paper's notation): share of retained sweeps' draws at the 1e-6 floor.
+    # Available only from the banded sampler (the pinned sampler does not return w); NA otherwise.
+    w2_floor_mean = if (is_onz) first(d$w_floor_mean) else NA_real_, w2_floor_max = if (is_onz) first(d$w_floor_max) else NA_real_,
+    admm_lambda = if (is_adm) first(d$lambda) else NA_real_,
+    admm_boundary = if (is_adm) isTRUE(d$boundary) else NA,
+    admm_at_grid_top = if (is_adm) isTRUE(d$at_grid_top) else NA,
+    admm_top_pick_df_pos = if (is_adm) isTRUE(d$at_grid_top_df_pos) else NA,     # pilot flag: selected lambda at the grid top with df > 0
+    admm_df_selected = if (is_adm) first(d$df_selected) else NA_real_,
+    admm_df_sens_agree = if (is_adm) (sens[1] == sens[2] && sens[2] == sens[3]) else NA,   # df at tol/4, tol, 4 tol agree
+    admm_failed_candidates = if (is_adm) first(d$n_failed) else NA_real_)
 }
 
 # Shared processing: verifies every task, recomputes MSE and coverage from the saved estimate, interval and truth,
@@ -158,7 +170,8 @@ process_campaign <- function(run_root, cfg, grid, task_root_of, report_taus) {
     per_task[[i]] <- tryCatch({
       x <- read_task_result(task_root_of(run_root, row))
       stopifnot(identical(x$config, cfg), identical(x$task, row), identical(x$source_sha256, manifest),
-                length(x$y) == row$n, nrow(x$est) == row$n, all(is.finite(x$est)))
+                length(x$y) == row$n, nrow(x$est) == row$n, isTRUE(x$discarded) || all(is.finite(x$est)),
+                !isTRUE(x$discarded) || all(is.na(x$est)))
       taus <- row_taus(row, report_taus)
       stopifnot(identical(colnames(x$est), tau_label(taus)), identical(colnames(x$truth), tau_label(taus)))
       mse <- colMeans((x$est - x$truth)^2)
@@ -168,6 +181,7 @@ process_campaign <- function(run_root, cfg, grid, task_root_of, report_taus) {
         stopifnot(isTRUE(all.equal(unname(cov), unname(x$coverage), tolerance = 1e-12)),
                   isTRUE(all.equal(unname(ciw), unname(x$MCIW), tolerance = 1e-12)))
       } else stopifnot(all(is.na(x$coverage)), all(is.na(x$MCIW)))
+      if (isTRUE(x$discarded)) stopifnot(all(is.na(x$MSE)))
       dkey <- paste(row$baseline, row$noise, row$n, row$seed, sep = "|")
       if (is.null(y_ref[[dkey]])) y_ref[[dkey]] <- x$y else stopifnot(identical(y_ref[[dkey]], x$y))
       for (t in colnames(x$truth)) {
@@ -178,7 +192,7 @@ process_campaign <- function(run_root, cfg, grid, task_root_of, report_taus) {
       if (is.null(est[[ekey]])) est[[ekey]] <- matrix(NA_real_, row$n, length(report_taus), dimnames = list(NULL, tau_label(report_taus)))
       est[[ekey]][, colnames(x$est)] <- x$est
       data.frame(method = row$method, baseline = row$baseline, noise = row$noise, n = row$n, tau = taus,
-                 seed = row$seed, MSE = unname(mse), task_diag_row(x), row.names = NULL)
+                 seed = row$seed, discarded = isTRUE(x$discarded), MSE = unname(mse), task_diag_row(x), row.names = NULL)
     }, error = function(e) { problems[i] <<- conditionMessage(e); NULL })
     if (i %% 500L == 0L) cat("INSPECTED", i, "of", nrow(grid), utc(), "\n")
   }
@@ -186,7 +200,8 @@ process_campaign <- function(run_root, cfg, grid, task_root_of, report_taus) {
   if (any(nzchar(problems))) stop(sum(nzchar(problems)), " incomplete/invalid tasks; no averages written: ", out_dir)
   per_task <- do.call(rbind, per_task)
   cross <- do.call(rbind, lapply(names(est), function(k) {
-    e <- est[[k]]; stopifnot(all(is.finite(e)))
+    e <- est[[k]]
+    if (!all(is.finite(e))) return(NULL)   # a discarded fit at any level: no crossing count for this dataset and method
     p <- strsplit(k, "|", fixed = TRUE)[[1]]
     data.frame(method = p[1], baseline = p[2], noise = p[3], n = as.integer(p[4]), seed = as.integer(p[5]),
                crossing_counts(e, report_taus)$per_level)
@@ -196,14 +211,25 @@ process_campaign <- function(run_root, cfg, grid, task_root_of, report_taus) {
   summary <- do.call(rbind, lapply(seq_len(nrow(cells)), function(i) {
     c0 <- cells[i, , drop = FALSE]
     m <- merge(c0, per_task); cr <- merge(c0, cross)
-    stopifnot(nrow(m) == length(cfg$seeds), nrow(cr) == length(cfg$seeds), identical(sort(m$seed), sort(cfg$seeds)))
-    data.frame(c0, n_seeds = nrow(m), mean_MSE = mean(m$MSE), se_MSE = se(m$MSE),
-               mean_coverage = mean(m$coverage), se_coverage = se(m$coverage), mean_MCIW = mean(m$MCIW),
-               mean_crossings_neighbor = mean(cr$crossings_neighbor), se_crossings_neighbor = se(cr$crossings_neighbor),
-               mean_crossings_all = mean(cr$crossings_all), se_crossings_all = se(cr$crossings_all),
+    stopifnot(nrow(m) == length(cfg$seeds), identical(sort(m$seed), sort(cfg$seeds)))
+    v <- m[!m$discarded, , drop = FALSE]                 # averages over valid replications only (the paper)
+    stopifnot(nrow(cr) <= length(cfg$seeds))
+    nan_if_empty <- function(f, x) if (length(x)) f(x) else NA_real_
+    data.frame(c0, n_seeds = nrow(m), n_valid = nrow(v), n_discarded = nrow(m) - nrow(v),
+               mean_MSE = nan_if_empty(mean, v$MSE), se_MSE = if (nrow(v) > 1L) se(v$MSE) else NA_real_,
+               mean_coverage = nan_if_empty(mean, v$coverage), se_coverage = if (nrow(v) > 1L) se(v$coverage) else NA_real_,
+               mean_MCIW = nan_if_empty(mean, v$MCIW),
+               n_crossing_datasets = nrow(cr),
+               mean_crossings_neighbor = nan_if_empty(mean, cr$crossings_neighbor),
+               se_crossings_neighbor = if (nrow(cr) > 1L) se(cr$crossings_neighbor) else NA_real_,
+               mean_crossings_all = nan_if_empty(mean, cr$crossings_all),
+               se_crossings_all = if (nrow(cr) > 1L) se(cr$crossings_all) else NA_real_,
                mean_seconds = mean(m$seconds), max_seconds = max(m$seconds),
-               min_ess_min = min(m$ess_min), median_ess_median = stats::median(m$ess_median),
-               admm_boundary_share = mean(m$admm_boundary),
+               min_ess_min = nan_if_empty(min, v$ess_min), median_ess_median = nan_if_empty(stats::median, v$ess_median),
+               admm_boundary_share = nan_if_empty(mean, v$admm_boundary),
+               admm_top_pick_df_pos_share = nan_if_empty(mean, v$admm_top_pick_df_pos),
+               admm_df_sens_agree_share = nan_if_empty(mean, v$admm_df_sens_agree),
+               mean_w2_floor = nan_if_empty(mean, v$w2_floor_mean), max_w2_floor = nan_if_empty(max, v$w2_floor_max),
                admm_failed_candidates_total = sum(m$admm_failed_candidates),
                row.names = NULL)
   }))
@@ -216,7 +242,7 @@ process_campaign <- function(run_root, cfg, grid, task_root_of, report_taus) {
   capture.output(sessionInfo(), file = file.path(out_dir, "sessionInfo.txt"))
   hash_files(list.files(out_dir, full.names = TRUE), file.path(out_dir, "OUTPUT_SHA256SUMS"))
   writeLines(utc(), file.path(out_dir, "SUCCESS"))
-  print(summary[c("method", "baseline", "noise", "n", "tau", "mean_MSE", "mean_coverage", "mean_MCIW", "mean_crossings_neighbor", "mean_crossings_all")], row.names = FALSE)
+  print(summary[c("method", "baseline", "noise", "n", "tau", "n_valid", "mean_MSE", "mean_coverage", "mean_MCIW", "mean_crossings_neighbor", "mean_crossings_all")], row.names = FALSE)
   cat("PROCESS_SUCCESS", out_dir, utc(), "\n")
   invisible(out_dir)
 }

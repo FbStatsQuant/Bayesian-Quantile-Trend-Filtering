@@ -3,10 +3,10 @@
 # defines simulate_data). Extension of Extreme_Individual/validate_checks.R:
 # 1. simulate_extreme() (verbatim copy in common_cycle.R) reproduces simulate_data() exactly, same response and
 #    same truth, at n in {500, 1000, 2000}, the interior tau set, baselines VS and S, all three noise families
-#    (the cycle noise is not decided), seeds 1-3. The pinned check covered n = 500 and the extreme tau only.
+#    (HQ 12-04: all three are in the cycle), seeds 1-3. The pinned check covered n = 500 and the extreme tau only.
 # 2. The cycle config validates, and the task grid carries n and noise as columns with the expected size.
-# 3. admm_effective_params(): flag FALSE gives the package settings, flag TRUE gives df_tol = 1e-6 (500/n)^2 and a
-#    grid reaching exp(13).
+# 3. admm_effective_params(): the final spec: 25-point grid 1 .. exp(12) at every n, df_tol = 1e-6 (500/n)^2 (a separate
+#    switch from the grid), discard on failure.
 # 4. Reports the solver and sampler package versions.
 # Cost: dominated by the Mixed noise at n = 2000 (simulate_data solves n root problems per tau); a few minutes.
 options(warn = 1)
@@ -43,19 +43,23 @@ stopifnot(c("n", "noise", "tau", "seed", "method", "baseline", "index") %in% nam
                      length(cfg$baselines) * length(cfg$methods), identical(g$index, seq_len(nrow(g))),
           identical(sort(unique(g$n)), sort(cfg$ns)), !anyDuplicated(g[c("method", "baseline", "noise", "n", "tau", "seed")]))
 stopifnot(!anyDuplicated(vapply(seq_len(nrow(g)), function(i) task_root_of("R", g[i, ]), character(1))))
-stopifnot(inherits(try(validate_config(cfg, production = TRUE), silent = TRUE), "try-error"))   # noise is PENDING FELIPE
-cat("CHECK_OK cycle config valid; task grid", nrow(g), "rows with n and noise columns; production check refuses the undecided noise\n")
+validate_config(cfg, production = TRUE)          # the HQ 12-04 / P7b spec is the production default
+stopifnot(identical(cfg$noises, c("Normal", "Beta", "Mixed")), isTRUE(cfg$noise_decided), cfg$mcmc_iter == 8000L, cfg$mcmc_burn == 2000L,
+          identical(cfg$onizuka$sig.init, c(1, 1)), identical(cfg$seeds, 1:100), identical(cfg$onizuka$x_mode, "index"),
+          identical(cfg$onizuka_impl, "pinned"), cfg$onizuka$aux_shape == 0.5, length(cfg$admm$lambda_grid) == 25L,
+          isTRUE(all.equal(cfg$admm$lambda_grid, exp(seq(0, 12, by = 0.5)))), isTRUE(cfg$admm$df_tol_scaled), isTRUE(cfg$admm$discard_on_failure))
+stopifnot(inherits(try(validate_config(modifyList(cfg, list(onizuka_impl = "banded", onizuka = modifyList(cfg$onizuka, list(aux_shape = 1)))), production = TRUE), silent = TRUE), "try-error"))
+cat("CHECK_OK cycle config valid and carries the HQ spec; task grid", nrow(g), "rows with n and noise columns; production refuses shape-1 Onizuka\n")
 
-# 3. ADMM calibration flag.
-p0 <- admm_effective_params(cfg, 2000L)
-stopifnot(identical(p0, cfg$admm))
-cfg_on <- modifyList(cfg, list(admm_ncal = TRUE))
+# 3. ADMM: final spec (25-point grid exp(0..12), df_tol scaled by (500/n)^2, discard on failure).
 for (n in ns_check) {
-  p1 <- admm_effective_params(cfg_on, n)
-  stopifnot(isTRUE(all.equal(p1$df_tol, 1e-6 * (500 / n)^2)), isTRUE(all.equal(max(p1$lambda_grid), exp(13))),
-            all(cfg$admm$lambda_grid %in% p1$lambda_grid), p1$ebic_gamma == cfg$admm$ebic_gamma)
+  p1 <- admm_effective_params(cfg, n)
+  stopifnot(isTRUE(all.equal(p1$df_tol, 1e-6 * (500 / n)^2)), isTRUE(all.equal(max(p1$lambda_grid), exp(12))), isTRUE(all.equal(min(p1$lambda_grid), 1)),
+            length(p1$lambda_grid) == 25L, isTRUE(p1$discard_on_failure), p1$ebic_gamma == 1)
 }
-cat("CHECK_OK admm_ncal = FALSE keeps the package settings; TRUE gives df_tol = 1e-6 (500/n)^2 and a grid to exp(13)\n")
+cfg_old <- cfg; cfg_old$admm$df_tol_scaled <- FALSE
+stopifnot(isTRUE(all.equal(admm_effective_params(cfg_old, 2000L)$df_tol, 1e-6)))     # scaling is a separate switch from the grid
+cat("CHECK_OK ADMM df_tol = 1e-6 (500/n)^2, 25-point grid 1 .. exp(12) at every n, discard on failure; the scaling is independent of the grid\n")
 
 # 4. Versions.
 cat("VERSIONS piqp", as.character(packageVersion("piqp")), "| GIGrvg", as.character(packageVersion("GIGrvg")),

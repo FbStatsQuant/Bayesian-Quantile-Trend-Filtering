@@ -1,6 +1,6 @@
 # Scoping note: an exact banded sampler for the Onizuka BQTF model (E31)
 
-**Status:** scoping only. No implementation and no compute (nothing was run to write this). Every runtime figure below is an arithmetic estimate, not a measurement; the one measurement available is the audit's "7-9 minutes for 8,000 sweeps at n = 500".
+**Status:** scoping only (Stage A has since been built as `BQTF-function_banded.R`, see README.md; Stage B is not built). No implementation and no compute (nothing was run to write this). Every runtime figure below is an arithmetic estimate, not a measurement; the one measurement available is the audit's "7-9 minutes for 8,000 sweeps at n = 500".
 
 **Source read:** `experiments/extreme_quantiles/packages/Extreme_Onizuka/source/BQTF-function.R`, the θ update and the rest of the sweep in `BQTF.MCMC.HS.multi` (lines 101-152) and `BQTF.MCMC.Lap.multi` (lines 243-288). The file is hash-pinned and is not edited by anything here.
 
