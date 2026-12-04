@@ -335,3 +335,9 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **R2 judge re-spawned:** a fresh Fable on CP at high, with the same brief plus the final status labels. Thread `…8d02a77b…` (command ff0bdf5b).
 - **Next:** apply the rulings to `appendix_design_checks/APPX1_FINAL.{tex,pdf}` with the final labels. No new round unless a fix is non-trivial; if one is, report to HQ first.
 - **Felipe (via HQ):** once APPX1_FINAL is committed and reported, TD stops all theory work and goes idle. No follow-ups, no new rounds, no queued items until HQ says otherwise.
+- **APPX-1 R2 judge ruled** (`rounds/R2/rulings.md`).
+  - **Claims:** 7 claim IDs SUBSTANTIATED, all trivial. X1–X20: 20 of 20 resolved.
+  - **Fixes:** K1–K6, none non-trivial.
+  - **Final labels** are given by entry family. C1–C21 are complete.
+  - **Sign-off: READY.** Apply K1–K6 verbatim in a close-out pass. No R3 is needed.
+  - **OPEN:** the sharp mixed-normal V* addend at k = 2; the admissible side of 6 printed mixed-normal lower margins; the sharp addend at k = 3; T-11 O2 (EXISTING).
