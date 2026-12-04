@@ -19,7 +19,7 @@
 #   3. aux_shape (default 0.5 = the pinned file): the shape of the auxiliary inverse-gamma updates nu_i and xi (HS) and nu
 #      (Laplace), pinned at 1/2 (BQTF:139, 148, 283). The audit's derivation gives 1. Decision (a) is a one-line change of
 #      this argument; nothing else depends on it.
-#   4. Optional extras = TRUE: also return sigma^2 and diagnostics (below). With extras = FALSE (default) the return value
+#   4. Optional extras = TRUE: also return sigma^2, diagnostics and the final state (sig2, vv, ww, nu, xi, tau2 / gam). With extras = FALSE (default) the return value
 #      is the mc x n matrix of theta draws, exactly like the pinned functions. Recording diagnostics uses no random numbers.
 #
 # Stage B (vectorised loops, inverse-Gaussian draws) is NOT done here: the O(N) R loops of the pinned file remain.
@@ -123,7 +123,7 @@ bqtf_banded_draw <- function(fac, B, sig2, draw = "chol", check = FALSE) {
 
 # ---- Horseshoe sampler (pinned BQTF.MCMC.HS.multi, lines 17-156) ----------------------------------------------------
 BQTF.MCMC.HS.multi.banded <- function(X, Y, TForder, pp=0.5, mc=1000, sparse=F, sig.init=c(1,1),
-                                      aux_shape = 0.5, draw = "chol", extras = FALSE){
+                                      aux_shape = 0.5, draw = "chol", extras = FALSE, theta_hook = NULL){
   S <- .bqtf_banded_setup(X, Y, TForder, pp)
   X <- S$X; Y <- S$Y; n <- S$n; N <- S$N; num <- S$num; psi <- S$psi; t2 <- S$t2; D <- S$D
 
@@ -152,9 +152,11 @@ BQTF.MCMC.HS.multi.banded <- function(X, Y, TForder, pp=0.5, mc=1000, sparse=F, 
 
     # theta  (exact banded draw; pinned: dense solve + mvrnorm)
     cc <- as.vector(sapply(split(vv^(-1), X), sum))/t2
-    fac <- bqtf_banded_factor(D, ww*tau2vec, cc)
     B <- as.vector(sapply(split((Y-psi*vv)/vv, X), sum))/t2
-    th <- bqtf_banded_draw(fac, B, sig2, draw = draw, check = (k == 1L))
+    if (is.null(theta_hook)) {
+      fac <- bqtf_banded_factor(D, ww*tau2vec, cc)
+      th <- bqtf_banded_draw(fac, B, sig2, draw = draw, check = (k == 1L))
+    } else th <- theta_hook(k)   # test hook only (banded_diagnose.R): a fixed theta replaces the draw
     th.pos[k,] <- th
 
     ## asymmetric Laplace
@@ -198,13 +200,14 @@ BQTF.MCMC.HS.multi.banded <- function(X, Y, TForder, pp=0.5, mc=1000, sparse=F, 
   }
 
   # output
-  if (extras) return(list(theta = th.pos, sigma2 = sig.pos, w_floor = w_floor, w_ceil = w_ceil, v_floor = v_floor, tau2 = tau2_pos))
+  if (extras) return(list(theta = th.pos, sigma2 = sig.pos, w_floor = w_floor, w_ceil = w_ceil, v_floor = v_floor, tau2 = tau2_pos,
+                                  state = list(sig2 = sig2, vv = vv, ww = ww, nu = nu, xi = xi, tau2 = tau2)))
   return(th.pos)
 }
 
 # ---- Laplace sampler (pinned BQTF.MCMC.Lap.multi, lines 161-292) -----------------------------------------------------
 BQTF.MCMC.Lap.multi.banded <- function(X, Y, TForder, pp=0.5, mc=1000, sparse=F, sig.init=c(1,1),
-                                       aux_shape = 0.5, draw = "chol", extras = FALSE){
+                                       aux_shape = 0.5, draw = "chol", extras = FALSE, theta_hook = NULL){
   S <- .bqtf_banded_setup(X, Y, TForder, pp)
   X <- S$X; Y <- S$Y; n <- S$n; N <- S$N; num <- S$num; psi <- S$psi; t2 <- S$t2; D <- S$D
 
@@ -231,9 +234,11 @@ BQTF.MCMC.Lap.multi.banded <- function(X, Y, TForder, pp=0.5, mc=1000, sparse=F,
 
     # theta  (exact banded draw; pinned: dense solve + mvrnorm)
     cc <- as.vector(sapply(split(vv^(-1), X), sum))/t2
-    fac <- bqtf_banded_factor(D, ww, cc)
     B <- as.vector(sapply(split((Y-psi*vv)/vv, X), sum))/t2
-    th <- bqtf_banded_draw(fac, B, sig2, draw = draw, check = (k == 1L))
+    if (is.null(theta_hook)) {
+      fac <- bqtf_banded_factor(D, ww, cc)
+      th <- bqtf_banded_draw(fac, B, sig2, draw = draw, check = (k == 1L))
+    } else th <- theta_hook(k)   # test hook only (banded_diagnose.R): a fixed theta replaces the draw
     th.pos[k,] <- th
 
     ## asymmetric Laplace
@@ -271,6 +276,7 @@ BQTF.MCMC.Lap.multi.banded <- function(X, Y, TForder, pp=0.5, mc=1000, sparse=F,
   }
 
   # output
-  if (extras) return(list(theta = th.pos, sigma2 = sig.pos, w_floor = w_floor, w_ceil = w_ceil, v_floor = v_floor, gamma = gam_pos))
+  if (extras) return(list(theta = th.pos, sigma2 = sig.pos, w_floor = w_floor, w_ceil = w_ceil, v_floor = v_floor, gamma = gam_pos,
+                                  state = list(sig2 = sig2, vv = vv, ww = ww, gam = gam, nu = nu)))
   return(th.pos)
 }
