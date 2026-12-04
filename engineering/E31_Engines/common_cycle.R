@@ -49,6 +49,27 @@ simulate_extreme <- function(seed, n, baseline, noise, taus) {
   list(x = x, y = base + eps, baseline = base, truth = base + q, taus = taus)
 }
 
+# Frozen data (HQ O17; data_freeze.R writes one file per (baseline, noise, n): y = n x 100 (columns seed_001..), truth = n x 5 (tau labels)).
+# With cfg$data_freeze == "required", the task's y and truth are taken from the file, after asserting they are identical to the regenerated
+# dat; the file's sha256 is returned for the task output. An absent file stops the task (no silent regeneration). "off": dat unchanged.
+freeze_file_of <- function(run_root, row) file.path(run_root, "data_freeze", row$baseline, row$noise, sprintf("n_%04d.rds", row$n))
+apply_data_freeze <- function(dat, run_root, row, cfg, report_taus) {
+  if (identical(cfg$data_freeze, "off")) return(list(dat = dat, info = list(mode = "off")))
+  stopifnot(identical(cfg$data_freeze, "required"))
+  f <- freeze_file_of(run_root, row)
+  if (!file.exists(f)) stop("frozen data file missing: ", f, " (cfg$data_freeze = 'required'; run data_freeze.slurm first, or use config_overlay_nofreeze.R for a pilot)")
+  sha <- sub(" .*", "", system2("sha256sum", shQuote(f), stdout = TRUE))
+  z <- readRDS(f); col <- sprintf("seed_%03d", row$seed); lab <- tau_label(report_taus)
+  stopifnot(z$schema == "e33_data_freeze_v1", identical(z$cell, list(baseline = row$baseline, noise = row$noise, n = row$n)),
+            col %in% colnames(z$y), all(lab %in% colnames(z$truth)), nchar(sha) == 64L)
+  y <- unname(z$y[, col]); truth <- z$truth[, lab, drop = FALSE]
+  stopifnot("frozen y differs from the regenerated y" = identical(y, dat$y),
+            "frozen truth differs from the regenerated truth" = identical(unname(truth), unname(dat$truth)),
+            "frozen baseline differs" = identical(z$baseline, dat$baseline))
+  dat$y <- y; dat$truth <- matrix(truth, nrow(truth), ncol(truth), dimnames = list(NULL, lab))
+  list(dat = dat, info = list(mode = "required", file = file.path("data_freeze", row$baseline, row$noise, basename(f)), sha256 = sha))
+}
+
 # Crossings between posterior-mean curves at the reported levels only.
 # est: n x J matrix, columns in increasing tau. A crossing between levels a < b at index i is
 # est[i, a] > est[i, b] (ties are not crossings). For level j, "neighbor" sums the crossings with
@@ -84,6 +105,7 @@ run_cycle_task <- function(run_root, code_root, row, task_root, cfg, report_taus
   status <- tryCatch({
     n <- row$n
     dat <- simulate_extreme(row$seed, n, row$baseline, row$noise, report_taus)
+    fz <- apply_data_freeze(dat, run_root, row, cfg, report_taus); dat <- fz$dat     # HQ O17: frozen data, or stop
     started <- proc.time()[["elapsed"]]
     out <- fit_fun(dat, row)
     seconds <- proc.time()[["elapsed"]] - started
@@ -107,6 +129,8 @@ run_cycle_task <- function(run_root, code_root, row, task_root, cfg, report_taus
     }
     result <- list(schema_version = 3L, method = method, task = row, config = cfg, discarded = discarded,
       y = dat$y, truth = truth, est = est, lo = lo, hi = hi, MSE = colMeans((est - truth)^2),
+      MAD = colMeans(abs(est - truth)),                     # the paper's MAD (simulations.tex l.21); NA for a discarded replication
+      data_freeze = fz$info,                                # mode, file (relative to the run folder) and sha256 of the frozen data
       coverage = coverage, MCIW = MCIW,
       diag = out$diag, seconds = seconds,
       source_sha256 = readLines(file.path(code_root, "SHA256SUMS")),
@@ -164,7 +188,7 @@ process_campaign <- function(run_root, cfg, grid, task_root_of, report_taus) {
   out_dir <- file.path(run_root, "summary", paste0("attempt_", format(Sys.time(), "%Y%m%dT%H%M%S", tz = "UTC"), "_", Sys.getpid()))
   stopifnot(dir.create(out_dir, recursive = TRUE))
   problems <- character(nrow(grid)); per_task <- vector("list", nrow(grid))
-  est <- list(); y_ref <- list(); truth_ref <- list()
+  est <- list(); y_ref <- list(); truth_ref <- list(); fz_ref <- list()
   for (i in seq_len(nrow(grid))) {
     row <- grid[i, , drop = FALSE]
     per_task[[i]] <- tryCatch({
@@ -176,6 +200,12 @@ process_campaign <- function(run_root, cfg, grid, task_root_of, report_taus) {
       stopifnot(identical(colnames(x$est), tau_label(taus)), identical(colnames(x$truth), tau_label(taus)))
       mse <- colMeans((x$est - x$truth)^2)
       stopifnot(isTRUE(all.equal(unname(mse), unname(x$MSE), tolerance = 1e-12)))
+      mad <- colMeans(abs(x$est - x$truth)); stopifnot(isTRUE(all.equal(unname(mad), unname(x$MAD), tolerance = 1e-12)))
+      stopifnot(identical(x$data_freeze$mode, cfg$data_freeze))
+      if (identical(cfg$data_freeze, "required")) {
+        fkey <- paste(row$baseline, row$noise, row$n, sep = "|")
+        if (is.null(fz_ref[[fkey]])) fz_ref[[fkey]] <- x$data_freeze$sha256 else stopifnot(identical(fz_ref[[fkey]], x$data_freeze$sha256))
+      }
       if (!is.null(x$lo)) {
         cov <- colMeans(x$truth >= x$lo & x$truth <= x$hi); ciw <- colMeans(x$hi - x$lo)
         stopifnot(isTRUE(all.equal(unname(cov), unname(x$coverage), tolerance = 1e-12)),
@@ -192,7 +222,7 @@ process_campaign <- function(run_root, cfg, grid, task_root_of, report_taus) {
       if (is.null(est[[ekey]])) est[[ekey]] <- matrix(NA_real_, row$n, length(report_taus), dimnames = list(NULL, tau_label(report_taus)))
       est[[ekey]][, colnames(x$est)] <- x$est
       data.frame(method = row$method, baseline = row$baseline, noise = row$noise, n = row$n, tau = taus,
-                 seed = row$seed, discarded = isTRUE(x$discarded), MSE = unname(mse), task_diag_row(x), row.names = NULL)
+                 seed = row$seed, discarded = isTRUE(x$discarded), MSE = unname(mse), MAD = unname(mad), task_diag_row(x), row.names = NULL)
     }, error = function(e) { problems[i] <<- conditionMessage(e); NULL })
     if (i %% 500L == 0L) cat("INSPECTED", i, "of", nrow(grid), utc(), "\n")
   }
@@ -217,6 +247,7 @@ process_campaign <- function(run_root, cfg, grid, task_root_of, report_taus) {
     nan_if_empty <- function(f, x) if (length(x)) f(x) else NA_real_
     data.frame(c0, n_seeds = nrow(m), n_valid = nrow(v), n_discarded = nrow(m) - nrow(v),
                mean_MSE = nan_if_empty(mean, v$MSE), se_MSE = if (nrow(v) > 1L) se(v$MSE) else NA_real_,
+               mean_MAD = nan_if_empty(mean, v$MAD), se_MAD = if (nrow(v) > 1L) se(v$MAD) else NA_real_,
                mean_coverage = nan_if_empty(mean, v$coverage), se_coverage = if (nrow(v) > 1L) se(v$coverage) else NA_real_,
                mean_MCIW = nan_if_empty(mean, v$MCIW),
                n_crossing_datasets = nrow(cr),
@@ -237,12 +268,12 @@ process_campaign <- function(run_root, cfg, grid, task_root_of, report_taus) {
   write.csv(cross, file.path(out_dir, "per_seed_crossings.csv"), row.names = FALSE)
   write.csv(summary, file.path(out_dir, "summary.csv"), row.names = FALSE)
   atomic_rds(list(config = cfg, report_taus = report_taus, per_task = per_task, crossings = cross, summary = summary,
-                  est = est, y = y_ref, truth = truth_ref, source_sha256 = manifest, processed_utc = utc()),
+                  est = est, y = y_ref, truth = truth_ref, data_freeze_sha256 = fz_ref, source_sha256 = manifest, processed_utc = utc()),
              file.path(out_dir, "results.rds"))
   capture.output(sessionInfo(), file = file.path(out_dir, "sessionInfo.txt"))
   hash_files(list.files(out_dir, full.names = TRUE), file.path(out_dir, "OUTPUT_SHA256SUMS"))
   writeLines(utc(), file.path(out_dir, "SUCCESS"))
-  print(summary[c("method", "baseline", "noise", "n", "tau", "n_valid", "mean_MSE", "mean_coverage", "mean_MCIW", "mean_crossings_neighbor", "mean_crossings_all")], row.names = FALSE)
+  print(summary[c("method", "baseline", "noise", "n", "tau", "n_valid", "mean_MSE", "mean_MAD", "mean_coverage", "mean_MCIW", "mean_crossings_neighbor", "mean_crossings_all")], row.names = FALSE)
   cat("PROCESS_SUCCESS", out_dir, utc(), "\n")
   invisible(out_dir)
 }

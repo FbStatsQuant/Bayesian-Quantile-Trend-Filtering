@@ -41,13 +41,18 @@ cfg <- list(
     discard_on_failure = TRUE,                  # discard the replication if any grid point fails to converge after the retry (the paper)
     ebic_gamma = 1,
     piqp_tol = 1e-9, piqp_max_iter = 5000L, piqp_retry_max_iter = 50000L),
+  # Frozen data (HQ O17): "required" = run_cycle_task takes y and truth from RUN_DIR/data_freeze/<baseline>/<noise>/n_NNNN.rds (data_freeze.R),
+  # asserts they equal the regenerated values, records the file's sha256, and STOPS if the file is absent (no silent regeneration).
+  # "off" = regenerate only (pilots run before the freeze exists): config_overlay_nofreeze.R. Production requires "required".
+  data_freeze = "required",
   concurrency = 400L
 )
 cfg$admm$lambda_grid <- exp(cfg$admm$lambda_log_grid)
 # Optional overlay (sealed runs and pilots): if E31_CFG_OVERLAY names an R file, it is sourced here and may change fields of cfg, e.g.
 # config_overlay_xunit.R (X = i/n, decision (d) pilot) or config_overlay_pinned.R (switch to the pinned sampler). The saved result of every
 # task carries the resulting cfg, and the reader requires it to equal the config it is given, so an overlay cannot go unrecorded.
-if (nzchar(Sys.getenv("E31_CFG_OVERLAY"))) source(Sys.getenv("E31_CFG_OVERLAY"))
+# Several overlays may be given, separated by ":" (applied in order), e.g. config_overlay_xunit.R:config_overlay_nofreeze.R.
+if (nzchar(Sys.getenv("E31_CFG_OVERLAY"))) for (ov in strsplit(Sys.getenv("E31_CFG_OVERLAY"), ":", fixed = TRUE)[[1]]) source(ov)
 
 # Cycle validation. production = TRUE additionally requires the HQ Brantley check of the ADMM range and df tolerance, the
 # paper's Onizuka settings and the paper's replication count; batch_table() calls it.
@@ -68,7 +73,8 @@ validate_config <- function(x, production = FALSE) {
     x$admm$df_tol_base > 0, x$admm$df_tol_n_ref == 500L, is.logical(x$admm$df_tol_scaled), length(x$admm$df_tol_scaled) == 1L,
     !is.na(x$admm$df_tol_scaled), is.logical(x$admm$discard_on_failure), x$admm$ebic_gamma == 1,
     x$onizuka$x_mode %in% c("index", "unit"), x$onizuka$n_ess_coords >= 2L,
-    is.logical(x$noise_decided), length(x$noise_decided) == 1L, x$concurrency == 400L)
+    is.logical(x$noise_decided), length(x$noise_decided) == 1L, x$concurrency == 400L,
+    length(x$data_freeze) == 1L, x$data_freeze %in% c("required", "off"))
   if (isTRUE(production)) stopifnot(
     "noise family not decided: set cfg$noises and cfg$noise_decided = TRUE" = isTRUE(x$noise_decided),
     "production ADMM uses HQ's final grid (exp(seq(0, 12, by = 0.5)), or its flagged fallback exp(seq(1, 13, by = 0.5))), 25 points" =
@@ -78,7 +84,8 @@ validate_config <- function(x, production = FALSE) {
     "production seeds are 1:100" = identical(x$seeds, 1:100),
     "production Onizuka sweeps are 8000 with 2000 burn-in (paper)" = x$mcmc_iter == 8000L && x$mcmc_burn == 2000L,
     "production Onizuka keeps the published shape 1/2 (HQ P7b: no shape-1 production runs)" = x$onizuka$aux_shape == 0.5,
-    identical(x$onizuka$sig.init, c(1, 1)), !x$onizuka$sparse)
+    identical(x$onizuka$sig.init, c(1, 1)), !x$onizuka$sparse,
+    "production reads the frozen data (HQ O17): cfg$data_freeze must be 'required'" = identical(x$data_freeze, "required"))
   invisible(TRUE)
 }
 
