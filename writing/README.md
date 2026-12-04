@@ -24,4 +24,5 @@ Writing edits the paper only on HQ's instruction. Theory results reach the paper
 ## Waiting for HQ
 
 - **T-11, random λ.** Theory's write-up (`theory/T11_Random_Lambda/WRITEUP.tex`) is PRE-REVIEW. It must not enter the paper until a review round comes back clean and HQ routes it.
+- **R03, Theorem 2 presentation in the paper (queued; W12).** Felipe's directive via CD (`communications/requests/2026-12-04_R03_WD_theorem2_presentation.md`). Put (T)$(H,t)$ in Theorem 2's hypotheses, promote form (i) to the headline, move the A/B-only bound to a remark, and add a remark that (T) holds for the simulation noises (T21-APPX-1, DC1). Done in the T21 brief as v1.2. The paper version waits for the paper write-up (T28). Do not edit `paper/` until HQ routes it.
 - **Open paper items.** These are listed at the end of `W04_Paper/INCONSISTENCIES.md`. Items that touch mathematical content or Section 3 wording go to HQ; Writing does not change them on its own.

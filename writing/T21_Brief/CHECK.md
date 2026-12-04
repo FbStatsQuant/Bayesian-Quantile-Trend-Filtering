@@ -256,3 +256,145 @@ The implementation section's "0 misalignments" was out of date. It now reports t
 - No type 2 in either review (header of each file).
 
 The dispositions are as HQ stated them on 12-03: H01's one-line fix approved, exact law unchanged, v1 pilots believed unaffected pending the |θ| scan; readers fixed before any official read, frozen rule unchanged; stronger IS reruns approved. The scan is also recorded in the lead logs (P2/LOG.md l.74, P4/LOG.md l.136; SF/LOG.md l.43, kernel hold). Nothing else changed. Rebuilt: 6 pages, clean log.
+
+---
+
+# v1.2 (2026-12-04, task W12): the presentation of Theorem 2
+
+**File checked:** `ASSUMPTIONS_AND_THEOREMS.tex`, v1.2, 7 pages. "Brief l.N" below is a line of v1.2.
+
+**Order:** CD memo R03, `communications/requests/2026-12-04_R03_WD_theorem2_presentation.md` (efa339f), with HQ's level/rate correction and WD's relay. Naming: `hq/T21_menu/FELIPE_IDEAS_2026-12-03.md` l.70–75.
+
+**Sources.**
+- `theory/T21_Natural_Prior/PHASE_A_FINAL.tex`, commit 15aa20a ("F l.N"). Nothing in it changes.
+- T21-APPX-1: `theory/T21_Natural_Prior/appendix_design_checks/rounds/R2/merged.tex`, 558 lines, last changed at dd5e3a8 ("A l.N"), with the round-2 judge's rulings `rounds/R2/rulings.md` (89b840e; "A-rulings"), which landed while v1.2 was being written. `APPX1_FINAL` has **not** landed: `git log -- theory/T21_Natural_Prior/appendix_design_checks/APPX1_FINAL.tex` is empty. A file of that name is in the working tree, untracked and mid-edit: at the time of checking it differed from R2 `merged.tex` only at l.398, 400, 408, 410 (the notation fix K5), with the status pass K6 not yet applied. So the brief cites R2 `merged.tex`, quotes its label "proved, pre-review", and adds what the judge has since ruled. The two files have the same 558 lines, so the "A l.N" pointers will read the same in `APPX1_FINAL.tex`.
+- DC1: `engineering/E_T21_DesignChecks/RESULT.md` (2bb90aa; "DC1 l.N") and `dc1_plots.pdf`.
+
+**About sections 1–9 above.** They are the v1.1 check. Their "Brief l.N" numbers are lines of v1.1/v1.1a. The statements they check are unchanged in v1.2, except for the rows listed in §V2 below, and except that the names changed everywhere (§V4).
+
+## V1. The memo's five items
+
+| # | Memo item | Where in v1.2 | Done |
+|---|---|---|---|
+| 1 | Define Q_*; state (T)(H, t) explicitly as an assumption, with t_n in [0, ∞) and "an exceedance level, not a mean" | Q_*: l.76 (display) and l.78 (gloss). Assumption (T)(H, t): l.94–99, now in §2.1 beside A, B and the class of truths | yes |
+| 2 | Hypotheses of Theorem 2 up front: A, B, V* ≤ V̄, (T)(H, t), Λ0, Λ1, Λ3S(H) | l.201–205: one "data" item and one "prior" item | yes |
+| 3 | Form (i) as the headline; strong form right below; the A/B-only inequality moved to a remark with its role | (a), (b) with + t_n: l.210–216. Clause on C_T: l.217. Strong form: l.219. Remark 1: l.226–231 | yes |
+| 4 | Remark: (T) holds for the three noise families; links to APPX-1 and DC1 | Remark 2: l.233–252 | yes |
+| 5 | Scope honesty: each rate with its own level; the paper's fits are not covered | l.236–245 (table and constants); l.247 (rates and levels); l.251 (scope) | yes |
+
+## V2. One row per new or changed display
+
+### Theorem 2 against PHASE_A_FINAL thm:II (F l.269–286)
+
+| # | Brief item (line) | Source | Verdict and note |
+|---|---|---|---|
+| T1 | Fixed objects: τ, k ≥ 1, (L, f̲, f̄), V̄, σ₀, κ > 0, H ∈ [0, ∞); unit-scale coordinates. Added here: the sequence t = (t_n) in [0, ∞) with t_n → 0 (l.201) | F l.270; the sequence is that of Definition 3, F l.199 | MATCH. Form (i) of thm:II needs the class A/B ∩ (T)(H, t), so t is fixed with H. |
+| T2 | Hypotheses, data: A and B with these margins, (T)(H, t), V* ≤ V̄ (l.203) | F l.274 ("every law of the data that satisfies A and B, and every truth with V* ≤ V̄") and F l.281 ("the class A/B ∩ (T)(H, t)") | MATCH |
+| T3 | Hypotheses, prior: Λ0; Λ1 with (κ′, B₁, n₁); Λ3S(H) with (C_R, n_S) at the same κ, κ′, B₁ (l.204) | F l.270 | MATCH |
+| T4 | M, C_I are those of Theorem 1 for (κ, κ′, B₁); C₋ = (5/16)κ′^{1/r} + (r!/a_τ^r)·C_R (l.206–209) | F l.270–273 | MATCH |
+| T5 | "There is n₀ such that for every n ≥ n₀, uniformly over the class A/B ∩ (T)(H, t) and over V* ≤ V̄" (l.210) | F l.274 (n₀) and F l.281 (uniformity) | MATCH |
+| T6 | (a) E Π(λ < ℓ_n \| y) ≤ C₋·n^{−1/(2r)} + t_n (l.212–213) | F l.281: "the right sides are at most C₋n^{−1/(2r)} + t_n and …" | MATCH |
+| T7 | (b) E Π(Δ_n²(θ−θ*) > M·n^{−1+1/(2r)} \| y) ≤ (C_I + C₋)·n^{−1/(2r)} + t_n (l.214–215) | F l.281: "… and (C_I + C₋)n^{−1/(2r)} + t_n" | MATCH |
+| T8 | "Both right sides tend to zero" (l.217) | t_n → 0, F l.199 | MATCH (immediate; no new claim) |
+| T9 | If t_n ≤ C_T·n^{−1/(2r)}, the right side of (b) is at most (C_I + C₋ + C_T)·n^{−1/(2r)}, the form of Theorem 1 (l.217) | F l.281 | MATCH |
+| T10 | Strong form: under Λ0, Λ1, Λ3S^∞, (a) and (b) hold for every H ∈ [0, ∞) and every t, with C_R = 1, the same M, C_I, C₋, onset n₀ = n₀(H) (l.219) | F l.283 | MATCH. F says "(a), (b) and (i) hold"; in v1.2 (a) and (b) are form (i). |
+| T11 | The strong form is not uniform over H; at τ = ½ it cannot be for priors with G_n((0, a_r log n]) > 0 infinitely often; margins (1, ¼, ¼) (l.219) | F l.285 | MATCH |
+| T12 | Constants: M, C_I free of H, t, p_n; C₋ through κ′, C_R; n₀ through (κ, κ′, B₁, n₁, n_S), on H only through n_S (l.221) | F l.285 | MATCH |
+| T13 | Under Λ3H the statement is Theorem 1: Π(λ < ℓ_n \| y) = 0, and neither (T) nor the term t_n is needed (l.221) | F l.285: "the term P(Q_* > Hn) can be dropped" | MATCH. Reworded for the new headline: once P(Q_* > Hn) can be dropped, so can its bound t_n and the assumption that supplies it. |
+| T14 | Label: NEW, PROVED, council-checked, fixed σ₀ only; "It is Theorem II of PHASE_A_FINAL.tex with its form (i) as the headline and its form (ii) as the strong form" (l.224) | F l.287; memo R03 ("presentation restructuring only") | MATCH |
+| T15 | Remark 1: without (T), for every n ≥ n₀, every law in A/B, every truth with V* ≤ V̄: E Π(λ < ℓ_n \| y) ≤ C₋n^{−1/(2r)} + P(Q_* > Hn), and E Π(Δ_n² > Mn^{−1+1/(2r)} \| y) ≤ (C_I + C₋)n^{−1/(2r)} + P(Q_* > Hn) (l.226–230) | F l.274–279 (thm:II (a), (b)) | MATCH. These are the theorem's own (a), (b) in F; v1.2 places them in a remark. |
+| T16 | Role of Remark 1: what the proof gives, law by law; an upper bound, not a contraction statement (l.231) | F l.338 (Step 6); memo R03, "Why" | MATCH |
+| T17 | Assumption (T)(H, t): H ∈ [0, ∞); t_n in [0, ∞), t_n → 0, t_n ≥ 1 imposes nothing; P(Q_* > Hn) ≤ t_n for every n > r; the class has one H and one t (l.94–98) | F l.198–203 | MATCH (the Q_* form is now written first) |
+| T18 | Meaning of H: exceedance level of Q_*/n, not a bound on its mean; σ₀ too small raises H (l.99) | F l.203; F l.761 | MATCH |
+| T19 | Theorem 1: statement unchanged; title "support condition" (l.190–196) | F l.228–234 | MATCH |
+
+### Remark 2 against APPX-1 (A = R2 merged.tex)
+
+| # | Brief item (line) | Source | Verdict and note |
+|---|---|---|---|
+| R1 | Designs: y_i = f(i/n) + ε_i; VS or S; Gaussian, mixed-normal or Beta noise depending on i/n; eleven levels; k = 2; 66 cells (l.233) | A l.55; A l.96–103 (Table 1) | MATCH |
+| R2 | A, B, V* ≤ V̄ and (T) hold in all 66 cells at every fixed σ₀ > 0, and (M) holds in all 66 cells, with explicit constants (l.233) | A l.55 ("All four assumptions hold in all 66 cells"); A l.62 (unit-scale form, every σ₀); A l.350 ("at every fixed σ₀ > 0"); A l.431–434 ((M), original units) | MATCH |
+| R3 | Label in R2 `merged.tex`: "proved, pre-review". Since then the round-2 judge has ruled it ready, with these verdicts and the (T) entries standing as proved and council-checked; the final file has not landed (l.233) | A l.52, l.55, l.527; A-rulings §5 ("All four assumptions in all 66 cells: PROVED (council-checked R1/R2)"; "(T)(H, t), primary pairs and the two alternatives: PROVED (council-checked R1)"), §6 ("Is the document ready? Yes"; "What stands"); `git log` of the folder | MATCH |
+| R4 | z_τ = Φ⁻¹(τ); p = 1 + 1/(2r); c_τ = max(τ, 1−τ); J = (√m₂/σ₀)^p (l.233) | A l.55; A l.354 | MATCH |
+| R5 | m₂ = (1 + z_τ²)/4 for Gaussian noise; it bounds E Z_i² (l.233) | A l.339 (Lemma D10(b)) | MATCH |
+| R6 | m₂ = ½ + (0.4 + \|z_τ\|/√2)² for mixed-normal noise (l.233) | A l.340 (Lemma D10(c)) | MATCH |
+| R7 | Beta, primary level: H = c_τ/σ₀, t_n = 0 (l.239) | A l.356 (Corollary D11(b); Lemma 4(c) with U = 1); A l.64; Table `tab:T`, A l.362 | MATCH |
+| R8 | Gaussian and mixed normal, primary level: H = 1 + √m₂/σ₀, t_n = 2J·n^{−1/(2r)} (l.240) | A l.352–355 (Corollary D11(a); Lemma 4(b) with H₀ = m₂^{p/2}); A l.64; A l.362 | MATCH |
+| R9 | Any family, sharper level: H = (m̄_τ + ε)/σ₀ for any ε > 0, t_n = v/(ε²n) (l.241) | A l.398 (Proposition D12(a), with μ̄ ≤ m̄_τ from A l.403); A l.362 (caption of `tab:T`); A l.66 | MATCH |
+| R10 | v = (1 − a_τ)²m₂ for the two normal families; v = ¼τ²(1−τ)^{2/11} for Beta (l.245) | A l.403; A l.362 | MATCH |
+| R11 | m̄_τ = φ(z_τ)/2 (Gaussian); m̄_τ ≤ 0.7072·φ(z_τ) + 0.0223 (mixed normal); m̄_τ ≤ (11/12)τ(1−τ) (Beta) (l.245) | A l.403 | MATCH |
+| R12 | At the primary level: t_n = 0 for Beta, t_n = O(n^{−1/(2r)}) for the two normal families (l.247) | A l.352–356 | MATCH |
+| R13 | Then (b) of Theorem 2 is at most (C_I + C₋)n^{−1/(2r)} (Beta) and (C_I + C₋ + 2J)n^{−1/(2r)} (normal families) (l.247) | F l.281 with t_n = 0 and with C_T = 2J | MATCH (a substitution into the C_T clause; no new claim) |
+| R14 | The O(1/n) rate is Chebyshev's and holds only at the sharper level, not at the primary one (l.247) | A l.406 (proof of (a): Chebyshev); A l.384 ("its t_n is below 1 only for n > (2J)^{2r}"); A l.416 (ii) | MATCH. This is HQ's correction to the memo's wording. |
+| R15 | The prior must meet the lower-tail condition at the same H; with the strong form the noise hypotheses of Theorem 2 hold in all 66 cells at every fixed σ₀ (l.248) | A l.86; A l.424 | MATCH |
+| R16 | The primary level is never below 1 in the two normal families; its t_n is below 1 only for n > (2J)^{2r} (l.249) | A l.384 | MATCH |
+| R17 | Example, Gaussian, τ = ½, k = 2, σ₀ = 0.15: H = 4.334, t_n = 8.15·n^{−1/6}, above 1 for n < 2.93 × 10⁵; sharper level with ε = 0.1: H = 1.997, t_n = 6.25/n (l.249) | A l.423; A l.121 (Table 2); A l.545 (C11) | MATCH |
+| R18 | No level at or below h_τ/σ₀ is possible; h_τ is the limit of the mean average check loss; 0.8865 in the example (l.249) | A l.399, l.401 (Proposition D12(b), (d)); A l.403; A l.423 (0.88653) | MATCH |
+| R19 | DC1: a display, not a proof; Gaussian, τ = ½, VS and S, σ₀ = 0.15; Q_*/n settles near 0.8865; exceedance frequencies fall to zero at 0.900, 0.933, 1.000 (l.250) | DC1 l.3, l.14, l.52, l.59–61 (limit 0.8865), l.67–75 (table), l.80–83 | MATCH. These are DC1's displayed design-check numbers, not pilot results. |
+| R20 | Scope: data-side checks only; the paper's fits use a fixed, untruncated Gamma prior with σ learned; its mass below the rate-level penalty tends to one; it meets neither condition at any level; Theorems 1 and 2 are for a fixed scale; none of Theorem 1, Theorem 2 and the learned-scale corollary covers the paper's configuration; nothing is said about the onset (l.251) | A l.495 (last six sentences of the appendix-ready paragraph); A l.457; A l.510 (W8); A l.84 | MATCH |
+| R21 | Footnote: the T21 Theorems 1 and 2 are Theorems I and II of PHASE_A_FINAL.tex and are not the paper's current Theorem 1 (fixed λ and σ) and Theorem 2 (several levels) (l.56) | A l.86; A l.510; `paper/sections/theory.tex` l.56 (`thm:main`), l.96 (`thm:joint`) | MATCH |
+
+The proposition and corollary numbers of APPX-1 are not printed in the brief, which refers to "its corollary on the primary pairs" and "its proposition on the sharp level" (l.250): the numbers may still move at close-out. In A they are Lemma D10 (`lem:mom`, A l.336), Corollary D11 (`cor:T`, A l.349), Proposition D12 (`prop:sharp`, A l.395) and Table 5 (`tab:T`, A l.362). I counted A's shared counter and the judge's rulings use the same numbers ("Proposition D12", "Table 5: (T)(H, t)").
+
+## V3. APPX-1 rates and levels, as stated in the brief
+
+| Family | Level | H | t_n | Source |
+|---|---|---|---|---|
+| Beta(1, b) | primary | c_τ/σ₀, c_τ = max(τ, 1−τ) | 0 | A l.356; A l.362 |
+| Gaussian | primary | 1 + √m₂/σ₀, m₂ = (1 + z_τ²)/4 | 2J·n^{−1/(2r)}, J = (√m₂/σ₀)^p, p = 1 + 1/(2r) | A l.352–355; A l.339 |
+| Mixed normal | primary | 1 + √m₂/σ₀, m₂ = ½ + (0.4 + \|z_τ\|/√2)² | 2J·n^{−1/(2r)}, same J | A l.352–355; A l.340 |
+| Gaussian, mixed normal | sharper | (m̄_τ + ε)/σ₀, any ε > 0 | v/(ε²n), v = (1 − a_τ)²m₂ | A l.398, l.403 |
+| Beta | sharper | (m̄_τ + ε)/σ₀, any ε > 0 | v/(ε²n), v = ¼τ²(1−τ)^{2/11} | A l.398, l.403 |
+
+So O(n^{−1/(2r)}) is the rate at the primary level for the two normal families, 0 is the Beta value at the primary level, and O(1/n) holds only at the sharper level.
+
+## V4. v1.1a → v1.2 change list
+
+**Names (whole brief).**
+1. "Theorem I" → "Theorem 1 (support condition)"; "Theorem II" → "Theorem 2 (lower-tail condition)". Theorem numbers are now Arabic. One footnote (l.56) gives the mapping to PHASE_A_FINAL.tex and separates the names from the paper's current Theorems 1 and 2. The label of Theorem 2 (l.224) repeats the mapping once.
+2. "Hard floor" and "soft floor" are gone everywhere, and so is the bare word "floor" (searched: no occurrence in the `.tex`). Λ3H is "the support condition"; Λ3S(H) is "the lower-tail condition at level H"; Λ3S^∞ is "the lower-tail condition in its strong form". The symbols are kept.
+3. ℓ_n is "the rate-level penalty"; "sub-floor penalties" are "penalties below ℓ_n"; "floor constant κ/2" is "κ/2 in place of κ"; "at a named floor" is "at a named level"; "no floor" is "full support" or "no lower restriction"; "the leakage" is "the lower-tail mass".
+4. Table 1: group headings "Support condition …, Theorem 1" and "Lower-tail condition, strong form …, Theorem 2"; row 2 "joint law restricted to λ ≥ ℓ_n"; row 5 "full support"; first negative control "No lower restriction".
+5. Implementation and open sections: "Prototypes P2, P3, P4 (support condition)"; "Prototypes SF-G and SF-RP (lower-tail condition, strong form)"; "the SF pilots"; "Learned σ with the lower-tail condition"; "the minimal rate level (O5)". WD's v1.1a text on the Astra reviews is otherwise unchanged.
+
+**Structure.**
+6. Assumption (T)(H, t) moved from its own subsection into §2.1, beside A, B and the class of truths (l.94–105), and is headed "Assumption". Its "why it is needed" text is merged into the paragraph "The two conditions" in §2.2 (l.152).
+7. §2 now has four subsections (noise and truth; prior; three round-2 results; D4) where v1.1a had five.
+8. Theorem 2 restructured as the memo orders (rows T1–T16).
+9. New Remark 1 (the bound without (T)) and new Remark 2 ((T) on the simulation designs), l.226–252.
+
+**Small wording.**
+10. Setting (l.78): "the rate of the paper's Theorem 1" → "the rate of the paper's current theorem for a fixed λ and σ", to avoid the name clash.
+11. A/B (l.88–89): "no moment, no density, no relation to the working likelihood" moved from the statement to the meaning. "Nothing else is assumed about the noise" is dropped, because Theorem 2 also assumes (T).
+12. D4 (l.183): "the floor order" → "the rate-level order"; "the floor constant cannot be removed" → "the constant κ cannot be removed".
+13. Header: version stamp "v1.2, 2026-12-04"; one sentence naming T21-APPX-1 as the source of the design checks.
+
+**Layout.** Top and bottom margins 0.9in (side margins stay 1in, 10pt type). 7 pages; v1.1a was 6.
+
+**Not changed.** Every display of Theorem 1, of the prior conditions, of Lemma 2(f), Lemma 5, Lemma R2.1, Prop. R2.2 and Prop. R2.3; Table 1's rows and labels; the implementation counts and sign-offs; the Phase B list.
+
+## V5. Ambiguous, and how it was handled
+
+1. **The memo's remark wording.** It attaches "O(n^{−1/(2r)}), and O(1/n) via Chebyshev" to the normal families without naming levels, and says the result is "full O(n^{−1/(2r)}) contraction". The brief follows HQ's correction and APPX-1: each rate is tied to its level, and the contraction bound is given with its constant (C_I + C₋ + 2J at the primary level).
+2. **The primary t_n is vacuous at practical n.** APPX-1 says so (A l.384, l.423). The brief states it with APPX-1's worked example, because "t_n = O(n^{−1/(2r)})" alone would read as stronger than it is.
+3. **"Sub-floor penalties vanish".** The memo's title for (a) uses a retired word. The brief writes "penalties below ℓ_n vanish".
+4. **Label of APPX-1.** The order says: cite `APPX1_FINAL` if it has landed, otherwise cite R2 `merged.tex` and label it "proved, pre-review". The final file has not landed (untracked, mid-edit), but the round-2 judge ruled during this pass (89b840e): ready after a close-out pass of six trivial fixes (K1–K6), no round 3, final labels "PROVED (council-checked)". The brief therefore cites R2 `merged.tex`, quotes its own label, and adds one sentence on the ruling. None of K1–K5 touches a statement the brief uses: K1, K2 and K4 are digits and cutoffs in the A/B material; K3 rewords a sentence on b(κ); K5 renames two symbols inside the proof and the second sentence of Proposition D12(a). When `APPX1_FINAL.tex` is committed, the brief needs only its citation and label changed.
+5. **(M) and σ₀.** (M) is stated in the original units and has no σ₀ (A l.431). The brief therefore says "at every fixed σ₀" for A, B, V* ≤ V̄ and (T), and says separately that (M) holds.
+6. **DC1 numbers.** The brief quotes the limit 0.8865 and the three tested levels. These are design-check values from DC1's own display, not pilot results; HQ's ban is on pilot numbers.
+7. **Line numbers.** The memo cites the brief's Theorem II at ll.204–221 (v1.1a). In v1.2 Theorem 2 is at ll.200–222.
+
+## V6. Build
+
+`latexmk -pdf -interaction=nonstopmode ASSUMPTIONS_AND_THEOREMS.tex`, MiKTeX: 7 pages, no errors, no LaTeX or font warnings, no undefined references, no overfull boxes. `latexmk -c` run. The folder holds the `.tex`, the `.pdf` and this file. Nothing committed.
+
+## WD review of v1.2 (W12, R03)
+
+Theorem 2 was checked against PHASE_A_FINAL thm:II. Form (i) is now the headline, with the same hypotheses, constants, C_T clause and onset dependence. Form (ii) is the strong form. Remark 1 is the A/B-only display of thm:II (a), (b).
+
+Remark 2 was checked against APPX-1 R2 merged.tex, tab:T (l.362) and prop:sharp (l.395–405):
+- Beta, primary level: H = c_τ/σ₀, t_n = 0.
+- Gaussian and mixed normal, primary level: H = 1 + √m₂/σ₀, t_n = 2J n^{−1/(2r)}. This equals tab:T's 2H₀σ₀^{−p}n^{−1/(2r)}, because H₀ = m₂^{p/2}.
+- The O(1/n) rate holds only at the sharper level H = (m̄_τ + ε)/σ₀, with t_n = v/(ε²n).
+- Worked example recomputed: H = 4.334, t_n = 8.15 n^{−1/6} (APPX-1 l.121); sharper level H = 1.997, t_n = 6.25/n at ε = 0.1; limit h_τ/σ₀ = 0.8865.
+
+No "hard floor" or "soft floor" remains. Rebuilt: 7 pages, clean log. The appendix link points at R2 merged.tex until APPX1_FINAL is committed.
