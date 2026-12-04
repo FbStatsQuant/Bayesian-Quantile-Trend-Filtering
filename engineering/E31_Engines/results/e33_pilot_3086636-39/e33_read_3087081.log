@@ -1,0 +1,145 @@
++ Rscript --vanilla code/E31_Engines/data_freeze_check.R . admm_pilot
+CHECK_OK data freeze: 18 cell files = 1,800 responses (y) and 90 truth curves = 9,000 (seed, tau) datasets; generator sha256 300d2b6678771f03aa281d41e82d0056b2735572e563748033c782f05c74d324
+CHECK_OK spot check: simulate_extreme reproduces the frozen y and truth (seeds 1, 50, 100 of every cell)
+STORAGE data_freeze: 16.9 MB in 18 files
+CHECK_OK ~/BQTF/runs/E-T21-ENG-20261204/admm_pilot: 270 finished tasks, 0 with y or truth different from the freeze
+DATA_FREEZE_CHECK_SUCCESS
++ Rscript --vanilla code/E31_Engines/admm_pilot_read.R admm_pilot admm_pilot_summary admm_pilot_indices.txt
+E33 ADMM pilot: 270 tasks, finished 270, failed (missing/invalid) 0, discarded 108; grid exp(0..12) 25 points; piqp 0.6.2
+
+By n (seconds = wall time of the fit only; failure = no valid result; discard = a grid point failed after the retry):
+    n tasks finished failed discarded discard_rate failure_rate sec_mean
+  500    90       90      0        15        0.167            0     4.49
+ 1000    90       90      0        42        0.467            0    17.47
+ 2000    90       90      0        51        0.567            0    83.10
+ sec_median sec_p95 sec_max suggested_time_limit top_df_pos_share
+        1.5    17.2    22.0             00:15:00           0.0000
+       18.4    42.6    59.6             00:15:00           0.0833
+       79.5   160.3   202.8             00:15:00           0.1538
+ top_df_pos_count top_any_share bottom_share df_sens_agree_share median_df
+                0        0.0133            0               0.933       2.0
+                4        0.0833            0               0.938       4.5
+                6        0.1538            0               0.897       6.0
+ median_log_lambda fits_with_retry failed_points_total
+               8.5              34                  20
+               9.0              60                  50
+              10.5              86                  86
+
+Share of fits at the top of the grid (top_df_pos: with df > 0, the fallback trigger) and discard rate, by n x tau:
+    n  tau top_df_pos    top discarded
+  500 0.05     0.0000 0.0000     0.111
+ 1000 0.05     0.1000 0.1000     0.444
+ 2000 0.05     0.2500 0.2500     0.778
+  500 0.25     0.0000 0.0667     0.167
+ 1000 0.25     0.0909 0.0909     0.389
+ 2000 0.25     0.3333 0.3333     0.500
+  500 0.50     0.0000 0.0000     0.222
+ 1000 0.50     0.1250 0.1250     0.556
+ 2000 0.50     0.1000 0.1000     0.444
+  500 0.75     0.0000 0.0000     0.111
+ 1000 0.75     0.0769 0.0769     0.278
+ 2000 0.75     0.1000 0.1000     0.444
+  500 0.95     0.0000 0.0000     0.222
+ 1000 0.95     0.0000 0.0000     0.667
+ 2000 0.95     0.0000 0.0000     0.667
+
+Top-of-grid picks with df > 0: 10
+ index baseline  noise    n  tau seed df_selected          MSE
+  6502        S   Beta 1000 0.05    2           3 0.0007334146
+  6703        S   Beta 1000 0.50    3           2 0.0004116845
+  6802        S   Beta 1000 0.75    2           2 0.0014937986
+  7103        S  Mixed 1000 0.25    3           2 0.0127386643
+  7602        S Normal 2000 0.25    2           3 0.0007885011
+  7802        S Normal 2000 0.75    2           2 0.0008017163
+  8002        S   Beta 2000 0.05    2           5 0.0002819095
+  8101        S   Beta 2000 0.25    1           5 0.0001080707
+  8601        S  Mixed 2000 0.25    1           2 0.0037529328
+  8701        S  Mixed 2000 0.50    1           3 0.0015459040
+ADMM_PILOT_READ_DONE admm_pilot_summary 
++ Rscript --vanilla code/E31_Engines/cycle_onizuka_read.R pilot_index pilot_index_summary cycle_pilot_indices.txt
+tasks read 72, ok 72, failed 0 (retry_indices.txt has 0 indices); impl in the configs: banded; seeds 1..2
+file sizes: cell_summary.csv 8680 bytes, per_task.csv.gz 6503 bytes
+
+By method, baseline, n, x_mode (pilot: the time limits and decision (d), floor share = share of the w^2 draws at the 1e-6 floor; w2_ceil = share at the 1e6 ceiling; tau2_floor/ceil = HS share of sweeps with tau^2 at 1e-5/1e5):
+      method baseline    n x_mode   impl fits mean_s_per_sweep max_s_per_sweep
+ onizuka_lap       VS  500  index banded    6          0.00724         0.00727
+ onizuka_lap       VS 1000  index banded    6          0.01283         0.01293
+ onizuka_lap       VS 2000  index banded    6          0.02177         0.02319
+ onizuka_lap        S  500  index banded    6          0.00681         0.00685
+ onizuka_lap        S 1000  index banded    6          0.01137         0.01547
+ onizuka_lap        S 2000  index banded    6          0.01734         0.01748
+  onizuka_hs       VS  500  index banded    6          0.00497         0.00501
+  onizuka_hs       VS 1000  index banded    6          0.00825         0.00827
+  onizuka_hs       VS 2000  index banded    6          0.02072         0.02085
+  onizuka_hs        S  500  index banded    6          0.00769         0.00771
+  onizuka_hs        S 1000  index banded    6          0.01210         0.01216
+  onizuka_hs        S 2000  index banded    6          0.02058         0.02073
+ mean_minutes_per_fit max_minutes_per_fit mean_w2_floor max_w2_floor
+                0.965               0.970        0.0243        0.137
+                1.711               1.724        0.0567        0.187
+                2.903               3.092        0.0682        0.159
+                0.908               0.913        0.0539        0.197
+                1.516               2.063        0.0575        0.185
+                2.312               2.331        0.0681        0.165
+                0.663               0.668        0.0789        0.127
+                1.099               1.103        0.0797        0.114
+                2.763               2.779        0.0799        0.107
+                1.025               1.028        0.0794        0.145
+                1.613               1.621        0.0799        0.114
+                2.744               2.765        0.0799        0.107
+ mean_w2_ceil mean_tau2_floor max_tau2_floor mean_tau2_ceil median_ess_min
+     0.00e+00              NA             NA             NA            367
+     0.00e+00              NA             NA             NA            319
+     0.00e+00              NA             NA             NA            288
+     0.00e+00              NA             NA             NA            396
+     0.00e+00              NA             NA             NA            339
+     0.00e+00              NA             NA             NA            311
+     1.59e-05           0.293          0.430              0            128
+     3.45e-05           0.514          0.640              0            242
+     1.56e-06           0.687          0.780              0            219
+     6.54e-06           0.409          0.507              0            254
+     2.93e-05           0.534          0.666              0            261
+     1.22e-06           0.684          0.791              0            176
+ median_sigma2_ess mean_MSE mean_coverage
+              1717   0.0201         0.770
+              1842   0.0117         0.801
+              1961   0.0118         0.763
+              1947   0.0169         0.791
+              1954   0.0112         0.812
+              1886   0.0115         0.764
+              1907   0.0159         0.782
+              1910   0.0111         0.805
+              1918   0.0111         0.760
+              1858   0.0135         0.787
+              1958   0.0105         0.811
+              1868   0.0108         0.759
++ E31_CFG_OVERLAY=code/E31_Engines/config_overlay_xunit.R
++ Rscript --vanilla code/E31_Engines/cycle_onizuka_read.R pilot_unit pilot_unit_summary cycle_pilot_indices.txt
+tasks read 72, ok 2, failed 35 (retry_indices.txt has 35 indices); impl in the configs: banded; seeds 1..2
+file sizes: cell_summary.csv 3477 bytes, per_task.csv.gz 377 bytes
+
+By method, baseline, n, x_mode (pilot: the time limits and decision (d), floor share = share of the w^2 draws at the 1e-6 floor; w2_ceil = share at the 1e6 ceiling; tau2_floor/ceil = HS share of sweeps with tau^2 at 1e-5/1e5):
+      method baseline   n x_mode   impl fits mean_s_per_sweep max_s_per_sweep
+ onizuka_lap       VS 500   unit banded    1          0.00834         0.00834
+ onizuka_lap        S 500   unit banded    1          0.00756         0.00756
+ mean_minutes_per_fit max_minutes_per_fit mean_w2_floor max_w2_floor
+                 1.11                1.11             0            0
+                 1.01                1.01             0            0
+ mean_w2_ceil mean_tau2_floor max_tau2_floor mean_tau2_ceil median_ess_min
+       0.0115              NA             NA             NA            807
+       0.0000              NA             NA             NA            919
+ median_sigma2_ess mean_MSE mean_coverage
+              2043  0.00593         0.902
+              2000  0.00152         1.000
+FAILURES: 35 - first problems:
+ index                problem
+  9001 missing SUCCESS marker
+  9002 missing SUCCESS marker
+  9202 missing SUCCESS marker
+  9401 missing SUCCESS marker
+  9402 missing SUCCESS marker
+ 10501 missing SUCCESS marker
+ 10502 missing SUCCESS marker
+ 10701 missing SUCCESS marker
+ 10702 missing SUCCESS marker
+ 10901 missing SUCCESS marker

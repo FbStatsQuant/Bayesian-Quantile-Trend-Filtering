@@ -1,0 +1,16 @@
+tasks read 72, ok 2, failed 35 (retry_indices.txt has 35 indices); impl in the configs: banded; seeds 1..2
+file sizes: cell_summary.csv 3477 bytes, per_task.csv.gz 377 bytes
+
+By method, baseline, n, x_mode (pilot: the time limits and decision (d), floor share = share of the w^2 draws at the 1e-6 floor; w2_ceil = share at the 1e6 ceiling; tau2_floor/ceil = HS share of sweeps with tau^2 at 1e-5/1e5):
+      method baseline   n x_mode   impl fits mean_s_per_sweep max_s_per_sweep
+ onizuka_lap       VS 500   unit banded    1          0.00834         0.00834
+ onizuka_lap        S 500   unit banded    1          0.00756         0.00756
+ mean_minutes_per_fit max_minutes_per_fit mean_w2_floor max_w2_floor
+                 1.11                1.11             0            0
+                 1.01                1.01             0            0
+ mean_w2_ceil mean_tau2_floor max_tau2_floor mean_tau2_ceil median_ess_min
+       0.0115              NA             NA             NA            807
+       0.0000              NA             NA             NA            919
+ median_sigma2_ess mean_MSE mean_coverage
+              2043  0.00593         0.902
+              2000  0.00152         1.000
