@@ -34,8 +34,8 @@ sig_mode <- if (identical(task$sigma_mode, "default")) pr$sigma else task$sigma_
 rough <- if (identical(task$rough, "default")) pr$rough else task$rough
 stopifnot(task$noise == "Normal" || sig_mode == "learned")                     # the oracle sigma formula is for the Gaussian designs
 # E32 (HQ, Felipe 12-04): a soft-floor prior may learn sigma only after its sigma-learned exactness test passed (type-1 gap, logged).
-# P5: FS-03s PASS, job 3082480, all 10 gates (Lead A, A-2 type 1). P6: pending Lead B's round-2 test 15C.
-if (task$prior %in% c("P6") && sig_mode != "fixed") stop("P6 runs with sigma fixed until its sigma-learned exactness test passes (E32)")
+# P5: FS-03s PASS, job 3082480, all 10 gates (Lead A, A-2 type 1). P6: test 15C PASS on its gated content (parts C and D), job 3082481
+# (Lead B, B-8 type 1; part C's exit 1 came from the reported-only stale-theta control). Both soft-floor priors may now learn sigma.
 sig_fix <- if (sig_mode == "fixed") sigma_oracle(n, task$tau) else NULL
 lam0 <- LAMBDA_MULT[task$chain + 1L] * ell
 cellcode <- match(task$baseline, c("VS", "S")) * 100L + match(task$n, c(500L, 1000L, 2000L, 4000L)) * 10L + match(round(task$tau, 2), c(.05, .25, .5, .75, .95, .1, .9))
