@@ -330,3 +330,7 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Verdicts:** all three say ready for WD, with small cleanups only.
   - **Next:** the judge.
 - **STOP (Felipe, via HQ).** The APPX-1 R2 judge was cancelled before writing anything. The council reviews are committed at e6c23e8. The restart step is in PAUSE_STATE. Theory is idle.
+
+**Fri 2026-12-04.** HQ resumed T21-APPX-1 only (O17; Felipe's "continue later"). Everything else in TD stays paused.
+- **R2 judge re-spawned:** a fresh Fable on CP at high, with the same brief plus the final status labels. Thread `…8d02a77b…` (command ff0bdf5b).
+- **Next:** apply the rulings to `appendix_design_checks/APPX1_FINAL.{tex,pdf}` with the final labels. No new round unless a fix is non-trivial; if one is, report to HQ first.
