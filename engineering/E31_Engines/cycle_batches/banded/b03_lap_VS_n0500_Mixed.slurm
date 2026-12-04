@@ -3,7 +3,7 @@
 #SBATCH --partition=commons
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=4G
-#SBATCH --time=00:30:00
+#SBATCH --time=SET_FROM_PILOT
 #SBATCH --array=1-500
 #SBATCH --output=logs/%x_%A_%a.out
 # E31 Onizuka cycle batch 3 of 36: lap | VS | noise Mixed | n = 500 | all 5 taus x 100 seeds = 500 tasks

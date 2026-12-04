@@ -25,11 +25,11 @@ Read each with the same overlay exported: `Rscript --vanilla code/E31_Engines/cy
 
 | n | time limit | memory | est. minutes per fit | batches | est. core-hours |
 |---|---|---|---|---|---|
-| 500 | 00:30:00 | 4G | about 1.1 (measured 0.7-1.2 per 8,000 sweeps, plus summaries) | 12 | about 110 |
-| 1000 | 01:00:00 | 4G | about 2.5 (extrapolated) | 12 | about 250 |
-| 2000 | 02:00:00 | 6G | about 5.5 (extrapolated) | 12 | about 550 |
+| 500 | set from pilot | 4G | about 1.1 (measured 0.7-1.2 per 8,000 sweeps, plus summaries) | 12 | about 110 |
+| 1000 | set from pilot | 4G | about 2.5 (extrapolated) | 12 | about 250 |
+| 2000 | set from pilot | 6G | about 5.5 (extrapolated) | 12 | about 550 |
 
-**Total: about 900 core-hours** (extrapolated for n ≥ 1000; between 300 and 1,000 is plausible, the pilot narrows it); about 2-3 GB of results. The limits are 20 times or more the estimates. For the pinned fallback: `make_cycle_batches.sh pinned DIR` (n = 500 2 h, n = 1000 4 h, n = 2000 refused until `PINNED_N2000_TIME` is set: the extrapolated 9-11 h per fit exceeds the standard 8 h; decision (e)); the pinned HS draw is not exact (VALIDATION_BASIS.md).
+**Total: about 900 core-hours** (extrapolated for n ≥ 1000; between 300 and 1,000 is plausible, the pilot narrows it); about 2-3 GB of results. **Time limits (O17):** set ONLY in the marked block `TIME_N500`, `TIME_N1000`, `TIME_N2000` at the top of `make_cycle_batches.sh` (or as environment variables), from the pilot's maximum minutes per fit, then regenerate (`bash make_cycle_batches.sh banded cycle_batches/banded`). Until then the committed batch files carry `--time=SET_FROM_PILOT` (sbatch rejects it) and `cycle_driver.sh next` and `cycle_batches_check.R` refuse. For the pinned fallback: `make_cycle_batches.sh pinned DIR` (n = 500 2 h, n = 1000 4 h, n = 2000 refused until `PINNED_N2000_TIME` is set: the extrapolated 9-11 h per fit exceeds the standard 8 h; decision (e)); the pinned HS draw is not exact (VALIDATION_BASIS.md).
 
 **Driver (one batch in flight, the next only after the previous finishes):** from the run folder,
 ```
@@ -74,3 +74,7 @@ Rscript --vanilla code/E31_Engines/data_freeze_check.R . [admm_pilot ...]   # op
 `cycle_batches/admm/` (18 Slurm files and `batches.tsv`, from `make_admm_batches.sh` and `cycle_batch_admm.slurm.tmpl`): one (baseline, noise, n) block of 500 consecutive indices each, indices 1-9000, **n = 500 (a01-a06), 1000 (a07-a12), 2000 (a13-a18)**, within an n VS then S, Normal, Beta, Mixed. 2 GB, E29 guard in each, submitted from the run folder (`sbatch cycle_batches/admm/aNN_....slurm`), data freeze required. **The time limit is the one marked parameter**, three values at the top of `make_admm_batches.sh` (`ADMM_TIME_N500`, `ADMM_TIME_N1000`, `ADMM_TIME_N2000`, also settable from the environment); while unset the files carry `--time=SET_FROM_PILOT`, which sbatch rejects. Fill them from `admm_pilot_read.R`'s `suggested_time_limit` and regenerate: `ADMM_TIME_N500=.. ADMM_TIME_N1000=.. ADMM_TIME_N2000=.. bash make_admm_batches.sh cycle_batches/admm`. Check: `cd code && Rscript --vanilla E31_Engines/admm_batches_check.R ../cycle_batches/admm/batches.tsv` (prints `ADMM_BATCHES_CHECK_SUCCESS` only when the limits are set). `cycle_driver.sh` drives Onizuka batches only (job prefix `e31_onz`); the ADMM batches are submitted by hand, one at a time or together within the E29 rule.
 
 **Outputs for the cycle tables:** every task result (ADMM and Onizuka) carries `est`, `truth` (the frozen truth), `y`, `MSE`, `MAD` (mean |est − truth|, simulations.tex l.21), `coverage` and `MCIW` (NA for ADMM, which has no interval; `lo`/`hi` NULL), `discarded` (ADMM: a grid point failed after the retry; estimate, MSE and MAD NA; excluded from averages, counted), `task`, `config`, `data_freeze`, `seconds`, `diag`. `process_campaign` now also reports `mean_MAD` and `se_MAD`.
+
+## 6. Cycle tables (all methods)
+
+`cycle_tables_read.R OUTDIR RUN_ROOT [RUN_ROOT ...]` (the Onizuka and the ADMM run folders; the first root's config) writes the paper-format LaTeX tables per signal and n under `OUTDIR/tables/`: MSE (layout of `tab:vs_int_mse`, 6 decimals), MAD and MCIW (layout of `tab:vs_int_mad_mciw`, 4 decimals, -- for ADMM) and coverage (MSE layout, 3 decimals, -- for ADMM), plus `cell_summary.csv` (means and SEs over valid replications, discarded and failed counts), `per_task.csv.gz`, `failures.csv`, `retry_indices.txt` and `tables_report.txt`. It reads task outputs only, hash-verified, and checks y and truth are identical across all methods per replication. The Bayesian-PMALA row of the paper's tables is not a cycle method and is not produced.

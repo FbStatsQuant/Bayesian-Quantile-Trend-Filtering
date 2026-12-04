@@ -1,0 +1,137 @@
+# Cycle table reader (E33/O17): MSE, MAD, MCIW and coverage tables in the paper's format, for every cycle method (Onizuka Laplace, Onizuka
+# horseshoe, ADMM; ADMM has no intervals, so its MCIW and coverage print as --). Derived from cycle_onizuka_read.R. Reads task outputs only.
+# NOT YET RUN. Usage (NOTS, from anywhere):
+#   Rscript --vanilla cycle_tables_read.R OUTDIR RUN_ROOT [RUN_ROOT ...]
+#   OUTDIR    = created
+#   RUN_ROOT  = one or more run folders (each holds code/ and tasks/), e.g. the Onizuka run and the ADMM run. The config is the first root's
+#               code/E31_Engines/config_cycle.R (export E31_CFG_OVERLAY if the runs used one); every task must have saved exactly this config.
+#               Each task of task_grid(cfg) is taken from the first root that has its SUCCESS marker.
+# Checks per task (else it counts as failed and goes to retry_indices.txt): output hashes (read_task_result), its own grid row, the config, n rows,
+# a finite estimate unless the replication was discarded (ADMM, the paper's rule), MSE, coverage and MCIW equal to the saved ones, and the same y
+# (every method, per baseline x noise x n x seed) and the same truth (per tau) as every other method on that replication.
+# Metrics per fit (paper/sections/simulations.tex l.21): MSE = mean((est - Q_tau)^2), MAD = mean(|est - Q_tau|), MCIW = mean(hi - lo) of the
+# pointwise 95% intervals, coverage = mean(lo <= Q_tau <= hi); each averaged over the VALID replications of a cell (discarded ones excluded).
+# Outputs in OUTDIR:
+#   per_task.csv.gz      one row per read task (status ok / discarded)
+#   cell_summary.csv     method x baseline x noise x n x tau: tasks, valid, discarded, failed, mean and SE of MSE, MAD, MCIW, coverage, seconds
+#   failures.csv, retry_indices.txt (missing or failed tasks; at most 500 per cycle_retry.slurm submission)
+#   tables/<sig>_int_mse_n<N>.tex       layout of Table tab:vs_int_mse (noise blocks Beta, Mixed normal, Gaussian; 6 decimals)
+#   tables/<sig>_int_mad_mciw_n<N>.tex  layout of Table tab:vs_int_mad_mciw (appendix_simulations.tex; MAD | MCIW; 4 decimals; -- for ADMM)
+#   tables/<sig>_int_cov_n<N>.tex       coverage, in the MSE layout (the paper has no coverage table; 3 decimals; -- for ADMM)
+#   tables_report.txt    counts and the tables' completeness
+# Rows: Onizuka (Laplace), Onizuka (Horseshoe), ADMM, in the paper's order. The paper's Bayesian-PMALA row (between Horseshoe and ADMM) is not a
+# cycle method and is not produced here. A table whose cells miss tasks carries "% INCOMPLETE" in its header and is flagged in the report.
+options(warn = 1)
+args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) >= 2L)
+outdir <- args[1]; roots <- normalizePath(args[-1], mustWork = TRUE)
+dir.create(file.path(outdir, "tables"), showWarnings = FALSE, recursive = TRUE)
+code_root <- file.path(roots[1], "code")
+source(file.path(code_root, "E31_Engines", "config_cycle.R")); source(file.path(code_root, "E31_Engines", "common_cycle.R"))
+grid <- task_grid(cfg)
+labels_method <- c(onizuka_lap = "Onizuka (Laplace)", onizuka_hs = "Onizuka (Horseshoe)", admm = "ADMM")
+labels_noise <- c(Beta = "Beta", Mixed = "Mixed normal", Normal = "Gaussian")          # paper's block order: Beta, Mixed normal, Gaussian
+labels_signal <- c(VS = "the varying-smoothness (VS) signal", S = "the smooth (S) signal")
+stopifnot(all(grid$method %in% names(labels_method)), all(grid$noise %in% names(labels_noise)), all(grid$baseline %in% names(labels_signal)))
+
+y_ref <- list(); tr_ref <- list(); rows <- vector("list", nrow(grid)); fail <- character(nrow(grid))
+for (i in seq_len(nrow(grid))) {
+  row <- grid[i, , drop = FALSE]
+  rows[[i]] <- tryCatch({
+    tr <- vapply(roots, function(r) task_root_of(r, row), character(1))
+    hit <- which(file.exists(file.path(tr, "SUCCESS")))
+    if (!length(hit)) stop("missing SUCCESS marker in every run root")
+    x <- read_task_result(tr[hit[1]])
+    stopifnot(isTRUE(all.equal(x$task, row, check.attributes = FALSE)), identical(x$config, cfg), nrow(x$est) == row$n, length(x$truth) == row$n)
+    disc <- isTRUE(x$discarded)
+    dkey <- paste(row$baseline, row$noise, row$n, row$seed, sep = "|"); tkey <- paste(dkey, row$tau, sep = "|")
+    if (is.null(y_ref[[dkey]])) y_ref[[dkey]] <- x$y else stopifnot("y differs from another method's on this replication" = identical(y_ref[[dkey]], x$y))
+    if (is.null(tr_ref[[tkey]])) tr_ref[[tkey]] <- x$truth else stopifnot("truth differs from another method's" = identical(tr_ref[[tkey]], x$truth))
+    mse <- mad <- ciw <- cov <- NA_real_
+    if (!disc) {
+      stopifnot(all(is.finite(x$est)))
+      e <- x$est - x$truth; mse <- mean(e^2); mad <- mean(abs(e))
+      stopifnot(isTRUE(all.equal(mse, unname(x$MSE[1]), tolerance = 1e-12)))
+      if (!is.null(x$lo)) {
+        cov <- mean(x$truth >= x$lo & x$truth <= x$hi); ciw <- mean(x$hi - x$lo)
+        stopifnot(isTRUE(all.equal(cov, unname(x$coverage[1]), tolerance = 1e-12)), isTRUE(all.equal(ciw, unname(x$MCIW[1]), tolerance = 1e-12)))
+      }
+    }
+    data.frame(index = row$index, method = row$method, baseline = row$baseline, noise = row$noise, n = row$n, tau = row$tau, seed = row$seed,
+               root = hit[1], status = if (disc) "discarded" else "ok", MSE = mse, MAD = mad, MCIW = ciw, coverage = cov,
+               has_ci = !is.null(x$lo), seconds = x$seconds, stringsAsFactors = FALSE)
+  }, error = function(e) { fail[i] <<- conditionMessage(e); NULL })
+  if (i %% 1000L == 0L) cat("READ", i, "of", nrow(grid), utc(), "\n")
+}
+ok <- !vapply(rows, is.null, logical(1)); per <- do.call(rbind, rows[ok])
+failures <- data.frame(grid[!ok, c("index", "method", "baseline", "noise", "n", "tau", "seed")], problem = fail[!ok], stringsAsFactors = FALSE)
+write.csv(failures, file.path(outdir, "failures.csv"), row.names = FALSE)
+writeLines(as.character(failures$index), file.path(outdir, "retry_indices.txt"))
+if (!is.null(per)) write.csv(per, gzfile(file.path(outdir, "per_task.csv.gz")), row.names = FALSE)
+
+nz <- function(f, v) { v <- v[!is.na(v)]; if (length(v)) f(v) else NA_real_ }
+se <- function(v) { v <- v[!is.na(v)]; if (length(v) > 1L) sd(v) / sqrt(length(v)) else NA_real_ }
+keys <- unique(grid[c("method", "baseline", "noise", "n", "tau")])
+cells <- do.call(rbind, lapply(seq_len(nrow(keys)), function(i) {
+  k <- keys[i, , drop = FALSE]; tot <- nrow(merge(k, grid))
+  m <- if (is.null(per)) per else merge(k, per); if (is.null(m)) m <- data.frame(status = character(0), MSE = numeric(0), MAD = numeric(0),
+    MCIW = numeric(0), coverage = numeric(0), has_ci = logical(0), seconds = numeric(0))
+  v <- m[m$status == "ok", , drop = FALSE]
+  data.frame(k, n_tasks = tot, n_valid = nrow(v), n_discarded = sum(m$status == "discarded"), n_failed = tot - nrow(m),
+    has_ci = nrow(v) > 0L && all(v$has_ci),
+    mean_MSE = nz(mean, v$MSE), se_MSE = se(v$MSE), mean_MAD = nz(mean, v$MAD), se_MAD = se(v$MAD),
+    mean_MCIW = nz(mean, v$MCIW), se_MCIW = se(v$MCIW), mean_coverage = nz(mean, v$coverage), se_coverage = se(v$coverage),
+    mean_seconds = nz(mean, m$seconds), max_seconds = nz(max, m$seconds), row.names = NULL, stringsAsFactors = FALSE)
+}))
+write.csv(cells, file.path(outdir, "cell_summary.csv"), row.names = FALSE)
+
+# LaTeX tables in the paper's layout.
+taus <- sort(unique(grid$tau)); noises <- intersect(names(labels_noise), unique(grid$noise)); methods <- intersect(names(labels_method), unique(grid$method))
+taus_hdr <- paste(sprintf("$%.2f$", taus), collapse = " & ")
+cellv <- function(sub, meth, nzz, col, digits) {
+  r <- sub[sub$method == meth & sub$noise == nzz, , drop = FALSE]; r <- r[match(taus, r$tau), , drop = FALSE]
+  if (col %in% c("mean_MCIW", "mean_coverage") && !any(r$has_ci, na.rm = TRUE) && all(r$n_valid > 0L)) return(rep("--", length(taus)))
+  ifelse(is.na(r[[col]]), "NA", sprintf(paste0("%.", digits, "f"), r[[col]]))
+}
+header_lines <- function(sub, what) {
+  inc <- sum(sub$n_failed)
+  c(sprintf("%% %s generated by cycle_tables_read.R, %s; valid fits per cell %d to %d, discarded %d, missing or failed %d", what, utc(),
+            min(sub$n_valid), max(sub$n_valid), sum(sub$n_discarded), inc), if (inc > 0L) "% INCOMPLETE: some cells miss tasks (failures.csv)")
+}
+msetab <- function(sub, sig, n, col, digits, cap, lab) {
+  meths <- methods[vapply(methods, function(m) any(sub$method == m & sub$n_valid > 0L), logical(1))]
+  body <- unlist(lapply(seq_along(noises), function(j) c(if (j > 1L) "\\midrule",
+    sprintf("%s & %s \\\\", labels_noise[[noises[j]]], taus_hdr), "\\midrule",
+    vapply(meths, function(m) sprintf("%s & %s \\\\", labels_method[[m]], paste(cellv(sub, m, noises[j], col, digits), collapse = " & ")), character(1)))))
+  c(header_lines(sub, lab), "\\begin{table}[!htbp]", "\\centering", "\\small", sprintf("\\caption{%s}", cap), sprintf("\\label{%s}", lab),
+    sprintf("\\begin{tabular}{l%s}", strrep("r", length(taus))), "\\toprule", body, "\\bottomrule", "\\end{tabular}", "\\end{table}")
+}
+madtab <- function(sub, sig, n, cap, lab) {
+  meths <- methods[vapply(methods, function(m) any(sub$method == m & sub$n_valid > 0L), logical(1))]
+  nc <- 1L + 2L * length(taus); a <- 2L; b <- 1L + length(taus)
+  body <- unlist(lapply(seq_along(noises), function(j) c(if (j > 1L) "\\addlinespace[3pt]",
+    sprintf("\\multicolumn{%d}{@{}l}{\\textit{%s}} \\\\", nc, labels_noise[[noises[j]]]),
+    vapply(meths, function(m) sprintf("%s & %s & %s \\\\", labels_method[[m]], paste(cellv(sub, m, noises[j], "mean_MAD", 4), collapse = " & "),
+                                      paste(cellv(sub, m, noises[j], "mean_MCIW", 4), collapse = " & ")), character(1)))))
+  c(header_lines(sub, lab), "\\begin{table}[htbp]", "\\centering", "\\small", "\\setlength{\\tabcolsep}{3pt}", sprintf("\\caption{%s}", cap),
+    sprintf("\\label{%s}", lab), sprintf("\\begin{tabular}{@{}l%s@{}}", strrep("r", 2L * length(taus))), "\\toprule",
+    sprintf(" & \\multicolumn{%d}{c}{MAD} & \\multicolumn{%d}{c}{MCIW} \\\\", length(taus), length(taus)),
+    sprintf("\\cmidrule(lr){%d-%d}\\cmidrule(l){%d-%d}", a, b, b + 1L, nc),
+    sprintf("Method & %s & %s \\\\", taus_hdr, taus_hdr), "\\midrule", body, "\\bottomrule", "\\end{tabular}", "\\end{table}")
+}
+report <- c(sprintf("cycle tables, %s; run roots: %s", utc(), paste(roots, collapse = ", ")),
+            sprintf("tasks in the grid %d, read %d (ok %d, discarded %d), missing or failed %d (retry_indices.txt)", nrow(grid), sum(ok),
+                    if (is.null(per)) 0L else sum(per$status == "ok"), if (is.null(per)) 0L else sum(per$status == "discarded"), sum(!ok)), "")
+for (sig in unique(grid$baseline)) for (n in sort(unique(grid$n))) {
+  sub <- cells[cells$baseline == sig & cells$n == n, , drop = FALSE]; s <- tolower(sig)
+  sfx <- if (n == 500L) "" else sprintf("_n%d", n); f <- function(kind) file.path(outdir, "tables", sprintf("%s_int_%s_n%04d.tex", s, kind, n))
+  writeLines(msetab(sub, sig, n, "mean_MSE", 6, sprintf("Mean squared error (MSE) for %s ($k=2$), $n=%d$, at interior quantile levels.",
+             labels_signal[[sig]], n), sprintf("tab:%s_int_mse%s", s, sfx)), f("mse"))
+  writeLines(madtab(sub, sig, n, sprintf("Interior-quantile MAD and MCIW for the %s signal, $n=%d$ (--: ADMM gives no intervals).", sig, n),
+             sprintf("tab:%s_int_mad_mciw%s", s, sfx)), f("mad_mciw"))
+  writeLines(msetab(sub, sig, n, "mean_coverage", 3, sprintf("Coverage of the pointwise $95\\%%$ intervals for %s ($k=2$), $n=%d$, at interior quantile levels (--: ADMM gives no intervals).",
+             labels_signal[[sig]], n), sprintf("tab:%s_int_cov%s", s, sfx)), f("cov"))
+  report <- c(report, sprintf("%s n = %d: cells %d, valid fits per cell %d to %d, discarded %d, missing or failed %d%s", sig, n, nrow(sub),
+                              min(sub$n_valid), max(sub$n_valid), sum(sub$n_discarded), sum(sub$n_failed), if (sum(sub$n_failed)) "  INCOMPLETE" else ""))
+}
+writeLines(report, file.path(outdir, "tables_report.txt")); cat(report, sep = "\n")
+if (sum(!ok)) { cat("FAILURES:", sum(!ok), "- first problems:\n"); print(head(failures[c("index", "problem")], 10), row.names = FALSE) }

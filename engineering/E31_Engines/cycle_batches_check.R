@@ -22,7 +22,7 @@ stopifnot(identical(as.numeric(g$index), as.numeric(form)), identical(cfg$method
 cat("CHECK_OK grid index equals the closed form; production config valid; grid size", nrow(g), "\n")
 
 b <- read.delim(args[1], stringsAsFactors = FALSE)
-stopifnot(nrow(b) == 36L, all(b$tasks <= 500L), !anyNA(b$time), !anyNA(b$mem), !anyDuplicated(b$first), identical(b$order, seq_len(36L)))
+stopifnot(nrow(b) == 36L, all(b$tasks <= 500L), !anyNA(b$time), "time limits not set from the pilot (make_cycle_batches.sh)" = all(grepl("^[0-9]{2}:[0-5][0-9]:[0-5][0-9]$", b$time)), !anyNA(b$mem), !anyDuplicated(b$first), identical(b$order, seq_len(36L)))
 covered <- integer(0)
 for (k in seq_len(nrow(b))) {
   r <- g[g$index >= b$first[k] & g$index <= b$last[k], ]

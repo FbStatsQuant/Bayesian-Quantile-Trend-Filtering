@@ -28,6 +28,7 @@ show() {
 case $cmd in
   list|status) show;;
   next)
+    if grep -q SET_FROM_PILOT "$tsv"; then echo "refuse: time limits not set in $tsv (set them in make_cycle_batches.sh from the pilot and regenerate)" >&2; exit 5; fi
     inflight=$(squeue -h -u "$USER" -o %j 2>/dev/null | grep -c '^e31_onz' || true)
     [ "$inflight" -eq 0 ] || { echo "refuse: $inflight e31_onz job(s) still queued or running (one batch in flight at a time)" >&2; exit 2; }
     prev_ok=1; nxt=""
