@@ -1,4 +1,4 @@
-# E31 prior-selection experiment: design (v1.3, §6 FROZEN: v1.2 + HQ's pre-run amendment of the §5 band-validation tolerance; no other change)
+# E31 prior-selection experiment: design (v1.3 FROZEN, 12-04: v1.2 + HQ's pre-run amendment of the §5 band-validation tolerance, after 4 Sol checks; §6 unchanged since 0e716ec)
 
 **Author and date:** ED head, 2026-12-04.
 
@@ -286,4 +286,4 @@ All of this is parse-checked on the PC, then gets one small dry-read on NOTS.
   - the upper endpoint is decided from the count strictly below the truth, so ties are handled exactly;
   - every validation-seed cell must yield a validation row, otherwise the validation is not done and the selection waits for HQ.
 
-Sol checks it a fourth time before the re-freeze.
+- **Sol's fourth check:** "re-freeze", with no further blockers. **v1.3 is frozen.**
