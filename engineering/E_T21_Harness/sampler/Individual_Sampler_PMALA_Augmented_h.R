@@ -663,8 +663,8 @@ gibbs_pmala_aug <- function(y, tau, order = 2L, a0, b0, a_sigma, b_sigma,   # or
   stopifnot(test_rp_wrong %in% c("none", "weights", "plus_only", "asis_jac"), rp || test_rp_wrong == "none")
   if (rp) {                                                                    # E-T21 SF-RP constants (merged.tex prop:v6, X4)
     pos1 <- function(v) is.numeric(v) && length(v) == 1L && is.finite(v) && v > 0   # a finite positive scalar
-    stopifnot(prior_scale == "none", !is.null(sigma_fixed), pos1(sigma_fixed), pos1(floor_kappa), pos1(rp_alpha),
-              rough != "m2")                                                   # no theory with sigma learned; M2 has no RP test
+    stopifnot(prior_scale == "none", is.null(sigma_fixed) || pos1(sigma_fixed), pos1(floor_kappa), pos1(rp_alpha),
+              rough != "m2")                                                   # E32 (Felipe 12-04): sigma learned allowed as a type-1 gap, pending the sigma-learned exactness test; M2 has no RP test
     rp_ell <- p4_floor(length(y), order, floor_kappa); rp_rho <- rp_knee(length(y), order, floor_kappa); rp_an <- rp_ramp(length(y))
     stopifnot(pos1(rp_rho), pos1(rp_an))
     p4lp <- rp_lprior_eta(rp_rho, rp_an, rp_alpha, jac = test_rp_wrong != "asis_jac")   # ASIS term; p4ell stays 0, so ASIS is unrestricted
