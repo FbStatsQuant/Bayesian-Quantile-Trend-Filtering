@@ -61,6 +61,8 @@ if (inherits(fit, "error")) {                                                 # 
   est <- colMeans(th); band <- apply(th, 2L, quantile, probs = c(.025, .975), type = 7L)
   qgrid <- apply(th, 2L, quantile, probs = QGRID, names = FALSE, type = 7L)   # SELECTION_SPEC s5: per-chain tail grid -> pooled bands in the reader
   draws_val <- if (as.integer(task$data_seed) == VALIDATION_SEED) th[seq.int(THIN_VALIDATION, nrow(th), by = THIN_VALIDATION), , drop = FALSE] else NULL
+  draws_val_long <- if (as.integer(task$data_seed) == VALIDATION_SEED && n <= LONG_REF_MAX_N)          # v1.3 reference bias check (n <= 500)
+    th[seq.int(THIN_LONG_REF, nrow(th), by = THIN_LONG_REF), , drop = FALSE] else NULL
   ess_theta <- as.numeric(coda::effectiveSize(th)); tix <- unique(as.integer(round(seq(1, n, length.out = 41))))
   sg <- fit$sigma[post]; lam <- fit$lambda[post]
   chk <- apply(th, 1L, function(v) { u <- y - v; sum(u * (task$tau - (u < 0))) }); ll <- -chk / sg - n * log(sg)
@@ -73,7 +75,7 @@ if (inherits(fit, "error")) {                                                 # 
     burn_ratio = median(fit$lambda[burn_w]) / median(lam),
     share_below_ell = mean(lam < ell), share_below_1.01ell = mean(lam < 1.01 * ell),
     share_below_1.5ell = mean(lam < 1.5 * ell), min_lambda_over_ell = min(lam) / ell, ess_ind_1.5ell = esz(as.numeric(lam < 1.5 * ell)),
-    qgrid = qgrid, qgrid_probs = QGRID, draws_val = draws_val,
+    qgrid = qgrid, qgrid_probs = QGRID, draws_val = draws_val, draws_val_long = draws_val_long,
     ess_U = esz(fit$SD[post]), ess_lambda = esz(lam), ess_loglik = esz(ll), ess_sigma = esz(sg),
     ess_theta = ess_theta, ess_theta_med = median(ess_theta), ess_theta_p05 = unname(quantile(ess_theta, .05)),
     acc_post = fit$acc_post, delta_final = fit$delta_final, n_sigma_guard = fit$n_sigma_guard, lambda_acc = fit$lambda_acc,

@@ -115,6 +115,20 @@ pooled_band <- function(QL, probs) {                         # equal-weight mixt
     for (it in 1:45) { mid <- (lo + hi) / 2; f <- Fmix(mid)$F; up <- f < target; lo[up] <- mid[up]; hi[!up] <- mid[!up] }
     x <- (lo + hi) / 2; list(x = x, out = Fmix(x)$out) }
   L <- solve(.025); H <- solve(.975); list(lo = L$x, hi = H$x, n_outside = sum(L$out | H$out)) }
+# Chain-stratified block bootstrap of the reference coverage (v1.3, Sol): blocks of BOOT_BL consecutive thinned draws are resampled with
+# replacement within each chain, the pooled reference band is rebuilt, and its coverage recomputed; BOOT_R replicates. Speed: only coordinates
+# whose reference CDF at the truth lies in [0.005, 0.06] or [0.94, 0.995] are re-evaluated; the others are held at their reference status
+# (a flip there needs a CDF shift of > 0.02, about 4 SE at 4,000 draws).
+BOOT_R <- 200L; BOOT_BL <- 50L
+boot_cov_se <- function(dl, truth) {
+  K <- length(dl); m <- nrow(dl[[1]]); nb <- m %/% BOOT_BL; all <- do.call(rbind, dl); N <- nrow(all)
+  Fh <- colMeans(all <= rep(truth, each = N)); rel <- which((Fh >= .005 & Fh <= .06) | (Fh >= .94 & Fh <= .995)); fixed_in <- sum(Fh > .06 & Fh < .94)
+  covs <- vapply(seq_len(BOOT_R), function(r) {
+    idx <- unlist(lapply(seq_len(K), function(k) (k - 1L) * m + as.vector(outer(seq_len(BOOT_BL), (sample.int(nb, nb, replace = TRUE) - 1L) * BOOT_BL, `+`))))
+    inn <- if (length(rel)) { q <- apply(all[idx, rel, drop = FALSE], 2L, quantile, probs = c(.025, .975), names = FALSE, type = 7L)
+      sum(truth[rel] >= q[1, ] & truth[rel] <= q[2, ]) } else 0
+    (fixed_in + inn) / length(truth) }, 0)
+  sd(covs) }
 M <- list(); VAL <- list()
 # pass 2 (gate resolved): the metrics, one unit at a time
 for (u in units) { L <- load_unit(u); ok <- Filter(function(r) is.na(r$error) && !isTRUE(r$nonfinite), L$rr); if (length(ok) != NCH) next
@@ -125,16 +139,19 @@ for (u in units) { L <- load_unit(u); ok <- Filter(function(r) is.na(r$error) &&
   if (as.integer(ok[[1]]$task$data_seed) == VALIDATION_SEED && all(vapply(ok, function(r) !is.null(r$draws_val), NA))) {
     th <- do.call(rbind, lapply(ok, `[[`, "draws_val")); bv <- apply(th, 2L, quantile, probs = c(.025, .975), names = FALSE, type = 7L)
     cv <- mean(truth >= bv[1, ] & truth <= bv[2, ]); wv <- mean(bv[2, ] - bv[1, ])
-    # v1.3 tolerance (HQ 12-04): max(TOL_COV, 3 SE_ref), SE_ref by batch means over 8 batches (the two halves of each chain's thinned draws)
-    cb <- unlist(lapply(ok, function(r) { d <- r$draws_val; h <- nrow(d) %/% 2L
-      lapply(list(seq_len(h), h + seq_len(h)), function(ix) { b <- apply(d[ix, , drop = FALSE], 2L, quantile, probs = c(.025, .975), names = FALSE, type = 7L)
-        mean(truth >= b[1, ] & truth <= b[2, ]) }) }))
-    se_ref <- sd(cb) / sqrt(length(cb)); tol_cov <- max(TOL_COV, 3 * se_ref)
+    # v1.3 tolerance (HQ 12-04; Sol): max(TOL_COV, 3 SE_ref), SE_ref = SD of the reference coverage under a chain-stratified block bootstrap
+    set.seed(sum(utf8ToInt(u)))
+    se_ref <- boot_cov_se(lapply(ok, `[[`, "draws_val"), truth); tol_cov <- max(TOL_COV, 3 * se_ref)
+    # bias / stability of the 1,000-per-chain reference against the longer reference (n <= 500 only): |cov_ref - cov_long| <= 3 SE_ref
+    cl <- NA_real_; if (all(vapply(ok, function(r) !is.null(r$draws_val_long), NA))) {
+      tl <- do.call(rbind, lapply(ok, `[[`, "draws_val_long")); bl <- apply(tl, 2L, quantile, probs = c(.025, .975), names = FALSE, type = 7L)
+      cl <- mean(truth >= bl[1, ] & truth <= bl[2, ]); rm(tl) }
     VAL[[u]] <- data.frame(unit = u, coverage_grid = M[[u]]$coverage, coverage_draws = cv, se_ref = se_ref, tol_cov = tol_cov,
-      mciw_grid = M[[u]]$mciw, mciw_draws = wv, pass = abs(M[[u]]$coverage - cv) <= tol_cov && abs(M[[u]]$mciw - wv) / wv <= TOL_W) } }
+      mciw_grid = M[[u]]$mciw, mciw_draws = wv, pass = abs(M[[u]]$coverage - cv) <= tol_cov && abs(M[[u]]$mciw - wv) / wv <= TOL_W,
+      coverage_long = cl, ref_bias_ok = is.na(cl) || abs(cv - cl) <= max(TOL_COV, 3 * se_ref)) } }
 M <- do.call(rbind, M); U <- merge(U, M, by = "unit", all.x = TRUE)
 VAL <- if (length(VAL)) do.call(rbind, VAL) else data.frame(unit = character(), pass = logical()); write.csv(VAL, paste0(pre, "_validation.csv"), row.names = FALSE)
-val_ok <- nrow(VAL) > 0L && all(VAL$pass)
+val_ok <- nrow(VAL) > 0L && all(VAL$pass) && all(VAL$ref_bias_ok)
 # P1 rows (s4): P1 units that were not run are filled from G3 (same design and seed) and labelled "G3 proxy; no observed activity"
 P1 <- list(); U$p1_proxy <- FALSE
 for (k in unique(U$design[U$prior == "G"])) for (s in unique(U$seed[U$design == k & U$prior == "G"])) {

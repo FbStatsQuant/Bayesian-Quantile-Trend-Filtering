@@ -32,3 +32,5 @@ LAMBDA_MULT <- c(1.01, 10, 100, 1000, 3, 30, 300, 3000)
 # validation seed, on which each chain also saves its theta draws thinned by THIN_VALIDATION.
 QGRID <- c(seq(.0025, .05, by = .0025), .5, seq(.95, .9975, by = .0025))
 VALIDATION_SEED <- 101L; THIN_VALIDATION <- 20L
+# v1.3 (Sol): longer reference for the bias / stability check of the 1,000-per-chain reference, on validation-seed tasks with n <= 500 only
+THIN_LONG_REF <- 5L; LONG_REF_MAX_N <- 500L
