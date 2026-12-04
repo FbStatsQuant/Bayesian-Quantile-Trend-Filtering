@@ -503,7 +503,8 @@ p4_floor <- function(n, order, kappa) kappa * n^(order + 0.5)
 p4_logw  <- function(lambda, n, order, beta) -beta * n * lambda^(-1 / (order + 1))
 p4_lprior_eta <- function(n, order, v, beta) { r <- order + 1; function(eta) -(v / r) * eta - beta * n * exp(-eta / r) }
 rtgamma_lower <- function(sh, rate, ell) {        # one draw of Gamma(sh, rate) truncated to [ell, Inf), exact
-  if (sh >= 1 && ell > (sh - 1) / rate) {        # log-concave and ell past the mode: exponential envelope = tangent at ell
+  if (sh > 1 && rate * ell - (sh - 1) >= sqrt(sh - 1)) {   # E31 (Lead A S4): envelope only when ell is >= ~1 sd past the mode; nearer the mode
+                                                 # the tangent rate s -> 0 and the rejection loop stalls; the inverse-CDF branch below is exact there (rule of rtgamma_lower_rp)
     s <- rate - (sh - 1) / ell
     repeat { x <- ell + rexp(1, s); if (log(runif(1)) < (sh - 1) * (log(x) - log(ell)) - (sh - 1) / ell * (x - ell)) return(x) }
   }
