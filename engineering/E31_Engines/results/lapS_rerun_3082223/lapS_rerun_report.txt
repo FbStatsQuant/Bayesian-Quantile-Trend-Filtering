@@ -1,0 +1,65 @@
+Laplace S-cell rerun (lap | S | tau 0.50 | Normal, n = 500, data seed 1). Differences are first minus second, at coordinate j = 1.
+j1_z_ess_original = the within-chain-ESS statistic of the pre-registered rule; j1_between_* = Welch over independent chains.
+                                    comparison K_first K_second  j1_diff
+ old pinned (4) - old banded (4): the original       4        4 -0.00715
+          new pinned - old pinned (pinned A/A)       8        4  0.00412
+          new banded - old banded (banded A/A)       8        4 -0.00323
+               new pinned - new banded (fresh)       8        8  0.00020
+                       new pinned - old banded       8        4 -0.00303
+                       old pinned - new banded       4        8 -0.00392
+                       all pinned - all banded      12       12 -0.00225
+ j1_between_se j1_between_t j1_between_p j1_z_ess_original max_abs_z_ess
+      0.001272       -5.627      0.00192            -4.903          4.90
+      0.001268        3.250      0.01730             3.244          3.24
+      0.000992       -3.260      0.01204            -2.572          2.83
+      0.000987        0.202      0.84261             0.193          2.63
+      0.001033       -2.937      0.01797            -2.413          2.46
+      0.001235       -3.176      0.02116            -3.086          3.09
+      0.001056       -2.133      0.04480            -2.672          2.67
+ share_z_ess_gt2 share_between_p05
+          0.1220            0.1463
+          0.0976            0.1463
+          0.0732            0.0488
+          0.0488            0.0244
+          0.0488            0.0976
+          0.0732            0.0732
+          0.0488            0.0732
+
+Group summaries:
+      group K            chains mean_est_j1 sd_est_j1 mean_mse mean_coverage
+ old pinned 4           0,1,2,3  -0.0007304  0.002077 0.003839        0.9655
+ new pinned 8 4,5,6,7,8,9,10,11   0.0033902  0.002057 0.003762        0.9650
+ old banded 4           0,1,2,3   0.0064244  0.001467 0.003767        0.9620
+ new banded 8 4,5,6,7,8,9,10,11   0.0031905  0.001888 0.003785        0.9642
+ mean_mciw mean_sigma2
+    0.2719      0.1349
+    0.2711      0.1350
+    0.2700      0.1349
+    0.2708      0.1350
+
+Per-chain posterior mean at j = 1 and its ESS:
+      group chain     est_j1 ess_j1
+ old pinned     0  0.0016882   2996
+ old pinned     1 -0.0001941   2778
+ old pinned     2 -0.0033123   2532
+ old pinned     3 -0.0011035   2893
+ new pinned    10  0.0043098   2831
+ new pinned    11  0.0039708   2805
+ new pinned     4 -0.0006684   2395
+ new pinned     5  0.0028927   3058
+ new pinned     6  0.0040818   2842
+ new pinned     7  0.0057104   2734
+ new pinned     8  0.0017002   2977
+ new pinned     9  0.0051244   3047
+ old banded     0  0.0049532   3089
+ old banded     1  0.0059539   2918
+ old banded     2  0.0063489   2910
+ old banded     3  0.0084415   2640
+ new banded    10  0.0020615   2884
+ new banded    11  0.0021385   2564
+ new banded     4  0.0058122   2850
+ new banded     5  0.0017269   2753
+ new banded     6  0.0004778   2803
+ new banded     7  0.0052862   3062
+ new banded     8  0.0035252   2918
+ new banded     9  0.0044956   2901
