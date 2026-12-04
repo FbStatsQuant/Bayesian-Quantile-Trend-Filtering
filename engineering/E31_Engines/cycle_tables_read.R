@@ -18,7 +18,9 @@
 #   tables/<sig>_int_mse_n<N>.tex       layout of Table tab:vs_int_mse (noise blocks Beta, Mixed normal, Gaussian; 6 decimals)
 #   tables/<sig>_int_mad_mciw_n<N>.tex  layout of Table tab:vs_int_mad_mciw (appendix_simulations.tex; MAD | MCIW; 4 decimals; -- for ADMM)
 #   tables/<sig>_int_cov_n<N>.tex       coverage, in the MSE layout (the paper has no coverage table; 3 decimals; -- for ADMM)
-#   tables_report.txt    counts and the tables' completeness
+#   tables_report.txt    counts, the tables' completeness and the Onizuka clamp shares
+# Every table with Onizuka rows carries a footnote (HQ E33 rulings): the published clamps (w in [1e-6, 1e6]; HS tau^2 in [1e-5, 1e5]) and the shares
+# of retained sweeps at the lower clamps in these fits (worker diag w_floor_mean and tau2_floor_share), by n for tau^2.
 # Rows: Onizuka (Laplace), Onizuka (Horseshoe), ADMM, in the paper's order. The paper's Bayesian-PMALA row (between Horseshoe and ADMM) is not a
 # cycle method and is not produced here. A table whose cells miss tasks carries "% INCOMPLETE" in its header and is flagged in the report.
 options(warn = 1)
@@ -33,6 +35,7 @@ labels_noise <- c(Beta = "Beta", Mixed = "Mixed normal", Normal = "Gaussian")   
 labels_signal <- c(VS = "the varying-smoothness (VS) signal", S = "the smooth (S) signal")
 stopifnot(all(grid$method %in% names(labels_method)), all(grid$noise %in% names(labels_noise)), all(grid$baseline %in% names(labels_signal)))
 
+fval <- function(v) if (is.null(v)) NA_real_ else as.numeric(v)[1]   # Onizuka clamp shares (worker diag; NA for ADMM)
 y_ref <- list(); tr_ref <- list(); fz_ref <- list(); rows <- vector("list", nrow(grid)); fail <- character(nrow(grid))
 for (i in seq_len(nrow(grid))) {
   row <- grid[i, , drop = FALSE]
@@ -61,7 +64,8 @@ for (i in seq_len(nrow(grid))) {
     }
     data.frame(index = row$index, method = row$method, baseline = row$baseline, noise = row$noise, n = row$n, tau = row$tau, seed = row$seed,
                root = hit[1], status = if (disc) "discarded" else "ok", MSE = mse, MAD = mad, MCIW = ciw, coverage = cov,
-               has_ci = !is.null(x$lo), seconds = x$seconds, stringsAsFactors = FALSE)
+               has_ci = !is.null(x$lo), seconds = x$seconds, w2_floor = fval(x$diag$w_floor_mean), tau2_floor = fval(x$diag$tau2_floor_share),
+               stringsAsFactors = FALSE)
   }, error = function(e) { fail[i] <<- conditionMessage(e); NULL }))
   if (i %% 1000L == 0L) cat("READ", i, "of", nrow(grid), utc(), "\n")
 }
@@ -77,13 +81,14 @@ keys <- unique(grid[c("method", "baseline", "noise", "n", "tau")])
 cells <- do.call(rbind, lapply(seq_len(nrow(keys)), function(i) {
   k <- keys[i, , drop = FALSE]; tot <- nrow(merge(k, grid))
   m <- if (is.null(per)) per else merge(k, per); if (is.null(m)) m <- data.frame(status = character(0), MSE = numeric(0), MAD = numeric(0),
-    MCIW = numeric(0), coverage = numeric(0), has_ci = logical(0), seconds = numeric(0))
+    MCIW = numeric(0), coverage = numeric(0), has_ci = logical(0), seconds = numeric(0), w2_floor = numeric(0), tau2_floor = numeric(0))
   v <- m[m$status == "ok", , drop = FALSE]
   data.frame(k, n_tasks = tot, n_valid = nrow(v), n_discarded = sum(m$status == "discarded"), n_failed = tot - nrow(m),
     has_ci = nrow(v) > 0L && all(v$has_ci),
     mean_MSE = nz(mean, v$MSE), se_MSE = se(v$MSE), mean_MAD = nz(mean, v$MAD), se_MAD = se(v$MAD),
     mean_MCIW = nz(mean, v$MCIW), se_MCIW = se(v$MCIW), mean_coverage = nz(mean, v$coverage), se_coverage = se(v$coverage),
-    mean_seconds = nz(mean, m$seconds), max_seconds = nz(max, m$seconds), row.names = NULL, stringsAsFactors = FALSE)
+    mean_seconds = nz(mean, m$seconds), max_seconds = nz(max, m$seconds), mean_w2_floor = nz(mean, v$w2_floor),
+    mean_tau2_floor = nz(mean, v$tau2_floor), max_tau2_floor = nz(max, v$tau2_floor), row.names = NULL, stringsAsFactors = FALSE)
 }))
 write.csv(cells, file.path(outdir, "cell_summary.csv"), row.names = FALSE)
 
@@ -121,20 +126,42 @@ madtab <- function(sub, sig, n, cap, lab) {
     sprintf("\\cmidrule(lr){%d-%d}\\cmidrule(l){%d-%d}", a, b, b + 1L, nc),
     sprintf("Method & %s & %s \\\\", taus_hdr, taus_hdr), "\\midrule", body, "\\bottomrule", "\\end{tabular}", "\\end{table}")
 }
+# Footnote under every table with Onizuka rows (HQ, E33 rulings): the published samplers' clamps, run as published, and the shares at which they
+# bound in THESE fits (per-fit shares of retained sweeps from the worker's diag: w_floor_mean, tau2_floor_share), for this signal.
+pct <- function(v) { v <- v[!is.na(v)]; if (length(v)) sprintf("%.0f\\%%", 100 * mean(v)) else NA_character_ }
+footnote <- function(sig, n) {
+  if (is.null(per)) return(character(0))
+  p <- per[per$baseline == sig & per$status == "ok" & per$method %in% c("onizuka_lap", "onizuka_hs"), , drop = FALSE]
+  if (!nrow(p)) return(character(0))
+  hs <- p[p$method == "onizuka_hs", , drop = FALSE]; lp <- p[p$method == "onizuka_lap", , drop = FALSE]; ns <- sort(unique(p$n))
+  t_here <- pct(hs$tau2_floor[hs$n == n]); t_max <- nz(max, hs$tau2_floor[hs$n == n])
+  t_byn <- vapply(ns, function(m) pct(hs$tau2_floor[hs$n == m]), character(1))
+  s1 <- if (!is.na(t_here)) sprintf(" In these fits the horseshoe $\\tau^2$ was at its lower clamp in %s of the retained sweeps on average (up to %.0f\\%% in one fit)%s.",
+          t_here, 100 * t_max, if (length(ns) > 1L && !anyNA(t_byn)) sprintf("; over %s the average share was %s", paste(sprintf("$n=%d$", ns), collapse = ", "),
+          paste(t_byn, collapse = ", ")) else "") else ""
+  w_l <- pct(lp$w2_floor[lp$n == n]); w_h <- pct(hs$w2_floor[hs$n == n])
+  s2 <- if (!is.na(w_l) || !is.na(w_h)) sprintf(" The local scales were at their lower clamp in %s of the retained draws.",
+          paste(c(if (!is.na(w_l)) sprintf("%s (Laplace)", w_l), if (!is.na(w_h)) sprintf("%s (horseshoe)", w_h)), collapse = " and ")) else ""
+  c("\\par\\smallskip", paste0("\\parbox{\\linewidth}{\\footnotesize The samplers of \\citet{onizuka2024fast} are run as published: they clamp the local ",
+    "scales to $w\\in[10^{-6},10^{6}]$ and, for the horseshoe, the global scale to $\\tau^2\\in[10^{-5},10^{5}]$.", s1, s2, "}"))
+}
+with_foot <- function(x, ft) append(x, ft, after = length(x) - 1L)   # before \end{table}
 report <- c(sprintf("cycle tables, %s; run roots: %s", utc(), paste(roots, collapse = ", ")),
             sprintf("tasks in the grid %d, read %d (ok %d, discarded %d), missing or failed %d (retry_indices.txt)", nrow(grid), sum(ok),
                     if (is.null(per)) 0L else sum(per$status == "ok"), if (is.null(per)) 0L else sum(per$status == "discarded"), sum(!ok)), "")
 for (sig in unique(grid$baseline)) for (n in sort(unique(grid$n))) {
   sub <- cells[cells$baseline == sig & cells$n == n, , drop = FALSE]; s <- tolower(sig)
-  sfx <- if (n == 500L) "" else sprintf("_n%d", n); f <- function(kind) file.path(outdir, "tables", sprintf("%s_int_%s_n%04d.tex", s, kind, n))
+  ft <- footnote(sig, n); sfx <- if (n == 500L) "" else sprintf("_n%d", n); f <- function(kind) file.path(outdir, "tables", sprintf("%s_int_%s_n%04d.tex", s, kind, n))
   writeLines(msetab(sub, sig, n, "mean_MSE", 6, sprintf("Mean squared error (MSE) for %s ($k=2$), $n=%d$, at interior quantile levels.",
-             labels_signal[[sig]], n), sprintf("tab:%s_int_mse%s", s, sfx)), f("mse"))
+             labels_signal[[sig]], n), sprintf("tab:%s_int_mse%s", s, sfx)) |> with_foot(ft), f("mse"))
   writeLines(madtab(sub, sig, n, sprintf("Interior-quantile MAD and MCIW for the %s signal, $n=%d$ (--: ADMM gives no intervals).", sig, n),
-             sprintf("tab:%s_int_mad_mciw%s", s, sfx)), f("mad_mciw"))
+             sprintf("tab:%s_int_mad_mciw%s", s, sfx)) |> with_foot(ft), f("mad_mciw"))
   writeLines(msetab(sub, sig, n, "mean_coverage", 3, sprintf("Coverage of the pointwise $95\\%%$ intervals for %s ($k=2$), $n=%d$, at interior quantile levels (--: ADMM gives no intervals).",
-             labels_signal[[sig]], n), sprintf("tab:%s_int_cov%s", s, sfx)), f("cov"))
+             labels_signal[[sig]], n), sprintf("tab:%s_int_cov%s", s, sfx)) |> with_foot(ft), f("cov"))
   report <- c(report, sprintf("%s n = %d: cells %d, valid fits per cell %d to %d, discarded %d, missing or failed %d%s", sig, n, nrow(sub),
-                              min(sub$n_valid), max(sub$n_valid), sum(sub$n_discarded), sum(sub$n_failed), if (sum(sub$n_failed)) "  INCOMPLETE" else ""))
+                              min(sub$n_valid), max(sub$n_valid), sum(sub$n_discarded), sum(sub$n_failed), if (sum(sub$n_failed)) "  INCOMPLETE" else ""),
+              sprintf("  clamp shares (retained sweeps, mean over fits): HS tau^2 floor %.3f (max %.3f), w^2 floor Laplace %.3f, HS %.3f", nz(mean, sub$mean_tau2_floor[sub$method == "onizuka_hs"]),
+                      nz(max, sub$max_tau2_floor), nz(mean, sub$mean_w2_floor[sub$method == "onizuka_lap"]), nz(mean, sub$mean_w2_floor[sub$method == "onizuka_hs"])))
 }
 writeLines(report, file.path(outdir, "tables_report.txt")); cat(report, sep = "\n")
 if (sum(!ok)) { cat("FAILURES:", sum(!ok), "- first problems:\n"); print(head(failures[c("index", "problem")], 10), row.names = FALSE) }

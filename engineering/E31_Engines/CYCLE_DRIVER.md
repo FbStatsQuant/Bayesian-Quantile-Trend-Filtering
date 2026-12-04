@@ -25,11 +25,11 @@ Read each with the same overlay exported: `Rscript --vanilla code/E31_Engines/cy
 
 | n | time limit | memory | est. minutes per fit | batches | est. core-hours |
 |---|---|---|---|---|---|
-| 500 | set from pilot | 4G | about 1.1 (measured 0.7-1.2 per 8,000 sweeps, plus summaries) | 12 | about 110 |
-| 1000 | set from pilot | 4G | about 2.5 (extrapolated) | 12 | about 250 |
-| 2000 | set from pilot | 6G | about 5.5 (extrapolated) | 12 | about 550 |
+| 500 | 00:15:00 | 4G | at most 0.97 (E33 pilot, measured) | 12 | at most about 100 |
+| 1000 | 00:20:00 | 4G | at most 2.06 (E33 pilot, measured) | 12 | at most about 210 |
+| 2000 | 00:30:00 | 6G | at most 3.09 (E33 pilot, measured) | 12 | at most about 310 |
 
-**Total: about 900 core-hours** (extrapolated for n ≥ 1000; between 300 and 1,000 is plausible, the pilot narrows it); about 2-3 GB of results. **Time limits (O17):** set ONLY in the marked block `TIME_N500`, `TIME_N1000`, `TIME_N2000` at the top of `make_cycle_batches.sh` (or as environment variables), from the pilot's maximum minutes per fit, then regenerate (`bash make_cycle_batches.sh banded cycle_batches/banded`). Until then the committed batch files carry `--time=SET_FROM_PILOT` (sbatch rejects it) and `cycle_driver.sh next` and `cycle_batches_check.R` refuse. For the pinned fallback: `make_cycle_batches.sh pinned DIR` (n = 500 2 h, n = 1000 4 h, n = 2000 refused until `PINNED_N2000_TIME` is set: the extrapolated 9-11 h per fit exceeds the standard 8 h; decision (e)); the pinned HS draw is not exact (VALIDATION_BASIS.md).
+**Total: at most about 620 core-hours** (6,000 fits per n at the pilot's maximum minutes per fit; E33 pilot jobs 3086638/3086639, read 3087081; peak memory 602 MB); about 2-3 GB of results. **Time limits (HQ-approved after E33: 00:15, 00:20, 00:30 at 4G, 4G, 6G; batch files regenerated):** set ONLY in the marked block `TIME_N500`, `TIME_N1000`, `TIME_N2000` at the top of `make_cycle_batches.sh` (or as environment variables), from the pilot's maximum minutes per fit, then regenerate (`bash make_cycle_batches.sh banded cycle_batches/banded`). Until then the committed batch files carry `--time=SET_FROM_PILOT` (sbatch rejects it) and `cycle_driver.sh next` and `cycle_batches_check.R` refuse. For the pinned fallback: `make_cycle_batches.sh pinned DIR` (n = 500 2 h, n = 1000 4 h, n = 2000 refused until `PINNED_N2000_TIME` is set: the extrapolated 9-11 h per fit exceeds the standard 8 h; decision (e)); the pinned HS draw is not exact (VALIDATION_BASIS.md).
 
 **Driver (one batch in flight, the next only after the previous finishes):** from the run folder,
 ```
@@ -78,3 +78,15 @@ Rscript --vanilla code/E31_Engines/data_freeze_check.R . [admm_pilot ...]   # op
 ## 6. Cycle tables (all methods)
 
 `cycle_tables_read.R OUTDIR RUN_ROOT [RUN_ROOT ...]` (the Onizuka and the ADMM run folders; the first root's config) writes the paper-format LaTeX tables per signal and n under `OUTDIR/tables/`: MSE (layout of `tab:vs_int_mse`, 6 decimals), MAD and MCIW (layout of `tab:vs_int_mad_mciw`, 4 decimals, -- for ADMM) and coverage (MSE layout, 3 decimals, -- for ADMM), plus `cell_summary.csv` (means and SEs over valid replications, discarded and failed counts), `per_task.csv.gz`, `failures.csv`, `retry_indices.txt` and `tables_report.txt`. It reads task outputs only, hash-verified, and checks y and truth are identical across all methods per replication. The Bayesian-PMALA row of the paper's tables is not a cycle method and is not produced.
+
+## 8. Disclosed engine properties (HQ rulings on E33)
+
+Decision (d) is final: **X = 1..n** (`x_mode = "index"`). The properties below belong to the authors' samplers as published (the banded copy keeps every conditional, auxiliary update and clamp); they are **disclosed, not changed**. Pilot numbers (E33, index mode, 72/72 fits OK: Laplace and HS × VS and S × n 500, 1000, 2000 × τ 0.05, 0.50, 0.95 × seeds 1, 2, Normal noise):
+
+- **Clamps of the published samplers:** local scales w ∈ [1e-6, 1e6] (Laplace and HS); HS global scale τ² ∈ [1e-5, 1e5].
+- **HS τ² at its lower clamp** (share of retained sweeps, mean over fits, VS / S): n = 500: 0.29 / 0.41; n = 1000: 0.51 / 0.53; n = 2000: 0.69 / 0.68; up to 0.79 in one fit (n = 2000, τ = 0.50). It grows with n.
+- **w at its lower clamp:** Laplace 0.02-0.07 by cell (up to 0.20 in one fit); HS about 0.08.
+- **Tail-τ coverage gap:** coverage of the pointwise 95% intervals about 0.70-0.73 at τ = 0.05 and 0.95, against 0.92-0.93 at τ = 0.50, for both priors. HS coverage tracks Laplace (which has no τ² clamp) within 0.012 in every (method, baseline, n) cell, so the gap is not attributable to the τ² clamp.
+- **X = i/n is not usable with the published starts and clamps:** 70 of 72 unit-mode pilot fits stopped on the first sweep (κ(Q) of order 256 n⁴ with w = 1; at n = 2000 not numerically positive definite). With no clamp binding it is the same model as X = 1..n with the clamps and the start of w rescaled by n⁴.
+
+The production values of the shares are written by `cycle_tables_read.R` in the footnote under every Onizuka table and in `tables_report.txt` (worker diag `tau2_floor_share`, `w_floor_mean`).
