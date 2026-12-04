@@ -76,7 +76,7 @@ validate_config <- function(x, production = FALSE) {
     "cfg$admm$lambda_log_grid_by_n needs one grid per n of cfg$ns" = is.list(x$admm$lambda_log_grid_by_n) &&
       all(as.character(x$ns) %in% names(x$admm$lambda_log_grid_by_n)),
     all(vapply(x$admm$lambda_log_grid_by_n, function(g) length(g) >= 2L && all(is.finite(g)) && !is.unsorted(g, strictly = TRUE), logical(1))),
-    is.null(x$admm$lambda_log_grid), is.null(x$admm$lambda_grid),   # the single-grid fields are gone: no second source of truth
+    is.null(x$admm[["lambda_log_grid"]]), is.null(x$admm[["lambda_grid"]]),   # the single-grid fields are gone (exact [[ ]]: $ would partial-match lambda_log_grid_by_n)
     x$admm$df_tol_base > 0, x$admm$df_tol_n_ref == 500L, is.logical(x$admm$df_tol_scaled), length(x$admm$df_tol_scaled) == 1L,
     !is.na(x$admm$df_tol_scaled), is.logical(x$admm$discard_on_failure), x$admm$ebic_gamma == 1,
     x$onizuka$x_mode %in% c("index", "unit"), x$onizuka$n_ess_coords >= 2L,
