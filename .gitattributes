@@ -41,3 +41,5 @@ SHA256SUMS*   -text
 experiments/interior_quantiles/individual_nots_20261003/** -text -eol
 experiments/joint_upper_levels/** -text -eol
 engineering/E07_Tuning_Free/joint_gibbs/validate/inputs/** -text -eol
+*.tsv    text eol=lf
+*.tmpl   text eol=lf
