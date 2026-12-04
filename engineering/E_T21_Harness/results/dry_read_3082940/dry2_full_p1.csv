@@ -1,0 +1,7 @@
+"design","seed","p1_status","g3_share_below_ell","g3_share_below_1.01ell","g3_share_below_1.5ell","g3_min_lambda_over_ell","excluded_mass_ub95","cond_check_max_abs_z"
+"VS|500|0.5|Beta",101,"G3 proxy; no observed activity",0,NA,0,2.45886546655833,0.0104237745558997,NA
+"VS|500|0.5|Beta",102,"G3 proxy; no observed activity",0,NA,0,1.70319432929782,0.0116653860291104,NA
+"VS|500|0.5|Normal",101,"G3 proxy; no observed activity",0,NA,0,2.08215359207363,0.00681584391272007,NA
+"VS|500|0.5|Normal",102,"G3 proxy; no observed activity",0,NA,0,1.79673682920234,0.00812544389810481,NA
+"S|500|0.5|Normal",101,"G3 proxy; no observed activity",0,NA,0,5.41535117475989,0.00351993618060642,NA
+"S|500|0.5|Normal",102,"G3 proxy; no observed activity",0,NA,0,5.46815758463145,0.00344361448339425,NA

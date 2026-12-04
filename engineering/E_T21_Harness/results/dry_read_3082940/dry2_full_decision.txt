@@ -1,0 +1,9 @@
+SELECTION_SPEC v1.2 decision (2026-12-04 14:41) [DRY-READ: not a selection result]
+ranking designs 2, veto designs 1; comparator G gate failures: ranking S|500|0.5|Normal, VS|500|0.5|Normal; veto VS|500|0.5|Beta
+band validation (seed 101): 9 cells, FAILED or absent: coverage from thinned draws on the validation seed only; selection waits for HQ
+  P1  admissible FALSE front FALSE triple (MSE 1.039, MCIW 1.033, shortfall 0.100) designs improving on G 0/2 ESS/s 4.66 veto: -
+  P2  admissible FALSE front FALSE triple (MSE 0.826, MCIW 0.868, shortfall 0.159) designs improving on G 0/2 ESS/s 2.52 veto: -
+  P5  admissible FALSE front FALSE triple (MSE 1.107, MCIW 1.101, shortfall 0.079) designs improving on G 0/1 ESS/s 27.4 veto: -
+  P6  admissible FALSE front FALSE triple (MSE 1.009, MCIW 1.004, shortfall 0.099) designs improving on G 0/1 ESS/s 1.84 veto: -
+Gaussian-only recommendation (s6.4 on F): none
+OUTCOME: BLOCKED: G unevaluable in a ranking design; HQ rules

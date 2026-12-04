@@ -117,12 +117,12 @@ pooled_band <- function(QL, probs) {                         # equal-weight mixt
   L <- solve(.025); H <- solve(.975); list(lo = L$x, hi = H$x, n_outside = sum(L$out | H$out)) }
 # Chain-stratified block bootstrap of the reference coverage (v1.3, Sol x3): blocks of consecutive thinned draws are resampled with replacement
 # within each chain, the pooled N-draw reference band (type-7 quantiles) is rebuilt and its coverage recomputed at EVERY coordinate; BOOT_R
-# replicates per block length, block lengths BOOT_BLS (sensitivity); SE_ref = the LARGEST of the per-block-length SDs.
+# replicates per block length, block lengths m/BOOT_FRAC (sensitivity); SE_ref = the LARGEST of the per-block-length SDs.
 # Exact and fast by counting. Type-7: h = (N - 1) p + 1, j = floor(h), q = x(j) + (h - j)(x(j+1) - x(j)).
 #   Lower, with c_le = #(x <= truth): c_le >= j+1 -> x(j+1) <= truth -> covered; c_le <= j-1 -> x(j) > truth -> not; c_le == j -> exact.
 #   Upper, with c_lt = #(x < truth):  c_lt <= j-1 -> x(j) >= truth -> covered; c_lt >= j+1 -> x(j+1) < truth -> not; c_lt == j -> exact.
 #   (Strict count for the upper endpoint, so ties of draws with the truth are handled exactly; Sol check 3.)
-BOOT_R <- 200L; BOOT_BLS <- c(25L, 50L, 100L)
+BOOT_R <- 200L; BOOT_FRAC <- c(40L, 20L, 10L)   # block lengths m/40, m/20, m/10 = 25, 50, 100 at the production m = 1,000 (spec s5)
 cov_from_counts <- function(c_le, c_lt, X, truth, N) {       # X: the N x n resampled draws (only the boundary columns are touched)
   hl <- (N - 1) * .025 + 1; jl <- floor(hl); hu <- (N - 1) * .975 + 1; ju <- floor(hu)
   os <- function(v, j) { k <- c(j, min(j + 1, N)); sort(v, partial = k)[k] }
@@ -135,7 +135,8 @@ boot_cov_se <- function(dl, truth, cv_direct) {
   ile <- all <= tt; ilt <- all < tt; rm(tt)
   stopifnot(abs(cov_from_counts(colSums(ile), colSums(ilt), all, truth, N) - cv_direct) < 1e-12)   # counting identity = direct coverage
   jl <- floor((N - 1) * .025 + 1); ju <- floor((N - 1) * .975 + 1)
-  sds <- vapply(BOOT_BLS, function(bl) { nb <- m %/% bl; stopifnot(nb >= 5L, m %% bl == 0L)
+  BLS <- m %/% BOOT_FRAC; if (!dry) stopifnot(identical(BLS, c(25L, 50L, 100L)))
+  sds <- vapply(BLS, function(bl) { nb <- m %/% bl; stopifnot(nb >= 5L, m %% bl == 0L)
     bsum <- function(ind) do.call(rbind, lapply(seq_len(K), function(k) t(vapply(seq_len(nb), function(b)
       colSums(ind[(k - 1L) * m + (b - 1L) * bl + seq_len(bl), , drop = FALSE]), numeric(ncol(all))))))
     Cle <- bsum(ile); Clt <- bsum(ilt)
@@ -145,7 +146,7 @@ boot_cov_se <- function(dl, truth, cv_direct) {
       X <- if (length(need)) { idx <- unlist(lapply(sel, function(s) { k <- (s - 1L) %/% nb; b <- (s - 1L) %% nb; k * m + b * bl + seq_len(bl) }))
         Z <- matrix(NA_real_, N, ncol(all)); Z[, need] <- all[idx, need, drop = FALSE]; Z } else NULL
       cov_from_counts(c_le, c_lt, X, truth, N) }, 0)) }, 0)
-  c(se = max(sds), setNames(sds, paste0("sd_bl", BOOT_BLS))) }
+  c(se = max(sds), setNames(sds, c("sd_bl25", "sd_bl50", "sd_bl100"))) }   # named by the production block lengths
 seed_of <- function(s) { v <- utf8ToInt(s); as.integer(sum(as.numeric(v) * (seq_along(v) * 7919 + 104729)) %% 2147483646) + 1L }   # stable keyed seed
 M <- list(); VAL <- list()
 # pass 2 (gate resolved): the metrics, one unit at a time
@@ -184,7 +185,7 @@ for (k in unique(U$design[U$prior == "G"])) for (s in unique(U$seed[U$design == 
   p1u <- U[U$arm == "P1" & U$design == k & U$seed == s, ]
   bound <- if (is.finite(g3u$ess_ind_1.5ell) && g3u$ess_ind_1.5ell > 0) 3 / g3u$ess_ind_1.5ell else 3 / g3u$ess_lambda
   row <- data.frame(design = k, seed = s, p1_status = if (nrow(p1u)) "run" else "G3 proxy; no observed activity",
-    g3_share_below_ell = g3u$share_below_ell, g3_share_below_1.01ell = NA, g3_share_below_1.5ell = g3u$share_below_1.5ell,
+    g3_share_below_ell = g3u$share_below_ell, g3_share_below_1.5ell = g3u$share_below_1.5ell,
     g3_min_lambda_over_ell = g3u$min_lambda_over_ell, excluded_mass_ub95 = bound, cond_check_max_abs_z = NA_real_)
   if (nrow(p1u)) {                                            # cheap check: P1's posterior mean vs G3's draws conditioned on lambda >= ell_n
     Lg <- load_unit(g3u$unit); Lp <- load_unit(p1u$unit)
@@ -246,7 +247,7 @@ for (i in which(A$front)) { a <- A$arm[i]
       why <- c(why, sprintf("%s harm (MSE hi %.3f, MCIW %.3f, cov %.3f)", k, y$mse_ratio_hi, y$mciw_ratio_gm, y$coverage)) }
   A$veto[i] <- if (length(why)) paste("VETOED:", paste(why, collapse = "; ")) else "pass" }
 Fv <- which(A$front & A$veto %in% "pass")
-say("SELECTION_SPEC v1.2 decision (%s)%s", format(Sys.time(), "%Y-%m-%d %H:%M"), if (dry) " [DRY-READ: not a selection result]" else "")
+say("SELECTION_SPEC v1.3 decision (%s)%s", format(Sys.time(), "%Y-%m-%d %H:%M"), if (dry) " [DRY-READ: not a selection result]" else "")
 say("ranking designs %d, veto designs %d; comparator G gate failures: ranking %s; veto %s", length(rdes), length(vdes),
   if (length(G_bad_rank)) paste(G_bad_rank, collapse = ", ") else "none", if (length(G_bad_veto)) paste(G_bad_veto, collapse = ", ") else "none")
 say("band validation (seed %d): %d cells, %s", VALIDATION_SEED, nrow(VAL), if (val_ok) "all within tolerance" else "FAILED or absent: coverage from thinned draws on the validation seed only; selection waits for HQ")

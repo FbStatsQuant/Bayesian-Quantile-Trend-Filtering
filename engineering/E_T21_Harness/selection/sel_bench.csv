@@ -1,0 +1,3 @@
+task,prior,baseline,n,tau,noise,data_seed,chain,sigma_mode,rough,iter,burn
+sel_G_VS_n4000_t0.5_s101_ch0,G,VS,4000,0.5,Normal,101,0,learned,default,30000,10000
+sel_P6_VS_n4000_t0.5_s101_ch0,P6,VS,4000,0.5,Normal,101,0,learned,default,30000,10000
