@@ -49,3 +49,22 @@ Every method fits the same replications: replication s (1 to 100) is data seed s
 ## 5. Reader
 
 `cycle_onizuka_read.R RUN_ROOT OUTDIR [INDICES]` writes `cell_summary.csv` (one row per method × baseline × noise × n × τ, 180 rows for the cycle: MSE against the true quantile curve with its standard error, coverage, MCIW, ESS of θ (mean minimum and median over 41 coordinates) and of σ², mean and maximum seconds, w² floor share, impl, x_mode, **ok and failed counts**), `per_task.csv.gz`, `failures.csv`, `retry_indices.txt` and `aggregate_report.txt`; every task is hash-verified and checked against the config. The summary CSV is far below 5 MB.
+
+## 6. ADMM pilot and data freeze (E33; prepared, not run)
+
+**Staging prerequisite (both jobs, and the Onizuka pilot):** `code/SHA256SUMS` must exist before any worker runs (`run_cycle_task` reads it and stores it in every result). Make it once, after all code is staged, and do not change it during the cycle: `cd code && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS`. The data freeze also needs the paper's generator file staged as `code/interior_source/Individual_Sampler_PMALA_Augmented.R` (from `experiments/interior_quantiles/individual_nots_20261003/source/`; its sha256 is pinned in `data_freeze.slurm`).
+
+**ADMM pilot** (`admm_pilot.slurm`, `admm_pilot_indices.txt`, reader `admm_pilot_read.R`): 270 tasks = n ∈ {500, 1000, 2000} × VS, S × three noises × five τ × seeds 1-3, ADMM arm of the cycle grid (indices 1-9000), HQ P7b spec unchanged (`config_cycle.R`). 2 GB, 2 h limit (generous: no ADMM time is measured above n = 500). Run in its own folder so that its tasks do not occupy the cycle's task folders:
+```
+mkdir -p admm_pilot logs && ln -s ../code admm_pilot/code
+sbatch admm_pilot.slurm admm_pilot
+Rscript --vanilla code/E31_Engines/admm_pilot_read.R admm_pilot admm_pilot_summary admm_pilot_indices.txt
+```
+`pilot_report.txt` (also printed) gives, by n: finished, failed (no valid result) and discarded (a grid point failed after the retry) counts and rates; seconds per fit (mean, median, p95, max) and a suggested cycle time limit (3 × the slowest fit, rounded up to 15 min); the share of picks at the top of the grid with df > 0 (the fallback-grid trigger; HQ decides, nothing switches automatically), at the top at all, at the bottom; the df-tolerance agreement (tol/4, tol, 4 tol); fits with a retried grid point. Then the top-of-grid share by n × τ and the list of top-of-grid picks with df > 0. `failures.csv` and `retry_indices.txt` as for Onizuka.
+
+**Data freeze** (`data_freeze.slurm`, `data_freeze.R`, check `data_freeze_check.R`): 18 tasks, one per (baseline, noise, n); 9,000 datasets (3 noises × 5 τ × 3 n × 2 baselines × seeds 1:100), seed convention of the cycle (data seed s). y does not depend on τ and the truth does not depend on s (asserted), so they are stored as 1,800 responses and 90 truth curves in `data_freeze/<baseline>/<noise>/n_NNNN.rds`, about 17 MB. Each task checks, for every (seed, τ), that the paper's `simulate_data` and the workers' `simulate_extreme` give identical y, baseline and truth.
+```
+sbatch data_freeze.slurm $PWD
+Rscript --vanilla code/E31_Engines/data_freeze_check.R . [admm_pilot ...]   # optional run folders: finished tasks' saved y and truth vs the freeze
+```
+**How the workers use it:** they do not read it. They regenerate each replication with `simulate_extreme`, which is identical to the freeze by construction (checked above for all 9,000 datasets, and by `validate_cycle_checks.R`, job 3077957), and every task saves the y and truth it fitted; `data_freeze_check.R RUN_DIR TASK_RUN_ROOT` verifies those against the freeze after the fact. Methods outside these workers read `readRDS(f)$y[, sprintf("seed_%03d", s)]` and `$truth[, sprintf("%.2f", tau)]`.
