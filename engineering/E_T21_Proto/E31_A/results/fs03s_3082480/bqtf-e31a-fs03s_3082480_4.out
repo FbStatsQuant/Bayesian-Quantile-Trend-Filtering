@@ -1,0 +1,9 @@
+[2026-12-04T14:19:22-06:00] host=bb3u12c1 job=3082480_4
+fs03s | A_t50_WRONG_sigma_ps | sampler md5 a8b888f01fd3f8ac2ff89a15229d663b | kernel md5 408cf0b54d59ab3a0e13da8daf0cf465
+fs03s | A_t50_WRONG_sigma_ps | n 10 k 2 m 7 tau 0.50 sigma ~ IG(5, 1.25) learned | a0 33.0259 b0 124.516 | prior mean lambda_bar 0.265233 (= 2 ell) | prior CV 0.1740 | q grid 4
+fs03s | A_t50_WRONG_sigma_ps | reference: 250504 iid draws, acceptance 0.0200 | E lambda 0.300003 (se 9.6e-05; RB 0.29993) | E sigma 0.21299 (se 0.00017; RB 0.21294) | E U 9.0356 (lik-only 22.688: ratio 0.40) | corr(lambda, U) -0.171 | corr(sigma, U) 0.257
+fs03s | A_t50_WRONG_sigma_ps | one-step M1 (correct) on 100000 exact states: E U'/E U - 1 = -0.0004 | E s -0.00031 (z 0.30) | max z 3.36 | draw_z clamp hits 1 of 1000000
+fs03s | A_t50_WRONG_sigma_ps | one-step Block 4 (WRONG sigma_ps): E sigma'/E sigma - 1 = +0.2152 | z sigma 169.20, log sigma 191.13, 1/sigma 189.38 | max z 191.13
+fs03s | A_t50_WRONG_sigma_ps | chain: acc 0.52 | q 6 | M1 calls 199800 (mean |s| 0.263) | burn-in sigma guard 0 | checks sigma_moves=TRUE,m1_calls=TRUE,lambda_moves=TRUE,q_grid=TRUE | E lambda 0.297353 vs 0.300003 (z 19.28) | E sigma 0.31468 vs 0.21299 (z 170.30) | sd sigma z 67.49 | E U 10.198 vs 9.0356 (z 54.10) | max |mean z| theta 17.60 | max z 170.30 (nb 25/100: 166.52/197.02) | PIT lambda 1.18/0.78 sigma 265.64/239.90 | ESS lambda 198407 sigma 42913 U 53485 | 96 s
+fs03s | A_t50_WRONG_sigma_ps | GATE PASS (WRONG sigma_ps: one-step Block 4 max z > 8) | chain power (chain or PIT max z > 8): TRUE
+[2026-12-04T14:21:10-06:00] exit=0

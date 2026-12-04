@@ -251,3 +251,33 @@ Run on the harness sampler efff9055… (a745240 + S4 patch 563a700) and the H01 
   - sigma_ps: one-step Block 4 z > 8;
   - chain power reported.
 - **Estimate:** about 0.4 core-h (v2.2 took 0.33 core-h; Block 4 adds little); wall limit 2:30.
+
+## 2026-12-04: FS-03s results, job 3082480 (σ learned, E32): ALL 10 GATES PASS
+
+The job was submitted by the ED head; I read the logs from the ED head's copy in `results/fs03s_3082480/`. All 10 tasks COMPLETED with exit 0, in 80–152 s each.
+- Sampler 0f6cc26d (harness at 6dffccb) and kernel ce4cf22c, as pinned.
+- σ ~ IG(5, 1.25), as accepted by the ED head.
+- draw_z clamp hits: 0, except 1 of 1e6 in task 4.
+- Burn-in σ guard: 0 firings, except 1 in each D task (burn-in only).
+- σ ESS 18k–43k, λ ESS 190k–200k, U ESS 30k–65k.
+
+| # | variant | one-step M1 max z | one-step Block 4 max z | chain max z (nb 25/50/100) | PIT λ / σ (max) | gate |
+|---|---|---|---|---|---|---|
+| 1 | A τ.5 M1 | 2.39 | 0.31 | 2.12 / 2.33 / 2.35 | 0.52 / 0.70 | **PASS** |
+| 2 | A τ.5 twin, rough none | 2.39 | 0.31 | 2.24 / 2.38 / 2.24 | 1.24 / 0.73 | **PASS** |
+| 3 | A τ.5 WRONG qjac | **53.10** (s z 53.1) | 0.61 | 50.95 / 52.23 / 50.72 | 26.25 / 0.88 | **PASS** (fails as required; chain power yes) |
+| 4 | A τ.5 WRONG σ_ps (σ–λ coupling) | 3.36 | **191.13** (E σ′ +21.5%) | 166.52 / 170.30 / 197.02 | 1.18 / 265.64 | **PASS** (fails as required; chain power yes) |
+| 5 | A τ.3 M1 | 1.86 | 1.67 | 2.24 / 2.14 / 2.23 | 0.23 / 0.94 | **PASS** |
+| 6 | B τ.5 M1 (a_500) | 1.77 | 0.50 | 2.31 / 2.18 / 2.28 | 1.95 / 0.24 | **PASS** |
+| 7 | B τ.5 WRONG σ_ps | 1.64 | **201.94** (E σ′ +22.8%) | 150.38 / 166.99 / 179.32 | 1.68 / 265.67 | **PASS** (fails as required; chain power yes) |
+| 8 | C τ.5 M1 (a_2000) | 2.31 | 0.58 | 3.01 / 3.22 / 3.14 | 2.02 / 0.50 | **PASS** |
+| 9 | D τ.5 M1 (n 24, q 4/5/6 cycled) | 2.13 | 1.71 | 2.74 / 2.59 / 2.41 | 0.26 / 1.76 | **PASS** |
+| 10 | D τ.5 WRONG qjac | **29.79** (s z 29.8) | 1.27 | 19.64 / 19.46 / 20.78 | 9.68 / 0.47 | **PASS** (fails as required; chain power yes) |
+
+**Checks of the reference.** The Rao–Blackwell E λ and E σ agree with the plain means to within about 1e-3 relative. With σ learned, the penalty pulls E U to 0.36–0.55 of its likelihood-only value, and corr(σ, U) is 0.24–0.56: σ and the roughness are genuinely coupled through θ in this test.
+
+**Largest correct-variant z:** 3.22 (C, chain, the U mean at z 2.91), under the gate of 4. At 25 and 100 batches it is 3.01 and 3.14. All other correct-variant z are ≤ 2.74.
+
+**Verdict.** FS-03s PASSED: P5's actual configuration with σ learned (`hyper "fixed"`, large a0, Block 4, M1, line draws, ASIS, data start, δ frozen, cycled projectors) is exact. Both M1 and Block 4 leave π invariant on exact states. The WRONG Jacobian and the WRONG σ–λ coupling fail by z 30–200.
+
+**A-2 updated (E32, Felipe 12-04, "If possible yes"):** P5 with σ learned is a **type-1 gap**, as for P1/P2 (the prior on raw λ independent of σ; Theorem II is proved at fixed σ₀ only). Its sampler condition is discharged by this test. Learned-σ P5 is the production arm in selection; fixed-σ P5 is secondary (fallback only, after HQ approval).

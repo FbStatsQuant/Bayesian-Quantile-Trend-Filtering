@@ -1,0 +1,9 @@
+[2026-12-04T14:19:27-06:00] host=bb3u12c1 job=3082480_10
+fs03s | D_t50_WRONG_qjac | sampler md5 a8b888f01fd3f8ac2ff89a15229d663b | kernel md5 408cf0b54d59ab3a0e13da8daf0cf465
+fs03s | D_t50_WRONG_qjac | n 24 k 2 m 21 tau 0.50 sigma ~ IG(5, 1.25) learned | a0 100.2733 b0 1442.23 | prior mean lambda_bar 0.0695265 (= 2 ell) | prior CV 0.0999 | q grid 4,5,6
+fs03s | D_t50_WRONG_qjac | reference: 258072 iid draws, acceptance 0.0199 | E lambda 0.081941 (se 1.5e-05; RB 0.0819433) | E sigma 0.19839 (se 0.00014; RB 0.19831) | E U 37.825 (lik-only 68.656: ratio 0.55) | corr(lambda, U) -0.091 | corr(sigma, U) 0.558
+fs03s | D_t50_WRONG_qjac | one-step M1 (WRONG qjac) on 100000 exact states: E U'/E U - 1 = -0.0169 | E s -0.01683 (z 29.79) | max z 29.79 | draw_z clamp hits 0 of 2400000
+fs03s | D_t50_WRONG_qjac | one-step Block 4 (correct): E sigma'/E sigma - 1 = -0.0007 | z sigma 0.97, log sigma 1.16, 1/sigma 1.27 | max z 1.27
+fs03s | D_t50_WRONG_qjac | chain: acc 0.50 | q 20 | M1 calls 199800 (mean |s| 0.129) | burn-in sigma guard 1 | checks sigma_moves=TRUE,m1_calls=TRUE,lambda_moves=TRUE,q_grid=TRUE | E lambda 0.0818487 vs 0.081941 (z 4.01) | E sigma 0.19291 vs 0.19839 (z 9.91) | sd sigma z 6.83 | E U 36.518 vs 37.825 (z 19.46) | max |mean z| theta 3.54 | max z 19.46 (nb 25/100: 19.64/20.78) | PIT lambda 9.68/9.31 sigma 0.47/0.19 | ESS lambda 192980 sigma 18660 U 30600 | 151 s
+fs03s | D_t50_WRONG_qjac | GATE PASS (WRONG qjac: one-step M1 max z > 8) | chain power (chain or PIT max z > 8): TRUE
+[2026-12-04T14:22:09-06:00] exit=0
