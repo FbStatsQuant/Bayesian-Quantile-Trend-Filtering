@@ -40,7 +40,9 @@
 #  (1) ONE-STEP INVARIANCE (exact, no MCMC): N1 = 1e5 iid reference states (theta, lambda), z ~ z | theta (draw_z, exact), one M1 move
 #      (rough_step, the production projector(s), cycled in D) with the variant's mutation. If M1 leaves pi invariant, theta' has the reference
 #      law. Paired differences d = f(theta') - f(theta), iid over states: z = |mean d| / (sd d / sqrt(N1)) for f = theta_i, (theta_i - mu_i)^2,
-#      U, log U. The twin also runs the correct one-step check.
+#      U, log U (squares centred on held-out reference draws), and the move's own s = log ||(I - P) theta'|| - log ||(I - P) theta||, a paired
+#      difference with E s = 0 exactly under a pi-reversible group move (the direct statistic for the Jacobian control). The twin also runs the
+#      correct one-step check. Exact in theory; in code draw_z clamps z to [1e-8, 1e4] (the sampler's documented guard), so clamp hits are counted.
 #  (2) CHAIN vs REFERENCE: theta_i means and sds, E lambda, E U; z = |chain - ref| / sqrt(se_chain^2 + se_ref^2), chain se by batch means (50
 #      batches; 25 and 100 reported as a sensitivity), reference se iid (sd's se from the 4th central moment). Retained sweeps only.
 #  (3) CONDITIONAL PIT: under pi, lambda | theta ~ Gamma(a0 + m, b0 + U), so u = pgamma(lambda, a0 + m, b0 + U) over the retained (theta,
@@ -111,19 +113,25 @@ cat(sprintf("fs03 v2 | %s | reference: %d iid draws, acceptance %.4f | E lambda 
 
 # ---- (1) one-step invariance of M1 on exact reference states -----------------------------------------------------------------------------
 lam_mult <- if (v$wrong == "m1_2lambda") 2 else 1; qadd <- as.integer(v$wrong == "qjac"); cst <- ald_const(tau)
-set.seed(31300L + kseed); Th0 <- D[seq_len(N_ONE), seq_len(n), drop = FALSE]; L0 <- D[seq_len(N_ONE), "lambda"]; Th1 <- Th0
+set.seed(31300L + kseed); Th0 <- D[seq_len(N_ONE), seq_len(n), drop = FALSE]; L0 <- D[seq_len(N_ONE), "lambda"]; Th1 <- Th0; s1 <- numeric(N_ONE)
+mu_hold <- colMeans(D[-seq_len(N_ONE), seq_len(n), drop = FALSE])                  # centring for the squares, from draws NOT used as starts
+n_clamp <- 0L
 for (i in seq_len(N_ONE)) {
-  th <- Th0[i, ]; zz <- draw_z(y - th, tau, SIGMA0); a_ <- 1 / (cst$t2 * SIGMA0 * zz); r_ <- y - cst$psi * zz; Pq <- Ps[[(i - 1L) %% length(Ps) + 1L]]
-  Th1[i, ] <- rough_step(th, lam_mult * L0[i], a_, r_, Pq, ORD, "m1", q_jac = attr(Pq, "q") + qadd)$theta }
+  th <- Th0[i, ]; zz <- draw_z(y - th, tau, SIGMA0); n_clamp <- n_clamp + sum(zz <= 1e-8 | zz >= 1e4)
+  a_ <- 1 / (cst$t2 * SIGMA0 * zz); r_ <- y - cst$psi * zz; Pq <- Ps[[(i - 1L) %% length(Ps) + 1L]]
+  o <- rough_step(th, lam_mult * L0[i], a_, r_, Pq, ORD, "m1", q_jac = attr(Pq, "q") + qadd); Th1[i, ] <- o$theta; s1[i] <- o$s }
 pz <- function(f0, f1) { d <- f1 - f0; abs(mean(d)) / (sd(d) / sqrt(length(d))) }
 U0 <- Ufun(Th0); U1 <- Ufun(Th1)
+# s = log ||(I - P) theta'|| - log ||(I - P) theta|| (the same projector P for the pair): a paired difference. M1 is a pi-reversible group
+# move, so at stationarity (theta, theta') and (theta', theta) have the same law and E s = 0 exactly; a wrong Jacobian tilts s by e^(-s).
 z_one <- c(vapply(seq_len(n), function(j) pz(Th0[, j], Th1[, j]), 0),
-           vapply(seq_len(n), function(j) pz((Th0[, j] - mu_r[j])^2, (Th1[, j] - mu_r[j])^2), 0), U = pz(U0, U1), logU = pz(log(U0), log(U1)))
+           vapply(seq_len(n), function(j) pz((Th0[, j] - mu_hold[j])^2, (Th1[, j] - mu_hold[j])^2), 0), U = pz(U0, U1), logU = pz(log(U0), log(U1)),
+           s = abs(mean(s1)) / (sd(s1) / sqrt(N_ONE)))
 names(z_one)[seq_len(2 * n)] <- c(paste0("mean_theta", seq_len(n)), paste0("sq_theta", seq_len(n)))
 one_shift_U <- mean(U1) / mean(U0) - 1
-cat(sprintf("fs03 v2 | %s | one-step M1 (%s) on %d exact states: E U' / E U - 1 = %+.4f (z %.2f) | z log U %.2f | max z theta means %.2f | max z theta sq %.2f | max z %.2f\n",
-            v$id, if (v$wrong == "none") "correct" else paste("WRONG", v$wrong), N_ONE, one_shift_U, z_one[["U"]], z_one[["logU"]],
-            max(z_one[seq_len(n)]), max(z_one[n + seq_len(n)]), max(z_one)))
+cat(sprintf("fs03 v2 | %s | one-step M1 (%s) on %d exact states: E U' / E U - 1 = %+.4f (z %.2f) | z log U %.2f | E s %+.5f (sd %.4f, z %.2f) | max z theta means %.2f | max z theta sq %.2f | max z %.2f | draw_z clamp hits %d of %d\n",
+            v$id, if (v$wrong == "none") "correct" else paste("WRONG", v$wrong), N_ONE, one_shift_U, z_one[["U"]], z_one[["logU"]], mean(s1), sd(s1),
+            z_one[["s"]], max(z_one[seq_len(n)]), max(z_one[n + seq_len(n)]), max(z_one), n_clamp, N_ONE * n))
 rm(D, Th0, Th1)
 
 # ---- (2) the sampler in the actual configuration --------------------------------------------------------------------------------------------
@@ -159,7 +167,7 @@ correct <- v$wrong == "none"
 gate <- if (correct) all(checks) && max(z_one) < 4 && zmax < 4 && max(z_pit) < 4 else max(z_one) > 8
 secs <- proc.time()[["elapsed"]] - t_start
 res <- list(version = 2L, variant = v, n = n, order = ORD, tau = tau, sigma0 = SIGMA0, a0 = a0, b0 = b0, lambda_bar = lbar, q_grid = q_grid, y = y,
-  ref = ref, ref_rb_lambda = rb, U_lik = Ulik, z_one = z_one, one_shift_U = one_shift_U,
+  ref = ref, ref_rb_lambda = rb, U_lik = Ulik, z_one = z_one, one_shift_U = one_shift_U, one_s_mean = mean(s1), one_s_sd = sd(s1), n_clamp = n_clamp,
   chain_mean = zc$m, chain_sd = zc$s, z_mean = zc$z_mean, z_sd = zc$z_sd, zmax = zmax, zmax_nb = zmax_nb, z_pit = z_pit, checks = checks, gate = gate,
   chain_power = if (correct) NA else zmax > 8,
   acc_post = fit$acc_post, delta_final = fit$delta_final, line_q = fit$line_q, line_q_burn = fit$line_q_burn, line_lambda_tilde = fit$line_lambda_tilde,

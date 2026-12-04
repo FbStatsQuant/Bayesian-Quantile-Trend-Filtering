@@ -159,3 +159,14 @@ Sol confirmed the four prior laws as stated: parametrisation, the P2 rate n^{-3}
 | S8 | NOTE | MC calibration: 110 checks; 50 batches | **ACCEPT:** z at 25 and 100 batches is reported; the gate stays at 50, as pre-registered. The draw_z clamp is the sampler's documented guard (out of FS-03's scope). |
 
 FS-03 is now **v2: 10 tasks** (adds D M1 and D WRONG qjac), estimated ≤ 3 core-h (wall limit 1:30 each). The gates were rewritten in the file header before any submission.
+
+## 2026-12-04: Sol re-check of 13be42a: verdict NOT READY (2 MAJOR, 1 MINOR); decisions, fixed in the next commit
+
+| # | Sol | Finding | Decision |
+|---|---|---|---|
+| R1 | MAJOR | G reader: the file count plus unique keys can pass with a stale file under a different key | **ACCEPT, fixed:** the observed key set must equal the producer's roster exactly (proto1_tasks / proto1g5_tasks: 24 G, 12 G5), and per-file n and b0 (G 1e-3, G5 5e-4) are checked. |
+| R2 | MAJOR | WRONG power unverified: U and log U need not track amplitude when Dp ≠ 0 | **ACCEPT, fixed:** the move's own s = log‖(I−P)θ′‖ − log‖(I−P)θ‖ is now a paired statistic in the one-step check. E s = 0 exactly under a π-reversible group move. A wrong Jacobian tilts it by e^{−s}; my rough estimate is a shift of about σ_s of a paired sd, i.e. z ≈ 50–100 at N = 1e5. Power per WRONG cell is verified by the run itself, because each WRONG gate requires one-step z > 8. |
+| R3 | MINOR | `draw_z` clamps; the squares were centred on the same draws | **ACCEPT, fixed:** clamp hits are counted and reported, and the squares are centred on held-out reference draws (N_ONE+1..N_REF). |
+| — | — | The 90-minute limit is untimed for D | Wall limit raised to 2:30. The estimate stays ≤ 3 core-h for the 10 tasks (the limit is a cap). |
+
+Two Sol passes are done. The remaining open item is empirical (the measured power), and the gates themselves measure it. I stop the review loop here and report to the ED head.

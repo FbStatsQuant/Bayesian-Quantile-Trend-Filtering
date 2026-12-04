@@ -31,6 +31,19 @@ R <- lapply(files, function(f) {
        sig = if (length(r$sigma_post) == length(r$lambda_post)) r$sigma_post else NULL) })
 id <- vapply(R, function(r) paste(r$arm, r$case, r$chain, sep = "|"), "")
 if (anyDuplicated(id)) stop("duplicate (arm, case, chain) records: ", paste(id[duplicated(id)], collapse = ", "))
+# The producer's exact roster (proto1_tasks() in engineering/E_T21_Audit/proto1/proto1_run.R; G5 = its G rows with signal S, proto1g5_tasks()):
+# Block A seed 1, n 1000 / 4000, chains 0-3; Block B seeds 2, 3, n 1000, chains 0-1; signals VS and S (G5: S only). Rates G 1e-3, G5 5e-4.
+ex <- rbind(expand.grid(chain = 0:3, n = c(1000L, 4000L), seed = 1L, signal = c("VS", "S"), stringsAsFactors = FALSE),
+            expand.grid(chain = 0:1, n = 1000L, seed = 2:3, signal = c("VS", "S"), stringsAsFactors = FALSE))
+ex <- rbind(cbind(arm = "G", ex, stringsAsFactors = FALSE), cbind(arm = "G5", ex[ex$signal == "S", ], stringsAsFactors = FALSE))
+ex$case <- sprintf("%s_n%04d_s%d", ex$signal, ex$n, ex$seed); ex$key <- paste(ex$arm, ex$case, ex$chain, sep = "|")
+stopifnot(nrow(ex) == sum(EXPECT))
+if (!setequal(id, ex$key)) stop("roster differs from the producer's: missing ", paste(setdiff(ex$key, id), collapse = ", "),
+                                "; unexpected ", paste(setdiff(id, ex$key), collapse = ", "))
+B0X <- c(G = 1e-3, G5 = 5e-4)
+for (j in seq_along(R)) { e <- ex[match(id[j], ex$key), ]
+  if (R[[j]]$n != e$n) stop("n mismatch in ", R[[j]]$file)
+  if (!isTRUE(all.equal(R[[j]]$b0, B0X[[R[[j]]$arm]]))) stop("b0 mismatch in ", R[[j]]$file, " (", R[[j]]$b0, ")") }
 F <- do.call(rbind, lapply(R, function(r) { ell <- ell_n(r$n); lr <- r$lam / ell
   data.frame(file = r$file, arm = r$arm, case = r$case, n = r$n, chain = r$chain, b0 = r$b0, draws = length(lr), ell = ell, min_ratio = min(lr),
              share_below = mean(lr < 1), share_below_1.01 = mean(lr < 1.01), median_ratio = median(lr),

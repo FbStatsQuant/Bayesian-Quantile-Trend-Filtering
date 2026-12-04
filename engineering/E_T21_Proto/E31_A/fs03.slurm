@@ -3,7 +3,7 @@
 #SBATCH --partition=commons
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=4G
-#SBATCH --time=01:30:00
+#SBATCH --time=02:30:00
 #SBATCH --array=1-10
 #SBATCH --output=logs/%x_%A_%a.out
 # E31 Lead A: FS-03 exactness test of P5's configuration (fs03_test.R v2; 10 tasks, one variant each). E29: <= 500 tasks; this array is 10.
