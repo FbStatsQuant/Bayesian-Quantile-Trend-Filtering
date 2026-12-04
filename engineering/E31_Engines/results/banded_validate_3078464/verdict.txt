@@ -1,0 +1,33 @@
+AGREEMENT_RULE_FAIL
+A: hs|S|0.05|Beta max|z| = 9.99
+A: hs|S|0.05|Beta share(|z|>2) = 0.805
+A: hs|S|0.50|Normal max|z| = 9.66
+A: hs|S|0.50|Normal share(|z|>2) = 0.659
+A: hs|S|0.95|Mixed max|z| = 35.58
+A: hs|S|0.95|Mixed share(|z|>2) = 0.951
+A: hs|VS|0.05|Beta max|z| = 20.15
+A: hs|VS|0.05|Beta share(|z|>2) = 0.902
+A: hs|VS|0.50|Normal max|z| = 22.44
+A: hs|VS|0.50|Normal share(|z|>2) = 0.78
+A: hs|VS|0.95|Mixed max|z| = 29.46
+A: hs|VS|0.95|Mixed share(|z|>2) = 0.927
+A: lap|S|0.50|Normal max|z| = 4.9
+A: overall share(|z|>2) = 0.457
+B: hs|S|0.05|Beta has 9 coordinate statistic(s) with p < 1e-5
+B: hs|S|0.05|Beta share(p<0.05) = 0.984
+B: hs|S|0.50|Normal has 3 coordinate statistic(s) with p < 1e-5
+B: hs|S|0.50|Normal share(p<0.05) = 0.935
+B: hs|S|0.95|Mixed has 18 coordinate statistic(s) with p < 1e-5
+B: hs|S|0.95|Mixed share(p<0.05) = 0.87
+B: hs|VS|0.05|Beta has 20 coordinate statistic(s) with p < 1e-5
+B: hs|VS|0.05|Beta share(p<0.05) = 0.902
+B: hs|VS|0.50|Normal has 16 coordinate statistic(s) with p < 1e-5
+B: hs|VS|0.50|Normal share(p<0.05) = 0.894
+B: hs|VS|0.95|Mixed has 20 coordinate statistic(s) with p < 1e-5
+B: hs|VS|0.95|Mixed share(p<0.05) = 0.837
+B: overall share(p<0.05) = 0.465
+C: p < 1e-4 for hs|S|0.05|Beta:mciw; hs|S|0.05|Beta:sigma2_mean; hs|S|0.05|Beta:sigma2_ess; hs|S|0.50|Normal:mciw; hs|S|0.50|Normal:sigma2_mean; hs|S|0.50|Normal:sigma2_sd; hs|S|0.50|Normal:sigma2_ess; hs|S|0.95|Mixed:mse; hs|S|0.95|Mixed:coverage; hs|S|0.95|Mixed:mciw; hs|S|0.95|Mixed:sigma2_mean; hs|S|0.95|Mixed:sigma2_ess; hs|VS|0.05|Beta:mciw; hs|VS|0.05|Beta:sigma2_mean; hs|VS|0.05|Beta:sigma2_ess; hs|VS|0.50|Normal:mse; hs|VS|0.50|Normal:mciw; hs|VS|0.50|Normal:sigma2_mean; hs|VS|0.50|Normal:sigma2_ess; hs|VS|0.95|Mixed:mse; hs|VS|0.95|Mixed:mciw; hs|VS|0.95|Mixed:sigma2_ess
+C: 42 of 96 run-level tests have p < 0.05 (limit 12)
+cells 12, run-level tests 96 (p<0.05: 42), coordinate tests 1968 (means share |z|>2: 0.457; sd/q share p<0.05: 0.465)
+median speedup (pinned seconds / banded seconds) over cells: 9.63 (range 6.76 to 16.55)
+banded: share of w^2 draws at the 1e-6 floor (retained sweeps), mean over cells 0.0653, max sweep 0.2294

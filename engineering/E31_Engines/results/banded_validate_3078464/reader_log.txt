@@ -1,0 +1,146 @@
+AGREEMENT_RULE_FAIL
+A: hs|S|0.05|Beta max|z| = 9.99
+A: hs|S|0.05|Beta share(|z|>2) = 0.805
+A: hs|S|0.50|Normal max|z| = 9.66
+A: hs|S|0.50|Normal share(|z|>2) = 0.659
+A: hs|S|0.95|Mixed max|z| = 35.58
+A: hs|S|0.95|Mixed share(|z|>2) = 0.951
+A: hs|VS|0.05|Beta max|z| = 20.15
+A: hs|VS|0.05|Beta share(|z|>2) = 0.902
+A: hs|VS|0.50|Normal max|z| = 22.44
+A: hs|VS|0.50|Normal share(|z|>2) = 0.78
+A: hs|VS|0.95|Mixed max|z| = 29.46
+A: hs|VS|0.95|Mixed share(|z|>2) = 0.927
+A: lap|S|0.50|Normal max|z| = 4.9
+A: overall share(|z|>2) = 0.457
+B: hs|S|0.05|Beta has 9 coordinate statistic(s) with p < 1e-5
+B: hs|S|0.05|Beta share(p<0.05) = 0.984
+B: hs|S|0.50|Normal has 3 coordinate statistic(s) with p < 1e-5
+B: hs|S|0.50|Normal share(p<0.05) = 0.935
+B: hs|S|0.95|Mixed has 18 coordinate statistic(s) with p < 1e-5
+B: hs|S|0.95|Mixed share(p<0.05) = 0.87
+B: hs|VS|0.05|Beta has 20 coordinate statistic(s) with p < 1e-5
+B: hs|VS|0.05|Beta share(p<0.05) = 0.902
+B: hs|VS|0.50|Normal has 16 coordinate statistic(s) with p < 1e-5
+B: hs|VS|0.50|Normal share(p<0.05) = 0.894
+B: hs|VS|0.95|Mixed has 20 coordinate statistic(s) with p < 1e-5
+B: hs|VS|0.95|Mixed share(p<0.05) = 0.837
+B: overall share(p<0.05) = 0.465
+C: p < 1e-4 for hs|S|0.05|Beta:mciw; hs|S|0.05|Beta:sigma2_mean; hs|S|0.05|Beta:sigma2_ess; hs|S|0.50|Normal:mciw; hs|S|0.50|Normal:sigma2_mean; hs|S|0.50|Normal:sigma2_sd; hs|S|0.50|Normal:sigma2_ess; hs|S|0.95|Mixed:mse; hs|S|0.95|Mixed:coverage; hs|S|0.95|Mixed:mciw; hs|S|0.95|Mixed:sigma2_mean; hs|S|0.95|Mixed:sigma2_ess; hs|VS|0.05|Beta:mciw; hs|VS|0.05|Beta:sigma2_mean; hs|VS|0.05|Beta:sigma2_ess; hs|VS|0.50|Normal:mse; hs|VS|0.50|Normal:mciw; hs|VS|0.50|Normal:sigma2_mean; hs|VS|0.50|Normal:sigma2_ess; hs|VS|0.95|Mixed:mse; hs|VS|0.95|Mixed:mciw; hs|VS|0.95|Mixed:sigma2_ess
+C: 42 of 96 run-level tests have p < 0.05 (limit 12)
+cells 12, run-level tests 96 (p<0.05: 42), coordinate tests 1968 (means share |z|>2: 0.457; sd/q share p<0.05: 0.465)
+median speedup (pinned seconds / banded seconds) over cells: 9.63 (range 6.76 to 16.55)
+banded: share of w^2 draws at the 1e-6 floor (retained sweeps), mean over cells 0.0653, max sweep 0.2294
+              cell      metric       pinned       banded          diff
+    hs|S|0.05|Beta         mse 9.247562e-05 8.008206e-05  1.239356e-05
+    hs|S|0.05|Beta    coverage 9.700000e-01 9.615000e-01  8.500000e-03
+    hs|S|0.05|Beta        mciw 5.249833e-02 4.418360e-02  8.314723e-03
+    hs|S|0.05|Beta  ess_median 1.304308e+03 1.363177e+03 -5.886909e+01
+    hs|S|0.05|Beta sigma2_mean 1.268047e-02 1.083295e-02  1.847519e-03
+    hs|S|0.05|Beta   sigma2_sd 2.158346e-03 4.857132e-04  1.672633e-03
+    hs|S|0.05|Beta  sigma2_ess 8.654399e+02 1.902999e+03 -1.037559e+03
+  hs|S|0.50|Normal         mse 3.515821e-03 3.303026e-03  2.127953e-04
+  hs|S|0.50|Normal    coverage 9.700000e-01 9.595000e-01  1.050000e-02
+  hs|S|0.50|Normal        mciw 2.781331e-01 2.524466e-01  2.568645e-02
+  hs|S|0.50|Normal sigma2_mean 1.514863e-01 1.353631e-01  1.612322e-02
+  hs|S|0.50|Normal   sigma2_sd 1.820188e-02 5.992878e-03  1.220900e-02
+  hs|S|0.50|Normal  sigma2_ess 7.479106e+02 2.019836e+03 -1.271926e+03
+   hs|S|0.95|Mixed         mse 8.794411e-02 7.270703e-02  1.523709e-02
+   hs|S|0.95|Mixed    coverage 7.025000e-01 6.310000e-01  7.150000e-02
+   hs|S|0.95|Mixed        mciw 5.845539e-01 5.025067e-01  8.204725e-02
+   hs|S|0.95|Mixed     ess_min 3.312095e+02 2.829819e+02  4.822767e+01
+   hs|S|0.95|Mixed sigma2_mean 7.725759e-02 7.446216e-02  2.795424e-03
+   hs|S|0.95|Mixed   sigma2_sd 6.252786e-03 3.365250e-03  2.887537e-03
+   hs|S|0.95|Mixed  sigma2_ess 4.772912e+02 1.879863e+03 -1.402572e+03
+   hs|VS|0.05|Beta         mse 1.379517e-04 1.127308e-04  2.522092e-05
+   hs|VS|0.05|Beta    coverage 9.660000e-01 9.620000e-01  4.000000e-03
+   hs|VS|0.05|Beta        mciw 6.433218e-02 5.155287e-02  1.277931e-02
+   hs|VS|0.05|Beta     ess_min 1.471476e+02 6.491555e+01  8.223201e+01
+   hs|VS|0.05|Beta sigma2_mean 1.258561e-02 1.105930e-02  1.526303e-03
+   hs|VS|0.05|Beta   sigma2_sd 2.183786e-03 5.044948e-04  1.679292e-03
+   hs|VS|0.05|Beta  sigma2_ess 6.345516e+02 1.944973e+03 -1.310422e+03
+ hs|VS|0.50|Normal         mse 3.954834e-03 3.413498e-03  5.413366e-04
+ hs|VS|0.50|Normal    coverage 9.750000e-01 9.615000e-01  1.350000e-02
+ hs|VS|0.50|Normal        mciw 3.081159e-01 2.703545e-01  3.776139e-02
+ hs|VS|0.50|Normal     ess_min 7.441108e+02 4.245078e+02  3.196030e+02
+ hs|VS|0.50|Normal  ess_median 1.406036e+03 1.281746e+03  1.242906e+02
+ hs|VS|0.50|Normal sigma2_mean 1.520350e-01 1.373707e-01  1.466429e-02
+ hs|VS|0.50|Normal   sigma2_sd 2.141449e-02 6.217505e-03  1.519698e-02
+ hs|VS|0.50|Normal  sigma2_ess 5.302710e+02 1.992496e+03 -1.462225e+03
+  hs|VS|0.95|Mixed         mse 9.097022e-02 7.698407e-02  1.398615e-02
+  hs|VS|0.95|Mixed    coverage 6.940000e-01 6.835000e-01  1.050000e-02
+  hs|VS|0.95|Mixed        mciw 5.992388e-01 5.229577e-01  7.628111e-02
+  hs|VS|0.95|Mixed  ess_median 6.878654e+02 5.743028e+02  1.135626e+02
+  hs|VS|0.95|Mixed sigma2_mean 7.675047e-02 7.460032e-02  2.150149e-03
+  hs|VS|0.95|Mixed   sigma2_sd 5.867880e-03 3.418219e-03  2.449661e-03
+  hs|VS|0.95|Mixed  sigma2_ess 5.388569e+02 1.782307e+03 -1.243450e+03
+          t       df            p
+   8.444432 4.850191 4.431608e-04
+   6.755115 3.000000 6.627177e-03
+  37.860550 5.637167 5.290485e-08
+  -4.544702 4.494201 7.945601e-03
+  36.470529 3.129334 3.207343e-05
+  16.033027 3.007432 5.203844e-04
+ -16.098634 5.900822 4.230852e-06
+   7.727918 4.237998 1.189217e-03
+   7.000000 5.145882 8.144956e-04
+  53.713377 3.769163 1.410782e-06
+  57.069396 3.187169 6.612964e-06
+  45.928186 3.022487 2.128171e-05
+ -28.818990 4.031600 8.029216e-06
+  53.429463 5.726263 5.999641e-09
+  19.642561 5.877024 1.387231e-06
+  58.760616 5.963525 1.805036e-09
+   2.722226 5.959882 3.477485e-02
+  21.519127 4.544360 9.514590e-06
+  20.690881 3.290793 1.341310e-04
+ -17.048751 4.617675 2.395852e-05
+  10.004181 4.430288 3.311649e-04
+   4.898979 3.000000 1.627660e-02
+  33.491679 3.796530 7.798513e-06
+   4.973250 4.858152 4.544949e-03
+ 116.196414 3.152635 7.831168e-07
+   9.781055 3.002196 2.263995e-03
+ -19.737989 5.884103 1.332753e-06
+  12.880620 5.499533 2.570175e-05
+   5.013774 3.850602 8.192721e-03
+  57.226883 4.466218 1.423299e-07
+   4.767034 4.863514 5.402286e-03
+   5.755983 4.836417 2.477436e-03
+  35.740312 3.240717 2.548187e-05
+  17.992578 3.004992 3.707418e-04
+ -24.502777 4.212224 1.052871e-05
+  30.589896 4.558803 1.879880e-06
+   4.735370 5.325344 4.391224e-03
+  23.383091 5.749770 6.382386e-07
+   5.208058 3.843553 7.224751e-03
+  11.843244 3.336840 7.681932e-04
+  11.512313 3.029377 1.344397e-03
+ -11.640680 5.923604 2.649107e-05
+               cell K_pinned K_banded seconds_pinned seconds_banded
+     hs|S|0.05|Beta        4        4       587.4885       58.14375
+   hs|S|0.50|Normal        4        4       524.3922       69.07350
+    hs|S|0.95|Mixed        4        4       501.1575       74.09700
+    hs|VS|0.05|Beta        4        4       550.0240       57.17800
+  hs|VS|0.50|Normal        4        4       595.0763       61.69700
+   hs|VS|0.95|Mixed        4        4       589.7025       58.68200
+    lap|S|0.05|Beta        4        4       712.0935       43.02125
+  lap|S|0.50|Normal        4        4       674.5753       55.00875
+   lap|S|0.95|Mixed        4        4       606.1365       61.98000
+   lap|VS|0.05|Beta        4        4       477.1042       61.66275
+ lap|VS|0.50|Normal        4        4       551.3350       63.31850
+  lap|VS|0.95|Mixed        4        4       578.7957       66.10175
+ w2_floor_mean_banded w2_floor_max_banded   speedup
+          0.081567237          0.13682093 10.104070
+          0.081070926          0.13279678  7.591801
+          0.078708082          0.13883300  6.763533
+          0.079972418          0.12877264  9.619504
+          0.079961100          0.12676056  9.645141
+          0.077824950          0.12877264 10.049121
+          0.106869634          0.22937626 16.552134
+          0.096312039          0.21126761 12.263054
+          0.026828890          0.14285714  9.779550
+          0.008736251          0.03822938  7.737317
+          0.045156355          0.12877264  8.707329
+          0.020109574          0.10462777  8.756134
+exit=0
