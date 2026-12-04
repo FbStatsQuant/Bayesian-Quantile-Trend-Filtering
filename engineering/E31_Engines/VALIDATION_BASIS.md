@@ -132,3 +132,42 @@ At boundary coordinates, between-chain p-values of about 0.01–0.05, and within
 "Onizuka et al.'s published sampler with an exact Cholesky θ update, retaining its auxiliary updates and numerical clamps."
 
 The original pre-registered rule and its FAIL verdict (sections 1 and 2) stand as recorded.
+
+## 6. Disclosed engine properties and decision (d) (HQ rulings on the E33 pilot, 2026-12-04)
+
+**Evidence:** the E33 pilot, jobs 3086638 (X = 1..n) and 3086639 (X = i/n), read by job 3087081. The summaries are in `results/e33_pilot_3086636-39/`.
+
+**The pilot design:** Laplace and HS × VS and S × n ∈ {500, 1000, 2000} × τ ∈ {0.05, 0.5, 0.95} × seeds 1–2, Normal noise, banded engine, 8,000 sweeps with 2,000 burn-in.
+
+**Decision (d): X = 1..n (index mode), final (HQ).**
+- The unit mode X = i/n failed in 70 of 72 tasks on the first sweep. 44 hit the first-sweep x′Qx = z′z guard, at relative gaps of 2.5e-6 to 2.9e-5. 26 had a Cholesky that was not positive definite, all at n = 2000, where κ(Q) ≥ 1/ε.
+- Unit mode is index mode with the w clamp moved by n⁴, so it gives the same Q and the same posterior when no clamp binds.
+- Making it run would need different starting values or clamps. That is an engine change, which the owner's rule forbids.
+- The two unit fits that ran were no better than the same tasks in index mode:
+
+| Task | Unit mode (MSE / coverage) | Index mode (MSE / coverage) |
+|---|---|---|
+| 9201 | 0.0059 / 0.90 | 0.0041 / 0.97 |
+| 13701 | 0.0015 / 1.00 | 0.0038 / 0.96 |
+
+**Disclosed properties of the authors' engine as published.** These are disclosed, not changed. The published samplers clamp the local scales to w ∈ [1e-6, 1e6] and, for HS, the global scale to τ² ∈ [1e-5, 1e5].
+
+| Quantity (X = 1..n) | n = 500 | n = 1000 | n = 2000 |
+|---|---|---|---|
+| Laplace: share of w² draws at the 1e-6 floor, mean (max) | 0.024–0.054 (0.20) | 0.057 (0.19) | 0.068 (0.17) |
+| HS: share of w² draws at the floor, mean | about 0.08 | about 0.08 | about 0.08 |
+| HS: share of sweeps with τ² at the 1e-5 floor, mean (max) | 0.29–0.41 (0.51) | 0.51–0.53 (0.67) | 0.68–0.69 (0.79) |
+| Coverage, both priors, mean by cell | 0.77–0.79 | 0.80–0.81 | 0.76 |
+
+**The coverage gap is a tail-τ effect shared by both priors.** By τ, coverage is:
+- about 0.70–0.73 at τ = 0.05 and 0.95;
+- 0.92–0.93 at τ = 0.5.
+
+HS (with its τ² clamp) and Laplace (with no τ² clamp) agree within 0.012 in every (baseline, n) cell. So the τ² floor does not explain it.
+
+**Not tested:** whether the w² floor costs accuracy. That would need a clamp change, which is forbidden.
+
+**Where this is disclosed:** the cycle tables carry a footnote with the production shares, and the cycle README repeats this section.
+
+**Time limits (HQ):** 00:15, 00:20 and 00:30 at n = 500, 1000 and 2000, with 4G/4G/6G memory.
+- These cover the pilot maxima of 0.97, 2.06 and 3.09 min per fit, and the peak memory of 602 MB.
