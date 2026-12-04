@@ -198,3 +198,8 @@ Overall G: 160,000 of 480,000 retained draws are below ℓ_n, all of them at n =
 - **The smoke's n = 2000 lies between** and is not covered by this read. The smoke's `share_below_ell` for G will show it.
 - **Consequence for S4** (the `rtgamma_lower` envelope stall just above the conditional mode). Under P1 at large n, the λ conditional's untruncated mode sits below ℓ_n, so the floor binds. If, through the θ feedback, P1's chain settles with the conditional mode just under ℓ_n, the envelope rate s = rate − (shape − 1)/ℓ_n approaches 0 and the draw stalls. **Upgrade S4 from "not expected" to "possible for P1 (and P2) at n ≥ ~2000".** Watch the P1/P2 `seconds` in the smoke.
 - The v1 note "the floor never binds; floor share 0 everywhere" was about P2, P3 and P4. G's own posterior would have violated the floor at n = 4000.
+
+## 2026-12-04: FS-03 job 3077562 refused by the checksum pin
+- **What happened:** all 10 tasks exited 3 within 1 s, with no compute. The harness sampler in `code/` had been replaced by the S4 patch (563a700, sha256 efff9055…), and `fs03.slurm` pinned the old 597fbcf0. The pin did its job.
+- **Why re-pinning is safe:** the patch changes only `rtgamma_lower`'s branch condition, i.e. the envelope applies only when ℓ ≥ ~1 sd past the mode. The law is unchanged. P5's path (hyper "fixed") never calls `rtgamma_lower`.
+- **Action:** `fs03.slurm` is re-pinned to efff9055…. Resubmission needed (10 tasks).
