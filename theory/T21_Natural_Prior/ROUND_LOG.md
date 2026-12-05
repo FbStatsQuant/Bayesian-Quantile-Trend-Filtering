@@ -345,3 +345,7 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - **Contents:** K1–K6 verbatim, the final-label table (Table 8) and a new header.
   - **Head's diff check:** 21 hunks, every one listed in `APPX1_CLOSEOUT.md`. K1–K3 verified in the text. No "pre-review" and no "hard/soft floor" remain.
   - **Next:** per Felipe, TD now stops all theory work and goes idle.
+
+## T21-LT-CHECK (Felipe's explicit go, Sat 2026-12-05; lifts the stop for this task only)
+
+- **Task:** `lower_tail_doc_checks/AUDIT_TASK.md`. T23a team: one fresh Fable on CP and one Astra on codex, auditing blind. Fable then rules on the disagreements (`REVIEW_LOG.md`) and writes `CHECK_DOSSIER.md`.
