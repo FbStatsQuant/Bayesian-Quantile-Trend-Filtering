@@ -353,3 +353,9 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
   - Fable on CP: `…e332fe01…`. It writes `report_fable.md`, then `REVIEW_LOG.md` and the dossier.
   - Astra on codex: `…46f7ed84…`. It writes `report_astra.md`.
 - **Astra report in** (`report_astra.md`). Fable rules on it after finishing its own report.
+- **LT-CHECK DONE.** Fable wrote `report_fable.md`, `REVIEW_LOG.md` (9 disagreements ruled, no verdict changed) and `CHECK_DOSSIER.md`.
+  - **Verdict:** every assumption of Theorem 2 (lower-tail condition) is PROVED for the designs and for P5/P6 at fixed σ₀. V̄ = 8378 covers all 66 cells. The admissible (T) levels are H > h_τ/σ₀.
+  - **Window triples:** P5 (4κ, log 2, 4); P6 (4κ, log 4, 4).
+  - **Linear-shape Gamma:** holds iff H < c_a ψ(½).
+  - **One GAP:** learned σ with P5/P6, the theory item and E32 type-1 gap. No ED job is required.
+  - **Head's spot check (R6):** DC1 S at n = 256,000 prints 157.92 against 16π² = 157.914, confirming the flag. The dossier contains no "hard/soft floor" wording. TD idle again.
