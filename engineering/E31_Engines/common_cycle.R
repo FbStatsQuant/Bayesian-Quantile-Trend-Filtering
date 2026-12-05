@@ -11,6 +11,14 @@ utc <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 atomic_rds <- function(x, path, compress = TRUE) {
   tmp <- paste0(path, ".tmp-", Sys.getpid())
   saveRDS(x, tmp, compress = compress)
+  # Verify after write (HQ 12-04, after the full /projects quota silently truncated saveRDS files): size > 0, readable, same top-level
+  # names, and the key fields identical; only then rename. A failure stops the task (run_cycle_task exits non-zero, no SUCCESS marker).
+  ok <- isTRUE(file.info(tmp)$size > 0) && tryCatch({
+    y <- readRDS(tmp)
+    if (is.list(x) && !is.null(names(x))) identical(names(y), names(x)) &&
+      all(vapply(intersect(c("task", "MSE", "MAD", "est", "lo", "hi", "data_freeze"), names(x)), function(k) identical(y[[k]], x[[k]]), NA)) else TRUE
+  }, error = function(e) FALSE)
+  if (!ok) { unlink(tmp); stop("write verification failed for ", path) }
   if (!file.rename(tmp, path)) stop("Cannot finalize ", path)
 }
 
