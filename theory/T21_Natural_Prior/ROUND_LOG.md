@@ -352,3 +352,4 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 - **Auditors spawned** (command d4d4f182), both fresh and blind:
   - Fable on CP: `…e332fe01…`. It writes `report_fable.md`, then `REVIEW_LOG.md` and the dossier.
   - Astra on codex: `…46f7ed84…`. It writes `report_astra.md`.
+- **Astra report in** (`report_astra.md`). Fable rules on it after finishing its own report.
