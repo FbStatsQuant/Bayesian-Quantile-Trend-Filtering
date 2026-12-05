@@ -9,3 +9,4 @@ These are open items Felipe has approved to be resolved in the coming days. Each
 | 3 | Council-check the side result that the linear-shape Gamma fails the lower-tail condition exactly at $H=c_a\psi(\tfrac12)$ (new in T21-LT-CHECK; no theorem depends on it) | TD | 12-05 | open |
 | 4 | W13 revision: Felipe's edits, plus removing the learned-$\sigma$ GAP box and the (M) route (T29) | WD | 12-05 | waiting for Felipe's revision |
 | 5 | W13: insert the J1/J2 tables when ED's batch lands | WD | 12-05 | waiting for ED |
+| 6 | Paper: delete the untruncated Gamma prior $G$ (T30) and use the selected candidate prior throughout | WD | 12-05 | open (after the selection and the horse ruling) |
