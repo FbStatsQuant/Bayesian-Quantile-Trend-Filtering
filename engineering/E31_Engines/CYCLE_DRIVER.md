@@ -126,3 +126,23 @@ The production values of the shares are written by `cycle_tables_read.R` in the 
   - A footnote states both rules.
 
 The paper's wording is WD's, later.
+
+## 9. Where the cycle runs: scratch (HQ O17, 2026-12-04)
+
+**Why:** the ml75 group quota on `/projects` was full (99,998 of 100,000 MB, shared with SMC). Selection batch b05 lost 170 tasks to "Disk quota exceeded".
+
+**The run roots, on scratch:**
+- `/scratch/fb31/BQTF/runs/E-T21-CYCLE-20261206/` (Onizuka);
+- `/scratch/fb31/BQTF/runs/E-T21-CYCLE-ADMM-20261207/` (ADMM);
+- `/scratch/fb31/BQTF/runs/E-T21-H-20261204/` (the E31 selection, with `out_sel` moved there).
+
+Job temp and Rcpp cache are `/scratch/$USER/BQTF/tmp`. Slurm logs are relative to these roots. Nothing writes to `$HOME` or `/projects`.
+
+**Authoritative on `/projects`:**
+- the frozen data (tree hash 2b45f140…);
+- the pinned code snapshots, sealed identically on both sides (Onizuka `SHA256SUMS` dfba46df…, ADMM b6023f0b…);
+- all summaries.
+
+**Purge window:** no published purge policy was found for NOTS `/scratch` on 2026-12-04. Treat it as unknown and possibly short. Every summary is copied back to `/projects` and the repo **the same day** it is produced. Scratch holds working data only.
+
+**Never** write to or touch `/projects/ml75/fb31/BVS`.
