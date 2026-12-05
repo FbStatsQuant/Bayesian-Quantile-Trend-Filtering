@@ -1,0 +1,1285 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem,longtable}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,backgrounds}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,hypertexnames=false]{hyperref}
+
+% ----------------------------------------------------------------------
+% W13: Theorem 2 (lower-tail condition), stand-alone note for Felipe.
+% Collects and explains existing results. No new mathematical claim.
+% Sources (read-only):
+%   theory/T21_Natural_Prior/PHASE_A_FINAL.tex
+%   writing/T21_Brief/ASSUMPTIONS_AND_THEOREMS.tex (v1.2)
+%   theory/T11_Random_Lambda/WRITEUP.tex
+%   paper/sections/theory.tex, paper/sections/appendix_theory.tex
+%   theory/T21_Natural_Prior/appendix_design_checks/APPX1_FINAL.tex
+%   writing/W09_Thm1_Guide/ (style model for the graph)
+% ----------------------------------------------------------------------
+
+% statements: unnumbered, each named by its source
+\newtheoremstyle{named}{8pt}{8pt}{\itshape}{}{\bfseries}{.}{.5em}{\thmname{#1}\thmnote{ \textnormal{(#3)}}}
+\theoremstyle{named}
+\newtheorem*{thmone}{Theorem 1}
+\newtheorem*{thmtwo}{Theorem 2}
+\newtheorem*{lem}{Lemma}
+\newtheorem*{prop}{Proposition}
+\newtheoremstyle{namedup}{8pt}{8pt}{\normalfont}{}{\bfseries}{.}{.5em}{\thmname{#1}\thmnote{ \textnormal{(#3)}}}
+\theoremstyle{namedup}
+\newtheorem*{remone}{Remark 1}
+
+% macros copied from theory/T21_Natural_Prior/PHASE_A_FINAL.tex
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pr}{\mathbb{P}}
+\newcommand{\fl}{\underline f}
+\newcommand{\fu}{\overline f}
+\newcommand{\Vb}{\overline V}
+\newcommand{\Vs}{V^*}
+\newcommand{\ts}{\theta^*}
+\newcommand{\Lh}{\widehat L}
+\newcommand{\nul}{\nu_\lambda}
+\newcommand{\Nl}{N_\lambda}
+\newcommand{\elln}{\ell_n}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Gam}{\mathrm{Gamma}}
+\newcommand{\De}{\Delta_n^2(\theta-\ts)}
+\newcommand{\Qs}{Q_*}
+\newcommand{\at}{a_\tau}
+\newcommand{\dn}{d_n}
+\newcommand{\PROVED}{\textbf{PROVED}}
+\newcommand{\FALSE}{\textbf{FALSE}}
+\newcommand{\OPEN}{\textbf{OPEN}}
+\newcommand{\EXI}{\textup{\mdseries\textsc{existing}}}
+\newcommand{\NEW}{\textup{\mdseries\textsc{new}}}
+\newcommand{\Tc}{\textup{(T)}}
+\newcommand{\Mc}{\textup{(M)}}
+% local
+\newcommand{\LS}{\Lambda3\mathrm{S}}
+\newcommand{\LH}{\Lambda3\mathrm{H}}
+\newcommand{\tl}[1]{{\ttfamily\def\_{\textunderscore\allowbreak}#1}}
+\newcommand{\PA}{Phase~A}
+\newcommand{\cond}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\newcommand{\means}{\par\smallskip\noindent\emph{Meaning.}\enspace}
+\newcommand{\zt}{z_\tau}
+\newcommand{\ct}{c_\tau}
+\newcommand{\EMP}{\textbf{EMPIRICAL}}
+\newcommand{\GAP}{\textbf{GAP}}
+% a pending slot: grey box, thin grey frame (the GAP box in A3 is tinted, with a thick black frame)
+\newcommand{\pending}[1]{\par\medskip\noindent\fcolorbox{black!55}{black!6}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\textbf{Pending ED jobs J1/J2; tables to be inserted.}\enspace #1}}\par\medskip}
+\newcommand{\does}{\emph{What it does.}\enspace}
+\newcommand{\used}{\emph{Where it is used.}\enspace}
+
+\emergencystretch=3em
+\setlength{\parskip}{2pt plus 1pt}
+\begin{document}
+
+\begin{center}
+{\Large\textbf{Theorem 2 (lower-tail condition):}}\\[4pt]
+{\Large\textbf{assumptions, statement and map of the proof}}\\[6pt]
+{\small Note for Felipe \enspace$\cdot$\enspace Writing Department, task W13 \enspace$\cdot$\enspace revised after one clarity review, 2026-12-05}
+\end{center}
+
+\noindent\textbf{What this is.} This note collects and explains results that already exist. It makes no new mathematical claim, and it changes nothing that is proved. Its subject is one theorem: the result for priors on the penalty $\lambda$ that keep some mass on small penalties.
+
+\smallskip
+\noindent\textbf{Names.} The two theorems on priors for the penalty are called \textbf{Theorem~1} (support condition) and \textbf{Theorem~2} (lower-tail condition).\footnote{These are the T21 names. Theorems~1 and~2 are Theorems~I and~II of \tl{PHASE\_A\_FINAL.tex}, and Theorem~I is T-11 \tl{cor:A1}(a). They are not the theorems of the paper as it stands: the paper's current Theorem~1 is the result for a fixed, deterministic $\lambda$ and a fixed $\sigma$, and the paper's current Theorem~2 is the result for several quantile levels. In this note ``Theorem~1'' and ``Theorem~2'' always mean the T21 theorems. The paper's current Theorem~1 is called ``the paper's fixed-$\lambda$ theorem''.} Theorem~2 comes in two versions: \emph{at level $H$}, and in \emph{its strong form}.
+
+\smallskip
+\noindent\textbf{Sources.} Short names are used below.
+\begin{itemize}[leftmargin=1.5em,itemsep=0pt,topsep=2pt]
+\item \emph{\PA}: \path{theory/T21_Natural_Prior/PHASE_A_FINAL.tex} (commit \tl{15aa20a}). It holds Theorem~2 and its proof.
+\item \emph{The brief}: \path{writing/T21_Brief/ASSUMPTIONS_AND_THEOREMS.tex}, v1.2. Section~\ref{sec:statement} follows its presentation of Theorem~2.
+\item \emph{T-11}: \path{theory/T11_Random_Lambda/WRITEUP.tex} (commit \tl{cf5d81e}). It holds Theorem~1 and the lemmas that the proof of Theorem~2 uses as stated.
+\item \emph{The paper}: \path{paper/sections/theory.tex} and \path{paper/sections/appendix_theory.tex}.
+\item \emph{APPX-1}: \path{theory/T21_Natural_Prior/appendix_design_checks/APPX1_FINAL.tex} (signed off, commit \tl{f648ec7}). It checks the assumptions on the simulation designs.
+\item \emph{The dossier}: TD's check dossier T21-LT-CHECK (commit \tl{a573c46}). The appendix is written from it. It is the file\newline \path{theory/T21_Natural_Prior/lower_tail_doc_checks/CHECK_DOSSIER.md}.
+\item \emph{DC1}: \path{engineering/E_T21_DesignChecks/RESULT.md}. It is Engineering's design check, an empirical display that the appendix quotes.
+\item \emph{OWNER\_RULES}: \path{hq/OWNER_RULES.md}, the file of the owner's rules. A rule is cited by its number, such as E32.
+\end{itemize}
+A citation such as ``\PA, Lemma~5 (\tl{lem:ev})'' gives the number and the label in the source. The label is there only so that the result can be found in the source file.
+
+\smallskip
+\noindent\textbf{Project words.} \emph{T21} is the theory task on natural priors for the penalty; \PA\ is its first phase. \emph{T-11} is the earlier theory task on a random penalty. \emph{TD} is the Theory Department and \emph{ED} is the Engineering Department. \emph{NOTS} is the compute cluster that ED uses. \emph{Council-checked} means that the review council of the task checked the proof, and that the task's rulings record the check.
+
+\smallskip
+\noindent\textbf{Two tags.} \EXI: proved before T21, in T-11 or in the paper, and used here as stated. \NEW: first proved in \PA. Every \NEW\ item quoted here is \PROVED\ and council-checked there.
+
+\smallskip
+\noindent\textbf{Status.} Theorem~1 is \EXI\ (\PROVED\ in T-11). Theorem~2 is \NEW, \PROVED\ and council-checked. It is a statement at a \emph{fixed} working scale $\sigma_0$ only.
+
+{\small\tableofcontents}
+
+\setcounter{section}{-1}
+%======================================================================
+\section{Introduction}\label{sec:intro}
+
+\subsection{What Theorem 2 says, in plain words}
+
+The model fits a trend $\theta=(\theta_1,\dots,\theta_n)$ to the $\tau$-quantile of the data. A penalty $\lambda>0$ controls how smooth the trend is. A large $\lambda$ forces smooth fits. A small $\lambda$ allows rough fits. The penalty is not fixed: it has a prior, written $G_n$, and the data update it.
+
+One size of penalty matters most. It is $\elln=\kappa\,n^{r-1/2}$, the \emph{rate-level penalty}. Here $k$ is the order of the trend, $r=k+1$, and $\kappa>0$ is a fixed constant. Penalties of this order give the \emph{headline rate}, the rate of the paper's fixed-$\lambda$ theorem. Penalties far below $\elln$ let the trend follow the noise.
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+\item \textbf{Theorem~1 (support condition).} The prior puts no mass below $\elln$. Then the posterior of $\theta$ contracts around the true quantile at the headline rate. The noise only has to satisfy the two local assumptions A and B.
+\item \textbf{Theorem~2 (lower-tail condition).} The prior may put some mass $p_n$ below $\elln$, but that mass must be small. Small means, roughly, that $p_n\,e^{Hn}$ tends to zero. Here $H$ is a level that the average check loss of the noise exceeds only with small probability. Then two things hold. (a) The posterior probability of the penalties below $\elln$ tends to zero. (b) The posterior of $\theta$ contracts at the same rate as in Theorem~1.
+\end{itemize}
+
+The price of Theorem~2 is one more assumption on the noise, called \Tc. The reason is this. At a small penalty the trend can follow the data, and the working likelihood rewards that. The reward can be as large as a factor $e^{Hn}$. The prior mass $p_n$ has to beat this factor. \Tc\ says that the factor is at most $e^{Hn}$, except on an event of small probability.
+
+In its \emph{strong form}, the condition asks that $p_n$ be smaller than $e^{-Hn}$ for every $H$. Then the prior does not need to know $H$.
+
+Felipe's informal name for the lower-tail condition is ``soft thresholding'': small penalties are not cut off, they are only made rare.
+
+\subsection{Setting and notation}\label{sec:setting}
+
+\paragraph{Data and target.} Fix a quantile level $\tau\in(0,1)$ and an order $k\ge1$. Put $r=k+1$ and let $n>r$ be the sample size. The observations $y_1,\dots,y_n$ are independent. $F_i$ is the distribution function of $y_i$, and $\ts_i$ is its $\tau$-quantile. The vector $\ts=(\ts_1,\dots,\ts_n)$ is the \emph{truth}, or the true quantile. The symbols $\E$ and $\pr$ always refer to the true law of $y=(y_1,\dots,y_n)$.
+
+\paragraph{The model has three parts.}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item \emph{A working likelihood.} The model gives $y_i$ the asymmetric Laplace density (ALD)
+\[
+\tau(1-\tau)\,\sigma_0^{-1}\exp\{-\rho_\tau(y_i-\theta_i)/\sigma_0\},\qquad \rho_\tau(u)=u\,(\tau-\ind\{u<0\}),
+\]
+where $\rho_\tau$ is the \emph{check loss} and $\sigma_0>0$ is a fixed scale (Section~\ref{sec:lik}).
+\item \emph{A prior on the trend, given the penalty.} $D$ is the forward difference matrix of order $r$ on the equally spaced grid. It has $m=n-r$ rows, and
+\[
+(D\theta)_j=\sum_{i=0}^{r}(-1)^{r-i}\binom ri\,\theta_{j+i},\qquad j=1,\dots,m .
+\]
+For $k=2$ these are third differences: $(D\theta)_j=\theta_{j+3}-3\theta_{j+2}+3\theta_{j+1}-\theta_j$. Given the raw penalty $\lambda_{\rm raw}>0$, the coordinates of $D\theta$ are independent Laplace with density $(\lambda_{\rm raw}/2)e^{-\lambda_{\rm raw}|u|}$. The polynomial part of $\theta$ carries a flat measure. (The polynomial part is what $D$ does not see: $D\theta=0$ exactly when $\theta$ is a polynomial of degree at most $k$ on the grid.)
+\item \emph{A prior on the penalty}, $G_n$ (Section~\ref{sec:prior}).
+\end{enumerate}
+
+\paragraph{Unit-scale coordinates.} Divide $y$, $\theta$ and $\ts$ by $\sigma_0$, and write $\lambda=\sigma_0\lambda_{\rm raw}$. The conditions on the prior and both theorems are stated in these coordinates. From here on, every symbol denotes these coordinates unless the text says ``original coordinates''. In particular $G_n$ is the law of the unit-scale penalty $\lambda$. Two parts of the note are written in the original coordinates, and say so: the assumptions on the truth and on the noise (Sections~\ref{sec:truth} and~\ref{sec:AB}), and the appendix. Each gives the rule that converts its constants.
+
+\paragraph{Logarithms.} All logarithms are natural.
+
+\paragraph{The posterior.} $\Pi(\cdot\mid y)$ is the posterior of $(\theta,\lambda)$ built from the three parts. We use it for sets of trends, $\Pi(B\mid y)$ with $B\subset\R^n$, and for the penalty, $\Pi(\lambda<\elln\mid y)$. It is proper for every probability law $G_n$ (T-11, \tl{sec:setting}).
+
+\paragraph{Loss, rate and the rate-level penalty.} For $v\in\R^n$,
+\[
+\Delta_n^2(v)=\frac1n\sum_{i=1}^n\min\{|v_i|,v_i^2\},\qquad \dn=n^{1/(2r)},\qquad \elln=\kappa\,n^{r-1/2},\qquad p_n=G_n\bigl((0,\elln)\bigr).
+\]
+$\Delta_n^2$ is the loss: quadratic for small errors, linear for large ones. The \emph{headline rate} is $\dn/n=n^{-1+1/(2r)}$; for $k=2$ it is $n^{-5/6}$. $\elln$ is the rate-level penalty, and $p_n$ is the prior mass below it. The constant $\kappa>0$ is fixed, and both theorems hold for every fixed $\kappa$. The product default is $\kappa=10^{-4}$, set on the raw penalty (a ruling recorded in \PA, Section~9); at a fixed $\sigma_0$ this is the same prior with unit-scale constant $\sigma_0\cdot10^{-4}$. We also write $\at=\min(\tau,1-\tau)$.
+
+\begin{table}[!ht]
+\centering
+\caption{The main symbols, and where each is defined.}\label{tab:symbols}
+\smallskip
+{\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{10.2cm}>{\raggedright\arraybackslash}p{2.2cm}@{}}\toprule
+Symbol & Meaning & Where\\\midrule
+$\tau$, $k$, $r$, $n$, $m$ & quantile level; order of the trend; $r=k+1$; sample size; $m=n-r$ & Section~\ref{sec:setting}\\
+$\at$ & $\min(\tau,1-\tau)$ & Section~\ref{sec:setting}\\
+$\ts$, $D$ & true quantile; forward difference matrix of order $r$ & Section~\ref{sec:setting}\\
+$\sigma_0$, $\rho_\tau$ & fixed working scale; check loss & Section~\ref{sec:setting}\\
+$\Pi(\cdot\mid y)$, $\Delta_n^2$ & posterior; loss, $\Delta_n^2(v)=n^{-1}\sum_i\min\{|v_i|,v_i^2\}$ & Section~\ref{sec:setting}\\
+$\Vs$, $\Vb$ & roughness of the truth, $n^{r-1}\|D\ts\|_1$; the bound on it & Section~\ref{sec:truth}\\
+$L$, $\fl$, $\fu$ & margin constants of Assumptions A and B & Section~\ref{sec:AB}\\
+$\Qs$ & check loss of the data at the truth, in units of $\sigma_0$ & Section~\ref{sec:T}\\
+$H$, $t=(t_n)$ & level and exceedance probabilities of \Tc & Section~\ref{sec:T}\\
+$G_n$, $\lambda$ & prior of the penalty; unit-scale penalty $\sigma_0\lambda_{\rm raw}$ & Section~\ref{sec:setting}\\
+$\elln$, $\kappa$, $p_n$ & rate-level penalty $\kappa n^{r-1/2}$; its constant; prior mass below it & Section~\ref{sec:setting}\\
+$\dn$ & $n^{1/(2r)}$; the headline rate is $\dn/n$ & Section~\ref{sec:setting}\\
+$\kappa'$, $B_1$, $n_1$ & constants of the window condition $\Lambda1$ & Section~\ref{sec:L01}\\
+$D_0$, $C_R$, $n_S$ & constants of the lower-tail condition at level $H$ & Section~\ref{sec:L3}\\
+$C_D$, $C_1$, $C_1'$ & the constants inside $D_0$ & Section~\ref{sec:L3}\\
+$\Nl(\R^n)$, $C_{ev}$ & evidence at penalty $\lambda$; constant of the evidence bound & Section~\ref{sec:why}\\
+$a_r$ & $2^{-(r+5)}/\log4$, the constant of T-11's result on uniformity & Section~\ref{sec:why}\\
+$M$, $C_I$, $n_I$ & radius constant, tail constant and onset of Theorem~1 & Section~\ref{sec:statement}\\
+$C_-$, $n_0$ & tail constant for the mass below $\elln$; onset of Theorem~2 & Section~\ref{sec:statement}\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Scope of this note}\label{sec:scope}
+
+Five limits apply to everything below. Each is stated again where it belongs.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item \textbf{A fixed scale only.} Theorem~2 is proved at a fixed working scale $\sigma_0$. It is not a statement about a learned $\sigma$ (Sections~\ref{sec:lik} and~\ref{sec:reading}).
+\item \textbf{A learned scale: a gap.} With $\sigma$ learned, no theorem covers the candidate priors P5 and P6 (two priors on the T21 list; Section~\ref{sec:forms} defines them). This is a \GAP. Felipe has accepted it as a gap of type~1, that is an accepted difference between theory and practice (OWNER\_RULES, rule E32). In that configuration P5 and P6 are covered by tests of the code, not by a theorem (Section~\ref{sec:reading}; Appendix~\ref{app:A3}).
+\item \textbf{Not uniform over A and B alone.} At $\tau=\frac12$, a prior that keeps some mass on penalties of constant order, as P5 and P6 do, cannot give a posterior that is consistent uniformly over the class defined by A and B (T-11, \tl{prop:C}(c)). That is why the class of Theorem~2 is A and B together with \Tc\ (Sections~\ref{sec:why} and~\ref{sec:reading}).
+\item \textbf{Sufficient, not necessary.} The lower-tail condition is a sufficient condition. It is not necessary (\PA, Proposition~R2.3; Section~\ref{sec:forms}).
+\item \textbf{No claim at practical $n$.} Theorem~2 is asymptotic. This note says nothing about the sample size from which its bounds hold (Section~\ref{sec:reading}).
+\end{enumerate}
+
+%======================================================================
+\section{Assumptions on the true quantile}\label{sec:truth}
+
+There is one assumption on the truth. It bounds its roughness.
+
+\cond{The class of truths (original coordinates).} Let
+\[
+\Vs=n^{r-1}\,\|D\ts\|_1=n^{k}\sum_{j=1}^{m}\bigl|(D\ts)_j\bigr| .
+\]
+The assumption is $\Vs\le\Vb$ for a fixed constant $\Vb<\infty$, for all $n$. We call it \emph{the TV bound}.
+
+\means
+\begin{itemize}[beginpenalty=10000,leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+\item \emph{$\Vs$ is a total variation.} It is the discrete total variation of the $k$th derivative of the true quantile curve. If $\ts_i=Q(i/n)$ for a function $Q$ on $[0,1]$ whose $k$th derivative has bounded variation, then $\Vs$ stays bounded as $n$ grows (the paper, Section~3.1). The factor $n^{k}$ is the usual scaling of differences of order $k+1$ on an equally spaced grid.
+\item \emph{An example for $k=2$.} A quadratic spline is allowed: a curve that is piecewise quadratic with finitely many knots and has a continuous first derivative. At a knot the second derivative jumps, and each jump adds to $\Vs$. More generally, a curve whose $k$th derivative has bounded variation $V$ has $\Vs\le C_rV$, with $C_r$ depending only on $r$ (T-11, \tl{prop:bv}).
+\item \emph{Polynomials are free.} If $\ts$ is a polynomial of degree at most $k$ on the grid, then $D\ts=0$ and $\Vs=0$. So the assumption does not bound the size of $\ts$. It bounds only its roughness at order $k$.
+\item \emph{No function is needed.} The class is every vector $\ts\in\R^n$ with $\Vs\le\Vb$.
+\item \emph{Uniformity.} Theorems~1 and~2 give one bound, with the same constants, for all truths in the class.
+\end{itemize}
+
+\noindent\emph{Conversion to unit-scale coordinates.} There the truth is $\ts/\sigma_0$, so the radius of the class is $\Vb/\sigma_0$.
+
+\noindent\emph{The order.} Both theorems need $k\ge1$, that is $r\ge2$. The default working order is $k=2$ (OWNER\_RULES, rule O16).
+
+\noindent\emph{Where the proof uses it.} The TV bound enters Theorem~2 in two places. First, through Theorem~1: its proof needs a smooth vector close to $\ts$ that the prior can reach cheaply. Second, through the constant $C_1'$ of the lower-tail condition (Section~\ref{sec:L3}), which contains the square of the unit-scale radius.
+
+\noindent\emph{On the simulation designs.} The paper's simulations use two signals, called VS and S (Appendix~\ref{app} defines them). The TV bound is \PROVED\ for both, at $k=2$ and for every $n$. One radius, $\Vb=8378$, serves all 66 design cells (Appendix~\ref{app:A1}).
+
+%======================================================================
+\section{Assumptions on the likelihood}\label{sec:lik}
+
+``Likelihood'' covers two different things here. One is the \emph{working likelihood} that the model uses. The other is the \emph{true law} of the data. The assumptions A, B and \Tc\ are about the true law.
+
+\subsection{The ALD is a working likelihood only}
+
+The model uses the asymmetric Laplace density of Section~\ref{sec:setting}. This is a working likelihood only. It is not the law of the data: \textbf{the data are never assumed to be ALD}. Three consequences follow.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+\item Every probability and every expectation in this note is under the true law of $y$, which is unknown.
+\item The true law can be anything that meets the assumptions below. A bounded noise law, for example, is never the ALD, whose support is the whole line.
+\item The scale $\sigma_0$ of the working likelihood is a number that we fix. It is not the scale of the noise. Nothing in the assumptions ties the size of the noise to $\sigma_0$.
+\end{itemize}
+\emph{Scope.} Theorem~2 is proved at a fixed $\sigma_0$ only. In unit-scale coordinates the working scale is $1$.
+
+\subsection{Assumptions A and B (local bounds near the quantile)}\label{sec:AB}
+
+\cond{Assumptions A and B (original coordinates).} There are fixed constants $L>0$, $\fl>0$ and $\fu<\infty$ such that, for all $n$, all $i$ and all $|z|\le L$,
+\[
+\fl\,|z|\ \le\ \bigl|F_i(\ts_i+z)-F_i(\ts_i)\bigr|\ \le\ \fu\,|z| .
+\]
+A is the lower bound and B is the upper bound. The constants $(L,\fl,\fu)$ are the \emph{margin constants}.
+
+\means Within distance $L$ of its $\tau$-quantile, each distribution function rises at least linearly (A) and at most linearly (B: no atom at the quantile). Both conditions are local. They say nothing about the tails, so heavy-tailed noise is allowed. They ask for no moment, no density, and no relation to the working likelihood.
+
+\noindent\emph{The A/B class} is the set of laws that satisfy A and B with the same $(L,\fl,\fu)$. ``Uniformly over A/B'' means one bound, with the same constants, for the whole class.
+
+\noindent\emph{Conversion to unit-scale coordinates.} There the margin constants are $(L/\sigma_0,\ \sigma_0\fl,\ \sigma_0\fu)$.
+
+\noindent\emph{Where the proof uses them.} A and B enter Theorem~2 through Theorem~1, and through the constant $C_1$ of the lower-tail condition (Section~\ref{sec:L3}).
+
+\subsection{Assumption \texorpdfstring{\Tc$(H,t)$}{(T)(H,t)}: an exceedance level for the check loss}\label{sec:T}
+
+Write
+\[
+\Qs=\frac1{\sigma_0}\sum_{i=1}^n\rho_\tau(y_i-\ts_i)\qquad\text{(original coordinates)}
+\]
+for the check loss of the data at the truth, in units of $\sigma_0$. In unit-scale coordinates it is $\Qs=\sum_i\rho_\tau(y_i-\ts_i)$. The average $\Qs/n$ is the \emph{realized average check loss at the truth}.
+
+\cond{Assumption \Tc$(H,t)$, at the fixed scale $\sigma_0$.} Let $H\in[0,\infty)$, and let $t=(t_n)_{n>r}$ be a sequence in $[0,\infty)$ with $t_n\to0$. A sequence of laws of $y$ satisfies \Tc$(H,t)$ at the fixed scale $\sigma_0$ if, for every $n>r$,
+\[
+\pr(\Qs>Hn)\ \le\ t_n ,\qquad\text{that is,}\qquad \pr\Bigl(\sum_{i=1}^n\rho_\tau(y_i-\ts_i)>H\,\sigma_0\,n\Bigr)\ \le\ t_n\quad\text{(original coordinates)} .
+\]
+
+\means
+\begin{itemize}[beginpenalty=10000,leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+\item \emph{$H$ is an exceedance level, not a mean.} $H$ is the level that the realized average check loss $\Qs/n$ exceeds with probability at most $t_n$. \Tc\ bounds an exceedance probability. It does \emph{not} bound the mean of $\Qs/n$.
+\item \emph{$t_n$ ranges over $[0,\infty)$.} It is a bound on a probability. A value $t_n\ge1$ imposes nothing at that index. So a sequence such as $C/\dn$ is admissible as it stands, even where it is above $1$.
+\item \emph{$H$ has no units, and it depends on $\sigma_0$.} $H$ is a property of the noise and of the chosen $\sigma_0$. For the same realized losses and the same exceedance probability, a $\sigma_0$ that is too small raises $H$, and a larger $\sigma_0$ lowers it.
+\item \emph{It is a real extra assumption.} \Tc\ is not implied by A and B, which are local. It does not ask the working likelihood to be correct.
+\item \emph{The class.} A/B $\cap$ \Tc$(H,t)$ is the set of laws that satisfy A and B with the fixed margin constants and \Tc$(H,t)$, with the same $H$ and the same sequence $t$ for the whole class.
+\item \emph{Only Theorem~2 uses it.} Theorem~1 does not need \Tc.
+\end{itemize}
+
+\noindent\emph{The rate-calibrated case.} If $t_n\le C_T/\dn$ for a constant $C_T$, the bound of Theorem~2 has the same form as the bound of Theorem~1 (Section~\ref{sec:statement}).
+
+\noindent\emph{Why \Tc\ is in the class.} Without it the theorem would have to hold uniformly over A/B. At $\tau=\frac12$ that is impossible for a prior that keeps mass on penalties of constant order, as the candidate priors P5 and P6 of Section~\ref{sec:forms} do (Section~\ref{sec:why}).
+
+\subsection{Two sufficient routes to \texorpdfstring{\Tc}{(T)}}\label{sec:routes}
+
+Both routes are from \PA, Lemma~4 (\tl{lem:T}); they are parts (a) and (c).
+
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt,topsep=3pt]
+\item \textbf{\Mc\ implies \Tc} (\tl{lem:T}(a)). \Mc\ is the condition on the noise in T-11's learned-scale corollary. T-11 calls it the moment condition, because a moment bound implies it. The condition itself is a bound on a tail probability. It is stated in the original coordinates: there are fixed $H_M,C_H<\infty$ with
+\[
+\pr\Bigl(\frac1n\sum_{i=1}^n\rho_\tau(y_i-\ts_i)>H_M\Bigr)\ \le\ C_H\,n^{-1/(2r)}\qquad\text{for every }n .
+\]
+If \Mc\ holds, then \Tc$(H,t)$ holds at every fixed $\sigma_0$, with $H=H_M/\sigma_0$ and $t_n=C_H/\dn$. The reason is one line: the two events are the same event. This is the rate-calibrated case. \Mc\ itself holds when $\sup_{i,n}\E|y_i-\ts_i|^{1+1/(2r)}<\infty$ (T-11, \tl{prop:moment}(a)).
+\item \textbf{Bounded errors} (\tl{lem:T}(c)). If $|y_i-\ts_i|\le U$ almost surely for all $i$ and $n$, then \Tc$(H,t)$ holds with $H=(1-\at)U/\sigma_0$ and $t_n=0$. The reason: $\rho_\tau(z)\le(1-\at)|z|$, so $\Qs\le Hn$ surely.
+\end{itemize}
+
+\noindent\emph{A third route in the same lemma}, used in Appendix~\ref{app:A2}. Part (b) is a moment form: if $\sup_{i,n}\E|y_i-\ts_i|^{p}\le H_0$ in the original coordinates, with $p=1+1/(2r)$, then \Tc$(H,t)$ holds with $H=1+J^{1/p}$ and $t_n=2J/\dn$, where $J=H_0/\sigma_0^{p}$.
+
+\noindent\emph{On the simulation designs.} The designs use Gaussian, mixed-normal and Beta noise. A, B and \Tc\ are \PROVED\ for all three, at every fixed $\sigma_0>0$. On the designs the levels $H$ for which \Tc\ can hold are exactly those above $h_\tau/\sigma_0$, where $h_\tau$ is the limit of the mean average check loss in the original coordinates (Appendix~\ref{app:A2}).
+
+%======================================================================
+\section{Assumptions on the prior of \texorpdfstring{$\lambda$}{lambda}}\label{sec:prior}
+
+$G_n$ is the prior law of the unit-scale penalty $\lambda$. There are three assumptions on it: $\Lambda0$, $\Lambda1$, and the lower-tail condition. The names $\Lambda0$, $\Lambda1$, $\LS(H)$ and $\LS^\infty$ are those of \PA, Definition~1 (\tl{def:Lambda}).
+
+\noindent\emph{How to read this section.} Sections~\ref{sec:L01} to~\ref{sec:classfree} state the conditions. Sections~\ref{sec:forms} and~\ref{sec:why} explain them. A reader who wants the theorem first can go to Section~\ref{sec:statement} after Section~\ref{sec:classfree} and come back.
+
+\subsection{\texorpdfstring{$\Lambda0$ and $\Lambda1$}{Lambda0 and Lambda1}}\label{sec:L01}
+
+\cond{$\Lambda0$ (a proper prior that does not use the data).} For every $n>r$, $G_n$ is a probability law on $(0,\infty)$ that does not depend on the data.
+
+\means $G_n$ may change with $n$ and $k$, but it never looks at $y$. The proof swaps integrals over $\lambda$ and over the data, and it uses Jensen's inequality under $G_n$. Both steps need a probability measure that is free of the data. Rescaling $y$ by a quantity computed from the data would make the prior depend on the data and break $\Lambda0$.
+
+\cond{$\Lambda1$ (the window).} There are fixed $\kappa'\ge\kappa$, $B_1\ge0$ and $n_1$ such that for every $n\ge n_1$
+\[
+G_n\bigl([\elln,\ \kappa'n^{r-1/2}]\bigr)\ \ge\ \exp(-B_1\dn).
+\]
+
+\means The prior must not ignore the penalties of the right order, $n^{r-1/2}$. The demand is weak: the mass of the window $[\elln,\kappa'n^{r-1/2}]$ may be as small as $e^{-B_1n^{1/(2r)}}$. This is the only place where the prior enters a \emph{lower} bound. The posterior is a ratio, and the proof bounds its denominator from below through the prior mass of this window. No claim is made that $\Lambda1$ is necessary.
+
+\subsection{The lower-tail condition, at level \texorpdfstring{$H$}{H} and in its strong form}\label{sec:L3}
+
+Recall that $p_n=G_n((0,\elln))$ is the prior mass below the rate-level penalty.
+
+\cond{For comparison: the support condition, $\LH$.} $p_n=0$ for every $n>r$. The prior puts no mass below $\elln$. This is the condition of Theorem~1.
+
+\cond{The lower-tail condition at level $H\in[0,\infty)$, $\LS(H)$.} There are $C_R<\infty$ and $n_S$ such that for every $n\ge n_S$
+\begin{equation}\label{eq:L3S}
+p_n\,\exp\bigl\{Hn+D_0\,\dn\bigr\}\ \le\ \frac{C_R}{\dn},\qquad D_0=B_1+4\,C_D\,C_1' .
+\end{equation}
+Here $\kappa'$ and $B_1$ are those of $\Lambda1$, and
+\[
+C_D=\tfrac54C_1+\tfrac32+C_{sb}\Bigl(1+\frac{\kappa'}{\kappa}\Bigr),\qquad C_1=\max\{\fu/2,\,1/L\},\qquad C_1'=(\kappa')^{-1/r}+C_{bv}\,\Vb^2\,(\kappa')^{2-1/r} .
+\]
+$C_{sb}$ and $C_{bv}$ depend only on $r$: $C_{sb}$ is the small-ball constant of the paper's fixed-$\lambda$ proof, and $C_{bv}$ is the constant of T-11's bias bound (Section~\ref{sec:used}). In these three formulas, $(L,\fl,\fu)$ and $\Vb$ stand for the unit-scale values of the constants of Sections~\ref{sec:truth} and~\ref{sec:AB}, that is $(L/\sigma_0,\ \sigma_0\fl,\ \sigma_0\fu)$ and $\Vb/\sigma_0$.
+
+\means
+\begin{itemize}[beginpenalty=10000,leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+\item \emph{The main term is $e^{Hn}$.} The condition asks that $p_n$ beat $e^{Hn}$. The other two terms are of lower order: $D_0\dn=o(n)$, and $1/\dn$ is the tail of the theorem.
+\item \emph{$H$ is the level of \Tc.} The same $H$ appears in the assumption on the noise and in the condition on the prior. The noise may reach the level $H$; the prior must pay for it.
+\item \emph{Where the constants come from.} $C_D$ is the constant of T-11's denominator lemma. $C_1'$ is the constant in the bound on the size of the target, from T-11's proof of Theorem~1. $B_1$ is the window constant. Section~\ref{sec:steps}, Step~5, shows how they add up to $D_0$.
+\item \emph{$D_0$ depends on the class and on $\sigma_0$.} It contains the margin constants $(L,\fu)$ and the radius $\Vb$, in their unit-scale values. So it also depends on $\sigma_0$.\footnote{This $D_0$ is not the constant that T-11 calls $D_0$ in its learned-scale theorem (\PA, Section~1).}
+\end{itemize}
+
+\cond{The lower-tail condition in its strong form, $\LS^\infty$.}
+\[
+\frac{-\log p_n}{n}\ \longrightarrow\ \infty ,\qquad\text{with the convention }-\log0=\infty .
+\]
+
+\means $p_n$ is smaller than $e^{-Hn}$ for every $H$, from some $n$ on. The strong form contains no constant of the noise and no constant of the class.
+
+\subsection{The class-free form}\label{sec:classfree}
+
+Condition \eqref{eq:L3S} contains $D_0$, which depends on the class. The next form avoids it.
+
+\begin{lem}[class-free form; \PA, Lemma~2(f), \tl{lem:forms}(f); \NEW]
+If
+\[
+\frac{-\log p_n-Hn}{\dn}\ \longrightarrow\ \infty ,\qquad\text{with }-\log0=\infty,
+\]
+then $\LS(H)$ holds with $C_R=1/e$.
+\end{lem}
+
+\noindent\emph{Meaning.} This form contains no constant of the class except $H$. It can be checked from the prior alone. Its hypothesis holds if $\liminf_n(-\log p_n)/n>H$, and in particular if $p_n\le e^{-(H+\eta)n}$ for some $\eta>0$ and all large $n$. The reason is short: $D_0$ is a fixed number, so the quotient eventually exceeds $D_0+1$, and then $p_ne^{Hn+D_0\dn}\le e^{-\dn}\le1/(e\,\dn)$.
+
+\subsection{How the forms relate}\label{sec:forms}
+
+\PA, Lemma~2 (\tl{lem:forms}) has six parts. All are elementary.
+
+\begin{lem}[the forms of the lower-tail condition; \PA, Lemma~2, \tl{lem:forms}]
+\mbox{}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=1pt,topsep=2pt]
+\item $\LH$ implies $\LS(H)$ for every $H$, with $C_R=0$.
+\item If $-\log p_n\ge Hn+(D_0+1)\dn$ for all large $n$, then $\LS(H)$ holds with $C_R=1/e$.
+\item If $\liminf_n(-\log p_n)/n>H$, in particular if $p_n\le e^{-(H+\eta)n}$ for some $\eta>0$ and all large $n$, then $\LS(H)$ holds with $C_R=1/e$.
+\item $\LS(H)$ implies $\liminf_n(-\log p_n)/n\ge H$.
+\item $\LS^\infty$ holds if and only if $\LS(H)$ holds for every $H<\infty$. Under $\LS^\infty$ one may take $C_R=1$ at every $H$, with $n_S=n_S(H)$.
+\item The class-free form of Section~\ref{sec:classfree}. The hypothesis of \textup{(c)} implies the hypothesis of \textup{(f)}.
+\end{enumerate}
+\end{lem}
+
+\noindent In one picture, for a fixed level $H$:
+\begin{align*}
+p_n\le e^{-(H+\eta)n}\ \text{for large }n
+&\ \Longrightarrow\ \liminf_n\frac{-\log p_n}{n}>H
+\ \overset{\textup{(f)}}{\Longrightarrow}\ \frac{-\log p_n-Hn}{\dn}\to\infty\\
+&\ \overset{\textup{(f)}}{\Longrightarrow}\ \LS(H)
+\ \overset{\textup{(d)}}{\Longrightarrow}\ \liminf_n\frac{-\log p_n}{n}\ge H .
+\end{align*}
+And across levels:
+\[
+\LH\ \overset{\textup{(a)}}{\Longrightarrow}\ \LS(H)\ \text{for every }H\ \overset{\textup{(e)}}{\Longleftrightarrow}\ \LS^\infty .
+\]
+So the support condition is the extreme case of the lower-tail condition. The strong form is the condition at every level at once. At one level $H$, the condition is nearly a statement about the exponent $\liminf_n(-\log p_n)/n$: above $H$ is enough, and at least $H$ is needed.
+
+\paragraph{The exponent of a prior, and the boundary case (\PA, Proposition~R2.2, \tl{prop:three}; \NEW).} Fix $\kappa$ and write $b(\kappa)=\liminf_n(-\log p_n)/n$ for the exponent of the mass below $\elln=\kappa n^{r-1/2}$. By parts (c) and (d), $\LS(H)$ holds if $H<b(\kappa)$ and fails if $H>b(\kappa)$, whatever the other constants. At $H=b(\kappa)$ the exponent decides nothing: \PA\ gives two priors with the same exponent $b$, one for which $\LS(b)$ holds and one for which it fails. So a prior with a finite exponent meets the lower-tail condition only at the levels below $b(\kappa)$, and its guarantee is conditional on the class of noise laws. A prior with the strong form has $b(\kappa)=\infty$.
+
+\paragraph{Three priors, as examples.} Appendix~\ref{app:A3} gives their formulas and the proofs. Write $a_n=n\log(en)$.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+\item \emph{P5} is a Gamma law with shape $a_n$ and mean $2\elln$. \emph{P6} is the ramp-Pareto law with knee $2\elln$: it rises steeply up to $2\elln$ and has a Pareto tail above. Both are candidate priors of T21, and both meet the strong form: $-\log p_n$ is of order $n\log n$ (\PA, Propositions~16 and~17).
+\item \emph{The linear-shape Gamma} is a Gamma law with shape $c_an$, for a fixed $c_a>0$, and mean $2\elln$. Its exponent is finite, so it meets the lower-tail condition at the levels below its exponent and at no level above. It is the example of a prior that meets the condition at level $H$ but not in its strong form.
+\end{itemize}
+
+\paragraph{Scope: sufficient, not necessary (\PA, Proposition~R2.3, \tl{prop:false}; \NEW).} The lower-tail condition is sufficient for Theorem~2. It is not claimed minimal, and it is not necessary.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+\item \emph{Not minimal.} The proof bounds a factor by one (Section~\ref{sec:steps}, Step~5). This leaves slack of order $\dn^{-r/2}$ in \eqref{eq:L3S}.
+\item \emph{Not necessary.} The claim ``if the headline rate holds uniformly over A/B, or over A/B $\cap$ \Tc$(H,t)$, then the mass $p_n$ below the prescribed $\elln=\kappa n^{r-1/2}$ decays at some rate'' is \FALSE. The prior $G_n=\frac12\delta_{\elln/2}+\frac12\delta_{\elln}$ has $p_n=\frac12$ for every $n$, and it attains the headline rate uniformly over A/B. (Here $\delta_a$ is the point mass at $a$. Theorem~1 applies with $\kappa/2$ in place of $\kappa$.) A second example has mass near every small penalty, $p_n\to\frac12$, and attains the headline rate on A/B $\cap$ \Tc$(H,t)$ for every $H$.
+\item \emph{What this means.} What matters is the mass below the rate-level penalty that the \emph{analysis} uses, here $(\kappa/2)n^{r-1/2}$. It is not the mass below a level prescribed in advance.
+\end{itemize}
+
+\subsection{Why small penalties must carry little prior mass}\label{sec:why}
+
+\paragraph{The evidence.} Write $Z_i=y_i-\ts_i$ for the noise at the target level, and $\delta=\theta-\ts$ for the error of a trend. Let
+\[
+\Lh(\delta)=\sum_{i=1}^n\bigl\{\rho_\tau(Z_i-\delta_i)-\rho_\tau(Z_i)\bigr\}
+\]
+be the excess check loss of $\theta$ over the truth. For a penalty $\lambda$, let $\nul$ be the prior of $\theta$ at that penalty: flat on the polynomial part, and independent Laplace on the coordinates of $D\theta$. For a set $B\subset\R^n$ put
+\[
+\Nl(B)=\int_Be^{-\Lh(\theta-\ts)}\,d\nul(\theta).
+\]
+$\Nl(\R^n)$ is the \emph{evidence} of the data at penalty $\lambda$, relative to the truth: it is the likelihood ratio between $\theta$ and $\ts$, averaged over the prior at that penalty. The posterior is a mixture over $\lambda$ (T-11, \tl{eq:mix}; \EXI):
+\begin{equation}\label{eq:mix}
+\Pi(B\mid y)=\frac{\int G_n(d\lambda)\,\Nl(B)}{\int G_n(d\lambda)\,\Nl(\R^n)},
+\end{equation}
+and the posterior of $\lambda$ is proportional to $G_n(d\lambda)\,\Nl(\R^n)$. So a penalty with a large evidence gains posterior mass.
+
+\paragraph{The evidence can be inflated.} At a small penalty the prior lets $\theta$ follow the data, and the working likelihood rewards that. The reward is bounded as follows.
+
+\begin{lem}[evidence envelope; \PA, Lemma~5, \tl{lem:ev}; \NEW]
+In unit-scale coordinates, for every data vector $y\in\R^n$ and every $\lambda>0$,
+\[
+0<\Nl(\R^n)\ \le\ C_{ev}\,e^{\Qs},\qquad C_{ev}=r!\,V_r\,\at^{-r},
+\]
+where $V_r$ is the volume of the unit ball of $\R^r$. There is no exceptional event, and no assumption on the law of $y$.
+\end{lem}
+
+\noindent\emph{Reading.} $e^{\Qs}$ is the most that a trend can gain over the truth: a trend that fits the data exactly has excess loss $-\Qs$. Because the ALD is not the law of the data, nothing ties $\Qs$ to the working scale; A and B are local and do not control it. So the evidence at a small penalty can be inflated by a factor of up to $C_{ev}e^{\Qs}$. When the realized average check loss $\Qs/n$ equals $H$, this factor is $C_{ev}e^{Hn}$.
+
+\noindent\emph{The inflation does occur} (\PA, Remark~6, \tl{rem:sharp}). The bound drops the whole likelihood, so it is crude. But it is of the right order for small penalties of constant order. At the median, at unit scale and with zero truth, a window $[c,2c]$ of small constants collects evidence at least $e^{(1-2^{r+2}c)\Qs-Cn}$ times its prior mass, for every data vector; $C$ depends only on $c$ and $r$. For penalties just below $\elln$, how sharp the bound is remains \OPEN.
+
+\paragraph{What goes wrong when small penalties keep prior mass (T-11 \tl{prop:C}; \EXI).} All three parts are at $\tau=\frac12$, at a fixed unit scale and with zero truth. In each, ``$G_n([c,2c])\ge e^{-o(n)}$'' means that the prior mass of the window is not exponentially small: $-\log G_n([c,2c])/n\to0$.
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt,topsep=3pt]
+\item \emph{Part (a): uniform noise.} Let the errors be independent and uniform on $[-B_U,B_U]$ with $B_U=8(r+2)$; A and B hold. Take any prior with $\Lambda0$ and $G_n([\lambda_1,2\lambda_1])\ge e^{-o(n)}$, where $\lambda_1=2^{-r}/B_U$. Then there is $c'>0$ with
+\[
+\pr\Bigl(\Pi\bigl(\De\le\tfrac14\bigm|y\bigr)\le e^{-c'n}\Bigr)\ \longrightarrow\ 1 .
+\]
+The posterior gives almost no mass to a fixed ball around the truth: it is inconsistent.
+\item \emph{Part (b): every constant window.} For every constant $c>0$ there is one bounded noise law, satisfying A and B with margin constants $(1,\frac14,\frac14)$, on which \emph{every} prior with $\Lambda0$ and $G_n([c,2c])\ge e^{-o(n)}$ gives an inconsistent posterior:
+$\pr\bigl(\Pi(\De\le\frac14\mid y)\le e^{-n/2}\bigr)\to1$. The usual priors with no restriction near zero are of this kind: a fixed Gamma law, a rescaled Gamma law, a beta-prime law, a half-Cauchy law.
+\item \emph{Part (c): uniformity over the class.} If a posterior is consistent uniformly over the A/B class with margin constants $(1,\frac14,\frac14)$, then
+\[
+G_n\bigl((0,\,a_r\log n]\bigr)=0\quad\text{for all large }n,\qquad a_r=\frac{2^{-(r+5)}}{\log4} .
+\]
+In words: under A and B alone, any prior mass at or below $a_r\log n$, however small, breaks uniform consistency. In this part the noise law changes with $n$: the smaller the prior mass, the larger the errors.
+\end{itemize}
+
+\paragraph{How the two conditions answer this.}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+\item \emph{The support condition} removes the dangerous penalties. Then A and B are enough. This is Theorem~1.
+\item \emph{The lower-tail condition} leaves mass $p_n$ below $\elln$, and $p_n$ must beat the inflation. The evidence of all penalties below $\elln$ together is at most $p_n\,C_{ev}\,e^{\Qs}$. \Tc\ says that $\Qs\le Hn$ outside an event of probability at most $t_n$. $\LS(H)$ then pays the factor $e^{Hn}$. This is Theorem~2.
+\item \emph{In the strong form}, $p_n$ beats $e^{Hn}$ for every $H$, so the prior contains no constant that refers to the noise.
+\end{itemize}
+
+\paragraph{Scope: why the class is A/B $\cap$ \Tc.} Theorem~2 is meant for priors with $p_n>0$. Those of interest, such as P5 and P6, have mass near every small penalty, so $G_n((0,a_r\log n])>0$ for every $n$. By part (c), at $\tau=\frac12$ the posterior of such a prior is \emph{not} consistent uniformly over the A/B class with margin constants $(1,\frac14,\frac14)$. So Theorem~2 cannot be stated over A/B alone. It is stated over A/B $\cap$ \Tc$(H,t)$. There is no conflict with part (c): its noise laws are bounded, but their bounds grow as the prior mass shrinks, so under the strong form they leave every class \Tc$(H,t)$ (\PA, Section~6).
+
+\paragraph{How close the two sides are (\PA, Proposition~11, \tl{prop:N}; \NEW; median only).} Theorem~2 asks that the mass below $\elln$ beat $e^{Hn}$. For prior mass on a window $[c,2c]$ of small constants, this exponent cannot be relaxed to a fixed fraction of $H$, once $H$ is large: \PA\ gives a bounded noise law on which a prior with that much mass on such a window is inconsistent. The statement, with its constants, is in \PA, Section~7.
+
+\paragraph{What is not claimed.} This note does not claim any of the following.
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=3pt]
+\item That \Tc\ itself is necessary, or that $\Lambda1$ is necessary.
+\item Anything about necessity at $\tau\ne\frac12$. T-11's result and \PA, Proposition~11 are at the median only.
+\item Anything about prior mass at orders between $\log n$ and $n^{r-1/2}$. Nothing is proved there; it is the open item O5 of \PA.
+\end{itemize}
+
+%======================================================================
+\section{Formal statement of Theorem 2}\label{sec:statement}
+
+The presentation follows the brief, v1.2. All hypotheses come first. The statement at level $H$ is the headline. The strong form follows. Nothing in the statement, the constants or the proof of \PA\ is changed.
+
+\noindent\emph{Symbols recalled.} $r=k+1$; $\at=\min(\tau,1-\tau)$; $\dn=n^{1/(2r)}$; $\elln=\kappa n^{r-1/2}$ is the rate-level penalty and $p_n$ the prior mass below it; $\Delta_n^2(v)=n^{-1}\sum_{i}\min\{|v_i|,v_i^2\}$ is the loss; $\Qs$ is the check loss of the data at the truth, in units of $\sigma_0$.
+
+\noindent\emph{Coordinates.} Both theorems are in unit-scale coordinates. In them, $(L,\fl,\fu)$ and $\Vb$ stand for the unit-scale values of the constants of Sections~\ref{sec:truth} and~\ref{sec:AB}, that is $(L/\sigma_0,\ \sigma_0\fl,\ \sigma_0\fu)$ and $\Vb/\sigma_0$. So every constant of the theorems depends on $\sigma_0$.
+
+\subsection{Theorem 1, for reference}
+
+Theorem~2 uses the constants of Theorem~1, so we state it first.\footnote{$C_I$, the tail constant of Theorem~1, is not the constant that T-11 calls $C_I$ in its interpolation inequality (\PA, Section~1).}
+
+\begin{thmone}[support condition; \EXI, T-11 \tl{cor:A1}(a)]
+Fix $\tau$, $k\ge1$, the margin constants $(L,\fl,\fu)$, $\Vb$, $\sigma_0$ and $\kappa>0$, and work in the unit-scale coordinates. Let $G_n$ satisfy $\Lambda0$, $\LH$ and $\Lambda1$ with constants $(\kappa',B_1,n_1)$. Then there are $M$, $C_I$ and $n_I$ such that for every $n\ge n_I$, every law of the data that satisfies A and B, and every truth with $\Vs\le\Vb$,
+\[
+\E\,\Pi\bigl(\De>M\,n^{-1+1/(2r)}\bigm|y\bigr)\ \le\ C_I\,n^{-1/(2r)} .
+\]
+$M$ and $C_I$ depend only on $(k,L,\fl,\fu,\Vb,\kappa,\kappa',B_1)$ in the unit-scale coordinates; $n_I$ may also depend on $n_1$.
+\end{thmone}
+
+\noindent\emph{Reading.} $\Pi(\De>Mn^{-1+1/(2r)}\mid y)$ is the posterior mass farther than the headline rate from the truth. It is a random number, because it depends on the data. The theorem bounds its expectation under the true law. No moment or tail condition on the noise is used.
+
+\subsection{Theorem 2}\label{sec:thm2}
+
+\begin{thmtwo}[lower-tail condition; \NEW; \PA, Theorem~II, \tl{thm:II}]
+Fix $\tau$, $k\ge1$, the margin constants $(L,\fl,\fu)$, $\Vb$, $\sigma_0$, $\kappa>0$, a level $H\in[0,\infty)$ and a sequence $t=(t_n)_{n>r}$ in $[0,\infty)$ with $t_n\to0$, and work in the unit-scale coordinates. Assume:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
+\item \textup{(data)} the law of the data satisfies A and B with these margin constants and \Tc$(H,t)$, and the truth has $\Vs\le\Vb$;
+\item \textup{(prior)} $G_n$ satisfies $\Lambda0$, $\Lambda1$ with constants $(\kappa',B_1,n_1)$, and $\LS(H)$ with constants $(C_R,n_S)$ at the same $\kappa$, $\kappa'$, $B_1$.
+\end{itemize}
+Let $M$ and $C_I$ be the constants of Theorem~1 for $(\kappa,\kappa',B_1)$, and let
+\[
+C_-=\tfrac5{16}\,(\kappa')^{1/r}+\frac{r!}{\at^{\,r}}\,C_R .
+\]
+
+\textbf{At level $H$.} There is $n_0$ such that for every $n\ge n_0$, uniformly over the class A/B $\cap$ \Tc$(H,t)$ and over $\Vs\le\Vb$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt,topsep=2pt]
+\item penalties below $\elln$ vanish:
+$\displaystyle\E\,\Pi(\lambda<\elln\mid y)\ \le\ C_-\,n^{-1/(2r)}+t_n$;
+\item contraction at the headline rate:
+$\displaystyle\E\,\Pi\bigl(\De>M\,n^{-1+1/(2r)}\bigm|y\bigr)\ \le\ (C_I+C_-)\,n^{-1/(2r)}+t_n$.
+\end{enumerate}
+Both right sides tend to zero. If $t_n\le C_T\,n^{-1/(2r)}$ for a constant $C_T<\infty$, the right side of \textup{(b)} is at most $(C_I+C_-+C_T)\,n^{-1/(2r)}$, the form of Theorem~1.
+
+\textbf{Its strong form.} If $G_n$ satisfies $\Lambda0$, $\Lambda1$ and $\LS^\infty$, then \textup{(a)} and \textup{(b)} hold for every $H\in[0,\infty)$ and every such sequence $t$, with $C_R=1$, the same $M$, $C_I$ and $C_-$ for all $H$, and an onset $n_0=n_0(H)$. The strong form is not uniform over $H$. At $\tau=\frac12$, for priors with $G_n((0,a_r\log n])>0$ infinitely often, where $a_r=2^{-(r+5)}/\log4$ as in Section~\ref{sec:why}, it cannot be: such a posterior is not consistent uniformly over the A/B class with margin constants $(1,\frac14,\frac14)$.
+
+\textbf{Constants and onset.} $M$ and $C_I$ do not depend on $H$, on $t$ or on $p_n$. $C_-$ depends on the prior only through $\kappa'$ and $C_R$. The onset $n_0$ depends on the prior only through $(\kappa,\kappa',B_1,n_1,n_S)$, and on $H$ only through $n_S$. A bound that is uniform over a family of priors therefore needs common constants $(\kappa,\kappa',B_1,C_R)$ and common onsets $(n_1,n_S)$. Under $\LH$ the statement is Theorem~1: then $\Pi(\lambda<\elln\mid y)=0$, and neither \Tc\ nor the term $t_n$ is needed.
+\end{thmtwo}
+
+\noindent\emph{Label.} \NEW, \PROVED, council-checked: all seven steps of the proof were checked. It is Theorem~II of \PA, with its form~(i) as the statement at level $H$ and its form~(ii) as the strong form.
+
+\subsection{Remark 1: the bound that holds law by law}
+
+\begin{remone}[the bound without \Tc]
+Drop \Tc\ and keep the other hypotheses of Theorem~2. Then for every $n\ge n_0$, every law of the data that satisfies A and B, and every truth with $\Vs\le\Vb$,
+\begin{align*}
+\E\,\Pi(\lambda<\elln\mid y)\ &\le\ C_-\,n^{-1/(2r)}+\pr(\Qs>Hn),\\
+\E\,\Pi\bigl(\De>M\,n^{-1+1/(2r)}\bigm|y\bigr)\ &\le\ (C_I+C_-)\,n^{-1/(2r)}+\pr(\Qs>Hn).
+\end{align*}
+\end{remone}
+
+\noindent This is what the proof gives, one law at a time. By itself it is an upper bound, not a contraction statement: the term $\pr(\Qs>Hn)$ decides whether the right side vanishes. Theorem~2 is this bound on the class where \Tc\ makes that term at most $t_n$.
+
+\subsection{Reading and scope}\label{sec:reading}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt,topsep=3pt]
+\item \textbf{What (a) and (b) say.} (a): on average over the data, the posterior gives vanishing probability to the penalties below $\elln$. (b): on average over the data, the posterior of the trend puts vanishing mass farther than $M$ times the headline rate from the truth. The radius constant $M$ is the one of Theorem~1. The tail is larger than in Theorem~1 by $C_-\,n^{-1/(2r)}+t_n$.
+\item \textbf{The level $H$ links the noise and the prior.} The same $H$ is in \Tc$(H,t)$ and in $\LS(H)$. For a prior with the strong form, any level will do, so the noise only needs \Tc\ at \emph{some} level.
+\item \textbf{Scope: a fixed scale.} The theorem is at a fixed $\sigma_0$. Every constant is a constant of the unit-scale problem, so it depends on $\sigma_0$.
+\item \textbf{Scope: a learned scale is a gap.} With $\sigma$ learned, no theorem covers a prior that meets only the lower-tail condition. This is a \GAP, and Appendix~\ref{app:A3} states it again. The learned-scale result, T-11 \tl{cor:A1L}, needs the support condition; for the lower-tail condition the learned-scale question is \OPEN\ (\PA, Section~9). For the candidates P5 and P6, Felipe ruled that they may learn $\sigma$ in the product, and that this is a gap of type~1, an accepted difference between theory and practice (OWNER\_RULES, rule E32). So with $\sigma$ learned, P5 and P6 are covered by tests, not by a theorem. The tests are exactness tests of the sampler in that configuration. Such a test checks that the code samples the stated posterior. It is not a proof, and it says nothing about a rate.
+\item \textbf{Scope: uniform over A/B $\cap$ \Tc$(H,t)$, not over A/B.} See Section~\ref{sec:why}. In the strong form the theorem holds on each class \Tc$(H,t)$, with an onset that depends on $H$; it is not uniform over all $H$ together.
+\item \textbf{Scope: sufficient, not necessary.} See Section~\ref{sec:forms}.
+\item \textbf{Scope: no claim at practical $n$.} The theorem is asymptotic. The onset $n_0$ is not computed here, and this note makes no claim about the sample size from which the bounds hold. Two facts from \PA\ show why. The onset $n_0$ is at least $n_I$, the onset of Theorem~1; with the constants of the proof, $n_I$ is far above practical sample sizes at $\kappa=10^{-4}$. And in the strong form, $n_0(H)$ grows with $H$.
+\item \textbf{The simulation designs and the candidate priors.} At a fixed $\sigma_0$, every hypothesis of Theorem~2 is \PROVED\ for the designs and for the priors P5 and P6 (Appendix~\ref{app}). That says nothing about the sample size from which a conclusion applies.
+\end{itemize}
+
+%======================================================================
+\section{Big-picture sketch of the proof}\label{sec:sketch}
+
+This section lists every result and every step that the proof of Theorem~2 uses. Each comes with a line on what it does and where it is used. The proof is \PA, Section~5.3; its steps are numbered 0 to 6 there.
+
+\subsection{The idea}
+
+The posterior is a mixture over the penalty $\lambda$ (equation \eqref{eq:mix}). Cut the penalties at $\elln$.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+\item \emph{Penalties above $\elln$.} Condition the prior on $\lambda\ge\elln$. The conditioned prior satisfies the support condition, so Theorem~1 applies to it.
+\item \emph{Penalties below $\elln$.} Show that they carry little posterior mass. Their posterior mass is a ratio. Its numerator is their evidence, at most $p_n\,C_{ev}\,e^{\Qs}$. Its denominator is the total evidence, at least the prior mass of the window times $e^{-C\dn}$. On the event $\{\Qs\le Hn\}$ the ratio is at most a constant times $p_n\,e^{Hn+D_0\dn}$, which $\LS(H)$ makes small.
+\item \emph{Together.} The posterior mass of any set is at most its mass under the conditioned prior, plus the posterior mass of the penalties below $\elln$.
+\end{itemize}
+
+\subsection{Why only the numerator needs a condition below \texorpdfstring{$\elln$}{ln}}\label{sec:ledger}
+
+T-11 proves Theorem~1 from one lower bound, for the denominator, and several upper bounds, for parts of the numerator. Table~\ref{tab:ledger} lists what each step needs from the prior. It is a short form of the ledger of \PA\ (Table~1 there, \tl{tab:ledger}).
+
+\begin{table}[!ht]
+\centering
+\caption{What each step of T-11's proof needs from the prior $G_n$ (after \PA, \tl{tab:ledger}).}\label{tab:ledger}
+\smallskip
+{\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{2.2cm}@{}}\toprule
+Step (T-11 label) & What it gives & What it needs from $G_n$ & Penalties covered\\\midrule
+Mixture, \tl{eq:mix} & The posterior is the $G_n$-mixture of the $\Nl$ & $\Lambda0$ & all $\lambda>0$\\\addlinespace[3pt]
+Denominator, \tl{lem:den} (with \tl{lem:jc}) & A lower bound on the total evidence, on an event $\Omega_E$ & $\Lambda0$, and the mass of the window, which is $\Lambda1$. No condition below $\elln$ & the window\\\addlinespace[3pt]
+Localization, \tl{lem:local}(b) & For every $\lambda\ge\elln$, the evidence outside a set $K_n$ is exponentially small & Nothing for one $\lambda$. But the bound exists only for $\lambda\ge\elln$. To integrate it over $G_n$, T-11 needs $p_n=0$: \emph{this is where the support condition is used} & $\lambda\ge\elln$\\\addlinespace[3pt]
+Shells, \tl{lem:shell}(b) & The evidence of shells around the truth, inside $K_n$ & $\Lambda0$ only & $\lambda\ge\elln$ at this target\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent In Table~\ref{tab:ledger}, $K_n$ is the \emph{localization set}: a set of errors $\delta=\theta-\ts$ on which $\max_i|\delta_i|$ tends to zero. A and B are local, so they can be used only after the posterior is confined to $K_n$. The table is read as follows.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item The prior enters a lower bound in one place, through the mass of one window ($\Lambda1$).
+\item A restriction below $\elln$ is needed for the \emph{numerator} only. Below $\elln$ there is no localization bound, so the bounds that need small errors are not available. The denominator lemma is already stated without such a restriction.
+\item Theorem~2 keeps every step for $\lambda\ge\elln$. It replaces the missing numerator bound for $\lambda<\elln$ by the crude bound $\Nl(\R^n)\le C_{ev}e^{\Qs}$. The price is the factor $e^{Hn}$, which the prior pays with $p_n$.
+\end{enumerate}
+T-11's proof has two more steps, for penalties between $\elln$ and the target. At the target used here they are empty and are not used.
+
+\subsection{The results that the proof uses}\label{sec:used}
+
+\paragraph{From T-11, used as stated (\EXI).} \PA\ read each of them in the T-11 text, as fixed at the commit named on page~1, and cites it by its label.
+
+\cond{The mixture formula (T-11 \tl{eq:mix}).} It is equation \eqref{eq:mix} above. \does It writes the posterior as an average over $\lambda$ of fixed-penalty pieces. \used Steps~0 and~1.
+
+\cond{Theorem~1 (T-11 \tl{cor:A1}(a)).} It is stated in Section~\ref{sec:statement}. \does It gives the headline rate for a prior with no mass below $\elln$. \used Step~2, applied to the conditioned prior.
+
+\cond{The denominator lemma (T-11 \tl{lem:den}).} A and B are in force; they give the constant $C_1$. Let $\Lambda0$ hold. Take a comparison penalty $\lambda^*>0$ and $q\ge1$, and let
+\[
+e_o^2=(\lambda^*)^{-1/r}+\min_{g\in\R^n}\Bigl\{\frac1n\|\ts-g\|_2^2+\frac{(\lambda^*)^2}n\|Dg\|_2^2\Bigr\},\qquad x=4n\,e_o^2,
+\]
+with $n\,e_o^2\ge1$. Let $W=[\lambda^*/q,\lambda^*]$ and $W'=W\cap[\elln,\infty)$. Then there is $n_D(\kappa,r)$ such that for $n\ge n_D$ there is an event $\Omega_E$ with $\pr(\Omega_E^c)\le5/(4x)$ on which
+\[
+\int G_n(d\lambda)\,\Nl(\R^n)\ \ge\ G_n(W')\,V_r\Bigl(\frac{\sqrt x}2\Bigr)^{r}e^{-C_Dx},\qquad C_D=\tfrac54C_1+\tfrac32+C_{sb}(1+q).
+\]
+\does It bounds the total evidence from below by the prior mass of the window $W'$, at a cost $e^{-C_Dx}$. The number $x$ is the size of the target; here it is of order $\dn$. \used Step~3. The lemma assumes $\Lambda0$ only. That it needs no condition below $\elln$ is the key check of Step~3.
+
+\cond{Evidence from prior mass (T-11 \tl{lem:jc}).} If a fixed set of trends near the truth has prior mass at least $v_0$ at every penalty of a set $W'$, then, off an event whose probability is explicit, the total evidence is at least $G_n(W')\,v_0$ times an explicit factor. The proof is Jensen's inequality under a probability measure that is free of the data, then Chebyshev's inequality. \does It turns prior mass into evidence. \used Inside the proof of the denominator lemma; Step~3 retraces it.
+
+\cond{The bias bound (T-11 \tl{lem:bias}(b)).} T-11 writes $b_n^2(\ts;\lambda)$ for the minimum in the definition of $e_o^2$, the \emph{bias functional}. If $n\ge2r+2$ and $r^r\le\lambda\le(n/2)^r$, then
+\[
+b_n^2(\ts;\lambda)\ \le\ C_{bv}\,(\Vs)^2\,\lambda^{2-1/r}\,n^{-(2r-1)} .
+\]
+\does It bounds the size of the target from above: at $\lambda^*=\kappa'n^{r-1/2}$ it gives $n\,e_o^2\le C_1'\,\dn$. This is where the TV bound enters. \used Step~3, and T-11's own proof of Theorem~1.
+
+\paragraph{New in \PA\ (\NEW).} Each item is \PROVED\ and council-checked there.
+
+\cond{The evidence envelope (\PA, Lemma~5, \tl{lem:ev}).} Stated in Section~\ref{sec:why}: $0<\Nl(\R^n)\le C_{ev}e^{\Qs}$ for every $y$ and every $\lambda>0$. Its proof rests on an elementary fact that T-11 uses to show that the posterior is proper; its use as a bound on the evidence at every penalty is new. \does It bounds the evidence of any penalty, with no event and no assumption on the noise. \used Step~0 (the integrals are finite and positive) and Step~4 (the numerator below $\elln$).
+
+\cond{The forms of the lower-tail condition (\PA, Lemma~2, \tl{lem:forms}).} Stated in Section~\ref{sec:forms}. \does It links the condition at level $H$, its sufficient forms and the strong form. \used Part (e) gives the strong form of the theorem from the statement at level $H$ (Step~6). Parts (b), (c) and (f) are ways to check the hypothesis. Part (a) gives the last sentence of the theorem.
+
+\cond{The definition of \Tc\ and its routes (\PA, Definition~3 and Lemma~4, \tl{def:T}, \tl{lem:T}).} Stated in Sections~\ref{sec:T} and~\ref{sec:routes}. \does The definition turns the term $\pr(\Qs>Hn)$ into $t_n$. \used Step~5, where that term first appears. (\PA\ applies the definition at the very end of its proof; the result is the same.) The routes of Lemma~4 are ways to check the hypothesis; the proof does not use them.
+
+\cond{Steps 0 to 6.} They are the proof itself, and they follow.
+
+\subsection{The steps}\label{sec:steps}
+
+\paragraph{Step 0: the objects.} Let $n\ge n_1$, so that the prior gives positive mass to $[\elln,\infty)$, by $\Lambda1$. Split the total evidence at $\elln$:
+\[
+D^+=\int_{[\elln,\infty)}G_n(d\lambda)\,\Nl(\R^n),\qquad D^-=\int_{(0,\elln)}G_n(d\lambda)\,\Nl(\R^n) .
+\]
+Both are finite and $D^+>0$, by the evidence envelope. By \eqref{eq:mix}, the posterior probability of the penalties below $\elln$ is
+\[
+\pi_n^-(y):=\Pi(\lambda<\elln\mid y)=\frac{D^-}{D^++D^-} .
+\]
+Let $G_n^+=G_n(\,\cdot\cap[\elln,\infty))/(1-p_n)$ be the prior conditioned on $\lambda\ge\elln$, and let $\Pi^+(\cdot\mid y)$ be the posterior with $G_n^+$ in place of $G_n$. For a set $B$ of trends, $\Pi^+(B\mid y)=A^+/D^+$ with $A^+=\int_{[\elln,\infty)}G_n(d\lambda)\,\Nl(B)$; the factor $1-p_n$ cancels.
+
+\noindent\does It names the two halves of the evidence and the conditioned prior. \emph{Uses:} the mixture formula, $\Lambda1$, the evidence envelope. \used Every later step.
+
+\paragraph{Step 1: the split.} Let $A^-=\int_{(0,\elln)}G_n(d\lambda)\,\Nl(B)$, so $0\le A^-\le D^-$. For every data vector and every set $B$ of trends,
+\begin{equation}\label{eq:split}
+\Pi(B\mid y)=\frac{A^++A^-}{D^++D^-}=\frac{D^+}{D^++D^-}\cdot\frac{A^+}{D^+}+\frac{A^-}{D^++D^-}\ \le\ \Pi^+(B\mid y)+\pi_n^-(y) .
+\end{equation}
+
+\noindent\does It bounds the posterior mass of any set by its mass under the conditioned prior, plus the posterior mass of the penalties below $\elln$. It is algebra; it holds for every data vector. \emph{Uses:} Step~0. \used Step~6.
+
+\paragraph{Step 2: Theorem 1 for the conditioned prior.} $G_n^+$ is a probability law that does not depend on the data, so it satisfies $\Lambda0$. It puts no mass below $\elln$, so it satisfies the support condition. And $G_n^+([\elln,\kappa'n^{r-1/2}])=G_n([\elln,\kappa'n^{r-1/2}])/(1-p_n)\ge e^{-B_1\dn}$ for $n\ge n_1$, so it satisfies $\Lambda1$ with the same $(\kappa',B_1,n_1)$. Theorem~1 applies to $G_n^+$: for $n\ge n_I$, every law satisfying A and B and every truth with $\Vs\le\Vb$,
+\begin{equation}\label{eq:plus}
+\E\,\Pi^+\bigl(\De>M\,n^{-1+1/(2r)}\bigm|y\bigr)\ \le\ C_I\,n^{-1/(2r)} .
+\end{equation}
+$M$, $C_I$ and $n_I$ depend on the prior only through $(\kappa,\kappa',B_1,n_1)$, so not on $p_n$.
+
+\noindent\does It handles the penalties above $\elln$. This is where the whole of Theorem~1 enters, and it is the only place where the rate is proved. \emph{Uses:} Theorem~1, $\Lambda0$, $\Lambda1$, Step~0. \used Step~6.
+
+\paragraph{Step 3: the denominator.} Take the comparison penalty $\lambda^*=\kappa'n^{r-1/2}$ and $q=\kappa'/\kappa$, as T-11 does for Theorem~1. The window of the denominator lemma is then $W=[\lambda^*/q,\lambda^*]=[\elln,\kappa'n^{r-1/2}]$, the window of $\Lambda1$, and $W'=W$. Two facts are needed.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+\item \emph{The size of the target.} By the definition of $e_o^2$ for the lower bound, and by the bias bound for the upper bound,
+\begin{equation}\label{eq:x}
+(\kappa')^{-1/r}\,\dn\ \le\ n\,e_o^2\ \le\ C_1'\,\dn,\qquad\text{so}\qquad 4\,(\kappa')^{-1/r}\,\dn\ \le\ x\ \le\ 4\,C_1'\,\dn .
+\end{equation}
+The bias bound needs $n\ge2r+2$ and $r^r\le\kappa'n^{r-1/2}\le(n/2)^r$, which hold for large $n$. The left inequality gives $n\,e_o^2\ge1$, that is $x\ge4$, once $n\ge(\kappa')^2$.
+\item \emph{The evidence bound.} By the denominator lemma, for $n\ge n_D$, on the event $\Omega_E$ with $\pr(\Omega_E^c)\le5/(4x)$,
+\begin{equation}\label{eq:den}
+D^++D^-\ \ge\ G_n(W)\,V_r\Bigl(\frac{\sqrt x}2\Bigr)^{r}e^{-C_Dx} .
+\end{equation}
+\end{itemize}
+\emph{The check.} The prior here has mass below $\elln$. Is the denominator lemma still valid? Yes. \PA\ traces T-11's proof of it. That proof uses $\lambda\ge\elln$ only for the penalties $\lambda$ inside the window. It then bounds the total evidence from below by its part on the window; the integrand is nonnegative, and Jensen's inequality is applied to a probability measure that lives on the window. Mass of $G_n$ outside the window, below $\elln$ included, enters neither step.
+
+\noindent\does It bounds the total evidence from below through the window. \emph{Uses:} the denominator lemma (with the lemma on evidence from prior mass inside it), the bias bound, the window of $\Lambda1$. \used Step~5.
+
+\paragraph{Step 4: the numerator below $\elln$.} By the evidence envelope, for every data vector,
+\begin{equation}\label{eq:num}
+D^-\ \le\ p_n\,C_{ev}\,e^{\Qs}=p_n\,r!\,V_r\,\at^{-r}\,e^{\Qs} .
+\end{equation}
+
+\noindent\does It bounds the evidence of all penalties below $\elln$ together by their prior mass times the largest possible inflation. \emph{Uses:} the evidence envelope. \used Step~5.
+
+\paragraph{Step 5: the posterior mass below $\elln$; part (a).} Work on the event $\Omega_E\cap\{\Qs\le Hn\}$. Divide \eqref{eq:num} by \eqref{eq:den}, and use $G_n(W)\ge e^{-B_1\dn}$ from $\Lambda1$. The factors $V_r$ cancel:
+\begin{align*}
+\pi_n^-(y)=\frac{D^-}{D^++D^-}&\ \le\ \frac{r!}{\at^{\,r}}\Bigl(\frac2{\sqrt x}\Bigr)^{r}p_n\exp\bigl\{Hn+B_1\dn+C_Dx\bigr\}\\
+&\ \le\ \frac{r!}{\at^{\,r}}\,p_n\exp\bigl\{Hn+(B_1+4C_DC_1')\,\dn\bigr\}=\frac{r!}{\at^{\,r}}\,p_n\exp\bigl\{Hn+D_0\,\dn\bigr\} .
+\end{align*}
+The second line uses $(2/\sqrt x)^r\le1$, which holds because $x\ge4$ (Step~3), and $x\le4C_1'\dn$ from \eqref{eq:x}. This is where $D_0$ comes from. By $\LS(H)$, for $n\ge n_S$ the right side is at most $r!\,\at^{-r}\,C_R/\dn$. Since $0\le\pi_n^-\le1$,
+\[
+\E\,\pi_n^-(y)\ \le\ \pr(\Omega_E^c)+\pr(\Qs>Hn)+\frac{r!}{\at^{\,r}}\frac{C_R}{\dn}\ \le\ \frac{C_-}{\dn}+\pr(\Qs>Hn),
+\]
+because $\pr(\Omega_E^c)\le5/(4x)\le\frac5{16}(\kappa')^{1/r}/\dn$ by \eqref{eq:x}. This is part (a) in the form of Remark~1. Under \Tc$(H,t)$ the last term is at most $t_n$.
+
+\noindent\does It shows that the penalties below $\elln$ carry little posterior mass. Here the three new hypotheses meet: $\Lambda1$ prices the denominator, \Tc\ caps the inflation at $e^{Hn}$, and $\LS(H)$ pays for it. \emph{Uses:} Steps~3 and~4, $\Lambda1$, $\LS(H)$, \Tc. \used Step~6; it is also part (a) of the theorem.
+
+\paragraph{Step 6: conclusion; part (b).} Apply the split \eqref{eq:split} to the set $B=\{\theta:\De>Mn^{-1+1/(2r)}\}$, take expectations, and use \eqref{eq:plus} and part (a). This is part (b). It holds for
+\[
+n\ \ge\ n_0:=\max\bigl\{n_I,\ n_1,\ n_D(\kappa,r),\ n_S,\ (\kappa')^2,\ 2r+2,\ n_b\bigr\},
+\]
+where $n_b$ makes $r^r\le\kappa'n^{r-1/2}\le(n/2)^r$. Each term has a job: $n_I$ is the onset of Theorem~1; $n_1$ and $n_S$ are the onsets of $\Lambda1$ and of $\LS(H)$; $n_D$ is the onset of the denominator lemma; $(\kappa')^2$ gives $x\ge4$; and $2r+2$ and $n_b$ give the range of the bias bound. With \Tc, the term $\pr(\Qs>Hn)$ is at most $t_n$ in both parts: this is the statement at level $H$. The strong form follows from part (e) of the lemma on the forms (Section~\ref{sec:forms}).
+
+\noindent\does It adds the two halves. \emph{Uses:} Steps~1, 2 and~5; part (e) of the lemma on the forms, for the strong form. \used It is the last step: it gives part (b) of Theorem~2 at level $H$, and from it the strong form.
+
+\subsection{What the proof does not show}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+\item \emph{It does not localize the posterior at small penalties} (\PA, Remark~7, \tl{rem:not}). It shows that the penalties below $\elln$ carry little posterior mass. It uses nothing about how well the trend fits at those penalties. So it says nothing for a prior whose mass below $\elln$ is larger than $e^{-Hn}$. That would need a bound sharper than the evidence envelope, which is \OPEN\ (the open item O5 of \PA).
+\item \emph{It is not tight.} Step~5 bounds the factor $(2/\sqrt x)^r$ by one. So the lower-tail condition is sufficient and is not claimed minimal (Section~\ref{sec:forms}).
+\item \emph{It proves no rate of its own.} The rate comes from Theorem~1, through Step~2. Theorem~2 adds only the control of the penalties below $\elln$.
+\end{itemize}
+
+%======================================================================
+\section{Dependence graph of the proof}\label{sec:graph}
+
+Figure~\ref{fig:graph} shows which result feeds which. An arrow from $X$ to $Y$ means that $Y$ uses $X$. Table~\ref{tab:graph} lists every node of the figure, in the order of the proof. The figure follows the roadmap of the reading guide to the paper's fixed-$\lambda$ theorem (\path{writing/W09_Thm1_Guide}).
+
+\begin{figure}[!tbp]
+\centering
+\begin{tikzpicture}[yscale=0.86,
+  >={Stealth[length=2mm]},
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize,
+              text width=2.6cm, minimum height=1.0cm, inner sep=2pt, fill=white},
+  old/.style={box, fill=black!10},
+  new/.style={box, very thick},
+  hyp/.style={box, dashed, rounded corners=7pt},
+  thmold/.style={box, very thick, fill=black!10},
+  thmnew/.style={box, very thick, fill=blue!10},
+  leg/.style={minimum height=0.5cm, text width=2.3cm},
+  dep/.style={->, semithick},
+  bias/.style={->, thin, orange!85!black, densely dashed},
+]
+% ---- upstream block: background ----------------------------------------
+\begin{scope}[on background layer]
+  \fill[black!4] (3.08,0.85) rectangle (16.32,-6.95);
+  \draw[black!50, densely dotted] (3.08,0.85) rectangle (16.32,-6.95);
+\end{scope}
+\node[font=\footnotesize\itshape, align=center, text width=2.7cm] at (4.75,-2.15)
+  {Upstream block:\\ the chain behind\\ Theorem~1\\ (all existing)};
+
+% ---- hypotheses on the data, and the paper's lemmas ----------------------
+\node[hyp] (HD) at (1.45, 0.0) {\textbf{A, B,} {\boldmath$\Vs\le\Vb$}\\data and truth};
+\node[old, text width=12.4cm] (E1) at (9.70, 0.0)
+  {\textbf{Paper: facts (F1)--(F8)}, the lemmas of the fixed-$\lambda$ proof\\
+   coordinates, check loss, splines, small ball, quadratic shift,\\ smoothed truth, localization, score events};
+
+% ---- T-11 lemmas ---------------------------------------------------------
+\node[old] (E5) at (8.05, -2.15) {\textbf{Localization}\\\textbf{and shells}\\{\scriptsize T-11 \texttt{lem:local}, \texttt{lem:shell}}};
+\node[old] (E3) at (11.35,-2.15) {\textbf{Evidence from}\\\textbf{prior mass}\\{\scriptsize T-11 \texttt{lem:jc}}};
+\node[old] (E2) at (14.65,-2.15) {\textbf{Bias bound}\\{\scriptsize T-11 \texttt{lem:bias}}};
+
+\node[hyp] (L0) at (1.45, -4.15) {{\boldmath$\Lambda0$}\\prior free\\of the data};
+\node[old] (E8) at (4.75, -4.15) {\textbf{Mixture formula}\\{\scriptsize T-11 \texttt{eq:mix}}};
+\node[old] (E6) at (8.05, -4.15) {\textbf{General bound}\\{\scriptsize T-11 \texttt{thm:A}}};
+\node[old] (E4) at (11.35,-4.15) {\textbf{Denominator}\\\textbf{lemma}\\{\scriptsize T-11 \texttt{lem:den}}};
+
+\node[thmold] (E7) at (8.05, -6.05) {\textbf{Theorem 1}\\{\scriptsize T-11 \texttt{cor:A1}(a)}};
+
+% ---- new pieces ----------------------------------------------------------
+\node[new] (S0) at (1.45, -8.3) {\textbf{Step 0}\\objects\\$D^\pm$, $G_n^+$, $\Pi^+$};
+\node[new] (S2) at (4.75, -8.3) {\textbf{Step 2}\\Theorem~1 for $G_n^+$};
+\node[hyp] (L1) at (8.05, -8.3) {{\boldmath$\Lambda1$}\\window};
+\node[new] (S3) at (11.35,-8.3) {\textbf{Step 3}\\denominator};
+\node[new] (LE) at (14.65,-8.3) {\textbf{Evidence}\\\textbf{envelope}\\{\scriptsize Phase A \texttt{lem:ev}}};
+
+\node[new] (S1) at (1.45, -10.2) {\textbf{Step 1}\\the split};
+\node[hyp] (L3) at (8.05, -10.2) {{\boldmath$\LS(H)$}\\{\scriptsize its forms: Phase A, Lemma 2}};
+\node[new] (S4) at (14.65,-10.2) {\textbf{Step 4}\\numerator\\below $\elln$};
+
+\node[hyp] (TT) at (8.05, -12.1) {\textbf{(T)}{\boldmath$(H,t)$}\\{\scriptsize its routes: Phase A, Lemma 4}};
+\node[new] (S5) at (11.35,-12.1) {\textbf{Step 5}\\mass below $\elln$:\\part (a)};
+
+\node[thmnew, text width=15.7cm] (S6) at (8.05, -13.9)
+  {\textbf{Step 6: Theorem 2 at level $H$.}\quad Part (b) $=$ the split $+$ Theorem~1 for $G_n^+$ $+$ part (a)};
+\node[thmnew, text width=15.7cm] (SF) at (8.05, -15.5)
+  {\textbf{Theorem 2 in its strong form.}\quad $\LS^\infty$ is $\LS(H)$ at every $H$ (Phase A, Lemma 2(e)); onset $n_0(H)$};
+
+% ---- legend ---------------------------------------------------------------
+\node[old, leg] at (1.45,-16.9) {existing result};
+\node[new, leg] at (4.75,-16.9) {new piece};
+\node[hyp, leg] at (8.05,-16.9) {hypothesis};
+\node[thmnew, leg] at (11.35,-16.9) {Theorem 2};
+\draw[bias] (13.0,-16.9) -- (13.9,-16.9);
+\node[font=\footnotesize, anchor=west] at (13.95,-16.9) {bias bound (b)};
+
+% ---- arrows inside the upstream block -------------------------------------
+\draw[dep] (HD.east) -- (E1.west);
+\draw[dep] (E1.south -| E5.north) -- (E5.north);
+\draw[dep] (E1.south -| E3.north) -- (E3.north);
+\draw[dep] (E1.south -| E2.north) -- (E2.north);
+\draw[dep] (L0.east) -- (E8.west);
+\draw[dep] (E8.east) -- (E6.west);
+\draw[dep] (E5.south) -- (E6.north);
+\draw[dep] (E3.south) -- (E4.north);
+\draw[dep] (E2.south west) -- (E4.north east);
+\draw[dep] (E4.west) -- (E6.east);
+\draw[dep] (E6.south) -- (E7.north);
+
+% ---- the two uses of lem:bias(b) (orange, dashed) -------------------------
+\draw[bias,-] (E2.south) -- (14.65,-6.05);
+\draw[bias] (14.65,-6.05) -- (E7.east);
+\draw[bias,-] (14.65,-6.05) -- (14.65,-7.3);
+\draw[bias] (14.65,-7.3) -- (S3.north east);
+
+% ---- from the block to the new pieces --------------------------------------
+\draw[dep] (E8.south) -- (S0.north east);
+\draw[dep] (E7.south) -- ([xshift=-5mm]S2.north east);
+\draw[dep] (E4.south) -- (S3.north);
+
+% ---- new pieces --------------------------------------------------------------
+\draw[dep] (S0.south) -- (S1.north);
+\draw[dep] (S0.east) -- (S2.west);
+\draw[dep] (L1.west) -- (S2.east);
+\draw[dep] (L1.east) -- (S3.west);
+\draw[dep] (LE.south) -- (S4.north);
+\draw[dep] (S3.south) -- (S5.north);
+\draw[dep] (S4.south west) -- (S5.north east);
+\draw[dep] (L3.south east) -- (S5.north west);
+\draw[dep] (TT.east) -- (S5.west);
+\draw[dep] (S1.south) -- (S1.south |- S6.north);
+\draw[dep] (S2.south) -- (S2.south |- S6.north);
+\draw[dep] (S5.south) -- (S5.south |- S6.north);
+\draw[dep] (S6.south) -- (SF.north);
+\end{tikzpicture}
+\caption{Dependence graph of the proof of Theorem~2. An arrow from $X$ to $Y$ means that $Y$ uses $X$. The last row is the legend. The shaded region is the upstream block: the chain behind Theorem~1, all existing and used as stated. The orange dashed lines are the two uses of part (b) of the bias bound. The three arrows that leave the top box stand for all uses of the facts (F1) to (F8) inside the block. Small type gives the label of a result in its source.}
+\label{fig:graph}
+\end{figure}
+
+\paragraph{The upstream block.} The shaded region is the chain behind Theorem~1. It is all \EXI. At its top are the lemmas of the paper's proof of its fixed-$\lambda$ theorem, which T-11 quotes as its facts (F1) to (F8). T-11 builds four lemmas on them, then its general bound, and then Theorem~1, which is the general bound at the rate-level penalty. For a prior that is a point mass at $\lambda=c\,n^{r-1/2}$, Theorem~1 is the paper's fixed-$\lambda$ theorem.
+
+\paragraph{The new pieces} hang off the block at three points. Theorem~1 itself feeds Step~2. The denominator lemma and the bias bound feed Step~3. The mixture formula feeds Step~0 and, through it, the split of Step~1. The evidence envelope is new and stands outside the block.
+
+\paragraph{Uses that the arrows do not show.} The figure keeps one arrow for each main dependence. Four uses are left out so that it stays readable.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+\item The objects of Step~0 are also used in Steps~3, 4 and~5.
+\item The evidence envelope is also used in Step~0, to see that $D^+$ and $D^-$ are finite and that $D^+>0$.
+\item $\Lambda0$ is also used in Step~2 (the conditioned prior is free of the data) and inside the denominator lemma. $\Lambda1$ is also used in Step~0, where it gives $G_n([\elln,\infty))>0$, and in Step~5, where its lower bound $G_n(W)\ge e^{-B_1\dn}$ is inserted.
+\item Inside the upstream block, the facts (F1) to (F8) are used by every T-11 lemma, the denominator lemma included.
+\end{itemize}
+
+\paragraph{What is not in the graph.} The graph holds the proof only. The results that explain or delimit the theorem are not steps of the proof: T-11's result on small penalties (\tl{prop:C}) and \PA, Proposition~11 (why small penalties are dangerous), Propositions~R2.2 and~R2.3 and Lemma~R2.1 (what the condition means for a given prior), and Propositions~16 and~17 (the priors P5 and P6). They are in Section~\ref{sec:prior}. T-11's two lemmas for penalties between $\elln$ and the target are not used at this target and are left out.
+
+{\footnotesize
+\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{7.3cm}@{}}
+\caption{Every node of Figure~\ref{fig:graph}, in the order of the proof. ``Where used'' lists the nodes that the arrows point to. The status of a row is in its group heading, or in its second column.}\label{tab:graph}\\
+\toprule
+Node & Status and source & Where used & What it does\\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\emph{Table~\ref{tab:graph}, continued}}\\
+\toprule
+Node & Status and source & Where used & What it does\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{4}{@{}l}{\emph{Hypotheses of Theorem~2 (dashed boxes)}}\\\addlinespace[3pt]
+A, B, $\Vs\le\Vb$ & \EXI; Sections~\ref{sec:truth} and~\ref{sec:AB} & the paper's facts, and through them the whole block &
+Local bounds on the noise near the quantile, and the bound on the roughness of the truth. They also set the constants $C_1$ and $C_1'$ inside $D_0$.\\\addlinespace[3pt]
+$\Lambda0$ & \EXI; Section~\ref{sec:L01} & the mixture formula &
+The prior is a probability law that is free of the data. So the posterior is a mixture over $\lambda$, and bounds can be integrated over $\lambda$.\\\addlinespace[3pt]
+$\Lambda1$ & \EXI; Section~\ref{sec:L01} & Step~2; Step~3 &
+Prior mass at least $e^{-B_1\dn}$ on the window $[\elln,\kappa'n^{r-1/2}]$. The conditioned prior inherits it (Step~2). It is the window of the denominator bound (Step~3); its lower bound is inserted in Step~5.\\\addlinespace[3pt]
+$\LS(H)$, with its forms & \NEW; Sections~\ref{sec:L3} to~\ref{sec:forms} & Step~5 &
+The lower-tail condition at level $H$. It turns the residual $p_ne^{Hn+D_0\dn}$ into $C_R/\dn$. The lemma on the forms (\PA, Lemma~2) gives the forms that imply it.\\\addlinespace[3pt]
+\Tc$(H,t)$, with its routes & \NEW; Sections~\ref{sec:T} and~\ref{sec:routes} & Step~5 &
+$\Qs\le Hn$ except on an event of probability at most $t_n$. Without it the term stays as $\pr(\Qs>Hn)$: Remark~1. \PA, Lemma~4 gives the routes to it.\\\addlinespace[7pt]
+\multicolumn{4}{@{}l}{\emph{Upstream block (grey boxes; all \EXI)}}\\\addlinespace[3pt]
+Paper: facts (F1)--(F8) & the paper, Appendix~A; quoted in T-11, \tl{sec:setting} & localization and shells; evidence from prior mass; the bias bound &
+The lemmas of the paper's proof of its fixed-$\lambda$ theorem: coordinates (Lemma~1), check loss (Lemma~2), spline approximation (Lemma~3), small ball (Lemma~4), quadratic shift (Lemma~5), smoothed truth (Lemma~6), localization (Lemma~9 and Proposition~2), score events (Lemma~11).\\\addlinespace[3pt]
+Localization and shells & T-11, \tl{lem:local} and \tl{lem:shell} & the general bound &
+The numerator for $\lambda\ge\elln$. Localization: one event confines the posterior to $K_n$ for all $\lambda\ge\elln$ at once. Shells: the evidence of shells around the truth. Neither is available below $\elln$.\\\addlinespace[3pt]
+Evidence from prior mass & T-11, \tl{lem:jc} & the denominator lemma &
+Jensen's inequality under a probability measure that is free of the data, then Chebyshev's inequality.\\\addlinespace[3pt]
+Bias bound & T-11, \tl{lem:bias}; part (b) used as stated & the denominator lemma (part (a)); Theorem~1 and Step~3 (part (b)) &
+The bias functional $b_n^2(\ts;\lambda)$. Part (b) bounds it on the class $\Vs\le\Vb$, which gives $n\,e_o^2\le C_1'\dn$.\\\addlinespace[3pt]
+Mixture formula & T-11, \tl{eq:mix} & the general bound; Step~0 &
+The posterior is the $G_n$-mixture of the fixed-penalty pieces $\Nl$.\\\addlinespace[3pt]
+Denominator lemma & T-11, \tl{lem:den}; used as stated & the general bound; Step~3 &
+A lower bound on the total evidence, on the event $\Omega_E$, through the prior mass of the window. It assumes $\Lambda0$ only.\\\addlinespace[3pt]
+General bound & T-11, \tl{thm:A} & Theorem~1 &
+The general bound of T-11 at a fixed scale, for priors with the support condition, at any admissible comparison penalty.\\\addlinespace[3pt]
+Theorem~1 & T-11, \tl{cor:A1}(a); used as stated & Step~2 &
+The general bound at the comparison penalty $\kappa'n^{r-1/2}$: the headline rate, uniformly over A/B.\\\addlinespace[7pt]
+\multicolumn{4}{@{}l}{\emph{New pieces (thick frames; all \NEW, from \PA), in proof order}}\\\addlinespace[3pt]
+Evidence envelope & \PA, Lemma~5 (\tl{lem:ev}) & Step~4 &
+$\Nl(\R^n)\le C_{ev}e^{\Qs}$ for every data vector and every penalty.\\\addlinespace[3pt]
+Step~0 & \PA, Section~5.3 & Step~1; Step~2 &
+Names the objects: the evidence above and below $\elln$ ($D^+$, $D^-$), the conditioned prior $G_n^+$ and its posterior $\Pi^+$.\\\addlinespace[3pt]
+Step~1 & \PA, Section~5.3 & Step~6 &
+The split: $\Pi(B\mid y)\le\Pi^+(B\mid y)+\Pi(\lambda<\elln\mid y)$, for every data vector.\\\addlinespace[3pt]
+Step~2 & \PA, Section~5.3 & Step~6 &
+$G_n^+$ satisfies $\Lambda0$, the support condition and $\Lambda1$. Theorem~1 gives the rate under $\Pi^+$, with constants free of $p_n$.\\\addlinespace[3pt]
+Step~3 & \PA, Section~5.3 & Step~5 &
+The denominator: $n\,e_o^2$ is of order $\dn$, and the total evidence is at least $G_n(W)V_r(\sqrt x/2)^re^{-C_Dx}$ on $\Omega_E$. It checks that the denominator lemma needs no condition below $\elln$.\\\addlinespace[3pt]
+Step~4 & \PA, Section~5.3 & Step~5 &
+The numerator below $\elln$: $D^-\le p_n\,C_{ev}\,e^{\Qs}$.\\\addlinespace[3pt]
+Step~5 & \PA, Section~5.3 & Step~6 &
+The posterior mass below $\elln$ is at most $r!\,\at^{-r}p_ne^{Hn+D_0\dn}$ on a good event. This gives part (a).\\\addlinespace[3pt]
+Step~6: Theorem~2 at level $H$ & \PA, Section~5.3 & the strong form &
+Adds the split, the rate under $\Pi^+$ and part (a). This gives part (b) and the onset $n_0$.\\\addlinespace[3pt]
+Theorem~2 in its strong form & \PA, Lemma~2(e) & --- &
+Under $\LS^\infty$ the statement at level $H$ holds at every $H$, with the same $M$, $C_I$ and $C_-$, and an onset $n_0(H)$.\\
+\end{longtable}}
+
+%======================================================================
+\appendix
+\renewcommand{\thesubsection}{A\arabic{subsection}}
+\section{Appendix: the assumptions, checked on the designs and on the priors}\label{app}
+
+\paragraph{What this appendix is.} It reports, row by row, whether each assumption of Theorem~2 holds for the simulation designs and for the candidate priors. Its source is \emph{the dossier}: TD's check dossier T21-LT-CHECK (commit \tl{a573c46}; its file is in the list of sources on page~1). The dossier was written from two blind audits. It proves no theorem of its own: each row points to a signed-off source, mostly \PA\ and APPX-1. This appendix makes no new claim. Everything in it is at a fixed working scale $\sigma_0$.
+
+\paragraph{Four labels.} They are the dossier's.
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=3pt]
+\item \PROVED: a proof exists in the source named.
+\item \EMP: a computed or simulated display at finite $n$. It supports a proved row. It proves nothing.
+\item \GAP: no theorem covers the case.
+\item \emph{New, not council-checked}: derived in the audit, by both auditors independently, but not reviewed by a council.
+\end{itemize}
+
+\paragraph{Result.} At a fixed $\sigma_0$, every assumption of Theorem~2 is \PROVED\ for the designs and for the priors P5 and P6. Three rows are \EMP\ displays. There is one \GAP: a learned scale with P5 or P6 has no theorem. It is stated at the end of Section~\ref{app:A3}.
+
+\paragraph{The designs.} $y_i=f(u_i)+\varepsilon_i$ with $u_i=i/n$, independent over $i$.
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=3pt]
+\item \emph{Two signals.} VS: $f_{\rm VS}(u)=2+\sin(4u-2)+2\exp\{-30(4u-2)^2\}$. S: $f_{\rm S}(u)=\sin(2\pi u)$.
+\item \emph{Three noise families}, each with a law that changes with $u$. Gaussian: $N(0,s(u)^2)$ with $s(u)=(1+u^2)/4$. Mixed normal: $u\,N(-0.2,\,0.5)+(1-u)\,N(0.2,\,0.5)$, where $0.5$ is the variance. Beta: $\mathrm{Beta}(1,b(u))$ with $b(u)=11-10u$.
+\item \emph{Eleven levels.} $\tau\in\{0.05,0.25,0.50,0.75,0.95\}$, the five levels of the paper's single-level study, and $\tau\in\{0.90,0.93,0.96,0.97,0.98,0.99\}$, the six levels of its joint study.
+\item \emph{The order} is $k=2$, so $r=3$ and $\dn=n^{1/6}$.
+\end{itemize}
+This gives $2\times3\times11=66$ \emph{cells}. $F_u$ is the distribution function of the noise at $u$, and $q_\tau(u)$ is its $\tau$-quantile. The truth is $\ts_i=Q(u_i)$ with $Q=f+q_\tau$. The error at the truth, $y_i-\ts_i=\varepsilon_i-q_\tau(u_i)$, does not involve the signal. So A, B and \Tc\ depend on the family and on $\tau$ only: $3\times11=33$ \emph{pairs}. We write $\varphi$ and $\Phi$ for the standard normal density and distribution function, $\zt=\Phi^{-1}(\tau)$, and $\ct=\max(\tau,1-\tau)=1-\at$.
+
+\noindent\emph{Three terms used in Table~\ref{tab:rows}.} For \Tc, two kinds of pairs $(H,t)$ are proved on the designs: a simple \emph{primary pair} and a \emph{sharper pair} with a lower level. $h_\tau$ is the limit of the mean of the average check loss at the truth, in the original coordinates. Section~\ref{app:A2} gives all three.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\LTcapwidth}{\textwidth}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.05cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{4.2cm}@{}}
+\caption{The checks, row by row, with the dossier's status and source. The row names are the dossier's; its rows P1 to P13 are written Pr.1 to Pr.13 here, so that they are not read as names of priors. In APPX-1 the lemmas, propositions and corollaries are numbered D1 to D13. Table numbers are those of the source named.}\label{tab:rows}\\
+\toprule
+Row & Assumption & Design or prior & Status & Source\\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\emph{Table~\ref{tab:rows}, continued}}\\
+\toprule
+Row & Assumption & Design or prior & Status & Source\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{5}{@{}l}{\emph{The truth: the TV bound ($k=2$, eleven levels). Details in Section~\ref{app:A1}}}\\\addlinespace[3pt]
+T1 & $\Vs\le\int_0^1|Q'''(u)|\,du$ for every $n>3$ & any $Q=f+q_\tau$ in $C^3[0,1]$ & \PROVED & APPX-1, Lemma~D8\\\addlinespace[2pt]
+T2--T7 & $\Vs\le\Vb$ for every $n>3$, with the radius $\Vb$ of Table~\ref{tab:radii} & the six pairs of signal and noise & \PROVED & APPX-1, Section~4: Lemma~D9 and Table~4\\\addlinespace[2pt]
+T8 & computed $\Vs$ is below the radius at $n=500$ and $n=16{,}000$ & the six pairs, eleven $\tau$ & \EMP & the paper, its table of computed $\Vs$ (\tl{tab:ass:tv})\\\addlinespace[2pt]
+T9 & computed $\Vs$ rises to its limit for $n=250$ to $64{,}000$ & VS and S, Gaussian, $\tau=0.5$ & \EMP & DC1, part (1)\\\addlinespace[6pt]
+\multicolumn{5}{@{}l}{\emph{The noise: A, B and \Tc\ (each row serves VS and S). Details in Section~\ref{app:A2}}}\\\addlinespace[3pt]
+L1 & independent observations on the equally spaced grid & all & \PROVED\ (by construction) & APPX-1, Table~1; the data generator\\\addlinespace[2pt]
+L2--L4 & A and B with $L=0.1$ & Gaussian; Beta; mixed normal; eleven $\tau$ each & \PROVED & APPX-1, Lemmas~D1, D2, D3 and D5; Table~3\\\addlinespace[2pt]
+L5 & A and B for $y/\sigma_0$ with $(L/\sigma_0,\sigma_0\fl,\sigma_0\fu)$; radius $\Vb/\sigma_0$ & all, every fixed $\sigma_0>0$ & \PROVED & APPX-1, Lemma~D7; \PA, Section~1\\\addlinespace[2pt]
+L6--L7 & \Tc$(H,t)$, primary pair & Gaussian; mixed normal & \PROVED & APPX-1, Corollary~D11(a) and Lemma~D10; \PA, Lemma~4(b)\\\addlinespace[2pt]
+L8 & \Tc$(H,t)$, primary pair & Beta & \PROVED & APPX-1, Corollary~D11(b) and Lemma~D10(a); \PA, Lemma~4(c)\\\addlinespace[2pt]
+L9 & \Tc$(H,t)$, sharper pairs & all three families & \PROVED & APPX-1, Proposition~D12(a); Table~5\\\addlinespace[2pt]
+L10 & \Tc$(H,t)$ holds with some $t_n\to0$ if and only if $H>h_\tau/\sigma_0$ & all three families & \PROVED & APPX-1, Proposition~D12(a),(b),(d); Table~8\\\addlinespace[2pt]
+L11 & simulated $\Qs/n$ concentrates at $h_\tau/\sigma_0$; exceedance frequencies fall to zero & Gaussian, $\tau=0.5$, $\sigma_0=0.15$ & \EMP & DC1, part (2)\\\addlinespace[6pt]
+\multicolumn{5}{@{}l}{\emph{The priors. Details in Section~\ref{app:A3}}}\\\addlinespace[3pt]
+Pr.1 & $\Lambda0$ & P5 & \PROVED & \PA, Proposition~16(a)\\\addlinespace[2pt]
+Pr.2 & $\Lambda1$ with $(\kappa',B_1,n_1)=(4\kappa,\log2,4)$ & P5 & \PROVED & \PA, Proposition~16(c); T-11, \tl{lem:grow}(b); last line of arithmetic: the dossier\\\addlinespace[2pt]
+Pr.3 & lower-tail condition, its strong form & P5 & \PROVED & \PA, Proposition~16(b) and Lemma~R2.1\\\addlinespace[2pt]
+Pr.4 & lower-tail condition at level $H$, for every $H<\infty$ & P5 & \PROVED & \PA, Lemma~2(f) and Proposition~16(b)\\\addlinespace[2pt]
+Pr.5 & $\Lambda0$ & P6 & \PROVED & \PA, Proposition~17\\\addlinespace[2pt]
+Pr.6 & $\Lambda1$ with $(\kappa',B_1,n_1)=(4\kappa,\log4,4)$ & P6 & \PROVED & \PA, Proposition~17; last line of arithmetic: the dossier\\\addlinespace[2pt]
+Pr.7 & lower-tail condition, its strong form & P6 & \PROVED & \PA, Proposition~17\\\addlinespace[2pt]
+Pr.8 & lower-tail condition at level $H$, for every $H<\infty$ & P6 & \PROVED & \PA, Lemma~2(f) and Proposition~17\\\addlinespace[2pt]
+Pr.9 & $\Lambda0$ & linear-shape Gamma & \PROVED & \PA, Table~2, row~8\\\addlinespace[2pt]
+Pr.10 & $\Lambda1$ with $(\kappa',B_1,n_1)=(4\kappa,\log2,n_1(c_a))$; $n_1(c_a)$ is in Section~\ref{app:A3} & linear-shape Gamma & \PROVED & T-11, \tl{lem:grow}(b); \PA, proof of Proposition~16, and Table~2\\\addlinespace[2pt]
+Pr.11 & lower-tail condition at level $H$ holds if and only if $H<c_a\psi(\frac12)$ & linear-shape Gamma & \PROVED. \emph{The failure at $H=c_a\psi(\frac12)$ itself is new in the audit, not council-checked} & \PA, Section~6, Lemma~R2.1 and Proposition~R2.2(a); the boundary: the dossier, Section~3.8\\\addlinespace[2pt]
+Pr.12 & the strong form \emph{fails} & linear-shape Gamma & \PROVED & \PA, Lemma~2(d),(e)\\\addlinespace[2pt]
+Pr.13 & a level usable for both \Tc\ and the prior exists if and only if $c_a\psi(\frac12)>h_\tau/\sigma_0$ & linear-shape Gamma, each cell & \PROVED\ (a conditional statement) & APPX-1, Section~5.2 and Proposition~D12; \PA, Proposition~R2.2\\\addlinespace[6pt]
+\multicolumn{5}{@{}l}{\emph{The scale}}\\\addlinespace[3pt]
+S1 & one fixed $\sigma_0>0$ & the simulation runs with a fixed scale & \PROVED\ (by construction) & APPX-1, Table~2\\\addlinespace[2pt]
+S2 & one fixed $\sigma_0>0$ & the product's setting ($\sigma$ learned), P5 and P6 & \GAP & \PA, Section~9; OWNER\_RULES, rule E32. Stated in the box at the end of Section~\ref{app:A3}\\
+\end{longtable}}
+
+\noindent\emph{Count.} The dossier has 35 rows, grouped into 27 lines above: 31 \PROVED, 3 \EMP\ (T8, T9, L11), 1 \GAP\ (S2).
+
+\paragraph{Three limits of these checks} (from the dossier's notes for the writer).
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=3pt]
+\item They are for one level $\tau$ at a time. They say nothing about a joint fit of several levels.
+\item A hypothesis that holds says nothing about the sample size from which the bound of the theorem applies.
+\item The paper's current fits use a fixed Gamma prior that is not cut off below, with $\sigma$ learned. Neither Theorem~1 nor Theorem~2 covers them.
+\end{itemize}
+
+\paragraph{Two pending jobs.} Engineering will run two NOTS jobs, J1 and J2, that add numbers. No status in Table~\ref{tab:rows} depends on them. Their tables have marked slots below.
+
+%----------------------------------------------------------------------
+\subsection{VS and S satisfy the TV bound}\label{app:A1}
+
+\paragraph{The claim (rows T1 to T7; \PROVED).} $\Vs\le\Vb$ holds in all 66 cells, for every $n>3$, with one radius:
+\[
+\Vb=8378 .
+\]
+
+\paragraph{Why.} For any $Q$ with three continuous derivatives on $[0,1]$ and $\ts_i=Q(i/n)$ (APPX-1, \tl{lem:V}),
+\[
+\Vs=n^2\,\|D\ts\|_1\ \le\ \int_0^1|Q'''(u)|\,du\ \le\ \int_0^1|f'''(u)|\,du+\int_0^1|q_\tau'''(u)|\,du\qquad\text{for every }n>3,
+\]
+and $\Vs$ tends to the first integral as $n\to\infty$. So a radius is the sum of a term for the signal and a term for the quantile curve of the noise.
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=3pt]
+\item \emph{The signal.} $\int_0^1|f_{\rm VS}'''(u)|\,du\le7302.2$, and $\int_0^1|f_{\rm S}'''(u)|\,du=16\pi^2\approx157.914$.
+\item \emph{Gaussian noise.} $q_\tau(u)=\zt(1+u^2)/4$ is a quadratic, so it adds $0$ at every $\tau$ and every $n$.
+\item \emph{Beta noise.} The added term has a closed form. It is at most $45.20$ over the eleven levels.
+\item \emph{Mixed-normal noise.} The added term is at most $1.52$ at the median and at most $1075$ over the eleven levels. This bound is crude. A sharp certified value is open in APPX-1. It is not needed: the assumption asks only for a finite radius.
+\end{itemize}
+
+\begin{table}[!ht]
+\centering
+\caption{The certified radii (\PROVED; APPX-1, Table~4) and the values of $\Vs$ computed in the paper (\EMP; the paper, \tl{tab:ass:tv}). The computed columns are ranges over the eleven levels. $k=2$, original coordinates.}\label{tab:radii}
+\smallskip
+{\footnotesize
+\begin{tabular}{@{}lllll@{}}\toprule
+Signal & Noise & Certified $\Vb$ (all $\tau$, $n>3$) & Computed, $n=500$ & Computed, $n=16{,}000$\\\midrule
+VS & Gaussian & $7302.2$ & $7275.6$ & $7282.8$\\
+VS & Beta & $7347.4$ & $7282.9$--$7310.8$ & $7290.6$--$7319.5$\\
+VS & mixed normal & $8378$ ($7303.8$ at the median) & $7275.5$--$7275.9$ & $7282.7$--$7283.1$\\
+S & Gaussian & $16\pi^2\le157.92$ & $156.4$ & $157.9$\\
+S & Beta & $203.2$ & $141.8$--$177.1$ & $143.5$--$179.2$\\
+S & mixed normal & $1233$ ($159.5$ at the median) & $156.3$--$156.6$ & $157.8$--$158.1$\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent The largest certified entry is $8378$, so this one radius serves all 66 cells. In unit-scale coordinates the radius is $\Vb/\sigma_0$. Every computed value is below its certified radius (row T8).
+
+\paragraph{An empirical display (row T9; \EMP).} DC1 is Engineering's design check (its file is in the list of sources on page~1). It computes $\Vs$ for Gaussian noise at $\tau=0.5$. The computation is deterministic. It is a display, not a proof.
+
+\begin{center}
+{\footnotesize
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+$n$ & $250$ & $500$ & $1000$ & $2000$ & $4000$ & $8000$ & $16{,}000$ & $64{,}000$\\\midrule
+$\Vs$, VS & $7254.6$ & $7275.6$ & $7280.9$ & $7282.2$ & $7282.6$ & $7282.7$ & $7282.8$ & $7282.8$\\
+$\Vs$, S & $154.92$ & $156.42$ & $157.17$ & $157.54$ & $157.73$ & $157.82$ & $157.87$ & $157.90$\\\bottomrule
+\end{tabular}}
+\end{center}
+
+\noindent Both sequences increase and stay below their radii, $7302.2$ and $16\pi^2\approx157.914$. DC1 agrees with the paper's table to the printed digit at $n=500$ and $n=16{,}000$.
+
+\noindent\emph{One row of DC1 is left out on purpose.} DC1 is quoted only up to $n=64{,}000$. At $n=256{,}000$ it prints $157.92$ for S, which is above the proved bound $16\pi^2\approx157.914$. The bound holds for every $n$, so that number is rounding error in the third differences.
+
+\pending{Job J2, first part: $\Vs$ beside its radius in all 66 cells, for $n=250$ to $16{,}000$.}
+
+%----------------------------------------------------------------------
+\subsection{Gaussian, Beta and mixed-normal noise satisfy A, B and \texorpdfstring{\Tc}{(T)}}\label{app:A2}
+
+\subsubsection*{Assumptions A and B (rows L2 to L5; \PROVED)}
+
+\paragraph{The claim.} A and B hold with $L=0.1$ in all 33 pairs of family and level, in the original coordinates. For $y/\sigma_0$ they hold with $(L/\sigma_0,\ \sigma_0\fl,\ \sigma_0\fu)$, at every fixed $\sigma_0>0$.
+
+\paragraph{Elementary constants.} They prove A and B by themselves, for every $u\in[0,1]$ and every level (APPX-1, Lemma~D1):
+\begin{center}
+{\footnotesize
+\begin{tabular}{@{}lll@{}}\toprule
+Noise & $\fl$ & $\fu$\\\midrule
+Gaussian & $2\,\varphi(|\zt|+0.4)$ & $4\,\varphi(0)\le1.596$\\
+Beta & $\min\{1-\tau,\ 10\tau\}$ & $11$\\
+mixed normal & $\sqrt2\,\varphi(|\zt|+0.7072)$ & $\pi^{-1/2}\le0.5642$\\\bottomrule
+\end{tabular}}
+\end{center}
+The Beta bound also covers the case where the interval $[\ts_i-L,\ts_i+L]$ crosses an end of the support.
+
+\paragraph{Certified constants.} Table~\ref{tab:AB} gives sharper constants. They are the certified entries of Table~3 of APPX-1, which is signed off. They are exact for Gaussian and Beta noise and for the mixed-normal $\fu$; the mixed-normal $\fl$ is a certified lower bound.
+
+\begin{table}[!ht]
+\centering
+\caption{A and B at $L=0.1$, original coordinates: the certified margin constants (\PROVED; APPX-1, Table~3). Each $\fl$ is rounded down and each $\fu$ is rounded up. Each row serves VS and S. Top block: the five levels of the single-level study. Bottom block: the six levels of the joint study.}\label{tab:AB}
+\smallskip
+{\footnotesize
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ & \multicolumn{2}{c}{Gaussian} & \multicolumn{2}{c}{Beta} & \multicolumn{2}{c}{Mixed normal}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+$\tau$ & $\fl$ & $\fu$ & $\fl$ & $\fu$ & $\fl$ & $\fu$\\\midrule
+$0.05$ & $0.174$ & $0.566$ & $0.500$ & $10.75$ & $0.125$ & $0.164$\\
+$0.25$ & $0.590$ & $1.419$ & $1.000$ & $9.69$ & $0.410$ & $0.470$\\
+$0.50$ & $0.792$ & $1.596$ & $1.000$ & $8.19$ & $0.539$ & $0.565$\\
+$0.75$ & $0.590$ & $1.419$ & $0.881$ & $5.66$ & $0.410$ & $0.470$\\
+$0.95$ & $0.174$ & $0.566$ & $0.304$ & $1.45$ & $0.125$ & $0.164$\\\midrule
+$0.90$ & $0.307$ & $0.891$ & $0.514$ & $2.60$ & $0.217$ & $0.272$\\
+$0.93$ & $0.231$ & $0.711$ & $0.395$ & $1.92$ & $0.164$ & $0.211$\\
+$0.96$ & $0.144$ & $0.484$ & $0.254$ & $1.20$ & $0.103$ & $0.138$\\
+$0.97$ & $0.112$ & $0.394$ & $0.200$ & $1.00$ & $0.081$ & $0.110$\\
+$0.98$ & $0.078$ & $0.291$ & $0.141$ & $1.00$ & $0.057$ & $0.080$\\
+$0.99$ & $0.042$ & $0.171$ & $0.076$ & $1.00$ & $0.030$ & $0.045$\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent\emph{Which table not to use.} The margin constants are \emph{not} taken from the paper's table of margins (\tl{tab:ass:margins}). That table prints numerical estimates, and 23 of its printed entries are on the wrong side of the exact constant: a printed $\fl$ that is too large, or a printed $\fu$ that is too small. Such an entry is not admissible. The source to cite is APPX-1, as signed off; two earlier documents of the Writing Department, the brief v1.2 and the compliance matrix, were written before that sign-off.
+
+\subsubsection*{The tail condition \Tc$(H,t)$ at a fixed $\sigma_0$ (rows L6 to L10; \PROVED)}
+
+Two kinds of pairs $(H,t)$ are proved. Both are valid. Recall $r=3$, so $\dn=n^{1/6}$; put $p=1+1/(2r)=7/6$.
+
+\paragraph{The primary pairs} (APPX-1, Corollary~D11). Let $m_2$ be a bound on the second moment of the errors $y_i-\ts_i$, and $J=(\sqrt{m_2}/\sigma_0)^{p}$.
+\begin{center}
+{\footnotesize
+\begin{tabular}{@{}llll@{}}\toprule
+Noise & $m_2$ & Level $H$ & Sequence $t_n$\\\midrule
+Gaussian & $(1+\zt^2)/4$ & $1+\sqrt{m_2}/\sigma_0$ & $2J\,n^{-1/(2r)}$\\
+mixed normal & $\frac12+(0.4+|\zt|/\sqrt2)^2$ & $1+\sqrt{m_2}/\sigma_0$ & $2J\,n^{-1/(2r)}$\\
+Beta & not needed: $|y_i-\ts_i|\le1$ & $\ct/\sigma_0$ & $0$\\\bottomrule
+\end{tabular}}
+\end{center}
+The two normal rows use the moment route of Section~\ref{sec:routes} (\PA, Lemma~4(b)). The Beta row uses bounded errors (Lemma~4(c)).
+
+\paragraph{The sharper pairs} (APPX-1, Proposition~D12(a)). Let $m(u)$ be the mean check loss of the noise at $u$, in the original coordinates, and $\bar m_\tau=\sup_um(u)$ its largest value over the design. Let $v$ be a bound on the variance of the check losses. For any $\epsilon>0$, Chebyshev's inequality gives the pair
+\[
+H=\frac{\bar m_\tau+\epsilon}{\sigma_0},\qquad t_n=\frac{v}{\epsilon^2n} .
+\]
+\begin{center}
+{\footnotesize
+\begin{tabular}{@{}lll@{}}\toprule
+Noise & $\bar m_\tau$ & $v$\\\midrule
+Gaussian & $\varphi(\zt)/2$ & $\ct^2\,m_2$\\
+mixed normal & at most $0.7072\,\varphi(\zt)+0.0223$ & $\ct^2\,m_2$\\
+Beta & at most $\frac{11}{12}\,\tau(1-\tau)$ & $\frac14\,\tau^2(1-\tau)^{2/11}$\\\bottomrule
+\end{tabular}}
+\end{center}
+Beta noise also has a sure pair: $H=\tau(1-\tau)^{1/11}/\sigma_0$ with $t_n=0$.
+
+\paragraph{The admissible levels are exactly $H>h_\tau/\sigma_0$ (row L10).} Let $h_\tau=\int_0^1m(u)\,du$. It is the limit of the mean of the average check loss, in the original coordinates. Then \Tc$(H,t)$ holds with some sequence $t_n\to0$ if and only if $H>h_\tau/\sigma_0$:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=3pt]
+\item for $H>h_\tau/\sigma_0$ it holds, with $t_n$ of order $1/n$ from some $n$ on;
+\item for $H<h_\tau/\sigma_0$ the exceedance probability $\pr(\Qs>Hn)$ tends to $1$;
+\item at $H=h_\tau/\sigma_0$ it tends to $\frac12$.
+\end{itemize}
+\emph{The values of $h_\tau$.} Gaussian: $h_\tau=\varphi(\zt)/3$. Mixed normal: $0.6782\,\varphi(\zt)\le h_\tau\le0.7072\,\varphi(\zt)+0.0223$. Beta: $h_\tau\le\frac{11}{12}\tau(1-\tau)$. The last two have no closed form; job J1 will compute them.
+
+\paragraph{A worked example} (Gaussian, $\tau=0.5$, $\sigma_0=0.15$; APPX-1). The boundary is $h_\tau/\sigma_0\approx0.8865$. The primary pair is $H=4.334$, $t_n=8.15\,n^{-1/6}$. The sharper pair with $\epsilon=0.1$ is $H=1.997$, $t_n=6.25/n$.
+
+\paragraph{Which pair to read.} The primary pair is simple, but it is not sharp. In the two normal families its level is never below $1$, and its $t_n$ is below $1$ only for $n>(2J)^{2r}$; in the example that is $n>2.93\times10^5$. The sharper pair has $t_n$ of order $1/n$, which is below the rate term of Theorem~2. Section~\ref{app:A3} shows why this matters for P5.
+
+\paragraph{An empirical display (row L11; \EMP).} DC1 simulates $\Qs/n$ for Gaussian noise at $\tau=0.5$ and $\sigma_0=0.15$, with $1000$ noise draws for each $n$. It is a display, not a proof.
+
+\begin{center}
+{\footnotesize
+\begin{tabular}{@{}rcccc@{}}\toprule
+ & & \multicolumn{3}{c}{Frequency of}\\
+$n$ & Mean of $\Qs/n$ & $\Qs/n>0.900$ & $\Qs/n>0.933$ & $\Qs/n>1.000$\\\midrule
+$250$ & $0.8917$ & $0.413$ & $0.173$ & $0.006$\\
+$500$ & $0.8904$ & $0.395$ & $0.077$ & $0.001$\\
+$1000$ & $0.8873$ & $0.279$ & $0.020$ & $0.000$\\
+$2000$ & $0.8867$ & $0.196$ & $0.002$ & $0.000$\\
+$4000$ & $0.8868$ & $0.114$ & $0.000$ & $0.000$\\
+$8000$ & $0.8867$ & $0.045$ & $0.000$ & $0.000$\\
+$16{,}000$ & $0.8865$ & $0.009$ & $0.000$ & $0.000$\\\bottomrule
+\end{tabular}}
+\end{center}
+
+\noindent The mean settles at the proved boundary $0.8865$. The frequencies fall to zero at three levels just above it. DC1 covers no other family and no other level, and it does not test the primary pair or A and B. DC1's plot is not reproduced here (see the notes at the end of this appendix).
+
+\pending{Job J1: the numerical values of $h_\tau$ and $\bar m_\tau$ for the three families and the eleven levels. Job J2, second part: the exceedance frequencies of $\Qs/n$ for the three families and the eleven levels, across $n$.}
+
+%----------------------------------------------------------------------
+\subsection{The candidate priors P5 and P6, and the linear-shape Gamma}\label{app:A3}
+
+Throughout, $a_n=n\log(en)$ and $\psi(x)=x-1-\log x$, so that $\psi(\frac12)=\log2-\frac12\approx0.1931$ and $\psi(2)=1-\log2\approx0.3069$. All laws are for the unit-scale penalty $\lambda$.
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=3pt]
+\item \textbf{P5:} $G_n=\Gam(a_n,\ a_n/(2\elln))$, written as (shape, rate). Its mean is $2\elln$.
+\item \textbf{P6:} the ramp-Pareto law with knee $\varrho_n=2\elln$ and $\alpha=1$. Its density is
+\[
+g_n(\lambda)=\frac{a_n\alpha}{a_n+\alpha}\cdot\frac1\lambda\,\min\Bigl\{\Bigl(\frac\lambda{\varrho_n}\Bigr)^{a_n},\ \Bigl(\frac\lambda{\varrho_n}\Bigr)^{-\alpha}\Bigr\},\qquad\lambda>0 .
+\]
+Below the knee it rises steeply; above the knee it has a Pareto tail.
+\item \textbf{The linear-shape Gamma:} $G_n=\Gam(c_an,\ c_an/(2\elln))$ with a fixed $c_a>0$. Its mean is $2\elln$. It is an example, not a candidate prior.
+\end{itemize}
+
+\subsubsection*{P5 (rows Pr.1 to Pr.4; \PROVED)}
+
+Let $Y=\lambda\,a_n/(2\elln)$, which has the $\Gam(a_n,1)$ law. Then $\lambda<\elln$ exactly when $Y<a_n/2$, and $\lambda\le4\elln$ exactly when $Y\le2a_n$. The Chernoff bounds for the Gamma law are $\pr(Y\le a_nx)\le e^{-a_n\psi(x)}$ for $x<1$ and $\pr(Y\ge a_nx)\le e^{-a_n\psi(x)}$ for $x>1$.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+\item \textbf{$\Lambda0$.} The parameters depend only on $n$, $k$ and $\kappa$. They do not use the data.
+\item \textbf{$\Lambda1$ with $(\kappa',B_1,n_1)=(4\kappa,\log2,4)$.} $G_n([\elln,4\elln])\ge1-e^{-a_n\psi(1/2)}-e^{-a_n\psi(2)}$. For $n\ge4$, $a_n\ge4\log(4e)\approx9.55>8$ and $8\,\psi(\frac12)\approx1.545>\log4$. So each exponential is below $\frac14$, and the mass is at least $\frac12\ge e^{-(\log2)\dn}$, because $\dn\ge1$.
+\item \textbf{The strong form.} $p_n\le e^{-\psi(1/2)\,n\log(en)}$, so $-\log p_n/n\ge0.193\,\log(en)\to\infty$. The bound is two-sided: $-\log p_n=\psi(\frac12)\,n\log(en)+O(\log n)$ (\PA, Lemma~R2.1).
+\item \textbf{At level $H$, for every $H<\infty$.}
+\[
+\frac{-\log p_n-Hn}{\dn}\ \ge\ n^{1-1/(2r)}\bigl\{\psi(\tfrac12)\log(en)-H\bigr\}\ \longrightarrow\ \infty,
+\]
+so the class-free form of Section~\ref{sec:classfree} gives the condition at level $H$.
+\end{itemize}
+
+\paragraph{For P5, read the sharper pair.} The strong form holds, but the condition at a given level $H$ starts late when $H$ is large. With $C_R=1$, the condition at level $H$ cannot start before
+\[
+n=\exp\Bigl\{\frac{H-1.117}{\psi(1/2)}-1\Bigr\}\qquad\text{(\PA, Proposition~16(f))} .
+\]
+In the worked example of Section~\ref{app:A2} (Gaussian, $\tau=0.5$, $\sigma_0=0.15$):
+\begin{center}
+{\footnotesize
+\begin{tabular}{@{}llll@{}}\toprule
+Pair & Level $H$ & Sequence $t_n$ & Earliest possible onset of $\LS(H)$\\\midrule
+primary & $4.334$ & $8.15\,n^{-1/6}$ & $n\approx6.3\times10^6$\\
+sharper, $\epsilon=0.1$ & $1.997$ & $6.25/n$ & $n\approx35$\\\bottomrule
+\end{tabular}}
+\end{center}
+So for P5 the primary pair says nothing at practical $n$, and the sharper pair is the one to read. Two cautions. The two figures in the last column are hand arithmetic by one auditor, from the formula above; they are not council-checked. And they bound the onset of the \emph{hypothesis}, that is of what the proof certifies. They do not say that the posterior fails to contract at a smaller $n$.
+
+\subsubsection*{P6, with $\alpha=1$ (rows Pr.5 to Pr.8; \PROVED)}
+
+All masses are exact integrals of $g_n$.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+\item \textbf{$\Lambda0$.} $\int_0^{\varrho_n}\lambda^{-1}(\lambda/\varrho_n)^{a_n}\,d\lambda=1/a_n$ and $\int_{\varrho_n}^\infty\lambda^{-1}(\lambda/\varrho_n)^{-1}\,d\lambda=1$, so $g_n$ integrates to one. The parameters do not use the data.
+\item \textbf{$\Lambda1$ with $(\kappa',B_1,n_1)=(4\kappa,\log4,4)$.}
+\[
+G_n([\elln,4\elln])\ \ge\ G_n([\varrho_n,2\varrho_n])=\frac{a_n}{2(a_n+1)}\ \ge\ \frac14\qquad\text{for }a_n\ge1,
+\]
+and $\frac14\ge e^{-(\log4)\dn}$.
+\item \textbf{The strong form.} $p_n=2^{-a_n}/(a_n+1)$ exactly, so $-\log p_n=a_n\log2+\log(a_n+1)\ge(\log2)\,n\log(en)$.
+\item \textbf{At level $H$, for every $H<\infty$.} $(-\log p_n-Hn)/\dn\ge n^{1-1/(2r)}\{(\log2)\log(en)-H\}\to\infty$.
+\item \textbf{A difference from P5.} The window mass of P6 tends to $\frac12$, not to $1$: the prior keeps a Pareto tail above the knee.
+\end{itemize}
+
+\noindent\emph{A common triple.} $(\kappa',B_1,n_1)=(4\kappa,\log4,4)$ serves both P5 and P6.
+
+\noindent\emph{Three remarks on these constants} (from the dossier).
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=3pt]
+\item \emph{$n_1$ is not $n_0$.} $n_1=4$ is the onset of $\Lambda1$ only. The sample size $n_0(H)$ from which Theorem~2 holds is separate, and it is not a number: $D_0$ contains constants of T-11 that have not been evaluated.
+\item \emph{One value of $C_R$.} The strong form of Theorem~2 is stated with $C_R=1$. The class-free form gives $C_R=1/e$. Both are valid. This note uses $C_R=1$ for P5 and P6.
+\item \emph{Raw or unit-scale penalty.} If the raw penalty follows P5, P6 or the linear-shape Gamma with constant $\kappa_{\rm raw}$, then the unit-scale penalty follows the same law with $\kappa=\sigma_0\kappa_{\rm raw}$ and the same $a_n$, $\alpha$, $c_a$. The statements above hold for every fixed $\kappa>0$.
+\end{itemize}
+
+\subsubsection*{The linear-shape Gamma: the example at level $H$ (rows Pr.9 to Pr.13)}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+\item \textbf{$\Lambda0$ and $\Lambda1$} (\PROVED). As for P5 with $c_an$ in place of $a_n$. Once $c_an\,\psi(\frac12)\ge\log4$ the window mass is at least $\frac12$. So
+\[
+(\kappa',B_1,n_1)=\Bigl(4\kappa,\ \log2,\ \max\Bigl\{4,\ \Bigl\lceil\frac{\log4}{c_a\,\psi(1/2)}\Bigr\rceil\Bigr\}\Bigr),\qquad\frac{\log4}{\psi(1/2)}\approx7.18 .
+\]
+\item \textbf{The exponent is finite} (\PROVED). For $c_an\ge4$, by \PA, Lemma~R2.1, with $c_\Gamma=\sqrt{2/\pi}\,e^{-2-1/48}$,
+\begin{equation}\label{eq:twosided}
+\psi(\tfrac12)\,c_an\ \le\ -\log p_n\ \le\ \psi(\tfrac12)\,c_an+\tfrac12\log(c_an)+\log(1/c_\Gamma) .
+\end{equation}
+So $-\log p_n/n\to c_a\,\psi(\frac12)\approx0.1931\,c_a$. The strong form fails (row Pr.12).
+\item \textbf{$H<c_a\psi(\frac12)$: the condition holds} (\PROVED). The class-free quotient is at least $(c_a\psi(\frac12)-H)\,n/\dn\to\infty$.
+\item \textbf{$H>c_a\psi(\frac12)$: the condition fails} (\PROVED), for every choice of $(\kappa',B_1,C_R,n_S)$ (\PA, Proposition~R2.2(a)).
+\item \textbf{$H=c_a\psi(\frac12)$: the condition fails} (\emph{new in the audit, not council-checked}). The condition would need $-\log p_n\ge Hn+D_0\dn+\log\dn-\log C_R$ for all large $n$. By \eqref{eq:twosided}, $-\log p_n$ exceeds $Hn$ by at most $\frac12\log(c_an)+\log(1/c_\Gamma)$. But $D_0>0$ and $\dn/\log n\to\infty$. For a general prior the exponent alone does not decide the boundary case (Section~\ref{sec:forms}); for this Gamma law the two-sided bound does.
+\end{itemize}
+Together: the linear-shape Gamma meets the lower-tail condition at level $H$ \textbf{if and only if} $H<c_a\,\psi(\frac12)$ (row Pr.11).
+
+\paragraph{What the example shows.} Theorem~2 applies to this prior only on the classes of noise laws whose level is below $c_a\psi(\frac12)$. The guarantee is conditional on the class. P5 removes the restriction by letting the shape grow faster than $n$.
+
+\paragraph{On the designs (row Pr.13; \PROVED, a conditional statement).} The levels that serve both \Tc\ and the prior are
+\[
+\frac{h_\tau}{\sigma_0}\ <\ H\ <\ c_a\,\psi(\tfrac12) .
+\]
+This interval is non-empty if and only if $c_a\psi(\frac12)>h_\tau/\sigma_0$. For Gaussian noise that is $c_a>1.726\,\varphi(\zt)/\sigma_0$. At the Gaussian median it reads $c_a>0.689$ at $\sigma_0=1$, and $c_a>4.59$ at $\sigma_0=0.15$. For instance $c_a=1$ with $H=0.16$ works at $\sigma_0=1$, because $0.1330<0.16<0.1931$; and $c_a=1$ is not covered at $\sigma_0=0.15$. These thresholds are hand arithmetic from the audit.
+
+\paragraph{Cautions.} This prior is an example. $c_a$ has no ruled default. The exponent refers to the rate-level penalty $\elln$, which is half the mean of the prior. Two related statements in \PA\ are deferred and unreviewed, and are not used here (\PA, Section~13, items~1 and~2).
+
+\subsubsection*{The gap: a learned scale with P5 or P6 (row S2; \GAP)}
+
+{\setlength{\fboxrule}{1.2pt}\noindent\fcolorbox{black}{red!7}{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\textbf{GAP.} With $\sigma$ learned, \textbf{no theorem covers P5 or P6}. Theorem~2 is a statement at one fixed $\sigma_0$. Everything proved in this appendix is at a fixed $\sigma_0$.}}\par}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=4pt]
+\item \emph{What is missing.} A version of Theorem~2 with a learned scale. \PA\ labels it \OPEN. The learned-scale result that exists, T-11 \tl{cor:A1L}, needs the support condition of Theorem~1. P5 and P6 do not meet it.
+\item \emph{What does hold, and why it is not enough.} The data condition of that corollary, \Mc, holds in all 66 cells (APPX-1, Corollary~D13). But the corollary also needs the support condition on the prior. So \Mc\ gives no conclusion for P5 or P6.
+\item \emph{Standing.} Felipe accepted this as a gap of type~1, an accepted difference between theory and practice (OWNER\_RULES, rule E32). P5 and P6 may learn $\sigma$ in the product. That configuration rests on tests of the code, not on a theorem.
+\item \emph{No job closes it.} It is a theory item, not a computation. Jobs J1 and J2 do not bear on it.
+\item \emph{A related point on the fixed-scale runs.} The theorem fixes one $\sigma_0$ for all $n$. The pilot simulation runs for these priors set one value per sample size: $\sigma_0=0.133031$ at $n=1000$ and $\sigma_0=0.132993$ at $n=4000$. Each size is its own fixed-scale comparison (APPX-1, Section~1.1).
+\end{itemize}
+
+\subsubsection*{Audit and provenance notes}
+
+Everything else in this appendix is copied from a signed-off source. The items below are the audit's own notes and derivations (the dossier, Sections~5 and~6).
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=3pt]
+\item \emph{DC1's plot is not reproduced.} In its plot file (\tl{dc1\_plots.pdf}) the title of the right panel is clipped and reads ``M = 100''. The run used $1000$ draws, as in the table of Section~\ref{app:A2}. The plot should not be reused as it is.
+\item \emph{The explicit triples $(\kappa',B_1,n_1)$} for P5, P6 and the linear-shape Gamma. Both auditors, independently. One line of arithmetic from a sourced bound; not printed in any source.
+\item \emph{The failure of the linear-shape Gamma at $H=c_a\psi(\frac12)$.} Both auditors, independently, by the same deduction. New in the audit; not council-checked.
+\item \emph{The thresholds on $c_a$ and the example $c_a=1$, $H=0.16$.} Hand arithmetic; the two auditors agree.
+\item \emph{The onset figures $6.3\times10^6$ and $35$ for P5.} One auditor; hand arithmetic from \PA, Proposition~16(f).
+\item \emph{The reading of DC1's $157.92$ as rounding error.} One auditor. The bound $16\pi^2$ is proved; the cause is an estimate of its size.
+\end{itemize}
+
+\end{document}
