@@ -1,0 +1,11 @@
+# BQTF to-do list (HQ, living)
+
+These are open items Felipe has approved to be resolved in the coming days. Each one is dispatched only on his go.
+
+| # | Item | Owner | Added | Status |
+|---|---|---|---|---|
+| 1 | Paper margin table `tab:ass:margins`: replace the printed entries with the certified values of APPX1_FINAL Table 3 (23 printed entries are on the non-admissible side). Also fix the false sentence at `appendix_assumptions.tex:57` ("B would fail for $b<1$") using the wording in APPX1_FINAL §WD | WD | 12-05 | open |
+| 2 | T-11 v1.1 errata: the judge's six optional nitpick edits, plus the l.744 $\kappa$ wording (T22), with a short confirmation round | TD | 12-05 | open |
+| 3 | Council-check the side result that the linear-shape Gamma fails the lower-tail condition exactly at $H=c_a\psi(\tfrac12)$ (new in T21-LT-CHECK; no theorem depends on it) | TD | 12-05 | open |
+| 4 | W13 revision: Felipe's edits, plus removing the learned-$\sigma$ GAP box and the (M) route (T29) | WD | 12-05 | waiting for Felipe's revision |
+| 5 | W13: insert the J1/J2 tables when ED's batch lands | WD | 12-05 | waiting for ED |
