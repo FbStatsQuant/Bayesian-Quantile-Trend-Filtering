@@ -1,0 +1,470 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.88in,top=0.76in,bottom=0.76in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,backgrounds}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheoremstyle{cleanthm}{7pt}{7pt}{\itshape}{}{\bfseries}{.}{.5em}{\thmname{#1} \thmnumber{#2}\thmnote{ \textnormal{(#3)}}}
+\theoremstyle{cleanthm}
+\newtheorem{theorem}{Theorem}
+
+% Standard macros
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pr}{\mathbb{P}}
+\newcommand{\fl}{\underline f}
+\newcommand{\fu}{\overline f}
+\newcommand{\Vb}{\overline V}
+\newcommand{\Vs}{V^*}
+\newcommand{\ts}{\theta^*}
+\newcommand{\Lh}{\widehat L}
+\newcommand{\Ql}{Q_\lambda}
+\newcommand{\nul}{\nu_\lambda}
+\newcommand{\Nl}{N_\lambda}
+\newcommand{\elln}{\ell_n}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Gam}{\mathrm{Gamma}}
+\newcommand{\De}{\Delta_n^2(\theta-\ts)}
+\newcommand{\Qs}{Q_*}
+\newcommand{\at}{a_\tau}
+\newcommand{\dn}{d_n}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\bb}{\mathfrak{b}}
+\newcommand{\Tc}{\textup{(T)}}
+\newcommand{\LH}{\Lambda3\mathrm{H}}
+\newcommand{\LS}{\Lambda3\mathrm{S}}
+\newcommand{\tl}[1]{{\ttfamily\small\def\_{\textunderscore\allowbreak}#1}}
+
+\setlength{\parskip}{3pt plus 1pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=2em
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-1.8ex plus -.4ex}{.8ex}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.3ex plus -.3ex}{.5ex}{\normalfont\normalsize\bfseries}}
+\makeatother
+
+\begin{document}
+
+\begin{center}
+{\Large\textbf{Posterior Contraction with a Random Penalty:}}\\[3pt]
+{\large\textbf{Assumptions, Theorems, and Proof Breakdowns}}\\[5pt]
+{\small Bayesian Quantile Trend Filtering \enspace$\cdot$\enspace T21 Fixed-Scale Results}
+\end{center}
+
+\medskip
+This note collects the two T21 posterior contraction theorems for Bayesian quantile trend filtering with a random penalty $\lambda$ at a fixed working scale $\sigma_0>0$.\footnote{These are \textbf{Theorem~1 (support condition)} and \textbf{Theorem~2 (lower-tail condition)}, which correspond to Theorems~I and~II of \tl{theory/T21\_Natural\_Prior/PHASE\_A\_FINAL.tex}. They are distinct from the theorems in the current manuscript, where Theorem~1 treats a deterministic penalty $\lambda$ at fixed $\sigma_0$ and Theorem~2 treats multiple quantile levels simultaneously.} It states every assumption, lists the priors that satisfy them at their default parameters, gives the formal theorems, and maps each proof step by step. All results are existing; no new mathematical claims are made.
+
+% ======================================================================
+\section{Assumptions on the true quantile and the likelihood}\label{sec:data}
+% ======================================================================
+
+\paragraph{Setting.}
+Fix a quantile level $\tau\in(0,1)$, a trend order $k\ge1$, $r=k+1$, and a sample size $n>r$. We observe independent $y_1,\dots,y_n$ with distribution functions $F_1,\dots,F_n$ and $\tau$-quantiles $\ts_1,\dots,\ts_n$. The vector $\ts=(\ts_1,\dots,\ts_n)$ is the true quantile curve. Every probability $\pr$ and expectation $\E$ is taken under the true law of $y=(y_1,\dots,y_n)$.
+
+\paragraph{Working likelihood and prior on $\theta$.}
+The model assigns $y_i$ the asymmetric Laplace density (ALD)
+\[
+  \tau(1-\tau)\,\sigma_0^{-1}\exp\!\left\{-\frac{\rho_\tau(y_i-\theta_i)}{\sigma_0}\right\},
+  \qquad \rho_\tau(u)=u\bigl(\tau-\ind\{u<0\}\bigr),
+\]
+where $\rho_\tau$ is the check loss and $\sigma_0>0$ is a fixed working scale. \textbf{The ALD is a working likelihood only.} The data are never assumed to follow an ALD.
+
+Let $D\in\R^{m\times n}$ ($m=n-r$) be the forward difference matrix of order $r$ on the equally spaced grid. Given a raw penalty $\lambda_{\rm raw}>0$, the prior on the trend $\theta\in\R^n$ puts independent Laplace densities $(\lambda_{\rm raw}/2)\exp(-\lambda_{\rm raw}|u_j|)$ on the entries of $u=D\theta$ and a flat Lebesgue measure on $\ker D$ (discrete polynomials of degree at most $k$).
+
+\paragraph{Assumptions on the truth and noise (original coordinates).}
+Write $\Vs=n^{r-1}\|D\ts\|_1$ for the discrete $r$-th-order total variation of $\ts$, and $\Qs=\sigma_0^{-1}\sum_{i=1}^n\rho_\tau(y_i-\ts_i)$ for the check loss of the data at the truth in units of $\sigma_0$.
+
+\begin{itemize}[leftmargin=1.5em,itemsep=4pt,topsep=3pt]
+  \item \textbf{TV bound ($\Vs\le\Vb$).} There is a fixed constant $\Vb<\infty$ such that $\Vs\le\Vb$ for all $n>r$. This bounds the roughness (total variation of the $k$-th derivative) of the true quantile curve uniformly in $n$. Polynomials of degree at most $k$ satisfy $D\ts=0$ and thus $\Vs=0$.
+
+  \item \textbf{Assumptions A and B (local bounds near the quantile).} There are fixed constants $L>0$, $\fl>0$, and $\fu<\infty$ such that, for all $n$, all $i\in\{1,\dots,n\}$, and all $|z|\le L$,
+  \[
+    \fl\,|z|\ \le\ \bigl|F_i(\ts_i+z)-F_i(\ts_i)\bigr|\ \le\ \fu\,|z|.
+  \]
+  Within distance $L$ of its $\tau$-quantile, each distribution function rises at least linearly (A, giving curvature to the expected check loss) and at most linearly (B, ruling out an atom at the quantile). Both conditions are local: they require no moments, no density, and allow heavy-tailed noise.
+
+  \item \textbf{Assumption \Tc$(H,t)$ at fixed $\sigma_0$ (exceedance level; Theorem~2 only).} Let $H\in[0,\infty)$ and let $t=(t_n)_{n>r}$ be a sequence in $[0,\infty)$ with $t_n\to0$ (a value $t_n\ge1$ is vacuous at that index). The data law satisfies \Tc$(H,t)$ if, for every $n>r$,
+  \[
+    \pr(\Qs>Hn)\ \le\ t_n,
+    \qquad\text{that is,}\qquad
+    \pr\!\left(\sum_{i=1}^n\rho_\tau(y_i-\ts_i)>H\,\sigma_0\,n\right)\ \le\ t_n.
+  \]
+  Here $H$ is a dimensionless level that the realized average check loss $\Qs/n$ exceeds with probability at most $t_n$. It bounds an exceedance probability rather than the mean, depends on both the noise law and $\sigma_0$, and is not implied by A and B.
+\end{itemize}
+
+\paragraph{Unit-scale coordinates.}
+Dividing $y$, $\theta$, and $\ts$ by $\sigma_0$ and setting $\lambda=\sigma_0\lambda_{\rm raw}$ reduces any fixed $\sigma_0>0$ to unit scale. In these coordinates, $\Qs=\sum_{i=1}^n\rho_\tau(y_i-\ts_i)$ (prefactor $1$), the constants $(L,\fl,\fu,\Vb)$ become $(L/\sigma_0,\sigma_0\fl,\sigma_0\fu,\Vb/\sigma_0)$, and $G_n$ denotes the prior law of $\lambda$. All prior conditions and both theorems below are stated in unit-scale coordinates.
+
+\paragraph{Verification on the simulation designs.}
+These conditions hold for the VS and S designs under Normal, Beta, and mixed-normal noise at every fixed $\sigma_0>0$: all 66 design cells are proved analytically in \tl{theory/T21\_Natural\_Prior/appendix\_design\_checks/APPX1\_FINAL.tex} (signed off, commit \tl{f648ec7}), while ED's DC1 (\tl{engineering/E\_T21\_DesignChecks/RESULT.md}) illustrates $\Vs\le\Vb$ and \Tc\ by simulation for Gaussian noise at $\tau=0.5$, $k=2$, and $\sigma_0=0.15$; further simulation tables (J1/J2) are pending.
+
+% ======================================================================
+\section{Assumptions on the prior of \texorpdfstring{$\lambda$}{lambda}}\label{sec:prior}
+% ======================================================================
+
+Fix a constant $\kappa>0$. Define the \emph{rate-level penalty}, the rate parameter, the prior mass below $\elln$, the effective dimension, and the quantile margin:
+\[
+  \elln=\kappa\,n^{r-1/2},\qquad \dn=n^{1/(2r)},\qquad p_n=G_n\bigl((0,\elln)\bigr),\qquad K(\lambda)=n\lambda^{-1/r},\qquad \at=\min(\tau,1-\tau).
+\]
+Both theorems work in unit-scale coordinates, where $G_n$ is the law of $\lambda=\sigma_0\lambda_{\rm raw}$.
+
+\subsection{The prior conditions}\label{sec:prior-cond}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=4pt,topsep=3pt]
+  \item \textbf{$\Lambda0$ (proper, data-free).} For every $n>r$, $G_n$ is a probability law on $(0,\infty)$ that does not depend on the data $y$. This lets the proof exchange integrals over $\lambda$ and $y$ and apply Jensen's inequality under $G_n$.
+
+  \item \textbf{$\Lambda1$ (window condition).} There exist fixed $\kappa'\ge\kappa$, $B_1\ge0$, and $n_1$ such that, for every $n\ge n_1$,
+  \[
+    G_n\bigl([\elln,\ \kappa' n^{r-1/2}]\bigr)\ \ge\ \exp(-B_1\dn).
+  \]
+  The prior must place non-negligible mass near the rate-level order $n^{r-1/2}$. This is the only lower bound on the prior and controls the denominator of the posterior.
+
+  \item \textbf{Support condition $\LH$ (Theorem~1).} $p_n=G_n((0,\elln))=0$ for every $n>r$. The prior assigns zero mass to penalties below $\elln$, eliminating the region where the trend can overfit the data.
+
+  \item \textbf{Lower-tail condition at level $H$, $\LS(H)$ (Theorem~2).} For a fixed $H\in[0,\infty)$, there exist $C_R<\infty$ and $n_S$ such that, for every $n\ge n_S$,
+  \begin{equation}\label{eq:L3S}
+    p_n\,\exp\{Hn+D_0\,\dn\}\ \le\ \frac{C_R}{\dn},
+    \qquad D_0=B_1+4C_DC_1',
+  \end{equation}
+  where $\kappa',B_1$ come from $\Lambda1$, the constants $(L,\fl,\fu,\Vb)$ are in unit-scale coordinates, and
+  \[
+    C_D=\tfrac{5}{4}C_1+\tfrac{3}{2}+C_{sb}\!\left(1+\frac{\kappa'}{\kappa}\right),
+    \qquad C_1=\max\{\fu/2,\,1/L\},
+    \qquad C_1'=(\kappa')^{-1/r}+C_{bv}\Vb^2(\kappa')^{2-1/r},
+  \]
+  with $C_{sb},C_{bv}$ depending only on $r$ (the small-ball constant of the paper's fixed-$\lambda$ proof and the bias constant of T-11 \tl{lem:bias}). Small penalties allow the trend to follow the data, inflating the relative evidence by up to $C_{ev}e^{\Qs}$ with $C_{ev}=r!\,V_r\,\at^{-r}$ ($V_r$ the unit-ball volume in $\R^r$; Section~\ref{sec:pf2}); \eqref{eq:L3S} forces $p_n$ to suppress $e^{Hn}$. A class-free sufficient condition is $(-\log p_n-Hn)/\dn\to\infty$ (in particular, $\liminf_n(-\log p_n)/n>H$), which implies $\LS(H)$ with $C_R=1/e$.
+
+  \item \textbf{Strong form $\LS^\infty$ (Theorem~2).} $-\log p_n/n\to\infty$ (with $-\log 0=\infty$). This holds if and only if $\LS(H)$ holds at every level $H\in[0,\infty)$ (with $C_R=1$ and $n_S=n_S(H)$), so the prior needs no knowledge of $H$.
+\end{itemize}
+
+Informally, Felipe refers to the support condition and the lower-tail condition as ``hard thresholding'' and ``soft thresholding'', respectively. These conditions are sufficient, not necessary: Proposition~R2.3 of \tl{PHASE\_A\_FINAL.tex} shows that decay of $p_n$ below a prescribed level $\elln$ is not necessary for the headline rate ($p_n$ need not even tend to zero).
+
+\subsection{Priors that satisfy the conditions (at default parameters)}\label{sec:priors-list}
+
+All Gamma laws below use shape--rate parameterization. The ruled product defaults (\tl{engineering/E\_T21\_Harness/harness\_priors.R}) set working order $k=2$ ($r=3$), $\kappa=10^{-4}$, and $\elln=\kappa n^{r-1/2}=10^{-4}n^{5/2}$ on the \emph{raw} penalty $\lambda_{\rm raw}$. At any fixed $\sigma_0>0$, converting to unit-scale coordinates $\lambda=\sigma_0\lambda_{\rm raw}$ keeps each family intact with rescaled parameters: $\kappa_u=\sigma_0\kappa$, rate $b_{0,u}=b_0/\sigma_0$ (P1, P2), scale $\beta_u=\sigma_0\beta$ (P3), and rate $b_{K,u}=\sigma_0^{1/r}b_K$ (P4); P5 and P6 are scale families in $\lambda/\elln$, so only $\kappa$ rescales. Because both theorems hold for every fixed positive choice of these parameters, both coordinate readings are covered.
+
+\paragraph{Support condition ($\Lambda0$, $\Lambda1$, $\LH$; Theorem~1).}
+\begin{enumerate}[label=\textbf{P\arabic*.},leftmargin=2.2em,itemsep=3pt,topsep=2pt]
+  \item \emph{Truncated Gamma} (T-11 \tl{prop:P12}): $\lambda\sim\Gam(a_0,b_0)$ conditioned on $\lambda\ge\elln$. Default: $a_0=1$, $b_0=10^{-3}$.
+  \item \emph{Truncated rescaled Gamma} (T-11 \tl{prop:P12}; \tl{PHASE\_A\_FINAL} \tl{prop:v1}): $\lambda\sim\Gam(a_0,b_0 n^{-r})$ conditioned on $\lambda\ge\elln$. Default: $a_0=1$, $b_0=1$, $r=3$, i.e.\ $\Gam(1,n^{-3})$ on $[\elln,\infty)$.
+  \item \emph{Truncated two-level Gamma / beta-prime marginal} (T-11 \tl{prop:tlg}(b); \tl{PHASE\_A\_FINAL} \tl{prop:v2}): an auxiliary rate $b>0$ and $\lambda>0$ have joint density proportional to $b^{a+\alpha-1}e^{-b(\beta+\lambda)}\lambda^{a-1}\ind\{\lambda\ge\elln\}$. Product default (ruling Q3): $(a,\alpha,\beta)=(1,1,1000)$.
+  \item \emph{Capped Gamma on effective dimension} (\tl{PHASE\_A\_FINAL} \tl{prop:v3}; conclusion T-11 \tl{cor:A1}(a)): $K(\lambda)=n\lambda^{-1/r}\sim\Gam(s_K,b_K)$ conditioned on $K\le K(\elln)=\kappa^{-1/r}\dn$. Default: $s_K=1$, $b_K=1$.
+\end{enumerate}
+
+\paragraph{Lower-tail condition, strong form ($\Lambda0$, $\Lambda1$, $\LS^\infty$; Theorem~2 at every $H<\infty$).}
+Set $a_n=n\log(en)$ and $\psi(x)=x-1-\log x$, so $\psi(\tfrac{1}{2})=\log 2-\tfrac{1}{2}>0.193$. Both priors have full support $(0,\infty)$ (so $\LH$ fails) and are verified in \tl{PHASE\_A\_FINAL} and \tl{theory/T21\_Natural\_Prior/lower\_tail\_doc\_checks/CHECK\_DOSSIER.md}.
+\begin{enumerate}[label=\textbf{P\arabic*.},start=5,leftmargin=2.2em,itemsep=3pt,topsep=2pt]
+  \item \emph{Growing-shape Gamma} (\tl{PHASE\_A\_FINAL} \tl{prop:v5}): $\lambda\sim\Gam\bigl(a_n,\,a_n/(2\elln)\bigr)$, with mean $2\elln$. Here $p_n\le\exp\{-\psi(\tfrac{1}{2})\,a_n\}$, so $-\log p_n/n\ge 0.193\log(en)\to\infty$.
+  \item \emph{Ramp-Pareto} (\tl{PHASE\_A\_FINAL} \tl{prop:v6}): density on $(0,\infty)$ with knee $\varrho_n=2\elln$ and default tail index $\alpha=1$,
+  \[
+    g_n(\lambda)=\frac{a_n\alpha}{a_n+\alpha}\cdot\frac{1}{\lambda}\,\min\!\left\{\left(\frac{\lambda}{\varrho_n}\right)^{a_n},\,\left(\frac{\lambda}{\varrho_n}\right)^{-\alpha}\right\}.
+  \]
+  Here $p_n=\alpha 2^{-a_n}/(a_n+\alpha)\le 2^{-a_n}$, so $-\log p_n/n\ge(\log 2)\log(en)\to\infty$.
+\end{enumerate}
+
+\begin{table}[!ht]
+\centering
+\caption{Summary of the six candidate priors at their raw-penalty defaults ($\kappa=10^{-4}$, $r=3$, $\elln=\kappa n^{5/2}$, $a_n=n\log(en)$; Gamma laws in shape--rate form).}\label{tab:priors}
+\smallskip
+{\small
+\begin{tabular}{@{}llllll@{}}\toprule
+Prior & Family & Defaults & $p_n$ & Condition & Theorem\\\midrule
+P1 & $\Gam(a_0,b_0)$ on $[\elln,\infty)$ & $a_0=1,\ b_0=10^{-3}$ & $0$ & $\Lambda0,\Lambda1,\LH$ & Theorem~1\\
+P2 & $\Gam(a_0,b_0 n^{-r})$ on $[\elln,\infty)$ & $a_0=1,\ b_0=1$ & $0$ & $\Lambda0,\Lambda1,\LH$ & Theorem~1\\
+P3 & Joint two-level Gamma on $\lambda\ge\elln$ & $(a,\alpha,\beta)=(1,1,1000)$ & $0$ & $\Lambda0,\Lambda1,\LH$ & Theorem~1\\
+P4 & $K(\lambda)\sim\Gam(s_K,b_K)$ on $K\le K(\elln)$ & $s_K=1,\ b_K=1$ & $0$ & $\Lambda0,\Lambda1,\LH$ & Theorem~1\\
+\midrule
+P5 & $\Gam(a_n,a_n/(2\elln))$ on $(0,\infty)$ & $a_n=n\log(en)$ & $\le e^{-0.193\,a_n}$ & $\Lambda0,\Lambda1,\LS^\infty$ & Theorem~2\\
+P6 & Ramp-Pareto, knee $2\elln$, on $(0,\infty)$ & $a_n=n\log(en),\ \alpha=1$ & $\le 2^{-a_n}$ & $\Lambda0,\Lambda1,\LS^\infty$ & Theorem~2\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ======================================================================
+\section{Formal statements of Theorem 1 and Theorem 2}\label{sec:theorems}
+% ======================================================================
+
+Measure trend error by the hybrid quadratic--linear loss
+\[
+  \Delta_n^2(v)=\frac{1}{n}\sum_{i=1}^n\min\{|v_i|,v_i^2\}, \qquad v\in\R^n.
+\]
+The \emph{headline rate} is $\dn/n=n^{-1+1/(2r)}$ (which equals $n^{-5/6}$ at $k=2$). Let $\Pi(\cdot\mid y)$ denote the joint posterior of $(\theta,\lambda)$ built from the working ALD likelihood, the Laplace trend prior, and $G_n$; we write $\Pi(B\mid y)$ for the marginal posterior probability of a trend set $B\subset\R^n$ and $\Pi(\lambda<\elln\mid y)$ for the marginal probability of the penalty event. Both theorems are stated in unit-scale coordinates, so $(L,\fl,\fu,\Vb)$ denote the unit-scale constants of Section~\ref{sec:data}, which depend on $\sigma_0$. The mathematical statements follow \tl{writing/T21\_Brief/ASSUMPTIONS\_AND\_THEOREMS.tex} (v1.2).
+
+\begin{theorem}[support condition; T-11 \tl{cor:A1}(a)]\label{thm:1}
+Fix $\tau$, $k\ge1$, the margin constants $(L,\fl,\fu)$, $\Vb$, $\sigma_0$, and $\kappa>0$, and work in the unit-scale coordinates. Let $G_n$ satisfy $\Lambda0$, $\LH$, and $\Lambda1$ with constants $(\kappa',B_1,n_1)$. Then there are $M$, $C_I$, and $n_I$ such that for every $n\ge n_I$, every law of the data that satisfies A and B, and every truth with $\Vs\le\Vb$,
+\[
+  \E\,\Pi\bigl(\De>M\,n^{-1+1/(2r)}\bigm|y\bigr)\ \le\ C_I\,n^{-1/(2r)}.
+\]
+$M$ and $C_I$ depend only on $(k,L,\fl,\fu,\Vb,\kappa,\kappa',B_1)$ in the unit-scale coordinates; $n_I$ may also depend on $n_1$.
+\end{theorem}
+
+Theorem~\ref{thm:1} uses no moment or tail condition on the noise: the support condition removes penalties below $\elln$, so local assumptions A and B suffice.
+
+\begin{theorem}[lower-tail condition; \tl{PHASE\_A\_FINAL} Theorem~II]\label{thm:2}
+Fix $\tau$, $k\ge1$, the margin constants $(L,\fl,\fu)$, $\Vb$, $\sigma_0$, $\kappa>0$, a level $H\in[0,\infty)$, and a sequence $t=(t_n)_{n>r}$ in $[0,\infty)$ with $t_n\to0$, and work in the unit-scale coordinates. Assume:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
+  \item \textup{(data)} the law of the data satisfies A and B with these margin constants and \Tc$(H,t)$, and the truth has $\Vs\le\Vb$;
+  \item \textup{(prior)} $G_n$ satisfies $\Lambda0$, $\Lambda1$ with constants $(\kappa',B_1,n_1)$, and $\LS(H)$ with constants $(C_R,n_S)$ at the same $\kappa$, $\kappa'$, $B_1$.
+\end{itemize}
+Let $M$ and $C_I$ be the constants of Theorem~\ref{thm:1} for $(\kappa,\kappa',B_1)$, and let
+\[
+  C_-=\tfrac{5}{16}\,\kappa'^{1/r}+\frac{r!}{\at^{\,r}}\,C_R.
+\]
+\textbf{At level $H$.} There is $n_0$ such that for every $n\ge n_0$, uniformly over the class $\textup{A/B}\cap\Tc(H,t)$ and over $\Vs\le\Vb$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt,topsep=2pt]
+  \item penalties below $\elln$ vanish:
+  $\displaystyle\E\,\Pi(\lambda<\elln\mid y)\ \le\ C_-\,n^{-1/(2r)}+t_n$;
+  \item contraction at the headline rate:
+  $\displaystyle\E\,\Pi\bigl(\De>M\,n^{-1+1/(2r)}\bigm|y\bigr)\ \le\ (C_I+C_-)\,n^{-1/(2r)}+t_n$.
+\end{enumerate}
+Both right sides tend to zero. If $t_n\le C_T\,n^{-1/(2r)}$ for a constant $C_T<\infty$, the right side of \textup{(b)} is at most $(C_I+C_-+C_T)\,n^{-1/(2r)}$, matching the rate of Theorem~\ref{thm:1}.
+
+\textbf{Strong form.} If $G_n$ satisfies $\Lambda0$, $\Lambda1$, and $\LS^\infty$, then \textup{(a)} and \textup{(b)} hold for every $H\in[0,\infty)$ and every such $t$, with $C_R=1$, the same $M$, $C_I$, and $C_-$ for all $H$, and an onset $n_0=n_0(H)$. The strong form is not uniform over $H$: at $\tau=\frac{1}{2}$, priors with $G_n((0,a_r\log n])>0$ infinitely often ($a_r=2^{-(r+5)}/\log 4$) cannot be consistent uniformly over the A/B class with margins $(1,\frac{1}{4},\frac{1}{4})$.
+\end{theorem}
+
+\paragraph{Constants and asymptotic scope.}
+Part~\textup{(a)} bounds the expected posterior mass on penalties below $\elln$. In Theorem~\ref{thm:2}, $M$ and $C_I$ are inherited unchanged from Theorem~\ref{thm:1} and do not depend on $H$, $t$, or $p_n$; $C_-$ depends on the prior only through $\kappa'$ and $C_R$; and $n_0$ depends on $H$ only through $n_S$. Under $\LH$, $\Pi(\lambda<\elln\mid y)=0$, neither \Tc\ nor $t_n$ is needed, and Theorem~\ref{thm:2} reduces to Theorem~\ref{thm:1}. Both theorems are asymptotic: they make no claim about the onset sample sizes $n_I$ or $n_0$ at practical $n$.
+
+% ======================================================================
+\section{Breakdown of the proof of Theorem 1}\label{sec:pf1}
+% ======================================================================
+
+The proof of Theorem~\ref{thm:1} has two layers. First, the paper's appendix (\tl{writing/W09\_Thm1\_Guide}) builds the tools for a fixed penalty $\lambda$ at unit scale. Second, T-11 (\tl{theory/T11\_Random\_Lambda/WRITEUP.tex}) lifts those tools to a random penalty $\lambda\sim G_n$ via a general oracle bound (\tl{thm:A}) and specializes it to the rate-level target (\tl{cor:A1}(a)).
+
+Write $Z_i=y_i-\ts_i$, $\delta=\theta-\ts$, $\|\delta\|_n=n^{-1/2}\|\delta\|_2$, $\TV^{(r)}(v)=n^{r-1}\|Dv\|_1$, $\Lh(\delta)=\sum_{i=1}^n\{\rho_\tau(Z_i-\delta_i)-\rho_\tau(Z_i)\}$, and $\varepsilon_n^2=n^{-1+1/(2r)}$.
+
+\subsection{Layer 1: the fixed-\texorpdfstring{$\lambda$}{lambda} chain (W09 / paper appendix)}\label{sec:pf1-fixed}
+
+Each step below is from the fixed-$\lambda$ proof in \tl{writing/W09\_Thm1\_Guide/content.tex}; Lemma and Proposition numbers are those of the paper's appendix.
+
+\begin{description}[leftmargin=1.5em,itemsep=2pt,topsep=3pt,style=unboxed]
+  \item[Reduction to $\sigma=1$ (Section A.2).] Dividing $y,\theta,\ts$ by $\sigma_0$ turns any fixed $\sigma_0>0$ into unit scale with $\lambda$ replaced by $\sigma_0\lambda$ and constants rescaled.
+  \item[Lemma~1 (Coordinates).] Decomposes $\theta=Nc+Su$ ($N$ an orthonormal basis of $\ker D$, $DS=I_m$, $u=D\theta$, $P^\perp=I-NN^\top$), defines $\nul$ as the image of $\mathrm{Leb}_r\otimes\Ql$ under $(c,u)\mapsto Nc+Su$ (where $\Ql$ is the product $\mathrm{Laplace}(0,\lambda^{-1})$ law on $\R^m$), shows the posterior is the proper ratio $\Nl(B)/\Nl(\R^n)$ with $\Nl(B)=\int_B e^{-\Lh(\theta-\ts)}\,d\nul(\theta)$, and gives the polynomial volume formula.
+  \item[Lemma~2 (Check loss).] Applies A and B once and for all: gives Knight's identity $\Lh(\delta)=-\langle\zeta,\delta\rangle+\widehat R(\delta)$ (score $\zeta_i=\tau-\ind\{Z_i<0\}$, nonnegative remainder $\widehat R(\delta)=\sum_i R_i(\delta_i)$), $1$-Lipschitz convexity, curvature $\frac{1}{2}\fl z^2\le m_i(z)\le\frac{1}{2}\fu z^2$ near $0$ (where $m_i(z)=\E R_i(z)$), and $\E e^{-2R_i(z)}\le e^{-m_i(z)}$ for small $|z|$.
+  \item[Lemma~3 (Spline approximation).] Projects onto discrete splines $V_J$ with $J'=\lfloor m/\lceil m/J\rceil\rfloor\le J$ knots (projector $P_J$) so that $(I-P_J)N=0$, every column of $(I-P_J)S$ has norm $O((n/J)^{r-1/2})$, and $\|(I-P_J)S\|_{\mathrm{op}}\le c_{\mathrm{op}}(2n/J)^r$.
+  \item[Lemma~4 (Small ball).] Bounds the centred Laplace small-ball exponent $-\log\Ql(\|n^{-1/2}P^\perp Su\|_2\le\varrho)$ for any radius $\varrho>0$ without a logarithmic factor using Lemma~3.
+  \item[Lemma~5 (Quadratic shift).] Under a column-spacing condition on $n^{-1/2}P^\perp S$, shows shifting a Laplace small ball by $h\in\R^m$ costs a quadratic penalty $\lambda^2\|h\|_2^2$ rather than the prohibitive linear cost $\lambda\|h\|_1$.
+  \item[Lemma~6 (Smoothed truth).] Approximates $u^*=D\ts$ by a locally smoothed vector $u_w$ with small $\ell_2$ norm and controlled trend error (the essential use of $\Vs\le\Vb$).
+  \item[Proposition~1 (Prior mass).] Combines Lemmas~4--6 to show a shifted ball in difference coordinates carries $\Ql$-probability at least $\exp(-C_{\rm pr}n\varepsilon_n^2)$ for a constant $C_{\rm pr}>0$.
+  \item[Lemma~7 (Denominator).] Applies Jensen's and Chebyshev's inequalities on the Proposition~1 ball to lower-bound $\Nl(\R^n)$ on an event $\Omega_E$ with $\pr(\Omega_E^c)\le\frac{5}{4}(n\varepsilon_n^2)^{-1}$.
+  \item[Lemma~8 (Width).] Uses Lemma~3 to bound the Rademacher width of the localization set $K(\rho,T)=\{\delta:\|\delta\|_n\le\rho,\ \TV^{(r)}(\delta)\le T\}$ for any $\rho,T>0$ (distinct from $K(\lambda)$).
+  \item[Lemma~9 (Interpolation).] Controls $\|\delta\|_\infty$ by $\|\delta\|_n$ and $\TV^{(r)}(\delta)$ (requires $r\ge2$, i.e.\ $k\ge1$).
+  \item[Lemma~10 (Concentration).] Uses symmetrization, contraction, and Efron--Stein to bound the mean and variance of $\sup_{K}|\Lh-\E\Lh|$ from the width.
+  \item[Proposition~2 (Localization).] Combines Lemmas~7--10 to confine the posterior on $\Omega_G\cap\Omega_E$ to $K_n=K(\rho_n,T_n)$ ($\rho_n^2=n^{-(2r-1)/(2r+1)}\log n$, $T_n=4n^r/\lambda$), where $\|\delta\|_\infty\le s_0:=\min\{1,L,3\fl/(4\fu)\}$ (making A, B, and $\Delta_n^2=\|\cdot\|_n^2$ usable).
+  \item[Lemma~11 (Score events).] Controls the coarse score $P_J\zeta$ and fine score $t^{(J)}=S^\top(I-P_J)\zeta$ on an event $\Omega_\zeta(J)$ via Chebyshev and Hoeffding bounds.
+  \item[Proposition~3 (Shells).] Splits $K_n\cap\{\Delta_n^2>M\varepsilon_n^2\}$ into dyadic shells $E_a=\{\theta:\|\delta\|_\infty\le s_0,\ a n\varepsilon_n^2<\|\delta\|_2^2\le 2a n\varepsilon_n^2\}$, averages only the remainder $\widehat R$ over the data, integrates the fine score exactly against $\Ql$, and bounds $\E[\Nl(E_a)\ind_{\Omega_\zeta}]$.
+  \item[Assembly (Section A.9).] Cancels polynomial volume factors between Lemma~7 and Proposition~3, chooses $M$ large enough that the localization and geometric shell sums on the good events are exponentially small, and leaves $\pr(\Omega_E^c\cup\Omega_G^c\cup\Omega_\zeta^c)=O(n^{-1/(2r)})$.
+\end{description}
+
+\subsection{Layer 2: lifting to a random penalty \texorpdfstring{$\lambda\sim G_n$}{lambda ~ Gn} (T-11)}\label{sec:pf1-random}
+
+T-11 quotes the fixed-$\lambda$ tools above as facts (F1)--(F8) and replaces the fixed-$\lambda$ denominator, localization, and shell steps with versions that integrate over $G_n$. For a comparison penalty $\lambda^*>0$, define the oracle squared error $e_o^2=(\lambda^*)^{-1/r}+\bb_n^2(\ts;\lambda^*)$ and $x=4ne_o^2$, where $\bb_n^2(\ts;\lambda^*)=\min_{g\in\R^n}\{n^{-1}\|\ts-g\|_2^2+n^{-1}(\lambda^*)^2\|Dg\|_2^2\}$.
+
+\begin{description}[leftmargin=1.5em,itemsep=2pt,topsep=3pt,style=unboxed]
+  \item[Mixture formula (\tl{eq:mix}).] Expresses the posterior as $\Pi(B\mid y)=\bigl(\int G_n(d\lambda)\Nl(B)\bigr)\big/\bigl(\int G_n(d\lambda)\Nl(\R^n)\bigr)$; uses $\Lambda0$ so Tonelli applies to every numerator integral.
+  \item[Bias functional (\tl{lem:bias}).] Uses the smoothed truth (Lemma~6) to show $\bb_n^2(\ts;\lambda)\le C_{bv}(\Vs)^2\lambda^{2-1/r}n^{-(2r-1)}$ whenever $n\ge 2r+2$ and $r^r\le\lambda\le(n/2)^r$, bounding $e_o^2$ from above.
+  \item[Evidence from prior mass (\tl{lem:jc}).] For a deterministic trend set $\mathcal G\subset\R^n$ with $\|\theta-\ts\|_2^2\le C_2 x$ on $\mathcal G$ and $\nul(\mathcal G)\ge v_0>0$ for all $\lambda\in W'$, turns this prior-mass bound into a denominator lower bound via Jensen's inequality under a data-free probability measure and Chebyshev's inequality.
+  \item[Random-$\lambda$ denominator (\tl{lem:den}).] For $ne_o^2\ge1$ and $n\ge n_D(\kappa,r)$, centres $\mathcal G$ at the smoothing-spline minimizer of $\bb_n^2(\ts;\lambda^*)$, applies small-ball and quadratic-shift bounds uniformly over $W'=[\lambda^*/q,\lambda^*]\cap[\elln,\infty)$ ($q\ge1$), and invokes \tl{lem:jc} to give $\int G_n(d\lambda)\Nl(\R^n)\ge G_n(W')V_r(\sqrt{x}/2)^r e^{-C_Dx}$ on $\Omega_E$ with $\pr(\Omega_E^c)\le 5/(4x)$. Uses $\Lambda0$ and $\Lambda1$ only—no condition below $\elln$.
+  \item[Uniform localization (\tl{lem:local}).] Sets $T_n=4n^r/\elln$ (independent of $\lambda$) and shows that on one event $\Omega_G$ the bound on $\Nl(K_n^c)$ holds simultaneously for every $\lambda\ge\elln$; integrating it over $G_n$ is the sole step that requires the support condition $\LH$.
+  \item[Balls and shells (\tl{lem:shell}).] Extends Proposition~3 uniformly to all $\lambda\ge\lambda_A$ (where $K(\lambda_A)=Ax$ for the oracle threshold constant $A$, distinct from Assumption~A), using $\Lambda0$ only when integrating over $\lambda$.
+  \item[General oracle theorem (\tl{thm:A}) and Theorem~1 (\tl{cor:A1}(a)).] Combines \tl{lem:den}, \tl{lem:local}, and \tl{lem:shell}. When $K(\elln)>Ax$, \tl{thm:A} branches to either a prior-tail bound on $\elln\le\lambda<\lambda_A$ (\tl{lem:under}) or a local likelihood-ratio bound on $K_n$ covering all $\lambda>0$ without shells (\tl{lem:lr}). Setting $\lambda^*=\kappa' n^{r-1/2}$, $q=\kappa'/\kappa$, and $A=\max\{r,2,c_{\mathrm{op}}^{1/r},q\}$ gives $\lambda_A\le\elln$, so every $\lambda\ge\elln$ satisfies $\lambda\ge\lambda_A$, neither branch is triggered, and \tl{thm:A} yields Theorem~\ref{thm:1}.
+\end{description}
+
+\begin{table}[!ht]
+\centering
+\caption{Prior-property ledger for Theorem~1 (distilled from \tl{PHASE\_A\_FINAL} \tl{tab:ledger}).}\label{tab:ledger}
+\smallskip
+{\small
+\begin{tabular}{@{}llll@{}}\toprule
+T-11 step & Role in proof & Property of $G_n$ used & Penalties covered\\\midrule
+\tl{eq:mix} & Mixture representation & $\Lambda0$ (Tonelli) & all $\lambda>0$\\
+\tl{lem:den} (\tl{lem:jc}) & Denominator lower bound & $\Lambda0$, $\Lambda1$ (no $\LH$ needed) & $\lambda\in W'$\\
+\tl{lem:local}(b) & Localization outside $K_n$ & $\LH$ (to integrate over $G_n$) & $\lambda\ge\elln$\\
+\tl{lem:shell}(b) & Dyadic shell numerator & $\Lambda0$ only & $\lambda\ge\lambda_A$ (covers $\lambda\ge\elln$ as $\lambda_A\le\elln$)\\
+\tl{lem:under}, \tl{lem:lr} & Alternative (L4) branches & Not triggered in \tl{cor:A1}(a) & $\elln\le\lambda<\lambda_A$ empty (all $\lambda$ for \tl{lem:lr})\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[scale=0.88, transform shape,
+  >={Stealth[length=2mm]},
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize,
+              text width=2.45cm, minimum height=0.90cm, inner sep=2pt, fill=white},
+  found/.style={box, fill=black!7},
+  hyp/.style={box, dashed, rounded corners=6pt, text width=2.15cm},
+  lift/.style={box, thick},
+  thm/.style={box, very thick, fill=blue!10, text width=12.2cm},
+  dep/.style={->, semithick},
+]
+% Layer 1 background
+\begin{scope}[on background layer]
+  \fill[black!3] (-0.25,0.68) rectangle (14.85,-2.85);
+  \draw[black!45, densely dotted] (-0.25,0.68) rectangle (14.85,-2.85);
+\end{scope}
+\node[font=\scriptsize\itshape, anchor=west] at (-0.12,0.44)
+  {Layer 1: fixed-$\lambda$ building blocks (paper appendix / W09, facts F1--F8; from A, B, $\Vs\le\Vb$)};
+
+% Layer 1 Row 1: foundations
+\node[found] (F12)  at (1.35,-0.55) {\textbf{Lemmas 1--2}\\coordinates, check loss};
+\node[found] (F3)   at (4.50,-0.55) {\textbf{Lemma 3}\\spline approx.};
+\node[found] (F46)  at (7.65,-0.55) {\textbf{Lemmas 4--6}\\small ball, shift, smooth};
+\node[found] (F810) at (10.80,-0.55) {\textbf{Lemmas 8--10}\\width, interp., conc.};
+\node[found] (F11)  at (13.65,-0.55) [text width=2.0cm] {\textbf{Lemma 11}\\score events};
+
+% Layer 1 Row 2: fixed-lambda propositions (clean vertical lanes)
+\node[found, text width=3.1cm] (P1L7) at (4.50,-2.20) {\textbf{Prop.\ 1 \& Lemma 7}\\fixed-$\lambda$ denominator};
+\node[found, text width=3.1cm] (P2)   at (10.30,-2.20) {\textbf{Proposition 2}\\fixed-$\lambda$ localization};
+\node[found, text width=2.3cm] (P3)   at (13.65,-2.20) {\textbf{Proposition 3}\\fixed-$\lambda$ shells};
+
+% Clean non-crossing Layer 1 arrows (horizontal bus at y=-1.32)
+\draw[dep] (F3.east) -- (F46.west);
+\draw[dep] (F3.south) -- (4.50,-1.32) -| ([xshift=-0.55cm]F810.south);
+\draw[dep] (F12.south) -- (1.35,-2.20) -- (P1L7.west);
+\draw[dep] (F46.south) -- (7.65,-1.50) -| ([xshift=0.6cm]P1L7.north);
+\draw[dep] (P1L7.east) -- (P2.west);
+\draw[dep] (F810.south) -- ([xshift=0.50cm]P2.north);
+\draw[dep] (F11.south) -- (P3.north);
+
+% Layer 2 Row 1: T-11 ingredients aligned under their Layer 1 parents
+\node[hyp]  (L0)   at (1.20,-4.05) {{\boldmath$\Lambda0$}\\data-free prior};
+\node[lift] (Mix)  at (4.05,-4.05) {\textbf{Mixture} \tl{eq:mix}\\$\Pi$ over $G_n$};
+\node[lift] (JC)   at (7.25,-4.05) {\textbf{Bias \& J--C}\\T-11 \tl{lem:bias}, \tl{lem:jc}};
+\node[lift] (Loc)  at (10.50,-4.05) {\textbf{Localization}\\T-11 \tl{lem:local}};
+\node[lift] (Sh)   at (13.65,-4.05) [text width=2.2cm] {\textbf{Shells}\\T-11 \tl{lem:shell}};
+
+% Layer 2 Row 2: Denominator + prior hypotheses
+\node[hyp]  (L1)   at (4.05,-5.75) {{\boldmath$\Lambda1$}\\window mass};
+\node[lift] (Den)  at (7.25,-5.75) [text width=2.6cm] {\textbf{Denominator}\\T-11 \tl{lem:den}};
+\node[hyp]  (L3H)  at (10.50,-5.75) {{\boldmath$\LH$}\\$p_n=0$};
+
+% Bottom: Theorem 1
+\node[thm]  (T1)   at (7.50,-7.45) {\textbf{Theorem 1 (support condition):} T-11 \tl{thm:A} specialized at $\lambda^*=\kappa' n^{r-1/2}$ (\tl{cor:A1}(a))};
+
+% Clean non-crossing Layer 1 -> Layer 2 -> Theorem 1 arrows
+\draw[dep] (L0.east) -- (Mix.west);
+\draw[dep] (P1L7.south) -- (4.50,-3.18) -| (JC.north);
+\draw[dep] (P2.south) -- (10.30,-3.18) -| (Loc.north);
+\draw[dep] (P3.south) -- (Sh.north);
+
+\draw[dep] (JC.south) -- (Den.north);
+\draw[dep] (L1.east) -- (Den.west);
+\draw[dep] (L3H.north) -- (Loc.south);
+
+\draw[dep] (Mix.south) -- (4.05,-4.90) -- (2.25,-4.90) -- (2.25,-6.95 |- T1.north);
+\draw[dep] (Den.south) -- (Den.south |- T1.north);
+\draw[dep] (Loc.south east) -- (12.00,-4.90) -- (12.00,-6.95) -- (12.00,-6.95 |- T1.north);
+\draw[dep] (Sh.south) -- (Sh.south |- T1.north);
+\end{tikzpicture}
+\caption{Dependence graph for Theorem~1 (support condition). Shaded boxes show the fixed-$\lambda$ chain (Layer~1); thick boxes are the T-11 random-$\lambda$ steps (Layer~2); dashed boxes mark the prior hypotheses.}\label{fig:thm1}
+\end{figure}
+
+% ======================================================================
+\section{Breakdown of the proof of Theorem 2}\label{sec:pf2}
+% ======================================================================
+
+Theorem~\ref{thm:2} does not reprove the contraction rate. It keeps every step of Theorem~\ref{thm:1} above $\elln$ by conditioning the prior on $[\elln,\infty)$, and controls the remaining penalties below $\elln$ by a single crude bound on their evidence. The proof is Section~5 of \tl{PHASE\_A\_FINAL.tex}.
+
+\subsection{The new ingredient: the evidence envelope}\label{sec:pf2-ev}
+
+\begin{description}[leftmargin=1.5em,itemsep=2pt,topsep=3pt,style=unboxed]
+  \item[Evidence envelope (\tl{PHASE\_A\_FINAL} Lemma~5, \tl{lem:ev}).] For every data vector $y\in\R^n$ and every penalty $\lambda>0$,
+  \[
+    0<\Nl(\R^n)\ \le\ C_{ev}\,e^{\Qs},\qquad C_{ev}=r!\,V_r\,\at^{-r},
+  \]
+  where $V_r$ is the volume of the unit ball in $\R^r$. Because $\Lh(\theta-\ts)=Q_y(\theta)-\Qs$ with $Q_y(\theta)=\sum_i\rho_\tau(y_i-\theta_i)\ge\at\|N^\top(y-Su)-c\|_2$, integrating out the flat polynomial coordinate $c$ gives $C_{ev}$ uniformly in $u$ and $\lambda$, with no exceptional event and no assumption on the noise.
+\end{description}
+
+\subsection{Steps 0--6 of the proof}\label{sec:pf2-steps}
+
+\begin{description}[leftmargin=1.5em,itemsep=3pt,topsep=3pt,style=unboxed]
+  \item[Step 0 (Objects).] For $n\ge n_1$, $\Lambda1$ ensures $G_n([\elln,\infty))>0$. Split the total evidence into $D^+=\int_{[\elln,\infty)}G_n(d\lambda)\Nl(\R^n)$ and $D^-=\int_{(0,\elln)}G_n(d\lambda)\Nl(\R^n)$ (both finite and $D^+>0$ by \tl{lem:ev}). Define the sub-level posterior mass $\pi_n^-(y)=\Pi(\lambda<\elln\mid y)=D^-/(D^++D^-)$ and the conditioned prior $G_n^+=G_n(\,\cdot\cap[\elln,\infty))/(1-p_n)$ (putting $G_n^+=\delta_{\elln}$ at any index $n<n_1$ where $p_n=1$, unused below), with posterior $\Pi^+(\cdot\mid y)$.
+
+  \item[Step 1 (Mixture split, \tl{eq:split}).] Write $A^+=\int_{[\elln,\infty)}G_n(d\lambda)\Nl(B)$ and $A^-=\int_{(0,\elln)}G_n(d\lambda)\Nl(B)$. Since $0\le A^-\le D^-$ and $\Pi^+(B\mid y)=A^+/D^+$, elementary algebra gives, for every data vector $y$ and every Borel set $B\subset\R^n$,
+  \[
+    \Pi(B\mid y)=\frac{A^++A^-}{D^++D^-}=\frac{D^+}{D^++D^-}\cdot\frac{A^+}{D^+}+\frac{A^-}{D^++D^-}\ \le\ \Pi^+(B\mid y)+\pi_n^-(y).
+  \]
+
+  \item[Step 2 (Theorem~1 for $G_n^+$).] The conditioned prior $G_n^+$ satisfies $\Lambda0$, $\LH$, and $\Lambda1$ with the exact same $(\kappa',B_1,n_1)$ (since dividing by $1-p_n\le1$ only increases the window mass). Theorem~\ref{thm:1} therefore bounds $\E\,\Pi^+(\De>Mn^{-1+1/(2r)}\mid y)\le C_I\,n^{-1/(2r)}$ for $n\ge n_I$, with $M,C_I,n_I$ free of $p_n$.
+
+  \item[Step 3 (Denominator).] Choose $\lambda^*=\kappa' n^{r-1/2}$ and $q=\kappa'/\kappa$, so $W=W'=[\elln,\kappa' n^{r-1/2}]$. The definition of $e_o^2$ and T-11 \tl{lem:bias}(b) give $4(\kappa')^{-1/r}\dn\le x\le 4C_1'\dn$ (so $x\ge4$ once $n\ge\kappa'^2$). Because T-11 \tl{lem:den} uses $\Lambda0$ only and needs no restriction below $\elln$, on $\Omega_E$ with $\pr(\Omega_E^c)\le 5/(4x)$ we have
+  \[
+    D^++D^-\ \ge\ G_n(W)\,V_r\Bigl(\frac{\sqrt x}{2}\Bigr)^r e^{-C_Dx}.
+  \]
+
+  \item[Step 4 (Numerator below $\elln$).] Integrating \tl{lem:ev} over $(0,\elln)$ gives $D^-\le p_n\,r!\,V_r\,\at^{-r}\,e^{\Qs}$ for every data vector $y$.
+
+  \item[Step 5 (Sub-level posterior mass; part (a)).] On $\Omega_E\cap\{\Qs\le Hn\}$, divide Step~4 by Step~3, substitute $G_n(W)\ge e^{-B_1\dn}$ ($\Lambda1$), drop $(2/\sqrt{x})^r\le1$, and use $x\le 4C_1'\dn$ to obtain
+  \[
+    \pi_n^-(y)=\frac{D^-}{D^++D^-}\ \le\ \frac{r!}{\at^{\,r}}\,p_n\exp\{Hn+D_0\,\dn\}\ \le\ \frac{r!}{\at^{\,r}}\frac{C_R}{\dn}
+  \]
+  for $n\ge n_S$, by $\LS(H)$. Since $0\le\pi_n^-\le1$, taking expectations adds $\pr(\Omega_E^c)\le\frac{5}{16}\kappa'^{1/r}/\dn$ and $\pr(\Qs>Hn)\le t_n$ (by \Tc$(H,t)$), yielding part~\textup{(a)}.
+
+  \item[Step 6 (Conclusion; part (b) and strong form).] Apply Step~1 to $B=\{\theta:\De>Mn^{-1+1/(2r)}\}$, take expectations, and add Step~2 and Step~5. This gives part~\textup{(b)} for all $n\ge n_0$, where $n_0:=\max\{n_I,\allowbreak n_1,\allowbreak n_D(\kappa,r),\allowbreak n_S,\allowbreak \kappa'^2,\allowbreak 2r+2,\allowbreak n_b\}$ and $n_b$ ensures $r^r\le\kappa' n^{r-1/2}\le(n/2)^r$. Under $\LS^\infty$, \tl{PHASE\_A\_FINAL} Lemma~2(e) gives $\LS(H)$ at every $H<\infty$ with $C_R=1$ and $n_S=n_S(H)$, proving the strong form.
+\end{description}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[scale=0.84, transform shape,
+  >={Stealth[length=2mm]},
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize,
+              text width=2.45cm, minimum height=0.84cm, inner sep=2pt, fill=white},
+  old/.style={box, fill=black!8},
+  new/.style={box, thick},
+  hyp/.style={box, dashed, rounded corners=6pt, text width=2.65cm},
+  thm/.style={box, very thick, fill=blue!10, text width=13.2cm},
+  dep/.style={->, semithick},
+]
+% Row 1: existing inputs & evidence envelope
+\node[old] (Mix)  at (1.35, 0.0) {\textbf{Mixture} \tl{eq:mix}\\T-11};
+\node[old] (T1)   at (4.45, 0.0) {\textbf{Theorem 1}\\T-11 \tl{cor:A1}(a)};
+\node[old] (DenB) at (9.10, 0.0) [text width=2.9cm] {\textbf{Denominator \& Bias}\\T-11 \tl{lem:den}, \tl{lem:bias}(b)};
+\node[new] (Ev)   at (12.40, 0.0) [text width=2.6cm] {\textbf{Evidence envelope}\\\tl{PHASE\_A} \tl{lem:ev}};
+
+% Row 2: Steps 0, 2, Lambda1, 3, 4
+\node[new] (S0) at (1.35,-1.65) {\textbf{Step 0}\\$D^\pm,\ \pi_n^-,\ G_n^+,\ \Pi^+$};
+\node[new] (S2) at (4.45,-1.65) {\textbf{Step 2}\\Theorem~1 for $G_n^+$};
+\node[hyp] (L1) at (6.78,-1.65) [text width=1.45cm] {{\boldmath$\Lambda1$}\\window};
+\node[new] (S3) at (9.10,-1.65) {\textbf{Step 3}\\lower bound on $D^++D^-$};
+\node[new] (S4) at (12.40,-1.65) {\textbf{Step 4}\\$D^-\le p_n C_{ev} e^{\Qs}$};
+
+% Row 3: Step 1 | (S2 lane open at x=4.45) | Hypotheses for Step 5 | Step 5
+\node[new] (S1) at (1.35,-3.40) {\textbf{Step 1 (\tl{eq:split})}\\$\Pi(B)\le\Pi^+(B)+\pi_n^-$};
+\node[hyp] (HL) at (6.78,-3.40) [text width=2.85cm] {{\boldmath$\LS(H),\ \Tc(H,t)$}\\lower tail, exceedance};
+\node[new] (S5) at (11.15,-3.40) [text width=4.0cm] {\textbf{Step 5: part (a)}\\$\E\,\pi_n^-(y)\le C_- n^{-1/(2r)}+t_n$};
+
+% Row 4 & 5: Step 6 and Strong form
+\node[thm] (S6) at (6.80,-4.95) {\textbf{Step 6: Theorem 2 at level $H$} --- part~(b) adds Step~2 and Step~5 via Step~1};
+\node[thm] (SF) at (6.80,-6.20) {\textbf{Theorem 2 in its strong form} --- $\LS^\infty\Leftrightarrow\LS(H)\ \forall H$ (\tl{PHASE\_A} Lemma~2(e)), $C_R=1$, onset $n_0(H)$};
+
+% Clean non-crossing arrows
+\draw[dep] (Mix.south) -- (S0.north);
+\draw[dep] (T1.south) -- (S2.north);
+\draw[dep] (DenB.south) -- (S3.north);
+\draw[dep] (Ev.south) -- (S4.north);
+
+\draw[dep] (S0.south) -- (S1.north);
+\draw[dep] (S0.east) -- (S2.west);
+\draw[dep] (L1.west) -- (S2.east);
+\draw[dep] (L1.east) -- (S3.west);
+\draw[dep] (L1.south) -- (6.78,-2.52) -| ([xshift=-1.45cm]S5.north);
+\draw[dep] (S3.south) -- ([xshift=-0.55cm]S5.north);
+\draw[dep] (S4.south) -- ([xshift=0.95cm]S5.north);
+\draw[dep] (HL.east) -- (S5.west);
+
+\draw[dep] (S1.south) -- (S1.south |- S6.north);
+\draw[dep] (S2.south) -- (S2.south |- S6.north);
+\draw[dep] (S5.south) -- (S5.south |- S6.north);
+\draw[dep] (S6.south) -- (SF.north);
+\end{tikzpicture}
+\caption{Dependence graph for Theorem~2 (lower-tail condition). Shaded boxes are existing results from T-11; thick boxes are the new steps of \tl{PHASE\_A\_FINAL}; dashed boxes mark the hypotheses ($\Lambda1$ feeds Steps~2, 3, and~5, while $\LS(H)$ and \Tc$(H,t)$ enter only in Step~5; \tl{lem:ev} also ensures finiteness in Step~0).}\label{fig:thm2}
+\end{figure}
+
+\end{document}
