@@ -349,3 +349,6 @@ Sol, the arbitration Fable, the council and the judge are fresh each round (T23,
 ## T21-LT-CHECK (Felipe's explicit go, Sat 2026-12-05; lifts the stop for this task only)
 
 - **Task:** `lower_tail_doc_checks/AUDIT_TASK.md`. T23a team: one fresh Fable on CP and one Astra on codex, auditing blind. Fable then rules on the disagreements (`REVIEW_LOG.md`) and writes `CHECK_DOSSIER.md`.
+- **Auditors spawned** (command d4d4f182), both fresh and blind:
+  - Fable on CP: `…e332fe01…`. It writes `report_fable.md`, then `REVIEW_LOG.md` and the dossier.
+  - Astra on codex: `…46f7ed84…`. It writes `report_astra.md`.
