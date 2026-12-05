@@ -12,7 +12,7 @@
 set -uo pipefail
 if [ "${SLURM_ARRAY_TASK_COUNT:-0}" -gt 500 ]; then echo "E29 violation: array of ${SLURM_ARRAY_TASK_COUNT} tasks > 500" >&2; exit 2; fi
 R=$(pwd); MAN=${1:?manifest}; OUT=${2:?outdir}; i=${SLURM_ARRAY_TASK_ID:?}
-scratch=$HOME/BQTF/tmp/${SLURM_ARRAY_JOB_ID:?}_$i
+scratch=/scratch/$USER/BQTF/tmp/${SLURM_ARRAY_JOB_ID:?}_$i
 export TMPDIR=$scratch/tmp R_USER_CACHE_DIR=$scratch/rcpp-cache
 mkdir -p "$TMPDIR" "$R_USER_CACHE_DIR"; trap 'rm -rf -- "$scratch"' EXIT
 module purge >/dev/null 2>&1; module load GCC/14.3.0 R/4.5.2
