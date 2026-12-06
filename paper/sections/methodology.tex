@@ -8,10 +8,9 @@ This section presents the model and the two samplers. Section~\ref{subsec:model}
 \label{subsec:model}
 
 We observe $\by = (y_1, \ldots, y_n)^\top \in \R^n$ and model
-\begin{equation}
+\[
     y_i = \theta_i + \varepsilon_i, \qquad i = 1, \ldots, n,
-    \label{eq:datamodel}
-\end{equation}
+\]
 with independent errors, where for a level $\tau \in (0,1)$ the trend entry $\theta_i$ is the conditional $\tau$-quantile of $y_i$. Until Section~\ref{subsec:joint}, $\theta$, $z$, $\lambda$, and $\sigma$ refer to a single level $\tau$; Section~\ref{subsec:joint} attaches the level index.
 
 Let $D = D^{(k+1)} \in \R^{m \times n}$ be the difference operator of order $k+1$, with $m = \max(n - k - 1, 0)$ rows; when $n \le k+1$, $D$ has no rows and the penalty vanishes. Independent Laplace priors with common parameter $\lambda$ on the differences give
@@ -23,7 +22,7 @@ The prior is flat on the null space of $D$, the polynomials of degree at most $k
 % W19b: prior provisional until selection RESULT.md (the prior of lambda below is the paper's current choice;
 % engineering/LAMBDA_SPEC_FOR_PAPER.md, Section 3.6, lists what changes in the lambda update if another one is selected).
 \begin{equation}
-    \lambda \sim \mathrm{Gamma}\bigl(a_0,\ b_0 n^{-(k+1)}\bigr) \ \text{restricted to } [\ell_n, \infty), \qquad \ell_n = \kappa\, n^{(2k+1)/2}, \qquad \sigma \sim \mathrm{IG}(a_\sigma, b_\sigma).
+    \lambda \sim \mathrm{Gamma}\bigl(a_0,\, b_0 n^{-(k+1)}\bigr) \ \text{restricted to } [\ell_n, \infty), \quad\ \ell_n = \kappa\, n^{(2k+1)/2}, \quad\ \sigma \sim \mathrm{IG}(a_\sigma, b_\sigma).
     \label{eq:hyperpriors}
 \end{equation}
 The prior of $\lambda$ is thus a truncated Gamma distribution, that is, a Gamma distribution conditioned on $\lambda \ge \ell_n$, with density proportional to $\lambda^{a_0 - 1}\exp\{-b_0 n^{-(k+1)}\lambda\}\,\mathbbm{1}(\lambda \ge \ell_n)$. The restriction excludes weak penalties: the amount of smoothing is at least that of $\ell_n$, which grows with $n$, and above this lower bound $\lambda$ is updated with the trend. We use $a_0 = b_0 = 1$ and $\kappa = 10^{-4}$; Section~\ref{sec:prior-conditions} states the conditions on the prior of the penalty that motivate this form. Following \citet{brantley2020baseline}, we use $k = 2$, so the prior favors piecewise quadratic trends; the prior of the penalty is then the $\mathrm{Gamma}(1, n^{-3})$ distribution restricted to $[10^{-4} n^{5/2}, \infty)$.
@@ -82,7 +81,7 @@ We sample \eqref{eq:posterior} by a Gibbs sampler with four blocks, which we cal
         U(\theta) = \frac{1}{2}\sum_{i=1}^n w_i (\theta_i - r_i)^2 + \lambda \norm{D\theta}_1 .
         \label{eq:Utheta}
     \end{equation}
-    This conditional is not a standard distribution: $U$ is a weighted quadratic plus the $\ell_1$ penalty, convex but not differentiable wherever a difference $(D\theta)_j$ vanishes. We draw $\theta$ by P-MALA, a Metropolis--Hastings move built on the proximal map of $U$ (Section~\ref{subsec:pmala}). The move is followed by exact draws of $\theta$ along a fixed set of directions, the polynomials of degree at most $k$ and the smoothest directions orthogonal to them, made at the current $(\lambda, \sigma)$ with $z$ integrated out (Appendix~\ref{app:pmala:linedraws}).
+    This conditional is not a standard distribution: $U$ is a weighted quadratic plus the $\ell_1$ penalty, convex but not differentiable wherever a difference $(D\theta)_j$ vanishes. We draw $\theta$ by P-MALA, a Metropolis--Hastings move built on the proximal map of $U$ (Section~\ref{subsec:pmala}). The move is followed by line draws: exact draws of $\theta$ along a fixed set of $n_{\mathrm{dir}}$ directions, the polynomials of degree at most $k$ and the smoothest directions orthogonal to them, made at the current $(\lambda, \sigma)$ with $z$ integrated out (Appendix~\ref{app:pmala:linedraws}).
     \item \emph{Latent variables $z$.} Given $(\theta, \sigma)$, the $z_i$ are independent with
     \begin{equation}
         z_i^{-1} \mid \theta, \sigma, \by \sim \mathrm{InvGauss}\!\left(\frac{1}{\tau(1-\tau)\,|y_i - \theta_i|},\ \frac{1}{2\tau(1-\tau)\,\sigma}\right),
@@ -105,11 +104,11 @@ We sample \eqref{eq:posterior} by a Gibbs sampler with four blocks, which we cal
         \label{eq:sigmaupdate}
     \end{equation}
     The scale enters the weights and the effective penalty $\lambda\sigma$ of \eqref{eq:map_qtf}, so it is drawn with the other parameters rather than fixed.
-    \item \emph{Step size $\delta$.} During the burn-in, the P-MALA step size is updated by a Robbins--Monro recursion toward acceptance rate $0.5$; it is held fixed afterwards (Appendix~\ref{app:pmala:adapt}). The number of directions of step~1 is also set once, at the end of the burn-in, so no tuning constant changes in the retained sweeps.
+    \item \emph{Step size $\delta$.} During the burn-in, the P-MALA step size is updated by a Robbins--Monro recursion toward acceptance rate $0.5$; it is held fixed afterwards (Appendix~\ref{app:pmala:adapt}). The number $n_{\mathrm{dir}}$ of line-draw directions is also set once, at the end of the burn-in, so no tuning constant changes in the retained sweeps.
 \end{enumerate}
-Every chain starts at a pilot fit of the data, a running median of $\by$ shifted to the level $\tau$, and at a penalty in the support of the prior, $\lambda^{(0)} = \mu_c\,\ell_n$ with a multiple $\mu_c > 1$ that differs across chains. The first $H = 200$ sweeps of the burn-in are a warm-up: the P-MALA move is replaced by an optimization step, $z$ and $\sigma$ are drawn as above, and $\lambda$ is held at $\lambda^{(0)}$. The draws of $\lambda$, the interweaving step, the draws along the fixed directions and the step-size updates start at sweep $H+1$. One run is stated in Algorithm~\ref{alg:pmala}. The point estimate is the posterior mean of $\theta$, and the $2.5\%$ and $97.5\%$ quantiles of the retained draws give pointwise $95\%$ intervals. Initialization, warm-up, and numerical safeguards are given in Appendix~\ref{app:pmala:init}.
+Every chain starts at a pilot fit of the data, a running median of $\by$ shifted to the level $\tau$, and at a penalty in the support of the prior, $\lambda^{(0)} = \mu_c\,\ell_n$ with a multiple $\mu_c > 1$ that differs across chains. The first $H = 200$ sweeps of the burn-in are a warm-up: the P-MALA move is replaced by an optimization step, $z$ and $\sigma$ are drawn as above, and $\lambda$ is held at $\lambda^{(0)}$. The draws of $\lambda$, the interweaving step, the line draws and the step-size updates start at sweep $H+1$. One run is stated in Algorithm~\ref{alg:pmala}. The point estimate is the posterior mean of $\theta$, and the $2.5\%$ and $97.5\%$ quantiles of the retained draws give pointwise $95\%$ intervals. Initialization, warm-up, and numerical safeguards are given in Appendix~\ref{app:pmala:init}.
 
-\begin{algorithm}[h!]
+\begin{algorithm}[!htbp]
 \caption{Bayesian-PMALA for a single quantile level $\tau$}
 \label{alg:pmala}
 \begin{algorithmic}[1]
@@ -145,20 +144,18 @@ The proposal is built from the proximal map of $U$. For a symmetric positive def
     T(x) = \arg\min_{\theta \in \R^n} \left\{ U(\theta) + \frac{1}{2\gamma}\norm{\theta - x}_M^2 \right\}, \qquad \norm{v}_M^2 = v^\top M v ,
     \label{eq:prox}
 \end{equation}
-\begin{equation}
+\[
     U^\gamma(x) = U\{T(x)\} + \frac{1}{2\gamma}\norm{T(x) - x}_M^2 .
-    \label{eq:envelope}
-\end{equation}
+\]
 Because $U$ is convex, $T$ is unique and $U^\gamma$ is continuously differentiable with
-\begin{equation}
+\[
     \nabla U^\gamma(x) = \frac{1}{\gamma}\, M\{x - T(x)\},
-    \label{eq:envelope_grad}
-\end{equation}
+\]
 so its gradient costs one proximal map.
 
 One Euler step of size $\delta$ of the Langevin diffusion for $\exp(-U^\gamma)$ preconditioned by $M^{-1}$ gives $\theta^\star = \theta - \frac{\delta}{2\gamma}\{\theta - T(\theta)\} + \sqrt{\delta}\, L^{-\top}\xi$, with $\xi \sim \mathcal{N}(\mathbf{0}, \mathbf{I}_n)$ and $M = L L^\top$. With $\gamma = \delta/2$ \citep{pereyra2016proximal} the proposal is
 \begin{equation}
-    \theta^\star \sim q(\cdot \mid \theta) = \mathcal{N}\!\left(T(\theta), \delta M^{-1}\right).
+    \theta^\star \mid \theta \sim \mathcal{N}\!\left(T(\theta), \delta M^{-1}\right).
     \label{eq:pmala_proposal}
 \end{equation}
 The proposal is accepted with probability $\min(1,\alpha)$, where
@@ -176,6 +173,9 @@ The metric $M$ is chosen to match the curvature of $U$. We use
 which combines the precision of the augmented likelihood with a difference precision on the scale of the prior. The metric depends on $(z, \lambda, \sigma)$ but not on $\theta$; the move is therefore a valid Metropolis--Hastings kernel.
 
 Problem \eqref{eq:prox} is a weighted trend filtering problem. We solve it by ADMM with a fixed number of iterations and a cold start, which makes $T$ a deterministic function of its input (Appendix~\ref{app:pmala:admm}). Every linear system is banded with half-bandwidth $k+1$, and one factorization serves the forward and reverse maps; the work of a P-MALA move is therefore linear in $n$. The step size $\delta$ is adapted toward acceptance $0.5$ during the burn-in and held fixed afterwards (Appendix~\ref{app:pmala:adapt}).
+
+% W20: cost of a sweep, from engineering/PAPER_FACTS_W20.md Section 1 (HQ ruling: no "linear per sweep" claim).
+The other steps of a sweep add to this cost. A sweep takes $O(I n + n_{\mathrm{dir}}\, n\log n + S n)$ operations, where $I = 2\times150$ is the number of ADMM iterations of the two proximal maps, $n_{\mathrm{dir}}$ is the number of line-draw directions, each of which sorts $n + m$ breakpoints, and $S$ is the number of density evaluations of the slice sampler in the interweaving step. In addition, each fit computes the directions once, by a dense eigendecomposition of $D^\top D$ that takes $O(n^3)$ operations and $O(n^2)$ memory (Appendix~\ref{app:pmala:linedraws}).
 
 \subsection{The joint quantile sampler}
 \label{subsec:joint}
@@ -195,7 +195,7 @@ With $\pi_j$ the augmented posterior \eqref{eq:posterior} at $\tau=\tau_j$, the 
     \prod_{j=1}^J \pi_j(\theta_j,z_j,\lambda_j,\sigma_j\mid\by),
     \label{eq:joint_target}
 \end{equation}
-where $\Theta=(\theta_1,\ldots,\theta_J)$ and $Z=(z_1,\ldots,z_J)$. Under \eqref{eq:joint_target} the penalties $\lambda_1,\ldots,\lambda_J$ are independent under the prior, each with the truncated Gamma prior \eqref{eq:hyperpriors} and the same lower bound $\ell_n$, because the levels share $n$; each level has its own scale $\sigma_j$, with the inverse-gamma prior of \eqref{eq:hyperpriors}. Because the indicator depends only on $\Theta$, the conditionals of $z_j$, $\lambda_j$, and $\sigma_j$ are \eqref{eq:zupdate}--\eqref{eq:sigmaupdate} at $\tau = \tau_j$, with $\theta_j$ in place of $\theta$. In particular, the ordering adds no factor to the conditional of the penalties: given $\Theta$ they are independent, with
+where $\Theta=(\theta_1,\ldots,\theta_J)$ and $Z=(z_1,\ldots,z_J)$. In \eqref{eq:joint_target} the penalties $\lambda_1,\ldots,\lambda_J$ are independent under the prior, each with the truncated Gamma prior \eqref{eq:hyperpriors} and the same lower bound $\ell_n$, because the levels share $n$; each level has its own scale $\sigma_j$, with the inverse-gamma prior of \eqref{eq:hyperpriors}. Because the indicator depends only on $\Theta$, the conditionals of $z_j$, $\lambda_j$, and $\sigma_j$ are \eqref{eq:zupdate}--\eqref{eq:sigmaupdate} at $\tau = \tau_j$, with $\theta_j$ in place of $\theta$. In particular, the ordering adds no factor to the conditional of the penalties: given $\Theta$ they are independent, with
 \[
     \lambda_j \mid \Theta, \by \sim \mathrm{Gamma}\!\left(a_0 + m,\ b_0 n^{-(k+1)} + \norm{D\theta_j}_1\right) \ \text{restricted to } [\ell_n, \infty), \qquad j = 1,\ldots,J.
 \]
@@ -204,29 +204,28 @@ Theorem~\ref{thm:joint} in Section~\ref{sec:joint-result} shows that, when the s
 A sweep visits the levels in increasing order. At sweep $t$ the bounds of level $j$ are
 \begin{equation}
 \begin{aligned}
-    \ell_j &= \begin{cases}\theta_{j-1}^{(t)}, & j>1,\\ -\infty\mathbf 1, & j=1,\end{cases}
-    & u_j &= \begin{cases}\theta_{j+1}^{(t-1)}, & j<J,\\ +\infty\mathbf 1, & j=J,\end{cases} \\
-    B_j &= \{\vartheta\in\R^n:\ \ell_j\leq\vartheta\leq u_j\},
+    \underline\theta_j &= \begin{cases}\theta_{j-1}^{(t)}, & j>1,\\ -\infty\mathbf 1, & j=1,\end{cases}
+    & \bar\theta_j &= \begin{cases}\theta_{j+1}^{(t-1)}, & j<J,\\ +\infty\mathbf 1, & j=J,\end{cases} \\
+    B_j &= \{\vartheta\in\R^n:\ \underline\theta_j\leq\vartheta\leq \bar\theta_j\},
 \end{aligned}
     \label{eq:joint_box}
 \end{equation}
 held fixed during the trend and interweaving updates of level $j$, so the ordering holds after every accepted move. Given the other levels,
-\begin{equation}
+\[
     p(\theta_j \mid \text{rest}) \propto \exp\{-U_j(\theta_j)\}\,\mathbbm{1}_{B_j}(\theta_j), \qquad
     U_j(\vartheta) = \frac12\sum_{i=1}^n w_{ij}(\vartheta_i-r_{ij})^2 + \lambda_j\norm{D\vartheta}_1,
-    \label{eq:joint_conditional}
-\end{equation}
+\]
 the individual conditional \eqref{eq:Utheta} restricted to $B_j$.
 
 Within a sweep, level $j$ is updated by the five steps of Section~\ref{subsec:individual}, with the following changes.
 \begin{enumerate}
-    \item \emph{Trend $\theta_j$.} The draw is the individual P-MALA move restricted to $B_j$: the proximal map is solved over the box, the metric $M_j$ and the step size $\delta_j$ belong to level $j$, and a proposal outside $B_j$ is rejected. The draws along the fixed directions follow, each restricted to the values for which $\theta_j$ stays in $B_j$. These updates and the interweaving step for $\lambda_j$ are the only ones that involve the other levels.
+    \item \emph{Trend $\theta_j$.} The draw is the individual P-MALA move restricted to $B_j$: the proximal map is solved over the box, the metric $M_j$ and the step size $\delta_j$ belong to level $j$, and a proposal outside $B_j$ is rejected. The line draws follow, each restricted to the values for which $\theta_j$ stays in $B_j$. These updates and the interweaving step for $\lambda_j$ are the only ones that involve the other levels.
     \item \emph{Latent variables $z_j$.} Unchanged: \eqref{eq:zupdate} at $\tau=\tau_j$.
     \item \emph{Penalty $\lambda_j$.} The exact draw from the truncated Gamma conditional \eqref{eq:lambdaupdate} is unchanged. The interweaving step for $(\lambda_j,\theta_j)$ is restricted to the values for which $\theta_j$ stays in $B_j$ and $\lambda_j \ge \ell_n$, so the penalty stays in the support of its prior.
     \item \emph{Likelihood scale $\sigma_j$.} Unchanged: \eqref{eq:sigmaupdate} at $\tau=\tau_j$.
     \item \emph{Step size $\delta_j$.} Each level has its own step size, updated toward acceptance $0.5$ during the burn-in and held fixed afterwards.
 \end{enumerate}
-Every level starts at its pilot fit, so the trends start ordered, and at a penalty $\lambda_j^{(0)} = \mu_c\,\ell_n$ in the support of the prior. During the first $H$ sweeps of the burn-in, the trend move is replaced by a constrained optimization step and each $\lambda_j$ is held at $\lambda_j^{(0)}$; the draws of $\lambda_j$, the interweaving step, the draws along the fixed directions and the step-size updates start afterwards (Appendix~\ref{app:pmala:init}). Algorithm~\ref{alg:joint_pmala} summarizes one run. Every retained draw satisfies \eqref{eq:joint_order}; consequently, neither the draws nor the pointwise posterior means cross at the observed indices. For $J=1$ the joint sampler reduces to the individual sampler.
+Every level starts at its pilot fit, so the trends start ordered, and at a penalty $\lambda_j^{(0)} = \mu_c\,\ell_n$ in the support of the prior. During the first $H$ sweeps of the burn-in, the trend move is replaced by a constrained optimization step and each $\lambda_j$ is held at $\lambda_j^{(0)}$; the draws of $\lambda_j$, the interweaving step, the line draws and the step-size updates start afterwards (Appendix~\ref{app:pmala:init}). Algorithm~\ref{alg:joint_pmala} summarizes one run. Every retained draw satisfies \eqref{eq:joint_order}; consequently, neither the draws nor the pointwise posterior means cross at the observed indices. For $J=1$ the joint sampler reduces to the individual sampler.
 
 \begin{algorithm}[!htbp]
 \caption{Joint Bayesian-PMALA for ordered quantile levels}
@@ -241,7 +240,8 @@ Every level starts at its pilot fit, so the trends start ordered, and at a penal
             \State Replace $\theta_j$ by the constrained optimization warm-up step
         \Else
             \State Compute $T_j(\theta_j)$; draw $\theta_j^\star \sim \mathcal N(T_j(\theta_j), \delta_jM_j^{-1})$ \Comment{Appendix~\ref{app:pmala:boxsolver}}
-            \State \textbf{if} $\theta_j^\star\notin B_j$ \textbf{then} reject; \textbf{else} compute $T_j(\theta_j^\star)$ and accept with probability $\min(1,\alpha_j)$, \eqref{eq:joint_accept}
+            \State \textbf{if} $\theta_j^\star\notin B_j$ \textbf{then} reject
+            \State \textbf{else} compute $T_j(\theta_j^\star)$ and accept with probability $\min(1,\alpha_j)$, $\alpha_j$ from \eqref{eq:joint_accept}
             \State Draw $\theta_j$ exactly along the fixed directions within $B_j$, with $z_j$ integrated out
         \EndIf
         \State Draw $z_j$ from \eqref{eq:zupdate}
@@ -266,7 +266,7 @@ Let $\iota_{B_j}$ be the indicator function of $B_j$ in the convex-analysis sens
 \end{equation}
 The proposal is
 \begin{equation}
-    \theta_j^\star \sim q_j(\,\cdot\mid\theta_j) = \mathcal N\!\left(T_j(\theta_j),\ \delta_jM_j^{-1}\right).
+    \theta_j^\star \mid \theta_j \sim \mathcal N\!\left(T_j(\theta_j),\ \delta_jM_j^{-1}\right).
     \label{eq:joint_proposal}
 \end{equation}
 A proposal outside $B_j$ has target density zero and is rejected. Otherwise it is accepted with probability $\min(1,\alpha_j)$,

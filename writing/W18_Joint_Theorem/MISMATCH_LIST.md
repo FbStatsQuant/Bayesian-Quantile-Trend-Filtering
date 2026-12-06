@@ -76,3 +76,47 @@ the W17 list; where an earlier row covers the same line, the point here is a dif
 | All fits of Section 4 (`simulations.tex`, `air_simulation.tex`, `data_application.tex`); `appendix_pmala.tex:115`–`160` | Section 2 states one algorithm; Table `tab:pmala_settings` and Appendix C.7 state the versions that were run. | No reported fit uses the algorithm of Section 2 as it is now stated. The W17 list records the old prior. The new point is the kernel: the interior and air-quality fits have the capped metric, no line draws and whole-run adaptation; the extreme fits have, in addition, the start at $\by$ and the null-space interweaving step (or none); the growth fits and the timings have no recorded version. |
 | `abstract.tex:2`, `introduction.tex:23`, `discussion.tex:6` ("the cost per sweep is linear in the sample size $n$" / "grows linearly with $n$"); `scalability.tex` (timings) | The cost of a sweep is linear in $n$. | True of the P-MALA move, the conjugate draws and the interweaving step. The sweep of Section 2.4 now also has the line draws: $n_{\mathrm{dir}}$ directions per sweep at $O(n\log n)$ each, with $n_{\mathrm{dir}}=\lceil1.1\,n\tilde\lambda^{-1/(k+1)}\rceil$ up to $n-k-2$, and one dense eigendecomposition of $D^\top D$ per $(n,k)$ to build the directions. Since $\tilde\lambda\ge\ell_n$, $n_{\mathrm{dir}}\le\lceil1.1\,\kappa^{-1/(k+1)}n^{1/(2k+2)}\rceil$, about $24\,n^{1/6}$ for $k=2$ and $\kappa=10^{-4}$, so the sweep cost can grow slightly faster than $n\log n$. The timed sweeps of `scalability.tex` have no line draws (the W17 row there covers only the untruncated draw). `methodology.tex:178` now says "the work of a P-MALA move is therefore linear in $n$"; the three summary sentences were not edited (W20, HQ). |
 | `appendix_pmala.tex:165`–`169` (Appendix C.8, exactness checks) | Individual paragraph: checks of the trend move, the interweaving chain and the step of Appendix C.7. Joint paragraph: now headed "Joint sampler, earlier version". | The W17 list records that the checks were run with the untruncated draw of $\lambda$. The new points: (i) the paper reports no check of the truncated draw of $\lambda$, of the interweaving step with the lower bound, of the line draws or of the square-root metric, for either sampler; the harness has such tests, and their results are not in the paper. (ii) The joint paragraph was relabelled (HQ ruling), with no number changed, as checks of the earlier joint sampler; E30's gates are to replace it. |
+
+## G. Added by W20 (2026-12-06): status after the polish
+
+W20 edited every section file (log: `writing/W20_Polish/POLISH_LOG.md`). **No number, table value or result claim
+changed.** The numerical sections now say what was run; the runs themselves are still the earlier ones, so every row
+of sections A to F that concerns a setting stays open until the refits land. Line numbers below are those of
+`paper/sections/` after W20. Line numbers quoted in sections A to F are those of the earlier states named there.
+Equation numbers moved (five unreferenced equations lost their numbers): `POLISH_LOG.md`, Section 7, has the map.
+
+### G1. Rows whose wording problem is now fixed (the setting mismatch remains)
+
+| Earlier row | File:line after W20 | What the text says now |
+|---|---|---|
+| D row 2; F row 5 (`abstract.tex:2`) | `abstract.tex:2` | The cost claim is for the P-MALA step only. "The numerical results were obtained with an earlier version of the sampler, in which the prior on the penalty is not truncated." The bound $\bar V$ is named with the two distributional conditions. |
+| D row 2; F row 5 (`introduction.tex:23`) | `introduction.tex:24`, `:26` | The cost of a P-MALA move is linear in $n$; the line draws cost $O(n\log n)$ per direction and each fit has one dense eigendecomposition. A new short paragraph says that the numerical results come from earlier versions of the samplers with the untruncated Gamma prior (Appendix C.7). |
+| D row 2; F row 5 (`discussion.tex:6`, `:8`) | `discussion.tex:6`, `:8` | Same cost statement. "The numerical results illustrate the two samplers" is replaced by "were obtained with earlier versions of the two samplers ... they will be updated with the samplers of Section 2". The timing sentence says that the timed sweep has no line draws. |
+| B row 3 (`numerical.tex:2`) | `numerical.tex:3` | Mandatory note (HQ ruling 3): the results were produced with the earlier prior and with earlier versions of the two samplers, and will be updated. |
+| F row 3 (`simulations.tex:19`) | `simulations.tex:19` | Rewritten. The interior fits use the untruncated priors and an earlier version of the individual sampler; the sentence lists what that version shares with Section 2.4 (pilot-fit start, warm-up, spline interweaving step) and where it differs (no lower bound, $\lambda^{(0)}=m$, capped metric, no line draws, step size adapted over the whole run). |
+| A rows 1 and 2 (`simulations.tex:92`) | `simulations.tex:92` | "An earlier version of the joint sampler ... in which the Gamma prior of each penalty is not truncated". A new sentence states that these runs do not illustrate Theorem 2 (asymptotic; $n_0$ depends on the spacing, $0.01$ at $n=500$; the support condition and fixed scales do not hold). The two tables moved up to follow this paragraph; their content is unchanged. |
+| E row 2 (`air_simulation.tex:9`) | `air_simulation.tex:9` | The prior is called untruncated, and the conditional is described as that of these runs: \eqref{eq:lambdaupdate} "with the rate $b_0$ in place of $b_0n^{-(k+1)}$ and without the restriction". The point about $a_0=n$ and Proposition 2 is unchanged and stays open. |
+| B rows 1 and 2; E rows 3 and 4 (`data_application.tex`) | `data_application.tex:5` | "We apply earlier versions of the individual sampler". Nothing else changed in this file. |
+| F row 5 (`scalability.tex`) | `scalability.tex:6`, `:46`, `:48` | The text says what was timed: an earlier version whose sweep has no line draws, with an $O(n)$ sweep. A third qualification says that the sweep of Section 2.4 adds the line draws and one eigendecomposition per fit, and that its time per sweep is not reported. **No timing changed.** |
+| F row 6 (Appendix C.8) | `appendix_pmala.tex:171`–`175` | The first paragraph is headed "Individual sampler, earlier versions". A new paragraph, "Individual sampler, current version", reports the tests that passed (from `engineering/PAPER_FACTS_W20.md`, Section 4) and states the gap: no single test combines the lower bound of the prior with the spline-space interweaving step and the rule for $n_{\mathrm{dir}}$. No check of the joint sampler of Section 2.6 is reported. |
+
+### G2. New rows
+
+| File:line | What it says | Why it does not match, or what stays open |
+|---|---|---|
+| `appendix_pmala.tex:123`–`124` (Appendix C.6) | The current sampler is run with four chains of 30,000 sweeps (10,000 burn-in including the warm-up, 20,000 retained), a rerun with 60,000/20,000 after a failed convergence check, and no thinning of estimates (`PAPER_FACTS_W20.md`, Section 3). | None of the fits of Section 4 was run with these settings; the paragraph says so. The row closes when the refits land. |
+| `methodology.tex:178` (Section 2.5), `appendix_pmala.tex:108` (Appendix C.5) | A sweep costs $O(In+n_{\mathrm{dir}}\,n\log n+Sn)$ operations, plus one dense eigendecomposition of $D^\top D$ per fit, $O(n^3)$ time and $O(n^2)$ memory (`PAPER_FACTS_W20.md`, Section 1). | No timing of the current sweep is in the paper. The timings that `PAPER_FACTS_W20.md` gives (about 9, 43 and 90 ms per sweep at $n=500$, 2,000 and 4,000) were **not** used: its source, `engineering/E_T21_Harness/SELECTION_SPEC.md` l.202–205, says that $n=4000$ is extrapolated and that the paper's prior takes about 950 s, not 1,300 s, per chain at $n=2000$. **Update:** Engineering has since corrected PAPER_FACTS to the logged runtimes of the selection runs (8.5, 34 and 86 ms per sweep; $n=4000$ measured; acb3a6f). HQ ruled that measured times stay out of the paper and the cost order is enough. Closed. |
+| `theory.tex:151` (Section 3.5) | "The posteriors that the samplers of Section 2 target ... have a prior on the penalty that Theorems 1 and 2 cover" (HQ ruling on W19b item 5). | A statement about the targets, true by construction. It says nothing about the joint code; F row 1 stays until E30 is validated. |
+| `appendix_pmala.tex:98` (Appendix C.5) | The warm-up is stated without a rationale; the hold of $\lambda$ has Engineering's reason. | The earlier rationale for the warm-up ("From a start that is rough in $D\theta$ ...") was removed under HQ's ruling, because `PAPER_FACTS_W20.md` cites no support for it. Its text is kept in `POLISH_LOG.md`, Section 5. |
+
+### G3. Rows that are unchanged and still open
+
+A (all rows: the joint runs are outside Theorem 2; the text now says so), B, C (numbering by `\ref`; still correct),
+D row 1, E (all rows), F rows 1, 2, 4 and the first point of 6. The W17 list still applies in full.
+
+## H. Figures (HQ ruling on W20 item 6, 2026-12-06)
+
+| Where | What | Status |
+|---|---|---|
+| Figure 3 (`fig:spod_pmala`) | Redrawn at print size by Engineering (acb3a6f) from the saved E-18 curves. Data and layers are unchanged. | Closed. |
+| Figure 5 (SPod ADMM) and Figure 6 (growth appendix) | Axis text is too small to read in print. The repo has no generator and no saved curves for either (`applications/README.md`:14). | Open: redraw with the reruns. |

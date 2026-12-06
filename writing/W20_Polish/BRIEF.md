@@ -63,3 +63,12 @@
 6. Never present the $n=500$ joint table as illustrating Theorem 2, since $n_0$ depends on the 0.01 spacing.
 
 (Rulings 2, 5 and 7, on the joint methodology framing, the relabelled joint exactness checks and the $z_j$ clamp, went to W19b.)
+
+## Sequencing (Felipe via HQ)
+1. W20 polish.
+2. Math-diff safeguard.
+3. Commit and tell HQ. **Freeze `theory.tex` and `appendix_theory.tex`** until HQ says TD's proof corrections are in. TD's review uses two read-only CP Fables, and its fixer applies the corrections.
+4. Cold end-to-end read, on the corrected version.
+5. Deliver.
+
+POLISH_LOG must have a separate list of the renames in those two files, for TD's line mapping.
