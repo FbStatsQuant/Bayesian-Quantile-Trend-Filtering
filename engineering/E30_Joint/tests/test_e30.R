@@ -390,7 +390,7 @@ if (sec == "c2") {
   LAM <- lapply(1:2, function(j) { R <- bT + Sfun(TH[[j]]); p0 <- pgamma(ell, AT, R); qgamma(p0 + runif(N) * (1 - p0), AT, R) })
   rgig_half <- function(e, tau, sigma) {                             # independent exact z | theta, sigma: GIG(1/2, chi, psi) by rejection
     cs <- ald_const(tau); chi <- e^2 / (cs$t2 * sigma); psi <- cs$psi^2 / (cs$t2 * sigma) + 2 / sigma; z <- numeric(length(e)); todo <- seq_along(e)
-    while (length(todo)) { x <- rgamma(length(todo), 0.5, psi[todo] / 2); acc <- log(runif(length(todo))) < -chi[todo] / (2 * x)
+    while (length(todo)) { x <- rgamma(length(todo), 0.5, psi / 2); acc <- log(runif(length(todo))) < -chi[todo] / (2 * x)
       z[todo[acc]] <- x[acc]; todo <- todo[!acc] }
     z }
   ZZ <- lapply(1:2, function(j) t(apply(TH[[j]], 1, function(th) rgig_half(yT - th, taus[j], sf))))
