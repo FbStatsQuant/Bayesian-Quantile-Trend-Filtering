@@ -28,3 +28,4 @@
   - **Readiness:** READY after a fixes-only R2.
 ## Round 2
 - **FIX_TASK:** both proposers fix blind, X1–X11 only.
+- **Fix A in.** `rounds/R2/fix_astra.{tex,pdf,md}`, 17 pp. The X1 proof is at l.391–395, labelled fix-introduced. Fix F is pending and blind.

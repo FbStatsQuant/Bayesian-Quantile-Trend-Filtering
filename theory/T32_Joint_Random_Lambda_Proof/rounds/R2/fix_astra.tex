@@ -1,0 +1,594 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.95in,bottom=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+% ---------------------------------------------------------------- environments
+\newtheoremstyle{cleanthm}{8pt}{8pt}{\itshape}{}{\bfseries}{.}{.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ \textnormal{(#3)}}}
+\theoremstyle{cleanthm}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem*{thmone}{Theorem 1 (support condition)}
+\newtheorem*{thmJ}{Theorem J (joint levels, random penalties, support condition)}
+\theoremstyle{definition}
+\newtheorem{remark}[lemma]{Remark}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pr}{\mathbb{P}}
+\newcommand{\fl}{\underline f}
+\newcommand{\fu}{\overline f}
+\newcommand{\Vb}{\overline V}
+\newcommand{\ts}{\theta^*}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\dn}{d_n}
+\newcommand{\en}{\varepsilon_n}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\Pot}{\Pi^{\otimes}}
+\newcommand{\PiC}{\Pi_{\cC}}
+\newcommand{\PG}{\Pi^{G}}
+\newcommand{\Lh}{\widehat L}
+\newcommand{\nul}{\nu_\lambda}
+\newcommand{\Nl}{N_\lambda}
+\newcommand{\Ql}{Q_\lambda}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\nn}[1]{\|#1\|_n}
+\newcommand{\bb}{\mathfrak{b}}
+\newcommand{\Lo}{L^{\circ}}
+\newcommand{\flo}{\underline f^{\circ}}
+\newcommand{\fuo}{\overline f^{\circ}}
+\newcommand{\Vbo}{\overline V^{\circ}}
+\newcommand{\tl}[1]{\texttt{#1}}
+\newcommand{\NEW}{\textbf{NEW}}
+\newcommand{\EXI}{\textbf{EXISTING}}
+\newcommand{\PROVED}{\textbf{PROVED}}
+\newcommand{\PRE}{\textbf{PRE-REVIEW}}
+\newcommand{\both}{\textsf{derived by both proposers}}
+\newcommand{\spF}{\textsf{single-proposer (Fable)}}
+\newcommand{\status}[1]{\par\smallskip\noindent{\small\textsf{Status.}\enspace #1}\par\medskip}
+
+\setlength{\parskip}{4pt plus 1pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=2.5em
+
+\begin{document}
+
+\begin{center}
+{\Large\textbf{T32, Round 1: merged proof}}\\[4pt]
+{\large\textbf{Joint quantile levels with random penalties under the support condition}}\\[6pt]
+{\small Fixed working scales $\sigma_{0j}$ \enspace$\cdot$\enspace common unit-scale $\kappa$ \enspace$\cdot$\enspace independent priors on the penalties \enspace$\cdot$\enspace all labels \PRE}
+\end{center}
+
+\medskip
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{What this note is.} The merge of the two blind R1 proposals (\tl{proposal\_fable.tex}, \tl{proposal\_astra.tex}), which Sol rated COMPATIBLE (\tl{divergence\_sol.md}). It states and proves the analogue of the paper's \tl{thm:joint} when each penalty $\lambda_j$ has its own prior, in the setting of Theorem~1 (support condition). The route is that of T31: the penalties are integrated out first, then the product is truncated to the ordered set. It does not condition on the penalties and mix. Theorem~2 (lower-tail condition), a learned scale and the faster rows are out of scope. The conflicts Sol found and their resolutions are in \tl{unification.md}.
+
+\textbf{Labels and tags.} Every result is \NEW\ or \EXI\ (with its source label), and \PROVED, COND, OPEN or FALSE; all are \PRE. \EXI\ statements are restated as they stand in their sources and are not strengthened. A \NEW\ claim carries one of two tags: ``\both'' (the two blind proposals contain the same derivation) or ``\spF'' (only one proposal contains it). There is no single-proposer (Astra) claim in this note. Neither tag means ``checked'': nothing here has been reviewed. The council check list is Section~\ref{sec:checklist}.
+
+\textbf{Sources.} Paths are relative to the repo root.
+\begin{itemize}[leftmargin=1.4em,itemsep=0pt,topsep=1pt]
+\item ``Paper'': \tl{paper/sections/} at commit \tl{4257cdc} (unchanged since \tl{a180436}). Labels and line numbers are those of that commit. At the time of the merge the working tree of \tl{theory.tex} and \tl{methodology.tex} carried uncommitted edits of another task (W17), in which \tl{thm:joint}, \tl{eq:joint-fixed} and the Scope remark no longer appear; \tl{appendix\_theory.tex} was unchanged.
+\item ``T-11'': \tl{theory/T11\_Random\_Lambda/WRITEUP.tex} at commit \tl{cf5d81e} (read with \tl{git show}).
+\item ``W16'': \tl{writing/W16\_Theorem1\_Proof/THEOREM1\_PROOF.tex} at commit \tl{f2be79b}; line numbers are those of that commit.
+\item ``T21'': \tl{theory/T21\_Natural\_Prior/PHASE\_A\_FINAL.tex}.
+\item ``T31'': \tl{theory/T31\_Joint\_Random\_Lambda/FEASIBILITY.md}.
+\end{itemize}}}
+
+\section{Summary}\label{sec:summary}
+
+\paragraph{Result.} Theorem~J (Section~\ref{sec:joint}). Under Assumptions A and B at each of $J\ge2$ fixed levels, with $V^*_j\le\Vb$, fixed scales $\sigma_{0j}$ that may differ across levels, a common $\kappa$, and independent data-free priors $G_{n,j}$ on the unit-scale penalties $\lambda_j=\sigma_{0j}\lambda_{{\rm raw},j}$ that each satisfy $\Lambda0$, $\Lambda1$ and the support condition $G_{n,j}((0,\kappa n^{r-1/2}))=0$, the joint posterior $\PiC$ restricted to non-crossing trends satisfies
+\[
+\E\,\PiC\Bigl(\max_{1\le j\le J}\Delta_n^2(\theta_j-\ts_j)>M\,n^{-1+1/(2r)}\Bigm|y\Bigr)\ \le\ C\,n^{-1/(2r)}\qquad(n\ge n_0),
+\]
+uniformly over the class. The bound is for the maximum over the levels. $M$ is the largest single-level constant in original units, $M=\max_j\max\{\sigma_{0j},\sigma_{0j}^2\}M_{I,j}$. $C=\sum_j\{2C_{I,j}+c_{S,j}\}$: twice the sum of the single-level tail constants $C_{I,j}$ plus, for each level, the constant $c_{S,j}$ of the bound $c_{S,j}n^{-1/(2r)}$ on the probability of that level's exceptional event. Neither $M$ nor $C$ depends on the levels. The onset $n_0$ depends only on the constants, on the window onsets $n_{1j}$ and on the smallest spacing of the levels. The levels enter it through that spacing only, because the single-level onsets $n_{I,j}$ can be chosen free of $\tau_j$ (Theorem~J, item~(iv)).
+
+\paragraph{Where each required item is.}
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
+\item \emph{Truncated-product lemma:} Lemma~\ref{lem:tp}. \NEW, \PROVED; \both.
+\item \emph{Properness and measurability, with the factor $(\lambda/2)^m$:} Lemma~\ref{lem:ev} (\EXI, restated at a general scale) and Proposition~\ref{prop:proper} (\NEW, \PROVED; \both).
+\item \emph{Random-penalty supremum-norm lemma:} Lemma~\ref{lem:sup}, from the \EXI\ Lemmas~\ref{lem:eo}--\ref{lem:local}. The posterior bound is \EXI, restated (W16 \tl{eq:out-Kn}); the arithmetic around it (the deterministic $\eta_n$, the constant $c_S$, and $n^p\eta_n\to0$) is \NEW, \PROVED; \both.
+\item \emph{Lemma cond and Lemma gap:} Lemma~\ref{lem:cond} (\EXI, adapted) and Lemma~\ref{lem:gap} (\EXI, verbatim up to notation).
+\item \emph{Transfer and union bound:} Steps~1--3 of the proof of Theorem~J. \NEW, \PROVED; \both.
+\item \emph{Constants and onset:} \eqref{eq:MC}, \eqref{eq:n0} and Section~\ref{sec:constants}.
+\end{itemize}
+
+\paragraph{Not proved.} Nothing in the scope of the task is left open. The following \EXI\ results are used as proved and are not re-derived by either proposal: T-11 \tl{lem:den}, together with T-11 \tl{lem:jc}, which its proof uses; T-11 \tl{lem:bias}(b), through Lemma~\ref{lem:eo} (W16 \tl{eq:eo-bounds}), which is stated here without proof; T-11 \tl{lem:local}; and Theorem~1 (support condition) itself.
+
+% ======================================================================
+\section{Setting and notation}\label{sec:setting}
+% ======================================================================
+
+\paragraph{Grid and differences.} $k\ge1$ is the trend order, $r=k+1\ge2$, $n>r$ is the sample size and $m=n-r$. $D=D^{(r)}\in\R^{m\times n}$ is the forward difference matrix of order $r$ on the equally spaced grid, $(D\theta)_t=\sum_{s=0}^r(-1)^{r-s}\binom rs\theta_{t+s}$, $t=1,\dots,m$. We write
+\[
+\dn=n^{1/(2r)},\qquad \en^2=\frac{\dn}{n}=n^{-1+1/(2r)},
+\]
+and, for $v\in\R^n$, $\nn v=n^{-1/2}\|v\|_2$ and $\TV^{(r)}(v)=n^{r-1}\|Dv\|_1$.
+
+\paragraph{Data and truths.} $y=(y_1,\dots,y_n)$ has independent coordinates with distribution functions $F_1,\dots,F_n$. $\pr$ and $\E$ are probability and expectation under the true law of $y$. The data are never assumed to follow the working (asymmetric Laplace) likelihood. Fix $J\ge2$ and levels $0<\tau_1<\dots<\tau_J<1$. For each level $j$, $\ts_{ij}$ is the $\tau_j$-quantile of $y_i$ (unique under A and B below), $\ts_j=(\ts_{1j},\dots,\ts_{nj})\in\R^n$ is the true curve at level $\tau_j$, and $V^*_j=\TV^{(r)}(\ts_j)=n^{k}\|D\ts_j\|_1$.
+
+\paragraph{Assumptions A and B at every level, and the class.} There are constants $L>0$, $0<\fl\le\fu<\infty$ and $\Vb<\infty$ such that for all $n>r$, all $i\le n$, all $j\le J$ and all $|z|\le L$,
+\begin{equation}\label{eq:AB}
+\fl\,|z|\ \le\ \bigl|F_i(\ts_{ij}+z)-F_i(\ts_{ij})\bigr|\ \le\ \fu\,|z|,\qquad\text{and}\qquad V^*_j\le\Vb\ \ \text{for all }j\text{ and }n.
+\end{equation}
+The lower bound is Assumption~A and the upper bound is Assumption~B, each at the level $\tau_j$, in the original coordinates. ``The class'' is the set of laws of $y$ with independent coordinates that satisfy \eqref{eq:AB} with the given $(L,\fl,\fu,\Vb)$.
+
+\paragraph{Loss.} $\Delta_n^2(v)=n^{-1}\sum_{i=1}^n\min\{|v_i|,v_i^2\}$ for $v\in\R^n$. For $\sigma>0$,
+\begin{equation}\label{eq:loss-scale}
+\Delta_n^2(\sigma v)\ \le\ \max\{\sigma,\sigma^2\}\,\Delta_n^2(v),
+\end{equation}
+because $\min\{\sigma|v_i|,\sigma^2v_i^2\}\le\min\{s|v_i|,s\,v_i^2\}$ with $s=\max\{\sigma,\sigma^2\}$.
+
+\paragraph{Working model at level $j$.} $\rho_\tau(u)=u(\tau-\ind\{u<0\})$ is the check loss. Level $j$ has a fixed working scale $\sigma_{0j}>0$ and a raw penalty $\lambda_{{\rm raw},j}>0$. The scales may differ across levels. Given the raw penalty, the prior of $\theta_j$ is flat on $\ker D$ and gives the $m$ coordinates of $D\theta_j$ independent Laplace densities $(\lambda_{{\rm raw},j}/2)e^{-\lambda_{{\rm raw},j}|u|}$. The \emph{unit-scale penalty} is $\lambda_j=\sigma_{0j}\lambda_{{\rm raw},j}$, and $G_{n,j}$ is its prior law. For $\theta\in\R^n$, $\lambda>0$ and $y\in\R^n$ put
+\begin{equation}\label{eq:w}
+w_j(\theta,\lambda;y)=\exp\Bigl\{-\frac1{\sigma_{0j}}\sum_{i=1}^n\rho_{\tau_j}(y_i-\theta_i)\Bigr\}\Bigl(\frac{\lambda}{2\sigma_{0j}}\Bigr)^{m}\exp\Bigl\{-\frac{\lambda}{\sigma_{0j}}\|D\theta\|_1\Bigr\}.
+\end{equation}
+Up to a positive factor free of $(\theta,\lambda)$, this is the working likelihood at level $\tau_j$ and scale $\sigma_{0j}$ times the Lebesgue density of the prior of $\theta$ given the raw penalty $\lambda/\sigma_{0j}$. The factor $(\lambda/(2\sigma_{0j}))^m=(\lambda_{\rm raw}/2)^m$ is the normalizer of the $m$ Laplace densities. It depends on $\lambda$, so it must be kept when $\lambda$ is random (paper \tl{eq:prior\_theta}, \tl{methodology.tex} l.18--21, and \tl{eq:posterior}, l.53--59).
+
+\paragraph{Conditions on the priors of the penalties.} Fix one constant $\kappa>0$ for all levels and put $\ell_n=\kappa\,n^{r-1/2}$ (the rate-level penalty). Fix, for each level $j$, window constants $\kappa_j'\ge\kappa$, $B_{1j}\ge0$ and an onset $n_{1j}$.
+\begin{description}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+\item[$\Lambda0$] For every $n>r$, $G_{n,j}$ is a probability law on $(0,\infty)$ that does not depend on the data.
+\item[$\Lambda1$] $G_{n,j}\bigl([\ell_n,\ \kappa_j'n^{r-1/2}]\bigr)\ge\exp(-B_{1j}\dn)$ for every $n\ge n_{1j}$.
+\item[Support condition] $G_{n,j}\bigl((0,\ell_n)\bigr)=0$ for every $n>r$.
+\item[Independence] The prior of $\Lambda=(\lambda_1,\dots,\lambda_J)$ is the product law $G_n^{\otimes}=G_{n,1}\otimes\dots\otimes G_{n,J}$ on $(0,\infty)^J$.
+\end{description}
+These are $\Lambda0$, $\Lambda1$ and the support condition of T21 (Definition \tl{def:Lambda}, l.162--170) and W16 (l.157--172), imposed at each level with the common $\kappa$ of the task. The common $\kappa$ is in unit-scale coordinates: on the raw penalty of level $j$ the support condition reads $\lambda_{{\rm raw},j}\ge\kappa n^{r-1/2}/\sigma_{0j}$ almost surely, so the guaranteed lower bounds on the raw penalties differ across levels when the $\sigma_{0j}$ differ. The support of $G_{n,j}$ may start above $\ell_n$. The window constants $(\kappa_j',B_{1j},n_{1j})$ may differ across levels, as in both proposals; common window constants are the case in which they do not.
+
+\paragraph{The joint posterior.} $\Theta=(\theta_1,\dots,\theta_J)\in(\R^n)^J$ and
+\[
+\cC=\bigl\{\Theta:\ \theta_{i1}\le\theta_{i2}\le\dots\le\theta_{iJ}\ \text{ for all }i=1,\dots,n\bigr\}.
+\]
+The joint posterior of $(\Theta,\Lambda)$ is the probability measure on $(\R^n)^J\times(0,\infty)^J$
+\begin{equation}\label{eq:joint}
+\begin{aligned}
+\PiC(d\Theta,d\Lambda\mid y)&=\frac1{Z_{\cC}(y)}\,\ind_{\cC}(\Theta)\prod_{j=1}^Jw_j(\theta_j,\lambda_j;y)\,d\Theta\,G_n^{\otimes}(d\Lambda),\\
+Z_{\cC}(y)&=\int\!\!\int\ind_{\cC}(\Theta)\prod_{j=1}^Jw_j(\theta_j,\lambda_j;y)\,d\Theta\,G_n^{\otimes}(d\Lambda).
+\end{aligned}
+\end{equation}
+This is the paper's \tl{eq:joint\_target} (\tl{methodology.tex} l.179--185) with the latent variables $z_j$ integrated out, the scales fixed at $\sigma_{0j}$, and the Gamma prior of each penalty replaced by a general law. The indicator is a function of $\Theta$ only. For Borel $B\subset(\R^n)^J$ we write $\PiC(B\mid y)$ for the marginal posterior probability of $\{\Theta\in B\}$. That $0<Z_{\cC}(y)<\infty$ is Proposition~\ref{prop:proper}.
+
+\paragraph{Single-level objects.} For each level $j$, $\theta\in\R^n$ and Borel $A\subset\R^n$,
+\begin{equation}\label{eq:q}
+\begin{gathered}
+q_j(\theta;y)=\int G_{n,j}(d\lambda)\,w_j(\theta,\lambda;y)\in(0,\infty],\qquad Z_j(y)=\int_{\R^n}q_j(\theta;y)\,d\theta,\\
+\PG_j(A\mid y)=\frac1{Z_j(y)}\int_Aq_j(\theta;y)\,d\theta .
+\end{gathered}
+\end{equation}
+$\PG_j(\cdot\mid y)$ is the random-penalty posterior of $\theta_j$ alone: the object of Theorem~1 (support condition) at level $\tau_j$ and scale $\sigma_{0j}$ (Lemma~\ref{lem:scale}). $\Pot(\cdot\mid y)=\PG_1(\cdot\mid y)\otimes\dots\otimes\PG_J(\cdot\mid y)$ is their product, a probability measure on $(\R^n)^J$.
+
+\paragraph{Coordinates (paper \tl{pf:lem:coord}).} $\cP=\ker D$ is the space of vectors $(p(i))_{i\le n}$ with $p$ a polynomial of degree at most $r-1$. $N\in\R^{n\times r}$ has orthonormal columns spanning $\cP$, and $S\in\R^{n\times m}$ satisfies $DS=I_m$. The map $(c,u)\mapsto Nc+Su$ is a linear bijection $\R^r\times\R^m\to\R^n$ with $u=D\theta$, and $d\theta=j_n\,dc\,du$ with the constant $j_n=|\det[N\ S]|>0$, which depends only on $(n,r)$. $\Ql$ is the law on $\R^m$ of $m$ independent Laplace variables with density $(\lambda/2)e^{-\lambda|x|}$, $\nul$ is the image of $\mathrm{Leb}_r\otimes\Ql$ under the bijection, so $\nul$ has Lebesgue density $j_n^{-1}(\lambda/2)^me^{-\lambda\|D\theta\|_1}$, and $V_r$ is the volume of the unit ball of $\R^r$.
+
+\emph{Convention.} The weight \eqref{eq:w} is a density with respect to Lebesgue measure $d\theta$, as in the paper. The Astra proposal writes the same target with respect to the coordinate measure $\nu_{\lambda/\sigma_{0j}}(d\theta)$. The two differ by the constant $j_n^{J}$, which cancels in \eqref{eq:joint}.
+
+% ======================================================================
+\section{The truncated product, properness and measurability}\label{sec:tp}
+% ======================================================================
+
+The first lemma is the bound that replaces the paper's \tl{pf:eq:proper}. It integrates the flat polynomial direction first and so is uniform in the penalty.
+
+\begin{lemma}[evidence at a fixed penalty, uniformly in the penalty]\label{lem:ev}
+Let $n>r$, let $j\le J$ and put $a_j=\min\{\tau_j,1-\tau_j\}$. For every $y\in\R^n$ and every $\lambda>0$,
+\[
+0<\int_{\R^n}w_j(\theta,\lambda;y)\,d\theta\ \le\ C_{{\rm ev},j}:=j_n\,r!\,V_r\Bigl(\frac{\sigma_{0j}}{a_j}\Bigr)^{r}.
+\]
+The bound does not depend on $\lambda$ or on $y$, and no assumption on the law of $y$ is used.
+\end{lemma}
+\status{\EXI, \PROVED: W16 \tl{eq:uniform-proper} in Lemma \tl{lem:coord}(b) (l.286; proof l.725 ff.); T-11 l.232 and fact (E3), l.1575; T21 Lemma \tl{lem:ev} (l.243--249). Those are at unit scale and bound the truth-normalized evidence, $0<\Nl(\R^n)\le r!\,V_ra^{-r}\exp\{\sum_i\rho_\tau(Z_i)\}$, which depends on $y$. The display is the same bound at the scale $\sigma_{0j}$, multiplied by the factor $\sigma_{0j}^{r}\,j_n\exp\{-\sum_i\rho_{\tau_j}(\tilde Z_i)\}$ of the identity in the proof of Lemma~\ref{lem:scale}; that factor removes the dependence on $y$. Both proposals repeat the three-line computation, so it is given.}
+\begin{proof}
+Write $\sigma=\sigma_{0j}$, $\tau=\tau_j$, $a=a_j$ and $\lambda_{\rm raw}=\lambda/\sigma$. Substituting $\theta=Nc+Su$,
+\[
+\int_{\R^n}w_j(\theta,\lambda;y)\,d\theta=j_n\int_{\R^m}\Bigl[\int_{\R^r}\exp\Bigl\{-\frac1\sigma\sum_{i=1}^n\rho_\tau\bigl(y_i-(Nc+Su)_i\bigr)\Bigr\}dc\Bigr]\Bigl(\frac{\lambda_{\rm raw}}2\Bigr)^me^{-\lambda_{\rm raw}\|u\|_1}\,du .
+\]
+Since $\rho_\tau(x)\ge a|x|$ and $N$ has orthonormal columns, for $\theta=Nc+Su$,
+\[
+\sum_{i=1}^n\rho_\tau(y_i-\theta_i)\ \ge\ a\|y-\theta\|_1\ \ge\ a\|y-\theta\|_2\ \ge\ a\|N^\top(y-\theta)\|_2=a\,\|c-N^\top(y-Su)\|_2 .
+\]
+So the inner integral is at most $\int_{\R^r}e^{-(a/\sigma)\|c\|_2}dc=r!\,V_r(\sigma/a)^r$, for every $u$. The outer measure $(\lambda_{\rm raw}/2)^me^{-\lambda_{\rm raw}\|u\|_1}du$ is the probability measure $Q_{\lambda_{\rm raw}}$; this is where the factor $(\lambda_{\rm raw}/2)^m$ is used. The integral is positive because $w_j>0$ everywhere.
+\end{proof}
+
+\begin{lemma}[truncated product]\label{lem:tp}
+Let $n>r$ and let $G_{n,1},\dots,G_{n,J}$ be probability laws on $(0,\infty)$; the prior of $\Lambda$ is their product $G_n^{\otimes}$. Fix $y\in\R^n$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt,topsep=2pt]
+\item For every $j$, $q_j(\cdot;y)$ is Borel and positive at every point, and $0<Z_j(y)\le C_{{\rm ev},j}$. So $\PG_j(\cdot\mid y)$ is a probability measure with the Lebesgue density $q_j(\cdot;y)/Z_j(y)$.
+\item For every Borel $B\subset(\R^n)^J$,
+\begin{equation}\label{eq:tonelli}
+\int\!\!\int\ind_{B\cap\cC}(\Theta)\prod_{j=1}^Jw_j(\theta_j,\lambda_j;y)\,d\Theta\,G_n^{\otimes}(d\Lambda)=\int_{B\cap\cC}\prod_{j=1}^Jq_j(\theta_j;y)\,d\Theta=\Bigl\{\prod_{j=1}^JZ_j(y)\Bigr\}\,\Pot(B\cap\cC\mid y).
+\end{equation}
+\item $\Pot(\cC\mid y)>0$, $Z_{\cC}(y)=\{\prod_jZ_j(y)\}\,\Pot(\cC\mid y)\in(0,\infty)$, and for every Borel $B\subset(\R^n)^J$
+\begin{equation}\label{eq:tp}
+\PiC(B\mid y)=\frac{\Pot(B\cap\cC\mid y)}{\Pot(\cC\mid y)} .
+\end{equation}
+\end{enumerate}
+That is: the marginal posterior of $\Theta$ under \eqref{eq:joint} is the product of the $J$ single-level random-penalty posteriors, conditioned on $\cC$.
+\end{lemma}
+\status{\NEW, \PROVED, \PRE; \both. It replaces the paper's \tl{eq:joint-fixed} (\tl{theory.tex} l.89--91) and the first display of \tl{pf:sec:joint} (\tl{appendix\_theory.tex} l.359--362). Neither $\Lambda1$ nor the support condition is used. Independence across levels is used, in the first equality of \eqref{eq:tonelli}.}
+\begin{proof}
+(a) The function $(\theta,\lambda)\mapsto w_j(\theta,\lambda;y)$ is continuous and positive, so $q_j(\cdot;y)$ is Borel with values in $(0,\infty]$ (Tonelli); it is positive because $G_{n,j}$ is a probability measure and the integrand is positive. By Tonelli and Lemma~\ref{lem:ev}, $Z_j(y)=\int G_{n,j}(d\lambda)\int w_j(\theta,\lambda;y)\,d\theta\in(0,C_{{\rm ev},j}]$. Since its integral is finite, $q_j(\cdot;y)$ is finite Lebesgue-almost everywhere.
+
+(b) The integrand on the left is nonnegative and jointly Borel in $(\Theta,\Lambda)$, and Lebesgue measure and the $G_{n,j}$ are $\sigma$-finite, so Tonelli's theorem allows the integral over $\Lambda$ to be taken first. For fixed $\Theta$, because $G_n^{\otimes}$ is a product measure and the integrand is a product of nonnegative functions of the single coordinates $\lambda_j$,
+\[
+\int\prod_{j=1}^Jw_j(\theta_j,\lambda_j;y)\,G_n^{\otimes}(d\Lambda)=\prod_{j=1}^J\int w_j(\theta_j,\lambda_j;y)\,G_{n,j}(d\lambda_j)=\prod_{j=1}^Jq_j(\theta_j;y),
+\]
+an identity in $[0,\infty]$. This is the first equality. The second holds because $\prod_jq_j(\theta_j;y)/Z_j(y)$ is the Lebesgue density of $\Pot(\cdot\mid y)$, by (a).
+
+(c) The set $\cC$ contains the open box $\prod_{j=1}^J\{\theta_j:\ j<\theta_{ij}<j+1\ \text{for all }i\le n\}$. Each factor has positive Lebesgue measure and $q_j>0$, so each $\PG_j$ gives its factor positive mass, and $\Pot(\cC\mid y)>0$. Taking $B=(\R^n)^J$ in \eqref{eq:tonelli} gives $Z_{\cC}(y)=\{\prod_jZ_j(y)\}\Pot(\cC\mid y)$, which lies in $(0,\infty)$ by (a). Dividing \eqref{eq:tonelli} by this identity gives \eqref{eq:tp}.
+\end{proof}
+
+\begin{proposition}[properness and measurability of the joint posterior]\label{prop:proper}
+Let $n>r$, let $\sigma_{01},\dots,\sigma_{0J}>0$, and let $G_{n,1},\dots,G_{n,J}$ be any probability laws on $(0,\infty)$, with the product law as the prior of $\Lambda$. Atoms are allowed and no moment of the laws is assumed.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt,topsep=2pt]
+\item For every $y\in\R^n$,
+\[
+0<Z_{\cC}(y)\ \le\ \prod_{j=1}^JZ_j(y)\ \le\ \prod_{j=1}^JC_{{\rm ev},j}=\Bigl\{j_n\,r!\,V_r\Bigr\}^J\prod_{j=1}^J\Bigl(\frac{\sigma_{0j}}{\min\{\tau_j,1-\tau_j\}}\Bigr)^r<\infty .
+\]
+So $\PiC(\cdot\mid y)$ in \eqref{eq:joint} is a probability measure on $(\R^n)^J\times(0,\infty)^J$: the joint posterior of the trends and the penalties is proper.
+\item If the laws $G_{n,j}$ do not depend on the data ($\Lambda0$), then for every Borel $A\subset\R^n$ and $B\subset(\R^n)^J$ the maps $y\mapsto\PG_j(A\mid y)$, $y\mapsto\Pot(B\mid y)$ and $y\mapsto\PiC(B\mid y)$ are Borel measurable.
+\end{enumerate}
+The support condition and $\Lambda1$ are not used.
+\end{proposition}
+\status{\NEW, \PROVED, \PRE; \both. It replaces the paper's sentence ``for every $n\ge1$ and all $\lambda_j\ge0$ the denominator is positive'' (\tl{theory.tex} l.92) by ``for every $n>r$ and all probability laws on $(0,\infty)$''.}
+\begin{proof}
+(a) Lemma~\ref{lem:tp}(a),(c), with $\Pot(\cC\mid y)\le1$ and Lemma~\ref{lem:ev}.
+(b) The function $(y,\theta,\lambda)\mapsto w_j(\theta,\lambda;y)$ is continuous, and $G_{n,j}$ does not depend on $y$, so $(y,\theta)\mapsto q_j(\theta;y)$ is Borel with values in $(0,\infty]$ by Tonelli. By Tonelli again, $y\mapsto\int_Aq_j(\theta;y)\,d\theta$ and $y\mapsto Z_j(y)$ are Borel, and the second lies in $(0,\infty)$, so their ratio $\PG_j(A\mid y)$ is Borel. In the same way $y\mapsto\int_{B\cap\cC}\prod_jq_j(\theta_j;y)\,d\Theta$ and $y\mapsto\int_{B}\prod_jq_j(\theta_j;y)\,d\Theta$ are Borel ($\cC$ is closed). Dividing by $\prod_jZ_j(y)$ gives the measurability of $\Pot(B\cap\cC\mid y)$, $\Pot(\cC\mid y)$ and $\Pot(B\mid y)$, and \eqref{eq:tp}, whose denominator is positive, gives that of $\PiC(B\mid y)$.
+\end{proof}
+
+\begin{remark}[why the paper's bound \tl{pf:eq:proper} does not transfer]\label{rem:proper}
+The paper bounds the fixed-penalty normalizer without the factor $(\lambda/2)^m$: at scale $\sigma$, $\int\exp\{-\sigma^{-1}\sum_i\rho_\tau(y_i-\theta_i)-\lambda_{\rm raw}\|D\theta\|_1\}\,d\theta\le\{\sigma/[\tau(1-\tau)]\}^n$ (\tl{appendix\_theory.tex} l.27--31), by dropping the penalty. At a fixed penalty the factor cancels in the posterior ratio. With a random penalty it is part of the joint density \eqref{eq:w} and does not cancel, and the paper's bound times the factor is integrable against $G_{n,j}$ only if $G_{n,j}$ has a finite moment of order $m=n-r$; $\Lambda0$ gives no moment. Lemma~\ref{lem:ev} keeps the factor, uses it to normalize the Laplace part, and is uniform in $\lambda$.
+\end{remark}
+
+% ======================================================================
+\section{One level: random penalty, supremum norm}\label{sec:single}
+% ======================================================================
+
+\subsection{Reduction of one level to unit scale}
+
+\paragraph{The unit-scale problem.} A \emph{unit-scale problem} consists of a level $\tau$; independent data $y_1,\dots,y_n$ with truth $\ts\in\R^n$ (the vector of their $\tau$-quantiles) that satisfy A and B at the level $\tau$ with margin constants $(\Lo,\flo,\fuo)$, and $\TV^{(r)}(\ts)\le\Vbo$; and a prior law $G_n$ of the penalty with constants $(\kappa,\kappa',B_1,n_1)$ and $\ell_n=\kappa n^{r-1/2}$. In it, $Z_i=y_i-\ts_i$,
+\[
+\Lh(\delta)=\sum_{i=1}^n\bigl\{\rho_\tau(Z_i-\delta_i)-\rho_\tau(Z_i)\bigr\},\qquad \Nl(B)=\int_Be^{-\Lh(\theta-\ts)}\,d\nul(\theta),
+\]
+and the random-penalty posterior is the mixture (T-11 \tl{eq:mix}, l.229--231; W16 \tl{eq:mix}, l.582)
+\begin{equation}\label{eq:mix}
+\PG(B\mid y)=\frac{\int G_n(d\lambda)\,\Nl(B)}{\int G_n(d\lambda)\,\Nl(\R^n)}\qquad(B\subset\R^n\ \text{Borel}).
+\end{equation}
+The rings mark unit-scale constants. In Section~\ref{sec:joint} the unit-scale problem of level $j$ has data $y/\sigma_{0j}$, truth $\ts_j/\sigma_{0j}$, prior $G_{n,j}$, and
+\begin{equation}\label{eq:unit-const}
+(\Lo_j,\flo_j,\fuo_j,\Vbo_j)=\Bigl(\frac{L}{\sigma_{0j}},\ \sigma_{0j}\fl,\ \sigma_{0j}\fu,\ \frac{\Vb}{\sigma_{0j}}\Bigr),\qquad(\kappa,\kappa',B_1,n_1)=(\kappa,\kappa_j',B_{1j},n_{1j}).
+\end{equation}
+
+\begin{lemma}[unit-scale reduction at one level]\label{lem:scale}
+Let $n>r$, fix a level $j$ and write $\sigma=\sigma_{0j}$. Let $\PG_j(\cdot\mid y)$ be as in \eqref{eq:q}, and let $\widetilde\Pi_j(\cdot\mid y/\sigma)$ be the mixture \eqref{eq:mix} of the unit-scale problem with level $\tau_j$, data $y/\sigma$, truth $\ts_j/\sigma$ and prior $G_{n,j}$. Then for every $y$ and every Borel $A\subset\R^n$,
+\[
+\PG_j(A\mid y)=\widetilde\Pi_j\bigl(A/\sigma\bigm|y/\sigma\bigr),\qquad A/\sigma=\{\theta/\sigma:\theta\in A\}.
+\]
+If the law of $y$ satisfies \eqref{eq:AB}, the data $y/\sigma$ satisfy A and B at the level $\tau_j$ with the constants \eqref{eq:unit-const}, and $\TV^{(r)}(\ts_j/\sigma)\le\Vb/\sigma$.
+\end{lemma}
+\status{\EXI, \PROVED: W16 Step~1 (l.574--576); T-11 \tl{sec:sigma} (l.1408); for a fixed penalty, the paper's \tl{pf:sec:reduction} (l.51--53). Restated in the notation \eqref{eq:w}--\eqref{eq:q}. Both proposals repeat the computation.}
+\begin{proof}
+Put $\tilde y=y/\sigma$, $\tilde\theta=\theta/\sigma$, $\tilde\theta^*=\ts_j/\sigma$ and $\tilde Z_i=\tilde y_i-\tilde\theta^*_i$. By positive homogeneity of $\rho_{\tau_j}$, $\sigma^{-1}\sum_i\rho_{\tau_j}(y_i-\theta_i)=\sum_i\rho_{\tau_j}(\tilde y_i-\tilde\theta_i)=\Lh(\tilde\theta-\tilde\theta^*)+\sum_i\rho_{\tau_j}(\tilde Z_i)$, and $(\lambda/\sigma)\|D\theta\|_1=\lambda\|D\tilde\theta\|_1$. With $d\theta=\sigma^n\,d\tilde\theta$, $n-m=r$, and the Lebesgue density $j_n^{-1}(\lambda/2)^me^{-\lambda\|D\tilde\theta\|_1}$ of $\nul$,
+\[
+\int_Aw_j(\theta,\lambda;y)\,d\theta=\sigma^{r}\,j_n\,\exp\Bigl\{-\sum_{i=1}^n\rho_{\tau_j}(\tilde Z_i)\Bigr\}\,\Nl(A/\sigma).
+\]
+The prefactor is positive, finite and free of $A$ and $\lambda$. Integrating over $G_{n,j}(d\lambda)$ and dividing the identity for $A$ by the identity for $\R^n$ gives the claim. For the last sentence, $y_i/\sigma$ has distribution function $t\mapsto F_i(\sigma t)$ and $\tau_j$-quantile $\ts_{ij}/\sigma$, so \eqref{eq:AB} with $z=\sigma t$ reads $\sigma\fl|t|\le|F_i(\sigma(\tilde\theta^*_i+t))-F_i(\sigma\tilde\theta^*_i)|\le\sigma\fu|t|$ for $|t|\le L/\sigma$; and $D$ is linear.
+\end{proof}
+
+\subsection{Constants and existing lemmas of the unit-scale problem}
+
+In a unit-scale problem put $\lambda^*=\kappa'n^{r-1/2}$ (the comparison penalty), $q=\kappa'/\kappa\ge1$,
+\[
+\bb_n^2(\ts;\lambda^*)=\min_{g\in\R^n}\Bigl\{n^{-1}\|\ts-g\|_2^2+n^{-1}(\lambda^*)^2\|Dg\|_2^2\Bigr\},\qquad e_o^2=(\lambda^*)^{-1/r}+\bb_n^2(\ts;\lambda^*),\qquad x=4ne_o^2,
+\]
+\begin{equation}\label{eq:consts}
+\begin{gathered}
+C_1=\max\Bigl\{\frac{\fuo}2,\frac1{\Lo}\Bigr\},\qquad C_D=\frac54C_1+\frac32+C_{\rm sb}(1+q),\\
+B=B_1(\kappa')^{1/r},\qquad C_1'=(\kappa')^{-1/r}+C_{bv}(\Vbo)^2(\kappa')^{2-1/r},
+\end{gathered}
+\end{equation}
+\[
+\rho_n^2=n^{-(2r-1)/(2r+1)}\log n,\qquad T_n=\frac{4n^r}{\ell_n}=\frac4\kappa\sqrt n,\qquad \alpha_n=\frac{\flo}4\,n\rho_n^2,
+\]
+\[
+K_n=\bigl\{\delta\in\R^n:\ \nn\delta\le\rho_n,\ \TV^{(r)}(\delta)\le T_n\bigr\},\qquad s_0=\min\Bigl\{1,\ \Lo,\ \frac{3\flo}{4\fuo}\Bigr\}.
+\]
+$C_{\rm sb}$ (paper \tl{pf:lem:sb}), $C_{bv}=C_s^2(2^{2r-1}+1)$ (T-11 \tl{lem:bias}) and $C_{\rm int}$ (the interpolation constant of paper \tl{pf:lem:interp}, written $C_I$ there) depend only on $r$. The set $K_n$ is built from the lower end $\ell_n$ of the support only; it does not depend on $\lambda$, and with a common $\kappa$ it is the same set at every level. The sequences of the supremum-norm lemma are
+\begin{equation}\label{eq:s-eta}
+\begin{aligned}
+s_n&=C_{\rm int}\Bigl\{\rho_n+\bigl(\rho_n^{2r-2}T_n\bigr)^{1/(2r-1)}\Bigr\},\\
+\eta_n&=r!\Bigl\{\Bigl(\frac{4\sqrt n\rho_n}{\alpha_n}\Bigr)^re^{-\alpha_n/2}+\bigl(2\sqrt n\rho_n\bigr)^re^{-n/4}\Bigr\}\exp\bigl\{4(C_D+B)C_1'\,\dn\bigr\}.
+\end{aligned}
+\end{equation}
+(In the Astra proposal $C_1'$ is written $K$, $B$ is written $B_*$, and the margin constants are $(L',f_-,f_+,V')$.)
+
+\begin{lemma}[size of the oracle radius at the comparison penalty]\label{lem:eo}
+In a unit-scale problem with $\TV^{(r)}(\ts)\le\Vbo$, $ne_o^2\ge(\kappa')^{-1/r}\dn$ for every $n>r$. If
+\begin{equation}\label{eq:nb}
+n\ge2r+2,\qquad r^r\le\kappa'n^{r-1/2}\le(n/2)^r,\qquad n\ge(\kappa')^2,
+\end{equation}
+then $ne_o^2\le C_1'\dn$, and therefore $4\le4(\kappa')^{-1/r}\dn\le x\le4C_1'\dn$.
+\end{lemma}
+\status{\EXI, \PROVED: W16 \tl{eq:eo-bounds} (l.593, with the conditions at l.592), from T-11 \tl{lem:bias}(b) (l.1540). The lower bound is $n(\lambda^*)^{-1/r}=(\kappa')^{-1/r}n^{1/(2r)}$. Written out, \eqref{eq:nb} holds if and only if $n\ge n_b:=\max\{2r+2,\ (r^r/\kappa')^{2/(2r-1)},\ 4^r(\kappa')^2\}$; this solved form is \spF\ (the Astra proposal lists the conditions \eqref{eq:nb} without solving them).}
+
+\begin{lemma}[random-penalty denominator]\label{lem:den}
+In a unit-scale problem assume A, B and $\Lambda0$, and let $ne_o^2\ge1$. Let $W=[\lambda^*/q,\lambda^*]=[\ell_n,\kappa'n^{r-1/2}]$ and $W'=W\cap[\ell_n,\infty)$. There is $n_D(\kappa,r)$ such that for $n\ge n_D$ there is an event $\Omega_E$ with $\pr(\Omega_E^c)\le5/(4x)$ on which
+\[
+\int G_n(d\lambda)\,\Nl(\R^n)\ \ge\ G_n(W')\,V_r\Bigl(\frac{\sqrt x}2\Bigr)^re^{-C_Dx}.
+\]
+\end{lemma}
+\status{\EXI, \PROVED: T-11 \tl{lem:den} (l.1589--1610), with \tl{lem:jc} (l.1550--1565); W16 Lemma \tl{lem:den} (l.493 ff.). Stated at $\lambda^*=\kappa'n^{r-1/2}$ and $q=\kappa'/\kappa$, the case used by Theorem~1 (support condition). Not re-derived by either proposal. A known erratum (\tl{hq/TODO.md} item~2, added 12-06, ``no result affected''): the quadratic-shift step at T-11 l.1603 needs $m\ge2$, so $n_D$ is read as at least $r+2$. Where this lemma is used below, $n\ge2r+2$, so the erratum changes nothing here.}
+
+\begin{lemma}[localization, uniformly in $\lambda\ge\ell_n$]\label{lem:local}
+In a unit-scale problem assume A, B and $\TV^{(r)}(\ts)\le\Vbo$. There is $n_L$ depending only on $(\kappa,r,\Lo,\flo,\fuo,\Vbo)$ such that for $n\ge n_L$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt,topsep=2pt]
+\item $\sup_{\delta\in K_n}\|\delta\|_\infty\le s_n$, and $s_n\to0$; in particular $\sup_{\delta\in K_n}\|\delta\|_\infty\le s_0$;
+\item there is an event $\Omega_G$ with $\pr(\Omega_G^c)\le64/\{(\flo)^2n\rho_n^2\}$ on which, for \emph{every} $\lambda\ge\ell_n$,
+\[
+\Nl\bigl(\{\theta:\ \theta-\ts\notin K_n\}\bigr)\ \le\ r!\,V_r\Bigl\{\Bigl(\frac{2\sqrt n\rho_n}{\alpha_n}\Bigr)^re^{-\alpha_n/2}+\bigl(\sqrt n\rho_n\bigr)^re^{-n/4}\Bigr\}.
+\]
+\end{enumerate}
+\end{lemma}
+\status{\EXI, \PROVED: T-11 \tl{lem:local} (l.1616--1630); W16 Lemma \tl{lem:local} (l.505 ff.). Part (a) is the paper's \tl{pf:lem:interp} on $K_n$. Not re-derived by either proposal. The event $\Omega_G$ depends on the data and on $K_n$, not on $\lambda$ or on $G_n$.}
+
+\subsection{The supremum-norm lemma}
+
+\begin{lemma}[random-penalty supremum-norm concentration]\label{lem:sup}
+In a unit-scale problem assume A and B with $(\Lo,\flo,\fuo)$, $\TV^{(r)}(\ts)\le\Vbo$, and that $G_n$ satisfies $\Lambda0$, $\Lambda1$ with $(\kappa',B_1,n_1)$ and the support condition $G_n((0,\ell_n))=0$. Let $n_S$ be the least integer such that every $n\ge n_S$ satisfies $n\ge n_1$, $n\ge n_D$, $n\ge n_L$ and \eqref{eq:nb}, with $n_D,n_L$ from Lemmas~\ref{lem:den} and~\ref{lem:local}, and let
+\[
+c_S=\frac5{16}(\kappa')^{1/r}+\frac{64}{(\flo)^2}.
+\]
+For every $n\ge n_S$ there is an event $\Omega_S=\Omega_E\cap\Omega_G$ with $\pr(\Omega_S^c)\le c_S\,n^{-1/(2r)}$, on which
+\begin{equation}\label{eq:sup}
+\PG\bigl(\theta:\ \|\theta-\ts\|_\infty>s_n\bigm|y\bigr)\ \le\ \PG\bigl(\theta:\ \theta-\ts\notin K_n\bigm|y\bigr)\ \le\ \eta_n ,
+\end{equation}
+with $s_n$ and $\eta_n$ as in \eqref{eq:s-eta}. Moreover $s_n\to0$, and $n^p\eta_n\to0$ for every $p>0$. The sequence $s_n$ depends only on $(\kappa,r)$:
+\begin{equation}\label{eq:sn-explicit}
+s_n=C_{\rm int}\Bigl\{n^{-\frac{2r-1}{2(2r+1)}}(\log n)^{\frac12}+\Bigl(\frac4\kappa\Bigr)^{\frac1{2r-1}}n^{-\frac{4r^2-8r+1}{2(2r+1)(2r-1)}}(\log n)^{\frac{r-1}{2r-1}}\Bigr\},
+\end{equation}
+and $\eta_n$ depends only on $(r,\Lo,\flo,\fuo,\Vbo,\kappa,\kappa',B_1)$.
+\end{lemma}
+\status{Two parts, both \PROVED\ and \PRE. \emph{\EXI, restated:} the posterior bound \eqref{eq:sup} with the exponent $(C_D+B)x$ is W16 \tl{eq:out-Kn} (l.645; T-11 l.1730--1734), and the inclusion and $s_n\to0$ are Lemma~\ref{lem:local}(a). \emph{\NEW; \both:} three pieces of arithmetic that are not in that display, namely the deterministic $\eta_n$ (obtained by replacing $x$ by its upper bound $4C_1'\dn$), the constant $c_S$ in $\pr(\Omega_S^c)\le c_Sn^{-1/(2r)}$ (W16 Step~7 has only $\pr(\Omega_G^c)\le1/x$ for large $n$), and $n^p\eta_n\to0$. Both proposals have the same $\eta_n$ and $c_S$ (Sol, item~4). The written-out form \eqref{eq:sn-explicit} of $s_n$ uses the formula for $\rho_n^{2r-2}T_n$ in the paper's \tl{pf:lem:sup} (l.396--411) with $c$ replaced by $\kappa$; it appears in the Fable proposal only. The lemma is the random-penalty counterpart of \tl{pf:lem:sup}; the \NEW\ parts are arithmetic and use no new idea.}
+\begin{proof}
+Let $n\ge n_S$ and $A_n=\ts+K_n$. By Lemma~\ref{lem:local}(a), $\|\theta-\ts\|_\infty>s_n$ implies $\theta\notin A_n$; this is the first inequality of \eqref{eq:sup}.
+
+\emph{Numerator.} By the support condition, $G_n([\ell_n,\infty))=1$, so the bound of Lemma~\ref{lem:local}(b) holds for $G_n$-almost every $\lambda$. Since $G_n$ is a probability measure, on $\Omega_G$
+\[
+\int G_n(d\lambda)\,\Nl(A_n^c)\ \le\ r!\,V_r\Bigl\{\Bigl(\frac{2\sqrt n\rho_n}{\alpha_n}\Bigr)^re^{-\alpha_n/2}+\bigl(\sqrt n\rho_n\bigr)^re^{-n/4}\Bigr\}.
+\]
+\emph{Denominator.} By Lemma~\ref{lem:eo}, $ne_o^2\ge1$ and $4\le x\le4C_1'\dn$. Since $\lambda^*/q=\ell_n$, $W=[\ell_n,\kappa'n^{r-1/2}]\subset[\ell_n,\infty)$, so $W'=W$ as sets; the support condition is not used here. By $\Lambda1$ and $Bne_o^2=B_1(\kappa')^{1/r}ne_o^2\ge B_1\dn$,
+\[
+G_n(W')=G_n\bigl([\ell_n,\kappa'n^{r-1/2}]\bigr)\ \ge\ e^{-B_1\dn}\ \ge\ e^{-Bne_o^2}\ \ge\ e^{-Bx}.
+\]
+So Lemma~\ref{lem:den} gives, on $\Omega_E$, $\int G_n(d\lambda)\Nl(\R^n)\ge V_r(\sqrt x/2)^re^{-(C_D+B)x}$.
+
+\emph{Ratio.} By \eqref{eq:mix}, on $\Omega_E\cap\Omega_G$,
+\[
+\PG(A_n^c\mid y)\ \le\ r!\Bigl(\frac2{\sqrt x}\Bigr)^r\Bigl\{\Bigl(\frac{2\sqrt n\rho_n}{\alpha_n}\Bigr)^re^{-\alpha_n/2}+\bigl(\sqrt n\rho_n\bigr)^re^{-n/4}\Bigr\}e^{(C_D+B)x}\ \le\ \eta_n ,
+\]
+using $(2/\sqrt x)^r\le1\le2^r$ and $x\le4C_1'\dn$. (W16 keeps the factor $2^r$; so does $\eta_n$.)
+
+\emph{Probability.} $\pr(\Omega_E^c)\le5/(4x)\le\frac5{16}(\kappa')^{1/r}n^{-1/(2r)}$ by Lemma~\ref{lem:eo}. Also $n\rho_n^2=n^{2/(2r+1)}\log n\ge n^{1/(2r)}$, because $2/(2r+1)\ge1/(2r)$ and $\log n\ge1$ for $n\ge2r+2$; so $\pr(\Omega_G^c)\le64(\flo)^{-2}n^{-1/(2r)}$.
+
+\emph{Limits.} $\rho_n\to0$, and $\rho_n^{2r-2}T_n=(4/\kappa)\,n^{-(4r^2-8r+1)/(2(2r+1))}(\log n)^{r-1}\to0$ because $4r^2-8r+1\ge1$ for $r\ge2$; this gives \eqref{eq:sn-explicit} and $s_n\to0$. For $\eta_n$: $\sqrt n\rho_n/\alpha_n=4/(\flo\sqrt n\rho_n)\to0$, $\sqrt n\rho_n\le n$, and $\dn=n^{1/(2r)}=o(n^{2/(2r+1)})$, so $4(C_D+B)C_1'\dn=o(\alpha_n)$, while $\alpha_n=o(n)$ and $\alpha_n/\log n\to\infty$. Hence each of the two terms of $\eta_n$, multiplied by $n^p$, tends to zero.
+\end{proof}
+
+\subsection{Theorem 1 (support condition), as used}
+
+\begin{thmone}
+In a unit-scale problem assume A and B with $(\Lo,\flo,\fuo)$, $\TV^{(r)}(\ts)\le\Vbo$, and that $G_n$ satisfies $\Lambda0$, the support condition, and $\Lambda1$ with $(\kappa',B_1)$ and onset $n_1$. Then there are $M_I$, $C_I$ and $n_I$ such that for every $n\ge n_I$,
+\[
+\E\,\PG\bigl(\theta:\ \Delta_n^2(\theta-\ts)>M_I\,n^{-1+1/(2r)}\bigm|y\bigr)\ \le\ C_I\,n^{-1/(2r)} .
+\]
+$M_I$ and $C_I$ depend only on $(k,\Lo,\flo,\fuo,\Vbo,\kappa,\kappa',B_1)$; $n_I$ may also depend on $n_1$. The bound holds for every law of the data that satisfies A and B with these constants and every truth with $\TV^{(r)}(\ts)\le\Vbo$.
+\end{thmone}
+\status{\EXI, \PROVED: T-11 \tl{cor:A1}(a) (l.334--336, proof l.1773); restated as T21 Theorem \tl{thm:I} (l.228--234) and W16 Theorem \tl{thm:1} (l.200--206). Copied from W16 with these changes of wording: $M$ is written $M_I$; $(L,\fl,\fu,\Vb)$ are written $(\Lo,\flo,\fuo,\Vbo)$; the preamble ``Fix $\tau$, \dots, $\sigma_0$ \dots\ work in the unit-scale coordinates'' is replaced by ``in a unit-scale problem''; and ``with these constants'' is added to the last sentence. No hypothesis is dropped and no conclusion is strengthened. Not re-derived by either proposal. \emph{Provenance of the dependence list and of the uniformity clause.} The display of T-11 \tl{cor:A1}(a) contains neither the clause ``for every law \dots\ and every truth'' nor the list ``depend only on''. As T21 records (l.235), both are read from T-11 \tl{thm:A} (l.320--327), whose constants ``depend only on $k,L,\fl,\fu,q,A,C_G$'' and whose onset ``may also depend on $\kappa,\Vb,\Upsilon$ and the onset of the hypotheses'', and from the proof of \tl{cor:A1} (l.1773). \emph{On $\tau$.} The W16 statement begins ``Fix $\tau$''. Its dependence list for $M_I$ and $C_I$ says ``only'' and contains no $\tau$. For $n_I$ it says ``may also depend on $n_1$'': no $\tau$ is listed, and none is explicitly excluded. Two related statements point to an onset free of $\tau$: T-11 \tl{thm:A} lists no $\tau$ for its onset (its only dependence on $\tau$ is under (L4b), which \tl{cor:A1} does not use), and the paper's fixed-penalty \tl{thm:main} says that its constants and $n_0$ do not depend on $\tau$. Neither is a statement about $n_I$ itself. The proof settles it. Every threshold collected at W16 l.704 depends only on $(k,\Lo,\flo,\fuo,\Vbo,\kappa,\kappa',B_1,n_1)$, with $x$ replaced by its bound $4C_1'\dn$ where a threshold involves $x$. In the proof, $\tau$ enters only through the variance $\tau(1-\tau)\le\frac14$, through intervals whose length does not depend on $\tau$, and through the factor $\min\{\tau,1-\tau\}$ of the evidence bound, which is used for properness only. So $n_I$ can be chosen free of $\tau$. This is a \NEW\ remark on the proof (check-list item~\ref{chk:tau}); the statement above is not changed.}
+
+\noindent\emph{\NEW, fix-introduced (X1).} To verify the choice in the preceding remark, set $X_n=4C_1'\dn$, so $4\le x\le X_n$ under \eqref{eq:nb}. The thresholds in W16 l.704 can be chosen as follows, in unit-scale coordinates.
+Step~3 requires $n\ge2r+2$, $n\ge(\kappa')^2$ and $r^r\le\kappa'n^{r-1/2}\le(n/2)^r$. Step~4 adds $n\ge n_1$ and $n\ge n_D(\kappa,r)$.
+Step~5 adds $n\ge n_L(\kappa,r,\Lo,\flo,\fuo,\Vbo)$ and requires the right side of W16 \tl{eq:out-Kn} to be at most $1/x$. That side is at most $\eta_n$ in \eqref{eq:s-eta}, so $X_n\eta_n\le1$ suffices.
+In Step~6, $J_o=\lfloor(\flo)^2 M_1 x/128\rfloor-r\le m$ follows once $(\flo)^2 M_1 X_n/128\le n-r$. The other requirement is $X_n\log(2n)/n\le1/2$. In Step~7 require $64X_n\le(\flo)^2 n\rho_n^2$ and $X_n\le n$; these give $64/((\flo)^2 n\rho_n^2)\le1/x$ and $x\le n$.
+These inequalities hold eventually since $n^p\eta_n\to0$ for all $p>0$, $\dn\log(2n)=o(n)$ and $\dn=o(n\rho_n^2)$. The constants $C_D,B,C_1',A,M_1$ use only the listed inputs (W16 l.619--629). In the stochastic bounds the centered score has variance $\tau(1-\tau)\le1/4$ and range length one, and the check-loss increment for a shift $t$ has range length $|t|$ (W16 l.309, 663, 777, 1175, 1190). The factor $\min\{\tau,1-\tau\}$ in the integrability bound (W16 l.287) proves properness for each $n>r$. Thus every threshold can be imposed uniformly in $\tau$ and the truth at the given inputs. In \eqref{eq:n0}, the only remaining dependence on the levels is the minimum adjacent spacing in $g_0$.
+
+% ======================================================================
+\section{The joint theorem}\label{sec:joint}
+% ======================================================================
+
+\begin{lemma}[conditioning]\label{lem:cond}
+Let $n>r$ and let $G_{n,1},\dots,G_{n,J}$ be probability laws on $(0,\infty)$, independent across levels. For every $y$, every $j$ and every Borel $A\subset\R^n$,
+\[
+\PiC\bigl(\Theta:\ \theta_j\in A\bigm|y\bigr)\ \le\ \frac{\PG_j(A\mid y)}{\Pot(\cC\mid y)},\qquad\text{with }\Pot(\cC\mid y)>0 .
+\]
+\end{lemma}
+\status{\EXI, adapted, \PROVED: the paper's \tl{pf:lem:cond} (l.367--376). The inequality and its one-line proof are the paper's. What changed: the fixed-penalty posteriors $\Pi_j$ are replaced by the mixtures $\PG_j$, and the two facts the paper takes from \tl{pf:eq:proper} and \tl{eq:joint-fixed} (that $\Pot(\cC\mid y)>0$, and that $\PiC$ is $\Pot$ conditioned on $\cC$) now come from Lemma~\ref{lem:tp}, which is the \NEW\ part.}
+\begin{proof}
+By \eqref{eq:tp}, $\PiC(\theta_j\in A\mid y)=\Pot(\{\theta_j\in A\}\cap\cC\mid y)/\Pot(\cC\mid y)$, with $\Pot(\cC\mid y)>0$ by Lemma~\ref{lem:tp}(c), and $\Pot(\{\theta_j\in A\}\cap\cC\mid y)\le\Pot(\theta_j\in A\mid y)=\PG_j(A\mid y)$.
+\end{proof}
+
+\begin{lemma}[separation of the true curves]\label{lem:gap}
+Let Assumption~B hold at the levels $\tau_1<\dots<\tau_J$ with the constants $L>0$ and $0<\fu<\infty$, and let
+\[
+g_0=\min\Bigl\{L,\ \min_{1\le j<J}\frac{\tau_{j+1}-\tau_j}{\fu}\Bigr\}.
+\]
+Then $\ts_{i,j+1}-\ts_{ij}\ge g_0$ for all $n$, all $i$ and all $1\le j<J$.
+\end{lemma}
+\status{\EXI, \PROVED: paper \tl{pf:lem:gap} (l.378--392), verbatim up to notation ($F_i$ is written for $F_{y_i}$, and the proof omits the clause ``because $\ts_{i,j+1}$ is a $\tau_{j+1}$-quantile''). It concerns the law of the data only, in the original coordinates; the penalties and the scales do not enter.}
+\begin{proof}
+Fix $i$ and $j<J$ and write $F=F_i$. Assumption~B at the level $\tau_j$ makes $F$ continuous at $\ts_{ij}$; since $F(\ts_{ij}-)\le\tau_j\le F(\ts_{ij})$, this gives $F(\ts_{ij})=\tau_j$. Also $F(\ts_{i,j+1})\ge\tau_{j+1}>\tau_j$. Since $F$ is nondecreasing, $d=\ts_{i,j+1}-\ts_{ij}>0$. If $d\le L$, Assumption~B at the level $\tau_j$ gives $\tau_{j+1}-\tau_j\le F(\ts_{ij}+d)-F(\ts_{ij})\le\fu\,d$. So either $d>L$ or $d\ge(\tau_{j+1}-\tau_j)/\fu$, and in both cases $d\ge g_0$.
+\end{proof}
+
+\paragraph{Level-wise constants.} For each level $j$, apply Section~\ref{sec:single} to the unit-scale problem of level $j$ in \eqref{eq:unit-const}, that is, with $(\Lo,\flo,\fuo,\Vbo,\kappa,\kappa',B_1,n_1)$ replaced by $(L/\sigma_{0j},\sigma_{0j}\fl,\sigma_{0j}\fu,\Vb/\sigma_{0j},\kappa,\kappa_j',B_{1j},n_{1j})$. This defines:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+\item from Lemma~\ref{lem:sup}: the sequence $\eta_{n,j}$, the constant $c_{S,j}=\frac5{16}(\kappa_j')^{1/r}+64/(\sigma_{0j}\fl)^2$ and the onset $n_{S,j}$. The sequence $s_n$ is the same at every level, because it depends only on $(\kappa,r)$;
+\item from Theorem~1 (support condition): the constants $M_{I,j}$, $C_{I,j}$ and the onset $n_{I,j}$.
+\end{itemize}
+Section~\ref{sec:constants} lists them in full.
+
+\begin{thmJ}
+Fix $k\ge1$ and $r=k+1$, the number $J\ge2$ of levels and the levels $0<\tau_1<\dots<\tau_J<1$, the working scales $\sigma_{01},\dots,\sigma_{0J}>0$, the constants $(L,\fl,\fu,\Vb)$, one constant $\kappa>0$ with $\ell_n=\kappa n^{r-1/2}$, and for each level $j$ the window constants $\kappa_j'\ge\kappa$, $B_{1j}\ge0$ and $n_{1j}$. Let the priors $G_{n,1},\dots,G_{n,J}$ of the unit-scale penalties $\lambda_j=\sigma_{0j}\lambda_{{\rm raw},j}$ be independent across levels, and let each $G_{n,j}$ satisfy $\Lambda0$, $\Lambda1$ with $(\kappa_j',B_{1j},n_{1j})$, and the support condition $G_{n,j}((0,\ell_n))=0$. Let $\PiC(\cdot\mid y)$ be the joint posterior \eqref{eq:joint}; it is proper for every $n>r$ and every $y$ (Proposition~\ref{prop:proper}). Put
+\begin{equation}\label{eq:MC}
+M=\max_{1\le j\le J}\max\{\sigma_{0j},\sigma_{0j}^2\}\,M_{I,j},\qquad
+C=\sum_{j=1}^J\Bigl\{2\,C_{I,j}+\frac5{16}(\kappa_j')^{1/r}+\frac{64}{(\sigma_{0j}\fl)^2}\Bigr\},
+\end{equation}
+and let $n_0$ be the smallest integer such that for every $n\ge n_0$
+\begin{equation}\label{eq:n0}
+n\ge\max_{j}\max\{n_{I,j},n_{S,j}\},\qquad \Bigl(\max_{j}\sigma_{0j}\Bigr)s_n\le\frac{g_0}2,\qquad \sum_{j=1}^J\eta_{n,j}\le\frac12,
+\end{equation}
+with $g_0=\min\{L,\min_{j<J}(\tau_{j+1}-\tau_j)/\fu\}$. Such an $n_0$ exists. Then for every $n\ge n_0$ and every law of $y$ with independent coordinates that satisfies A and B at each level $\tau_j$ with $(L,\fl,\fu)$ and $V^*_j\le\Vb$ for all $j$,
+\begin{equation}\label{eq:thmJ}
+\E\,\PiC\Bigl(\Theta:\ \max_{1\le j\le J}\Delta_n^2(\theta_j-\ts_j)>M\,n^{-1+1/(2r)}\Bigm|y\Bigr)\ \le\ C\,n^{-1/(2r)} ,
+\end{equation}
+in the original coordinates.
+
+\emph{Dependence of the constants.} $M$ and $C$ depend only on $k$, $J$, $(L,\fl,\fu,\Vb)$, $\kappa$ and $(\sigma_{0j},\kappa_j',B_{1j})_{j\le J}$. They do not depend on the levels.
+
+\emph{Dependence of the onset.} With $n_{I,j}$ chosen as in item~(iv), $n_0$ is determined by \eqref{eq:n0} and depends only on the following:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt,topsep=2pt]
+\item $k$, $J$, $(L,\fl,\fu,\Vb)$, $\kappa$ and $(\sigma_{0j},\kappa_j',B_{1j})_{j\le J}$, through $s_n$, $\eta_{n,j}$ and $n_{S,j}$, and, for $L$ and $\fu$, also through $g_0$;
+\item the window onsets $(n_{1j})_{j\le J}$, through $n_{S,j}$;
+\item the smallest spacing $\min_{j<J}(\tau_{j+1}-\tau_j)$ of the levels, through $g_0$;
+\item the single-level onsets $n_{I,j}$ of Theorem~1 (support condition), chosen as in its proof (W16 Step~7, l.704). So chosen, $n_{I,j}$ depends only on $(k,L/\sigma_{0j},\sigma_{0j}\fl,\sigma_{0j}\fu,\Vb/\sigma_{0j},\kappa,\kappa_j',B_{1j})$ and $n_{1j}$, and not on $\tau_j$.
+\end{enumerate}
+Hence the levels enter $n_0$ only through their smallest spacing $\min_{j<J}(\tau_{j+1}-\tau_j)$, and not otherwise.
+\end{thmJ}
+\status{\NEW, \PROVED, \PRE; \both\ (in this common-$\kappa$ form, with the same $M$ and $C$: Sol, items~1, 6 and~7). It rests on the \EXI\ results Theorem~1 (support condition), Lemma~\ref{lem:eo}, Lemma~\ref{lem:den} and Lemma~\ref{lem:local}, which are used as proved. In item~(iv), that $n_{I,j}$ can be chosen free of $\tau_j$ is \NEW: it is read from the proof of the \EXI\ Theorem~1 (support condition), whose thresholds (W16 l.704) are all free of $\tau$. It was confirmed by the three R1 council reviews (F2, A1, N5) and by the R1 judge. The statement of Theorem~1 (support condition) is unchanged.}
+
+\begin{proof}
+Let $n\ge n_0$ and fix a law of $y$ in the class.
+
+\emph{Step 0: existence of $n_0$, and the level-wise inputs in the original coordinates.} By Lemma~\ref{lem:sup}, $s_n\to0$ and $\eta_{n,j}\to0$ for each $j$, and $g_0>0$ and $J$ is fixed, so \eqref{eq:n0} holds for all large $n$. Fix a level $j$ and write $\sigma=\sigma_{0j}$. By Lemma~\ref{lem:scale} the unit-scale problem of level $j$ satisfies the hypotheses of Lemma~\ref{lem:sup} and of Theorem~1 (support condition) with the constants \eqref{eq:unit-const}, and $\PG_j(A\mid y)=\widetilde\Pi_j(A/\sigma\mid y/\sigma)$. Two consequences follow.
+
+(i) Let $\Omega_j$ be the event $\Omega_S$ of Lemma~\ref{lem:sup} for that problem. It is an event of the data, $\pr(\Omega_j^c)\le c_{S,j}n^{-1/(2r)}$, and since $\|\theta-\ts_j\|_\infty>\sigma s_n$ if and only if $\|\theta/\sigma-\ts_j/\sigma\|_\infty>s_n$,
+\begin{equation}\label{eq:sup-j}
+\PG_j\bigl(\theta:\ \|\theta-\ts_j\|_\infty>\sigma_{0j}s_n\bigm|y\bigr)\ \le\ \eta_{n,j}\qquad\text{on }\Omega_j .
+\end{equation}
+
+(ii) Let $A_j=\{\theta\in\R^n:\ \Delta_n^2(\theta-\ts_j)>M\en^2\}$. If $\theta\in A_j$, then by \eqref{eq:loss-scale} and $M\ge\max\{\sigma,\sigma^2\}M_{I,j}$,
+\[
+\max\{\sigma,\sigma^2\}\,\Delta_n^2\bigl(\theta/\sigma-\ts_j/\sigma\bigr)\ \ge\ \Delta_n^2(\theta-\ts_j)\ >\ \max\{\sigma,\sigma^2\}\,M_{I,j}\,\en^2 ,
+\]
+so $A_j/\sigma\subset\{\tilde\theta:\ \Delta_n^2(\tilde\theta-\ts_j/\sigma)>M_{I,j}\en^2\}$. Theorem~1 (support condition) for the unit-scale problem of level $j$, with $n\ge n_{I,j}$, gives
+\begin{equation}\label{eq:thm1-j}
+\E\,\PG_j(A_j\mid y)\ \le\ C_{I,j}\,n^{-1/(2r)} .
+\end{equation}
+Let $\Omega=\bigcap_{l=1}^J\Omega_l$. By a union bound, $\pr(\Omega^c)\le\sum_lc_{S,l}\,n^{-1/(2r)}$. The events $\Omega_l$ are functions of the same observations; the union bound needs no independence between them.
+
+\emph{Step 1: the product puts mass at least $1/2$ on $\cC$.} Suppose $\|\theta_l-\ts_l\|_\infty\le\sigma_{0l}s_n$ for every $l$. By Lemma~\ref{lem:gap} and the second condition of \eqref{eq:n0}, for all $i$ and all $j<J$,
+\[
+\theta_{i,j+1}-\theta_{ij}\ \ge\ (\ts_{i,j+1}-\ts_{ij})-\sigma_{0,j+1}s_n-\sigma_{0j}s_n\ \ge\ g_0-\frac{g_0}2-\frac{g_0}2\ =\ 0 ,
+\]
+that is, $\Theta\in\cC$. Hence a union bound under the product measure and \eqref{eq:sup-j} give, on $\Omega$,
+\begin{equation}\label{eq:Cc}
+\Pot(\cC^c\mid y)\ \le\ \sum_{l=1}^J\PG_l\bigl(\theta_l:\ \|\theta_l-\ts_l\|_\infty>\sigma_{0l}s_n\bigm|y\bigr)\ \le\ \sum_{l=1}^J\eta_{n,l}\ \le\ \frac12 .
+\end{equation}
+
+\emph{Step 2: transfer.} Let $U=\bigcup_{j=1}^J\{\Theta:\ \theta_j\in A_j\}$. By a union bound, Lemma~\ref{lem:cond} and \eqref{eq:Cc}, on $\Omega$
+\[
+\PiC(U\mid y)\ \le\ \sum_{j=1}^J\PiC(\theta_j\in A_j\mid y)\ \le\ \sum_{j=1}^J\frac{\PG_j(A_j\mid y)}{\Pot(\cC\mid y)}\ \le\ 2\sum_{j=1}^J\PG_j(A_j\mid y),
+\]
+and $\PiC(U\mid y)\le1$ on $\Omega^c$.
+
+\emph{Step 3: expectation.} The sets $A_j$ and $U$ are Borel, and $y\mapsto\PiC(U\mid y)$ and $y\mapsto\PG_j(A_j\mid y)$ are Borel measurable by Proposition~\ref{prop:proper}(b), so the expectations exist. By Step~2, \eqref{eq:thm1-j} and the bound on $\pr(\Omega^c)$,
+\[
+\E\,\PiC(U\mid y)\ \le\ \pr(\Omega^c)+2\sum_{j=1}^J\E\,\PG_j(A_j\mid y)\ \le\ \sum_{j=1}^J\bigl\{c_{S,j}+2C_{I,j}\bigr\}\,n^{-1/(2r)}=C\,n^{-1/(2r)} .
+\]
+
+\emph{Step 4: conclusion.} $U$ is the event that $\Delta_n^2(\theta_j-\ts_j)>M\en^2$ for at least one $j$, that is, that the maximum over $j$ exceeds $M\,n^{-1+1/(2r)}$. This is \eqref{eq:thmJ}. Every constant comes from Theorem~1 (support condition) and Lemma~\ref{lem:sup} at the $J$ levels, and those depend on the law of $y$ only through $(L,\fl,\fu,\Vb)$; so the bound is uniform over the class.
+\end{proof}
+
+% ======================================================================
+\section{Constants and onset}\label{sec:constants}
+% ======================================================================
+
+All constants of level $j$ are those of the unit-scale problem \eqref{eq:unit-const}. $C_{\rm sb}$, $C_{bv}$, $C_{\rm int}$, $c_F$, $c_{\rm op}$ depend only on $r$ (paper \tl{pf:lem:sb}, \tl{pf:lem:interp}, \tl{pf:lem:F}; T-11 \tl{lem:bias}).
+
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{@{}p{0.11\textwidth}p{0.62\textwidth}p{0.20\textwidth}@{}}\toprule
+Symbol & Value & Source\\\midrule
+\endhead
+$g_0$ & $\min\{L,\ \min_{l<J}(\tau_{l+1}-\tau_l)/\fu\}$ (original coordinates) & Lemma~\ref{lem:gap}\\
+$\rho_n^2$, $T_n$ & $n^{-(2r-1)/(2r+1)}\log n$ and $(4/\kappa)\sqrt n$ (all levels) & display after \eqref{eq:consts}\\
+$s_n$ & $C_{\rm int}\{\rho_n+(\rho_n^{2r-2}T_n)^{1/(2r-1)}\}$ (all levels); explicit in \eqref{eq:sn-explicit} & Lemma~\ref{lem:sup}\\
+$q$ at level $j$ & $\kappa_j'/\kappa$ (the ratio $q$ of Section~\ref{sec:single}; $q_j(\theta;y)$ is the density \eqref{eq:q}) & Lemma~\ref{lem:den}\\
+$C_{1,j}$ & $\max\{\sigma_{0j}\fu/2,\ \sigma_{0j}/L\}$ & \eqref{eq:consts}\\
+$C_{D,j}$ & $\frac54C_{1,j}+\frac32+C_{\rm sb}(1+\kappa_j'/\kappa)$ & Lemma~\ref{lem:den}\\
+$B_j$ & $B_{1j}(\kappa_j')^{1/r}$ & W16 Step 3\\
+$C_{1,j}'$ & $(\kappa_j')^{-1/r}+C_{bv}(\Vb/\sigma_{0j})^2(\kappa_j')^{2-1/r}$ & Lemma~\ref{lem:eo}\\
+$\alpha_{n,j}$ & $(\sigma_{0j}\fl/4)\,n\rho_n^2$ & display after \eqref{eq:consts}\\
+$\eta_{n,j}$ & $r!\{(4\sqrt n\rho_n/\alpha_{n,j})^re^{-\alpha_{n,j}/2}+(2\sqrt n\rho_n)^re^{-n/4}\}\exp\{4(C_{D,j}+B_j)C_{1,j}'\,n^{1/(2r)}\}$ & Lemma~\ref{lem:sup}\\
+$c_{S,j}$ & $\frac5{16}(\kappa_j')^{1/r}+64/(\sigma_{0j}\fl)^2$ & Lemma~\ref{lem:sup}\\
+$n_{S,j}$ & least integer from which $n\ge n_{1j}$, $n\ge n_D(\kappa,r)$, $n\ge n_L(\kappa,r,L/\sigma_{0j},\sigma_{0j}\fl,\sigma_{0j}\fu,\Vb/\sigma_{0j})$, and \eqref{eq:nb} with $\kappa'=\kappa_j'$ & Lemma~\ref{lem:sup}\\
+$M_{I,j}$, $C_{I,j}$ & constants of Theorem~1 (support condition) for the unit-scale problem of level $j$; they depend only on $(k,L/\sigma_{0j},\sigma_{0j}\fl,\sigma_{0j}\fu,\Vb/\sigma_{0j},\kappa,\kappa_j',B_{1j})$ & Theorem~1 (s.c.)\\
+$n_{I,j}$ & onset of Theorem~1 (support condition) for the same problem, chosen as at W16 l.704; it may also depend on $n_{1j}$, and it is free of $\tau_j$ & Theorem~1 (s.c.)\\\midrule
+$M$ & $\max_j\max\{\sigma_{0j},\sigma_{0j}^2\}M_{I,j}$ & \eqref{eq:MC}\\
+$C$ & $\sum_j\{2C_{I,j}+c_{S,j}\}$ & \eqref{eq:MC}\\
+$n_0$ & least integer from which $n\ge\max_j\max\{n_{I,j},n_{S,j}\}$, $(\max_j\sigma_{0j})s_n\le g_0/2$ and $\sum_j\eta_{n,j}\le\frac12$ & \eqref{eq:n0}\\
+\bottomrule
+\end{longtable}}
+
+\paragraph{The single-level constants, for information.} The statement of Theorem~1 (support condition) gives $M_I$ and $C_I$ by their dependence only. Its proof in W16 (Step~3, l.588--612, and Step~7, l.689--704) takes, in the notation \eqref{eq:consts} of a unit-scale problem,
+\[
+M_I=4M_1C_1',\qquad M_1=\max\Bigl\{\frac{256(r+1)}{(\flo)^2},\ \frac{512\,c_{\rm op}^{1/r}}{(\flo)^2},\ \bigl(C_fA^{2r}\bigr)^{\frac1{2r-1}},\ \frac{16}{\flo}(C_D+B+2+r)\Bigr\},
+\]
+with $A=\max\{r,2,c_{\rm op}^{1/r},q\}$ and $C_f=4c_F^2(512/(\flo)^2)^{2r-1}$, and $C_I=C_0(\kappa')^{1/r}$, where $C_0/(ne_o^2)$ bounds the sum of the five $O(1/x)$ terms of Step~7 (recall $x=4ne_o^2$), and $C_0$ is not written in closed form there. These are quoted, not re-derived. W16 l.704 lists the thresholds that make up $n_I$; none of them depends on $\tau$ (see the status line of Theorem~1 (support condition)).
+
+\paragraph{Illustration: common window constants, distinct scales.} Suppose $(\kappa_j',B_{1j},n_{1j})=(\kappa',B_1,n_1)$ for all $j$, while the scales $\sigma_{0j}$ still differ. Then
+\[
+M=\max_{j}\max\{\sigma_{0j},\sigma_{0j}^2\}\,M_{I,j},\qquad C=2\sum_{j=1}^JC_{I,j}+\frac{5J}{16}(\kappa')^{1/r}+\frac{64}{\fl^2}\sum_{j=1}^J\frac1{\sigma_{0j}^2} .
+\]
+The constants $M_{I,j}$, $C_{I,j}$, $n_{I,j}$, $\eta_{n,j}$ and $n_{S,j}$ still depend on $j$, because the unit-scale constants \eqref{eq:unit-const} depend on $\sigma_{0j}$. Of the terms of $M$ and $C$ as displayed, only the window term of $C$ becomes common. The ratio $\kappa'/\kappa$, the constants $B_j=B_1(\kappa')^{1/r}$ and the conditions \eqref{eq:nb} also become common; $s_n$ is common already.
+
+\paragraph{The onset can be large.} By \eqref{eq:sn-explicit}, the leading term of $s_n$ is
+\[
+C_{\rm int}\Bigl(\frac4\kappa\Bigr)^{\frac1{2r-1}}n^{-\frac{4r^2-8r+1}{2(2r+1)(2r-1)}}(\log n)^{\frac{r-1}{2r-1}},\qquad\text{which at }r=3\text{ is }\ C_{\rm int}\Bigl(\frac4\kappa\Bigr)^{1/5}n^{-13/70}(\log n)^{2/5}.
+\]
+The condition $(\max_j\sigma_{0j})s_n\le g_0/2$ can therefore require a very large $n$, the more so for a small $\kappa$ or a small gap $g_0$. Its size also depends on $C_{\rm int}$, $\max_j\sigma_{0j}$ and $g_0$, which this note does not evaluate. Separately, with the constants of the proof the single-level onset $n_{I,j}$ is far above practical sample sizes at $\kappa=10^{-4}$ (T21 l.235). Theorem~J is asymptotic in the same sense as the paper's \tl{thm:joint} (its Scope remark, \tl{theory.tex} l.112--114) and Theorem~1 (support condition) (T21 l.235). Both proposals flag this.
+
+% ======================================================================
+\section{Further remarks (not part of Theorem~J)}\label{sec:further}
+% ======================================================================
+
+Nothing in this section is used in the proof of Theorem~J, and nothing in it is claimed as a result of this note. The remarks are recorded for the council.
+
+\begin{remark}[level-specific $\kappa_j$; OPEN in this note, not claimed; \spF]\label{rem:kappaj}
+The proof never compares the lower ends of the supports of different levels. This suggests the following form, which is only sketched here and is not proved in this note. If level $j$ has its own $\kappa_j>0$, with support condition $G_{n,j}((0,\kappa_jn^{r-1/2}))=0$ and $\kappa_j'\ge\kappa_j$, the expected statement is Theorem~J with $\kappa$ replaced by $\kappa_j$ in the unit-scale problem of level $j$ (so $T_n$, $K_n$, $s_n$, $n_D$, $n_L$ become level-specific and the ratio $\kappa_j'/\kappa$ becomes $\kappa_j'/\kappa_j$) and with the second condition of \eqref{eq:n0} replaced by $\max_j\sigma_{0j}s_{n,j}\le g_0/2$. Only the Fable proposal works this form out; it is check-list item~\ref{chk:kappaj} and is not part of the headline statement.
+\end{remark}
+
+\begin{remark}[other observations; not claimed]\label{rem:other}
+(i) \emph{Effect of the constraint.} Since $\PiC$ is $\Pot$ conditioned on $\cC$, $\sup_B|\PiC(B\mid y)-\Pot(B\mid y)|=\Pot(\cC^c\mid y)$, which is at most $\sum_j\eta_{n,j}$ on $\Omega$ by \eqref{eq:Cc}; this is the closing remark of the paper's \tl{pf:sec:joint} (l.450) in the present setting, and both proposals derive it. The Fable proposal's \tl{cor:tv}(b), a bound $2\sum_j\eta_{n,j}$, on $\Omega$ and for $n\ge n_0$, on the $\PiC$-mass of $\{\|\theta_j-\ts_j\|_\infty>\sigma_{0j}s_n\text{ for some }j\}$, is \spF. Neither is used above. (ii) \emph{Small $n$ and $\lambda=0$} (\spF). If $n\le r$, $D$ has no rows, $m=0$, the weight \eqref{eq:w} is free of $\lambda$ and the paper's \tl{pf:eq:proper} applies as it stands; for $n>r$ the weight vanishes at $\lambda=0$, so the paper's range ``$\lambda_j\ge0$'' becomes ``$\lambda_j>0$ almost surely''. (iii) \emph{The posterior of the penalties} (\spF). Integrating \eqref{eq:joint} over $\Theta$, the posterior of $\Lambda$ has density proportional to $\{\prod_j\int w_j(\theta,\lambda_j;y)\,d\theta\}\,\Pi^{\otimes}_{\Lambda}(\cC\mid y)$ with respect to $G_n^{\otimes}$, where $\Pi^{\otimes}_{\Lambda}$ is the product of the fixed-penalty posteriors; the last factor in general couples the penalties. This is one reason T31 rules out conditioning on the penalties and mixing. T31's other reason, that the fixed-penalty supremum-norm bound fails for very large $\lambda$, is heuristic and is not proved here. (iv) \emph{Scope of Lemma~\ref{lem:tp}.} A prior of $\Lambda$ that is not a product law, for example a penalty shared by several levels, does not give a truncated product and is not covered. Nor is a model that normalizes the prior of $\Theta$ given the penalties on $\cC$. For the prior of this note that normalization does not exist: at fixed penalties the product prior gives $\cC$ infinite mass. (The ordered box in the proof of Lemma~\ref{lem:tp}(c) has positive finite mass; its translates by the constant vectors $2h(1,\dots,1)$, $h=1,2,\dots$, applied at every level, are disjoint, lie in $\cC$ and have the same mass, because $D$ annihilates constants.) Such a model needs a different prior, for example proper priors on the polynomial coordinates, and its normalizing constant then depends on $\Lambda$. The joint posterior \eqref{eq:joint} is proper all the same (Proposition~\ref{prop:proper}).
+\end{remark}
+
+\paragraph{Where each hypothesis is used.}
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+\item \emph{Independence of the priors:} Lemma~\ref{lem:tp}(b) only.
+\item \emph{$\Lambda0$:} measurability (Proposition~\ref{prop:proper}(b)), and inside the \EXI\ single-level results.
+\item \emph{$\Lambda1$:} the denominator in Lemma~\ref{lem:sup}, and Theorem~1 (support condition).
+\item \emph{Support condition:} to integrate Lemma~\ref{lem:local}(b) over $G_n$ in Lemma~\ref{lem:sup}, and Theorem~1 (support condition). No condition on the upper tail of $G_{n,j}$ is used.
+\item \emph{A and B at every level, $V^*_j\le\Vb$:} the single-level results; B also gives the separation $g_0$.
+\item \emph{Fixed levels:} $J$ and the spacing are fixed; a grid of levels that becomes finer with $n$ is not covered, as in the paper.
+\end{itemize}
+
+% ======================================================================
+\section{Council check list}\label{sec:checklist}
+% ======================================================================
+
+Nothing in this note has been checked. Items~\ref{chk:kappaj}--\ref{chk:tilt} are Sol's list (\tl{divergence\_sol.md}, ``Single-derivation NEW claims for the council''), with what the merge did to each. Items~\ref{chk:nb}--\ref{chk:core} are added by the merge.
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt,topsep=2pt]
+\item\label{chk:kappaj} \textbf{Level-specific $\kappa_j$} (Sol~1; \spF). Now Remark~\ref{rem:kappaj}, outside the headline: a sketch, labelled OPEN in this note and not claimed. If it is to be claimed, check the full uniform statement with distinct $\kappa_j$: $T_{n,j}$, $s_{n,j}$, $\eta_{n,j}$, and the dependence of $M$, $C$ and $n_0$.
+\item\label{chk:tv} \textbf{Ordered-posterior supremum-norm bound, \tl{cor:tv}(b)} (Sol~2; \spF). Moved to Remark~\ref{rem:other}(i) and not claimed. Check it only if the council wants it restored.
+\item\label{chk:density} \textbf{Density and properness remarks} (Sol; \spF). The pointwise statement ``$q_j$ is finite where $D\theta\ne0$'' is dropped; Lemma~\ref{lem:tp}(a) now uses only that $q_j$ is finite almost everywhere because $Z_j<\infty$. The cases $n\le r$ and $\lambda=0$ are in Remark~\ref{rem:other}(ii), not claimed.
+\item\label{chk:env} \textbf{Explicit envelope $\eta_n\le e^{-\alpha_n/4}$} (Sol; \spF). Dropped. Lemma~\ref{lem:sup} keeps only $n^p\eta_n\to0$, which both proposals prove.
+\item\label{chk:tilt} \textbf{Penalty posterior and model remarks} (Sol; \spF). Reduced to Remark~\ref{rem:other}(iii)--(iv), not claimed.
+\item\label{chk:nb} \textbf{Solved onset $n_b$} (\spF). The equivalence of \eqref{eq:nb} with $n\ge\max\{2r+2,(r^r/\kappa')^{2/(2r-1)},4^r(\kappa')^2\}$, in the status line of Lemma~\ref{lem:eo}. The lemmas use \eqref{eq:nb}, not the solved form.
+\item\label{chk:tau} \textbf{Is the onset of Theorem~1 (support condition) free of $\tau$?} The source statement does not say. Confirmed in R1 by F2, A1 and N5, each from W16 l.704, and by the judge: $n_I$ can be chosen free of $\tau$ (status line of Theorem~1 (support condition)). Item~(iv) of the onset list of Theorem~J now says so, and the levels enter $n_0$ through the spacing only.
+\item\label{chk:label} \textbf{Label of Lemma~\ref{lem:cond}.} \EXI, adapted (paper \tl{pf:lem:cond}); the \NEW\ content it rests on is Lemma~\ref{lem:tp}. Check that this attribution is right.
+\item\label{chk:core} \textbf{The core, \both.} Lemma~\ref{lem:tp}, Proposition~\ref{prop:proper}, the \NEW\ arithmetic in Lemma~\ref{lem:sup} (the passage from $x$ to $4C_1'\dn$ that makes $\eta_n$ deterministic, the constant $c_S$, and $n^p\eta_n\to0$), the scale conversions in Step~0, and Steps~1--3. Two blind derivations agree on these (Sol: LOW or COMPATIBLE on every item), but agreement is not review. The \EXI\ inputs are used as proved and were re-derived by neither proposal: T-11 \tl{lem:den} with \tl{lem:jc}; T-11 \tl{lem:bias}(b), through Lemma~\ref{lem:eo}; T-11 \tl{lem:local}; and Theorem~1 (support condition).
+\end{enumerate}
+
+\end{document}
