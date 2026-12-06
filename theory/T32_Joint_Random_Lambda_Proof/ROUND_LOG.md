@@ -37,3 +37,7 @@
   - **Flags for the council (in the judge's exact wording):** F3, "only through" three vs four ways τ enters; F4, "confirmed by R1 council" vs the header saying nothing is reviewed.
   - **Next:** a narrow correction pass for F1, F2 and unification §2.
 - **R2 correction pass done** (only l.402–403 changed; unification §7). **Fixes-only council task written; council launched.**
+- **R2 council, partial.**
+  - **Astra:** X1–X11 all RESOLVED; ready for sign-off. Five minor fix-introduced claims: A1 (= F3), A2 (endpoints for t < 0), A3 (score-moment account), A4 (= F4), A5 (ordering mass of a replacement prior).
+  - **Neon:** all RESOLVED; ready. N1 (= F3), N2 (= F4), N3 (endpoints; cited lines).
+  - **Fable (CW) FAILED on its usage limit** (resets 11:20 CT). Per P3, Theory waits for the reset and does not switch provider. The CW Fable review is re-sent after the reset; the judge follows.
