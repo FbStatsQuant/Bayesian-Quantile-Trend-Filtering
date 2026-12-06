@@ -110,7 +110,7 @@ Inputs are reconciled against the manifests: a fit is evaluable only if every ex
   - `joint_run.R`, `joint_read.R` and `harness_priors.R`, copied beside each other;
   - the manifests;
   - `out/`, plus `out_ext/` for the D1 extension only.
-- **sha256 (prefixes)** at commit f1af9b5 or later. `stage_code.sh` prints the full values; check them before submission.
+- **sha256 (prefixes)** at commit 5904fd2 or later. `stage_code.sh` prints the full values; check them before submission.
 
   | File | sha256 prefix |
   |---|---|
@@ -118,10 +118,11 @@ Inputs are reconciled against the manifests: a fit is evaluable only if every ex
   | H01 `prox_admm_metric.cpp` | ce4cf22c |
   | `prox_box_metric.cpp` | e42e541e |
   | `Joint_Sampler_PMALA_Augmented.R` (OLD) | 339a1660 |
-  | `Joint_Sampler_Floored.R` | 8dcdccc2 |
+  | `Joint_Sampler_Floored.R` | d9eabdbd |
   | `prox_box_sqrt.cpp` | 5fa071fa |
   | generator source | 300d2b66 |
-  | `joint_run.R` | df0c007f |
+  | `joint_run.R` | ca4bc957 |
+  | `joint_read.R` | 96c1e26d |
   | `harness_priors.R` | 9bee99e3 |
   | `val_A.csv` | a5600423 |
   | `val_B.csv` | 297af2aa |
