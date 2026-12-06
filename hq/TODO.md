@@ -5,7 +5,7 @@ These are open items Felipe has approved to be resolved in the coming days. Each
 | # | Item | Owner | Added | Status |
 |---|---|---|---|---|
 | 1 | Paper margin table `tab:ass:margins`: replace the printed entries with the certified values of APPX1_FINAL Table 3 (23 printed entries are on the non-admissible side). Also fix the false sentence at `appendix_assumptions.tex:57` ("B would fail for $b<1$") using the wording in APPX1_FINAL §WD | WD | 12-05 | open |
-| 2 | T-11 v1.1 errata: the judge's six optional nitpick edits, plus the l.744 $\kappa$ wording (T22), with a short confirmation round | TD | 12-05 | open |
+| 2 | T-11 v1.1 errata: the judge's six optional nitpick edits, plus the l.744 $\kappa$ wording (T22), with a short confirmation round. Added 12-06 from the W16 Fable review (no result affected): l.1562 "Tonelli" on a signed loss should read Fubini; l.253/l.1603 the quadratic shift drops $mge2$ (read $n_Dge r+2$); l.1540 lem:bias(b) leaves its range of $n$ implicit. For the paper rewrite: `appendix_theory.tex` l.128 asserts the Lagrange product bound without proof | TD | 12-05 | open |
 | 3 | Council-check the side result that the linear-shape Gamma fails the lower-tail condition exactly at $H=c_a\psi(\tfrac12)$ (new in T21-LT-CHECK; no theorem depends on it) | TD | 12-05 | open |
 | 4 | W13 revision: Felipe's edits, plus removing the learned-$\sigma$ GAP box and the (M) route (T29) | WD | 12-05 | paused: W14 (Neon rewrite) may replace W13 |
 | 5 | W13: insert the J1/J2 tables when ED's batch lands | WD | 12-05 | waiting for ED |
