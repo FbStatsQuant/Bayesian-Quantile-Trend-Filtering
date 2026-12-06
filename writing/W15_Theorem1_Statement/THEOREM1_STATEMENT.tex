@@ -157,8 +157,6 @@ At these defaults, the prior is $\Gam(1,n^{-3})$ restricted to $[10^{-4}n^{5/2},
 \paragraph{Why truncate?}
 Small $\lambda$ means a weak penalty. Without truncation, the heavy left tail of the Gamma lets the posterior favor values of $\lambda$ smaller than needed, which undersmooths and chases noise. Truncating at $\elln$ ensures a minimum amount of smoothing that grows with $n$, while staying free above $\elln$ so the data can smooth more.
 
-\paragraph{Raw and unit-scale coordinates.}
-The defaults above ($a_0=b_0=1$, $k=2$, $r=3$, $\kappa=10^{-4}$) are set on the \emph{raw} penalty $\lambda_{\rm raw}$. At any fixed working scale $\sigma_0>0$, the induced law $G_n$ of the unit-scale penalty $\lambda=\sigma_0\lambda_{\rm raw}$ stays in the same truncated Gamma family with converted constants $\kappa_u=\sigma_0\kappa$ and $b_{0,u}=b_0/\sigma_0$ (with $a_0=1$ unchanged) and threshold $\ell_{n,u}=\kappa_u n^{r-1/2}$. Because Theorem~\ref{thm:1} holds for every fixed positive choice of these constants, the contraction guarantee applies after this conversion (with constants depending on $\sigma_0$; returning to the original-scale loss multiplies the radius by at most $\max\{\sigma_0,\sigma_0^2\}$).
 
 % ======================================================================
 \newpage
