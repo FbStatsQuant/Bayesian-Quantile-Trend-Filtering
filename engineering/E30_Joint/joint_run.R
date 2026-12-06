@@ -23,7 +23,7 @@ here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(F
 source(file.path(here, "harness_priors.R"))                                    # the harness prior table (copied beside this runner)
 source(file.path(code, "method", "joint", "Joint_Sampler_Floored.R")); info <- e30_setup(code)
 # (coda is not needed: diagnostics are computed in joint_read.R)
-QGRID <- c(seq(.0025, .05, by = .0025), .5, seq(.95, .9975, by = .0025))
+QGRID <- seq(.0025, .9975, by = .0025)                                         # full grid (Sol review 3 #5): pooled bands are inverted on a dense grid everywhere
 LAMBDA_MULT <- c(1.01, 10, 100, 1000)                                          # dispersed lambda starts mu_c ell_n, chains 0-3 (spec section 2)
 taus <- as.numeric(strsplit(task$levels, ";", fixed = TRUE)[[1]]); J <- length(taus); stopifnot(J >= 1L, all(diff(taus) > 0))
 # data: the paper's generator (as harness_run.R); y does not depend on tau, the truth has one column per level
@@ -66,7 +66,7 @@ if (inherits(fit, "error")) { res$error <- conditionMessage(fit)
   post <- seq.int(burn + 1L, iter); th <- fit$theta; keep <- dim(th)[1]; stopifnot(keep == iter - burn)
   est <- apply(th, c(2, 3), mean); lo <- apply(th, c(2, 3), quantile, probs = .025, type = 7); hi <- apply(th, c(2, 3), quantile, probs = .975, type = 7)
   qgrid <- apply(th, c(2, 3), quantile, probs = QGRID, names = FALSE, type = 7)              # length(QGRID) x n x J
-  dgap <- if (J > 1L) min(th[, , -1L, drop = FALSE] - th[, , -J, drop = FALSE]) else NA_real_
+  dgap <- if (J > 1L) min(vapply(seq_len(J - 1L), function(j) min(th[, , j + 1L] - th[, , j]), 0)) else NA_real_   # one adjacent pair at a time
   cross_draws <- if (J > 1L) vapply(seq_len(J - 1L), function(j) mean(apply(th[, , j + 1L] < th[, , j], 1L, any)), 0) else numeric(0)
   tix <- unique(as.integer(round(seq(1, n, length.out = 41)))); ks <- seq.int(thin, keep, by = thin)
   ll <- vapply(seq_len(J), function(j) { sg <- fit$sigma[post, j]

@@ -66,6 +66,15 @@
 #   must be identical() to the T_B output $p of an INDEPENDENT fresh call pmala_box_move_sqrt(mv$prop, same a, r, d, c, gamma, lambda, rho,
 #   box, ctrl). PASS (each c): >= 100 such identities, all identical, with the reverse map on the IPM branch >= 1 and on the ADMM branch >= 1.
 #   No further k3 amendment after a failure without the ED's OK.
+# ADDITION c2 (12-06, Sol review 3 #7; written after section c passed 9/9, before c2 runs). Same exact states as c (sigma fixed design of b2)
+#   except that z_j | theta_j, sigma is drawn by an INDEPENDENT generator: rejection from Gamma(1/2, psi/2) accepted with prob exp(-chi/(2z))
+#   (the GIG(1/2, chi, psi) law of z; not rinvgauss). N = 2e5.
+#   c2-line+z  (correct, max |z| < 4): the boxed line sweep FOLLOWED BY the z_j refresh (draw_z_e30); paired statistics on the JOINT
+#              state: theta_i, S, z_i, theta_i z_i (i = 1..8), mean z. WRONG (|z| > 8): z_j refreshed BEFORE the line sweep (stale z).
+#   c2-ind     each omitted constraint gated on its OWN violation indicator (N = 5e4 per level; z = sqrt(N) mean / sd of the paired indicator):
+#              ASIS floor omitted -> 1{lambda < ell}; ASIS box omitted -> 1{crossing}; untruncated lambda block -> 1{lambda < ell};
+#              line box omitted -> 1{crossing}. Each WRONG: max over levels > 8. Correct ASIS / lambda / line on the same indicators: every
+#              indicator difference exactly 0 (no violation in any of the N moves).
 # =============================================================================
 args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) == 3L)
 code <- normalizePath(args[1], mustWork = TRUE); sec <- args[2]; out <- args[3]; dir.create(out, showWarnings = FALSE, recursive = TRUE)
@@ -251,7 +260,7 @@ if (sec %in% c("k3b", "k3c", "k3d", "k3e")) {
 }
 # ======================================================================================================================================
 # Reference machinery for (b) and (c): n = 8, k = 0
-if (sec %in% c("b2", "b3", "c")) {
+if (sec %in% c("b2", "b3", "c", "c2")) {
   set.seed(13); nT <- 8L; kT <- 0L; yT <- cumsum(rnorm(nT, 0, .3)); mT <- nT - kT - 1L; a0T <- 1; b0T <- 160; bT <- b0T * nT^(-(kT + 1)); AT <- a0T + mT
   DmT <- diff(diag(nT), differences = kT + 1L)
   rald <- function(N, tau, sigma) sigma * (rexp(N) / tau - rexp(N) / (1 - tau))
@@ -373,6 +382,53 @@ if (sec == "c") {
   finish()
 }
 
+# ---- (c2): line + z refresh on the joint state, independent z; per-indicator gates -------------------------------------------------
+if (sec == "c2") {
+  sf <- 0.3; taus <- c(0.3, 0.6); ell <- ell_rule(0.3, sf); N <- 2e5L
+  ref <- ref_joint(taus, ell, sf, N, 2001); TH <- lapply(1:2, function(j) ref$theta[[j]][seq_len(N), , drop = FALSE])
+  set.seed(4101)
+  LAM <- lapply(1:2, function(j) { R <- bT + Sfun(TH[[j]]); p0 <- pgamma(ell, AT, R); qgamma(p0 + runif(N) * (1 - p0), AT, R) })
+  rgig_half <- function(e, tau, sigma) {                             # independent exact z | theta, sigma: GIG(1/2, chi, psi) by rejection
+    cs <- ald_const(tau); chi <- e^2 / (cs$t2 * sigma); psi <- cs$psi^2 / (cs$t2 * sigma) + 2 / sigma; z <- numeric(length(e)); todo <- seq_along(e)
+    while (length(todo)) { x <- rgamma(length(todo), 0.5, psi[todo] / 2); acc <- log(runif(length(todo))) < -chi[todo] / (2 * x)
+      z[todo[acc]] <- x[acc]; todo <- todo[!acc] }
+    z }
+  ZZ <- lapply(1:2, function(j) t(apply(TH[[j]], 1, function(th) rgig_half(yT - th, taus[j], sf))))
+  LBc <- line_basis(nT, kT, 4L); Pq <- asis_projector(nT, 4L, kT)
+  pz <- function(v) { s <- sd(v); if (s == 0) 0 else abs(mean(v)) / (s / sqrt(length(v))) }
+  for (variant in c("correct", "WRONG stale z")) {
+    mz <- 0
+    for (j in 1:2) { set.seed(6000 + j + 10 * (variant != "correct")); other <- TH[[3 - j]]; Dm <- matrix(NA_real_, N, 4L * nT + 2L)
+      for (s in seq_len(N)) { th <- TH[[j]][s, ]; z <- ZZ[[j]][s, ]; lam <- LAM[[j]][s]
+        lower <- if (j == 1) rep(-Inf, nT) else other[s, ]; upper <- if (j == 1) other[s, ] else rep(Inf, nT)
+        if (variant == "correct") { th1 <- line_sweep_box_c(th, yT, taus[j], sf, lam, kT, LBc$U, LBc$W, lower, upper)$theta; z1 <- as.numeric(draw_z_e30(yT - th1, taus[j], sf))
+        } else { z1 <- as.numeric(draw_z_e30(yT - th, taus[j], sf)); th1 <- line_sweep_box_c(th, yT, taus[j], sf, lam, kT, LBc$U, LBc$W, lower, upper)$theta }
+        g <- function(t, zz) c(t, sum(abs(diff(t))), zz, t * zz, mean(zz))
+        Dm[s, ] <- g(th1, z1) - g(th, z) }
+      mz <- max(mz, apply(Dm, 2, pz)) }
+    if (variant == "correct") gate("c2 line sweep + z refresh, joint (theta, z) stats", sprintf("max z %.2f", mz), mz < 4, "max|z|<4")
+    else gate("c2 WRONG z refreshed before the line sweep", sprintf("max z %.1f", mz), mz > 8, "max|z|>8")
+  }
+  N2 <- 5e4L
+  ind <- function(kernel, variant, j) {
+    set.seed(7000 + j + 10 * match(variant, c("correct", "floor omitted", "box omitted", "untruncated")))
+    other <- TH[[3 - j]]; cs <- ald_const(taus[j]); v <- numeric(N2)
+    for (s in seq_len(N2)) { th <- TH[[j]][s, ]; lam <- LAM[[j]][s]; z <- ZZ[[j]][s, ]
+      lower <- if (j == 1) rep(-Inf, nT) else other[s, ]; upper <- if (j == 1) other[s, ] else rep(Inf, nT); a <- 1 / (cs$t2 * sf * z); r <- yT - cs$psi * z
+      if (kernel == "asis") { o <- asis_box_step_f(th, lam, a, r, a0T, bT, Pq, kT, lower, upper, eta_floor = if (variant == "floor omitted") -Inf else log(ell),
+                                                   ell = if (variant == "floor omitted") 0 else ell, ignore_box = variant == "box omitted"); th1 <- o$theta; lam1 <- o$lambda
+      } else if (kernel == "lambda") { th1 <- th; S <- sum(abs(diff(th))); lam1 <- if (variant == "untruncated") rgamma(1, AT, bT + S) else rtgamma_lower(AT, bT + S, ell)
+      } else { th1 <- line_sweep_box_c(th, yT, taus[j], sf, lam, kT, LBc$U, LBc$W, lower, upper, 0L, as.integer(variant == "box omitted"))$theta; lam1 <- lam }
+      v[s] <- if (variant %in% c("floor omitted", "untruncated") || (variant == "correct" && kernel == "lambda")) (lam1 < ell) - (lam < ell) else (!all(th1 >= lower & th1 <= upper)) - 0 }
+    v }
+  for (kv in list(c("asis", "floor omitted", "1{lambda < ell}"), c("asis", "box omitted", "1{crossing}"), c("lambda", "untruncated", "1{lambda < ell}"),
+                  c("line", "box omitted", "1{crossing}"), c("asis", "correct", "1{crossing}"), c("lambda", "correct", "1{lambda < ell}"), c("line", "correct", "1{crossing}"))) {
+    v1 <- ind(kv[1], kv[2], 1L); v2 <- ind(kv[1], kv[2], 2L); mz <- max(pz(v1), pz(v2))
+    if (kv[2] == "correct") gate(sprintf("c2-ind %s correct, %s", kv[1], kv[3]), sprintf("violations %d", sum(v1 != 0) + sum(v2 != 0)), all(v1 == 0) && all(v2 == 0), "0 violations")
+    else gate(sprintf("c2-ind WRONG %s %s, %s", kv[1], kv[2], kv[3]), sprintf("max z %.1f (violations %d)", mz, sum(v1 != 0) + sum(v2 != 0)), mz > 8, "z>8 on own indicator")
+  }
+  finish()
+}
 # ---- (d): non-crossing over a full short chain ------------------------------------------------------------------------------------
 if (sec == "d") {
   taus <- c(.90, .93, .96, .97, .98, .99); dat <- simulate_data(1, 200L, taus, "VS", "Normal"); n <- 200L; ell <- p4_floor(n, 2L, 1e-4)
