@@ -21,3 +21,10 @@
   - Overlaps: F1/N1 (W′ = W attribution); F2/A1/N5 (Theorem 1 onset is τ-free; three reviewers).
   - Astra A4: the flat prior on the order cone has infinite mass, but the posterior is proper.
   - Judge next.
+- **Judge ruled** (`rounds/R1/rulings.md`).
+  - **Tally:** 15 distinct points; 11 SUBSTANTIATED, 4 NITPICK. No claim touches the bound, the constants or the proof.
+  - **Fixes:** X1–X11. X1 is non-trivial: n₀ depends on the levels only through their minimum spacing. X2–X11 are trivial.
+  - **Check list:** complete.
+  - **Readiness:** READY after a fixes-only R2.
+## Round 2
+- **FIX_TASK:** both proposers fix blind, X1–X11 only.
