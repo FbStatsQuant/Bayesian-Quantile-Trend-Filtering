@@ -70,3 +70,8 @@ In A.1's convention paragraph (about l.60), add one sentence saying that in A.12
   - The rebuilt `paper/main.pdf` may be left in place.
 - **Git.** Do not commit. The Theory head commits after verification. Never run git push.
 - **Effort and limits.** Effort high. On a usage limit, wait for the reset; never switch provider.
+
+## AMENDMENT (Felipe via HQ, 12-06): overrides the items above
+- **FIX-3 is DROPPED.** No asymptotics paragraph goes after Theorem 1.
+- **FIX-2 is changed.** No asymptotic wording is added, and the existing sentences in the Theorem 2 Scope remark that say the result is asymptotic and that $n_0$ can be very large are REMOVED. Wherever $g_0$ is still mentioned, it is described as a lower bound on the separation. If the $g_0$ mention no longer serves a purpose, drop it. The shared-penalty limitation stays. The A.12 $g_0$ wording fix stays.
+- **Kept:** FIX-1, FIX-4, FIX-5, FIX-6, and T2-06 (only if it fits in one line).
