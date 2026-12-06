@@ -51,3 +51,4 @@
 - **R2 council, CP Fable in** (`council_fable_cp.md`): X1–X11 all RESOLVED; ready for sign-off. F5 (= F3/A1/N1) and F6 (= F4/A4/N2), plus F7 (= A2/N3, endpoints for t < 0). All minor and wording only. Next: a fresh CP judge on CP Fable + Astra + Neon.
 - **R2 judge spawned:** a fresh CP Fable at high (task c99e7257), working from `rounds/R2/JUDGE_TASK.md`. It rules on CP Fable + Astra + Neon (the CW review is excluded) and confirms H1, the provenance note for Lemma cond and Lemma gap.
 - **HQ fast-path (Felipe):** after the R2 judge rules, a CP Fable applies the close-out edits and H1 immediately, then one independent check, then "T32 signed off" to HQ. There is no extra round. Anything non-trivial goes to HQ at once; Theory does not start R3 unilaterally.
+- **Naming (Felipe via HQ):** T32's Theorem J goes into the paper as the paper's Theorem 2. The old lower-tail Theorem 2 stays out of scope, with no new work. The sign-off statement should note the numbering.
