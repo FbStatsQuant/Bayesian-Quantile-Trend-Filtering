@@ -1,0 +1,20 @@
+# W16 Review Log (`THEOREM1_PROOF.tex`)
+
+Response to Fable's review (`writing/W16_Theorem1_Proof/review_fable.md`) of `writing/W16_Theorem1_Proof/THEOREM1_PROOF.tex`.
+
+| ID | Point | Action | One-line reason |
+|---|---|---|---|
+| F1 | Stray notation bullets pasted into the proof of Lemma 9 | applied | Deleted the three stray `\item` lines after the third case of Lemma 9 so the proof closes cleanly after the three cases. |
+| F2 | Support condition credited to Step 4 denominator and Lemma 15 "Used for" | applied | Noted in Step 4 that $W'=W$ holds as sets because $\lambda^*/q=\ell_n$ (without the support condition), and removed the denominator reference from Lemma 15's "Used for" note. |
+| F3 | Reused local indices $j$ and $u$ in Lemma 3's Lagrange-weight argument | applied | Renamed the local distance index to $p$ ($1\le p\le r-1$) and the node index to $v$ ($v\in\{0,\dots,r-1\}$) inside Case 1 of Lemma 3. |
+| F4 | Normalizing factor in Step 2 mixture representation | applied | Corrected the step to multiply numerator and denominator by $\exp\{\sum_{i=1}^n\rho_\tau(Z_i)\}$ alone while retaining the remark that $j>0$ is independent of $\lambda$. |
+| F5 | Missing `% Added in W16` provenance comments on W16 additions | applied | Added one-line `% Added in W16 (not in the source): ...` comments at all 20 additions listed in Fable's two tables, including dual-source citations for Lemma 1(b) and Step 6. |
+| F6 | Author--year citations with no reference list | applied | Added a References section listing the exact 10 cited works taken verbatim from `paper/references.bib` (no invented entries, no `\cite` commands). |
+| F7 | Properness stated for $n\ge 1$ instead of $n>r$ | applied | Changed $n\ge 1$ to $n>r$ in both Part II and Part IV to match the standing assumption $m=n-r\ge 1$. |
+| F8 (count honesty & clarity) | Logical-path honesty in Part I remarks table + dependency map in Part III | applied / adopted | Renamed the table column to "Results stated", added an explicit note explaining that Proposition 1, Lemma 7, Proposition 2(b), and Proposition 3 are fixed-penalty counterparts replaced on the path by Lemmas 14, 15(b), and 16 (and Proposition 4 serves the example prior), and added a Dependency map paragraph at the start of Part III. |
+| F9 | Small wording slips in Lemma 4, Lemma 9, and Part III | adopted | Rewrote $q>m$ vs.\ $2\le q\le m$ in Lemma 4, changed $<$ to $\le$ at $nx^*<r$ in Lemma 9, dropped the extraneous "since $r\ge 2$" clauses in Part III Steps 3 and 5, and explained why the $2^r$ factor is retained in Step 5. |
+| F10 | Symbol overload ($A_n$, and local $G,K,b$ in Lemma 4) | adopted | Renamed $A_n$ to $\mathcal A_n=\theta^*+K_n$ in Part III Steps 5--7 and renamed the local objects in Lemma 4 to $G_V$, $K_\varrho$, and $b_{\rm ev}$. |
+| F11 | Constants and thresholds summary in Part III; drop unused $\Upsilon$ | adopted | Dropped unused $\Upsilon$, added Table 1 summarizing Step 3's constants and parameter dependencies, and added a closing sentence in Step 7 collecting every sample-size threshold composing $n_I$. |
+| F12 | Explicit $\lambda$-entry marks in Proposition 2 for Lemma 15 | adopted | Marked the two places where $\lambda$ enters in Proposition 2's proof ($t(\delta)$ in $A_2$, and part (b)) and pointed Lemma 15's proof directly to those marks. |
+| F13 | Part I "companion notes" pointer and Proposition 4 coordinate bridge | adopted | Clarified in Part I Section 6 that the "companion notes" referenced in verbatim Sections 1--5 appear in Parts II--IV, and noted after Proposition 4 that parts (a)--(b) are the unit-scale claim of Section 4 while part (c) gives the original-coordinate form. |
+| Readability pass | Final end-to-end check of cross-references, symbols, citations, and build | done | Converted hardcoded result numbers in Part I Section 6 to live `\ref` links, verified exact 10/10 citation-to-reference match, confirmed 0 stray `A_n`/`\Upsilon`/forbidden strings, and rebuilt cleanly to 35 pages (0 errors, 0 warnings, 0 undefined refs, 0 overfull boxes). |
