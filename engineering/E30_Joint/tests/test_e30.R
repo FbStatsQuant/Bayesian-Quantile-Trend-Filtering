@@ -1,0 +1,350 @@
+# =============================================================================
+# E30 tests for the floored joint sampler (engineering/E30_Joint/DESIGN_SPEC.md v1.2 section 6b/6c).
+# Usage:  Rscript --vanilla test_e30.R <code dir (stage_code.sh)> <section> <out dir>
+#         section in: a r k b2 b3 c d
+#
+# ---- PRE-REGISTERED GATES (written 12-06 before any test run; not changed after seeing sampler output) -------------------------------
+# Notation: z = |estimate - reference| / sqrt(se_chain^2 + se_ref^2); chain se = max(batch-means se (50 batches), sd / sqrt(ESS)) with
+# ESS = coda::effectiveSize (ACF-adjusted); reference se from iid exact draws (sd / sqrt(N)). One-step tests: paired differences d =
+# g(out) - g(in) over N iid exact states, z = |mean d| / (sd d / sqrt N) (z = 0 when every d is 0).
+# (a) J = 1 parity, n = 60, VS Normal tau 0.9, 500 sweeps (burn 300, warm 50), line_q 20 (rule c = 1.1), asis_q "fixed", harness settings.
+#   a1  gibbs_joint_floored(J = 1, z_mode "harness") vs H gibbs_pmala_aug, arms P2 and G: theta, lambda, sigma, delta, line_q, final z and
+#       .Random.seed all identical().                                                                       PASS = all identical
+#   a2  the same J = 1 run with force_box = TRUE (box kernels, +-Inf bounds): identical() to H as in a1.     PASS = all identical
+#   a3  kernel level, 50 random states (n = 60, k = 2): pmala_box_move_sqrt(+-Inf) vs pmala_move_sqrt (prop, p, pstar, q_fwd, q_rev);
+#       line_sweep_box_c(+-Inf) vs line_sweep_c; asis_box_step_f(+-Inf, floored) vs asis_step (lambda, theta, .Random.seed).
+#                                                                                                            PASS = 0 mismatches
+#   a4  z_mode "noclamp" J = 1 vs H: identical iff n_z_outside_harness_clamp == 0.                         PASS = (identical == (count == 0))
+# (r) Old-joint regression (R4): mode metric_sqrt FALSE, line_q 0, z_mode "harness", adapt_all TRUE, hyper "fixed" (b0 = 1e-2),
+#     lambda0 = m, vs method/joint gibbs_joint_pmala; J = 1, 2, 3, n = 60, 400 sweeps (burn 300, warm 50): theta, lambda, sigma,
+#     delta, final z, .Random.seed identical().                                                              PASS = all identical
+# (k) Kernel laws vs independent 1-d quadrature.
+#   k1  rtgamma_lower: 4 cases covering BOTH branches (envelope; inverse CDF), 1e5 draws each; empirical P(X <= x_p) at the quadrature
+#       quantiles p = .1 .3 .5 .7 .9 (binomial se): max |z| < 4, all draws finite and >= ell. WRONG untruncated rgamma: max |z| > 8 on
+#       every case whose floor binds. Both branches must be exercised.
+#   k2  line_draw_box_c, n = 8, k = 2, tau 0.2, sigma 0.3, lambda 4: two-sided tight, lower-only, upper-only, zero-component direction,
+#       infinite; 1e5 draws each vs quadrature on [lo, hi] (lo, hi recomputed in R): max |z| < 4 and every draw in [lo, hi]; singleton
+#       case: every draw exactly 0. WRONG wrong = 1 hook (non-null direction, lower-only box): max |z| > 8.
+#   k3  pmala_box_move_sqrt Hastings norms, n = 40, k = 2, binding box, c = 50 and c = 1e10 (uncapped), 300 moves each: q_fwd and q_rev
+#       vs the direct quadratic form sum d v^2 + c ||D v||^2: max relative error < 1e-6; T_B output inside the box; the IPM branch used
+#       at least once; a second call with the same inputs identical (deterministic map).
+# (b) Chains vs exact references, n = 8, k = 0, y = cumsum(rnorm(8, 0, .3)) (seed 13), P2 (rate b0 n^-1, b0 = 160), floor ell := the
+#     median of lambda_1 under the UNtruncated P2 posterior at the same sigma setting (rule fixed here; computed by the reference pilot),
+#     floor_kappa = ell / n^(1/2). ASIS q grid {4} (cubic B-spline span: D p != 0), line_q 4 fixed (line_c 0), delta 0.2 fixed (adapt
+#     FALSE), warm 0. 150,000 sweeps, burn 5,000, keep every sweep, keep z.
+#     Reference: exact single-level draws (theta = y - ALD(sigma, tau) noise, sigma fixed or ~ IG(5, 2), accepted with prob
+#     g(S)/g(0), g(S) = (b + S)^-A Q(A, (b + S) ell), A = a0 + m, S = ||D theta||_1), kept only when ordered; >= 2e5 ordered draws.
+#     Statistics per level: theta_i means and sds, E S, E lambda (Rao-Blackwell in the reference), P(lambda < 1.5 ell), E zbar (mean of z_i;
+#     RB GIG mean), E sigma (learned), and P(min_i(theta_2 - theta_1) < g0), g0 = the reference median of that gap.
+#   b2  J = 2, tau (0.3, 0.6), sigma fixed 0.3 and sigma learned IG(5, 2); plus J = 1 (tau 0.3, unclamped z, sigma fixed): max |z| < 4.
+#       Asserted (R4): the floor binds (untruncated P(lambda_1 < ell) in [0.3, 0.7] AND chain share lambda_j < 1.1 ell >= 0.05 at some j)
+#       and the box binds (P-MALA support-rejection share >= 0.02 at every level of a J >= 2 chain).
+#   b3  J = 3, tau (0.15, 0.5, 0.85), sigma learned IG(5, 2): reference = the same exact per-level draws kept when ordered (0/1 importance
+#       weights on exact proposals; >= 1e5 kept); max |z| < 4.
+# (c) One-step invariance from exact states (R4), J = 2 sigma-fixed design of b2, N = 2e5 exact states (theta_1 <= theta_2, lambda_j |
+#     theta_j by an independent inverse-CDF draw, z_j | theta_j, sigma by rinvgauss without clamp); each block applied ALONE to level 1
+#     (box [-Inf, theta_2]) and to level 2 (box [theta_1, Inf]). Statistics of the moved level (paired): theta_i, S, lambda, log lambda,
+#     1{lambda < ell}, 1{lambda < 1.5 ell}, 1{crossing}, 1{min gap < g0}.
+#     Correct blocks (max |z| < 4): boxed floored ASIS; truncated lambda block; boxed line sweep; boxed sqrt P-MALA (delta 0.2).
+#     WRONG (max |z| over both levels > 8): ASIS with the floor omitted; ASIS with the box omitted; untruncated lambda block; line sweep
+#     with the box omitted; line sweep with the wrong = 1 hook.
+# (d) Non-crossing, n = 200, J = 6 (tau .90 .93 .96 .97 .98 .99), VS Normal seed 1, P2, every move on, 1,500 sweeps (burn 1,000,
+#     warm 200): no stop, min gap over every sweep after the warm-up >= 0, n_line_round == 0, n_z_guard == 0; timing reported.
+# =============================================================================
+args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) == 3L)
+code <- normalizePath(args[1], mustWork = TRUE); sec <- args[2]; out <- args[3]; dir.create(out, showWarnings = FALSE, recursive = TRUE)
+source(file.path(code, "method", "joint", "Joint_Sampler_Floored.R")); info <- e30_setup(code)
+suppressPackageStartupMessages(library(coda))
+RNGkind("Mersenne-Twister", "Inversion", "Rejection")
+lQ <- function(s, x) pgamma(x, s, lower.tail = FALSE, log.p = TRUE)
+GATES <- data.frame(section = character(), item = character(), value = character(), rule = character(), pass = logical(), stringsAsFactors = FALSE)
+gate <- function(item, value, pass, rule) {
+  GATES[nrow(GATES) + 1L, ] <<- list(sec, item, as.character(value), rule, isTRUE(pass))
+  cat(sprintf("  [%s] %-52s %-28s %s\n", if (isTRUE(pass)) "PASS" else "FAIL", item, as.character(value), rule)) }
+finish <- function() { write.csv(GATES, file.path(out, sprintf("gates_%s.csv", sec)), row.names = FALSE)
+  cat(sprintf("== section %s: %d / %d gates passed ==\n", sec, sum(GATES$pass), nrow(GATES))); quit(status = if (all(GATES$pass)) 0L else 1L) }
+bm_se <- function(v, nb = 50) { b <- floor(length(v) / nb); sd(colMeans(matrix(v[1:(b * nb)], b, nb))) / sqrt(nb) }
+ch_se <- function(v) { if (length(unique(v)) < 2L) return(0); max(bm_se(v), sd(v) / sqrt(max(1, as.numeric(effectiveSize(v))))) }
+H_P2 <- list(hyper = "p2", a0 = 1, b0 = 1, floor_kappa = 1e-4)          # harness_priors.R entries (P2, G) as harness_run passes them
+H_G  <- list(hyper = "fixed", a0 = 1, b0 = 1e-3)
+t_start <- proc.time()[["elapsed"]]
+cat(sprintf("E30 tests, section %s | sampler md5 %s | kernel md5 %s | e30 kernel md5 %s\n", sec, info$sampler_md5, info$kernel_md5, info$e30_md5))
+
+# ======================================================================================================================================
+if (sec == "a") {
+  dat <- simulate_data(3, 60L, 0.9, "VS", "Normal"); y <- dat$y; n <- 60L; ell <- p4_floor(n, 2L, 1e-4)
+  common <- list(order = 2L, a_sigma = .1, b_sigma = .1, gibbs_iter = 500L, gibbs_burn = 300L, delta_init = delta_init, lambda_init = 10 * ell)
+  runH <- function(hy, seed) { set.seed(seed)
+    f <- do.call(gibbs_pmala_aug, c(list(y, 0.9), common, list(adapt_target = adapt_target, adapt_gain = adapt_gain, adapt_kappa = adapt_kappa,
+      delta_bounds = delta_bounds, control = tf_control, metric = "curv", c_fixed = c_metric, rho = admm_rho, iters = admm_iter, mh = TRUE,
+      adapt = TRUE, init = "data", warm = 50L, gamma_warm = gamma_warm, prior_scale = "none", cmap = FALSE, kappa = kappa_metric, adapt_all = FALSE,
+      K = 1L, asis = TRUE, tol = admm_tol, asis_q = "fixed", block = 0L, verbose = FALSE, metric_sqrt = TRUE, line_q = 20L, line_c = 1.1), hy))
+    list(theta = f$theta, lambda = f$lambda, sigma = f$sigma, delta = f$delta, line_q = f$line_q, z = f$final$z, seed = .Random.seed) }
+  runE <- function(hy, seed, ...) { set.seed(seed)
+    f <- do.call(gibbs_joint_floored, c(list(y, 0.9), common, list(warm = 50L, gamma_warm = gamma_warm, kappa = kappa_metric, iters = admm_iter,
+      tol = admm_tol, rho = admm_rho, asis_q = "fixed", line_q = 20L, line_c = 1.1), hy, list(...)))
+    list(theta = f$theta[, , 1], lambda = f$lambda[, 1], sigma = f$sigma[, 1], delta = f$delta[, 1], line_q = f$line_q[1], z = f$final$z[, 1],
+         seed = .Random.seed, n_out = f$n_z_outside_harness_clamp) }
+  same <- function(A, B) { nm <- c("theta", "lambda", "sigma", "delta", "line_q", "z", "seed"); ok <- vapply(nm, function(k) identical(A[[k]], B[[k]]), TRUE)
+    if (all(ok)) "all identical" else paste("differ:", paste(nm[!ok], collapse = ","), "| max|dtheta|", signif(max(abs(A$theta - B$theta)), 3)) }
+  for (arm in c("P2", "G")) {
+    hy <- if (arm == "P2") H_P2 else H_G
+    h <- runH(hy, 41L); e1 <- runE(hy, 41L, z_mode = "harness"); e2 <- runE(hy, 41L, z_mode = "harness", force_box = TRUE)
+    s1 <- same(h, e1); s2 <- same(h, e2)
+    gate(sprintf("a1 J=1 vs harness, %s", arm), s1, s1 == "all identical", "identical")
+    gate(sprintf("a2 J=1 force_box (+-Inf) vs harness, %s", arm), s2, s2 == "all identical", "identical")
+    e4 <- runE(hy, 41L, z_mode = "noclamp"); s4 <- same(h, e4)
+    gate(sprintf("a4 noclamp vs harness, %s (z outside clamp %d)", arm, e4$n_out), s4, (s4 == "all identical") == (e4$n_out == 0), "identical iff count 0")
+  }
+  # a3: kernel level
+  set.seed(5); mm <- c(pm = 0L, ln = 0L, as = 0L); LBa <- line_basis(60L, 2L, 20L); Pq <- asis_projector(60L, 10L, 2L)
+  for (s in 1:50) {
+    th <- sin(seq_len(60) / 9) + rnorm(60, 0, .05); yy <- th + rnorm(60, 0, .2); zz <- rexp(60, 1 / .3); cs <- ald_const(0.7)
+    a <- 1 / (cs$t2 * .3 * zz); r <- yy - cs$psi * zz; lam <- exp(runif(1, log(50), log(5e4))); gam <- runif(1, .01, .2)
+    M <- metric_dc("curv", a, lam, 0, 3, cap = Inf); rho <- 0.1 * (mean(M$d) + M$c) / gam; xi <- rnorm(60)
+    m1 <- pmala_move_sqrt(th, a, r, lam, gam, M$d, M$c, 2L, rho, 150L, 0, xi, 2 * gam)
+    m2 <- pmala_box_move_sqrt(th, a, r, lam, gam, M$d, M$c, 2L, rho, 150L, 0, xi, 2 * gam, rep(-Inf, 60), rep(Inf, 60), box_ctrl_e30)
+    if (!all(vapply(c("prop", "p", "pstar", "q_fwd", "q_rev"), function(k) identical(m1[[k]], m2[[k]]), TRUE))) mm["pm"] <- mm["pm"] + 1L
+    sd0 <- sample.int(1e6, 1); set.seed(sd0); l1 <- line_sweep_c(th, yy, 0.7, .3, lam / 100, 2L, LBa$U, LBa$W); r1 <- .Random.seed
+    set.seed(sd0); l2 <- line_sweep_box_c(th, yy, 0.7, .3, lam / 100, 2L, LBa$U, LBa$W, rep(-Inf, 60), rep(Inf, 60)); r2 <- .Random.seed
+    if (!identical(l1, l2$theta) || !identical(r1, r2)) mm["ln"] <- mm["ln"] + 1L
+    el <- lam / 3; sd0 <- sample.int(1e6, 1)
+    set.seed(sd0); s1 <- asis_step(th, lam, a, r, 1, 1e-3, Pq, 2L, eta_lo = log(el)); r1 <- .Random.seed
+    set.seed(sd0); s2 <- asis_box_step_f(th, lam, a, r, 1, 1e-3, Pq, 2L, rep(-Inf, 60), rep(Inf, 60), eta_floor = log(el), ell = el); r2 <- .Random.seed
+    if (!identical(s1$lambda, s2$lambda) || !identical(s1$theta, s2$theta) || !identical(r1, r2)) mm["as"] <- mm["as"] + 1L
+    set.seed(sd0 + 1L)
+  }
+  gate("a3 kernels with +-Inf bounds vs unbounded (mismatches)", paste(names(mm), mm, collapse = " "), all(mm == 0L), "0 mismatches")
+  finish()
+}
+
+# ======================================================================================================================================
+if (sec == "r") {
+  jdir <- file.path(code, "method", "joint"); jl <- readLines(file.path(jdir, "Joint_Sampler_PMALA_Augmented.R")); ma <- grep("^# ---- Main", jl)
+  jenv <- new.env(parent = globalenv()); old <- setwd(jdir); eval(parse(text = jl[seq_len(ma - 1L)]), envir = jenv); setwd(old)
+  dat <- simulate_data(7, 60L, 0.5, "VS", "Normal"); y <- dat$y
+  for (taus in list(0.8, c(0.75, 0.9), c(0.7, 0.8, 0.9))) {
+    set.seed(77); fo <- jenv$gibbs_joint_pmala(y, taus, 2L, 1, 1e-2, .1, .1, 400L, 300L, 0.2, NULL, .5, 1, .6, c(1e-8, 100), metric = "curv", c_fixed = 0,
+      rho = NULL, iters = 150L, mh = TRUE, adapt = TRUE, warm = 50L, gamma_warm = 1e4, kappa = 3, adapt_all = TRUE, K = 1L, asis = TRUE, tol = 0,
+      zeta_scale = 1, ctrl = jenv$box_ctrl, asis_q = "auto", verbose = FALSE); so <- .Random.seed
+    set.seed(77); fn <- gibbs_joint_floored(y, taus, 2L, a0 = 1, b0 = 1e-2, a_sigma = .1, b_sigma = .1, gibbs_iter = 400L, gibbs_burn = 300L, delta_init = 0.2,
+      lambda_init = NULL, iters = 150L, warm = 50L, gamma_warm = 1e4, kappa = 3, adapt_all = TRUE, asis = TRUE, asis_q = "fixed", hyper = "fixed",
+      metric_sqrt = FALSE, line_q = 0L, line_c = 0, z_mode = "harness"); sn <- .Random.seed
+    nm <- c("theta", "lambda", "sigma", "delta"); ok <- vapply(nm, function(k) identical(unname(fo[[k]]), unname(fn[[k]])), TRUE)
+    ok <- c(ok, z = identical(fo$final$z, fn$final$z), seed = identical(so, sn))
+    gate(sprintf("r old-joint regression J=%d", length(taus)), if (all(ok)) "all identical" else paste("differ:", paste(names(ok)[!ok], collapse = ",")),
+         all(ok), "identical")
+  }
+  finish()
+}
+
+# ======================================================================================================================================
+if (sec == "k") {
+  # k1: rtgamma_lower vs quadrature
+  qcdf <- function(sh, rt, ell) {                                    # CDF on [ell, Inf) by 1-d quadrature of the density scaled at its max
+    mo <- max(ell, (sh - 1) / rt); M <- dgamma(mo, sh, rt, log = TRUE); s <- sqrt(sh) / rt; up <- mo + 60 * s + 60 / rt
+    f <- function(t) exp(dgamma(t, sh, rt, log = TRUE) - M); Z <- integrate(f, ell, up, rel.tol = 1e-11, subdivisions = 5000L)$value
+    function(x) integrate(f, ell, x, rel.tol = 1e-11, subdivisions = 5000L)$value / Z }
+  br <- character(0)
+  for (cs in list(list(sh = 4, rt = 2, ell = 0.5), list(sh = 22, rt = 3, ell = 7.5), list(sh = 4, rt = 2, ell = 4), list(sh = 501, rt = 1, ell = 501 + 30 * sqrt(501)))) {
+    branch <- if (cs$sh > 1 && cs$rt * cs$ell - (cs$sh - 1) >= sqrt(cs$sh - 1)) "envelope" else "inverse-CDF"; br <- c(br, branch)
+    Fq <- qcdf(cs$sh, cs$rt, cs$ell); ps <- c(.1, .3, .5, .7, .9)
+    xs <- vapply(ps, function(p) uniroot(function(x) Fq(x) - p, c(cs$ell, cs$ell + 100 * sqrt(cs$sh) / cs$rt + 100 / cs$rt), tol = 1e-12)$root, 0)
+    set.seed(111); x <- replicate(1e5, rtgamma_lower(cs$sh, cs$rt, cs$ell))
+    zc <- max(abs(vapply(xs, function(q) mean(x <= q), 0) - ps) / sqrt(ps * (1 - ps) / 1e5))
+    gate(sprintf("k1 rtgamma_lower sh %g rate %g ell %.4g (%s)", cs$sh, cs$rt, cs$ell, branch), sprintf("max z %.2f", zc),
+         zc < 4 && all(is.finite(x)) && all(x >= cs$ell), "max|z|<4, finite, >= ell")
+    if (pgamma(cs$ell, cs$sh, cs$rt) > 0.01) { set.seed(112); xw <- rgamma(1e5, cs$sh, cs$rt)
+      zw <- max(abs(vapply(xs, function(q) mean(xw <= q), 0) - ps) / sqrt(ps * (1 - ps) / 1e5))
+      gate(sprintf("k1 WRONG untruncated, ell %.4g", cs$ell), sprintf("max z %.1f", zw), zw > 8, "max|z|>8") }
+  }
+  gate("k1 both rtgamma branches exercised", paste(unique(br), collapse = "+"), all(c("envelope", "inverse-CDF") %in% br), "both")
+  # k2: boxed line draws vs quadrature
+  set.seed(72); nn <- 8L; ord <- 2L; tau <- 0.2; sg <- 0.3; lam <- 4; th <- rnorm(nn, 0, .3); yy <- th + rnorm(nn, 0, .4)
+  Dm <- diff(diag(nn), differences = ord + 1L); u0 <- rnorm(nn); u0 <- u0 / sqrt(sum(u0^2))
+  lfun <- function(t, u) { e <- yy - th; d <- as.numeric(Dm %*% th); w <- as.numeric(Dm %*% u)
+    -vapply(t, function(s) sum(rho_tau(e - s * u, tau)) / sg + lam * sum(abs(d + s * w)), 0) }
+  rint <- function(u, L, U) { lo <- -Inf; hi <- Inf; for (i in seq_len(nn)) if (u[i] != 0) { e <- sort(c((L[i] - th[i]) / u[i], (U[i] - th[i]) / u[i])); lo <- max(lo, e[1]); hi <- min(hi, e[2]) }; c(lo, hi) }
+  run_case <- function(lab, u, L, U, wrong = 0L, expect_fail = FALSE) {
+    iv <- rint(u, L, U); g <- seq(max(iv[1], -15), min(iv[2], 15), length.out = 2e5); lp <- lfun(g, u); pg <- exp(lp - max(lp)); cdf <- cumsum(pg) / sum(pg)
+    ps <- c(.1, .3, .5, .7, .9); qs <- vapply(ps, function(p) g[which(cdf >= p)[1]], 0); pq <- vapply(qs, function(q) cdf[which(g >= q)[1]], 0)
+    set.seed(73); tt <- replicate(1e5, line_draw_box_c(th, yy, u, tau, sg, lam, ord, L, U, wrong))
+    zc <- max(abs(vapply(qs, function(q) mean(tt <= q), 0) - pq) / sqrt(pq * (1 - pq) / 1e5)); inr <- all(tt >= iv[1] & tt <= iv[2])
+    if (!expect_fail) gate(sprintf("k2 line draw box: %s [%.3g, %.3g]", lab, iv[1], iv[2]), sprintf("max z %.2f, in range %s", zc, inr), zc < 4 && inr, "max|z|<4, all in [lo,hi]")
+    else gate(sprintf("k2 WRONG wrong=1 hook: %s", lab), sprintf("max z %.1f", zc), zc > 8, "max|z|>8") }
+  run_case("two-sided tight", u0, th - abs(rnorm(nn, 0, .1)), th + abs(rnorm(nn, 0, .1)))
+  run_case("lower only", u0, th - abs(rnorm(nn, 0, .2)), rep(Inf, nn))
+  run_case("upper only", u0, rep(-Inf, nn), th + abs(rnorm(nn, 0, .2)))
+  uz <- u0; uz[c(2, 5)] <- 0; uz <- uz / sqrt(sum(uz^2)); Lz <- rep(-Inf, nn); Lz[c(2, 5, 7)] <- th[c(2, 5, 7)] - c(0, 0, .05)
+  run_case("zero components (bounds tight on them)", uz, Lz, rep(Inf, nn))
+  run_case("infinite", u0, rep(-Inf, nn), rep(Inf, nn))
+  ip <- which(u0 > 0)[1:2]; Ls <- rep(-Inf, nn); Us <- rep(Inf, nn); Ls[ip[1]] <- th[ip[1]]; Us[ip[2]] <- th[ip[2]]
+  set.seed(74); ts <- replicate(1e4, line_draw_box_c(th, yy, u0, tau, sg, lam, ord, Ls, Us))
+  gate("k2 singleton interval", sprintf("nonzero draws %d", sum(ts != 0)), all(ts == 0), "all exactly 0")
+  run_case("lower only", u0, th - abs(rnorm(nn, 0, .2)), rep(Inf, nn), wrong = 1L, expect_fail = TRUE)
+  # k3: Hastings norms of the boxed sqrt move
+  set.seed(91); n3 <- 40L; D3 <- diff(diag(n3), differences = 3L)
+  for (cc in c(50, 1e10)) {
+    mx <- 0; ipm <- 0L; inb <- TRUE; det <- TRUE; nout <- 0L
+    for (s in 1:300) {
+      th <- sin(seq_len(n3) / 7) + rnorm(n3, 0, .02); a <- rexp(n3) * 20 + .1; r <- th + rnorm(n3, 0, .1); d <- a
+      L <- th - abs(rnorm(n3, 0, .02)); U <- th + abs(rnorm(n3, 0, .02)); L[1:10] <- -Inf; U[30:40] <- Inf
+      gam <- .05; lam <- sqrt(2 * cc / 3); rho <- 0.1 * (mean(d) + cc) / gam; xi <- rnorm(n3)
+      mv <- pmala_box_move_sqrt(th, a, r, lam, gam, d, cc, 2L, rho, 150L, 0, xi, 2 * gam, L, U, box_ctrl_e30)
+      mv2 <- pmala_box_move_sqrt(th, a, r, lam, gam, d, cc, 2L, rho, 150L, 0, xi, 2 * gam, L, U, box_ctrl_e30); det <- det && identical(mv, mv2)
+      qf <- function(v) sum(d * v^2) + cc * sum((D3 %*% v)^2)
+      v1 <- mv$prop - mv$p; mx <- max(mx, abs(mv$q_fwd - qf(v1)) / qf(v1)); inb <- inb && all(mv$p >= L & mv$p <= U)
+      ipm <- ipm + mv$diag_fwd$outer
+      if (!mv$outside) { v2 <- th - mv$pstar; mx <- max(mx, abs(mv$q_rev - qf(v2)) / qf(v2)); inb <- inb && all(mv$pstar >= L & mv$pstar <= U); ipm <- ipm + mv$diag_rev$outer
+      } else nout <- nout + 1L
+    }
+    gate(sprintf("k3 sqrt box move norms, c = %.0e (IPM maps %d, outside %d)", cc, ipm, nout), sprintf("max rel err %.2e", mx),
+         mx < 1e-6 && inb && det && ipm > 0, "rel err<1e-6, T_B in box, IPM used, deterministic")
+  }
+  finish()
+}
+
+# ======================================================================================================================================
+# Reference machinery for (b) and (c): n = 8, k = 0
+if (sec %in% c("b2", "b3", "c")) {
+  set.seed(13); nT <- 8L; kT <- 0L; yT <- cumsum(rnorm(nT, 0, .3)); mT <- nT - kT - 1L; a0T <- 1; b0T <- 160; bT <- b0T * nT^(-(kT + 1)); AT <- a0T + mT
+  DmT <- diff(diag(nT), differences = kT + 1L)
+  rald <- function(N, tau, sigma) sigma * (rexp(N) / tau - rexp(N) / (1 - tau))
+  Sfun <- function(TH) rowSums(abs(TH %*% t(DmT)))
+  lg <- function(S, ell) -AT * log(bT + S) + (if (ell > 0) lQ(AT, (bT + S) * ell) else 0)
+  # exact single-level draws: theta = y - ALD noise (sigma fixed, or sigma ~ IG(5, 2)), accepted with prob g(S) / g(0)
+  ref_level <- function(N, tau, ell, sig_fixed = NULL, as_ = 5, bs_ = 2, chunk = 2e5) {
+    TH <- matrix(NA_real_, 0, nT); SG <- numeric(0); tried <- 0
+    while (nrow(TH) < N) {
+      sg <- if (is.null(sig_fixed)) 1 / rgamma(chunk, as_, bs_) else rep(sig_fixed, chunk)
+      th <- matrix(yT, chunk, nT, byrow = TRUE) - rald(chunk * nT, tau, rep(sg, nT)) ; S <- Sfun(th)
+      acc <- log(runif(chunk)) < lg(S, ell) - lg(0, ell); tried <- tried + chunk
+      TH <- rbind(TH, th[acc, , drop = FALSE]); SG <- c(SG, sg[acc]) }
+    list(theta = TH[seq_len(N), , drop = FALSE], sigma = SG[seq_len(N)], acc_rate = N / tried) }
+  # the floor rule: ell = median of lambda_1 under the untruncated posterior (tau_1, the same sigma setting)
+  ell_rule <- function(tau1, sig_fixed) { set.seed(1001); R0 <- ref_level(1e5, tau1, 0, sig_fixed); S <- Sfun(R0$theta)
+    uniroot(function(l) mean(pgamma(l, AT, bT + S)) - 0.5, c(1e-6, 1e3), tol = 1e-10)$root }
+  ref_joint <- function(taus, ell, sig_fixed, Nkeep, seed) {
+    set.seed(seed); keepT <- vector("list", length(taus)); keepS <- keepT; got <- 0; tried <- 0; acc1 <- NULL
+    while (got < Nkeep) {
+      Rs <- lapply(taus, function(t) ref_level(2e5, t, ell, sig_fixed)); if (is.null(acc1)) acc1 <- vapply(Rs, `[[`, 0, "acc_rate")
+      ok <- rep(TRUE, 2e5); for (j in seq_along(taus)[-1]) ok <- ok & apply(Rs[[j]]$theta >= Rs[[j - 1]]$theta, 1, all)
+      for (j in seq_along(taus)) { keepT[[j]] <- rbind(keepT[[j]], Rs[[j]]$theta[ok, , drop = FALSE]); keepS[[j]] <- c(keepS[[j]], Rs[[j]]$sigma[ok]) }
+      got <- got + sum(ok); tried <- tried + 2e5 }
+    list(theta = keepT, sigma = keepS, p_order = got / tried, acc_rate = acc1, N = got) }
+  rb_lambda <- function(S, ell) AT / (bT + S) * exp(lQ(AT + 1, (bT + S) * ell) - lQ(AT, (bT + S) * ell))
+  rb_near <- function(S, ell) 1 - exp(lQ(AT, (bT + S) * 1.5 * ell) - lQ(AT, (bT + S) * ell))
+  rb_zbar <- function(TH, sg, tau) { cs <- ald_const(tau); e <- matrix(yT, nrow(TH), nT, byrow = TRUE) - TH
+    chi <- pmax(e^2, 1e-300) / (cs$t2 * sg); psi <- cs$psi^2 / (cs$t2 * sg) + 2 / sg; rowMeans(sqrt(chi / psi) * (1 + 1 / sqrt(chi * psi))) }
+}
+
+# ---- (b): chains vs exact references ----------------------------------------------------------------------------------------------
+if (sec %in% c("b2", "b3")) {
+  run_chain <- function(taus, ell, sig_fixed, seed, z_mode = "noclamp") {
+    set.seed(seed)
+    gibbs_joint_floored(yT, taus, kT, a0 = a0T, b0 = b0T, a_sigma = 5, b_sigma = 2, gibbs_iter = 150000L, gibbs_burn = 5000L, delta_init = 0.2,
+      lambda_init = 1.5 * ell, adapt = FALSE, warm = 0L, kappa = 3, iters = 300L, asis = TRUE, asis_q = "fixed", hyper = "p2",
+      floor_kappa = ell / nT^(kT + 0.5), line_q = 4L, line_c = 0, sigma_fixed = sig_fixed, z_mode = z_mode, keep_z = TRUE) }
+  compare <- function(lab, fit, ref, taus, ell, sig_fixed) {
+    J <- length(taus); post <- 5001:150000; zs <- c(); ref_g <- if (J > 1) apply(ref$theta[[2]] - ref$theta[[1]], 1, min) else NULL
+    g0 <- if (J > 1) median(ref_g) else NA
+    add <- function(nm, chain_v, ref_v, ref_rb = NULL) { r <- if (is.null(ref_rb)) ref_v else ref_rb
+      zs[nm] <<- abs(mean(chain_v) - mean(r)) / sqrt(ch_se(chain_v)^2 + var(r) / length(r)) }
+    for (j in seq_len(J)) {
+      TH <- fit$theta[, , j]; RT <- ref$theta[[j]]; Sr <- Sfun(RT); Sc <- Sfun(TH)
+      for (i in seq_len(nT)) { add(sprintf("L%d mean th%d", j, i), TH[, i], RT[, i])
+        cm <- mean(RT[, i]); add(sprintf("L%d sq th%d", j, i), (TH[, i] - cm)^2, (RT[, i] - cm)^2) }
+      add(sprintf("L%d S", j), Sc, Sr); add(sprintf("L%d lambda", j), fit$lambda[post, j], NULL, rb_lambda(Sr, ell))
+      add(sprintf("L%d P(lam<1.5ell)", j), as.numeric(fit$lambda[post, j] < 1.5 * ell), NULL, rb_near(Sr, ell))
+      sgr <- if (is.null(sig_fixed)) ref$sigma[[j]] else rep(sig_fixed, nrow(RT))
+      add(sprintf("L%d zbar", j), rowMeans(fit$z[, , j]), NULL, rb_zbar(RT, sgr, taus[j]))
+      if (is.null(sig_fixed)) add(sprintf("L%d sigma", j), fit$sigma[post, j], ref$sigma[[j]])
+    }
+    if (J > 1) { gc <- apply(fit$theta[, , 2] - fit$theta[, , 1], 1, min); add("P(gap12 < g0)", as.numeric(gc < g0), as.numeric(ref_g < g0)) }
+    worst <- names(which.max(zs))
+    gate(sprintf("%s: max |z| over %d stats", lab, length(zs)), sprintf("%.2f (%s)", max(zs), worst), max(zs) < 4, "max|z|<4")
+    write.csv(data.frame(stat = names(zs), z = zs), file.path(out, sprintf("z_%s.csv", gsub("[^A-Za-z0-9]+", "_", lab))), row.names = FALSE)
+    fit }
+  if (sec == "b2") {
+    for (sf in list(0.3, NULL)) {
+      lab_s <- if (is.null(sf)) "sigma learned" else "sigma fixed"
+      ell <- ell_rule(0.3, sf); set.seed(1002); R0 <- ref_level(1e5, 0.3, 0, sf); pu <- mean(pgamma(ell, AT, bT + Sfun(R0$theta)))
+      gate(sprintf("b2 floor rule (%s): ell %.4f, untruncated P(lam1<ell)", lab_s, ell), sprintf("%.3f", pu), pu >= .3 && pu <= .7, "in [0.3, 0.7]")
+      ref <- ref_joint(c(0.3, 0.6), ell, sf, 2e5, 2001); cat(sprintf("  reference: single-level acceptance %s, P(ordered) %.4f, N %d\n",
+        paste(sprintf("%.3f", ref$acc_rate), collapse = "/"), ref$p_order, ref$N))
+      t0 <- proc.time()[[3]]; fit <- run_chain(c(0.3, 0.6), ell, sf, 3001); cat(sprintf("  chain J=2 (%s): %.0f s\n", lab_s, proc.time()[[3]] - t0))
+      compare(sprintf("b2 J=2 %s", lab_s), fit, ref, c(0.3, 0.6), ell, sf)
+      fb <- max(colMeans(fit$lambda[5001:150000, , drop = FALSE] < 1.1 * ell)); bb <- min(fit$outside_post)
+      gate(sprintf("b2 floor binds (%s): max_j share lam<1.1ell", lab_s), sprintf("%.3f", fb), fb >= .05, ">= 0.05")
+      gate(sprintf("b2 box binds (%s): min_j P-MALA support rejection", lab_s), sprintf("%.3f", bb), bb >= .02, ">= 0.02")
+      gate(sprintf("b2 counters (%s): line round / z guard / min gap", lab_s), sprintf("%s / %d / %.3g", paste(fit$n_line_round, collapse = ","), fit$n_z_guard, fit$min_gap_post),
+           all(fit$n_line_round == 0) && fit$n_z_guard == 0 && fit$min_gap_post >= 0, "0 / 0 / >= 0")
+      if (!is.null(sf)) {                                                    # J = 1, unclamped z (Sol 6)
+        set.seed(2003); R1 <- ref_level(2e5, 0.3, ell, sf); ref1 <- list(theta = list(R1$theta), sigma = list(R1$sigma))
+        fit1 <- run_chain(0.3, ell, sf, 3002); compare("b2 J=1 sigma fixed (noclamp)", fit1, ref1, 0.3, ell, sf) }
+    }
+  }
+  if (sec == "b3") {
+    ell <- ell_rule(0.15, NULL); ref <- ref_joint(c(0.15, 0.5, 0.85), ell, NULL, 1e5, 2101)
+    cat(sprintf("  reference J=3: single-level acceptance %s, P(ordered) %.4f, N %d\n", paste(sprintf("%.3f", ref$acc_rate), collapse = "/"), ref$p_order, ref$N))
+    t0 <- proc.time()[[3]]; fit <- run_chain(c(0.15, 0.5, 0.85), ell, NULL, 3101); cat(sprintf("  chain J=3: %.0f s\n", proc.time()[[3]] - t0))
+    compare("b3 J=3 sigma learned", fit, ref, c(0.15, 0.5, 0.85), ell, NULL)
+    gate("b3 counters: line round / z guard / min gap", sprintf("%s / %d / %.3g", paste(fit$n_line_round, collapse = ","), fit$n_z_guard, fit$min_gap_post),
+         all(fit$n_line_round == 0) && fit$n_z_guard == 0 && fit$min_gap_post >= 0, "0 / 0 / >= 0")
+  }
+  finish()
+}
+
+# ---- (c): one-step invariance from exact states -----------------------------------------------------------------------------------
+if (sec == "c") {
+  sf <- 0.3; taus <- c(0.3, 0.6); ell <- ell_rule(0.3, sf); N <- 2e5L
+  ref <- ref_joint(taus, ell, sf, N, 2001); TH <- lapply(1:2, function(j) ref$theta[[j]][seq_len(N), , drop = FALSE])
+  set.seed(4001)
+  LAM <- lapply(1:2, function(j) { R <- bT + Sfun(TH[[j]]); p0 <- pgamma(ell, AT, R); qgamma(p0 + runif(N) * (1 - p0), AT, R) })   # independent exact draw
+  ZZ <- lapply(1:2, function(j) t(apply(TH[[j]], 1, function(th) as.numeric(draw_z_e30(yT - th, taus[j], sf)))))
+  g0 <- median(apply(TH[[2]] - TH[[1]], 1, min)); cst <- lapply(taus, ald_const); Pq <- asis_projector(nT, 4L, kT); LBc <- line_basis(nT, kT, 4L)
+  stats <- function(th, lam, other, j) { gap <- if (j == 1) min(other - th) else min(th - other)
+    c(th, S = sum(abs(diff(th))), lam = lam, loglam = log(lam), below = lam < ell, near = lam < 1.5 * ell, cross = gap < 0, gapg0 = gap < g0) }
+  onestep <- function(kernel, variant, j) {
+    set.seed(5000 + 10 * j + match(variant, c("correct", "floor omitted", "box omitted", "untruncated", "wrong1")))
+    other <- TH[[3 - j]]; Dm <- matrix(NA_real_, N, nT + 7L); cs <- cst[[j]]
+    for (s in seq_len(N)) {
+      th <- TH[[j]][s, ]; lam <- LAM[[j]][s]; z <- ZZ[[j]][s, ]; lower <- if (j == 1) rep(-Inf, nT) else other[s, ]; upper <- if (j == 1) other[s, ] else rep(Inf, nT)
+      a <- 1 / (cs$t2 * sf * z); r <- yT - cs$psi * z
+      if (kernel == "asis") { o <- asis_box_step_f(th, lam, a, r, a0T, bT, Pq, kT, lower, upper, eta_floor = if (variant == "floor omitted") -Inf else log(ell),
+                                                   ell = if (variant == "floor omitted") 0 else ell, ignore_box = variant == "box omitted"); th1 <- o$theta; lam1 <- o$lambda
+      } else if (kernel == "lambda") { th1 <- th; S <- sum(abs(diff(th))); lam1 <- if (variant == "untruncated") rgamma(1, AT, bT + S) else rtgamma_lower(AT, bT + S, ell)
+      } else if (kernel == "line") { th1 <- line_sweep_box_c(th, yT, taus[j], sf, lam, kT, LBc$U, LBc$W, lower, upper, as.integer(variant == "wrong1"), as.integer(variant == "box omitted"))$theta; lam1 <- lam
+      } else { th1 <- pmala_box_sqrt_step(th, yT, z, lam, sf, 0.2, cs, kT, lower, upper, iters = 300L)$theta; lam1 <- lam }
+      Dm[s, ] <- stats(th1, lam1, other[s, ], j) - stats(th, lam, other[s, ], j)
+    }
+    zz <- apply(Dm, 2, function(v) { s <- sd(v); if (s == 0) 0 else abs(mean(v)) / (s / sqrt(N)) }); zz }
+  for (kv in list(c("asis", "correct"), c("lambda", "correct"), c("line", "correct"), c("pmala", "correct"),
+                  c("asis", "floor omitted"), c("asis", "box omitted"), c("lambda", "untruncated"), c("line", "box omitted"), c("line", "wrong1"))) {
+    t0 <- proc.time()[[3]]; z1 <- onestep(kv[1], kv[2], 1L); z2 <- onestep(kv[1], kv[2], 2L); mz <- max(z1, z2)
+    lab <- sprintf("c one-step %s, %s", kv[1], kv[2]); val <- sprintf("max z %.2f (L1 %.2f, L2 %.2f) %.0fs", mz, max(z1), max(z2), proc.time()[[3]] - t0)
+    if (kv[2] == "correct") gate(lab, val, mz < 4, "max|z|<4") else gate(lab, val, mz > 8, "max|z|>8")
+  }
+  finish()
+}
+
+# ---- (d): non-crossing over a full short chain ------------------------------------------------------------------------------------
+if (sec == "d") {
+  taus <- c(.90, .93, .96, .97, .98, .99); dat <- simulate_data(1, 200L, taus, "VS", "Normal"); n <- 200L; ell <- p4_floor(n, 2L, 1e-4)
+  set.seed(9); t0 <- proc.time()[[3]]
+  fit <- tryCatch(gibbs_joint_floored(dat$y, taus, 2L, a0 = 1, b0 = 1, gibbs_iter = 1500L, gibbs_burn = 1000L, lambda_init = 10 * ell, warm = 200L,
+                                      hyper = "p2", floor_kappa = 1e-4, line_q = 40L, line_c = 1.1, keep_every = 1L), error = function(e) e)
+  secs <- proc.time()[[3]] - t0
+  if (inherits(fit, "error")) gate("d run", conditionMessage(fit), FALSE, "no stop") else {
+    gate("d run without stop (n=200, J=6, P2, all moves)", sprintf("%.0f s; %.3f s/sweep after warm-up", secs, secs / 1500), TRUE, "no stop")
+    mg <- min(fit$min_gap[201:1500]); dg <- min(apply(fit$theta, c(1, 2), function(v) min(diff(v))))
+    gate("d min gap over all sweeps after warm-up / stored draws", sprintf("%.3g / %.3g", mg, dg), mg >= 0 && dg >= 0, ">= 0")
+    gate("d counters: line round / single / z guard / z outside clamp", sprintf("%d / %d / %d / %d", sum(fit$n_line_round), sum(fit$n_line_single), fit$n_z_guard, fit$n_z_outside_harness_clamp),
+         sum(fit$n_line_round) == 0 && fit$n_z_guard == 0, "round 0, guard 0")
+    cat(sprintf("  acc %s | outside %s | line_q %s | min lambda/ell %.2f | ipm share %s\n", paste(sprintf("%.2f", fit$acc_post), collapse = "/"),
+                paste(sprintf("%.2f", fit$outside_post), collapse = "/"), paste(fit$line_q, collapse = "/"), min(fit$lambda[201:1500, ]) / ell,
+                paste(sprintf("%.2f", fit$ipm_post), collapse = "/")))
+  }
+  finish()
+}
+stop("unknown section: ", sec)
