@@ -54,6 +54,10 @@
 #   (300/300 at c = 50, 298/300 at c = 1e10), so the reverse-map norm was checked 0 and 2 times. Added k3b (coverage, gates unchanged in
 #   kind): the same setup with delta = 2e-4 and a box of half-width 0.05; PASS = max relative error < 1e-6 on >= 100 reverse norms at each
 #   c, with the reverse map taking the IPM branch at least once and the ADMM branch at least once (Sol review 1, finding 3).
+# AMENDMENT 2 (12-06, after k3b ran, before k3c runs): k3b FAILED its coverage clause (the reverse map took the ADMM branch 283 + 447
+#   times and the IPM branch 0 times; every norm matched, max rel err 3.5e-12). k3c: half the moves as k3b; in the other half the box is
+#   one-sided at ONE coordinate i0 with the pseudo-response r[i0] placed 1 below its bound, so the unbounded map leaves the box and the IPM
+#   branch is taken in both directions. Same PASS rule as k3b (>= 100 reverse norms, rel err < 1e-6, reverse IPM and ADMM each >= 1).
 # =============================================================================
 args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) == 3L)
 code <- normalizePath(args[1], mustWork = TRUE); sec <- args[2]; out <- args[3]; dir.create(out, showWarnings = FALSE, recursive = TRUE)
@@ -210,13 +214,14 @@ if (sec == "k") {
 }
 
 # ======================================================================================================================================
-if (sec == "k3b") {
+if (sec %in% c("k3b", "k3c")) {
   set.seed(92); n3 <- 40L; D3 <- diff(diag(n3), differences = 3L)
   for (cc in c(50, 1e10)) {
     mx <- 0; nrev <- 0L; rev_ipm <- 0L; rev_admm <- 0L; inb <- TRUE
     for (s in 1:600) {
       th <- sin(seq_len(n3) / 7) + rnorm(n3, 0, .02); a <- rexp(n3) * 20 + .1; r <- th + rnorm(n3, 0, .1); d <- a
       L <- th - abs(rnorm(n3, 0, .05)); U <- th + abs(rnorm(n3, 0, .05)); L[1:10] <- -Inf; U[30:40] <- Inf
+      if (sec == "k3c" && s %% 2 == 0) { i0 <- 20L; L <- rep(-Inf, n3); U <- rep(Inf, n3); L[i0] <- th[i0] - .01; r[i0] <- L[i0] - 1 }
       gam <- 1e-4; lam <- sqrt(2 * cc / 3); rho <- 0.1 * (mean(d) + cc) / gam; xi <- rnorm(n3)
       mv <- pmala_box_move_sqrt(th, a, r, lam, gam, d, cc, 2L, rho, 150L, 0, xi, 2 * gam, L, U, box_ctrl_e30)
       qf <- function(v) sum(d * v^2) + cc * sum((D3 %*% v)^2)
@@ -224,7 +229,7 @@ if (sec == "k3b") {
       if (!mv$outside) { v2 <- th - mv$pstar; mx <- max(mx, abs(mv$q_rev - qf(v2)) / qf(v2)); inb <- inb && all(mv$pstar >= L & mv$pstar <= U)
         nrev <- nrev + 1L; if (mv$diag_rev$outer == 1) rev_ipm <- rev_ipm + 1L else rev_admm <- rev_admm + 1L }
     }
-    gate(sprintf("k3b reverse norms, c = %.0e (reverse IPM %d / ADMM %d)", cc, rev_ipm, rev_admm), sprintf("max rel err %.2e on %d reverse", mx, nrev),
+    gate(sprintf("%s reverse norms, c = %.0e (reverse IPM %d / ADMM %d)", sec, cc, rev_ipm, rev_admm), sprintf("max rel err %.2e on %d reverse", mx, nrev),
          mx < 1e-6 && inb && nrev >= 100 && rev_ipm >= 1 && rev_admm >= 1, "rel err<1e-6, >=100 reverse, both branches")
   }
   finish()
