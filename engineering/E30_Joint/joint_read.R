@@ -37,32 +37,37 @@ pool_band <- function(QG, probs, p) {
     if (Fm(lo) >= p) return(lo); if (Fm(hi) <= p) return(hi); uniroot(function(x) Fm(x) - p, c(lo, hi), tol = 1e-10)$root }, 0) }
 fitkey <- function(t) paste(t$sampler, t$arm, t$baseline, t$noise, t$levels, t$data_seed, sep = "|")
 
+METRICS <- c("mse", "mad", "coverage", "mciw", "rhat_max", "essb_U", "essb_lambda", "essb_loglik", "esst_theta_min", "essb_theta_med",
+             "essb_theta_per_s", "lambda_med", "acc_post", "outside_post", "cross_est_next", "seconds_total")
+finite_all <- function(r) all(is.finite(r$est)) && all(is.finite(r$qgrid)) && all(is.finite(r$lambda_post)) && all(is.finite(r$sigma_post)) &&
+  all(is.finite(r$U_post)) && all(is.finite(r$loglik_post)) && all(is.finite(r$theta_trace)) &&
+  (length(r$taus) < 2L || (is.finite(r$min_gap_draws) && is.finite(r$min_gap_sweeps)))
 read_run <- function(out, mans) {
-  man <- do.call(rbind, lapply(mans, rd)); stopifnot(!anyDuplicated(man$task))
+  man <- do.call(rbind, lapply(mans, rd)); if (anyDuplicated(man$task)) stop("manifest: duplicated task names")
   man$key <- vapply(seq_len(nrow(man)), function(i) fitkey(man[i, ]), "")
+  if (anyDuplicated(paste(man$key, man$chain))) stop("manifest: a chain id appears twice in one fit")
   chains <- list(); fits <- list()
   for (k in unique(man$key)) {
-    mk <- man[man$key == k, ]; rr <- list(); st <- character(nrow(mk))
+    mk <- man[man$key == k, ]; rr <- list(); taus <- as.numeric(strsplit(mk$levels[1], ";", fixed = TRUE)[[1]])
     for (i in seq_len(nrow(mk))) {
-      f <- file.path(out, paste0(mk$task[i], ".rds"))
-      if (!file.exists(f)) { st[i] <- "missing"; next }
-      r <- readRDS(f); same <- all(vapply(c("arm", "sampler", "baseline", "n", "noise", "levels", "data_seed", "chain", "iter", "burn", "thin"),
-                                         function(nm) identical(as.character(r$task[[nm]]), as.character(mk[[nm]][i])), TRUE))
-      st[i] <- if (!same) "settings differ" else if (!is.na(r$error)) paste("error:", r$error) else if (isTRUE(r$nonfinite)) "nonfinite" else "ok"
-      if (st[i] == "ok") rr[[length(rr) + 1L]] <- r
+      f <- file.path(out, paste0(mk$task[i], ".rds")); r <- if (file.exists(f)) readRDS(f) else NULL
+      st <- if (is.null(r)) "missing" else {
+        same <- all(vapply(c("arm", "sampler", "baseline", "n", "noise", "levels", "data_seed", "chain", "iter", "burn", "thin"),
+                           function(nm) identical(as.character(r$task[[nm]]), as.character(mk[[nm]][i])), TRUE))
+        if (!same) "settings differ" else if (!is.na(r$error)) paste("error:", r$error) else if (isTRUE(r$nonfinite) || !finite_all(r)) "nonfinite" else "ok" }
+      ok <- st == "ok"; if (ok) rr[[length(rr) + 1L]] <- r
       chains[[length(chains) + 1L]] <- data.frame(task = mk$task[i], key = k, sampler = mk$sampler[i], arm = mk$arm[i], baseline = mk$baseline[i],
-        noise = mk$noise[i], data_seed = mk$data_seed[i], chain = mk$chain[i], status = st[i],
-        min_gap_draws = if (st[i] == "ok") r$min_gap_draws else NA_real_, min_gap_sweeps = if (st[i] == "ok") r$min_gap_sweeps else NA_real_,
-        n_z_guard = if (st[i] == "ok") sum(r$n_z_guard) else NA_real_, n_line_round = if (st[i] == "ok") sum(r$n_line_round) else NA_real_,
-        seconds = if (file.exists(f)) r$seconds else NA_real_, stringsAsFactors = FALSE)
+        noise = mk$noise[i], levels = mk$levels[i], data_seed = mk$data_seed[i], chain = mk$chain[i], status = st,
+        min_gap_draws = if (ok) r$min_gap_draws else NA_real_, min_gap_sweeps = if (ok) r$min_gap_sweeps else NA_real_,
+        n_z_guard = if (ok) sum(r$n_z_guard) else NA_real_, n_line_round = if (ok) sum(r$n_line_round) else NA_real_,
+        seconds = if (!is.null(r)) r$seconds else NA_real_, seconds_warm = if (!is.null(r) && !is.null(r$seconds_warm)) r$seconds_warm else NA_real_,
+        stringsAsFactors = FALSE)
     }
-    for (i in which(st == "missing")) chains[[length(chains) + 1L]] <- data.frame(task = mk$task[i], key = k, sampler = mk$sampler[i], arm = mk$arm[i],
-      baseline = mk$baseline[i], noise = mk$noise[i], data_seed = mk$data_seed[i], chain = mk$chain[i], status = "missing", min_gap_draws = NA_real_,
-      min_gap_sweeps = NA_real_, n_z_guard = NA_real_, n_line_round = NA_real_, seconds = NA_real_, stringsAsFactors = FALSE)
-    base <- data.frame(key = k, sampler = mk$sampler[1], arm = mk$arm[1], baseline = mk$baseline[1], noise = mk$noise[1], data_seed = mk$data_seed[1],
-                       expected = nrow(mk), ok = length(rr), evaluable = length(rr) == nrow(mk), stringsAsFactors = FALSE)
-    if (!base$evaluable) { fits[[length(fits) + 1L]] <- base; next }
-    taus <- rr[[1]]$taus; J <- length(taus); truth <- rr[[1]]$truth; secs <- sum(vapply(rr, `[[`, 0, "seconds"))
+    ev <- length(rr) == nrow(mk)
+    base <- data.frame(key = k, sampler = mk$sampler[1], arm = mk$arm[1], baseline = mk$baseline[1], noise = mk$noise[1], levels = mk$levels[1],
+                       data_seed = mk$data_seed[1], expected = nrow(mk), ok = length(rr), evaluable = ev, stringsAsFactors = FALSE)
+    if (!ev) { for (j in seq_along(taus)) { x <- cbind(base, level = j, tau = taus[j]); for (nm in METRICS) x[[nm]] <- NA_real_; fits[[length(fits) + 1L]] <- x }; next }
+    J <- length(taus); stopifnot(isTRUE(all.equal(rr[[1]]$taus, taus))); truth <- rr[[1]]$truth; secs <- sum(vapply(rr, `[[`, 0, "seconds"))
     est <- Reduce(`+`, lapply(rr, `[[`, "est")) / length(rr); probs <- rr[[1]]$qgrid_probs
     for (j in seq_len(J)) {
       QG <- lapply(rr, function(r) r$qgrid[, , j]); lo <- pool_band(QG, probs, .025); hi <- pool_band(QG, probs, .975)
@@ -79,62 +84,72 @@ read_run <- function(out, mans) {
     }
     rm(rr); invisible(gc())
   }
-  list(chains = do.call(rbind, chains), fits = do.call(rbind, lapply(fits, function(x) { for (nm in c("level", "tau", "mse", "mad", "coverage", "mciw", "rhat_max",
-    "essb_U", "essb_lambda", "essb_loglik", "esst_theta_min", "essb_theta_med", "essb_theta_per_s", "lambda_med", "acc_post", "outside_post", "cross_est_next",
-    "seconds_total")) if (is.null(x[[nm]])) x[[nm]] <- NA; x })))
+  list(man = man, chains = do.call(rbind, chains), fits = do.call(rbind, fits))
 }
 
 M <- read_run(out, mans); write.csv(M$chains, file.path(out, sprintf("%s_chains.csv", pref)), row.names = FALSE)
 write.csv(M$fits, file.path(out, sprintf("%s_fits.csv", pref)), row.names = FALSE)
-E <- if (!is.null(ext_out)) read_run(ext_out, ext_man) else NULL
 des_of <- function(d) paste(d$baseline, d$noise)
-# ---- D0 (R5): every expected E30 joint chain (main and extension): status ok, z guard 0, both minimum gaps finite and >= 0
-ch0 <- rbind(M$chains, if (!is.null(E)) E$chains); e30j <- ch0[ch0$sampler == "e30" & grepl(";", ch0$key, fixed = TRUE), ]
-d0_ok <- e30j$status == "ok" & is.finite(e30j$min_gap_draws) & e30j$min_gap_draws >= 0 & is.finite(e30j$min_gap_sweeps) & e30j$min_gap_sweeps >= 0 & e30j$n_z_guard == 0
-D0 <- nrow(e30j) > 0 && all(d0_ok)
-cat(sprintf("D0 (R5): %s | E30 joint chains %d, failing %d | line-rounding events %s\n", if (D0) "PASS" else "FAIL", nrow(e30j), sum(!d0_ok),
-            sum(e30j$n_line_round, na.rm = TRUE)))
-# ---- D1 per design (E30 joint): every seed and level: evaluable; rhat_max <= 1.05; essb_U, essb_lambda, essb_loglik >= 400; esst_theta_min >= 400;
-#      rhat_max <= 1.01 in >= 4 of 5 seeds at every level. NA fails.
-d1 <- function(F) { f <- F[F$sampler == "e30" & grepl(";", F$key, fixed = TRUE), ]
+is6 <- function(d) d$sampler == "e30" & grepl(";", d$levels, fixed = TRUE)
+yes <- function(v) !is.na(v) & v                                               # NA counts as failure everywhere below
+# ---- D1 per design (E30 six-level): every expected seed and level evaluable; rhat_max <= 1.05; bulk ESS U, lambda, loglik >= 400; tail ESS
+#      >= 400 at the 41 coordinates; rhat_max <= 1.01 in >= (manifest seeds - 1) seeds at every level (4 of 5). NA fails.
+d1 <- function(F, man) { f <- F[is6(F), ]; m6 <- man[is6(man), ]
   do.call(rbind, lapply(split(f, des_of(f)), function(g) {
-    lv <- g[!is.na(g$level), ]; ok_all <- all(g$evaluable) && nrow(lv) > 0 && all(!is.na(lv$rhat_max) & lv$rhat_max <= 1.05) &&
-      all(vapply(c("essb_U", "essb_lambda", "essb_loglik", "esst_theta_min"), function(v) all(!is.na(lv[[v]]) & lv[[v]] >= 400), TRUE)) &&
-      all(tapply(lv$rhat_max <= 1.01, lv$level, function(v) sum(v, na.rm = TRUE) >= length(unique(g$data_seed)) - 1L))
-    data.frame(design = des_of(g[1, ]), D1 = isTRUE(ok_all)) })) }
-D1m <- d1(M$fits); D1e <- if (!is.null(E)) d1(E$fits) else NULL
-use_ext <- if (!is.null(D1e)) D1e$design[D1e$design %in% D1m$design[!D1m$D1]] else character(0)
-D1 <- D1m; if (length(use_ext)) D1$D1[match(use_ext, D1$design)] <- D1e$D1[match(use_ext, D1e$design)]
-print(D1)
-FE <- M$fits[M$fits$sampler == "e30" & grepl(";", M$fits$key, fixed = TRUE) & !(des_of(M$fits) %in% use_ext), ]
-if (length(use_ext)) FE <- rbind(FE, E$fits[E$fits$sampler == "e30" & des_of(E$fits) %in% use_ext, ])
-FO <- M$fits[M$fits$sampler == "old", ]; FI <- M$fits[M$fits$sampler == "e30" & !grepl(";", M$fits$key, fixed = TRUE), ]
-# ---- D2: paired MSE ratio E30 / OLD per (design, level), geometric mean over seeds; an unevaluable E30 or OLD fit makes its cell unevaluable
+    ns <- length(unique(m6$data_seed[des_of(m6) == des_of(g[1, ])]))
+    ok <- all(g$evaluable) && all(yes(g$rhat_max <= 1.05)) && all(yes(g$essb_U >= 400) & yes(g$essb_lambda >= 400) & yes(g$essb_loglik >= 400) & yes(g$esst_theta_min >= 400)) &&
+      all(tapply(yes(g$rhat_max <= 1.01), g$level, sum) >= ns - 1L) && nrow(g) == ns * 6L
+    data.frame(design = des_of(g[1, ]), seeds = ns, D1 = isTRUE(ok)) })) }
+D1m <- d1(M$fits, M$man); print(D1m)
+fail_des <- D1m$design[!D1m$D1]; E <- NULL; use_ext <- character(0)
+if (!is.null(ext_out)) {                                                       # the extension must be exactly the pre-registered one
+  E <- read_run(ext_out, ext_man); me <- E$man
+  m6 <- M$man[is6(M$man) & des_of(M$man) %in% fail_des, ]
+  same_set <- function(a, b) identical(sort(a), sort(b))
+  valid <- all(is6(me)) && all(me$iter == 60000L & me$burn == 20000L) && same_set(unique(des_of(me)), fail_des) &&
+    same_set(paste(des_of(me), me$data_seed, me$chain, me$levels), paste(des_of(m6), m6$data_seed, m6$chain, m6$levels))
+  if (!valid) stop("extension manifest is not the pre-registered extension (failing designs x same seeds x same chains, E30 six-level, 60k/20k)")
+  D1e <- d1(E$fits, me); use_ext <- fail_des; D1m$D1[match(D1e$design, D1m$design)] <- D1e$D1; cat("after the extension:\n"); print(D1m)
+}
+D1all <- nrow(D1m) == 6L && all(D1m$D1)
+# ---- D0 (R5): every expected E30 six-level chain (main; the extension too when it is used): ok, z guard 0, both minimum gaps finite and >= 0
+ch0 <- rbind(M$chains[is6(M$chains), ], if (!is.null(E)) E$chains[is6(E$chains), ])
+d0_ok <- ch0$status == "ok" & yes(ch0$min_gap_draws >= 0) & yes(ch0$min_gap_sweeps >= 0) & yes(ch0$n_z_guard == 0)
+D0 <- nrow(ch0) > 0 && all(d0_ok)
+cat(sprintf("D0 (R5): %s | E30 joint chains %d, failing %d | line-rounding events %s | warm-up share of time %.2f\n", if (D0) "PASS" else "FAIL", nrow(ch0),
+            sum(!d0_ok), sum(ch0$n_line_round, na.rm = TRUE), median(ch0$seconds_warm / ch0$seconds, na.rm = TRUE)))
+FE <- rbind(M$fits[is6(M$fits) & !(des_of(M$fits) %in% use_ext), ], if (length(use_ext)) E$fits[is6(E$fits) & des_of(E$fits) %in% use_ext, ])
+FO <- M$fits[M$fits$sampler == "old", ]; FI <- M$fits[M$fits$sampler == "e30" & !grepl(";", M$fits$levels, fixed = TRUE), ]
+# ---- D2: expected grid = every (design, seed, level) of the E30 six-level manifest; paired with OLD by data seed; a pair is evaluable only if
+#      both fits are; a cell (design, level) is evaluable only if all its manifest seeds are; PASS needs 36 evaluable cells and the thresholds.
+kc <- c("baseline", "noise", "data_seed", "tau")
+G <- unique(FE[, kc]); G <- merge(G, FE[, c(kc, "mse", "coverage", "evaluable")], by = kc, all.x = TRUE)
+G <- merge(G, setNames(FO[, c(kc, "mse", "evaluable")], c(kc, "mse_old", "evaluable_old")), by = kc, all.x = TRUE)
+G$pair_ok <- yes(G$evaluable) & yes(G$evaluable_old) & is.finite(G$mse) & is.finite(G$mse_old)
 cellkey <- function(f) paste(f$baseline, f$noise, sprintf("%.2f", f$tau))
-pr <- merge(FE[, c("baseline", "noise", "data_seed", "tau", "mse", "coverage", "evaluable")], FO[, c("baseline", "noise", "data_seed", "tau", "mse", "evaluable")],
-            by = c("baseline", "noise", "data_seed", "tau"), suffixes = c("_e30", "_old"))
-D2c <- do.call(rbind, lapply(split(pr, cellkey(pr)), function(g) data.frame(cell = cellkey(g[1, ]), seeds = nrow(g),
-  r = exp(mean(log(g$mse_e30 / g$mse_old))), coverage_e30 = mean(g$coverage), evaluable = all(g$evaluable_e30 & g$evaluable_old) && nrow(g) == 5L)))
+D2c <- do.call(rbind, lapply(split(G, cellkey(G)), function(g) { ok <- all(g$pair_ok) && nrow(g) == 5L
+  data.frame(cell = cellkey(g[1, ]), seeds = nrow(g), evaluable = ok, r = if (ok) exp(mean(log(g$mse / g$mse_old))) else NA_real_,
+             coverage_e30 = if (ok) mean(g$coverage) else NA_real_) }))
 D2 <- nrow(D2c) == 36L && all(D2c$evaluable) && all(D2c$r <= 1.25) && exp(mean(log(D2c$r))) <= 1.05 && all(D2c$coverage_e30 >= 0.80)
 write.csv(D2c, file.path(out, sprintf("%s_D2_cells.csv", pref)), row.names = FALSE)
-cat(sprintf("D2: %s | cells %d, max r %.3f, geometric mean r %.3f, min coverage %.3f, unevaluable cells %d\n", if (isTRUE(D2)) "PASS" else "FAIL", nrow(D2c),
-            max(D2c$r), exp(mean(log(D2c$r))), min(D2c$coverage_e30), sum(!D2c$evaluable)))
-# ---- D3 (R6): VS Mixed 0.99: paired vs current OLD and paired vs the archived October 7 per-seed MSEs (seeds 1-5); 100-seed benchmark reported
-s3 <- pr[pr$baseline == "VS" & pr$noise == "Mixed" & abs(pr$tau - .99) < 1e-9, ]
-r_old <- exp(mean(log(s3$mse_e30 / s3$mse_old)))
-r_arch <- NA_real_
-if (!is.null(arch_csv)) { A <- read.csv(arch_csv, stringsAsFactors = FALSE); A <- A[A$method == "joint" & A$baseline == "VS" & A$noise == "Mixed" & abs(A$tau - .99) < 1e-9, ]
-  m3 <- merge(s3, A[, c("seed", "MSE")], by.x = "data_seed", by.y = "seed"); if (nrow(m3) == 5L) r_arch <- exp(mean(log(m3$mse_e30 / m3$MSE))) }
-D3 <- nrow(s3) == 5L && all(s3$evaluable_e30) && r_old <= 1.25 && is.finite(r_arch) && r_arch <= 1.25
-cat(sprintf("D3 (stress cell VS Mixed 0.99): %s | paired r vs current OLD %.3f, vs archived Oct 7 seeds 1-5 %.3f | E30 5-seed mean %.4f (published 100-seed 0.1240)\n",
-            if (isTRUE(D3)) "no degradation" else "DEGRADATION or unevaluable: to HQ", r_old, r_arch, mean(s3$mse_e30)))
-# ---- D4 (reported): cells where the E30 joint mean MSE < IND mean MSE (over the 5 seeds)
-if (nrow(FI)) { FI$ok4 <- FI$evaluable & !is.na(FI$rhat_max) & FI$rhat_max <= 1.05             # an IND cell counts only if all its fits pass
-  mi <- aggregate(mse ~ baseline + noise + tau, FI, mean); mi$ok4 <- aggregate(ok4 ~ baseline + noise + tau, FI, all)$ok4
-  me <- aggregate(mse ~ baseline + noise + tau, FE, mean); m4 <- merge(me, mi, by = c("baseline", "noise", "tau"), suffixes = c("_joint", "_ind"))
-  ev <- m4[m4$ok4, ]
-  cat(sprintf("D4 (reported): joint < individual in %d of %d evaluable cells (%d IND cells unevaluable)%s\n", sum(ev$mse_joint < ev$mse_ind), nrow(ev),
-              nrow(m4) - nrow(ev), if (sum(ev$mse_joint < ev$mse_ind) < 30) " -> flag to HQ / Writing" else "")) }
-rec <- if (!D0) "NO HORSE (D0 failed: type 2 to ED and HQ)" else if (all(D1$D1) && isTRUE(D2) && isTRUE(D3)) "E30-P2 is the joint running horse" else
+cat(sprintf("D2: %s | cells %d (evaluable %d), max r %.3f, geometric mean r %.3f, min coverage %.3f\n", if (isTRUE(D2)) "PASS" else "FAIL", nrow(D2c),
+            sum(D2c$evaluable), suppressWarnings(max(D2c$r, na.rm = TRUE)), exp(mean(log(D2c$r), na.rm = TRUE)), suppressWarnings(min(D2c$coverage_e30, na.rm = TRUE))))
+# ---- D3 (R6): VS Mixed 0.99, seeds 1-5: E30 and OLD evaluable at all five; the archive has exactly one row for each of the five seeds
+s3 <- G[G$baseline == "VS" & G$noise == "Mixed" & abs(G$tau - .99) < 1e-9, ]; ok3 <- nrow(s3) == 5L && all(s3$pair_ok) && identical(sort(s3$data_seed), 1:5)
+r_old <- if (ok3) exp(mean(log(s3$mse / s3$mse_old))) else NA_real_; r_arch <- NA_real_
+if (ok3 && !is.null(arch_csv)) { A <- read.csv(arch_csv, stringsAsFactors = FALSE)
+  A <- A[A$method == "joint" & A$baseline == "VS" & A$noise == "Mixed" & abs(A$tau - .99) < 1e-9 & A$seed %in% 1:5, ]
+  if (nrow(A) == 5L && identical(sort(A$seed), 1:5)) { m3 <- merge(s3, A[, c("seed", "MSE")], by.x = "data_seed", by.y = "seed"); r_arch <- exp(mean(log(m3$mse / m3$MSE))) } }
+D3 <- ok3 && yes(r_old <= 1.25) && yes(r_arch <= 1.25)
+cat(sprintf("D3 (stress cell VS Mixed 0.99): %s | paired r vs current OLD %.3f, vs archived Oct 7 seeds 1-5 %.3f | E30 5-seed mean %.4f (published 100-seed 0.1240, se 0.0041)\n",
+            if (isTRUE(D3)) "no degradation" else "DEGRADATION or unevaluable: to HQ, recommendation held", r_old, r_arch, if (nrow(s3)) mean(s3$mse) else NA_real_))
+# ---- D4 (reported): per cell, five evaluable E30 fits and five evaluable IND fits (each IND fit rhat_max <= 1.05) on the same seeds
+if (nrow(FI)) { FI$ok4 <- FI$evaluable & yes(FI$rhat_max <= 1.05)
+  c4 <- do.call(rbind, lapply(split(G, cellkey(G)), function(g) { gi <- FI[cellkey(FI) == cellkey(g[1, ]), ]
+    ok <- nrow(g) == 5L && all(yes(g$evaluable)) && nrow(gi) == 5L && all(gi$ok4) && identical(sort(gi$data_seed), sort(g$data_seed))
+    data.frame(cell = cellkey(g[1, ]), evaluable = ok, win = ok && mean(g$mse) < mean(gi$mse)) }))
+  cat(sprintf("D4 (reported): joint < individual in %d of %d cells (%d unevaluable)%s\n", sum(c4$win), nrow(c4), sum(!c4$evaluable),
+              if (sum(c4$win) < 30) " -> flag to HQ / Writing" else "")) }
+rec <- if (!D0) "NO HORSE (D0 failed: type 2 to ED and HQ)" else if (D1all && isTRUE(D2) && isTRUE(D3)) "E30-P2 is the joint running horse" else
   "HQ decides (D0 passed; failing items listed above)"
 cat("RECOMMENDATION:", rec, "\n")

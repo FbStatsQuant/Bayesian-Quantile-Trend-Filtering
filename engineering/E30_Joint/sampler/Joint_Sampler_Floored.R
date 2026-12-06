@@ -225,7 +225,7 @@ gibbs_joint_floored <- function(y, tau_list, order = 2L, a0, b0, a_sigma = 0.1, 
   chk_floor <- function(lam, it, j, what) {
     if (hard_floor && lam < ell) { if (check_floor) stop(sprintf("floor violated after %s at sweep %d, level %d: lambda %.6g < ell %.6g", what, it, j, lam, ell))
                                    n_below_floor <<- n_below_floor + 1L } }
-  t0 <- proc.time()[["elapsed"]]
+  t0 <- proc.time()[["elapsed"]]; t_warm <- NA_real_                       # t_warm: elapsed seconds at the end of the warm-up (phase timing only)
   for (it in seq_len(gibbs_iter)) {
     for (j in seq_len(J)) {
       lower <- if (j > 1L) theta[, j - 1L] else ninf                          # this sweep
@@ -292,6 +292,7 @@ gibbs_joint_floored <- function(y, tau_list, order = 2L, a0, b0, a_sigma = 0.1, 
       lambda_s[it, j] <- lam; sigma_s[it, j] <- sg; delta_s[it, j] <- dl; acc_s[it, j] <- st$accept; SD_s[it, j] <- SD; b_s[it, j] <- b[j]
       out_s[it, j] <- st$outside; ipm_s[it, j] <- st$ipm; asis_s[it, j] <- moved
     }
+    if (it == warm) t_warm <- proc.time()[["elapsed"]] - t0
     if (J > 1L) gap_s[it] <- min(theta[, -1L, drop = FALSE] - theta[, -J, drop = FALSE])
     if (it > gibbs_burn && (it - gibbs_burn - 1L) %% keep_every == 0L) { kept <- kept + 1L; theta_s[kept, , ] <- theta; if (keep_z) z_s[kept, , ] <- z }
     if (line_c > 0 && it == gibbs_burn) {                                      # E24 line rule, once per level, frozen (H:817-822)
@@ -314,7 +315,7 @@ gibbs_joint_floored <- function(y, tau_list, order = 2L, a0, b0, a_sigma = 0.1, 
        hyper = hyper, ell = ell, prior_rate = b, floor_kappa = if (flr) floor_kappa else NA_real_, asis_q_grid = if (asis) q_grid else NULL,
        n_line_single = n_line_single, n_line_round = n_line_round, n_z_outside_harness_clamp = n_z_out, n_z_guard = n_z_guard,
        n_cross_hooked = n_cross, n_below_floor_hooked = n_below_floor, test_hook = test_hook, z_mode = z_mode, metric_sqrt = isTRUE(metric_sqrt),
-       final = list(theta = theta, z = z, sigma = sigma, lambda = lambda, b = b, delta = delta), seconds = proc.time()[["elapsed"]] - t0,
+       final = list(theta = theta, z = z, sigma = sigma, lambda = lambda, b = b, delta = delta), seconds = proc.time()[["elapsed"]] - t0, seconds_warm = t_warm,
        warm_fallback = warm_fb, warm_ipm_unconverged = warm_ipm_bad, sigma_guard = guard_s, sigma0 = sigma0, lambda_hold_until = hold,
        n_ipm_fallback = colSums(warm_fb), n_sigma_guard = colSums(guard_s), keep_every = keep_every)
 }

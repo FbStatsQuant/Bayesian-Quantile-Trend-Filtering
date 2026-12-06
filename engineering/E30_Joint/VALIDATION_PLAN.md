@@ -103,9 +103,36 @@ Inputs are reconciled against the manifests: a fit is evaluable only if every ex
 - `JOINT_LAMBDA_SPEC.md`, updated with the verified results;
 - a staged production manifest for the 12-12 refit: 6 designs × 100 seeds × 4 chains = 2,400 E30 tasks, about 2,200 core-h (0.91 each), in 5 files of ≤ 480 tasks.
 
-## 7. Job spec (for the ED; filled in after Sol's review)
+## 7. Job spec (for the ED; submitted only after HQ approves this plan)
 
-- **Files:** `engineering/E30_Joint/{joint_run.R, joint_read.R}`, `engineering/E_T21_Harness/harness_priors.R` (copied beside the runner), and the code snapshot built by `engineering/E30_Joint/sampler/stage_code.sh` at commit [hash].
-- **sha256:** listed by `stage_code.sh`.
-- **Manifests:** `engineering/E30_Joint/manifests/val_A.csv` (240) and `val_B.csv` (360), built by `engineering/E30_Joint/make_val_manifests.R`.
-- **Output:** `runs/E30-val-<date>/out/`. One `.rds` per task; the reader writes `joint_fits.csv` and `joint_cells.csv`.
+- **Run folder:** `runs/E30-val-<date>/`. It holds:
+  - `code/`, built by `bash engineering/E30_Joint/sampler/stage_code.sh <repo> runs/E30-val-<date>/code`;
+  - `joint_run.R`, `joint_read.R` and `harness_priors.R`, copied beside each other;
+  - the manifests;
+  - `out/`, plus `out_ext/` for the D1 extension only.
+- **sha256 (prefixes)** at commit f1af9b5 or later. `stage_code.sh` prints the full values; check them before submission.
+
+  | File | sha256 prefix |
+  |---|---|
+  | `Individual_Sampler_PMALA_Augmented_h.R` | 0f6cc26d |
+  | H01 `prox_admm_metric.cpp` | ce4cf22c |
+  | `prox_box_metric.cpp` | e42e541e |
+  | `Joint_Sampler_PMALA_Augmented.R` (OLD) | 339a1660 |
+  | `Joint_Sampler_Floored.R` | 8dcdccc2 |
+  | `prox_box_sqrt.cpp` | 5fa071fa |
+  | generator source | 300d2b66 |
+  | `joint_run.R` | df0c007f |
+  | `harness_priors.R` | 9bee99e3 |
+  | `val_A.csv` | a5600423 |
+  | `val_B.csv` | 297af2aa |
+
+- **Batch A:** `Rscript --vanilla joint_run.R code manifests/val_A.csv out $SLURM_ARRAY_TASK_ID`.
+  - 240 tasks, 1 core each, about 490 core-h.
+  - Wall time: E30 rows 2 h, OLD rows 5 h. If the Slurm file takes one wall time per array, use 5 h for all 240 tasks.
+  - 4 GB per task.
+- **Batch B:** `val_B.csv`, 360 tasks, about 86 core-h, 1 h wall, 2 GB per task.
+- **Reserve:** the D1 extension, built only if D1 fails: E30 at 60k/20k for the failing designs; ≤ 120 tasks, ≤ 220 core-h, 4 h, 4 GB, written to `out_ext/`.
+- **Read:**
+  ```
+  Rscript --vanilla joint_read.R out manifests/val_A.csv,manifests/val_B.csv val [out_ext manifests/val_ext.csv | - -]     <repo>/experiments/extreme_quantiles/tables_4lev_20261023/inputs/joint6_oct7_per_task_metrics.csv
+  ```
