@@ -41,3 +41,6 @@
   - **Astra:** X1–X11 all RESOLVED; ready for sign-off. Five minor fix-introduced claims: A1 (= F3), A2 (endpoints for t < 0), A3 (score-moment account), A4 (= F4), A5 (ordering mass of a replacement prior).
   - **Neon:** all RESOLVED; ready. N1 (= F3), N2 (= F4), N3 (endpoints; cited lines).
   - **Fable (CW) FAILED on its usage limit** (resets 11:20 CT). Per P3, Theory waits for the reset and does not switch provider. The CW Fable review is re-sent after the reset; the judge follows.
+- **R2 council complete.** The CW Fable re-run gives: all RESOLVED and ready. Its claims are F5 (= F3/A1/N1) and F6 (= F4/A4/N2), both minor, with replacement sentences.
+  - **Blindness note (head's error).** My commit subject 95f1589 summarised the other reviews' verdict ("all resolved, minor fix-introduced items"), and the CW Fable saw it in git log. It says it read nothing further.
+  - **Next:** the judge.
