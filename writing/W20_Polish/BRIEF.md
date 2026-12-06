@@ -72,3 +72,7 @@
 5. Deliver.
 
 POLISH_LOG must have a separate list of the renames in those two files, for TD's line mapping.
+
+## Cold end-to-end read: standing preference (Felipe via HQ)
+- Remove "only asymptotic / $n_0$ may be very large" caveats everywhere: abstract, intro, discussion, methodology and the appendices. TD removes them from `theory.tex`. Keep a caveat only where a correct statement needs it.
+- Still required: stating the theorems' assumptions and the shared-penalty limitation.

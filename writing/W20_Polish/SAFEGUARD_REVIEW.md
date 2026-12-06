@@ -134,3 +134,36 @@ None of these is a change of mathematical content. They are for HQ or Engineerin
 4. **C.5, the removed sentence** ("From a start that is rough in $D\theta$ ... the acceptance probability of a proposal negligible"). A heuristic claim left the paper under the HQ ruling. No step of the warm-up changed.
 5. **R2 leaves $M_{(l)}$ beside $M^{(l)}$** in the proof of Theorem 2, with $M_{(l)}=\max\{\sigma_{0l},\sigma_{0l}^2\}M^{(l)}$. The pair existed before as $M_l$ and $M^{(l)}$, and the proof says which is which. The polish log flags it too.
 6. **Scope.** I checked the nine files named in the task. `simulations.tex`, `scalability.tex`, `numerical.tex`, `data_application.tex` and `references.bib` were also polished and were not part of this review, apart from a search that found none of the renamed symbols in them.
+
+---
+
+## Follow-up: θ^prop rename
+
+**Checked:** `git diff 3938db3 -- paper/sections/` (uncommitted), 2026-12-06. Only `methodology.tex` and `appendix_pmala.tex` differ from `3938db3`; `theory.tex` and `appendix_theory.tex` are untouched. I edited nothing and committed nothing.
+
+### Verdict: the rename is pure. No fix, no revert.
+
+| Check | Result |
+|---|---|
+| Every former proposal $\star$ is renamed | **Yes.** `3938db3` has 16 `\star` in `paper/sections`: 15 in `methodology.tex` and 1 in `appendix_pmala.tex`. All 16 were on $\theta^\star$ or $\theta_j^\star$. Now: 8 $\theta^{\mathrm{prop}}$ and 7 $\theta_j^{\mathrm{prop}}$ in `methodology.tex`, 1 $\theta^{\mathrm{prop}}$ in `appendix_pmala.tex` (C.2). |
+| Nothing else changed | **Yes.** Reversing the rename in `methodology.tex` reproduces `3938db3` byte for byte. In `appendix_pmala.tex` the only residual is the two C.8 wording fixes below. |
+| No truth $\theta^{*}$ touched | **Yes.** Neither file contains a $\theta^{*}$, `\thetas`, `^*` or `\ast`, before or after, and no other file changed. |
+| No `\star` left | **Yes.** None in `paper/sections/` or `paper/main.tex`. |
+| No collision | **Yes.** Before the rename, `\mathrm{prop}` occurred only on $\lambda^{\mathrm{prop}}$ (three times, C.1), the proposal of the rejection sampler. $\theta^{\mathrm{prop}}$ has another base letter and the same meaning of the superscript. It is distinct from $\theta^{(0)}$, $\theta^{0}$, $\theta^{\mathrm{rm}}$, $\tilde\theta$, $\underline\theta$ and $\bar\theta$. |
+
+The sites are `eq:pmala_proposal`, `eq:pmala_accept`, the Euler step before them, `eq:joint_proposal`, `eq:joint_accept`, Algorithm 1 (two lines), Algorithm 2 (three lines, with the restored step "compute $T_j(\theta_j^{\mathrm{prop}})$" kept), and the sentence on the reverse map in C.2. Each formula is the same expression with the new name.
+
+**Build:** `paper/main.log` (13:57) is newer than both edited files: 77 pages, 0 errors, 0 warnings, 0 undefined references, 0 overfull or underfull boxes, 0 BibTeX warnings. I did not rebuild.
+
+### The two C.8 wording fixes (not part of the rename)
+
+Checked against `engineering/PAPER_FACTS_W20.md` as of commit `09a1730`: the Test 11 and Test 10 rows of §4, and §5.
+
+- **(b):** the probability $0.55$ now qualifies only the truncated draw and the interweaving step, which is test 11(b) (0.547, $n=4$). The sampler run is stated separately, "also at $n = 4$", with no probability; PAPER_FACTS §5 gives 0.50 for it, and the paper does not say otherwise. "$z$-scores at most $2.09$" covers both parts (2.09 and 1.93), and "20 or more" covers the wrong variants (109, 152, 20.25). **States no more than PAPER_FACTS.**
+- **(c):** "The square-root factor reproduced the metric, $LL^\top = M$" is the identity of test 10(a). The matrix of that test, $\mathrm{diag}(a) + 50\,D^\top D$, has the form of the metric `eq:metric`. **States no more than PAPER_FACTS.**
+
+One remark on the rest of (c), which these fixes did not change and which I had already verified in the first review. Two of its facts come from the job log `engineering/E_T21_Proto/H01/RESULT.md` and not from the Test 10 row itself:
+- "$z$-scores at most $2.78$" as a maximum over the chain, the line draws alone and the order of the updates. The row gives only the gate $z<4$ for these three; the log gives 2.56, 0.77 and 2.20.
+- "a chain whose metric coefficient exceeds $10^8$". The row gives $\lambda = 2\times10^4$; the coefficient $6\times10^8$ follows from `eq:metric` with $\kappa_M = 3$.
+
+Both are true. If the paper must be traceable to PAPER_FACTS alone, the Test 10 row should record them.
