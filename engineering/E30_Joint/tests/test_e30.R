@@ -398,7 +398,7 @@ if (sec == "c2") {
   pz <- function(v) { s <- sd(v); if (s == 0) 0 else abs(mean(v)) / (s / sqrt(length(v))) }
   for (variant in c("correct", "WRONG stale z")) {
     mz <- 0
-    for (j in 1:2) { set.seed(6000 + j + 10 * (variant != "correct")); other <- TH[[3 - j]]; Dm <- matrix(NA_real_, N, 4L * nT + 2L)
+    for (j in 1:2) { set.seed(6000 + j + 10 * (variant != "correct")); other <- TH[[3 - j]]; Dm <- matrix(NA_real_, N, 3L * nT + 2L)
       for (s in seq_len(N)) { th <- TH[[j]][s, ]; z <- ZZ[[j]][s, ]; lam <- LAM[[j]][s]
         lower <- if (j == 1) rep(-Inf, nT) else other[s, ]; upper <- if (j == 1) other[s, ] else rep(Inf, nT)
         if (variant == "correct") { th1 <- line_sweep_box_c(th, yT, taus[j], sf, lam, kT, LBc$U, LBc$W, lower, upper)$theta; z1 <- as.numeric(draw_z_e30(yT - th1, taus[j], sf))

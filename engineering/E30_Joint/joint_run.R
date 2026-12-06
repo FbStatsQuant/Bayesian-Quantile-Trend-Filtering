@@ -80,7 +80,7 @@ if (inherits(fit, "error")) { res$error <- conditionMessage(fit)
     acc_post = fit$acc_post, outside_post = fit$outside_post, ipm_post = fit$ipm_post, asis_moved_post = fit$asis_moved_post, delta_final = fit$delta_final,
     line_q = fit$line_q %||% NA, line_lambda_tilde = fit$line_lambda_tilde %||% NA, n_line_round = fit$n_line_round %||% NA, n_line_single = fit$n_line_single %||% NA,
     n_z_guard = fit$n_z_guard %||% NA, n_z_outside_harness_clamp = fit$n_z_outside_harness_clamp %||% NA, n_sigma_guard = fit$n_sigma_guard,
-    seconds_warm = fit$seconds_warm %||% NA_real_, share_below_1.01ell = colMeans(fit$lambda[post, , drop = FALSE] < 1.01 * ell), nonfinite = !all(is.finite(c(est, fit$lambda[post, ], fit$sigma[post, ])))))
+    seconds_warm = fit$seconds_warm %||% NA_real_, seconds_burn = fit$seconds_burn %||% NA_real_, share_below_1.01ell = colMeans(fit$lambda[post, , drop = FALSE] < 1.01 * ell), nonfinite = !all(is.finite(c(est, lo, hi, qgrid, fit$lambda[post, ], fit$sigma[post, ], fit$SD[post, ], ll, truth)))))
 }
 saveRDS(res, paste0(f_out, ".tmp")); file.rename(paste0(f_out, ".tmp"), f_out)
 cat(sprintf("%s | %s/%s %s %s n%d seed %d ch %d | %.0f s | %s\n", task$task, task$sampler, task$arm, task$baseline, task$noise, n, task$data_seed, task$chain, secs,

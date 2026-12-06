@@ -39,9 +39,10 @@ fitkey <- function(t) paste(t$sampler, t$arm, t$baseline, t$noise, t$levels, t$d
 
 METRICS <- c("mse", "mad", "coverage", "mciw", "rhat_max", "essb_U", "essb_lambda", "essb_loglik", "esst_theta_min", "essb_theta_med",
              "essb_theta_per_s", "lambda_med", "acc_post", "outside_post", "cross_est_next", "seconds_total")
-finite_all <- function(r) all(is.finite(r$est)) && all(is.finite(r$qgrid)) && all(is.finite(r$lambda_post)) && all(is.finite(r$sigma_post)) &&
-  all(is.finite(r$U_post)) && all(is.finite(r$loglik_post)) && all(is.finite(r$theta_trace)) &&
-  (length(r$taus) < 2L || (is.finite(r$min_gap_draws) && is.finite(r$min_gap_sweeps)))
+finite_all <- function(r) all(is.finite(r$est)) && all(is.finite(r$qgrid)) && all(is.finite(r$qgrid_probs)) && all(is.finite(r$truth)) &&
+  all(is.finite(r$lambda_post)) && all(is.finite(r$sigma_post)) && all(is.finite(r$U_post)) && all(is.finite(r$loglik_post)) && all(is.finite(r$theta_trace)) &&
+  (length(r$taus) < 2L || (is.finite(r$min_gap_draws) &&                         # every sampler: gap over the stored draws
+                           (r$task$sampler != "e30" || is.finite(r$min_gap_sweeps))))  # per-sweep gap: E30 only (OLD does not record it)
 read_run <- function(out, mans) {
   man <- do.call(rbind, lapply(mans, rd)); if (anyDuplicated(man$task)) stop("manifest: duplicated task names")
   man$key <- vapply(seq_len(nrow(man)), function(i) fitkey(man[i, ]), "")
@@ -61,6 +62,7 @@ read_run <- function(out, mans) {
         min_gap_draws = if (ok) r$min_gap_draws else NA_real_, min_gap_sweeps = if (ok) r$min_gap_sweeps else NA_real_,
         n_z_guard = if (ok) sum(r$n_z_guard) else NA_real_, n_line_round = if (ok) sum(r$n_line_round) else NA_real_,
         seconds = if (!is.null(r)) r$seconds else NA_real_, seconds_warm = if (!is.null(r) && !is.null(r$seconds_warm)) r$seconds_warm else NA_real_,
+        seconds_burn = if (!is.null(r) && !is.null(r$seconds_burn)) r$seconds_burn else NA_real_,
         stringsAsFactors = FALSE)
     }
     ev <- length(rr) == nrow(mk)
@@ -97,7 +99,7 @@ yes <- function(v) !is.na(v) & v                                               #
 d1 <- function(F, man) { f <- F[is6(F), ]; m6 <- man[is6(man), ]
   do.call(rbind, lapply(split(f, des_of(f)), function(g) {
     ns <- length(unique(m6$data_seed[des_of(m6) == des_of(g[1, ])]))
-    ok <- all(g$evaluable) && all(yes(g$rhat_max <= 1.05)) && all(yes(g$essb_U >= 400) & yes(g$essb_lambda >= 400) & yes(g$essb_loglik >= 400) & yes(g$esst_theta_min >= 400)) &&
+    ok <- ns == 5L && all(g$evaluable) && all(yes(g$rhat_max <= 1.05)) && all(yes(g$essb_U >= 400) & yes(g$essb_lambda >= 400) & yes(g$essb_loglik >= 400) & yes(g$esst_theta_min >= 400)) &&
       all(tapply(yes(g$rhat_max <= 1.01), g$level, sum) >= ns - 1L) && nrow(g) == ns * 6L
     data.frame(design = des_of(g[1, ]), seeds = ns, D1 = isTRUE(ok)) })) }
 D1m <- d1(M$fits, M$man); print(D1m)
@@ -106,7 +108,9 @@ if (!is.null(ext_out)) {                                                       #
   E <- read_run(ext_out, ext_man); me <- E$man
   m6 <- M$man[is6(M$man) & des_of(M$man) %in% fail_des, ]
   same_set <- function(a, b) identical(sort(a), sort(b))
+  cfg <- function(d) paste(d$arm, d$n, d$thin, d$sampler)                    # the main run's arm, n, thinning and sampler, unchanged
   valid <- all(is6(me)) && all(me$iter == 60000L & me$burn == 20000L) && same_set(unique(des_of(me)), fail_des) &&
+    length(unique(c(cfg(me), cfg(m6)))) == 1L &&
     same_set(paste(des_of(me), me$data_seed, me$chain, me$levels), paste(des_of(m6), m6$data_seed, m6$chain, m6$levels))
   if (!valid) stop("extension manifest is not the pre-registered extension (failing designs x same seeds x same chains, E30 six-level, 60k/20k)")
   D1e <- d1(E$fits, me); use_ext <- fail_des; D1m$D1[match(D1e$design, D1m$design)] <- D1e$D1; cat("after the extension:\n"); print(D1m)
@@ -116,8 +120,10 @@ D1all <- nrow(D1m) == 6L && all(D1m$D1)
 ch0 <- rbind(M$chains[is6(M$chains), ], if (!is.null(E)) E$chains[is6(E$chains), ])
 d0_ok <- ch0$status == "ok" & yes(ch0$min_gap_draws >= 0) & yes(ch0$min_gap_sweeps >= 0) & yes(ch0$n_z_guard == 0)
 D0 <- nrow(ch0) > 0 && all(d0_ok)
+if (sum(ch0$n_line_round, na.rm = TRUE) > 0) cat("TYPE-2 FLAG: line-rounding rejections in E30 chains (", sum(ch0$n_line_round, na.rm = TRUE), "): report to the ED
+")
 cat(sprintf("D0 (R5): %s | E30 joint chains %d, failing %d | line-rounding events %s | warm-up share of time %.2f\n", if (D0) "PASS" else "FAIL", nrow(ch0),
-            sum(!d0_ok), sum(ch0$n_line_round, na.rm = TRUE), median(ch0$seconds_warm / ch0$seconds, na.rm = TRUE)))
+            sum(!d0_ok), sum(ch0$n_line_round, na.rm = TRUE), median(ch0$seconds_warm / ch0$seconds, na.rm = TRUE), median(ch0$seconds_burn / ch0$seconds, na.rm = TRUE)))
 FE <- rbind(M$fits[is6(M$fits) & !(des_of(M$fits) %in% use_ext), ], if (length(use_ext)) E$fits[is6(E$fits) & des_of(E$fits) %in% use_ext, ])
 FO <- M$fits[M$fits$sampler == "old", ]; FI <- M$fits[M$fits$sampler == "e30" & !grepl(";", M$fits$levels, fixed = TRUE), ]
 # ---- D2: expected grid = every (design, seed, level) of the E30 six-level manifest; paired with OLD by data seed; a pair is evaluable only if
