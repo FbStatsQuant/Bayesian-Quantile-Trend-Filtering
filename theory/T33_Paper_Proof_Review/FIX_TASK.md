@@ -5,7 +5,7 @@ This task supersedes `FIX_TASK_T2.md`.
 You are the T33 fixer: a fresh Fable 5.2 on Claude Personal, at effort high. You edit the paper, and you make **only** the edits listed below. Felipe's order, passed on by HQ, covers these edits to the paper.
 
 ## Base
-- Writing has frozen `paper/sections/theory.tex` and `paper/sections/appendix_theory.tex` for you at the W20 commit **`<W20>`**; the Theory head fills it in when it spawns you. Work on that version in the working tree.
+- Writing has frozen `paper/sections/theory.tex` and `paper/sections/appendix_theory.tex` for you at the W20 commit **`3938db3`**; the Theory head fills it in when it spawns you. Work on that version in the working tree.
 - Every line number below is at `cd4a9e9`. W20 moves `theory.tex` l.150 and later down by one line, and renames $M_j$, $C_j$, $c_j$ to $M_{(j)}$, $C_{(j)}$, $c_{(j)}$. Its other renames are listed in `writing/W20_Polish/POLISH_LOG.md` §3.
 - **Find each edit by its text, not by its line number.** Use the W20 notation.
 - If the text a fix targets is not in W20 as quoted, apply the fix's intent with the least change. Record that in `fix.md`.
@@ -58,7 +58,7 @@ In A.1's convention paragraph (about l.60), add one sentence saying that in A.12
 ## Build and record
 - **Build:** compile `paper/main.tex` the way `paper/compile.bat` does. Undefined references are not allowed, and the build must add no new warnings.
 - **Record:** write `theory/T33_Paper_Proof_Review/fix.md`, with:
-  - each FIX: its old text, its new text, and its line at `<W20>`;
+  - each FIX: its old text, its new text, and its line at `3938db3`;
   - the page count before and after;
   - the build result.
 
