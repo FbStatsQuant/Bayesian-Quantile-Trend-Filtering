@@ -58,3 +58,4 @@
   - **D3:** per-level window constants; these are common under the same prior.
   - **D4:** statement extras — the max loss, C depending on J, and n0 depending on the minimum spacing.
   - **Proposed close-out item:** a raw-coordinates corollary. Awaiting HQ OK and Felipe's choice between per-level σ0j and a common σ0.
+- **Paper statement (Felipe via HQ):** the special case only, i.e. the paper's G_n at every level, independent, common window constants, no extras. **Close-out item H2:** a raw-coordinates corollary with proof. Common σ0 gives κ_T=σ0κ and κ'_T=σ0κ'; per-level σ0j gives κ_T=κ·min σ0j and κ'_j=σ0j κ'. The checker verifies it, and the sign-off message confirms coverage plus the prior-match line.
