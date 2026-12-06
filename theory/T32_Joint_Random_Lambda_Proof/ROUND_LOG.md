@@ -7,3 +7,4 @@
   - Astra on codex: `thread:delegated-task:command%3Amcp%3A337628d8-b2e2-42a6-b063-f915ae5089e9%3Adelegate-task%3A9f3f9cc2-7492-4909-8b20-afbf0ac649eb`
 - **Proposal A in.** `rounds/R1/proposal_astra.{tex,pdf}`, 4 pp, self-labelled. The proposal from the other proposer is pending.
 - **Proposal F in.** `rounds/R1/proposal_fable.{tex,pdf}`, 15 pp, self-labelled. It uses level-specific κ_j (the merge should confirm). Sol next.
+- **Sol: COMPATIBLE.** Conflicts: the scope of κ (level-specific vs common), the Lemma cond label, and the onset dependence. Merge sent to the CT Fable: `rounds/R1/MERGE_TASK.md`.
