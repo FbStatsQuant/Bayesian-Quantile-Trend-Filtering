@@ -107,3 +107,46 @@ All of these passed. The gates are written into the test code: correct runs must
   - the spline-cycle ASIS with the line rule, without a hard floor (FS-03, 15B);
   - the truncated draw itself (rtg check).
 - E30's J = 1 tests, run through the box kernels with infinite bounds, will cover the combination for P2. The paper should either cite those or state that the components are tested separately.
+
+## 5. Confirmations for Appendix C.8 (HQ, 12-06)
+
+### C.8(b): the "0.55" belongs to test 11(b) only, and it describes the fixture; it is not a gate
+
+C.8(b) groups two parts of test 11. Only the first has the 0.55.
+
+**Test 11(b): a hand-written chain, not the sampler.**
+- It runs `pmala_step` + `rtgamma_lower` + `asis_step` (null space, q = k + 1) at fixed z and σ.
+- Setting: P1, n = 4, k = 0, ℓ = 3 (H:1413–1414, 1433–1441).
+- The 0.547 comes from the **reference** computation: the probability that the untruncated conditional falls below ℓ, under the IS weights (H:1426–1427):
+  > `w0 <- …; p_bind <- sum(w0 * pgamma(ell, sh, b0_ + SDg))`
+  > `cat(sprintf("   (b) reference: E lambda %.4f (IS se %.4f) | the floor binds: untruncated P(lambda < ell) = %.3f\n", …))`
+- It is printed and **not tested**. The gates are only (H:1448–1449):
+  > `if (!startsWith(variant, "WRONG")) stopifnot(min(L1) >= ell, max(zm, zsd, zl) < 4)`
+  > `else stopifnot(max(zm, zsd, zl) > 8 || min(L1) < ell)`
+- Logged in job 3077561: "(b) reference: E lambda 5.1635 (IS se 0.0057) | the floor binds: untruncated P(lambda < ell) = 0.547".
+
+**Test 11(c): the sampler-run test (`gibbs_pmala_aug(hyper = "p2")`, square-root metric, line_q = 3, δ frozen, σ learned).**
+- It uses a **different** floor: ℓ is set at the untruncated posterior median of λ, so the untruncated probability below ℓ is **0.500** (H:1454, 1462–1463).
+- Logged: "(c) floor at the untruncated posterior median of lambda: ell = 6.5603 (kappa 3.2802) | untruncated P(lambda < ell) = 0.500".
+- Its gates (H:1484) are min λ ≥ ℓ and max z < 4 for the correct run, and z > 8 or a draw below ℓ for WRONG. Results: correct max z 1.93; WRONG unfloored ASIS z 20.25.
+
+**Suggested C.8(b) wording:** "with a lower bound that the untruncated conditional violates with probability 0.55 (truncated draw and interweaving step) or 0.50 (the sampler)".
+
+### C.8(c): the square-root factor is checked both ways
+
+Test 10 (H:1225–1241; passed in job 3051868):
+- **(a) Both an identity and an independent reference.** n = 200, P = diag(a) + 50 DᵀD, moderate conditioning:
+  > `e1 <- max(abs(L %*% t(L) - P)) / max(abs(P)); e2 <- max(abs(L - t(chol(P)))) / max(abs(L))` … `stopifnot(e1 < 1e-13, e2 < 1e-10)` (H:1227–1228)
+  - The **identity** LLᵀ = P gave 4.1e-16.
+  - The comparison with R's own Cholesky factor `chol(P)`, an **independent implementation**, gave 1.2e-15.
+- **(b) Extreme conditioning, where no independent factor is accurate.** c up to 1.5e16: an identity on the null space of D, uᵀLLᵀu = uᵀAu for the polynomial basis, against the directly computed QᵀAQ (H:1230–1233). Relative error ≤ 1.1e-10 against a gate of 1e-6.
+- **(c) The square-root move against the earlier (assembled-Cholesky) kernel,** where both are accurate (H:1235–1241): the map T, the proposal and the Hastings norms, relative difference ≤ 5e-9 against a gate of 1e-6.
+
+### Design record for the 200-sweep proximal-point warm-up: none that states that rationale
+
+- **The warm-up predates the repo.** It is in the first import, ab213dc (2026-11-22). The method note only states it: `method/individual/pmala_exact_methods_note.md:24`, "200 warm sweeps use the deterministic conditional-MAP step in place of the MH move". The code comments describe it without giving a reason (H:131–132; `method/individual/Individual_Sampler_PMALA_Augmented.R:107–108`).
+- **The paper's mechanism is not documented anywhere in the repo.** That is the sentence "from a rough start an exact chain barely moves … the reverse term … can make the acceptance probability negligible" (A:95).
+- **Closest evidence: E-13a, on the joint sampler's old start (θ = y, σ = z = 1).**
+  - Without the warm start (diagnostic W1), levels 1–3 "stay almost unsmoothed: λ ≈ 1–9 … MSE 0.37 / 0.09 / 0.07 vs about 0.007 … λ creeps up only slowly (level 1: 0.75 → 9 over 800 sweeps)" (`engineering/E13_Joint_b0/DIAGNOSIS.md:45–48`).
+  - The comment on `lambda_hold_extra`, "theta does not move while delta adapts down" (H:271–272), is about exact sweeps right after the warm-up, not from a rough start.
+- **Recommendation:** either cite the slow-start evidence above in neutral terms ("without the warm-up the chain left the start slowly"), or drop the mechanism sentence. As written it is unsupported.
