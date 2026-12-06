@@ -22,18 +22,90 @@
 
 \section{Proofs of the theoretical results}\label{app:proofs}
 
-This appendix proves Theorems~\ref{thm:contraction} and~\ref{thm:joint} and shows that the prior \eqref{eq:hyperpriors} satisfies their conditions. Appendix~\ref{pf:sec:outline} outlines the proof of Theorem~\ref{thm:contraction}, and Appendix~\ref{pf:sec:reduction} reduces it to the scale $\sigma_0=1$. Appendices~\ref{pf:sec:coord} to~\ref{pf:sec:shells} contain the supporting lemmas: the coordinates in which the prior of the trend is a product, the posterior as a mixture over the penalty, a spline approximation, the prior mass of small balls, the lower bound for the denominator, the localization, and the bounds on shells. Appendix~\ref{pf:sec:main} proves Theorem~\ref{thm:contraction} from these lemmas. Appendix~\ref{pf:sec:joint} proves Theorem~\ref{thm:joint} from Theorem~\ref{thm:contraction} and the localization, and Appendix~\ref{pf:sec:prior} treats the prior \eqref{eq:hyperpriors}.
+This appendix proves Theorems~\ref{thm:contraction} and~\ref{thm:joint} and shows that the prior \eqref{eq:hyperpriors} satisfies their conditions. Appendix~\ref{pf:sec:notation} collects the notation that the proofs share. Appendix~\ref{pf:sec:outline} outlines the proof of Theorem~\ref{thm:contraction}, and Appendix~\ref{pf:sec:reduction} reduces it to the scale $\sigma_0=1$. Appendices~\ref{pf:sec:coord} to~\ref{pf:sec:shells} contain the supporting lemmas: the coordinates in which the prior of the trend is a product, the posterior as a mixture over the penalty, a spline approximation, the prior mass of small balls, the lower bound for the denominator, the localization, and the bounds on shells. Appendix~\ref{pf:sec:main} proves Theorem~\ref{thm:contraction} from these lemmas. Appendix~\ref{pf:sec:joint} proves Theorem~\ref{thm:joint} from Theorem~\ref{thm:contraction} and the localization, and Appendix~\ref{pf:sec:prior} treats the prior \eqref{eq:hyperpriors}.
 
-Throughout the proofs we write $r=k+1\ge2$, so that $D=D^{(r)}$, $m=n-r$, $\ell_n=\kappa\,n^{r-1/2}$, and the rate exponent is $(2r-1)/(2r)=(2k+1)/(2k+2)$; we assume $n>r$. We write $\thetas_i$ for the $\tau$-quantile of $y_i$, $\TV^{(r)}(\theta)=n^{r-1}\|\Dr\theta\|_1$, $V^{*}=\TV^{(r)}(\thetas)$, $\Delta_n^2(v)=n^{-1}\sum_{i=1}^n\min\{|v_i|,v_i^2\}$ and $\rho_\tau(u)=u\{\tau-\ind(u<0)\}$, and $\pr$ and $\E$ for probability and expectation under the true distribution of $y$. For $\lambda>0$, the posterior of $\theta$ given the penalty $\lambda$, at $\sigma=1$, is, for Borel $B\subset\R^n$,
+\subsection{Notation and conventions}\label{pf:sec:notation}
+
+This subsection collects the notation that the proofs share. A symbol that is used in a single proof is defined in that proof, at its first use.
+
+\paragraph{Orders and rate.}
+Throughout the proofs we write $r=k+1\ge2$, so that $D=D^{(r)}$, $m=n-r$, $\ell_n=\kappa\,n^{r-1/2}$, and the rate exponent is $(2r-1)/(2r)=(2k+1)/(2k+2)$; we assume $n>r$. We write $\en^2=n^{-(2r-1)/(2r)}$ for the rate, so that $n\en^2=n^{1/(2r)}$.
+
+\paragraph{Data, probability, and integration.}
+We write $y=(y_1,\dots,y_n)$ for the data vector, which is $\by$ in the main text, and $\pr$ and $\E$ for probability and expectation under the true distribution of $y$; thus $\E$ is the $\E_{\thetas}$ of Section~\ref{sec:theory}. The same two symbols are used for the auxiliary random variables that a proof introduces, such as Rademacher signs or Gaussian variables; i.i.d.\ abbreviates independent and identically distributed. A subscript names another law: $\E_{\Ql}$ is expectation under the law $\Ql$ defined below. As in Section~\ref{subsec:model}, $\mathrm{Gamma}(a,b)$ is the Gamma distribution with shape $a$ and rate $b$; $\Gamma(\cdot)$ is the gamma function. A superscript $c$ on a set or an event denotes its complement. Posterior probabilities are stated for Borel sets. Tonelli's theorem is applied to nonnegative, jointly measurable integrands; Fubini's theorem is used once, in the proof of Lemma~\ref{pf:lem:jc}, for an integrand whose integrability is shown there. When $G_n$ does not depend on the data, as ($\Lambda0$) requires, the posterior probability of a Borel set is a Borel measurable function of $y$ (Appendix~\ref{pf:sec:mix} and Proposition~\ref{pf:prop:proper}), so its expectation is defined.
+
+\paragraph{Vectors, matrices, and order symbols.}
+For a vector $v$, $\|v\|_1$, $\|v\|_2$, and $\|v\|_\infty$ are the $\ell_1$, Euclidean, and supremum norms, $\langle v,w\rangle$ is the Euclidean inner product, and $\nn{v}=n^{-1/2}\|v\|_2$ for $v\in\R^n$. For a function $p$ on a finite index set $W$, we write $\|p\|_{\ell_2(W)}^2=\sum_{l\in W}p(l)^2$. For a real matrix $X$, $\|X\|_{\op}$ is the operator norm for the Euclidean norms, $\|X\|_F$ is the Frobenius norm, $\operatorname{tr}X$ is the trace, and $|X|$ is the matrix of the absolute values of the entries; $\lambda_{\min}$ is the smallest eigenvalue of a symmetric matrix, and $I$ is the identity matrix, written $I_m$ when its dimension is shown. $\mathrm{Leb}_r$ is Lebesgue measure on $\R^r$. Indicators are written $\ind(\cdot)$ for a condition and $\ind_A$ for a set or an event $A$; this is the $\mathbbm{1}$ of Section~\ref{sec:methodology}. We write $(x)_+=\max\{x,0\}$. For positive sequences, $a_n\lesssim b_n$ means that $a_n\le Cb_n$ for a constant $C$ that does not depend on $n$, and $a_n\asymp b_n$ means that $a_n\lesssim b_n$ and $b_n\lesssim a_n$; the symbols $O(\cdot)$ and $o(\cdot)$ refer to $n\to\infty$.
+
+\paragraph{The truth and the losses.}
+We write $\thetas_i$ for the $\tau$-quantile of $y_i$, $\TV^{(r)}(\theta)=n^{r-1}\|\Dr\theta\|_1$, $V^{*}=\TV^{(r)}(\thetas)$, $\Delta_n^2(v)=n^{-1}\sum_{i=1}^n\min\{|v_i|,v_i^2\}$ and $\rho_\tau(u)=u\{\tau-\ind(u<0)\}$; these are the $\thetas$, $\TV$, $V^{*}$, $\Delta_n^2$, and $\rho_\tau$ of the main text. For a trend $\theta\in\R^n$ we write $\delta=\theta-\thetas$. We write $Z_i=y_i-\thetas_i$ and
+\[
+\Lh(\delta)=\sum_{i=1}^n\{\rho_\tau(Z_i-\delta_i)-\rho_\tau(Z_i)\},\qquad \Lm(\delta)=\E\,\Lh(\delta).
+\]
+Let $F_i(t)=\pr(Z_i\le t)$, $\ell_i(t)=\rho_\tau(Z_i-t)-\rho_\tau(Z_i)$, $m_i(t)=\E\ell_i(t)$, $\zeta_i=\tau-\ind(Z_i<0)$, so $\Lh(\delta)=\sum_i\ell_i(\delta_i)$, $\Lm(\delta)=\sum_im_i(\delta_i)$. Since $F_i(t)=F_{y_i}(\thetas_i+t)$, Assumptions~\ref{ass:A} and~\ref{ass:B} state that $\fl|t|\le|F_i(t)-F_i(0)|\le\fu|t|$ for $|t|\le L$ and every $i$. For a distribution function $F$, $F(t-)$ is its left limit at $t$. The vector $\zeta=(\zeta_1,\dots,\zeta_n)$ is the score. With $R_i$ the remainders of Lemma~\ref{pf:lem:check}(c), $\Rh(\delta)=\sum_iR_i(\delta_i)$. Put $C_1=\max\{\fu/2,1/L\}$.
+
+\paragraph{Coordinates and the prior of the trend.}
+For integers $t$ and $p\ge0$ let $b_p(t)=\binom tp\ind(t\ge0)$, with $\binom tp=t(t-1)\cdots(t-p+1)/p!$. Let $S\in\R^{n\times m}$ have columns $s_j(i)=b_{r-1}(i-j-1)$ (so $s_j(i)=0$ for $i<j+r$ and $0\le s_j(i)\le n^{r-1}/(r-1)!$). Let $\cP\subset\R^n$ be the vectors $(p(i))_{i\le n}$ with $p$ a polynomial of degree at most $r-1$, $N\in\R^{n\times r}$ an orthonormal basis of $\cP$, $P=NN^\top$, $\Pp=I-P$. For $\lambda>0$ let $\Ql$ be the law on $\R^m$ of $m$ independent Laplace variables with density $(\lambda/2)e^{-\lambda|x|}$, and $V_r$ the volume of the unit ball of $\R^r$. A variable with this density is called a Laplace$(\lambda)$ variable. A trend $\theta\in\R^n$ is written $\theta=Nc+Su$ with $c\in\R^r$ and $u\in\R^m$; by Lemma~\ref{pf:lem:coord}, the map $(c,u)\mapsto Nc+Su$ is a linear bijection and $u=D\theta$. We write $j_n>0$ for the absolute value of the determinant of this map, which does not depend on $\lambda$, and $\nul$ for the image of $\mathrm{Leb}_r\otimes\Ql$ under it. The measure $\nul$ is the prior of $\theta$ given $\lambda$, and it carries the normalizing factor $(\lambda/2)^m$ of the Laplace densities. For the truth, $u^{*}=D\thetas$ and $c^{*}=N^\top(\thetas-Su^{*})$, and $\bar c(u)=c^{*}-N^\top S(u-u^{*})$ for $u\in\R^m$.
+
+\paragraph{Posteriors.}
+For $\lambda>0$, the posterior of $\theta$ given the penalty $\lambda$, at $\sigma=1$, is, for Borel $B\subset\R^n$,
 \begin{equation}\label{pf:eq:post}
 \Pi_\lambda(B\mid y)=\frac{\int_B\exp\{-\sum_{i}\rho_\tau(y_i-\theta_i)-\lambda\|\Dr\theta\|_1\}\,d\theta}
 {\int_{\R^n}\exp\{-\sum_{i}\rho_\tau(y_i-\theta_i)-\lambda\|\Dr\theta\|_1\}\,d\theta}.
 \end{equation}
-The posterior \eqref{eq:post-random} of Theorem~\ref{thm:contraction} is not $\Pi_\lambda$ at a given $\lambda$: at $\sigma_0=1$ it integrates the numerator and the denominator of \eqref{pf:eq:post}, each multiplied by $\lambda^{m}$, over the prior $G_n$ of the penalty. Appendix~\ref{pf:sec:reduction} reduces a general $\sigma_0$ to this case.
+The posterior \eqref{eq:post-random} of Theorem~\ref{thm:contraction} is not $\Pi_\lambda$ at a given $\lambda$: at $\sigma_0=1$ it integrates the numerator and the denominator of \eqref{pf:eq:post}, each multiplied by $\lambda^{m}$, over the prior $G_n$ of the penalty. Appendix~\ref{pf:sec:reduction} reduces a general $\sigma_0$ to this case. We write $\Pi(\cdot\mid y)$ for the posterior \eqref{eq:post-random} and, for Borel $B\subset\R^n$,
+\[
+\Nl(B)=\int_Be^{-\Lh(\theta-\thetas)}\,d\nul(\theta),
+\]
+so that $\Pi_\lambda(B\mid y)=\Nl(B)/\Nl(\R^n)$ (Lemma~\ref{pf:lem:coord}(b)) and, at $\sigma_0=1$, $\Pi$ is the mixture \eqref{pf:eq:mix}. From the end of Appendix~\ref{pf:sec:reduction} to the end of Appendix~\ref{pf:sec:main}, and in Lemma~\ref{pf:lem:sup}, $\sigma_0=1$, and $G_n$, $L$, $\fl$, $\fu$, $\Vb$, $\kappa$ and $\kappa'$ are the prior and the constants of the rescaled problem of Appendix~\ref{pf:sec:reduction}.
+
+\paragraph{Splines, prior mass, and bias.}
+For an integer $1\le J\le m$ let $h=\lceil m/J\rceil$, $J'=\lfloor m/h\rfloor$, $V_J=\cP+\mathrm{span}\{s_{lh}:l=1,\dots,J'\}$ (discrete splines with $J'$ equally spaced knots), and $P_J$ the orthogonal projector onto $V_J$. For $1\le J\le m$ let $t=S^\top(I-P_J)\zeta$, i.e.\ $t_j=\langle(I-P_J)s_j,\zeta\rangle$, and
+\[
+\Omega_\zeta(J)=\Bigl\{\|P_J\zeta\|_2^2\le J+r,\ \ \|t\|_\infty\le c_Fh^{r-1/2}\sqrt{\log(2n)},\ \ \|t\|_2^2\le c_F^2mh^{2r-1}\Bigr\},
+\]
+with $c_F$ the constant of Lemma~\ref{pf:lem:F}. Let $A=n^{-1/2}\Pp S$, $B_\varrho=\{u\in\R^m:\|Au\|_2\le\varrho\}$ and $\varphi(\varrho)=-\log\Ql(B_\varrho)$. For integers $w\ge r$ let
+\[
+\mathbf G_w=\frac1w\sum_{l=0}^{w-1}\mathbf b(l/w)\mathbf b(l/w)^\top,\qquad \mathbf b(x)=(1,x,\dots,x^{r-1})^\top,\qquad g_r=\inf_{w\ge r}\lambda_{\min}(\mathbf G_w),
+\]
+and $C_s=1+r/g_r$. For a penalty $\lambda>0$ let
+\[
+\bb_n^2(\thetas;\lambda)=\min_{g\in\R^n}\bigl\{n^{-1}\|\thetas-g\|_2^2+n^{-1}\lambda^2\|Dg\|_2^2\bigr\},
+\]
+the \emph{bias functional} at $\lambda$. For a comparison penalty $\lambda^*>0$ let
+\[
+e_o^2=(\lambda^*)^{-1/r}+\bb_n^2(\thetas;\lambda^*),\qquad x=4ne_o^2 .
+\]
+We call $e_o^2$ the squared radius at the comparison penalty.
+
+\paragraph{Localization.}
+For $\rho,T>0$ let $K(\rho,T)=\{\delta\in\R^n:\ \nn{\delta}\le\rho,\ \TV^{(r)}(\delta)\le T\}$. Let
+\[
+\rho_n^2=n^{-(2r-1)/(2r+1)}\log n,\qquad T_n=\frac{4n^r}{\ell_n}=\frac4\kappa\sqrt n,\qquad K_n=K(\rho_n,T_n),\qquad \alpha_n=\frac{\fl}4n\rho_n^2,
+\]
+and $s_0=\min\{1,L,3\fl/(4\fu)\}$.
+
+\paragraph{Several quantile levels.}
+In Appendices~\ref{pf:sec:outline} to~\ref{pf:sec:main}, $J$ is a number of knots, and $i$ runs over the $n$ observations and $j$ over the $m$ differences, that is, over the entries of $u$ and the columns of $S$, except where a proof introduces another index set. In Appendix~\ref{pf:sec:joint}, as in Section~\ref{sec:joint-result}, $J\ge2$ is the number of quantile levels $\tau_1<\cdots<\tau_J$, and $j$ and $l$ index the levels; Section~\ref{sec:joint-result} also uses $h$ for a level, which this appendix does not. For each level $j$, $\thetas_j=(\thetas_{1j},\dots,\thetas_{nj})$ is the vector of the $\tau_j$-quantiles of $y_1,\dots,y_n$, $V^{*}_j=\TV^{(r)}(\thetas_j)$, and $\sigma_{0j}>0$ is the fixed scale; $\theta_{ij}$ is the $i$th entry of the trend $\theta_j$ of level $j$. We write $\Theta=(\theta_1,\dots,\theta_J)\in(\R^n)^J$ and $\blambda=(\lambda_1,\dots,\lambda_J)$; the prior $G_n^{\otimes}$ of $\blambda$ is the $J$-fold product of $G_n$, and $\mathcal C$ is the set \eqref{eq:joint_order}. With $w_j(\theta,\lambda)$ the integrand of level $j$ of Section~\ref{sec:joint-result}, for Borel $A\subset\R^n$ let
+\[
+\bar w_j(\theta)=\int w_j(\theta,\lambda)\,G_n(d\lambda)\in(0,\infty],\quad \mathcal Z_j=\int_{\R^n}\bar w_j(\theta)\,d\theta,\quad \Pi_j(A\mid y)=\frac1{\mathcal Z_j}\int_A\bar w_j(\theta)\,d\theta .
+\]
+Appendix~\ref{pf:sec:joint} shows that $\Pi_j(\cdot\mid y)$ is the posterior \eqref{eq:post-random} at the level $\tau_j$ and the scale $\sigma_{0j}$. Let $\Pi^{\otimes}(\cdot\mid y)=\Pi_1(\cdot\mid y)\otimes\cdots\otimes\Pi_J(\cdot\mid y)$ be the product of these $J$ posteriors. The joint posterior $\Pi_{\mathcal C}(\cdot\mid y)$ is that of \eqref{eq:joint-post}; \eqref{pf:eq:joint} writes it as a measure in $(\Theta,\blambda)$, with the normalizing constant $\mathcal Z_{\mathcal C}$.
+
+\paragraph{Constants, thresholds, and events.}
+The constants $L$, $\fl$, and $\fu$ are those of Assumptions~\ref{ass:A} and~\ref{ass:B}, $\Vb$ bounds $V^{*}$, $\sigma_0$ is the scale, $\kappa$, $\kappa'$, $B_1$, and $n_1$ are those of the conditions on $G_n$, and $M$, $C$, and $n_0$ are those of the theorem that is being proved. The other named constants, thresholds, sets, and events are fixed at the following places.
+\begin{description}
+\item[Constants that depend only on $r$.] $V_r$, $g_r$, and $C_s$ (above); $c_\infty$, $c_F$, and $c_{\op}$ (Lemma~\ref{pf:lem:F}); $C_{\rm sb}$ (Lemma~\ref{pf:lem:sb}); $C_{\rm bv}$ (Lemma~\ref{pf:lem:bias}); $C_I$ (Lemma~\ref{pf:lem:interp}).
+\item[Lemmas.] $C_1$ and $s_0$ (above); $\delta_A$, $K$, and $c_K$ (Lemma~\ref{pf:lem:qshift}); $C_D$, the threshold $n_D$, and the event $\Omega_E$ (Lemma~\ref{pf:lem:den}); the threshold $n_L$ and the event $\Omega_G$ (Lemma~\ref{pf:lem:local}); the events $\Omega_\zeta(J)$ (above).
+\item[Proof of Theorem~\ref{thm:contraction}.] Appendix~\ref{pf:sec:main} fixes the comparison penalty $\lambda^{*}=\kappa'n^{r-1/2}$, $q=\kappa'/\kappa$, and the window $W$; the constants $C_1'$ in \eqref{pf:eq:eo}, $B_2$, $A_0$, $\lambda_0$, $C_f$, and $M_1$ in \eqref{pf:eq:M1}; the bound $d_n$ in \eqref{pf:eq:den}; the set $\mathcal A_n$, the number of knots $J_o$, the event $\Omega_o$, and the shells $\mathcal E_a$; and the constants $C_{\rm sh}$, $C_o$, and $C_\ast$.
+\item[Proof of Theorem~\ref{thm:joint}.] $C_{{\rm ev},j}$ (Lemma~\ref{pf:lem:ev}); the separation $g_0$ (Lemma~\ref{pf:lem:gap}); $s_n$, $\eta_n$, $c_{\sup}$, and $n_{\sup}$ (Lemma~\ref{pf:lem:sup}); $\underline\kappa$ (Section~\ref{sec:joint-result}); and, for the rescaled problem of level $l$, the prior $G_{n,l}'$, the constants $M^{(l)}$, $C^{(l)}$, and $c_l$, the sequence $\eta_{n,l}$, the thresholds $n_0^{(l)}$ and $n_{\sup,l}$, and the event $\Omega_l$ (proof of the theorem).
+\item[Prior.] $c_1$ and $\gamma_n$ (Proposition~\ref{pf:prop:exprior}).
+\end{description}
+The letter $\Omega$ without a subscript denotes an event that the statement at hand fixes: in Lemma~\ref{pf:lem:shell} it is any event contained in $\Omega_\zeta(J)\cap\{|\langle t,u^{*}\rangle|\le\xi\}$, in Appendix~\ref{pf:sec:main} it is $\Omega_E\cap\Omega_G\cap\Omega_o$, and in the proof of Theorem~\ref{thm:joint} it is $\bigcap_{l=1}^J\Omega_l$.
 
 \subsection{Outline of the proof of Theorem~\ref{thm:contraction}}\label{pf:sec:outline}
 
-Write $\delta=\theta-\thetas$, $Z_i=y_i-\thetas_i$, $\nn{v}=n^{-1/2}\|v\|_2$, and
+Recall that $\delta=\theta-\thetas$, $Z_i=y_i-\thetas_i$, $\nn{v}=n^{-1/2}\|v\|_2$, and
 \[
 \Lh(\delta)=\sum_{i=1}^n\{\rho_\tau(Z_i-\delta_i)-\rho_\tau(Z_i)\},\qquad \Lm(\delta)=\E\,\Lh(\delta),\qquad \en^2=n^{-(2r-1)/(2r)}.
 \]
@@ -45,7 +117,7 @@ with $\nul$ the prior of $\theta$ given $\lambda$. Six steps:
 \begin{enumerate}
 \renewcommand{\labelenumi}{\textbf{\arabic{enumi}.}}
 \item \emph{Coordinates.} $\theta=Nc+Su$ with $u=\Dr\theta$: under $\nul$, $c\in\R^r$ is flat and the $u_j$ are independent Laplace$(\lambda)$. The measure $\nul$ carries the normalizing factor $(\lambda/2)^m$ of the Laplace densities, so $\Nl(\R^n)$ is bounded uniformly in $\lambda$ and the posterior is proper.
-\item \emph{Denominator.} With high probability the denominator is at least $G_n(W)\cdot(\text{volume})\cdot e^{-Cn\en^2}$, where $W=[\ell_n,\kappa'n^{r-1/2}]$ is the window of ($\Lambda1$). For each $\lambda$ in $W$ this needs prior mass $e^{-Cn\en^2}$ near the truth. Centering at $\thetas$ costs $\lambda\|\Dr\thetas\|_1$, of order $V^{*}\sqrt n$ and in general far above $n\en^2$, so the ball is centered at a smoothed truth, at a quadratic cost $\lambda^2\|u^\circ\|_2^2\lesssim n\en^2$; the centered small-ball probability is bounded without a logarithm. Condition ($\Lambda1$) gives $G_n(W)\ge e^{-B_1n\en^2}$.
+\item \emph{Denominator.} With high probability the denominator is at least $G_n(W)\cdot(\text{volume})\cdot e^{-Cn\en^2}$, where $W=[\ell_n,\kappa'n^{r-1/2}]$ is the window of ($\Lambda1$). For each $\lambda$ in $W$ this needs prior mass $e^{-Cn\en^2}$ near the truth. Centering at $\thetas$ costs $\lambda\|\Dr\thetas\|_1$, of order $V^{*}\sqrt n$ and in general far above $n\en^2$, so the ball is centered at a smoothed truth with differences $u^\circ$, at a quadratic cost $\lambda^2\|u^\circ\|_2^2\lesssim n\en^2$; the centered small-ball probability is bounded without a logarithm. Condition ($\Lambda1$) gives $G_n(W)\ge e^{-B_1n\en^2}$.
 \item \emph{Localization.} On an event of high probability, for every $\lambda\ge\ell_n$, $\Nl$ puts exponentially small mass on the trends with $\delta$ outside a set $K_n$ on which $\|\delta\|_\infty\to0$. This is where $r\ge2$ is needed. On $K_n$, $\Delta_n^2(\delta)=\nn{\delta}^2$ and Assumptions~\ref{ass:A} and~\ref{ass:B} apply to every coordinate.
 \item \emph{Shells.} On a shell $\{an\en^2\lesssim\|\delta\|_2^2\lesssim2an\en^2\}$ write $\Lh(\delta)=-\langle\zeta,\delta\rangle+\Rh(\delta)$ with the score $\zeta_i=\tau-\ind(Z_i<0)$ and a nonnegative remainder. A spline projector with a number of knots of order $n\en^2$ splits the score: the coarse part is handled by Cauchy--Schwarz, the fine part by the exact Laplace moment generating function, whose cost decreases in $\lambda$ and is of order $n\en^2$ at $\lambda=\ell_n$. On a good event, the expected numerator on the shell is at most of order $e^{-(\fl/8)an\en^2}$, up to a volume factor, for every $\lambda\ge\ell_n$.
 \item \emph{Integration over the penalty.} Under the support condition, $G_n$-almost every $\lambda$ is at least $\ell_n$, so the bounds of steps 3 and 4 can be integrated over $G_n$.
@@ -61,18 +133,17 @@ Let $\sigma_0>0$. Substitute $\theta=\sigma_0\theta'$ in the two integrals of \e
 %----------------------------------------------------------------------
 \subsection{Coordinates and the check loss}\label{pf:sec:coord}
 
-For integers $t$ and $p\ge0$ let $b_p(t)=\binom tp\ind(t\ge0)$, with $\binom tp=t(t-1)\cdots(t-p+1)/p!$. Pascal's rule gives
+Recall from Appendix~\ref{pf:sec:notation} the functions $b_p$, the matrix $S$ with columns $s_j$, the space $\cP$ and its orthonormal basis $N$, the projectors $P$ and $\Pp$, the law $\Ql$, and the volume $V_r$. Pascal's rule gives
 \begin{equation}\label{pf:eq:pascal}
 b_p(t+1)-b_p(t)=b_{p-1}(t)\quad(p\ge1),\qquad b_0(t+1)-b_0(t)=\ind(t=-1).
 \end{equation}
-Let $S\in\R^{n\times m}$ have columns $s_j(i)=b_{r-1}(i-j-1)$ (so $s_j(i)=0$ for $i<j+r$ and $0\le s_j(i)\le n^{r-1}/(r-1)!$). Let $\cP\subset\R^n$ be the vectors $(p(i))_{i\le n}$ with $p$ a polynomial of degree at most $r-1$, $N\in\R^{n\times r}$ an orthonormal basis of $\cP$, $P=NN^\top$, $\Pp=I-P$. For $\lambda>0$ let $\Ql$ be the law on $\R^m$ of $m$ independent Laplace variables with density $(\lambda/2)e^{-\lambda|x|}$, and $V_r$ the volume of the unit ball of $\R^r$.
 
 \begin{lemma}[coordinates]\label{pf:lem:coord}
 Let $n>r$ and $D=\Dr$.
 \begin{enumerate}
 \renewcommand{\labelenumi}{(\alph{enumi})}
 \item $DS=I_m$ and $\ker D=\cP$.
-\item $(c,u)\mapsto Nc+Su$ is a linear bijection $\R^r\times\R^m\to\R^n$, with $u=D\theta$ and a constant Jacobian that does not depend on $\lambda$. Let $\nul$ be the image of $\mathrm{Leb}_r\otimes\Ql$. Then
+\item $(c,u)\mapsto Nc+Su$ is a linear bijection $\R^r\times\R^m\to\R^n$, with $u=D\theta$ and a constant Jacobian that does not depend on $\lambda$. Recall that $\nul$ is the image of $\mathrm{Leb}_r\otimes\Ql$. Then
 \begin{equation}\label{pf:eq:ratio}
 \Pi_\lambda(B\mid y)=\frac{\Nl(B)}{\Nl(\R^n)},\qquad \Nl(B)=\int_Be^{-\Lh(\theta-\thetas)}\,d\nul(\theta),
 \end{equation}
@@ -80,7 +151,7 @@ and, uniformly in $\lambda>0$,
 \begin{equation}\label{pf:eq:uniform-proper}
 0<\Nl(\R^n)\le\exp\Bigl\{\sum_{i=1}^n\rho_\tau(Z_i)\Bigr\}\int_{\R^r}e^{-\min\{\tau,1-\tau\}\|c\|_2}\,dc<\infty .
 \end{equation}
-\item Let $u^{*}=D\thetas$ and $c^{*}=N^\top(\thetas-Su^{*})$. For $\theta=Nc+Su$ and $\delta=\theta-\thetas$,
+\item Recall that $u^{*}=D\thetas$ and $c^{*}=N^\top(\thetas-Su^{*})$. For $\theta=Nc+Su$ and $\delta=\theta-\thetas$,
 \begin{equation}\label{pf:eq:pyth}
 \|\delta\|_2^2=\|c-\bar c(u)\|_2^2+\|\Pp S(u-u^{*})\|_2^2,\qquad \bar c(u)=c^{*}-N^\top S(u-u^{*}),
 \end{equation}
@@ -102,7 +173,7 @@ So for each $u$ the integral of $\exp\{-\sum_i\rho_\tau(y_i-\theta_i)\}$ over $c
 (c) $D(\thetas-Su^{*})=u^{*}-u^{*}=0$, so $\thetas-Su^{*}\in\ker D=\cP$ and $\thetas=Nc^{*}+Su^{*}$. Then $\delta=N(c-c^{*})+S(u-u^{*})$, $P\delta=N\{c-\bar c(u)\}$ and $\Pp\delta=\Pp S(u-u^{*})$; \eqref{pf:eq:pyth} is Pythagoras, and \eqref{pf:eq:vol} follows from Tonelli's theorem and the translation invariance of Lebesgue measure on $\R^r$. The last claim follows from \eqref{pf:eq:vol} with $H\equiv1$, since $\{\|\delta\|_2\le\varrho\}\subset\{\|c-\bar c(u)\|_2\le\varrho\}$ by \eqref{pf:eq:pyth} and $\Ql(\R^m)=1$.
 \end{proof}
 
-Let $F_i(t)=\pr(Z_i\le t)$, $\ell_i(t)=\rho_\tau(Z_i-t)-\rho_\tau(Z_i)$, $m_i(t)=\E\ell_i(t)$, $\zeta_i=\tau-\ind(Z_i<0)$, so $\Lh(\delta)=\sum_i\ell_i(\delta_i)$, $\Lm(\delta)=\sum_im_i(\delta_i)$. Put $C_1=\max\{\fu/2,1/L\}$.
+Recall that $F_i(t)=\pr(Z_i\le t)$, $\ell_i(t)=\rho_\tau(Z_i-t)-\rho_\tau(Z_i)$, $m_i(t)=\E\ell_i(t)$, $\zeta_i=\tau-\ind(Z_i<0)$, so $\Lh(\delta)=\sum_i\ell_i(\delta_i)$, $\Lm(\delta)=\sum_im_i(\delta_i)$, and that $C_1=\max\{\fu/2,1/L\}$.
 
 \begin{lemma}[check loss]\label{pf:lem:check}
 Under Assumptions~\ref{ass:A} and~\ref{ass:B}, for every $i$ and all real $t,t'$:
@@ -118,8 +189,8 @@ Under Assumptions~\ref{ass:A} and~\ref{ass:B}, for every $i$ and all real $t,t'$
 
 \begin{proof}
 (a), (c). $\rho_\tau(u)=\max\{\tau u,(\tau-1)u\}$ is convex and $1$-Lipschitz. For $t>0$ the cases $Z_i<0$, $0\le Z_i<t$, $Z_i\ge t$ give $\ell_i(t)=(1-\tau)t$, $(1-\tau)t-Z_i$, $-\tau t$ and $\zeta_i=\tau-1,\tau,\tau$, so $\ell_i(t)+t\zeta_i=0,\ t-Z_i,\ 0$, and $\ell_i(t)\in[-\tau t,(1-\tau)t]$; $t<0$ is symmetric, with $\ell_i(t)\in[(1-\tau)t,-\tau t]$ \citep{knight1998limiting}.
-(b) By B, $F_i$ is continuous at $0$; since $\thetas_i$ is a $\tau$-quantile, $F_i(0)\ge\tau\ge F_i(0-)$, so $F_i(0)=\tau$ and $\pr(\zeta_i=\tau-1)=\tau$ for all $i$. The $\zeta_i$ are independent because the $y_i$ are.
-(d) $\E\zeta_i=0$, so $m_i=\E R_i$; for $t>0$, $R_i(t)=\int_0^t\ind(0\le Z_i<s)ds$ and Tonelli's theorem give $m_i(t)=\int_0^t\{F_i(s-)-\tau\}ds$ \citep{belloni2011l1}, which equals $\int_0^t\{F_i(s)-\tau\}ds$ because $F_i$ has at most countably many jumps; similarly for $t<0$, with $R_i(t)=\int_t^0\ind(s<Z_i<0)ds$. Under A and B, $\fl|s|\le|F_i(s)-\tau|\le\fu|s|$ for $|s|\le L$, and $F_i(s)-\tau$ has the sign of $s$; integrating from $0$ to $t$ gives the two bounds for $|t|\le L$. For $|t|>L$, (a) gives $m_i(t)\le|t|\le t^2/L$.
+(b) By Assumption~\ref{ass:B}, $F_i$ is continuous at $0$; since $\thetas_i$ is a $\tau$-quantile, $F_i(0)\ge\tau\ge F_i(0-)$, so $F_i(0)=\tau$ and $\pr(\zeta_i=\tau-1)=\tau$ for all $i$. The $\zeta_i$ are independent because the $y_i$ are.
+(d) $\E\zeta_i=0$, so $m_i=\E R_i$; for $t>0$, $R_i(t)=\int_0^t\ind(0\le Z_i<s)ds$ and Tonelli's theorem give $m_i(t)=\int_0^t\{F_i(s-)-\tau\}ds$ \citep{belloni2011l1}, which equals $\int_0^t\{F_i(s)-\tau\}ds$ because $F_i$ has at most countably many jumps; similarly for $t<0$, with $R_i(t)=\int_t^0\ind(s<Z_i<0)ds$. Under Assumptions~\ref{ass:A} and~\ref{ass:B}, $\fl|s|\le|F_i(s)-\tau|\le\fu|s|$ for $|s|\le L$, and $F_i(s)-\tau$ has the sign of $s$; integrating from $0$ to $t$ gives the two bounds for $|t|\le L$. For $|t|>L$, (a) gives $m_i(t)\le|t|\le t^2/L$.
 (e) For $t>0$, $R_i(t)^2=\int_0^t2(t-s)\ind(0\le Z_i<s)ds$ gives $\E R_i^2=\int_0^t2(t-s)\{F_i(s-)-\tau\}ds\le\fu\int_0^t2(t-s)s\,ds=\fu t^3/3$; for $t<0$, $R_i(t)^2=\int_t^0 2(s-t)\ind(s<Z_i<0)ds$ and $\tau-F_i(s)\le\fu|s|$ give the same bound $\fu|t|^3/3$. With $e^{-x}\le1-x+x^2/2$ ($x\ge0$) at $x=2R_i$,
 $\E e^{-2R_i}\le1-2m_i+2\E R_i^2\le1-2m_i+\tfrac23\fu|t|^3\le1-m_i\le e^{-m_i}$, using $\tfrac23\fu|t|^3\le\tfrac12\fl t^2\le m_i$ by (d).
 \end{proof}
@@ -128,7 +199,7 @@ $\E e^{-2R_i}\le1-2m_i+2\E R_i^2\le1-2m_i+\tfrac23\fu|t|^3\le1-m_i\le e^{-m_i}$,
 %----------------------------------------------------------------------
 \subsection{The posterior as a mixture}\label{pf:sec:mix}
 
-By Lemma~\ref{pf:lem:coord}(b), the map $(c,u)\mapsto Nc+Su$ has a constant Jacobian; let $j_n>0$ be the absolute value of its determinant, which does not depend on $\lambda$. Then $\nul$ has the Lebesgue density $j_n^{-1}(\lambda/2)^{m}e^{-\lambda\|\Dr\theta\|_1}$. Multiplying the numerator and the denominator of \eqref{eq:post-random}, at $\sigma_0=1$, by $j_n^{-1}2^{-m}\exp\{\sum_i\rho_\tau(Z_i)\}$, which does not depend on $(\theta,\lambda)$, gives for every Borel $B\subset\R^n$
+By Lemma~\ref{pf:lem:coord}(b), the map $(c,u)\mapsto Nc+Su$ has a constant Jacobian; recall that $j_n>0$ is the absolute value of its determinant, which does not depend on $\lambda$. Then $\nul$ has the Lebesgue density $j_n^{-1}(\lambda/2)^{m}e^{-\lambda\|\Dr\theta\|_1}$. Multiplying the numerator and the denominator of \eqref{eq:post-random}, at $\sigma_0=1$, by $j_n^{-1}2^{-m}\exp\{\sum_i\rho_\tau(Z_i)\}$, which does not depend on $(\theta,\lambda)$, gives for every Borel $B\subset\R^n$
 \begin{equation}\label{pf:eq:mix}
 \Pi(B\mid y)=\frac{\int G_n(d\lambda)\,\Nl(B)}{\int G_n(d\lambda)\,\Nl(\R^n)},\qquad \Nl(B)=\int_Be^{-\Lh(\theta-\thetas)}\,d\nul(\theta).
 \end{equation}
@@ -142,7 +213,7 @@ and the posterior $\Pi(\cdot\mid y)$ is proper. The support condition is not nee
 \subsection{Spline approximation}
 
 
-For an integer $1\le J\le m$ let $h=\lceil m/J\rceil$, $J'=\lfloor m/h\rfloor$, $V_J=\cP+\mathrm{span}\{s_{lh}:l=1,\dots,J'\}$ (discrete splines with $J'$ equally spaced knots), and $P_J$ the orthogonal projector onto $V_J$. Then $h\le2n/J$ and $\dim V_J\le J+r$.
+Recall that, for an integer $1\le J\le m$, $h=\lceil m/J\rceil$, $J'=\lfloor m/h\rfloor$, $V_J=\cP+\mathrm{span}\{s_{lh}:l=1,\dots,J'\}$ (discrete splines with $J'$ equally spaced knots), and $P_J$ is the orthogonal projector onto $V_J$. Then $h\le2n/J$ and $\dim V_J\le J+r$.
 
 \begin{lemma}[spline approximation]\label{pf:lem:F}
 Let $1\le J\le m$. For every $j\in\{1,\dots,m\}$ there is $e_j\in\R^n$ with $s_j-e_j\in V_J$, supported on at most $rh$ consecutive indices in $[j-rh,j+rh]$, with $\|e_j\|_\infty\le c_\infty h^{r-1}$, $c_\infty=(1+2^{r-1})(2r)^{r-1}/(r-1)!$. Consequently $(I-P_J)N=0$ and, with $c_F=\sqrt r\,c_\infty$, $c_{\op}=\sqrt3\,r\,c_\infty$,
@@ -164,7 +235,7 @@ Since $\cP\subset V_J$, $(I-P_J)N=0$, and $\|(I-P_J)s_j\|_2=\|(I-P_J)e_j\|_2\le\
 %----------------------------------------------------------------------
 \subsection{Prior mass}
 
-Let $A=n^{-1/2}\Pp S$, $B_\varrho=\{u\in\R^m:\|Au\|_2\le\varrho\}$ and $\varphi(\varrho)=-\log\Ql(B_\varrho)$.
+Recall that $A=n^{-1/2}\Pp S$, $B_\varrho=\{u\in\R^m:\|Au\|_2\le\varrho\}$ and $\varphi(\varrho)=-\log\Ql(B_\varrho)$.
 
 \begin{lemma}[small ball]\label{pf:lem:sb}
 There is $C_{\rm sb}$ depending only on $r$ such that for all $n>r$, $\lambda>0$, $\varrho>0$,
@@ -201,7 +272,7 @@ so $\Lambda(\varrho)-\Lambda(\varrho-a)\le4\varphi(\varrho/4)a/\varrho$ for $0\l
 Hence $f_j(0)=(\lambda/2)g(0)/\Ql(B)\le c_K\lambda$.
 \end{proof}
 
-For integers $w\ge r$ let
+Recall that, for integers $w\ge r$,
 \[
 \mathbf G_w=\frac1w\sum_{l=0}^{w-1}\mathbf b(l/w)\mathbf b(l/w)^\top,\qquad \mathbf b(x)=(1,x,\dots,x^{r-1})^\top,\qquad g_r=\inf_{w\ge r}\lambda_{\min}(\mathbf G_w),
 \]
@@ -215,11 +286,11 @@ For every integer $r\le w\le m$ there is $u_w\in\R^m$ with $\|u_w\|_2\le C_sV^{*
 For each $j$ take a window $W_j=\{a_j+1,\dots,a_j+w\}\subset\{1,\dots,m\}$ containing $j$, $x_l=(l-a_j-1)/w\in[0,1)$ and the kernel $K^{(j)}(l)=w^{-1}\mathbf b(x_j)^\top\mathbf G_w^{-1}\mathbf b(x_l)$ on $W_j$, $K^{(j)}(l)=0$ off $W_j$. Since $\sum_{l\in W_j}K^{(j)}(l)\mathbf b(x_l)^\top=\mathbf b(x_j)^\top$, it reproduces polynomials of degree at most $r-1$ at $j$; since $\|\mathbf b(x)\|_2\le\sqrt r$ on $[0,1]$, $\|K^{(j)}\|_2^2=w^{-1}\mathbf b(x_j)^\top\mathbf G_w^{-1}\mathbf b(x_j)\le r/(g_rw)$, so $\|K^{(j)}\|_2\le r/(g_r\sqrt w)$ and $\|K^{(j)}\|_1\le r/g_r$. The vector $d_j=s_j-\sum_lK^{(j)}(l)s_l$ vanishes for $i\le a_j+1$ and, by reproduction of $p_i$ (proof of Lemma~\ref{pf:lem:F}), for $i\ge a_j+w+1$. On the remaining at most $w$ indices, $0\le s_l(i)\le w^{r-1}$ for $l\in W_j$, so $\|d_j\|_\infty\le(1+r/g_r)w^{r-1}=C_sw^{r-1}$ and $\|d_j\|_2\le C_sw^{r-1/2}$. Let $u_w=\sum_ju^{*}_jK^{(j)}$, so that $S(u^{*}-u_w)=\sum_ju^{*}_jd_j$, and use $\|u^{*}\|_1=V^{*}n^{-(r-1)}$ and $r/g_r\le C_s$.
 \end{proof}
 
-For a penalty $\lambda>0$ let
+Recall that, for a penalty $\lambda>0$,
 \[
-\bb_n^2(\thetas;\lambda)=\min_{g\in\R^n}\bigl\{n^{-1}\|\thetas-g\|_2^2+n^{-1}\lambda^2\|Dg\|_2^2\bigr\},
+\bb_n^2(\thetas;\lambda)=\min_{g\in\R^n}\bigl\{n^{-1}\|\thetas-g\|_2^2+n^{-1}\lambda^2\|Dg\|_2^2\bigr\}
 \]
-the \emph{bias functional} at $\lambda$. It is used at the comparison penalty $\lambda^*$.
+is the bias functional at $\lambda$. It is used at the comparison penalty $\lambda^*$.
 
 \begin{lemma}[bias functional]\label{pf:lem:bias}
 Let $\lambda>0$.
@@ -263,11 +334,11 @@ Let $\bar\nu(d\lambda,d\theta)=Z_0^{-1}\ind_{W'}(\lambda)\ind_{\mathcal G}(\thet
 By Lemma~\ref{pf:lem:check}(a), whose proof does not use Assumptions~\ref{ass:A} and~\ref{ass:B}, $|\Lh(\delta)|\le\sum_i|\delta_i|\le\sqrt n\,\|\delta\|_2\le\sqrt{C_2nx}$ on $\mathcal G$. Hence $\Lh(\theta-\thetas)$ is $\pr\otimes\bar\nu$-integrable, and Fubini's theorem and the hypothesis on $m_i$ give $\E\bar{\mathcal L}=\int\sum_im_i(\delta_i)\,d\bar\nu\le C_1\int\|\delta\|_2^2\,d\bar\nu\le C_1C_2x$. Write $\bar{\mathcal L}=\sum_i\bar\ell_i$ with $\bar\ell_i=\int\ell_i(\delta_i)\,d\bar\nu$. Since $\bar\nu$ does not depend on the data and the $Z_i$ are independent, $\bar\ell_i$ depends on the data only through $Z_i$, and the $\bar\ell_i$ are independent. By Lemma~\ref{pf:lem:check}(a), $\ell_i(z)$ takes values in a fixed interval of length $|z|$, so $\mathrm{Var}(\ell_i(z))\le z^2/4\le z^2$, and by Cauchy--Schwarz $\mathrm{Var}(\bar\ell_i)\le\int\mathrm{Var}(\ell_i(\delta_i))\,d\bar\nu\le\int\delta_i^2\,d\bar\nu$. Summing over $i$, $\mathrm{Var}(\bar{\mathcal L})\le\int\|\delta\|_2^2\,d\bar\nu\le C_2x$, and Chebyshev's inequality gives $\pr(\bar{\mathcal L}>\E\bar{\mathcal L}+x)\le C_2/x$. On the complementary event, $\bar{\mathcal L}\le(C_1C_2+1)x$; with $Z_0\ge G_n(W')v_0$ this is the claim.
 \end{proof}
 
-For a comparison penalty $\lambda^*>0$ let
+Recall that, for a comparison penalty $\lambda^*>0$,
 \[
-e_o^2=(\lambda^*)^{-1/r}+\bb_n^2(\thetas;\lambda^*),\qquad x=4ne_o^2 .
+e_o^2=(\lambda^*)^{-1/r}+\bb_n^2(\thetas;\lambda^*),\qquad x=4ne_o^2 ,
 \]
-We call $e_o^2$ the squared radius at the comparison penalty. Recall $A=n^{-1/2}\Pp S$, $B_\varrho$ and $\varphi$, defined before Lemma~\ref{pf:lem:sb}.
+and that $e_o^2$ is the squared radius at the comparison penalty. Recall also $A=n^{-1/2}\Pp S$, $B_\varrho$ and $\varphi$ from Appendix~\ref{pf:sec:notation}.
 
 \begin{lemma}[denominator]\label{pf:lem:den}
 Let Assumptions~\ref{ass:A} and~\ref{ass:B} and ($\Lambda0$) hold. Let $\lambda^*>0$ with $ne_o^2\ge1$, $q\ge1$, $W=[\lambda^*/q,\lambda^*]$ and $W'=W\cap[\ell_n,\infty)$. There is $n_D$, depending only on $(\kappa,r)$, such that for $n\ge n_D$ there is an event $\Omega_E$ with $\pr(\Omega_E^c)\le5/(4x)$ on which
@@ -311,7 +382,7 @@ n\Bigl(\frac2{\lambda\varepsilon}\Bigr)^{2/(2r-1)}\le q^{2/(2r-1)}\,\frac{n\vare
 %----------------------------------------------------------------------
 \subsection{Localization}
 
-For $\rho,T>0$ let $K(\rho,T)=\{\delta\in\R^n:\ \nn{\delta}\le\rho,\ \TV^{(r)}(\delta)\le T\}$, a compact convex symmetric set.
+Recall that, for $\rho,T>0$, $K(\rho,T)=\{\delta\in\R^n:\ \nn{\delta}\le\rho,\ \TV^{(r)}(\delta)\le T\}$; it is a compact convex symmetric set.
 
 \begin{lemma}[width]\label{pf:lem:width}
 For independent Rademacher signs $\xi_1,\dots,\xi_n$, all $\rho,T>0$ and $1\le J\le m$,
@@ -349,7 +420,7 @@ G_K-G_K^{(i)}\le|\Lh(\hat\delta)-\Lh^{(i)}(\hat\delta)|=|\ell_i(\hat\delta_i)-\e
 since both values lie in the same interval of length $|\hat\delta_i|$ (Lemma~\ref{pf:lem:check}(a)). Hence $\sum_i(G_K-G_K^{(i)})_+^2\le\|\hat\delta\|_2^2\le\sup_K\|\delta\|_2^2$ pointwise, and the Efron--Stein inequality \citep{efron1981jackknife} in its one-sided form \citep[Theorem~3.1]{boucheron2013concentration} gives $\mathrm{Var}(G_K)\le\sum_i\E(G_K-G_K^{(i)})_+^2\le\sup_K\|\delta\|_2^2$.
 \end{proof}
 
-Let
+Recall that
 \[
 \rho_n^2=n^{-(2r-1)/(2r+1)}\log n,\qquad T_n=\frac{4n^r}{\ell_n}=\frac4\kappa\sqrt n,\qquad K_n=K(\rho_n,T_n),\qquad \alpha_n=\frac{\fl}4n\rho_n^2,
 \]
@@ -410,7 +481,7 @@ for $n\ge n_L$, since $1-\log2>0.30>1/4$. Thus $\Nl(A_2)\le r!V_r(\sqrt n\rho_n)
 %----------------------------------------------------------------------
 \subsection{Shells}\label{pf:sec:shells}
 
-For $1\le J\le m$ let $t=S^\top(I-P_J)\zeta$, i.e.\ $t_j=\langle(I-P_J)s_j,\zeta\rangle$, and
+Recall that, for $1\le J\le m$, $t=S^\top(I-P_J)\zeta$, i.e.\ $t_j=\langle(I-P_J)s_j,\zeta\rangle$, and
 \[
 \Omega_\zeta(J)=\Bigl\{\|P_J\zeta\|_2^2\le J+r,\ \ \|t\|_\infty\le c_Fh^{r-1/2}\sqrt{\log(2n)},\ \ \|t\|_2^2\le c_F^2mh^{2r-1}\Bigr\}.
 \]
@@ -571,15 +642,15 @@ by \eqref{pf:eq:eo}. The integer $n_0$ exceeds $2r+2$, $\kappa'^2$, the threshol
 % Not carried over (not claimed in T32): rem:kappaj, rem:other, cor:tv(b), rem:proper, the council check list.
 \subsection{Proof of Theorem~\ref{thm:joint}}\label{pf:sec:joint}
 
-In this subsection $J\ge2$ is the number of quantile levels, not a number of knots, and $j$ and $l$ index the levels. As in the rest of this appendix, $r=k+1$, $m=n-r$, $\en^2=n^{-(2r-1)/(2r)}$ and $\ell_n=\kappa\,n^{r-1/2}$. For each level $j$, $\thetas_j=(\thetas_{1j},\dots,\thetas_{nj})$ is the vector of the $\tau_j$-quantiles of $y_1,\dots,y_n$, $V^{*}_j=\TV^{(r)}(\thetas_j)$, and $\sigma_{0j}>0$ is the fixed scale. We write $\Theta=(\theta_1,\dots,\theta_J)\in(\R^n)^J$ and $\blambda=(\lambda_1,\dots,\lambda_J)$; the prior $G_n^{\otimes}$ of $\blambda$ is the $J$-fold product of $G_n$, and $\mathcal C$ is the set \eqref{eq:joint_order}. For $\theta\in\R^n$ and $\lambda>0$, the integrand of level $j$ is
+In this subsection $J\ge2$ is the number of quantile levels, not a number of knots, and $j$ and $l$ index the levels. As in the rest of this appendix, $r=k+1$, $m=n-r$, $\en^2=n^{-(2r-1)/(2r)}$ and $\ell_n=\kappa\,n^{r-1/2}$. Recall from Appendix~\ref{pf:sec:notation} that, for each level $j$, $\thetas_j=(\thetas_{1j},\dots,\thetas_{nj})$ is the vector of the $\tau_j$-quantiles of $y_1,\dots,y_n$, $V^{*}_j=\TV^{(r)}(\thetas_j)$, and $\sigma_{0j}>0$ is the fixed scale; that $\Theta=(\theta_1,\dots,\theta_J)\in(\R^n)^J$ and $\blambda=(\lambda_1,\dots,\lambda_J)$; and that the prior $G_n^{\otimes}$ of $\blambda$ is the $J$-fold product of $G_n$, and $\mathcal C$ is the set \eqref{eq:joint_order}. For $\theta\in\R^n$ and $\lambda>0$, the integrand of level $j$ is
 \[
 w_j(\theta,\lambda)=\lambda^{m}\exp\Bigl\{-\frac1{\sigma_{0j}}\sum_{i=1}^n\rho_{\tau_j}(y_i-\theta_i)-\lambda\|\Dr\theta\|_1\Bigr\},
 \]
-as in Section~\ref{sec:joint-result}; it depends on $y$. For Borel $A\subset\R^n$ let
+as in Section~\ref{sec:joint-result}; it depends on $y$. Recall that, for Borel $A\subset\R^n$,
 \[
 \bar w_j(\theta)=\int w_j(\theta,\lambda)\,G_n(d\lambda)\in(0,\infty],\quad \mathcal Z_j=\int_{\R^n}\bar w_j(\theta)\,d\theta,\quad \Pi_j(A\mid y)=\frac1{\mathcal Z_j}\int_A\bar w_j(\theta)\,d\theta .
 \]
-By Tonelli's theorem, $\Pi_j(\cdot\mid y)$ is the posterior \eqref{eq:post-random} at the level $\tau_j$ and the scale $\sigma_{0j}$, that is, the posterior of Theorem~\ref{thm:contraction} at that level; we call it the single-level posterior. Let $\Pi^{\otimes}(\cdot\mid y)=\Pi_1(\cdot\mid y)\otimes\cdots\otimes\Pi_J(\cdot\mid y)$ be the product of the single-level posteriors, a probability measure on $(\R^n)^J$. The joint posterior of the trends and the penalties is the measure on $(\R^n)^J\times(0,\infty)^J$
+By Tonelli's theorem, $\Pi_j(\cdot\mid y)$ is the posterior \eqref{eq:post-random} at the level $\tau_j$ and the scale $\sigma_{0j}$, that is, the posterior of Theorem~\ref{thm:contraction} at that level; we call it the single-level posterior. Recall that $\Pi^{\otimes}(\cdot\mid y)=\Pi_1(\cdot\mid y)\otimes\cdots\otimes\Pi_J(\cdot\mid y)$ is the product of the single-level posteriors; it is a probability measure on $(\R^n)^J$. The joint posterior of the trends and the penalties is the measure on $(\R^n)^J\times(0,\infty)^J$
 \begin{equation}\label{pf:eq:joint}
 \begin{aligned}
 \Pi_{\mathcal C}(d\Theta,d\blambda\mid y)&=\frac1{\mathcal Z_{\mathcal C}}\,\ind_{\mathcal C}(\Theta)\prod_{j=1}^Jw_j(\theta_j,\lambda_j)\,d\Theta\,G_n^{\otimes}(d\blambda),\\
@@ -691,7 +762,7 @@ Then $\thetas_{i,j+1}-\thetas_{ij}\ge g_0$ for all $n$, all $i$ and all $1\le j<
 Fix $i$ and $j<J$ and write $F=F_{y_i}$. Assumption~\ref{ass:B} at the level $\tau_j$ makes $F$ continuous at $\thetas_{ij}$; since $F(\thetas_{ij}-)\le\tau_j\le F(\thetas_{ij})$, this gives $F(\thetas_{ij})=\tau_j$. Also $F(\thetas_{i,j+1})\ge\tau_{j+1}>\tau_j$. Since $F$ is nondecreasing, $d=\thetas_{i,j+1}-\thetas_{ij}>0$. If $d\le L$, Assumption~\ref{ass:B} at the level $\tau_j$ gives $\tau_{j+1}-\tau_j\le F(\thetas_{ij}+d)-F(\thetas_{ij})\le\fu\,d$. So either $d>L$ or $d\ge(\tau_{j+1}-\tau_j)/\fu$, and in both cases $d\ge g_0$.
 \end{proof}
 
-The next lemma concerns one level. It is stated in the setting and with the notation of Appendix~\ref{pf:sec:main}: $\sigma_0=1$, Assumptions~\ref{ass:A} and~\ref{ass:B} hold, $V^{*}\le\Vb$, $G_n$ satisfies ($\Lambda0$), ($\Lambda1$) with constants $(\kappa',B_1,n_1)$, and the support condition, and $\Pi(\cdot\mid y)$ is the posterior \eqref{pf:eq:mix}. The quantities $\rho_n$, $T_n$, $K_n$ and $\alpha_n$ are defined before Lemma~\ref{pf:lem:local}, $C_I$ is the constant of Lemma~\ref{pf:lem:interp}, and $C_1'$, $B_2$, $C_D$, $x$ and $d_n$ are those of Appendix~\ref{pf:sec:main}. The event $\Omega_E$ is that of \eqref{pf:eq:den}, $\Omega_G$ is that of Lemma~\ref{pf:lem:local}, and $n_D$ and $n_L$ are the thresholds of Lemmas~\ref{pf:lem:den} and~\ref{pf:lem:local}.
+The next lemma concerns one level. It is stated in the setting and with the notation of Appendix~\ref{pf:sec:main}: $\sigma_0=1$, Assumptions~\ref{ass:A} and~\ref{ass:B} hold, $V^{*}\le\Vb$, $G_n$ satisfies ($\Lambda0$), ($\Lambda1$) with constants $(\kappa',B_1,n_1)$, and the support condition, and $\Pi(\cdot\mid y)$ is the posterior \eqref{pf:eq:mix}. The quantities $\rho_n$, $T_n$, $K_n$ and $\alpha_n$ are those of Appendix~\ref{pf:sec:notation}, $C_I$ is the constant of Lemma~\ref{pf:lem:interp}, and $C_1'$, $B_2$, $C_D$, $x$ and $d_n$ are those of Appendix~\ref{pf:sec:main}. The event $\Omega_E$ is that of \eqref{pf:eq:den}, $\Omega_G$ is that of Lemma~\ref{pf:lem:local}, and $n_D$ and $n_L$ are the thresholds of Lemmas~\ref{pf:lem:den} and~\ref{pf:lem:local}.
 
 % T32 lem:sup. EXISTING part: the posterior bound, which is \eqref{pf:eq:out} divided as in \eqref{pf:eq:mix} (W16 eq:out-Kn).
 % NEW part (T32): the deterministic eta_n, the constant c_S (here c_sup) and n^p*eta_n -> 0.
@@ -733,7 +804,7 @@ Let $n\ge n_{\sup}$ and $\mathcal A_n=\{\theta:\ \theta-\thetas\in K_n\}$, as in
 % T32 names -> names here: M_{I,j}, C_{I,j}, n_{I,j} -> M^{(l)}, C^{(l)}, n_0^{(l)};  c_{S,j} -> c_l;  n_{S,j} -> n_{sup,l}.
 % The sentence on n_0^{(l)} being free of tau_l condenses T32's justification paragraph (FINAL.tex l.391-404).
 \begin{proof}[Proof of Theorem~\ref{thm:joint}]
-\emph{The rescaled problems and a common constant.} Fix a level $l$. By the reduction of Appendix~\ref{pf:sec:reduction} at the level $\tau_l$ with $\sigma_0=\sigma_{0l}$, the law of $\theta/\sigma_{0l}$ under $\Pi_l(\cdot\mid y)$ is the posterior at the scale $1$ based on the data $y/\sigma_{0l}$, with the prior $G_{n,l}'$ for the penalty, where $G_{n,l}'$ is the law of $\sigma_{0l}\lambda$ under $G_n$. The data $y/\sigma_{0l}$ satisfy Assumptions~\ref{ass:A} and~\ref{ass:B} at the level $\tau_l$ with $(L/\sigma_{0l},\sigma_{0l}\fl,\sigma_{0l}\fu)$, at the target $\thetas_l/\sigma_{0l}$, whose total variation is at most $\Vb/\sigma_{0l}$, and $G_{n,l}'$ satisfies ($\Lambda0$), ($\Lambda1$) and the support condition with $(\sigma_{0l}\kappa,\sigma_{0l}\kappa',B_1,n_1)$. We call this the rescaled problem of level $l$. The lower bounds $\sigma_{0l}\kappa\,n^{r-1/2}$ of the rescaled penalties differ across levels when the scales do, and the proof uses one constant for all levels. Let
+\emph{The rescaled problems and a common constant.} Fix a level $l$. By the reduction of Appendix~\ref{pf:sec:reduction} at the level $\tau_l$ with $\sigma_0=\sigma_{0l}$, the law of $\theta/\sigma_{0l}$ under $\Pi_l(\cdot\mid y)$ is the posterior at the scale $1$ based on the data $y/\sigma_{0l}$, with the prior $G_{n,l}'$ for the penalty, where $G_{n,l}'$ is the law of $\sigma_{0l}\lambda$ under $G_n$. The data $y/\sigma_{0l}$ satisfy Assumptions~\ref{ass:A} and~\ref{ass:B} at the level $\tau_l$ with $(L/\sigma_{0l},\sigma_{0l}\fl,\sigma_{0l}\fu)$, at the target $\thetas_l/\sigma_{0l}$, whose total variation is at most $\Vb/\sigma_{0l}$, and $G_{n,l}'$ satisfies ($\Lambda0$), ($\Lambda1$) and the support condition with $(\sigma_{0l}\kappa,\sigma_{0l}\kappa',B_1,n_1)$. We call this the rescaled problem of level $l$. The lower bounds $\sigma_{0l}\kappa\,n^{r-1/2}$ of the rescaled penalties differ across levels when the scales do, and the proof uses one constant for all levels. As in Section~\ref{sec:joint-result}, let
 \[
 \underline\kappa=\kappa\min_{1\le l\le J}\sigma_{0l}.
 \]
