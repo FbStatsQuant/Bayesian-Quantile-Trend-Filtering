@@ -1,10 +1,37 @@
 # E30 joint lead: brief (DRAFT for HQ, 12-04; spawn on HQ's go, Sunday 12-06)
 
-**Lead:** Opus 5.5 on Claude Work (`claudeAgent`), effort high, spawned by the ED head.
+**Lead:** Opus 5.5 on Claude Personal (`claude-personal`), effort high, spawned by the ED head. (Felipe, 12-06: every Claude child goes on CP, never CW or CT.)
 
-**Runs:** cycle days 1–3 (Sun 12-06 to Tue 12-08), alongside the inner-quantile cycle and independent of it (OWNER_RULES E30).
+**Runs:** cycle days 1–3 (Sun 12-06 to Tue 12-08), alongside the inner-quantile cycle and independent of it (OWNER_RULES E30). **Superseded by the 12-06 ruling below:** E30 starts after the selection `RESULT.md`.
 
 **Decision chain:** HQ decides (O17, E34). The ED head relays and serialises NOTS.
+
+## 0. Ruling of 12-06 (Felipe via HQ): scope confirmed, with a paper dependency
+
+**The paper dependency.** The paper's joint section already describes the **floored** joint sampler:
+- `paper/sections/methodology.tex`, around lines 186, 209 and 268;
+- `paper/sections/appendix_pmala.tex`, around line 66.
+
+The current code in `method/joint/` does not implement it; see `engineering/LAMBDA_SPEC_FOR_PAPER.md` §3.7 and §4 item 8. So until E30's sampler exists and its joint reruns land, the paper's joint text has no code behind it. E30 builds the sampler before any joint rerun.
+
+**What E30 must deliver:** the joint sampler that matches the paper and the individual harness. That means:
+- **Prior:** per-level λ_j, independent, each with the same truncated prior (the selected arm; the paper currently states P2: Gamma(1, n⁻³) on [ℓ_n, ∞)), and the same ℓ_n at every level.
+- **λ_j draw:** the exact truncated draw `rtgamma_lower`, then the floored ASIS-type move inside the box. The η range is the intersection of the box interval and η ≥ log ℓ_n.
+- **Metric and line draws:** the uncapped square-root metric, and the collapsed line draws with the E24 rule (40 in burn-in, then q set once from λ̃ with c = 1.1 and frozen). Both apply under the box, using the kernel's [lo, hi] truncation.
+- **Start:** λ_j⁽⁰⁾ = μ_c ℓ_n per chain, μ = (1.01, 10, 100, 1000).
+- **The individual sampler's settings,** `LAMBDA_SPEC_FOR_PAPER.md` §4 items 1–5:
+  - λ held during the 200-sweep warm-up;
+  - the pilot-fit start;
+  - δ frozen after burn-in;
+  - the spline-cycle ASIS with q = 10, 20, 40, floored;
+  - the line-count rule.
+
+§3 and §4 below still apply, including the exactness gates and the WRONG controls. Their scope is now this full list.
+
+**Timing:**
+- E30 starts after the E31 selection `RESULT.md`, unless Felipe says to start earlier.
+- Until then there is no compute and no build work.
+- In the ED queue, E30 sits after the NOTS resume chain.
 
 ## 1. Goal
 
