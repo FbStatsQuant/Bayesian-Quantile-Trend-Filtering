@@ -1,0 +1,185 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.95in,bottom=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheoremstyle{cleanthm}{8pt}{8pt}{\itshape}{}{\bfseries}{.}{.5em}{\thmname{#1} \thmnumber{#2}\thmnote{ \textnormal{(#3)}}}
+\theoremstyle{cleanthm}
+\newtheorem{theorem}{Theorem}
+
+% Macros matching theory/T21_Natural_Prior/PHASE_A_FINAL.tex
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pr}{\mathbb{P}}
+\newcommand{\fl}{\underline f}
+\newcommand{\fu}{\overline f}
+\newcommand{\Vb}{\overline V}
+\newcommand{\Vs}{V^*}
+\newcommand{\ts}{\theta^*}
+\newcommand{\elln}{\ell_n}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Gam}{\mathrm{Gamma}}
+\newcommand{\De}{\Delta_n^2(\theta-\ts)}
+\newcommand{\dn}{d_n}
+\newcommand{\LH}{\Lambda3\mathrm{H}}
+\newcommand{\tl}[1]{{\ttfamily\small\def\_{\textunderscore\allowbreak}#1}}
+
+\setlength{\parskip}{4pt plus 1pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=2em
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-2.0ex plus -.4ex}{.9ex}{\normalfont\large\bfseries}}
+\makeatother
+
+\begin{document}
+
+\begin{center}
+{\Large\textbf{Posterior Contraction for Bayesian Quantile Trend Filtering}}\\[3pt]
+{\large\textbf{with a Random Penalty: Statement of Theorem 1}}\\[6pt]
+{\small Fixed working scale $\sigma_0>0$ \enspace$\cdot$\enspace Statement and assumptions only}
+\end{center}
+
+\medskip
+This note states the posterior contraction theorem for Bayesian quantile trend filtering with a random penalty $\lambda$ at a fixed working scale $\sigma_0>0$, together with the model and every assumption it uses.\footnote{This is Theorem~I of \tl{theory/T21\_Natural\_Prior/PHASE\_A\_FINAL.tex} (proved in \tl{theory/T11\_Random\_Lambda/WRITEUP.tex}, \tl{cor:A1}(a)). It is distinct from the paper's current Theorem~1, which assumes a fixed, deterministic penalty $\lambda$.}
+
+% ======================================================================
+\section{Model}\label{sec:model}
+% ======================================================================
+
+\paragraph{Data and target quantile.}
+Fix a quantile level $\tau\in(0,1)$ and a trend order $k\ge 1$. Put $r=k+1$, let $n>r$ be the sample size, and set $m=n-r$. We observe independent data $y_1,\dots,y_n$ with true distribution functions $F_1,\dots,F_n$ and $\tau$-quantiles $\ts_1,\dots,\ts_n$. The vector $\ts=(\ts_1,\dots,\ts_n)\in\R^n$ is the true quantile curve. Throughout, $\pr$ and $\E$ denote probability and expectation under the true law of $y=(y_1,\dots,y_n)$.
+
+\paragraph{Working likelihood.}
+At a fixed working scale $\sigma_0>0$, the model assigns each observation $y_i$ the asymmetric Laplace density (ALD)
+\[
+  p(y_i\mid\theta_i,\sigma_0)
+  = \tau(1-\tau)\,\sigma_0^{-1}\exp\!\left\{-\frac{\rho_\tau(y_i-\theta_i)}{\sigma_0}\right\},
+  \qquad
+  \rho_\tau(u)=u\bigl(\tau-\ind\{u<0\}\bigr),
+\]
+where $\theta=(\theta_1,\dots,\theta_n)\in\R^n$ is the unknown quantile trend and $\rho_\tau$ is the check loss. \textbf{The ALD is a working likelihood only.} The data are never assumed to follow an ALD.
+
+\paragraph{Trend-filtering prior on $\theta$ given the penalty.}
+Let $D=D^{(k+1)}\in\R^{m\times n}$ be the forward difference matrix of order $r=k+1$ on the equally spaced grid:
+\[
+  (D^{(k+1)}\theta)_j = \sum_{s=0}^{r} (-1)^{r-s}\binom{r}{s}\theta_{j+s},
+  \qquad j=1,\dots,m.
+\]
+Given a raw penalty $\lambda_{\rm raw}>0$, the prior on $\theta$ assigns each of the $m$ coordinates of $u=D^{(k+1)}\theta$ an independent Laplace density $(\lambda_{\rm raw}/2)\exp(-\lambda_{\rm raw}|u_j|)$, and puts a flat Lebesgue measure on the null space $\ker D^{(k+1)}$ (discrete polynomials of degree at most $k$). Larger penalties favor smoother fits, while smaller penalties allow rougher fits.
+
+\paragraph{Prior on $\lambda$ and unit-scale coordinates.}
+Rather than fixing the penalty deterministically, we place a prior on it. Dividing $y$, $\theta$, and $\ts$ by $\sigma_0$ and setting $\lambda=\sigma_0\lambda_{\rm raw}$ reduces any fixed working scale $\sigma_0>0$ to unit scale. In these unit-scale coordinates, $G_n$ denotes the prior probability law of the unit-scale penalty $\lambda$.
+
+Combining the working likelihood, the conditional trend-filtering prior on $\theta\mid\lambda$, and the prior $G_n$ on $\lambda$ yields the joint posterior $\Pi(\cdot\mid y)$ of $(\theta,\lambda)$, which is proper whenever $G_n$ is a probability law on $(0,\infty)$. For any Borel set $B\subset\R^n$, we write $\Pi(B\mid y)$ for the marginal posterior probability of the event $\{\theta\in B\}$.
+
+% ======================================================================
+\section{Assumption on the true quantile}\label{sec:truth}
+% ======================================================================
+
+In the original coordinates, measure the roughness of the true quantile vector $\ts$ by its discrete $r$-th-order total variation,
+\[
+  \Vs = n^{r-1}\,\bigl\|D^{(k+1)}\ts\bigr\|_1 = n^{k}\sum_{j=1}^{m}\bigl|(D^{(k+1)}\ts)_j\bigr|.
+\]
+
+\paragraph{TV bound ($\Vs\le\Vb$).}
+There exists a fixed constant $\Vb<\infty$ such that $\Vs\le\Vb$ for all $n>r$.
+
+\paragraph{Meaning.}
+The quantity $\Vs$ is the discrete total variation of the $k$-th derivative of the true quantile curve. If $\ts_i=Q(i/n)$ for a function $Q$ on $[0,1]$ whose $k$-th derivative has bounded variation, then $\Vs$ remains uniformly bounded in $n$. Discrete polynomials of degree at most $k$ satisfy $D^{(k+1)}\ts=0$ and hence $\Vs=0$, so this assumption restricts the roughness of $\ts$ at order $k$ rather than its amplitude. Passing to unit-scale coordinates rescales the truth to $\ts/\sigma_0$ and replaces $\Vb$ by $\Vb/\sigma_0$.
+
+\paragraph{Remark.}
+The TV bound was tested empirically on the VS and S baselines and it holds.
+
+% ======================================================================
+\section{Assumptions on the true likelihood}\label{sec:likelihood}
+% ======================================================================
+
+In the original coordinates, the true data-generating distribution is governed by two local conditions near the $\tau$-quantile.
+
+\paragraph{Assumptions A and B (local bounds near the quantile).}
+There exist fixed constants $L>0$, $\fl>0$, and $\fu<\infty$ such that, for all $n>r$, all $i\in\{1,\dots,n\}$, and all $|z|\le L$,
+\[
+  \fl\,|z|\ \le\ \bigl|F_i(\ts_i+z)-F_i(\ts_i)\bigr|\ \le\ \fu\,|z|.
+\]
+Assumption~A is the lower bound, and Assumption~B is the upper bound. The triplet $(L,\fl,\fu)$ are called the \emph{margin constants}.
+
+\paragraph{Meaning.}
+Within distance $L$ of its $\tau$-quantile, each true distribution function $F_i$ rises at least linearly (Assumption~A, which gives local quadratic curvature to the expected check-loss increment $\E[\rho_\tau(y_i-\theta_i)-\rho_\tau(y_i-\ts_i)]$ around $\ts_i$) and at most linearly (Assumption~B, which rules out a point mass at $\ts_i$ and ensures $F_i(\ts_i)=\tau$). Both assumptions are strictly local: they impose no moment condition, require no Lebesgue density, allow heavy-tailed noise, and assume no match to the ALD working likelihood. Passing to unit-scale coordinates converts the margin constants $(L,\fl,\fu)$ to $(L/\sigma_0,\,\sigma_0\fl,\,\sigma_0\fu)$.
+
+\paragraph{Remark.}
+We proved that Assumptions~A and~B and the TV bound $\Vs\le\Vb$ hold for our Normal, Beta, and mixture-of-normals simulation designs on the VS and S baselines at the studied quantile levels (\tl{theory/T21\_Natural\_Prior/appendix\_design\_checks/APPX1\_FINAL.tex}).
+
+% ======================================================================
+\newpage
+\section{Prior on \texorpdfstring{$\lambda$}{lambda}}\label{sec:prior}
+% ======================================================================
+
+Fix a constant $\kappa>0$ and work in unit-scale coordinates, where $G_n$ is the law of $\lambda=\sigma_0\lambda_{\rm raw}$. Define the \emph{rate-level penalty} and the rate factor by
+\[
+  \elln = \kappa\,n^{r-1/2},
+  \qquad
+  \dn = n^{1/(2r)}.
+\]
+
+\paragraph{Assume the prior satisfies:}
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em,itemsep=4pt,topsep=3pt]
+  \item \textbf{$\Lambda0$ (proper, data-free).} For every $n>r$, $G_n$ is a probability law on $(0,\infty)$ that does not depend on the data $y$. Thus $G_n$ may vary with $n$ and $k$, but it cannot look at $y$.
+
+  \item \textbf{$\Lambda1$ (window condition).} There exist fixed constants $\kappa'\ge\kappa$, $B_1\ge 0$, and an onset index $n_1$ such that, for every $n\ge n_1$,
+  \[
+    G_n\bigl([\elln,\ \kappa' n^{r-1/2}]\bigr)\ \ge\ \exp(-B_1\dn).
+  \]
+  This requires non-negligible prior mass on penalties of the rate-level order $n^{r-1/2}$.
+
+  \item \textbf{Support condition ($\LH$).} For every $n>r$,
+  \[
+    G_n\bigl((0,\elln)\bigr) = 0.
+  \]
+  The prior assigns zero probability to penalties below $\elln$, excluding weak penalties.
+\end{enumerate}
+
+\paragraph{An example of such a prior is P2.}
+Under P2, using shape--rate parameterization for the Gamma distribution on the raw penalty $\lambda_{\rm raw}$,
+\[
+  \lambda_{\rm raw} \sim \Gam\bigl(a_0,\ b_0 n^{-r}\bigr) \quad \text{restricted to } [\elln,\infty),
+\]
+that is, a rescaled Gamma law conditioned on $\lambda_{\rm raw}\ge\elln$. The hyperparameters and default constants are:
+\[
+  a_0 = 1,\qquad b_0 = 1,\qquad k = 2,\qquad r = k+1 = 3,\qquad \kappa = 10^{-4},\qquad \elln = \kappa\,n^{r-1/2} = 10^{-4}\,n^{5/2}.
+\]
+At these defaults, P2 is $\Gam(1,n^{-3})$ restricted to $[10^{-4}n^{5/2},\infty)$. For any fixed $a_0,b_0,\kappa>0$, P2 satisfies $\Lambda0$, $\Lambda1$, and the support condition $\LH$ (\tl{theory/T11\_Random\_Lambda/WRITEUP.tex}, \tl{prop:P12}; \tl{theory/T21\_Natural\_Prior/PHASE\_A\_FINAL.tex}, \tl{prop:v1}).
+
+\paragraph{Why truncate?}
+Small $\lambda$ means a weak penalty; without truncation, a heavy left tail near $\lambda=0$ lets the posterior drift to tiny $\lambda$, undersmooth, and chase noise. Truncating at $\elln$ ensures minimum smoothing growing with $n$, while staying free above $\elln$ so the data can smooth more.
+
+\paragraph{Raw and unit-scale coordinates.}
+The defaults above ($a_0=b_0=1$, $k=2$, $r=3$, $\kappa=10^{-4}$) are set on the \emph{raw} penalty $\lambda_{\rm raw}$. At any fixed working scale $\sigma_0>0$, the induced law $G_n$ of the unit-scale penalty $\lambda=\sigma_0\lambda_{\rm raw}$ stays in the P2 family with converted constants $\kappa_u=\sigma_0\kappa$ and $b_{0,u}=b_0/\sigma_0$ (with $a_0=1$ unchanged) and threshold $\ell_{n,u}=\kappa_u n^{r-1/2}$. Because Theorem~\ref{thm:1} holds for every fixed positive choice of these constants, the contraction guarantee applies after this conversion (with constants depending on $\sigma_0$; returning to the original-scale loss multiplies the radius by at most $\max\{\sigma_0,\sigma_0^2\}$).
+
+% ======================================================================
+\newpage
+\section{Theorem 1}\label{sec:theorem}
+% ======================================================================
+
+Measure trend estimation error by the hybrid quadratic--linear loss
+\[
+  \Delta_n^2(v) = \frac{1}{n}\sum_{i=1}^{n}\min\bigl\{|v_i|,\,v_i^2\bigr\},
+  \qquad v=(v_1,\dots,v_n)\in\R^n.
+\]
+This loss acts quadratically on small coordinate errors ($|v_i|\le 1$) and linearly on large ones ($|v_i|>1$). The contraction rate in $\Delta_n^2$-loss is $\dn/n = n^{-1+1/(2r)}$; at the default order $k=2$ ($r=3$), this rate is $n^{-5/6}$.
+
+\begin{theorem}[support condition]\label{thm:1}
+Fix $\tau$, $k\ge 1$, the margin constants $(L,\fl,\fu)$, $\Vb$, $\sigma_0$, and $\kappa>0$, and work in the unit-scale coordinates. Let $G_n$ satisfy $\Lambda0$, $\LH$, and $\Lambda1$ with constants $(\kappa',B_1)$ and onset $n_1$. Then there are $M$, $C_I$, and $n_I$ such that for every $n\ge n_I$, every law of the data that satisfies A and B, and every truth with $\Vs\le\Vb$,
+\[
+  \E\,\Pi\bigl(\De > M\,n^{-1+1/(2r)} \bigm| y\bigr)\ \le\ C_I\,n^{-1/(2r)}.
+\]
+$M$ and $C_I$ depend only on $(k,L,\fl,\fu,\Vb,\kappa,\kappa',B_1)$ in the unit-scale coordinates; $n_I$ may also depend on $n_1$.
+\end{theorem}
+
+\paragraph{Reading.}
+Here $M>0$ is the radius multiplier, $C_I>0$ is the probability-bound constant, and $n_I$ is the onset sample size. In Theorem~\ref{thm:1}, the symbols $(L,\fl,\fu,\Vb)$ stand for the unit-scale constants $(L/\sigma_0,\allowbreak\,\sigma_0\fl,\allowbreak\,\sigma_0\fu,\allowbreak\,\Vb/\sigma_0)$ of Sections~\ref{sec:truth} and~\ref{sec:likelihood}, so $M$, $C_I$, and $n_I$ depend on $\sigma_0$ through this rescaling. The random quantity $\Pi(\De>Mn^{-1+1/(2r)}\mid y)$ is the posterior probability assigned to trends farther than $M\,n^{-1+1/(2r)}$ from the true quantile $\ts$ in $\Delta_n^2$-loss. Theorem~\ref{thm:1} bounds its expectation under the true data law by $C_I\,n^{-1/(2r)}$, uniformly over all noise laws satisfying A and B with the given margin constants and all truths with $\Vs\le\Vb$. No moment or tail assumption on the noise is required. The result is asymptotic: it makes no claim about the onset sample size $n_I$ at practical $n$.
+
+\end{document}
