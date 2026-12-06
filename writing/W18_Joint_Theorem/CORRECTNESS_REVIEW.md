@@ -167,3 +167,31 @@ None.
    unclaimed `rem:kappaj` and must not be used.
 6. **$J\ge2$** is stated in the setting of Section 3.4, not inside the statement of Theorem 2. Theorem 1 relies
    on its section's setting in the same way, so I left it.
+
+## Follow-up check (2026-12-06, after the HQ and TD rulings)
+
+Checked the lead's uncommitted edits to `theory.tex` and `appendix_theory.tex` (`git diff d968d9e`).
+Note: this follow-up supersedes item 6 ("Reduces at $J=1$") and fixes F3 and F8 above, whose text TD's ruling removed.
+
+**Verdict: correct and consistent, after two small fixes.**
+
+- **Statement.** "$J\ge2$" is in the statement. The dependence and uniformity sentences are in the statement,
+  as in Theorem 1. The statement is now an existence statement with no formulas; it is still Corollary R once
+  read with the paragraph that follows it.
+- **Constants paragraph.** Display and definition of $M_j$, $C_j$, $c_j$ are unchanged and correct. See R1.
+- **$J=1$ sentence.** TD's sentence is correct: at $J=1$, `eq:joint_order` imposes no constraint, `eq:joint-post`
+  is `eq:post-random`, and Theorem 1 applies. It claims nothing about Theorem 2 at $J=1$.
+- **Leftovers.** No remaining claim about $J=1$ constants or onset in either file, and no reference to the cut
+  overview (searched both files for "J=1", "four steps", "overview", "reduces"). The only other "$J=1$" in the
+  paper are about the sampler (`methodology.tex` l.213, `appendix_pmala.tex`) and are unaffected.
+- **Flow of A.11.** Reads correctly without the overview. Nothing before Lemma 20 used $s_n$ or $g_0$ from the
+  overview; each is defined where it is first used (Lemma 19, Lemma 20). The closing paragraph of A.11 is
+  correct as it now ends.
+
+| # | File, location | Change | Reason |
+|---|---|---|---|
+| R1 | `theory.tex`, paragraph after Theorem 2 | "The constants of Theorem 2 are" became "Theorem 2 holds with the constants" | The statement now only asserts that constants exist; the display gives values with which the bound holds, and $c_j$ is not a constant of the statement. |
+| R2 | `appendix_theory.tex`, proof of Theorem 2, after `pf:eq:MC` | "In the notation of Theorem 2" became "In the notation of Section 3.4" (`sec:joint-result`) | $M_l$, $C_l$ are no longer in the statement; they are defined in the paragraph after it. |
+
+**Build:** `latexmk -pdf` in `paper/`: 69 pages, 0 errors, 0 undefined references or citations, 0 overfull boxes.
+The one warning (`!h` changed to `!ht`) predates W18. Nothing committed.
