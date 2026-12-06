@@ -1,4 +1,4 @@
-# E30: floored joint sampler, design and spec (v1.2, 12-06)
+# E30: floored joint sampler, design and spec (v1.3, 12-06)
 
 **Lead:** E30 lead (Opus 5.5, CP). **Scope:** `E30_LEAD_BRIEF.md` §0 (12-06 ruling) and the ED's E30 order of 12-06, with the ED's two binding notes of 12-06 folded in (§7: the Astra source review; the z-clamp ruling).
 **Sources:** `H` = `engineering/E_T21_Harness/sampler/Individual_Sampler_PMALA_Augmented_h.R` (sha256 0f6cc26d…); `K` = the H01 kernel `engineering/E21_Hier_Lambda/sampler/prox_admm_metric.cpp` (sha256 ce4cf22c…, identical to the NOTS run snapshot); `B` = `method/joint/prox_box_metric.cpp` (sha256 e42e541e…); `J` = `method/joint/Joint_Sampler_PMALA_Augmented.R`; `LS` = `engineering/LAMBDA_SPEC_FOR_PAPER.md`.
@@ -117,3 +117,8 @@ E30 closes LS §4 item 8 except: (a) the paper's joint start θ_j⁽⁰⁾ = y +
 HQ rulings R1–R6 (brief §0b, 550a2b8): R1 target = paper (§1), machinery at parity or dropped; R2 → §3.5; R3 → §3.5 note; R4 → §6b; R5 → §2 hard checks, §3.5c; R6 and the deliverables `JOINT_RESULT.md`, `JOINT_LAMBDA_SPEC.md` → validation plan and the end of E30.
 
 Astra review items 1–4 → §1 (λ conditional), §2 (box held; z refreshed right after the line draws), §3.1 (one factor for noise and both norms), §3.2 (per-direction bounds from the current trend; sign, zero, one-sided, singleton cases; new wrapper), §3.3 (spline Jacobian kept), §3.6 (no clamp; overflow guard counted), and the test list in `tests/test_e30.R` (both rtgamma branches vs quadrature; boxed line probabilities vs quadrature; ordering and floor asserted after every move incl. tight and one-sided boxes; J = 2 vs exact single-level draws kept when ordered, fixed and learned σ; omitted-floor and omitted-box controls |z| > 8; J = 1 seed-for-seed vs the harness AND the boxed path with infinite bounds).
+
+## 8. v1.3 notes (Sol review 3, 12-06)
+- **Scope of the bit-identity claims (Sol #6):** they hold for the tested configurations: J = 1 dispatch vs H with `asis_q = "fixed"` (P2, G; test a1/a2), the ±∞ box kernels (a3), and the old-joint regression with the spline grid (r). Not claimed: `asis_q = "poly"` (H and J use different null-space bases), and the forced-box ASIS when the slice shrinks to < 1e−10 (the box version returns the input state, H returns the rebuilt one; equal up to rounding).
+- **J = 1 production path:** IND fits dispatch to H `asis_step`, as the harness does, so they stay identical to the harness individual sampler. H checks η ≥ log ℓ_n but not e^η ≥ ℓ_n; a rounding of e^η below ℓ_n is caught by the joint's hard floor check (the run stops loudly, never a silent violation). Kept for parity; recorded as a type-1 item.
+- **Validation reader:** manifest reconciliation, complete fits only, NA fails D1, frozen D0–D4 (VALIDATION_PLAN v1.1); runner stores the full 0.25% quantile grid and computes the draw gap pair by pair.

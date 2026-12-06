@@ -129,9 +129,12 @@ D3 <- nrow(s3) == 5L && all(s3$evaluable_e30) && r_old <= 1.25 && is.finite(r_ar
 cat(sprintf("D3 (stress cell VS Mixed 0.99): %s | paired r vs current OLD %.3f, vs archived Oct 7 seeds 1-5 %.3f | E30 5-seed mean %.4f (published 100-seed 0.1240)\n",
             if (isTRUE(D3)) "no degradation" else "DEGRADATION or unevaluable: to HQ", r_old, r_arch, mean(s3$mse_e30)))
 # ---- D4 (reported): cells where the E30 joint mean MSE < IND mean MSE (over the 5 seeds)
-if (nrow(FI)) { mi <- aggregate(mse ~ baseline + noise + tau, FI, mean); me <- aggregate(mse ~ baseline + noise + tau, FE, mean)
-  m4 <- merge(me, mi, by = c("baseline", "noise", "tau"), suffixes = c("_joint", "_ind"))
-  cat(sprintf("D4 (reported): joint < individual in %d of %d cells%s\n", sum(m4$mse_joint < m4$mse_ind), nrow(m4), if (sum(m4$mse_joint < m4$mse_ind) < 30) " -> flag to HQ / Writing" else "")) }
+if (nrow(FI)) { FI$ok4 <- FI$evaluable & !is.na(FI$rhat_max) & FI$rhat_max <= 1.05             # an IND cell counts only if all its fits pass
+  mi <- aggregate(mse ~ baseline + noise + tau, FI, mean); mi$ok4 <- aggregate(ok4 ~ baseline + noise + tau, FI, all)$ok4
+  me <- aggregate(mse ~ baseline + noise + tau, FE, mean); m4 <- merge(me, mi, by = c("baseline", "noise", "tau"), suffixes = c("_joint", "_ind"))
+  ev <- m4[m4$ok4, ]
+  cat(sprintf("D4 (reported): joint < individual in %d of %d evaluable cells (%d IND cells unevaluable)%s\n", sum(ev$mse_joint < ev$mse_ind), nrow(ev),
+              nrow(m4) - nrow(ev), if (sum(ev$mse_joint < ev$mse_ind) < 30) " -> flag to HQ / Writing" else "")) }
 rec <- if (!D0) "NO HORSE (D0 failed: type 2 to ED and HQ)" else if (all(D1$D1) && isTRUE(D2) && isTRUE(D3)) "E30-P2 is the joint running horse" else
   "HQ decides (D0 passed; failing items listed above)"
 cat("RECOMMENDATION:", rec, "\n")

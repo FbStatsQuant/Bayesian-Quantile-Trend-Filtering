@@ -1,4 +1,4 @@
-# E30 validation plan: the floored joint sampler at the paper's extreme designs (v1 DRAFT, 12-06, for Sol's review)
+# E30 validation plan: the floored joint sampler at the paper's extreme designs (v1.1, 12-06; Sol review 3 folded in)
 
 **Status:** draft. Nothing runs until Sol has reviewed this plan, HQ has approved it, and the ED has submitted it.
 **Frozen:** the decision rule in §6 is frozen once Sol's review is folded in, before any task runs (as E31 §6 was).
@@ -38,10 +38,11 @@
 - δ frozen after burn-in;
 - z unclamped, with the guard set to stop.
 
-**Notes on the arms:**
+**Notes on the arms (v1.1, Sol review 3 #2):**
 - **E30 is the only joint candidate** for the running horse. No other sampler-option variant is proposed; the extension in §6 D1 is not a variant.
-- **OLD** reruns the published configuration on the same seeds, so the comparison with E30 is paired. One difference from the published runs: the published October 7 package started from y plus offsets, and OLD starts from the E-13a pilot fit. The published 100-seed means are reported alongside as a reference.
-- **IND** uses 2 chains, because its convergence is E31's question. Here it serves only Q5.
+- **OLD is the *current-code* paper joint** (`method/joint` today), rerun on the same data seeds and chain seeds, so E30 vs OLD is paired. It is NOT the published October 7 sampler, which differed in four ways: null-space ASIS, the older inverse-Gaussian arithmetic, λ drawn during the warm-up, and the y-plus-offsets start.
+- **ARCH** = the published October 7 per-seed joint MSEs (`experiments/extreme_quantiles/tables_4lev_20261023/inputs/joint6_oct7_per_task_metrics.csv`, levels 0.96–0.99) is kept as a separate, archived comparator, used in D3 (paired by data seed) and reported elsewhere; the 100-seed published means are reported as the benchmark.
+- **IND** = `gibbs_joint_floored` with J = 1 (unclamped z; identical to the harness individual sampler whenever no z leaves the harness clamp, test a4), 2 chains, the first two chain seeds of the joint arms. It serves only Q5 (D4); an IND fit counts in D4 only if its max split-R̂ ≤ 1.05, otherwise its cell is reported as unevaluable.
 
 ## 4. Tasks, cost and batches
 
@@ -59,7 +60,8 @@ PC pilot (12-06; 8-core Windows PC, one core per task; NOTS cores are similar or
 | B: IND, 6 designs × 5 seeds × 6 levels × 2 chains | 360 | ≈ 86 | 1 h |
 | Reserve: the D1 extension (E30, 60k/20k) for failing designs only | ≤ 120 | ≤ 220 | 4 h |
 
-- Batch A runs first. B can follow A or interleave, as the ED schedules within the 600-task cap. Each batch is ≤ 500 tasks, as the E29 rule requires.
+- Order: batch A (240) first, then B (360), then the reserve only if D1 triggers it. One batch in flight at a time (E29); each ≤ 500 tasks. A + B = 600 tasks; with the full reserve the plan totals ≤ 720 tasks, so the reserve is a separate later batch inside the shared cap as the ED schedules it.
+- Before production requests are fixed, the phase timing (warm-up vs retained sweeps) and the peak memory are read from the first completed batch-A tasks (`seconds` and the Slurm accounting).
 - Memory: the retained draws are 20,000 × 500 × 6 doubles (0.48 GB) plus the summaries' copies, so request 4 GB per joint task and 2 GB per IND task.
 - Caveats on the pilot:
   - the PC also carried other departments' R jobs;
@@ -70,7 +72,7 @@ PC pilot (12-06; 8-core Windows PC, one core per task; NOTS cores are similar or
 ## 5. Metrics (`joint_read.R`)
 
 Per fit (the chains pooled) and per level:
-- MSE, MAD, coverage and MCIW. Bands are pooled by mixture-CDF inversion of the per-chain tail grids.
+- MSE, MAD, coverage and MCIW. Bands: the mixture of the chains' empirical CDFs on the full 0.25% quantile grid, inverted per index.
 - Crossings of the pooled estimate.
 - Minimum gap over every stored draw and every sweep after the warm-up.
 - Split-R̂, rank-normalised: the maximum of the bulk and folded versions, on log λ_j, U_j = ‖Dθ_j‖₁, loglik_j, σ_j and the worst of 41 θ_j coordinates.
@@ -80,39 +82,25 @@ Per fit (the chains pooled) and per level:
 - Counters: line rounding, line singletons, z guard, z values outside the harness clamp, σ guard.
 - Errors are reported as results, never dropped.
 
-## 6. Decision rule (FROZEN after Sol's review; applied by `joint_read.R` output, without looking at anything else)
+## 6. Decision rule (v1.1; FROZEN after Sol's review; computed by `joint_read.R`, nothing else is looked at)
 
-- **D0 (validity, R5).** Every E30 chain must show all of the following:
-  - no stop;
-  - n_z_guard = 0;
-  - an exact minimum gap ≥ 0 over every stored draw and every sweep after the warm-up.
-
-  n_line_round is reported; a non-zero count is flagged to the ED as a type-2 item.
-
-  **Any failure:** E30 is not recommended, and the case goes to the ED and HQ as type 2.
-- **D1 (convergence, the E31 §6.1 standard).** Per design, at every level:
-  - max split-R̂ ≤ 1.01 in at least 4 of the 5 seeds, and ≤ 1.05 in all 5;
-  - pooled bulk ESS ≥ 400 for U, λ and loglik;
-  - pooled tail ESS ≥ 400 at all 41 coordinates, in every seed.
-
-  **A failing design** gets one pre-registered extension: E30 at 60k/20k, on the same seeds, for that design only. If it fails again, the design is reported as not converged. That is a finding for HQ, not a tuning target.
-- **D2 (accuracy against OLD).**
-  - For each of the 36 (design, level) cells, r = the geometric mean over the 5 seeds of MSE_E30 / MSE_OLD (paired).
-  - **Non-inferior:** no cell has r > 1.25, and the geometric mean of r over the 36 cells is ≤ 1.05.
-  - **Coverage:** E30's mean coverage is ≥ 0.80 in every cell. (Reported against OLD's, which is usually lower.)
-- **D3 (R6 stress cell, VS Mixed, τ = 0.99).**
-  - Reported: r for this cell, E30's 5-seed mean MSE, and the published 0.1240.
-  - **Degradation** means r > 1.25, or E30's 5-seed mean MSE > 1.25 × 0.1240 = 0.155.
-  - A degradation goes to HQ as a prior-choice result. No tuning.
-- **D4 (paper claim, reported, not gating).** Count the cells where E30's joint MSE is below IND's (the mean over seeds). Fewer than 30 of 36 is flagged to HQ and Writing.
+Inputs are reconciled against the manifests: a fit is evaluable only if every expected chain is present once, with the manifest's settings, no error and finite results (no pooling over surviving chains). An unevaluable fit fails every gate that needs it.
+- **D0 (validity, R5).** Every expected E30 six-level chain (main run and any extension): status ok (no stop), n_z_guard = 0, and both minimum gaps (every stored draw; every sweep after the warm-up) finite and ≥ 0. n_line_round is reported; a non-zero count goes to the ED as type 2. **Any failure:** no horse; type 2 to the ED and HQ.
+- **D1 (convergence, the E31 §6.1 standard).** Per design, at **every seed and every level**: the fit is evaluable; max split-R̂ (log λ, U, loglik, σ and the 41 θ coordinates) ≤ 1.05; bulk ESS ≥ 400 for U, λ and loglik; tail ESS ≥ 400 at all 41 coordinates; and max split-R̂ ≤ 1.01 in at least 4 of the 5 seeds at each level. An undefined statistic (NA) fails. θ diagnostics use the stored traces thinned by 5.
+  - **Extension:** triggered by D1 alone. Each failing design gets one run of E30 at 60k/20k on the same seeds and chain seeds, written to its own folder (`out_ext/`); its chains must pass D0. For an extended design the extension's fits replace the main ones in D1–D4. Failing again: reported as not converged (HQ), never tuned.
+- **D2 (accuracy against current-code OLD).** For each of the 36 (design, level) cells, r = the geometric mean over the 5 seeds of MSE_E30 / MSE_OLD (paired by data seed). PASS: all 36 cells evaluable, every r ≤ 1.25, the geometric mean of the 36 r ≤ 1.05, and E30's mean coverage ≥ 0.80 in every cell. An unevaluable OLD fit makes its cell unevaluable, so D2 fails and HQ decides.
+- **D3 (R6 stress cell, VS Mixed, τ = 0.99).** Two paired ratios over seeds 1–5: r_OLD = geometric mean of MSE_E30 / MSE_OLD, and r_ARCH = geometric mean of MSE_E30 / MSE_ARCH (the published October 7 per-seed values). No degradation: both ≤ 1.25. Reported with them: the E30 5-seed mean and the 100-seed published 0.1240 (se 0.0041). A degradation (or an unevaluable stress cell) goes to HQ as a prior-choice result, and the recommendation is held for HQ even if D0–D2 pass. No tuning.
+- **D4 (paper claim, reported, not gating).** The number of cells where E30's joint mean MSE (over seeds) is below IND's; fewer than 30 of 36 is flagged to HQ and Writing.
 
 **Recommendation:**
-- If D0, D1 and D2 pass, E30 with these settings is the joint running horse for the 12-12 refit.
-- If D0 passes but D1 or D2 fails, `JOINT_RESULT.md` states which cells failed, and HQ decides.
-- If D0 fails, there is no horse.
+- D0, D1, D2 and D3 pass: E30 with these settings is the joint running horse for the 12-12 refit.
+- D0 passes and anything else fails: `JOINT_RESULT.md` lists the failing items and HQ decides.
+- D0 fails: no horse.
+- **Staged production manifest:** promoted only when (i) every E30 correctness gate in `LOG.md` has passed, (ii) the E31 `RESULT.md` names the prior (if not P2, the manifest is regenerated with that arm: a config change), and (iii) HQ approves.
 
 **Deliverables:**
 - `JOINT_RESULT.md`;
+- `JOINT_LAMBDA_SPEC.md`, updated with the verified results;
 - a staged production manifest for the 12-12 refit: 6 designs × 100 seeds × 4 chains = 2,400 E30 tasks, about 2,200 core-h (0.91 each), in 5 files of ≤ 480 tasks.
 
 ## 7. Job spec (for the ED; filled in after Sol's review)
