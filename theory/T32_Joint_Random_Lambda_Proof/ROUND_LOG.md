@@ -66,3 +66,8 @@
   - **H1:** confirmed (the removal was W17 commit 1fef7e3).
   - **Head's note:** l.79 is stale, so it becomes item H3.
   - **CLOSEOUT_TASK.md finalised:** Y1–Y4, H1, H2 (`cor:raw`), H3, and H4 (the sign-off labels from rulings §6, removing PRE-REVIEW). Close-out Fable (CP) spawned.
+- **Close-out in** (CP Fable): `FINAL.tex` and `FINAL.pdf` (20 pp), with all 50 labels unchanged. The new Corollary R `cor:raw` is at l.512–555. Change log: `rounds/R2/closeout.md`.
+  - **Author's choices:** `cor:raw` cites the paper at HEAD (4257cdc predates thm:contraction), and its proof is a paragraph plus four items.
+  - **H4 extra words:** at l.75, 316, 389, 391 and 467.
+  - **Head:** read `cor:raw` in full; the mapping is correct.
+  - **Independent check:** Astra (codex, high), `rounds/R2/CHECK_TASK.md`.
