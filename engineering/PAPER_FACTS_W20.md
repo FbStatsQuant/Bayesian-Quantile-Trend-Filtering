@@ -1,6 +1,6 @@
 # Paper facts for W20: the current individual sampler
 
-**Author:** ED head, 2026-12-06. Read-only. The only compute was reading NOTS logs.
+**Author:** ED head, 2026-12-06 (§1 timings corrected the same day). Read-only. The only compute was reading NOTS logs.
 
 **Sources:**
 - `H` = `engineering/E_T21_Harness/sampler/Individual_Sampler_PMALA_Augmented_h.R`, the selection sampler (sha256 0f6cc26d…, commit 6dffccb).
@@ -32,9 +32,23 @@
 
 **Honest one-line statement:** each sweep costs O(I·n + n_dir·n log n + S·n) operations, where I = 2 × 150 ADMM iterations and S is the number of slice evaluations. On top of that, each fit pays a one-off dense eigendecomposition of DᵀD, O(n³) time and O(n²) memory.
 
-**Measured:** about 280 s per 30,000-sweep chain at n = 500, about 1,300 s at n = 2,000, and about 2,800 s at n = 4,000. This is one core, all moves on (SS:202–205).
-- That is roughly 9, 43 and 90 ms per sweep.
-- At n = 1,000 the frozen n_dir was 14–51 (engineering/E_T21_Proto/H01/RESULT.md, "v1 impact" lines).
+**Measured** (corrected 12-06; the first version quoted the smoke estimates in SS:202–205, where n = 4000 was extrapolated and the n = 2000 figure was G's).
+
+These are the selection runs' own logged runtimes per 30,000-sweep chain:
+- one core of a NOTS node, all moves on, τ = 0.5, VS and S pooled;
+- source: the `harness_run.R` log line "… | <s> s | …" in the selection logs on NOTS scratch;
+- 60,000-sweep `_x2` extension tasks excluded.
+
+| Arm | n = 500 | n = 2,000 | n = 4,000 |
+|---|---|---|---|
+| **P2** (the paper's prior) | median 254 s (215–287), **8.5 ms/sweep** | 1,007 s (735–1,353), **34 ms/sweep** | 2,586 s (2,126–2,977), **86 ms/sweep** |
+| G (comparator) | 294 s, 9.8 ms/sweep | 1,508 s, 50 ms/sweep | 4,276 s, 143 ms/sweep |
+
+Chain counts: 71, 77 and 64 for P2; 78, 110 and 64 for G.
+
+- **Why G is slower:** a smaller λ gives more line directions, since n_dir ∝ λ^{−1/3}. In SS:202–205, "about 1,300 s at n = 2000" is G and "about 950 s" is P2; both agree with these numbers.
+- **Not a scaling test:** these runs share nodes with other jobs, so the numbers measure cost, not how cost scales with n.
+- **Frozen n_dir at n = 1,000:** 14–51 (engineering/E_T21_Proto/H01/RESULT.md, "v1 impact" lines).
 
 ## 2. W19b's two sentences
 

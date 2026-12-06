@@ -27,8 +27,10 @@ stopifnot(!anyNA(d$t), !is.unsorted(d$t))
 
 levels_tau <- c(q01 = "tau = 0.01", q05 = "tau = 0.05", q10 = "tau = 0.10")
 day0 <- as.POSIXct("2018-06-15 00:00:00", tz = "UTC")
-x_scale <- scale_x_datetime(date_labels = "%b %d %H:%M", timezone = "UTC",
-                            breaks = day0 + 3600 * seq(0, 24, by = 6))
+# W20 (12-06): print-size text. Each panel is set at 0.48	extwidth (about 3.1 in), so the PNGs are drawn 6.5 in wide with
+# base_size 16 (about 8 pt in print); the in-plot titles are dropped (the subfigure captions carry them); data and layers unchanged.
+x_scale <- scale_x_datetime(timezone = "UTC", breaks = day0 + 3600 * seq(0, 24, by = 6),
+                            labels = sprintf("%02d:00", seq(0, 24, by = 6)))
 
 # Detrended series and thresholds (type-7 percentiles of the detrended data).
 long <- do.call(rbind, lapply(names(levels_tau), function(k)
@@ -45,12 +47,11 @@ p_detr <- ggplot(long, aes(t, resid)) +
   geom_hline(data = thr, aes(yintercept = value, linetype = threshold),
              colour = "black", linewidth = 0.4) +
   scale_linetype_manual(values = c("90%" = "dashed", "95%" = "solid", "99%" = "dotted"),
-                        name = "threshold (quantile of detrended data)") +
+                        name = "threshold") +
   facet_wrap(~level, ncol = 1, scales = "free_y") +
   x_scale +
-  labs(title = "Detrended series | P-MALA (posterior median) | SPod d | 2018-06-15",
-       x = NULL, y = "y - theta (counts)") +
-  theme_bw(base_size = 11) +
+  labs(x = "time (UTC), 2018-06-15", y = "y - theta (counts)") +
+  theme_bw(base_size = 16) +
   theme(legend.position = "bottom")
 
 # Fitted baselines on the observed series: lines only.
@@ -65,15 +66,14 @@ p_fit <- ggplot() +
                                  "tau = 0.05" = "steelblue",
                                  "tau = 0.10" = "darkgreen"), name = NULL) +
   x_scale +
-  labs(title = "Baseline quantile trends | P-MALA (posterior median) | SPod d | 2018-06-15 | n = 8640",
-       x = NULL, y = "PID (counts)") +
-  theme_bw(base_size = 11) +
+  labs(x = "time (UTC), 2018-06-15", y = "PID (counts)") +
+  theme_bw(base_size = 16) +
   theme(legend.position = "bottom")
 
 ggsave(file.path(out_dir, "spod_detrended_pmala.png"), p_detr,
-       width = 12, height = 9, dpi = 150)
+       width = 6.5, height = 7.5, dpi = 300)
 ggsave(file.path(out_dir, "spod_quantiles_pmala.png"), p_fit,
-       width = 12, height = 5.5, dpi = 150)
+       width = 6.5, height = 5, dpi = 300)
 
 # Numbers quoted in Section 4.4.1, printed for checking.
 cat("thresholds (counts):\n"); print(thr, row.names = FALSE)
