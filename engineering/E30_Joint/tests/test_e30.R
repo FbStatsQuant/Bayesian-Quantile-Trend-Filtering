@@ -50,11 +50,16 @@
 #     with the box omitted; line sweep with the wrong = 1 hook.
 # (d) Non-crossing, n = 200, J = 6 (tau .90 .93 .96 .97 .98 .99), VS Normal seed 1, P2, every move on, 1,500 sweeps (burn 1,000,
 #     warm 200): no stop, min gap over every sweep after the warm-up >= 0, n_line_round == 0, n_z_guard == 0; timing reported.
+# AMENDMENT 1 (12-06, written after section k ran, before k3b runs): k3 passed but its proposals almost all fell outside the tight box
+#   (300/300 at c = 50, 298/300 at c = 1e10), so the reverse-map norm was checked 0 and 2 times. Added k3b (coverage, gates unchanged in
+#   kind): the same setup with delta = 2e-4 and a box of half-width 0.05; PASS = max relative error < 1e-6 on >= 100 reverse norms at each
+#   c, with the reverse map taking the IPM branch at least once and the ADMM branch at least once (Sol review 1, finding 3).
 # =============================================================================
 args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) == 3L)
 code <- normalizePath(args[1], mustWork = TRUE); sec <- args[2]; out <- args[3]; dir.create(out, showWarnings = FALSE, recursive = TRUE)
 source(file.path(code, "method", "joint", "Joint_Sampler_Floored.R")); info <- e30_setup(code)
-suppressPackageStartupMessages(library(coda))
+effectiveSize <- function(v) {                                                # coda::effectiveSize's formula (spectrum0.ar); coda is not on the PC
+  v <- as.numeric(v); if (var(v) == 0) return(0); a <- ar(v, aic = TRUE); length(v) * var(v) / (a$var.pred / (1 - sum(a$ar))^2) }
 RNGkind("Mersenne-Twister", "Inversion", "Rejection")
 lQ <- function(s, x) pgamma(x, s, lower.tail = FALSE, log.p = TRUE)
 GATES <- data.frame(section = character(), item = character(), value = character(), rule = character(), pass = logical(), stringsAsFactors = FALSE)
@@ -204,6 +209,26 @@ if (sec == "k") {
   finish()
 }
 
+# ======================================================================================================================================
+if (sec == "k3b") {
+  set.seed(92); n3 <- 40L; D3 <- diff(diag(n3), differences = 3L)
+  for (cc in c(50, 1e10)) {
+    mx <- 0; nrev <- 0L; rev_ipm <- 0L; rev_admm <- 0L; inb <- TRUE
+    for (s in 1:600) {
+      th <- sin(seq_len(n3) / 7) + rnorm(n3, 0, .02); a <- rexp(n3) * 20 + .1; r <- th + rnorm(n3, 0, .1); d <- a
+      L <- th - abs(rnorm(n3, 0, .05)); U <- th + abs(rnorm(n3, 0, .05)); L[1:10] <- -Inf; U[30:40] <- Inf
+      gam <- 1e-4; lam <- sqrt(2 * cc / 3); rho <- 0.1 * (mean(d) + cc) / gam; xi <- rnorm(n3)
+      mv <- pmala_box_move_sqrt(th, a, r, lam, gam, d, cc, 2L, rho, 150L, 0, xi, 2 * gam, L, U, box_ctrl_e30)
+      qf <- function(v) sum(d * v^2) + cc * sum((D3 %*% v)^2)
+      v1 <- mv$prop - mv$p; mx <- max(mx, abs(mv$q_fwd - qf(v1)) / qf(v1)); inb <- inb && all(mv$p >= L & mv$p <= U)
+      if (!mv$outside) { v2 <- th - mv$pstar; mx <- max(mx, abs(mv$q_rev - qf(v2)) / qf(v2)); inb <- inb && all(mv$pstar >= L & mv$pstar <= U)
+        nrev <- nrev + 1L; if (mv$diag_rev$outer == 1) rev_ipm <- rev_ipm + 1L else rev_admm <- rev_admm + 1L }
+    }
+    gate(sprintf("k3b reverse norms, c = %.0e (reverse IPM %d / ADMM %d)", cc, rev_ipm, rev_admm), sprintf("max rel err %.2e on %d reverse", mx, nrev),
+         mx < 1e-6 && inb && nrev >= 100 && rev_ipm >= 1 && rev_admm >= 1, "rel err<1e-6, >=100 reverse, both branches")
+  }
+  finish()
+}
 # ======================================================================================================================================
 # Reference machinery for (b) and (c): n = 8, k = 0
 if (sec %in% c("b2", "b3", "c")) {
