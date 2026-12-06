@@ -36,3 +36,4 @@
   - **Must-fix (merge-introduced citation errors in the X1 paragraph):** F1, a wrong W16 citation for the constants; F2, "no other occurrence of τ" is false.
   - **Flags for the council (in the judge's exact wording):** F3, "only through" three vs four ways τ enters; F4, "confirmed by R1 council" vs the header saying nothing is reviewed.
   - **Next:** a narrow correction pass for F1, F2 and unification §2.
+- **R2 correction pass done** (only l.402–403 changed; unification §7). **Fixes-only council task written; council launched.**
