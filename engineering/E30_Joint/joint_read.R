@@ -63,6 +63,7 @@ read_run <- function(out, mans) {
         n_z_guard = if (ok) sum(r$n_z_guard) else NA_real_, n_line_round = if (ok) sum(r$n_line_round) else NA_real_,
         seconds = if (!is.null(r)) r$seconds else NA_real_, seconds_warm = if (!is.null(r) && !is.null(r$seconds_warm)) r$seconds_warm else NA_real_,
         seconds_burn = if (!is.null(r) && !is.null(r$seconds_burn)) r$seconds_burn else NA_real_,
+        seconds_sampler = if (!is.null(r) && !is.null(r$seconds_sampler)) r$seconds_sampler else NA_real_,
         stringsAsFactors = FALSE)
     }
     ev <- length(rr) == nrow(mk)
@@ -123,7 +124,7 @@ D0 <- nrow(ch0) > 0 && all(d0_ok)
 if (sum(ch0$n_line_round, na.rm = TRUE) > 0) cat("TYPE-2 FLAG: line-rounding rejections in E30 chains (", sum(ch0$n_line_round, na.rm = TRUE), "): report to the ED
 ")
 cat(sprintf("D0 (R5): %s | E30 joint chains %d, failing %d | line-rounding events %s | warm-up / burn-in share of time %.2f / %.2f\n", if (D0) "PASS" else "FAIL", nrow(ch0),
-            sum(!d0_ok), sum(ch0$n_line_round, na.rm = TRUE), median(ch0$seconds_warm / ch0$seconds, na.rm = TRUE), median(ch0$seconds_burn / ch0$seconds, na.rm = TRUE)))
+            sum(!d0_ok), sum(ch0$n_line_round, na.rm = TRUE), median(ch0$seconds_warm / ch0$seconds_sampler, na.rm = TRUE), median(ch0$seconds_burn / ch0$seconds_sampler, na.rm = TRUE)))
 FE <- rbind(M$fits[is6(M$fits) & !(des_of(M$fits) %in% use_ext), ], if (length(use_ext)) E$fits[is6(E$fits) & des_of(E$fits) %in% use_ext, ])
 FO <- M$fits[M$fits$sampler == "old", ]; FI <- M$fits[M$fits$sampler == "e30" & !grepl(";", M$fits$levels, fixed = TRUE), ]
 # ---- D2: expected grid = every (design, seed, level) of the E30 six-level manifest; paired with OLD by data seed; a pair is evaluable only if
@@ -145,7 +146,7 @@ s3 <- G[G$baseline == "VS" & G$noise == "Mixed" & abs(G$tau - .99) < 1e-9, ]; ok
 r_old <- if (ok3) exp(mean(log(s3$mse / s3$mse_old))) else NA_real_; r_arch <- NA_real_
 if (ok3 && !is.null(arch_csv)) { A <- read.csv(arch_csv, stringsAsFactors = FALSE)
   A <- A[A$method == "joint" & A$baseline == "VS" & A$noise == "Mixed" & abs(A$tau - .99) < 1e-9 & A$seed %in% 1:5, ]
-  if (nrow(A) == 5L && identical(sort(A$seed), 1:5)) { m3 <- merge(s3, A[, c("seed", "MSE")], by.x = "data_seed", by.y = "seed"); r_arch <- exp(mean(log(m3$mse / m3$MSE))) } }
+  if (nrow(A) == 5L && identical(sort(A$seed), 1:5) && all(is.finite(A$MSE) & A$MSE > 0)) { m3 <- merge(s3, A[, c("seed", "MSE")], by.x = "data_seed", by.y = "seed"); r_arch <- exp(mean(log(m3$mse / m3$MSE))) } }
 D3 <- ok3 && yes(r_old <= 1.25) && yes(r_arch <= 1.25)
 cat(sprintf("D3 (stress cell VS Mixed 0.99): %s | paired r vs current OLD %.3f, vs archived Oct 7 seeds 1-5 %.3f | E30 5-seed mean %.4f (published 100-seed 0.1240, se 0.0041)\n",
             if (isTRUE(D3)) "no degradation" else "DEGRADATION or unevaluable: to HQ, recommendation held", r_old, r_arch, if (nrow(s3)) mean(s3$mse) else NA_real_))
