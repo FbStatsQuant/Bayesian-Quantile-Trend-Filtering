@@ -10,4 +10,5 @@ These are open items Felipe has approved to be resolved in the coming days. Each
 | 4 | W13 revision: Felipe's edits, plus removing the learned-$\sigma$ GAP box and the (M) route (T29) | WD | 12-05 | paused: W14 (Neon rewrite) may replace W13 |
 | 5 | W13: insert the J1/J2 tables when ED's batch lands | WD | 12-05 | waiting for ED |
 | 6 | Paper: delete the untruncated Gamma prior $G$ (T30) and use the selected candidate prior throughout | WD | 12-05 | open (after the selection and the horse ruling) |
-| 7 | W14: Felipe's rewritten theorems document, written by Gemini 4 Neon as a writer experiment (Fable is the fallback) | WD | 12-05 | in progress |
+| 7 | W14: Felipe's rewritten theorems document, written by Gemini 4 Neon as a writer experiment (Fable is the fallback) | WD | 12-05 | done (b3a4644) |
+| 8 | W15: Theorem 1 statement-only document (model, assumptions, P2 example, Theorem 1) for Felipe's advisor meeting before ~12-14; Neon writes | WD | 12-05 | in progress |
