@@ -32,3 +32,7 @@
 - **Fix F in.** `rounds/R2/fix_fable.{tex,pdf,md}`, 18 pp, 22 hunks, all at ruled lines. The X1 justification is at l.391–422, labelled fix-introduced. Sol next.
 - **Sol: COMPATIBLE** (X1 COMPATIBLE; X2–X11 LOW; no out-of-scope edits). Merge sent: `rounds/R2/MERGE_TASK.md`.
 - **R2 merge in.** `rounds/R2/merged.{tex,pdf}` (17 pp) and `unification.md`. The combined X1 paragraph is at l.390–404, and four pieces of its wording are the merge's own. 23 hunks against R1. Sweep next.
+- **R2 sweep in.** Ruled edits match character for character, with no unlisted changes.
+  - **Must-fix (merge-introduced citation errors in the X1 paragraph):** F1, a wrong W16 citation for the constants; F2, "no other occurrence of τ" is false.
+  - **Flags for the council (in the judge's exact wording):** F3, "only through" three vs four ways τ enters; F4, "confirmed by R1 council" vs the header saying nothing is reviewed.
+  - **Next:** a narrow correction pass for F1, F2 and unification §2.
