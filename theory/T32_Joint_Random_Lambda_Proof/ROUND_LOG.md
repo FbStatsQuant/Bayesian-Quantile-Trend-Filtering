@@ -71,3 +71,4 @@
   - **H4 extra words:** at l.75, 316, 389, 391 and 467.
   - **Head:** read `cor:raw` in full; the mapping is correct.
   - **Independent check:** Astra (codex, high), `rounds/R2/CHECK_TASK.md`.
+- **Close-out check (Astra): 22 PASS, 0 FAIL; ready.** **T32 SIGNED OFF** on FINAL.tex (cffe127, plus check file). The paper-facing statement is Corollary R (`cor:raw`, FINAL.tex l.512–555). It goes in as paper Theorem 2 (W18, Writing). "T32 signed off" sent to HQ.

@@ -272,3 +272,5 @@ Untracked or ignored: LaTeX aux files in `drafts/` (see `drafts/.gitignore`) and
 | EXTREME unifier | Fable 5.2, `claude-personal` (CP, P1 amended) | not yet created | created the first time Sol rules EXTREME, then kept |
 
 **Not standing** (for the record only): the cancelled CP Fable (`thread:delegated-task:command%3Amcp%3A534683e6-5903-4670-9cf2-df8ff263c36f%3Adelegate-task%3Ad9da4fee-fafc-44e3-af93-04552ed588cf`), which ran on `claude-personal` (banned at the time; P1 was amended on 12-03), and every Owls thread in §3.
+
+**T32 (12-06):** SIGNED OFF. The final note is `theory/T32_Joint_Random_Lambda_Proof/FINAL.tex`, and the paper statement is `cor:raw` (l.512–555). See the T32 `ROUND_LOG.md`. Writing folds it in as paper Theorem 2 (W18) and sends its questions to Theory via HQ.
