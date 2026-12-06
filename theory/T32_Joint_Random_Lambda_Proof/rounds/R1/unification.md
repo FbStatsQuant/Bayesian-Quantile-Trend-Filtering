@@ -28,10 +28,10 @@ Sol's file lists three conflict bullets; the merge task splits the first into κ
 | Truncated product (Lemma 2) | NEW | NEW | NEW; derived by both proposers |
 | Properness and measurability (Prop. 3) | NEW | NEW joint statement | NEW; derived by both proposers |
 | Evidence bound (Lemma 1) | EXISTING, restated at scale $\sigma_{0j}$ | EXISTING (used inside the proof) | EXISTING, restated at scale $\sigma_{0j}$ |
-| Sup-norm lemma (Lemma 9) | "restatement of EXISTING; new packaging" | EXISTING | EXISTING, restated |
+| Sup-norm lemma (Lemma 9) | "restatement of EXISTING; new packaging" | EXISTING | EXISTING, restated *(superseded by §6, S-6)* |
 | Lemma cond (Lemma 10) | NEW | EXISTING | EXISTING, adapted |
 | Lemma gap (Lemma 11) | EXISTING, verbatim | EXISTING | EXISTING, verbatim |
-| Level-specific $\kappa_j$ | part of the theorem | absent | Remark 12; NEW, single-proposer (Fable); not in the headline |
+| Level-specific $\kappa_j$ | part of the theorem | absent | Remark 12; NEW, single-proposer (Fable); not in the headline *(superseded by §6, S-5)* |
 | `cor:tv` (a) TV identity, (b) ordered sup-norm bound | NEW corollary | (a) only, "NEW application" | Remark 13(i), **not claimed**; (b) noted as single-proposer (Fable). The proof of Theorem J does not use either part |
 | Envelope $\eta_n\le e^{-\alpha_n/4}$ | in the sup-norm proof | absent | dropped; only $n^p\eta_n\to0$ is kept |
 | "$q_j$ finite where $D\theta\ne0$" | in the product lemma | absent | dropped; replaced by "finite a.e. because $Z_j<\infty$" |
@@ -60,3 +60,43 @@ Source references to W16 were re-pointed to the committed version (`f2be79b`); i
 ## 5. Not proved
 
 Nothing within the scope of the task. Theorem 2 (lower-tail condition), a learned scale, the faster rows and priors that are dependent across levels were not attempted.
+
+## 6. Pre-council corrections (after the statement sweep, `sweep.md`)
+
+Scope: exactly the twelve findings of `sweep.md`. No new claim, no label upgrade, no change to any statement, proof, constant or display of Theorem J. `merged.pdf` is now 16 pages. Where this section and §3 or §4 differ, this section holds.
+
+**Must-fix**
+
+| Finding | Where in `merged.tex` | Correction |
+|---|---|---|
+| S-1 | Summary | $M$ is given with its scale factor: "the largest single-level constant in original units, $M=\max_j\max\{\sigma_{0j},\sigma_{0j}^2\}M_{I,j}$". |
+| S-4 | "Not proved"; check-list item 9; status of Theorem J | The list of EXISTING inputs used as proved now reads: T-11 `lem:den` with `lem:jc`; T-11 `lem:bias`(b) through Lemma 6 (stated without proof); T-11 `lem:local`; Theorem 1 (support condition). It matches §4 item 10. The status line of Theorem J carried the same short list, so Lemma 6 was added there too; the sweep named only the first two places. |
+| S-5 | Remark 12 | Relabelled "OPEN in this note, not claimed; single-proposer (Fable)". The text now says the form is only sketched and not proved in this note, and "Theorem J holds with…" became "the expected statement is…". The NEW tag is removed. Check-list item 1 says the same. The opening line of Section 7 now says nothing in that section is claimed. |
+
+**Should-fix**
+
+| Finding | Where | Correction |
+|---|---|---|
+| S-2 | Summary | $C=\sum_j\{2C_{I,j}+c_{S,j}\}$, with $c_{S,j}$ described as the constant of the bound $c_{S,j}n^{-1/(2r)}$ on the probability of the level's exceptional event, not as a probability. |
+| S-3 | Summary | The onset sentence now names the constants, the window onsets $n_{1j}$, the spacing, the onsets $n_{I,j}$, and "possibly each $\tau_j$ through $n_{I,j}$ (check-list item 7)". |
+| S-6 | Lemma 9 status; summary bullet; check-list item 9 | One label in all three places. EXISTING, restated: the posterior bound with exponent $(C_D+B)x$ (W16 `eq:out-Kn`), the inclusion and $s_n\to0$ (Lemma 8(a)). NEW, derived by both proposers: the deterministic $\eta_n$ (from $x\le4C_1'd_n$), the constant $c_S$, and $n^p\eta_n\to0$. The written-out $s_n$, eq. (14), is attributed to the paper's `pf:lem:sup` formula with $c\to\kappa$ and noted as appearing in the Fable proposal only. "No new mathematics" is replaced by "the NEW parts are arithmetic and use no new idea". The NEW mark on these parts was requested by the Theory head; it does not add a claim. |
+| C-1 | Theorem 1 status; check-list item 7 | Provenance added: the uniformity clause and the "only" list are not in the display of T-11 `cor:A1`(a); they are read from T-11 `thm:A` (l.320–327) and the proof of `cor:A1` (l.1773), as T21 l.235 records. For item 7: `thm:A` lists no $\tau$ for its onset outside the (L4b) case, which `cor:A1` does not use, and the paper's `thm:main` says its $n_0$ does not depend on $\tau$. Neither is a statement about $n_I$ itself, so item (iv) of Theorem J's onset list is unchanged. |
+
+**Nits (wording only)**
+
+| Finding | Correction |
+|---|---|
+| S-7 | Title line: "common unit-scale $\kappa$". Summary: $G_{n,j}$ is named as the law of the unit-scale penalty $\sigma_{0j}\lambda_{{\rm raw},j}$. One line added to the prior conditions: the raw lower ends $\kappa n^{r-1/2}/\sigma_{0j}$ differ across levels when the $\sigma_{0j}$ differ. |
+| S-8 | Onset item (i): "and, for $L$ and $\overline f$, also through $g_0$". |
+| C-2 | Lemma 11: "verbatim up to notation", with the three differences listed ($F_i$ for $F_{y_i}$; "$0<$" dropped; one clause of the proof omitted). |
+| C-3 | Theorem 1 status lists every wording change from W16 `thm:1` ($M\to M_I$, ringed constants, the preamble, "with these constants"). |
+| C-4 | Lemma 1 status: the sources bound the truth-normalized, $y$-dependent $N_\lambda(\mathbb R^n)$; Lemma 1 is that bound times $\sigma_{0j}^rj_ne^{-\sum_i\rho_{\tau_j}(\tilde Z_i)}$, which removes the dependence on $y$. |
+
+**Label changes made in this pass**
+
+- Remark 12: "NEW, PRE-REVIEW, single-proposer (Fable)" → "OPEN in this note, not claimed; single-proposer (Fable)". (§3 row "Level-specific $\kappa_j$" is superseded.)
+- Lemma 9: "EXISTING, restated" → "EXISTING, restated (the posterior bound) + NEW, derived by both proposers (three pieces of arithmetic)". (§3 row "Sup-norm lemma" is superseded.)
+- Lemma 11: "EXISTING, verbatim" → "EXISTING, verbatim up to notation".
+- No other label changed.
+
+**Check list after this pass.** §4 stands, with two edits: item 1 now reads "Remark 12 is a sketch, OPEN in this note and not claimed; check it only if it is to be claimed", and item 7 carries the evidence listed under C-1. Nothing has been marked as checked.

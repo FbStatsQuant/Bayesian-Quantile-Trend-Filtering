@@ -65,7 +65,7 @@
 \begin{center}
 {\Large\textbf{T32, Round 1: merged proof}}\\[4pt]
 {\large\textbf{Joint quantile levels with random penalties under the support condition}}\\[6pt]
-{\small Fixed working scales $\sigma_{0j}$ \enspace$\cdot$\enspace common $\kappa$ \enspace$\cdot$\enspace independent priors on the penalties \enspace$\cdot$\enspace all labels \PRE}
+{\small Fixed working scales $\sigma_{0j}$ \enspace$\cdot$\enspace common unit-scale $\kappa$ \enspace$\cdot$\enspace independent priors on the penalties \enspace$\cdot$\enspace all labels \PRE}
 \end{center}
 
 \medskip
@@ -85,23 +85,23 @@
 
 \section{Summary}\label{sec:summary}
 
-\paragraph{Result.} Theorem~J (Section~\ref{sec:joint}). Under Assumptions A and B at each of $J\ge2$ fixed levels, with $V^*_j\le\Vb$, fixed scales $\sigma_{0j}$ that may differ across levels, a common $\kappa$, and independent data-free priors on the penalties that each satisfy $\Lambda0$, $\Lambda1$ and the support condition $G_{n,j}((0,\kappa n^{r-1/2}))=0$, the joint posterior $\PiC$ restricted to non-crossing trends satisfies
+\paragraph{Result.} Theorem~J (Section~\ref{sec:joint}). Under Assumptions A and B at each of $J\ge2$ fixed levels, with $V^*_j\le\Vb$, fixed scales $\sigma_{0j}$ that may differ across levels, a common $\kappa$, and independent data-free priors $G_{n,j}$ on the unit-scale penalties $\lambda_j=\sigma_{0j}\lambda_{{\rm raw},j}$ that each satisfy $\Lambda0$, $\Lambda1$ and the support condition $G_{n,j}((0,\kappa n^{r-1/2}))=0$, the joint posterior $\PiC$ restricted to non-crossing trends satisfies
 \[
 \E\,\PiC\Bigl(\max_{1\le j\le J}\Delta_n^2(\theta_j-\ts_j)>M\,n^{-1+1/(2r)}\Bigm|y\Bigr)\ \le\ C\,n^{-1/(2r)}\qquad(n\ge n_0),
 \]
-uniformly over the class. The bound is for the maximum over the levels. $M$ is the largest single-level constant, $C$ is twice the sum of the single-level tail constants plus the probability of one exceptional event per level, and neither depends on the levels. The onset $n_0$ depends on the smallest spacing of the levels and on the single-level onsets (Theorem~J states this exactly).
+uniformly over the class. The bound is for the maximum over the levels. $M$ is the largest single-level constant in original units, $M=\max_j\max\{\sigma_{0j},\sigma_{0j}^2\}M_{I,j}$. $C=\sum_j\{2C_{I,j}+c_{S,j}\}$: twice the sum of the single-level tail constants $C_{I,j}$ plus, for each level, the constant $c_{S,j}$ of the bound $c_{S,j}n^{-1/(2r)}$ on the probability of that level's exceptional event. Neither $M$ nor $C$ depends on the levels. The onset $n_0$ depends on the constants, on the window onsets $n_{1j}$, on the smallest spacing of the levels, on the single-level onsets $n_{I,j}$, and possibly on each $\tau_j$ through $n_{I,j}$ (check-list item~\ref{chk:tau}); Theorem~J states this exactly.
 
 \paragraph{Where each required item is.}
 \begin{itemize}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
 \item \emph{Truncated-product lemma:} Lemma~\ref{lem:tp}. \NEW, \PROVED; \both.
 \item \emph{Properness and measurability, with the factor $(\lambda/2)^m$:} Lemma~\ref{lem:ev} (\EXI, restated at a general scale) and Proposition~\ref{prop:proper} (\NEW, \PROVED; \both).
-\item \emph{Random-penalty supremum-norm lemma:} Lemma~\ref{lem:sup}, from the \EXI\ Lemmas~\ref{lem:eo}--\ref{lem:local}. \EXI, restated (W16 \tl{eq:out-Kn}); no new mathematics.
-\item \emph{Lemma cond and Lemma gap:} Lemma~\ref{lem:cond} (\EXI, adapted) and Lemma~\ref{lem:gap} (\EXI, verbatim).
+\item \emph{Random-penalty supremum-norm lemma:} Lemma~\ref{lem:sup}, from the \EXI\ Lemmas~\ref{lem:eo}--\ref{lem:local}. The posterior bound is \EXI, restated (W16 \tl{eq:out-Kn}); the arithmetic around it (the deterministic $\eta_n$, the constant $c_S$, and $n^p\eta_n\to0$) is \NEW, \PROVED; \both.
+\item \emph{Lemma cond and Lemma gap:} Lemma~\ref{lem:cond} (\EXI, adapted) and Lemma~\ref{lem:gap} (\EXI, verbatim up to notation).
 \item \emph{Transfer and union bound:} Steps~1--3 of the proof of Theorem~J. \NEW, \PROVED; \both.
 \item \emph{Constants and onset:} \eqref{eq:MC}, \eqref{eq:n0} and Section~\ref{sec:constants}.
 \end{itemize}
 
-\paragraph{Not proved.} Nothing in the scope of the task is left open. Three \EXI\ results are used as proved and are not re-derived by either proposal: T-11 \tl{lem:den}, T-11 \tl{lem:local}, and Theorem~1 (support condition) itself.
+\paragraph{Not proved.} Nothing in the scope of the task is left open. The following \EXI\ results are used as proved and are not re-derived by either proposal: T-11 \tl{lem:den}, together with T-11 \tl{lem:jc}, which its proof uses; T-11 \tl{lem:bias}(b), through Lemma~\ref{lem:eo} (W16 \tl{eq:eo-bounds}), which is stated here without proof; T-11 \tl{lem:local}; and Theorem~1 (support condition) itself.
 
 % ======================================================================
 \section{Setting and notation}\label{sec:setting}
@@ -140,7 +140,7 @@ Up to a positive factor free of $(\theta,\lambda)$, this is the working likeliho
 \item[Support condition] $G_{n,j}\bigl((0,\ell_n)\bigr)=0$ for every $n>r$.
 \item[Independence] The prior of $\Lambda=(\lambda_1,\dots,\lambda_J)$ is the product law $G_n^{\otimes}=G_{n,1}\otimes\dots\otimes G_{n,J}$ on $(0,\infty)^J$.
 \end{description}
-These are $\Lambda0$, $\Lambda1$ and the support condition of T21 (Definition \tl{def:Lambda}, l.162--170) and W16 (l.157--172), imposed at each level with the common $\kappa$ of the task. The window constants $(\kappa_j',B_{1j},n_{1j})$ may differ across levels, as in both proposals; common window constants are the case in which they do not.
+These are $\Lambda0$, $\Lambda1$ and the support condition of T21 (Definition \tl{def:Lambda}, l.162--170) and W16 (l.157--172), imposed at each level with the common $\kappa$ of the task. The common $\kappa$ is in unit-scale coordinates: on the raw penalty of level $j$ the lower end of the support is $\kappa n^{r-1/2}/\sigma_{0j}$, so the raw lower ends differ across levels when the $\sigma_{0j}$ differ. The window constants $(\kappa_j',B_{1j},n_{1j})$ may differ across levels, as in both proposals; common window constants are the case in which they do not.
 
 \paragraph{The joint posterior.} $\Theta=(\theta_1,\dots,\theta_J)\in(\R^n)^J$ and
 \[
@@ -181,7 +181,7 @@ Let $n>r$, let $j\le J$ and put $a_j=\min\{\tau_j,1-\tau_j\}$. For every $y\in\R
 \]
 The bound does not depend on $\lambda$ or on $y$, and no assumption on the law of $y$ is used.
 \end{lemma}
-\status{\EXI, \PROVED: W16 \tl{eq:uniform-proper} in Lemma \tl{lem:coord}(b) (l.286; proof l.725 ff.); T-11 l.232 and fact (E3), l.1575; T21 Lemma \tl{lem:ev} (l.243--249). Those are at unit scale. The display is the same bound at the scale $\sigma_{0j}$. Both proposals repeat the three-line computation, so it is given.}
+\status{\EXI, \PROVED: W16 \tl{eq:uniform-proper} in Lemma \tl{lem:coord}(b) (l.286; proof l.725 ff.); T-11 l.232 and fact (E3), l.1575; T21 Lemma \tl{lem:ev} (l.243--249). Those are at unit scale and bound the truth-normalized evidence, $0<\Nl(\R^n)\le r!\,V_ra^{-r}\exp\{\sum_i\rho_\tau(Z_i)\}$, which depends on $y$. The display is the same bound at the scale $\sigma_{0j}$, multiplied by the factor $\sigma_{0j}^{r}\,j_n\exp\{-\sum_i\rho_{\tau_j}(\tilde Z_i)\}$ of the identity in the proof of Lemma~\ref{lem:scale}; that factor removes the dependence on $y$. Both proposals repeat the three-line computation, so it is given.}
 \begin{proof}
 Write $\sigma=\sigma_{0j}$, $\tau=\tau_j$, $a=a_j$ and $\lambda_{\rm raw}=\lambda/\sigma$. Substituting $\theta=Nc+Su$,
 \[
@@ -352,7 +352,7 @@ s_n=C_{\rm int}\Bigl\{n^{-\frac{2r-1}{2(2r+1)}}(\log n)^{\frac12}+\Bigl(\frac4\k
 \end{equation}
 and $\eta_n$ depends only on $(r,\Lo,\flo,\fuo,\Vbo,\kappa,\kappa',B_1)$.
 \end{lemma}
-\status{\EXI, restated, \PROVED: the bound \eqref{eq:sup} is W16 \tl{eq:out-Kn} (l.645; T-11 l.1730--1734) with $x$ replaced by its upper bound $4C_1'\dn$, so that $\eta_n$ is deterministic. Both proposals restate it in this form, with the same $\eta_n$ and $c_S$ (Sol, item~4). It is the random-penalty counterpart of the paper's \tl{pf:lem:sup} (l.396--411). No new mathematics.}
+\status{Two parts, both \PROVED\ and \PRE. \emph{\EXI, restated:} the posterior bound \eqref{eq:sup} with the exponent $(C_D+B)x$ is W16 \tl{eq:out-Kn} (l.645; T-11 l.1730--1734), and the inclusion and $s_n\to0$ are Lemma~\ref{lem:local}(a). \emph{\NEW; \both:} three pieces of arithmetic that are not in that display, namely the deterministic $\eta_n$ (obtained by replacing $x$ by its upper bound $4C_1'\dn$), the constant $c_S$ in $\pr(\Omega_S^c)\le c_Sn^{-1/(2r)}$ (W16 Step~7 has only $\pr(\Omega_G^c)\le1/x$ for large $n$), and $n^p\eta_n\to0$. Both proposals have the same $\eta_n$ and $c_S$ (Sol, item~4). The written-out form \eqref{eq:sn-explicit} of $s_n$ uses the formula for $\rho_n^{2r-2}T_n$ in the paper's \tl{pf:lem:sup} (l.396--411) with $c$ replaced by $\kappa$; it appears in the Fable proposal only. The lemma is the random-penalty counterpart of \tl{pf:lem:sup}; the \NEW\ parts are arithmetic and use no new idea.}
 \begin{proof}
 Let $n\ge n_S$ and $A_n=\ts+K_n$. By Lemma~\ref{lem:local}(a), $\|\theta-\ts\|_\infty>s_n$ implies $\theta\notin A_n$; this is the first inequality of \eqref{eq:sup}.
 
@@ -386,7 +386,7 @@ In a unit-scale problem assume A and B with $(\Lo,\flo,\fuo)$, $\TV^{(r)}(\ts)\l
 \]
 $M_I$ and $C_I$ depend only on $(k,\Lo,\flo,\fuo,\Vbo,\kappa,\kappa',B_1)$; $n_I$ may also depend on $n_1$. The bound holds for every law of the data that satisfies A and B with these constants and every truth with $\TV^{(r)}(\ts)\le\Vbo$.
 \end{thmone}
-\status{\EXI, \PROVED: T-11 \tl{cor:A1}(a) (l.334--336, proof l.1773); restated as T21 Theorem \tl{thm:I} (l.228--234) and W16 Theorem \tl{thm:1} (l.200--206). Copied from W16 with $(L,\fl,\fu,\Vb)$ written $(\Lo,\flo,\fuo,\Vbo)$. Not re-derived by either proposal. \emph{On $\tau$.} The source statement begins ``Fix $\tau$''. Its dependence list for $M_I$ and $C_I$ says ``only'' and contains no $\tau$. For $n_I$ it says ``may also depend on $n_1$'': no $\tau$ is listed, and none is explicitly excluded. Theorem~J below therefore records a possible dependence of its onset on each $\tau_j$ through $n_{I,j}$.}
+\status{\EXI, \PROVED: T-11 \tl{cor:A1}(a) (l.334--336, proof l.1773); restated as T21 Theorem \tl{thm:I} (l.228--234) and W16 Theorem \tl{thm:1} (l.200--206). Copied from W16 with these changes of wording: $M$ is written $M_I$; $(L,\fl,\fu,\Vb)$ are written $(\Lo,\flo,\fuo,\Vbo)$; the preamble ``Fix $\tau$, \dots, $\sigma_0$ \dots\ work in the unit-scale coordinates'' is replaced by ``in a unit-scale problem''; and ``with these constants'' is added to the last sentence. No hypothesis is dropped and no conclusion is strengthened. Not re-derived by either proposal. \emph{Provenance of the dependence list and of the uniformity clause.} The display of T-11 \tl{cor:A1}(a) contains neither the clause ``for every law \dots\ and every truth'' nor the list ``depend only on''. As T21 records (l.235), both are read from T-11 \tl{thm:A} (l.320--327), whose constants ``depend only on $k,L,\fl,\fu,q,A,C_G$'' and whose onset ``may also depend on $\kappa,\Vb,\Upsilon$ and the onset of the hypotheses'', and from the proof of \tl{cor:A1} (l.1773). \emph{On $\tau$.} The W16 statement begins ``Fix $\tau$''. Its dependence list for $M_I$ and $C_I$ says ``only'' and contains no $\tau$. For $n_I$ it says ``may also depend on $n_1$'': no $\tau$ is listed, and none is explicitly excluded. Two related statements point to an onset free of $\tau$: T-11 \tl{thm:A} lists no $\tau$ for its onset (its only dependence on $\tau$ is under (L4b), which \tl{cor:A1} does not use), and the paper's fixed-penalty \tl{thm:main} says that its constants and $n_0$ do not depend on $\tau$. Neither is a statement about $n_I$ itself, so Theorem~J below still records a possible dependence of its onset on each $\tau_j$ through $n_{I,j}$; this bears on check-list item~\ref{chk:tau}.}
 
 % ======================================================================
 \section{The joint theorem}\label{sec:joint}
@@ -410,7 +410,7 @@ g_0=\min\Bigl\{L,\ \min_{1\le j<J}\frac{\tau_{j+1}-\tau_j}{\fu}\Bigr\}.
 \]
 Then $\ts_{i,j+1}-\ts_{ij}\ge g_0$ for all $n$, all $i$ and all $1\le j<J$.
 \end{lemma}
-\status{\EXI, \PROVED: paper \tl{pf:lem:gap} (l.378--392), verbatim. It concerns the law of the data only, in the original coordinates; the penalties and the scales do not enter.}
+\status{\EXI, \PROVED: paper \tl{pf:lem:gap} (l.378--392), verbatim up to notation ($F_i$ is written for $F_{y_i}$, the statement writes $\fu<\infty$ for $0<\fu<\infty$, and the proof omits the clause ``because $\ts_{i,j+1}$ is a $\tau_{j+1}$-quantile''). It concerns the law of the data only, in the original coordinates; the penalties and the scales do not enter.}
 \begin{proof}
 Fix $i$ and $j<J$ and write $F=F_i$. Assumption~B at the level $\tau_j$ makes $F$ continuous at $\ts_{ij}$; since $F(\ts_{ij}-)\le\tau_j\le F(\ts_{ij})$, this gives $F(\ts_{ij})=\tau_j$. Also $F(\ts_{i,j+1})\ge\tau_{j+1}>\tau_j$. Since $F$ is nondecreasing, $d=\ts_{i,j+1}-\ts_{ij}>0$. If $d\le L$, Assumption~B at the level $\tau_j$ gives $\tau_{j+1}-\tau_j\le F(\ts_{ij}+d)-F(\ts_{ij})\le\fu\,d$. So either $d>L$ or $d\ge(\tau_{j+1}-\tau_j)/\fu$, and in both cases $d\ge g_0$.
 \end{proof}
@@ -442,13 +442,13 @@ in the original coordinates.
 
 \emph{Dependence of the onset.} $n_0$ is determined by \eqref{eq:n0}, and so depends on exactly the following:
 \begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt,topsep=2pt]
-\item $k$, $J$, $(L,\fl,\fu,\Vb)$, $\kappa$ and $(\sigma_{0j},\kappa_j',B_{1j})_{j\le J}$, through $s_n$, $\eta_{n,j}$ and $n_{S,j}$;
+\item $k$, $J$, $(L,\fl,\fu,\Vb)$, $\kappa$ and $(\sigma_{0j},\kappa_j',B_{1j})_{j\le J}$, through $s_n$, $\eta_{n,j}$ and $n_{S,j}$, and, for $L$ and $\fu$, also through $g_0$;
 \item the window onsets $(n_{1j})_{j\le J}$, through $n_{S,j}$;
 \item the smallest spacing $\min_{j<J}(\tau_{j+1}-\tau_j)$ of the levels, through $g_0$;
 \item the single-level onsets $n_{I,j}$ of Theorem~1 (support condition). By that theorem's statement, $n_{I,j}$ depends on $(k,L/\sigma_{0j},\sigma_{0j}\fl,\sigma_{0j}\fu,\Vb/\sigma_{0j},\kappa,\kappa_j',B_{1j})$ and may also depend on $n_{1j}$. The statement does not exclude a dependence of $n_{I,j}$ on $\tau_j$. So $n_0$ may depend on each $\tau_j$, and if it does, only through $n_{I,j}$.
 \end{enumerate}
 \end{thmJ}
-\status{\NEW, \PROVED, \PRE; \both\ (in this common-$\kappa$ form, with the same $M$ and $C$: Sol, items~1, 6 and~7). It rests on the \EXI\ results Theorem~1 (support condition), Lemma~\ref{lem:den} and Lemma~\ref{lem:local}, which are used as proved. Item~(iv) of the onset dependence is how this note resolves Sol's third conflict; whether $n_I$ is in fact free of $\tau$ is check-list item~\ref{chk:tau}.}
+\status{\NEW, \PROVED, \PRE; \both\ (in this common-$\kappa$ form, with the same $M$ and $C$: Sol, items~1, 6 and~7). It rests on the \EXI\ results Theorem~1 (support condition), Lemma~\ref{lem:eo}, Lemma~\ref{lem:den} and Lemma~\ref{lem:local}, which are used as proved. Item~(iv) of the onset dependence is how this note resolves Sol's third conflict; whether $n_I$ is in fact free of $\tau$ is check-list item~\ref{chk:tau}.}
 
 \begin{proof}
 Let $n\ge n_0$ and fix a law of $y$ in the class.
@@ -546,10 +546,10 @@ The condition $(\max_j\sigma_{0j})s_n\le g_0/2$ is therefore met only at sample 
 \section{Further remarks (not part of Theorem~J)}\label{sec:further}
 % ======================================================================
 
-Nothing in this section is used in the proof of Theorem~J. Items marked ``not claimed'' are recorded for the council and are not results of this note.
+Nothing in this section is used in the proof of Theorem~J, and nothing in it is claimed as a result of this note. The remarks are recorded for the council.
 
-\begin{remark}[level-specific $\kappa_j$; \NEW, \PRE, \spF]\label{rem:kappaj}
-The proof never compares the lower ends of the supports of different levels. If level $j$ has its own $\kappa_j>0$, with support condition $G_{n,j}((0,\kappa_jn^{r-1/2}))=0$ and $\kappa_j'\ge\kappa_j$, then Theorem~J holds with $\kappa$ replaced by $\kappa_j$ in the unit-scale problem of level $j$ (so $T_n$, $K_n$, $s_n$, $q_j$, $n_D$, $n_L$ become level-specific) and with the second condition of \eqref{eq:n0} replaced by $\max_j\sigma_{0j}s_{n,j}\le g_0/2$. Only the Fable proposal derives this form; it is check-list item~\ref{chk:kappaj} and is not part of the headline statement.
+\begin{remark}[level-specific $\kappa_j$; OPEN in this note, not claimed; \spF]\label{rem:kappaj}
+The proof never compares the lower ends of the supports of different levels. This suggests the following form, which is only sketched here and is not proved in this note. If level $j$ has its own $\kappa_j>0$, with support condition $G_{n,j}((0,\kappa_jn^{r-1/2}))=0$ and $\kappa_j'\ge\kappa_j$, the expected statement is Theorem~J with $\kappa$ replaced by $\kappa_j$ in the unit-scale problem of level $j$ (so $T_n$, $K_n$, $s_n$, $q_j$, $n_D$, $n_L$ become level-specific) and with the second condition of \eqref{eq:n0} replaced by $\max_j\sigma_{0j}s_{n,j}\le g_0/2$. Only the Fable proposal works this form out; it is check-list item~\ref{chk:kappaj} and is not part of the headline statement.
 \end{remark}
 
 \begin{remark}[other observations; not claimed]\label{rem:other}
@@ -573,15 +573,15 @@ The proof never compares the lower ends of the supports of different levels. If 
 Nothing in this note has been checked. Items~\ref{chk:kappaj}--\ref{chk:tilt} are Sol's list (\tl{divergence\_sol.md}, ``Single-derivation NEW claims for the council''), with what the merge did to each. Items~\ref{chk:nb}--\ref{chk:core} are added by the merge.
 
 \begin{enumerate}[leftmargin=1.8em,itemsep=3pt,topsep=2pt]
-\item\label{chk:kappaj} \textbf{Level-specific $\kappa_j$} (Sol~1; \spF). Now Remark~\ref{rem:kappaj}, outside the headline. Check the full uniform statement with distinct $\kappa_j$: $T_{n,j}$, $s_{n,j}$, $\eta_{n,j}$, and the dependence of $M$, $C$ and $n_0$.
+\item\label{chk:kappaj} \textbf{Level-specific $\kappa_j$} (Sol~1; \spF). Now Remark~\ref{rem:kappaj}, outside the headline: a sketch, labelled OPEN in this note and not claimed. If it is to be claimed, check the full uniform statement with distinct $\kappa_j$: $T_{n,j}$, $s_{n,j}$, $\eta_{n,j}$, and the dependence of $M$, $C$ and $n_0$.
 \item\label{chk:tv} \textbf{Ordered-posterior supremum-norm bound, \tl{cor:tv}(b)} (Sol~2; \spF). Moved to Remark~\ref{rem:other}(i) and not claimed. Check it only if the council wants it restored.
 \item\label{chk:density} \textbf{Density and properness remarks} (Sol; \spF). The pointwise statement ``$q_j$ is finite where $D\theta\ne0$'' is dropped; Lemma~\ref{lem:tp}(a) now uses only that $q_j$ is finite almost everywhere because $Z_j<\infty$. The cases $n\le r$ and $\lambda=0$ are in Remark~\ref{rem:other}(ii), not claimed.
 \item\label{chk:env} \textbf{Explicit envelope $\eta_n\le e^{-\alpha_n/4}$} (Sol; \spF). Dropped. Lemma~\ref{lem:sup} keeps only $n^p\eta_n\to0$, which both proposals prove.
 \item\label{chk:tilt} \textbf{Penalty posterior and model remarks} (Sol; \spF). Reduced to Remark~\ref{rem:other}(iii)--(iv), not claimed.
 \item\label{chk:nb} \textbf{Solved onset $n_b$} (\spF). The equivalence of \eqref{eq:nb} with $n\ge\max\{2r+2,(r^r/\kappa')^{2/(2r-1)},4^r(\kappa')^2\}$, in the status line of Lemma~\ref{lem:eo}. The lemmas use \eqref{eq:nb}, not the solved form.
-\item\label{chk:tau} \textbf{Is the onset of Theorem~1 (support condition) free of $\tau$?} The source statement does not say. Theorem~J records the possible dependence (item~(iv) of its onset list). If the council confirms that $n_I$ is free of $\tau$ (as the paper states for its fixed-penalty \tl{thm:main}), item~(iv) loses its last two sentences and the levels enter $n_0$ through the spacing only.
+\item\label{chk:tau} \textbf{Is the onset of Theorem~1 (support condition) free of $\tau$?} The source statement does not say. Theorem~J records the possible dependence (item~(iv) of its onset list). Evidence for the council: T-11 \tl{thm:A} (l.320--327), from which the dependence list of Theorem~1 (support condition) is read (T21 l.235), lists no $\tau$ for its onset outside the (L4b) case, which \tl{cor:A1} does not use; the paper's fixed-penalty \tl{thm:main} says its $n_0$ does not depend on $\tau$; and W16 l.704 lists thresholds with no stated $\tau$. If the council confirms that $n_I$ is free of $\tau$, item~(iv) loses its last two sentences and the levels enter $n_0$ through the spacing only.
 \item\label{chk:label} \textbf{Label of Lemma~\ref{lem:cond}.} \EXI, adapted (paper \tl{pf:lem:cond}); the \NEW\ content it rests on is Lemma~\ref{lem:tp}. Check that this attribution is right.
-\item\label{chk:core} \textbf{The core, \both.} Lemma~\ref{lem:tp}, Proposition~\ref{prop:proper}, the restatement in Lemma~\ref{lem:sup} (including the passage from $x$ to $4C_1'\dn$ and the constant $c_S$), the scale conversions in Step~0, and Steps~1--3. Two blind derivations agree on these (Sol: LOW or COMPATIBLE on every item), but agreement is not review. The \EXI\ inputs T-11 \tl{lem:den}, \tl{lem:local} and Theorem~1 (support condition) are used as proved and were re-derived by neither proposal.
+\item\label{chk:core} \textbf{The core, \both.} Lemma~\ref{lem:tp}, Proposition~\ref{prop:proper}, the \NEW\ arithmetic in Lemma~\ref{lem:sup} (the passage from $x$ to $4C_1'\dn$ that makes $\eta_n$ deterministic, the constant $c_S$, and $n^p\eta_n\to0$), the scale conversions in Step~0, and Steps~1--3. Two blind derivations agree on these (Sol: LOW or COMPATIBLE on every item), but agreement is not review. The \EXI\ inputs are used as proved and were re-derived by neither proposal: T-11 \tl{lem:den} with \tl{lem:jc}; T-11 \tl{lem:bias}(b), through Lemma~\ref{lem:eo}; T-11 \tl{lem:local}; and Theorem~1 (support condition).
 \end{enumerate}
 
 \end{document}

@@ -14,3 +14,4 @@
   - S-4: lem:bias and lem:jc are missing from the list of EXISTING inputs;
   - S-5: Remark 12 has no label.
   A narrow correction pass by the merger follows.
+- **Correction pass done** (unification §6): all 12 sweep findings fixed. **Council task written; council launched next.**
