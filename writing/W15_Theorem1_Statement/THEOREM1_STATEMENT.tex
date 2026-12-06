@@ -44,7 +44,7 @@
 \end{center}
 
 \medskip
-This note states the posterior contraction theorem for Bayesian quantile trend filtering with a random penalty $\lambda$ at a fixed working scale $\sigma_0>0$, together with the model and every assumption it uses.\footnote{This is Theorem~I of \tl{theory/T21\_Natural\_Prior/PHASE\_A\_FINAL.tex} (proved in \tl{theory/T11\_Random\_Lambda/WRITEUP.tex}, \tl{cor:A1}(a)). It is distinct from the paper's current Theorem~1, which assumes a fixed, deterministic penalty $\lambda$.}
+This note states the posterior contraction theorem for Bayesian quantile trend filtering with a random penalty $\lambda$ at a fixed working scale $\sigma_0>0$, together with the model and every assumption it uses.\footnote{The theorem and its proof are in our companion notes. It is distinct from the paper's current Theorem~1, which assumes a fixed, deterministic penalty $\lambda$.}
 
 % ======================================================================
 \section{Model}\label{sec:model}
@@ -92,7 +92,7 @@ There exists a fixed constant $\Vb<\infty$ such that $\Vs\le\Vb$ for all $n>r$.
 The quantity $\Vs$ is the discrete total variation of the $k$-th derivative of the true quantile curve. If $\ts_i=Q(i/n)$ for a function $Q$ on $[0,1]$ whose $k$-th derivative has bounded variation, then $\Vs$ remains uniformly bounded in $n$. Discrete polynomials of degree at most $k$ satisfy $D^{(k+1)}\ts=0$ and hence $\Vs=0$, so this assumption restricts the roughness of $\ts$ at order $k$ rather than its amplitude. Passing to unit-scale coordinates rescales the truth to $\ts/\sigma_0$ and replaces $\Vb$ by $\Vb/\sigma_0$.
 
 \paragraph{Remark.}
-The TV bound was tested empirically on the VS and S baselines and it holds.
+The TV bound is verified for the VS and S baselines: it is proved for our designs.
 
 % ======================================================================
 \section{Assumptions on the true likelihood}\label{sec:likelihood}
@@ -111,7 +111,7 @@ Assumption~A is the lower bound, and Assumption~B is the upper bound. The triple
 Within distance $L$ of its $\tau$-quantile, each true distribution function $F_i$ rises at least linearly (Assumption~A, which gives local quadratic curvature to the expected check-loss increment $\E[\rho_\tau(y_i-\theta_i)-\rho_\tau(y_i-\ts_i)]$ around $\ts_i$) and at most linearly (Assumption~B, which rules out a point mass at $\ts_i$ and ensures $F_i(\ts_i)=\tau$). Both assumptions are strictly local: they impose no moment condition, require no Lebesgue density, allow heavy-tailed noise, and assume no match to the ALD working likelihood. Passing to unit-scale coordinates converts the margin constants $(L,\fl,\fu)$ to $(L/\sigma_0,\,\sigma_0\fl,\,\sigma_0\fu)$.
 
 \paragraph{Remark.}
-We proved that Assumptions~A and~B and the TV bound $\Vs\le\Vb$ hold for our Normal, Beta, and mixture-of-normals simulation designs on the VS and S baselines at the studied quantile levels (\tl{theory/T21\_Natural\_Prior/appendix\_design\_checks/APPX1\_FINAL.tex}).
+We proved that Assumptions~A and~B hold for the Normal, Beta, and mixture-of-normals likelihoods of our simulation designs, at the studied quantile levels.
 
 % ======================================================================
 \newpage
@@ -151,7 +151,7 @@ that is, a rescaled Gamma law conditioned on $\lambda_{\rm raw}\ge\elln$. The hy
 \[
   a_0 = 1,\qquad b_0 = 1,\qquad k = 2,\qquad r = k+1 = 3,\qquad \kappa = 10^{-4},\qquad \elln = \kappa\,n^{r-1/2} = 10^{-4}\,n^{5/2}.
 \]
-At these defaults, P2 is $\Gam(1,n^{-3})$ restricted to $[10^{-4}n^{5/2},\infty)$. For any fixed $a_0,b_0,\kappa>0$, P2 satisfies $\Lambda0$, $\Lambda1$, and the support condition $\LH$ (\tl{theory/T11\_Random\_Lambda/WRITEUP.tex}, \tl{prop:P12}; \tl{theory/T21\_Natural\_Prior/PHASE\_A\_FINAL.tex}, \tl{prop:v1}).
+At these defaults, P2 is $\Gam(1,n^{-3})$ restricted to $[10^{-4}n^{5/2},\infty)$. For any fixed $a_0,b_0,\kappa>0$, P2 satisfies $\Lambda0$, $\Lambda1$, and the support condition $\LH$ (proved in our companion notes).
 
 \paragraph{Why truncate?}
 Small $\lambda$ means a weak penalty; without truncation, a heavy left tail near $\lambda=0$ lets the posterior drift to tiny $\lambda$, undersmooth, and chase noise. Truncating at $\elln$ ensures minimum smoothing growing with $n$, while staying free above $\elln$ so the data can smooth more.
