@@ -44,3 +44,4 @@
 - **R2 council complete.** The CW Fable re-run gives: all RESOLVED and ready. Its claims are F5 (= F3/A1/N1) and F6 (= F4/A4/N2), both minor, with replacement sentences.
   - **Blindness note (head's error).** My commit subject 95f1589 summarised the other reviews' verdict ("all resolved, minor fix-introduced items"), and the CW Fable saw it in git log. It says it read nothing further.
   - **Next:** the judge.
+- **Felipe's CP-only order (via HQ).** The first R2 judge was cancelled. The R2 Fable council review is re-run on CP as a fresh instance (`council_fable_cp.md`, command 0b2d9619 `…790236be…`); the CW review is superseded. A fresh CP judge is re-spawned after it lands. Any further proposer or merger work goes to a fresh CP Fable, not the CT thread.
