@@ -1,0 +1,95 @@
+# Paper facts for W20: the current individual sampler
+
+**Author:** ED head, 2026-12-06. Read-only. The only compute was reading NOTS logs.
+
+**Sources:**
+- `H` = `engineering/E_T21_Harness/sampler/Individual_Sampler_PMALA_Augmented_h.R`, the selection sampler (sha256 0f6cc26d…, commit 6dffccb).
+- `HR` = `engineering/E_T21_Harness/harness_run.R`.
+- `HP` = `engineering/E_T21_Harness/harness_priors.R`.
+- `SS` = `engineering/E_T21_Harness/SELECTION_SPEC.md`.
+- `K` = the H01 kernel (repo copy `engineering/E21_Hier_Lambda/sampler/prox_admm_metric.cpp`).
+- `M` = `paper/sections/methodology.tex` and `A` = `paper/sections/appendix_pmala.tex`, working tree of 12-06.
+
+## 1. Cost per sweep
+
+**Order within one sweep, after the warm-up** (H:744–808; LAMBDA_SPEC_FOR_PAPER.md §3.1):
+
+| Step | Cost | Code |
+|---|---|---|
+| P-MALA | One square-root factorisation of the metric and the ADMM system, O(n(k+1)²). Then forward and reverse proximal maps, 150 ADMM iterations each, O(n(k+1)) per iteration. | H:310, 317; K:117–149, 222–290; HR:83 |
+| Line draws | n_dir directions in sequence. Each direction sorts its n + m breakpoints and inverts: O(n log n). Then the O(n + m) state update. | K:400–440, 457–471; H:777–778 |
+| z | O(n) | H:780 |
+| λ truncated draw | O(1), after the O(n) ‖Dθ‖₁ | H:781, 786 |
+| ASIS-type move | One sparse projection O(n). Then a slice sampler with at most 30 stepping-out evaluations plus shrinkage, each O(n). | H:338–356, 792–796 |
+| σ | O(n) | H:800 |
+
+**The dense eigendecomposition of DᵀD happens once per fit, not per sweep.**
+- `line_basis` builds a dense D (from `diag(n)`), computes `eigen(crossprod(D))` and caches it per (n, k) for the R process (H:484–493).
+- It is first called when the fit is set up (H:690) and again, from the cache, when n_dir is fixed at the end of burn-in (H:821).
+- The harness runs one fit per R process (HR:50–53), so the decomposition costs O(n³) time and O(n²) memory once per fit.
+- The directions matrix (n × n_dir) is stored densely.
+- A:103 says "the directions are computed once", which is true, but it doesn't state this one-off O(n³) / O(n²) cost.
+
+**Honest one-line statement:** each sweep costs O(I·n + n_dir·n log n + S·n) operations, where I = 2 × 150 ADMM iterations and S is the number of slice evaluations. On top of that, each fit pays a one-off dense eigendecomposition of DᵀD, O(n³) time and O(n²) memory.
+
+**Measured:** about 280 s per 30,000-sweep chain at n = 500, about 1,300 s at n = 2,000, and about 2,800 s at n = 4,000. This is one core, all moves on (SS:202–205).
+- That is roughly 9, 43 and 90 ms per sweep.
+- At n = 1,000 the frozen n_dir was 14–51 (engineering/E_T21_Proto/H01/RESULT.md, "v1 impact" lines).
+
+## 2. W19b's two sentences
+
+### (a) The n_dir heuristic, A:109
+
+> "Heuristically, the posterior at a penalty $\lambda$ averages over windows of order $\lambda^{1/(k+1)}$ points (Section~\ref{sec:main-result}), so $n\,\tilde\lambda^{-1/(k+1)}$ is the order of the number of such windows."
+
+- **The formula is supported.** H:495–500 has q = min(n − r − 1, max(k + 2, ⌈c · n · λ^{−1/r}⌉)), r = k + 1. The code comment names the count "K(λ) = n λ^(−1/r)" and attributes the rule to "Theory 12-02, after D3". The same K appears as P4's K (H:106). H:817–822 sets it once from λ̃, the median over the second half of the post-hold burn-in. H:823 notes that c = 1.1 "was calibrated at sigma ~ .13-.15".
+- **The "windows of order λ^{1/(k+1)} points" rationale is not in the code.** It is consistent with K(λ), since n/K = λ^{1/r} points per window. But the code only says the rule came from Theory. Ask TD to confirm that §sec:main-result actually states that window scale before the paper cites it.
+
+### (b) Holding λ through the 200 warm-up sweeps
+
+- **The paper gives no rationale.** M:110 and A:95 only state the hold: "$\lambda$ is held at $\lambda^{(0)}$; the draws of $\lambda$ … start at sweep $H+1$". I found no rationale sentence in either file.
+- **The code comment only describes the hold** (H:269–273): "λ stays at its initial value during the warm sweeps".
+- **The supported reason is in engineering/E13_Joint_b0/CHANGES.md:17 (E-13a):**
+
+  > "a conditional MAP is sparse in Dθ, so the conjugate draw λ ~ Gamma(m + 1, b0 + ‖Dθ_MAP‖₁) pushes λ up, the next MAP is sparser, and λ runs to the ceiling (m + 1)/b0. With accurate warm solves this happens in every chain …"
+
+  The evidence is `e13b_warm_check.R`: λ reached 1e7 at b0 = 1e-5, with acceptance 0. Holding λ for 200 more exact sweeps (`lambda_hold_extra`) "did nothing", so the default is 0 (H:271–272).
+- **Suggested sentence:** "During the warm-up the trend is a conditional mode, which is sparse in $D\theta$; drawing $\lambda$ given such a trend inflates it and makes the next mode sparser still, so $\lambda$ is held fixed until exact sampling starts."
+
+## 3. Settings of the selection runs
+
+| Setting | Value | Code |
+|---|---|---|
+| Chains | 4 per (arm, design, seed), with λ⁽⁰⁾ = μ_c ℓ_n, μ = 1.01, 10, 100, 1000, and seeds paired across arms | SS §2; HP:28–30; HR:76–80 |
+| Seeds | 8 per design (101–108) | SS §3 |
+| Sweeps | 30,000 in total | SS §2 |
+| Warm-up | 200 sweeps (λ held; optimisation step for θ), included in the burn-in | HR:84 (`warm = 200L`); H:742 |
+| Burn-in | 10,000 sweeps, warm-up included. δ adapts from sweep 201 to 10,000 and is then frozen. n_dir is 40 during burn-in and is fixed at sweep 10,000. | SS §2; HR:85; H:805, 817 |
+| Retained | 20,000 sweeps per chain | SS §2 |
+| Extension | 60,000 sweeps with 20,000 burn-in, so 40,000 retained, for gate failures | SS §6.1 |
+| Thinning of estimates | None: the posterior mean, the 95% band and the per-chain quantile grid use all retained draws | HR:96–98 |
+
+Stored draws are thinned only for storage:
+- θ every 20th draw on validation seed 101, and every 5th as well at n ≤ 500 (HP:33–36; HR:99–101);
+- a θ trace at 41 coordinates, every 10th draw (HR:120).
+
+## 4. Existing exactness tests of the current individual sampler
+
+All of these passed. The gates are written into the test code: correct runs must have max |z| < 4 and WRONG controls max |z| > 8, unless stated otherwise.
+
+| Test | What it checks | Gates | Job and result |
+|---|---|---|---|
+| **rtg check** | `rtgamma_lower`, both branches (inverse CDF, and envelope ≥ 1 sd past the mode), against the exact truncated-Gamma CDF. 45 regimes: shape 1–20,000, ℓ from 3 sd below to 5 sd above the mode. | KS p > 1e-3 and min x ≥ ℓ in every row (checks/rtg_check.R:12–21) | Job 3077561, on the patched harness sampler (563a700 = current law and RNG path): **RTG CHECK PASSED**. All 45 rows ok (min KS p 0.005), and min x/ℓ ≥ 1 everywhere. |
+| **Test 11, P1/P2 floor** | (a) The truncated block against the exact CDF, with WRONG untruncated and WRONG lower-tail. (b) P1 at n = 4, ℓ = 3, floor binding (untruncated P(λ < ℓ) = 0.55): block, ASIS (polynomial subspace) and both, against an IS reference. (c) The sampler itself, `hyper = "p2"`, with the square-root metric, line draws (q = 3), δ frozen and σ learned, n = 4, against IS. | (a) KS p > 1e-3, and WRONG p < 1e-6. (b, c) max z < 4 and min λ ≥ ℓ; WRONG z > 8 or below ℓ (H:1409–1411, 1448–1449, 1484). | Same job 3077561: **passed**. (b) correct max z ≤ 2.09; WRONG unfloored ASIS z 109, untruncated z 152. (c) correct E λ z 1.18, max 1.93; WRONG unfloored ASIS z 20.3. Also passed in job 3075263 on the merged sampler. |
+| **Test 10, square-root metric and line draws** | (a) The square-root factor (LL′ = P). (b) Null-space accuracy up to λ = 1e8. (c) Square-root kernel = old kernel where both are accurate. (d) Uncapped metric chain, n = 5, λ = 2e4. (e) Line draws alone. (f) Sweep order. (g) The sampler with the square-root metric and line_q = 3 against IS (λ, σ). (h) A far breakpoint against quadrature. (i) Truncated line draws [lo, hi] against quadrature. (j) Production loop counters. | (a) < 1e-13; (b) < 1e-6; (c) < 1e-6; (d)–(i) max z < 4, WRONG > 8; (j) exact line-sweep count, metric coefficient > 1e8 (H:1228–1373) | Job 3051868, on the H01 kernel (engineering/E_T21_Proto/H01/RESULT.md): **passed**. (d) WRONG sd z 94.7. (e) WRONG z 43. (f) WRONG order E λ z 12.1. (g) E λ z 0.88, E σ z 0.99. (h) z 0.81. (i) z ≤ 2.78 with 0 draws out of range. (j) coefficient reached 3.1e10, against the old cap of 1e8. |
+| **Repro** | The harness sampler is bit-identical to the earlier sampler (9f2476f) on every field for fixed, gamma_rate, p1, p2 and p4, at σ fixed and learned. | `identical()` | Job 3075263: **REPRO PASS**, 11 comparisons. This carries test 10 and tests 1–9 and 12 (E-21 suite, job 3038003) over to the harness sampler. |
+| **FS-03 and FS-03s** | The production flags together: data start, warm-up 200, cycled B-spline ASIS, line rule, δ frozen, plus M1, under `hyper = "fixed"` (P5 shape). σ fixed (FS-03) and σ learned (FS-03s). Checked by one-step invariance from exact states, chain against an accept–reject reference, and PITs. | correct < 4; WRONG qjac and σ–λ coupling > 8 (E31_A/LOG.md:136–139, 248–251) | Jobs 3077648 and 3082480: **all 10 gates pass in each**. Correct runs ≤ 2.9; WRONG 21–198. |
+| **Tests 14, 9, 15, 15B, 15C** | P3, P4 and P6 at production flags (15B B: n = 8, k = 2, B-spline ASIS q = 4, line rule, warm-up 200; 15C with σ learned) | as pre-registered | Jobs 3075263 and 3082481: **passed**. Test 15C part C exited 1, but every gated run was as pre-registered (E31_B/LOG.md:59–110). |
+
+**Gap for Appendix C.8, stated honestly:**
+- No single test combines P2's hard floor with the **spline-cycle** ASIS (q > k + 1, Dp ≠ 0) and the line rule at k = 2.
+- What is tested is:
+  - the floor, with the polynomial-subspace ASIS (test 11);
+  - the spline-cycle ASIS with the line rule, without a hard floor (FS-03, 15B);
+  - the truncated draw itself (rtg check).
+- E30's J = 1 tests, run through the box kernels with infinite bounds, will cover the combination for P2. The paper should either cite those or state that the components are tested separately.
