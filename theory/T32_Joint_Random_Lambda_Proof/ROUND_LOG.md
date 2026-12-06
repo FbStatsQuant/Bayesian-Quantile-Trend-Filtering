@@ -2,3 +2,6 @@
 
 ## Round 1
 - **Sun 2026-12-06.** Task written: `rounds/R1/PROPOSAL_TASK.md`. It follows the T31 route and forbids the condition-then-mix route.
+- **Proposers spawned** (standing, blind; command 337628d8):
+  - Fable on CT: `thread:delegated-task:command%3Amcp%3A337628d8-b2e2-42a6-b063-f915ae5089e9%3Adelegate-task%3Ab1344b56-4a49-48fb-bba3-8eda823e8333`
+  - Astra on codex: `thread:delegated-task:command%3Amcp%3A337628d8-b2e2-42a6-b063-f915ae5089e9%3Adelegate-task%3A9f3f9cc2-7492-4909-8b20-afbf0ac649eb`
