@@ -106,6 +106,16 @@ Paper references are to `paper/sections/methodology.tex` (M) and `paper/sections
    - per-level δ_j;
    - the IPM output clipped to B ("clipped to B and returned", A boxsolver).
 
+## 7. Verification
+
+The tests are `engineering/E30_Joint/tests/test_e30.R`; their results are in `engineering/E30_Joint/LOG.md`.
+- J = 1 is bit-identical to H, and so is the box path with infinite bounds.
+- The old-joint regression is bit-for-bit.
+- The kernel laws were checked against quadrature.
+- The chains were checked against exact references at J = 2 and J = 3.
+- WRONG controls were run by one-step invariance.
+- Non-crossing was checked at n = 200, J = 6.
+
 ## 8. Rerun rule for production fits (DRAFT, ED 12-06; finalised together with `JOINT_RESULT.md`, for paper §C.6)
 
 Draft for HQ. It mirrors E31 SELECTION_SPEC §6.1 and VALIDATION_PLAN D1.
@@ -125,13 +135,3 @@ Draft for HQ. It mirrors E31 SELECTION_SPEC §6.1 and VALIDATION_PLAN D1.
 - **What is reported:**
   - for each cell, the number of fits, extensions, non-converged fits and stops;
   - the rule itself, as one sentence in C.6.
-
-## 7. Verification
-
-The tests are `engineering/E30_Joint/tests/test_e30.R`; their results are in `engineering/E30_Joint/LOG.md`.
-- J = 1 is bit-identical to H, and so is the box path with infinite bounds.
-- The old-joint regression is bit-for-bit.
-- The kernel laws were checked against quadrature.
-- The chains were checked against exact references at J = 2 and J = 3.
-- WRONG controls were run by one-step invariance.
-- Non-crossing was checked at n = 200, J = 6.
