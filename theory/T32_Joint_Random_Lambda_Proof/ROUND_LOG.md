@@ -46,3 +46,4 @@
   - **Next:** the judge.
 - **Felipe's CP-only order (via HQ).** The first R2 judge was cancelled. The R2 Fable council review is re-run on CP as a fresh instance (`council_fable_cp.md`, command 0b2d9619 `…790236be…`); the CW review is superseded. A fresh CP judge is re-spawned after it lands. Any further proposer or merger work goes to a fresh CP Fable, not the CT thread.
 - **HQ ruling (option b).** The CP Fable re-run (790236be) finishes. A fresh CP judge then rules on `council_fable_cp.md` plus Astra and Neon. The CW review is superseded and is not given to the judge.
+- **Sign-off deliverable (HQ, Felipe order 12-06).** Theorem J goes into the paper (W18, done by Writing with Fable on CP). At sign-off, meaning a clean R2 judge plus close-out fixes applied and checked, send HQ "T32 signed off" with the final proof path, its commit hash, and the exact statement for Writing to use. Answer Writing's questions through HQ.
