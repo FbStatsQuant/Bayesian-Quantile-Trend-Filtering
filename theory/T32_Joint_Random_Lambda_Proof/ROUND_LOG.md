@@ -52,3 +52,9 @@
 - **R2 judge spawned:** a fresh CP Fable at high (task c99e7257), working from `rounds/R2/JUDGE_TASK.md`. It rules on CP Fable + Astra + Neon (the CW review is excluded) and confirms H1, the provenance note for Lemma cond and Lemma gap.
 - **HQ fast-path (Felipe):** after the R2 judge rules, a CP Fable applies the close-out edits and H1 immediately, then one independent check, then "T32 signed off" to HQ. There is no extra round. Anything non-trivial goes to HQ at once; Theory does not start R3 unilaterally.
 - **Naming (Felipe via HQ):** T32's Theorem J goes into the paper as the paper's Theorem 2. The old lower-tail Theorem 2 stays out of scope, with no new work. The sign-off statement should note the numbering.
+- **"Same prior" check (Felipe via HQ), sent to HQ before sign-off.** Compared against paper thm:contraction (W17 tree). Same: A/B, V̄, Λ0/Λ1/support with ℓ_n=κn^{(2k+1)/2}, data-free priors, fixed σ0, rates, and the posterior (eq:joint_target with σ fixed). The λ_j are independent across levels.
+  - **D1:** T32 puts the priors on the unit-scale penalty σ0j·λ_raw with a common unit-scale κ, whereas the paper's prior is on raw λ. The paper's prior is still covered with κ_T=κ·min σ0j and κ'_j=σ0j·κ' (exact when all σ0j=σ0). This mapping is not yet written in T32.
+  - **D2:** per-level σ0j is a generalization.
+  - **D3:** per-level window constants; these are common under the same prior.
+  - **D4:** statement extras — the max loss, C depending on J, and n0 depending on the minimum spacing.
+  - **Proposed close-out item:** a raw-coordinates corollary. Awaiting HQ OK and Felipe's choice between per-level σ0j and a common σ0.
