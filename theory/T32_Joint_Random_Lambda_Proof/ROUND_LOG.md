@@ -8,3 +8,4 @@
 - **Proposal A in.** `rounds/R1/proposal_astra.{tex,pdf}`, 4 pp, self-labelled. The proposal from the other proposer is pending.
 - **Proposal F in.** `rounds/R1/proposal_fable.{tex,pdf}`, 15 pp, self-labelled. It uses level-specific κ_j (the merge should confirm). Sol next.
 - **Sol: COMPATIBLE.** Conflicts: the scope of κ (level-specific vs common), the Lemma cond label, and the onset dependence. Merge sent to the CT Fable: `rounds/R1/MERGE_TASK.md`.
+- **Merge in.** `rounds/R1/merged.{tex,pdf}` (15 pp) and `unification.md`. Theorem J is stated for a common κ. Level-specific κ_j is a remark (single-proposer F). Lemma cond is labelled EXISTING, adapted. The n₀ dependence is listed, including a possible τ-dependence through n_I. cor:tv is unclaimed. The merged text cites paper/ at 4257cdc, because the W17 edits to theory.tex are uncommitted. Sweep next.
