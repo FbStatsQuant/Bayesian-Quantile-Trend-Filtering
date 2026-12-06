@@ -16,3 +16,8 @@
   A narrow correction pass by the merger follows.
 - **Correction pass done** (unification §6): all 12 sweep findings fixed. **Council task written; council launched next.**
 - **Council launched** (exhaustive; blind; command 0e14e14d). Members: Fable on CW `…6968b3af…`, Astra `…3143c170…`, Neon `…cc1e5fde…`.
+- **Council in.** No fatal or major claims; all three reviews say accept with minor fixes.
+  - Fable: F1–F4. Astra: A1 onward. Neon: N1–N6.
+  - Overlaps: F1/N1 (W′ = W attribution); F2/A1/N5 (Theorem 1 onset is τ-free; three reviewers).
+  - Astra A4: the flat prior on the order cone has infinite mass, but the posterior is proper.
+  - Judge next.
