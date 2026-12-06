@@ -122,7 +122,7 @@ d0_ok <- ch0$status == "ok" & yes(ch0$min_gap_draws >= 0) & yes(ch0$min_gap_swee
 D0 <- nrow(ch0) > 0 && all(d0_ok)
 if (sum(ch0$n_line_round, na.rm = TRUE) > 0) cat("TYPE-2 FLAG: line-rounding rejections in E30 chains (", sum(ch0$n_line_round, na.rm = TRUE), "): report to the ED
 ")
-cat(sprintf("D0 (R5): %s | E30 joint chains %d, failing %d | line-rounding events %s | warm-up share of time %.2f\n", if (D0) "PASS" else "FAIL", nrow(ch0),
+cat(sprintf("D0 (R5): %s | E30 joint chains %d, failing %d | line-rounding events %s | warm-up / burn-in share of time %.2f / %.2f\n", if (D0) "PASS" else "FAIL", nrow(ch0),
             sum(!d0_ok), sum(ch0$n_line_round, na.rm = TRUE), median(ch0$seconds_warm / ch0$seconds, na.rm = TRUE), median(ch0$seconds_burn / ch0$seconds, na.rm = TRUE)))
 FE <- rbind(M$fits[is6(M$fits) & !(des_of(M$fits) %in% use_ext), ], if (length(use_ext)) E$fits[is6(E$fits) & des_of(E$fits) %in% use_ext, ])
 FO <- M$fits[M$fits$sampler == "old", ]; FI <- M$fits[M$fits$sampler == "e30" & !grepl(";", M$fits$levels, fixed = TRUE), ]
