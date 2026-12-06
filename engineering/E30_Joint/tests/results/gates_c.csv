@@ -1,0 +1,10 @@
+"section","item","value","rule","pass"
+"c","c one-step asis, correct","max z 2.63 (L1 1.80, L2 2.63) 285s","max|z|<4",TRUE
+"c","c one-step lambda, correct","max z 1.16 (L1 1.16, L2 0.28) 106s","max|z|<4",TRUE
+"c","c one-step line, correct","max z 1.97 (L1 1.97, L2 1.30) 141s","max|z|<4",TRUE
+"c","c one-step pmala, correct","max z 2.31 (L1 2.31, L2 1.67) 248s","max|z|<4",TRUE
+"c","c one-step asis, floor omitted","max z 253.83 (L1 253.83, L2 251.79) 219s","max|z|>8",TRUE
+"c","c one-step asis, box omitted","max z 154.06 (L1 154.06, L2 143.06) 204s","max|z|>8",TRUE
+"c","c one-step lambda, untruncated","max z 428.00 (L1 428.00, L2 402.10) 72s","max|z|>8",TRUE
+"c","c one-step line, box omitted","max z 723.78 (L1 723.78, L2 646.00) 76s","max|z|>8",TRUE
+"c","c one-step line, wrong1","max z 33.46 (L1 33.46, L2 27.38) 74s","max|z|>8",TRUE

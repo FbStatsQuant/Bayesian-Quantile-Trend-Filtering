@@ -1,0 +1,4 @@
+"section","item","value","rule","pass"
+"d","d run without stop (n=200, J=6, P2, all moves)","59 s; 0.040 s/sweep after warm-up","no stop",TRUE
+"d","d min gap over all sweeps after warm-up / stored draws","1.24e-06 / 1.24e-06",">= 0",TRUE
+"d","d counters: line round / single / z guard / z outside clamp","0 / 0 / 0 / 0","round 0, guard 0",TRUE

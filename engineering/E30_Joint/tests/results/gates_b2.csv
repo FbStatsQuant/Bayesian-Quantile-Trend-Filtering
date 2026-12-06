@@ -1,0 +1,12 @@
+"section","item","value","rule","pass"
+"b2","b2 floor rule (sigma fixed): ell 0.2990, untruncated P(lam1<ell)","0.501","in [0.3, 0.7]",TRUE
+"b2","b2 J=2 sigma fixed: max |z| over 41 stats","1.93 (L2 mean th7)","max|z|<4",TRUE
+"b2","b2 floor binds (sigma fixed): max_j share lam<1.1ell","0.204",">= 0.05",TRUE
+"b2","b2 box binds (sigma fixed): min_j P-MALA support rejection","0.346",">= 0.02",TRUE
+"b2","b2 counters (sigma fixed): line round / z guard / min gap","0,0 / 0 / 1.04e-07","0 / 0 / >= 0",TRUE
+"b2","b2 J=1 sigma fixed (noclamp): max |z| over 20 stats","1.72 (L1 sq th2)","max|z|<4",TRUE
+"b2","b2 floor rule (sigma learned): ell 0.2945, untruncated P(lam1<ell)","0.499","in [0.3, 0.7]",TRUE
+"b2","b2 J=2 sigma learned: max |z| over 43 stats","2.22 (L1 mean th7)","max|z|<4",TRUE
+"b2","b2 floor binds (sigma learned): max_j share lam<1.1ell","0.200",">= 0.05",TRUE
+"b2","b2 box binds (sigma learned): min_j P-MALA support rejection","0.339",">= 0.02",TRUE
+"b2","b2 counters (sigma learned): line round / z guard / min gap","0,0 / 0 / 5.22e-07","0 / 0 / >= 0",TRUE

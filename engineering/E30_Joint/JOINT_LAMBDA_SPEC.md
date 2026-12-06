@@ -30,7 +30,7 @@ Notation: levels τ_1 < … < τ_J, k = 2, r = 3, m = n − k − 1, ℓ_n = κ 
 - **λ_j conditional.** Exactly the individual one, Gamma(a₀ + m, b₀n⁻³ + ‖Dθ_j‖₁) on [ℓ_n, ∞). The ordering indicator does not enter it, because the indicator involves Θ only. σ_j does not enter it either (raw scale). The draw is H `rtgamma_lower` (JF:264).
 - **Not collapsed.** λ_j is sampled, then interweaved (ASIS) inside the box (JF:270–277). The line draws integrate out z_j, not λ_j.
 
-## 3. One sweep (JF:229–301)
+## 3. One sweep (JF:229–303)
 
 Levels are visited j = 1, …, J. The box is B_j = [θ_{j−1} (this sweep), θ_{j+1} (previous sweep)], with ±∞ at the ends (JF:231–232). It is **held fixed for the whole of level j's update**. Within level j the order is H's:
 
@@ -57,7 +57,7 @@ Levels are visited j = 1, …, J. The box is B_j = [θ_{j−1} (this sweep), θ_
    - The rebuilt trend is checked against the box; it is never clipped (JF:133).
 6. **σ_j** ~ IG, with the burn-in guard (JF:280–283).
 7. **δ_j**: Robbins–Monro during burn-in only, then frozen (JF:284–287). A box rejection counts as α = 0.
-8. **Line count, at t = burn**, per level: q_j = min(n − 4, max(4, ⌈1.1 n λ̃_j^{−1/3}⌉)). Here λ̃_j is the median λ_j over sweeps 200 + (burn − 200)/2 + 1, …, burn. The count is frozen after that (JF:297–301).
+8. **Line count, at t = burn**, per level: q_j = min(n − 4, max(4, ⌈1.1 n λ̃_j^{−1/3}⌉)). Here λ̃_j is the median λ_j over sweeps 200 + (burn − 200)/2 + 1, …, burn. The count is frozen after that (JF:299–303).
 
 **Hard checks.** Ordering is checked after every trend submove and at the end of the level (JF:221–227, 290). The floor is checked after both penalty moves. A violation stops the run.
 

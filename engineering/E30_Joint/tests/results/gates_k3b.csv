@@ -1,0 +1,3 @@
+"section","item","value","rule","pass"
+"k3b","k3b reverse norms, c = 5e+01 (reverse IPM 0 / ADMM 283)","max rel err 8.69e-16 on 283 reverse","rel err<1e-6, >=100 reverse, both branches",FALSE
+"k3b","k3b reverse norms, c = 1e+10 (reverse IPM 0 / ADMM 447)","max rel err 3.51e-12 on 447 reverse","rel err<1e-6, >=100 reverse, both branches",FALSE

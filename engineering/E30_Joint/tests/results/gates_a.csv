@@ -1,0 +1,8 @@
+"section","item","value","rule","pass"
+"a","a1 J=1 vs harness, P2","all identical","identical",TRUE
+"a","a2 J=1 force_box (+-Inf) vs harness, P2","all identical","identical",TRUE
+"a","a4 noclamp vs harness, P2 (z outside clamp 0)","all identical","identical iff count 0",TRUE
+"a","a1 J=1 vs harness, G","all identical","identical",TRUE
+"a","a2 J=1 force_box (+-Inf) vs harness, G","all identical","identical",TRUE
+"a","a4 noclamp vs harness, G (z outside clamp 0)","all identical","identical iff count 0",TRUE
+"a","a3 kernels with +-Inf bounds vs unbounded (mismatches)","pm 0 ln 0 as 0","0 mismatches",TRUE

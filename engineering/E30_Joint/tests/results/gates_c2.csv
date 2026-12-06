@@ -1,0 +1,10 @@
+"section","item","value","rule","pass"
+"c2","c2 line sweep + z refresh, joint (theta, z) stats","max z 2.09","max|z|<4",TRUE
+"c2","c2 WRONG z refreshed before the line sweep","max z 37.9","max|z|>8",TRUE
+"c2","c2-ind WRONG asis floor omitted, 1{lambda < ell}","max z 126.8 (violations 24296)","z>8 on own indicator",TRUE
+"c2","c2-ind WRONG asis box omitted, 1{crossing}","max z 76.7 (violations 10001)","z>8 on own indicator",TRUE
+"c2","c2-ind WRONG lambda untruncated, 1{lambda < ell}","max z 213.3 (violations 46230)","z>8 on own indicator",TRUE
+"c2","c2-ind WRONG line box omitted, 1{crossing}","max z 362.5 (violations 70017)","z>8 on own indicator",TRUE
+"c2","c2-ind asis correct, 1{crossing}","violations 0","0 violations",TRUE
+"c2","c2-ind lambda correct, 1{lambda < ell}","violations 0","0 violations",TRUE
+"c2","c2-ind line correct, 1{crossing}","violations 0","0 violations",TRUE
