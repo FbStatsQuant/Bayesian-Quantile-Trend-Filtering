@@ -31,3 +31,4 @@
 - **Fix A in.** `rounds/R2/fix_astra.{tex,pdf,md}`, 17 pp. The X1 proof is at l.391–395, labelled fix-introduced. Fix F is pending and blind.
 - **Fix F in.** `rounds/R2/fix_fable.{tex,pdf,md}`, 18 pp, 22 hunks, all at ruled lines. The X1 justification is at l.391–422, labelled fix-introduced. Sol next.
 - **Sol: COMPATIBLE** (X1 COMPATIBLE; X2–X11 LOW; no out-of-scope edits). Merge sent: `rounds/R2/MERGE_TASK.md`.
+- **R2 merge in.** `rounds/R2/merged.{tex,pdf}` (17 pp) and `unification.md`. The combined X1 paragraph is at l.390–404, and four pieces of its wording are the merge's own. 23 hunks against R1. Sweep next.
