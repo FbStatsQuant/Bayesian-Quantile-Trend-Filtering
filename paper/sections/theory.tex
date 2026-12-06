@@ -9,23 +9,23 @@
 
 \section{Posterior contraction}\label{sec:theory}
 
-This section studies the posterior of Section~\ref{sec:methodology} when the penalty $\lambda$ and the scale $\sigma$ are held fixed. Section~\ref{sec:assumptions} describes the setting and states two assumptions on the distribution of the data. Section~\ref{sec:main-result} presents the contraction theorem for a single quantile level and discusses its rate and the role of the working likelihood. Section~\ref{sec:joint-result} presents the main result: when several levels are fitted jointly under the non-crossing constraint, the same rate holds at all levels simultaneously. Section~\ref{sec:theory-remarks} relates the fixed $\lambda$ and $\sigma$ of the theorems to the priors used by the samplers. All proofs are in Appendix~\ref{app:proofs}.
+This section studies the posterior of Section~\ref{sec:methodology} when the scale $\sigma$ is held fixed and the penalty $\lambda$ has a prior. Section~\ref{sec:assumptions} describes the setting and states two assumptions on the distribution of the data. Section~\ref{sec:prior-conditions} states three conditions on the prior of the penalty and shows that the prior \eqref{eq:hyperpriors} satisfies them. Section~\ref{sec:main-result} presents the contraction theorem for a single quantile level and discusses its rate and the role of the working likelihood. Section~\ref{sec:theory-remarks} relates the theorem to the way the samplers treat the penalty and the scale. All proofs are in Appendix~\ref{app:proofs}.
 
 \subsection{Setting and assumptions}\label{sec:assumptions}
 
-Fix a quantile level $\tau\in(0,1)$ and an order $k\ge1$. We observe independent $y_1,\dots,y_n$ with distribution functions $F_{y_1},\dots,F_{y_n}$, and $\thetas_i$ denotes the $\tau$-quantile of $y_i$; the vector $\thetas=(\thetas_1,\dots,\thetas_n)$ is the target. The observations need not be identically distributed, and the asymmetric Laplace density \eqref{eq:ald} is used as a working likelihood only: the data are not assumed to follow it. For $\theta,v\in\R^n$, let
+Fix a quantile level $\tau\in(0,1)$ and an order $k\ge1$, and let $n>k+1$, so that $D$ has $m=n-k-1$ rows. We observe independent $y_1,\dots,y_n$ with distribution functions $F_{y_1},\dots,F_{y_n}$, and $\thetas_i$ denotes the $\tau$-quantile of $y_i$; the vector $\thetas=(\thetas_1,\dots,\thetas_n)$ is the target. The observations need not be identically distributed, and the asymmetric Laplace density \eqref{eq:ald} is used as a working likelihood only: the data are not assumed to follow it. For $\theta,v\in\R^n$, let
 \[
 \TV(\theta)=n^{k}\norm{D\theta}_1,\qquad V^{*}=\TV(\thetas),\qquad
 \Delta_n^2(v)=\frac1n\sum_{i=1}^n\min\{|v_i|,v_i^2\}.
 \]
 The factor $n^k$ is the usual scaling of the differences of order $k+1$ on an equally spaced grid: if $\thetas_i=Q(i/n)$ for a function $Q$ on $[0,1]$ whose $k$th derivative has bounded variation, then $V^{*}$ remains bounded as $n$ grows. The loss $\Delta_n^2$ is that of \citet{madrid2022risk}; it is quadratic in small errors and linear in large ones.
 
-Here $\lambda$ is a deterministic sequence, and we take $\sigma=1$ for simplicity; both theorems cover any fixed $\sigma$. Under the working likelihood \eqref{eq:ald} and the prior \eqref{eq:prior_theta}, the posterior of $\theta$ is, for every Borel set $B\subset\R^n$,
-\begin{equation}\label{eq:post-fixed}
-\Pi_\lambda(B\mid \by)=\frac{\int_B\exp\{-\sum_{i=1}^n\rho_\tau(y_i-\theta_i)-\lambda\norm{D\theta}_1\}\,d\theta}
-{\int_{\R^n}\exp\{-\sum_{i=1}^n\rho_\tau(y_i-\theta_i)-\lambda\norm{D\theta}_1\}\,d\theta}.
+The scale is fixed at a value $\sigma_0>0$, and the penalty has a prior distribution $G_n$ on $(0,\infty)$. Under the working likelihood \eqref{eq:ald} and the prior \eqref{eq:prior_theta}, the posterior of $\theta$ is, for every Borel set $B\subset\R^n$,
+\begin{equation}\label{eq:post-random}
+\Pi(B\mid \by)=\frac{\int_0^\infty\!\int_B\lambda^{m}\exp\{-\sigma_0^{-1}\sum_{i=1}^n\rho_\tau(y_i-\theta_i)-\lambda\norm{D\theta}_1\}\,d\theta\,G_n(d\lambda)}
+{\int_0^\infty\!\int_{\R^n}\lambda^{m}\exp\{-\sigma_0^{-1}\sum_{i=1}^n\rho_\tau(y_i-\theta_i)-\lambda\norm{D\theta}_1\}\,d\theta\,G_n(d\lambda)}.
 \end{equation}
-This is the conditional posterior of $\theta$ given $(\lambda,\sigma)$ in Section~\ref{sec:methodology}, at $\sigma=1$. It is proper, although the prior is flat on the polynomials of degree at most $k$ (Appendix~\ref{app:proofs}). We write $\lamtv=\lambda/n^{k}$ for the penalty on the scale of $\TV$, so that $\lambda\norm{D\theta}_1=\lamtv\TV(\theta)$, and we state the order of the penalty both for $\lambda$ and for $\lamtv$.
+This is the marginal posterior of $\theta$ in Section~\ref{sec:methodology} when $\sigma=\sigma_0$ and $\lambda\sim G_n$. The factor $\lambda^{m}$ comes from the normalizing constant of the prior \eqref{eq:prior_theta}; it does not cancel, because $\lambda$ is integrated. The posterior is proper for every $n>k+1$ and every probability distribution $G_n$ on $(0,\infty)$ that does not depend on the data, although the prior of $\theta$ is flat on the polynomials of degree at most $k$ (Appendix~\ref{pf:sec:mix}). We write $\lamtv=\lambda/n^{k}$ for the penalty on the scale of $\TV$, so that $\lambda\norm{D\theta}_1=\lamtv\TV(\theta)$.
 
 We can now state the two assumptions, both on the distribution functions near the target quantiles. They are adapted from \citet{madrid2022risk}: Assumption~\ref{ass:A} is their condition, and Assumption~\ref{ass:B} is the corresponding upper bound.
 
@@ -47,78 +47,54 @@ There exists a constant $\fu<\infty$ such that, for the same $L$, any $n$, any $
 
 The upper bound holds when $y_i$ has a density bounded above by $\fu$ on the same interval. It excludes an atom at the quantile, so $F_{y_i}(\thetas_i)=\tau$. Neither assumption involves moments of $y_i$; heavy-tailed noise such as Cauchy noise is therefore allowed.
 
-The contraction results also require a bound on the signal: there is a constant $\Vb$ such that $V^{*}\le\Vb$ for all $n$. Appendix~\ref{app:assumptions} analyzes the assumptions and verifies them for the noise distributions and signals of Section~\ref{sec:numerical}.
+The contraction result also requires a bound on the signal: there is a constant $\Vb$ such that $V^{*}\le\Vb$ for all $n$. Appendix~\ref{app:assumptions} analyzes the assumptions and verifies them for the noise distributions and signals of Section~\ref{sec:simulations}.
 
-\subsection{A single quantile level}\label{sec:main-result}
+\subsection{Conditions on the prior of the penalty}\label{sec:prior-conditions}
 
-We first treat a single level; the result for several levels in Section~\ref{sec:joint-result} is built on this case. The theorem below states that, with $\lambda$ of order $n^{(2k+1)/2}$, the posterior concentrates around $\thetas$ at the rate $n^{-(2k+1)/(2k+2)}$ in the loss $\Delta_n^2$. We write $\E_{\thetas}$ for expectation under the true distribution of $\by$.
-
-\begin{theorem}\label{thm:main}
-Let $y_1,\dots,y_n$ be independent and satisfy Assumptions~\ref{ass:A} and~\ref{ass:B}, and let $V^{*}\le\Vb$ for all $n$. Let $\sigma=1$ and
+We can now state the conditions on the prior $G_n$ of the penalty: one on its form, one on its mass at penalties of order $n^{(2k+1)/2}$, and one on its support. Let $\kappa>0$ be a constant and let $\ell_n=\kappa\,n^{(2k+1)/2}$, as in \eqref{eq:hyperpriors}; on the scale of $\TV$, this lower bound is $\ell_n/n^{k}=\kappa\,n^{1/2}$.
+\begin{description}
+\item[($\Lambda0$)] For every $n>k+1$, $G_n$ is a probability distribution on $(0,\infty)$ that does not depend on the data.
+\item[($\Lambda1$)] There exist constants $\kappa'\ge\kappa$, $B_1\ge0$, and $n_1$ such that, for every $n\ge n_1$,
 \[
-\lambda=c\,n^{(2k+1)/2},\qquad\text{equivalently}\qquad\lamtv=c\,n^{1/2},
+G_n\bigl([\ell_n,\ \kappa'n^{(2k+1)/2}]\bigr)\ \ge\ \exp\bigl\{-B_1\,n^{1/(2k+2)}\bigr\}.
 \]
-with a constant $c>0$. Then there exist constants $M$, $C>0$ and $n_0$, depending only on $c$, $k$, $L$, $\fl$, $\fu$, and $\Vb$, and not on $\tau$, such that for all $n\ge n_0$
+\item[Support condition.] For every $n>k+1$, $G_n\bigl((0,\ell_n)\bigr)=0$.
+\end{description}
+
+The three conditions play distinct roles. Condition ($\Lambda0$) allows the prior to change with $n$ and $k$, but not with $\by$. Condition ($\Lambda1$) requires prior mass on a window of penalties of order $n^{(2k+1)/2}$; this mass may be exponentially small in $n^{1/(2k+2)}$, which is $n$ times the contraction rate of Section~\ref{sec:main-result}. The support condition excludes the penalties below $\ell_n$, which are the weak ones: the amount of smoothing is at least that of $\ell_n$, and it grows with $n$. No condition is placed on the upper tail of $G_n$. The conditions involve $n$ and $k$ only; they do not involve $\Vb$ or the constants of Assumptions~\ref{ass:A} and~\ref{ass:B}.
+
+The prior \eqref{eq:hyperpriors} is an example. It is the $\mathrm{Gamma}(a_0,\ b_0n^{-(k+1)})$ distribution conditioned on $\lambda\ge\ell_n$, so it satisfies ($\Lambda0$) and the support condition by construction. For every $\kappa'>\kappa$ and every $n>k+1$, its mass on the window $[\ell_n,\kappa'n^{(2k+1)/2}]$ is at least $c_1n^{-a_0/2}$, with a constant $c_1>0$ that depends only on $a_0$, $b_0$, $\kappa$, and $\kappa'$; hence ($\Lambda1$) holds with $B_1=1$ for all sufficiently large $n$ (Proposition~\ref{pf:prop:exprior} in Appendix~\ref{pf:sec:prior}). This is true for all $a_0$, $b_0$, $\kappa>0$. At the values $a_0=b_0=1$, $\kappa=10^{-4}$, and $k=2$ of Section~\ref{subsec:model}, the prior is the $\mathrm{Gamma}(1,n^{-3})$ distribution restricted to $[10^{-4}n^{5/2},\infty)$.
+
+\subsection{The contraction theorem}\label{sec:main-result}
+
+The theorem below states that, when the prior of the penalty satisfies the three conditions, the posterior \eqref{eq:post-random} concentrates around $\thetas$ at the rate $n^{-(2k+1)/(2k+2)}$ in the loss $\Delta_n^2$. We write $\E_{\thetas}$ for expectation under the true distribution of $\by$.
+
+\begin{theorem}\label{thm:contraction}
+Let $y_1,\dots,y_n$ be independent and satisfy Assumptions~\ref{ass:A} and~\ref{ass:B}, and let $V^{*}\le\Vb$ for all $n$. Let $\sigma=\sigma_0>0$ be fixed, and let the prior $G_n$ of $\lambda$ satisfy \textup{($\Lambda0$)}, \textup{($\Lambda1$)}, and the support condition, with constants $\kappa$, $\kappa'$, $B_1$, and $n_1$. Then there exist constants $M$, $C>0$ and $n_0$ such that for all $n\ge n_0$
 \[
-\E_{\thetas}\,\Pi_\lambda\bigl(\theta:\ \Delta_n^2(\theta-\thetas)>M\,n^{-(2k+1)/(2k+2)}\bigm|\by\bigr)\le C\,n^{-1/(2k+2)}.
+\E_{\thetas}\,\Pi\bigl(\theta:\ \Delta_n^2(\theta-\thetas)>M\,n^{-(2k+1)/(2k+2)}\bigm|\by\bigr)\le C\,n^{-1/(2k+2)}.
 \]
-The bound is uniform over all laws of $\by$ that satisfy Assumptions~\ref{ass:A} and~\ref{ass:B} with the given constants and $V^{*}\le\Vb$. The same holds for any fixed $\sigma=\sigma_0>0$, with constants depending also on $\sigma_0$.
+The constants $M$ and $C$ depend only on $k$, $L$, $\fl$, $\fu$, $\Vb$, $\sigma_0$, $\kappa$, $\kappa'$, and $B_1$, and not on $\tau$; $n_0$ may also depend on $n_1$. The bound is uniform over all laws of $\by$ that satisfy Assumptions~\ref{ass:A} and~\ref{ass:B} with the given constants and $V^{*}\le\Vb$.
 \end{theorem}
 
-Posterior draws lie within $M\,n^{-(2k+1)/(2k+2)}$ of $\thetas$ in the loss $\Delta_n^2$, apart from posterior mass that vanishes in expectation; the rate has no logarithmic factor. For the default $k=2$, the penalty is $\lambda=c\,n^{5/2}$ and the rate is $n^{-5/6}$.
+Posterior draws lie within $M\,n^{-(2k+1)/(2k+2)}$ of $\thetas$ in the loss $\Delta_n^2$, apart from posterior mass that vanishes in expectation; the rate has no logarithmic factor. For the default $k=2$, the rate is $n^{-5/6}$. The statement concerns the marginal posterior of the trend: the penalty is integrated against its own posterior and is not selected.
 
-The proof, in Appendix~\ref{app:proofs}, writes the posterior as a ratio and treats its two terms separately. The denominator is bounded below through the prior mass of a ball centered at a locally smoothed version of $\thetas$. The numerator is bounded above on shells around $\thetas$. A localization step first confines the posterior to a set on which $\|\theta-\thetas\|_\infty\to0$, so that Assumptions~\ref{ass:A} and~\ref{ass:B} apply to every coordinate. This step is where $k\ge1$ is needed.
+The proof, in Appendix~\ref{app:proofs}, writes the posterior as a ratio of two integrals over $\lambda$ and treats them separately. The denominator is bounded below through the prior mass of the window of ($\Lambda1$) and, for each $\lambda$ in the window, the prior mass of a ball centered at a smoothed version of $\thetas$. The numerator is bounded above on shells around $\thetas$, by bounds that hold for every $\lambda\ge\ell_n$; under the support condition these are all the penalties that the prior allows. A localization step first confines the posterior to a set on which $\|\theta-\thetas\|_\infty\to0$, so that Assumptions~\ref{ass:A} and~\ref{ass:B} apply to every coordinate. This step is where $k\ge1$ is needed.
 
 \begin{remark}[Comparison with the rate of the estimator]
-\citet{madrid2022risk} obtained the rate $n^{-(2k+2)/(2k+3)}$, up to a logarithmic factor, for the quantile trend filtering estimator. The rate of Theorem~\ref{thm:main} is slower. Heuristically, the posterior averages over windows of order $\lambda^{1/(k+1)}$ points, so its spread in the loss $\Delta_n^2$ is of order $\lambda^{-1/(k+1)}$, while its smoothing bias is of order
+\citet{madrid2022risk} obtained the rate $n^{-(2k+2)/(2k+3)}$, up to a logarithmic factor, for the quantile trend filtering estimator. The rate of Theorem~\ref{thm:contraction} is slower. Heuristically, at a penalty $\lambda$ the posterior averages over windows of order $\lambda^{1/(k+1)}$ points, so its spread in the loss $\Delta_n^2$ is of order $\lambda^{-1/(k+1)}$, while its smoothing bias is of order
 \[
 V^{*2}\lambda^{(2k+1)/(k+1)}n^{-(2k+1)}.
 \]
-The two balance at $\lambda\asymp n^{(2k+1)/2}$, which gives $n^{-(2k+1)/(2k+2)}$, the exponent of the lower bound for linear estimators over this class \citetext{\citealp{donoho1998minimax}; \citealp[Section~5.1]{tibshirani2014adaptive}}. The posterior mode is the quantile trend filtering estimator with effective penalty $\sigma_0\lamtv$; the faster rate is a property of that estimator at its own tuning $\lamtv\asymp(n\log n)^{1/(2k+3)}$, not of the full posterior at the penalty of Theorem~\ref{thm:main}.
+The two balance at $\lambda\asymp n^{(2k+1)/2}$, the order of $\ell_n$ and of the window of ($\Lambda1$), which gives $n^{-(2k+1)/(2k+2)}$, the exponent of the lower bound for linear estimators over this class \citetext{\citealp{donoho1998minimax}; \citealp[Section~5.1]{tibshirani2014adaptive}}. At a given $\lambda$, the posterior mode is the quantile trend filtering estimator whose penalty on $\TV(\theta)$ is $\sigma_0\lamtv$. The faster rate is a property of that estimator at its own tuning, a penalty on $\TV(\theta)$ of order $(n\log n)^{1/(2k+3)}$; this is of smaller order than $\sigma_0\ell_n/n^{k}=\sigma_0\kappa\,n^{1/2}$ and is excluded by the support condition.
 \end{remark}
 
 \begin{remark}[Misspecification]
-Every probability statement in Theorem~\ref{thm:main} is under the true distribution of the data, which need not be asymmetric Laplace. The posterior is then a Gibbs posterior, or quasi-posterior, built on the check loss, in which $1/\sigma$ acts as a learning rate \citep{syring2023gibbs,atchade2017contraction}. It concentrates on the true $\tau$-quantile because, whatever the distribution of $y_i$, the $\tau$-quantile minimizes the expected check loss and hence the Kullback--Leibler divergence from the truth to the asymmetric Laplace family \citep{sriram2013posterior}. Misspecification does affect the spread of the posterior, and the theorem makes no statement about the frequentist coverage of its credible sets \citep{yang2016posterior}.
-\end{remark}
-
-\subsection{Several quantile levels without crossing}\label{sec:joint-result}
-
-Theorem~\ref{thm:main} concerns a single quantile level, and curves fitted one level at a time can cross. The joint sampler of Section~\ref{subsec:joint} fits $J\ge2$ levels $0<\tau_1<\cdots<\tau_J<1$ together and restricts the trends to the set $\mathcal C$ of \eqref{eq:joint_order}, on which they do not cross. The restriction couples the levels, so the joint posterior is not a product of single-level posteriors and Theorem~\ref{thm:main} does not apply to it directly.
-
-For $j=1,\dots,J$, let $\thetas_j=(\thetas_{1j},\dots,\thetas_{nj})$ be the vector of the $\tau_j$-quantiles of $y_1,\dots,y_n$, let $V^{*}_j=\TV(\thetas_j)$, and let $\Pi_j(\cdot\mid\by)$ be the posterior \eqref{eq:post-fixed} at the level $\tau_j$ with penalty $\lambda_j$. Write $\Theta=(\theta_1,\dots,\theta_J)$. For every Borel set $B\subset(\R^n)^J$, the joint posterior is
-\begin{equation}\label{eq:joint-fixed}
-\Pi_{\mathcal C}(B\mid\by)=\frac{\int_{B\cap\mathcal C}\prod_{j=1}^J\Pi_j(d\theta_j\mid\by)}{\int_{\mathcal C}\prod_{j=1}^J\Pi_j(d\theta_j\mid\by)} .
-\end{equation}
-This is the conditional posterior of $\Theta$ given the penalties and the scales under \eqref{eq:joint_target}, at $\sigma_1=\cdots=\sigma_J=1$. For every $n\ge1$ and all $\lambda_j\ge0$ the denominator is positive for every $\by$, so $\Pi_{\mathcal C}$ is proper (Appendix~\ref{app:proofs}).
-
-Theorem~\ref{thm:joint} below states that, under the assumptions of Theorem~\ref{thm:main} imposed at every level, the joint posterior concentrates around the $J$ true quantile curves simultaneously, at the rate of Theorem~\ref{thm:main}. As before, $\E_{\thetas}$ is expectation under the true distribution of $\by$.
-
-\begin{theorem}\label{thm:joint}
-Let $y_1,\dots,y_n$ be independent and satisfy Assumptions~\ref{ass:A} and~\ref{ass:B} at each of the levels $\tau_1<\cdots<\tau_J$, with the same constants $L$, $\fl$ and $\fu$, and let $V^{*}_j\le\Vb$ for all $j$ and $n$. Let $\sigma_j=1$ and
-\[
-\lambda_j=c_j\,n^{(2k+1)/2},\qquad\text{equivalently}\qquad\lambda_{\TV,j}=c_j\,n^{1/2},\qquad j=1,\dots,J,
-\]
-with constants $c_j>0$. Then there exist constants $M$, $C>0$ and $n_0$, depending only on $c_1,\dots,c_J$, $k$, $L$, $\fl$, $\fu$, $\Vb$, $J$, and the smallest spacing $\min_{j<J}(\tau_{j+1}-\tau_j)$, and not otherwise on $\tau_1,\dots,\tau_J$, such that for all $n\ge n_0$
-\[
-\E_{\thetas}\,\Pi_{\mathcal C}\bigl(\Theta:\ \max_{1\le j\le J}\Delta_n^2(\theta_j-\thetas_j)>M\,n^{-(2k+1)/(2k+2)}\bigm|\by\bigr)\le C\,n^{-1/(2k+2)}.
-\]
-The bound is uniform over all laws of $\by$ that satisfy Assumptions~\ref{ass:A} and~\ref{ass:B} at every level with the given constants and $V^{*}_j\le\Vb$. The same holds for any fixed $\sigma_j=\sigma_{0j}>0$, where $\Pi_j$ in \eqref{eq:joint-fixed} is the posterior at the scale $\sigma_{0j}$, with constants depending also on $\sigma_{01},\dots,\sigma_{0J}$.
-\end{theorem}
-
-Apart from posterior mass that vanishes in expectation, a draw from the joint posterior lies within $M\,n^{-(2k+1)/(2k+2)}$ of the true curve in the loss $\Delta_n^2$, at all $J$ levels at once. The bound for a single level follows immediately, since each $\Delta_n^2(\theta_j-\thetas_j)$ is at most the maximum. The true quantile curves are not assumed to be separated: Assumption~\ref{ass:B} at two fixed neighboring levels already keeps their curves at least $\min\{L,(\tau_{j+1}-\tau_j)/\fu\}$ apart at every index.
-
-The proof, in Appendix~\ref{app:proofs}, has three main steps. First, \eqref{eq:joint-fixed} is the product of the $J$ individual posteriors truncated to $\mathcal C$, so the truncation multiplies the mass of any event by at most the inverse of the mass that the product places on $\mathcal C$. Second, each individual posterior concentrates around its true curve in the supremum norm, within a radius that tends to zero; this follows from the localization step in the proof of Theorem~\ref{thm:main}. Third, once this radius is below half the separation, curves close to the true ones are ordered, so the product places mass at least $1/2$ on $\mathcal C$ with probability tending to one. Theorem~\ref{thm:main} at each level and a union bound over the levels then give the rate.
-
-\begin{remark}[Scope]
-Theorem~\ref{thm:joint} is asymptotic. Its proof requires each individual posterior to concentrate, in the supremum norm, within half the separation $\min\{L,\min_j(\tau_{j+1}-\tau_j)/\fu\}$ of the true curves, and the supremum-norm bound that the proof provides decreases slowly: for the default $k=2$ it is of order $n^{-13/70}$, up to a logarithmic factor. At practical sample sizes, conditioning on $\mathcal C$ can change the posterior materially, and the theorem does not describe that regime. The levels are fixed, so a grid of levels that becomes finer as $n$ grows is not covered.
+Every probability statement in Theorem~\ref{thm:contraction} is under the true distribution of the data, which need not be asymmetric Laplace. The posterior is then a Gibbs posterior, or quasi-posterior, built on the check loss, in which $1/\sigma_0$ acts as a learning rate \citep{syring2023gibbs,atchade2017contraction}. It concentrates on the true $\tau$-quantile because, whatever the distribution of $y_i$, the $\tau$-quantile minimizes the expected excess check loss and hence, when it is finite, the Kullback--Leibler divergence from the truth to the asymmetric Laplace family \citep{sriram2013posterior}. Misspecification does affect the spread of the posterior, and the theorem makes no statement about the frequentist coverage of its credible sets \citep{yang2016posterior}.
 \end{remark}
 
 \subsection{The penalty and the scale in practice}\label{sec:theory-remarks}
 
-Theorems~\ref{thm:main} and~\ref{thm:joint} hold for a deterministic $\lambda$ of a given order and a fixed $\sigma$, whereas the samplers of Section~\ref{sec:methodology} place the priors \eqref{eq:hyperpriors} on both and update them with the trend. We describe how the two settings relate.
+The prior \eqref{eq:hyperpriors} of the model satisfies the three conditions, so Theorem~\ref{thm:contraction} covers the penalty as the samplers of Section~\ref{sec:methodology} treat it: $\lambda$ has this prior and is updated with the trend. In its full conditional \eqref{eq:lambdaupdate}, the penalty is governed by the roughness $\norm{D\theta}_1$ of the current trend, so $\lambda$ is large when the trend is smooth and small when it is rough, and the truncation keeps it at or above $\ell_n$. The penalty is therefore not selected by cross-validation or by an information criterion.
 
-The full conditional \eqref{eq:lambdaupdate} of the penalty is $\lambda\mid\theta,\by\sim\mathrm{Gamma}(a_0+m,\ b_0+\norm{D\theta}_1)$, with mean $(a_0+m)/(b_0+\norm{D\theta}_1)$. Under a weak prior, the penalty is governed by the roughness $\norm{D\theta}_1$ of the current trend: $\lambda$ is large when the trend is smooth and small when it is rough. The rate $b_0$ enters only through the sum $b_0+\norm{D\theta}_1$, so it matters only when $\norm{D\theta}_1$ is of the order of $b_0$ or smaller, that is, for trends that are nearly polynomials of degree $k$. Without it, the conditional mean of $\lambda$ would be unbounded for such trends.
-
-The full conditional of the scale, once the latent variables are integrated out, is $\sigma\mid\theta,\by\sim\mathrm{IG}(n+a_\sigma,\ S(\theta)+b_\sigma)$ with $S(\theta)=\sum_{i=1}^n\rho_\tau(y_i-\theta_i)$. Hence $\sigma$ concentrates near $S(\theta)/n$. When $\theta$ is close to $\thetas$ and the check losses $\rho_\tau(y_i-\thetas_i)$ obey a law of large numbers, for example when they are uniformly integrable, $S(\theta)/n$ is close to the average check loss $\bar\sigma_n=n^{-1}\sum_{i=1}^n\E\,\rho_\tau(y_i-\thetas_i)$; a finite and positive average alone is not enough, and Cauchy noise is excluded. When $\bar\sigma_n$ converges to a limit $\bar\sigma\in(0,\infty)$, as for the noise distributions of Section~\ref{sec:numerical}, Theorem~\ref{thm:main} with $\sigma_0=\bar\sigma$ describes the posterior at that scale.
-
-The posterior with random $\lambda$ and $\sigma$ is not covered by Theorem~\ref{thm:main} or Theorem~\ref{thm:joint}. We sample both in practice, so that the penalty itself is not selected by cross-validation or by an information criterion; the hyperparameters of its prior are fixed before the fits, with the rate $b_0$ set per experiment (Section~\ref{sec:numerical} and Table~\ref{tab:pmala_settings}) and, in the air-quality simulation, chosen from a grid by a rule fixed in advance.
+The scale is treated differently. Theorem~\ref{thm:contraction} is stated at a fixed scale $\sigma_0$, whereas the samplers place the inverse-gamma prior \eqref{eq:hyperpriors} on $\sigma$, so that the scale adapts to each quantile level and is driven by the data rather than fixed. This is a modeling choice, and the theorem does not cover the posterior with a random $\sigma$.

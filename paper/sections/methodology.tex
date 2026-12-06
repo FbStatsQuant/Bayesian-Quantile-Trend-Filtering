@@ -21,10 +21,10 @@ Let $D = D^{(k+1)} \in \R^{m \times n}$ be the difference operator of order $k+1
 \end{equation}
 The prior is flat on the null space of $D$, the polynomials of degree at most $k$, and $\lambda$, the penalty, controls the smoothness of the trend. The penalty and the likelihood scale $\sigma$ receive the conjugate priors
 \begin{equation}
-    \lambda \sim \mathrm{Gamma}(a_0, b_0), \qquad \sigma \sim \mathrm{IG}(a_\sigma, b_\sigma).
+    \lambda \sim \mathrm{Gamma}\bigl(a_0,\ b_0 n^{-(k+1)}\bigr) \ \text{restricted to } [\ell_n, \infty), \qquad \ell_n = \kappa\, n^{(2k+1)/2}, \qquad \sigma \sim \mathrm{IG}(a_\sigma, b_\sigma).
     \label{eq:hyperpriors}
 \end{equation}
-Following \citet{brantley2020baseline}, we use $k = 2$, so the prior favors piecewise quadratic trends.
+The prior of $\lambda$ is thus a truncated Gamma distribution, that is, a Gamma distribution conditioned on $\lambda \ge \ell_n$, with density proportional to $\lambda^{a_0 - 1}\exp\{-b_0 n^{-(k+1)}\lambda\}\,\mathbbm{1}(\lambda \ge \ell_n)$. The restriction excludes weak penalties: the amount of smoothing is at least that of $\ell_n$, which grows with $n$, and above this lower bound $\lambda$ is updated with the trend. We use $a_0 = b_0 = 1$ and $\kappa = 10^{-4}$; Section~\ref{sec:prior-conditions} states the conditions on the prior of the penalty that motivate this form. Following \citet{brantley2020baseline}, we use $k = 2$, so the prior favors piecewise quadratic trends; the prior of the penalty is then the $\mathrm{Gamma}(1, n^{-3})$ distribution restricted to $[10^{-4} n^{5/2}, \infty)$.
 
 \subsection{The likelihood and its mixture representation}
 \label{subsec:likelihood}
@@ -53,7 +53,7 @@ The joint posterior of $(\theta, z, \lambda, \sigma)$ is
 \begin{equation}
 \begin{aligned}
     p(\theta, z, \lambda, \sigma \mid \by) \propto{} & \prod_{i=1}^n (\sigma z_i)^{-1/2} \exp\!\left\{-\frac{(y_i-\theta_i-\psi_\tau z_i)^2}{2\omega_\tau^2 \sigma z_i}\right\} \sigma^{-1} e^{-z_i/\sigma} \\
-    & \times \lambda^{a_0 + m - 1} \exp\!\left\{-\lambda\left(b_0 + \norm{D\theta}_1\right)\right\} \sigma^{-a_\sigma - 1} e^{-b_\sigma/\sigma},
+    & \times \lambda^{a_0 + m - 1} \exp\!\left\{-\lambda\left(b_0 n^{-(k+1)} + \norm{D\theta}_1\right)\right\} \mathbbm{1}(\lambda \ge \ell_n)\, \sigma^{-a_\sigma - 1} e^{-b_\sigma/\sigma},
 \end{aligned}
     \label{eq:posterior}
 \end{equation}
@@ -89,10 +89,10 @@ We sample \eqref{eq:posterior} by a Gibbs sampler with four blocks, which we cal
     where $\mathrm{InvGauss}(\mu, \nu)$ is the inverse Gaussian distribution with mean $\mu$ and shape $\nu$. The draw is exact, and it refreshes the weights $w_i$ and pseudo-responses $r_i$ that define $U$ in the next sweep.
     \item \emph{Penalty $\lambda$.} Given $\theta$,
     \begin{equation}
-        \lambda \mid \theta, \by \sim \mathrm{Gamma}\!\left(a_0 + m,\ b_0 + \norm{D\theta}_1\right).
+        \lambda \mid \theta, \by \sim \mathrm{Gamma}\!\left(a_0 + m,\ b_0 n^{-(k+1)} + \norm{D\theta}_1\right) \ \text{restricted to } [\ell_n, \infty).
         \label{eq:lambdaupdate}
     \end{equation}
-    Through this step the roughness $\norm{D\theta}_1$ of the current trend sets the amount of smoothing. Because posterior draws of the trend satisfy $\norm{D\theta}_1 \approx m/\lambda$, this update moves $\lambda$ slowly. It is therefore followed by an interweaving step \citep{yu2011center}, which rescales the component of $\theta$ outside the null space of $D$ together with $\lambda$ (Appendix~\ref{app:pmala:asis}).
+    Through this step the roughness $\norm{D\theta}_1$ of the current trend sets the amount of smoothing above the lower bound $\ell_n$. Because posterior draws of the trend satisfy $\norm{D\theta}_1 \approx m/\lambda$, this update moves $\lambda$ slowly. It is therefore followed by an interweaving step \citep{yu2011center}, which rescales the component of $\theta$ outside the null space of $D$ together with $\lambda$ and keeps $\lambda \ge \ell_n$ (Appendix~\ref{app:pmala:asis}).
     \item \emph{Likelihood scale $\sigma$.} Given $(\theta, z)$,
     \begin{equation}
         \sigma \mid \theta, z, \by \sim \mathrm{IG}\!\left(a_\sigma + \tfrac{3n}{2},\ b_\sigma + \sum_{i=1}^n \left\{ z_i + \frac{(y_i - \theta_i - \psi_\tau z_i)^2}{2\omega_\tau^2 z_i}\right\}\right).
@@ -107,10 +107,10 @@ One run is stated in Algorithm~\ref{alg:pmala}. The point estimate is the poster
 \caption{Bayesian-PMALA for a single quantile level $\tau$}
 \label{alg:pmala}
 \begin{algorithmic}[1]
-\Require Data $\by$, level $\tau$, order $k$, hyperparameters $a_0, b_0, a_\sigma, b_\sigma$, metric scale $\kappa$, sweeps $T_{\mathrm{gibbs}}$, burn-in $T_{\mathrm{burn}}$.
+\Require Data $\by$, level $\tau$, order $k$, hyperparameters $a_0, b_0, \kappa, a_\sigma, b_\sigma$, metric scale $\kappa_M$, sweeps $T_{\mathrm{gibbs}}$, burn-in $T_{\mathrm{burn}}$.
 \State Initialize $\theta^{(0)} = \by$ and $(z^{(0)}, \lambda^{(0)}, \sigma^{(0)}, \delta^{(0)})$ \Comment{Appendix~\ref{app:pmala:init}}
 \For{$t = 1, \ldots, T_{\mathrm{gibbs}}$} \Comment{first $H$ sweeps: warm-up step (Appendix~\ref{app:pmala:init})}
-    \State Form $w_i, r_i$ from \eqref{eq:weights} and $M = W + \kappa\lambda^2 D^\top D/2$; set $\gamma = \delta/2$
+    \State Form $w_i, r_i$ from \eqref{eq:weights} and $M = W + \kappa_M\lambda^2 D^\top D/2$; set $\gamma = \delta/2$
     \State Compute $T(\theta)$; draw $\theta^\star = T(\theta) + \sqrt{\delta}\,L^{-\top}\xi$; compute $T(\theta^\star)$ \Comment{Appendix~\ref{app:pmala:admm}}
     \State Accept $\theta^\star$ with probability $\min(1,\alpha)$, $\alpha$ from \eqref{eq:pmala_accept}
     \State Draw $z_i$ from \eqref{eq:zupdate}, $i = 1, \ldots, n$
@@ -157,7 +157,7 @@ The move leaves the conditional \eqref{eq:Utheta} invariant: the acceptance rati
 
 The metric $M$ is chosen to match the curvature of $U$. We use
 \begin{equation}
-    M = W + \kappa\, \frac{\lambda^2}{2}\, D^\top D, \qquad W = \mathrm{diag}(w_1, \ldots, w_n), \qquad \kappa = 3,
+    M = W + \kappa_M\, \frac{\lambda^2}{2}\, D^\top D, \qquad W = \mathrm{diag}(w_1, \ldots, w_n), \qquad \kappa_M = 3,
     \label{eq:metric}
 \end{equation}
 which combines the precision of the augmented likelihood with a difference precision on the scale of the prior. The metric depends on $(z, \lambda, \sigma)$ but not on $\theta$; the move is therefore a valid Metropolis--Hastings kernel.
@@ -205,7 +205,7 @@ Within a sweep, level $j$ is updated by the five steps of Section~\ref{subsec:in
 \begin{enumerate}
     \item \emph{Trend $\theta_j$.} The draw is the individual P-MALA move restricted to $B_j$: the proximal map is solved over the box, the metric $M_j$ and the step size $\delta_j$ belong to level $j$, and a proposal outside $B_j$ is rejected. This step and the interweaving step for $\lambda_j$ are the only ones that involve the other levels.
     \item \emph{Latent variables $z_j$.} Unchanged: \eqref{eq:zupdate} at $\tau=\tau_j$.
-    \item \emph{Penalty $\lambda_j$.} The conjugate draw \eqref{eq:lambdaupdate} is unchanged. The interweaving step for $(\lambda_j,\theta_j)$ is restricted to the values for which $\theta_j$ stays in $B_j$.
+    \item \emph{Penalty $\lambda_j$.} The conjugate draw \eqref{eq:lambdaupdate} is unchanged. The interweaving step for $(\lambda_j,\theta_j)$ is restricted to the values for which $\theta_j$ stays in $B_j$ and the penalty stays in the support of its prior.
     \item \emph{Likelihood scale $\sigma_j$.} Unchanged: \eqref{eq:sigmaupdate} at $\tau=\tau_j$.
     \item \emph{Step size $\delta_j$.} Each level has its own step size, updated toward acceptance $0.5$.
 \end{enumerate}
@@ -264,4 +264,4 @@ The interweaving step of the $\lambda_j$ block is applied within $B_j$. Write $p
     \theta_j(\lambda_j')=p_j+(\lambda_j/\lambda_j')\,v_j ,
     \label{eq:joint_asis_curve}
 \end{equation}
-and $\log\lambda_j'$ is drawn from the ancillary conditional restricted to the interval on which $\theta_j(\lambda_j')\in B_j$.
+and $\log\lambda_j'$ is drawn from the ancillary conditional restricted to the interval on which $\theta_j(\lambda_j')\in B_j$ and $\lambda_j'$ is at least the lower bound of \eqref{eq:hyperpriors}.
