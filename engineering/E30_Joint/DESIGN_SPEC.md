@@ -66,14 +66,19 @@ The (a, r) are those of the **new** z_j and the current σ_j.
 | Arm (harness_priors) | hyper | Block 3 | ASIS prior term, range | Status |
 |---|---|---|---|---|
 | P2 | p2 | `rtgamma_lower(a₀+m, b₀n⁻³+S, ℓ_n)` | a₀η − bη-rate, η ≥ log ℓ_n | **primary**, tested |
-| P1 | p1 | same, rate b₀ | same | same code path as P2 |
+| P1 | p1 | same, rate b₀ | same | same code path as P2 (validated with it) |
 | G, G5 | fixed | `rgamma(a₀+m, b₀+S)` | a₀η − b₀e^η, unrestricted | **baseline**, tested |
-| P3 | p3 | truncated at the current b_j; then b_j \| λ_j | conditional on b_j, η ≥ log ℓ_n | supported (H code), type-1: no joint-specific test |
-| P4 | p4 | independence MH (`p4_lambda_step`) | P4 log prior, η ≥ log ℓ_n | supported (H code), type-1 |
-| P5 | fixed (growing shape) + M1 | `rgamma` | Gamma, unrestricted | supported with boxed M1, type-1 unless test (b5) runs |
-| P6 | rp + M1 | `rp_lambda_draw` | ramp-Pareto, unrestricted | supported, type-1 |
-| p4eff, gamma_rate, rough = "m2", prior_scale = "sigma", null_gibbs, block moves | — | — | — | **refused with an explicit error** |
-The prior is selected by the same argument list `harness_priors[[arm]]$args(n, k)` the harness passes; switching arms after E31 is a config change.
+| P3 | p3 | truncated at the current b_j; then b_j \| λ_j | conditional on b_j, η ≥ log ℓ_n | ported (H code); **not validated** (R2), type-1 |
+| P4 | p4 | independence MH (`p4_lambda_step`) | P4 log prior, η ≥ log ℓ_n | ported (H code); **not validated** (R2), type-1 |
+| P5, P6 | fixed (growing shape) / rp, with M1 | — | — | **refused** while `rough = "m1"`: M1-in-box deferred (R2) until RESULT.md names P5 or P6 |
+| p4eff, gamma_rate, rough ≠ "none", prior_scale = "sigma", null_gibbs, block moves | — | — | — | **refused with an explicit error** |
+The prior is selected by the same argument list `harness_priors[[arm]]$args(n, k)` the harness passes; switching arms after E31 is a config change. a₀, b₀, κ come from that entry and are the same across designs (R3).
+
+### 3.5b Old-joint regression mode (R4)
+`metric_sqrt = FALSE` (B's `pmala_box_move`, metric capped at 1e8), `line_q = 0`, `z_mode = "harness"` (the clamp), `adapt_all = TRUE`, hyper `"fixed"` (floor 0), λ_j⁽⁰⁾ = m: the sweep and its RNG call sequence are then those of `J` `gibbs_joint_pmala`, and the test requires bit-for-bit equal draws. These switches exist for that regression only; the E30 defaults are the §2 settings.
+
+### 3.5c Reject, never clip (R5)
+No kernel ever clips the state. P-MALA: θ* ∉ B_j → reject. Line draws: t is drawn inside [lo, hi]; a rounding violation → t = 0 (counted). ASIS: −∞ outside the box/floor. The only clip is inside the deterministic map T_B (B clips the IPM output to [L, U] before it is used as the proposal mean); it changes neither the state nor exactness. The sweep-level stop stays.
 
 ### 3.6 z_j without the lower clamp (ED ruling 12-06)
 z_j = 1/v, v ~ InvGauss(1/(τ(1−τ)|e|), 1/(2τ(1−τ)σ)), |e| floored at 1e−100 (the |e| → 0 limit). No lower or upper clamp. **Overflow guard only:** if 1/v is not a finite positive number, or a_i = 1/(t₂σz_i) would not be finite, z_i is set to the smallest value with finite a_i and the hit is counted (`n_z_guard`); tests assert it never fires. Diagnostic only: the number of z draws that the harness clamp [1e−8, 1e4] would have changed (`n_z_outside_harness_clamp`); J = 1 runs are bit-identical to the harness exactly when this is 0.
