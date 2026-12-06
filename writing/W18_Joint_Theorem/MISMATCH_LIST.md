@@ -120,3 +120,7 @@ D row 1, E (all rows), F rows 1, 2, 4 and the first point of 6. The W17 list sti
 |---|---|---|
 | Figure 3 (`fig:spod_pmala`) | Redrawn at print size by Engineering (acb3a6f) from the saved E-18 curves. Data and layers are unchanged. | Closed. |
 | Figure 5 (SPod ADMM) and Figure 6 (growth appendix) | Axis text is too small to read in print. The repo has no generator and no saved curves for either (`applications/README.md`:14). | Open: redraw with the reruns. |
+
+## I. Cold read (2026-12-06)
+- **Update to G1 (`simulations.tex:92`).** Under Felipe's no-asymptotic-caveats rule, the cold read removed the clauses "the theorem is asymptotic; $n_0$ depends on the spacing, $0.01$ at $n=500$". The sentence now reads: "These runs do not illustrate Theorem 2, which requires the support condition and fixed scales; neither holds in these runs." A rows 1–2 stand: the runs are still outside the theorem's setting.
+- **Table 9, "Timings" row.** The Version cell is "---" (not recorded), while Section 4.2 now describes the timed version as the earlier one (ED, acb3a6f). This is for Engineering, at the reruns.
