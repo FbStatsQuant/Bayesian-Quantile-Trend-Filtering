@@ -1,0 +1,267 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\fl}{\underline f}
+\newcommand{\fu}{\overline f}
+\newcommand{\Vb}{\overline V}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\src}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\tagline}[1]{\par\noindent{\small\textsc{#1. Proved, pre-review.}}\par}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\small T32 \enspace / \enspace Round 1 \enspace / \enspace Astra proposal \enspace / \enspace PRE-REVIEW}\\[5pt]
+{\Large Joint quantile contraction under the support condition}
+\end{center}
+
+Fix $J\ge2$, $0<\tau_1<\cdots<\tau_J<1$, $k\ge1$, $r=k+1$ and $n>r$.
+Let $D$ be the $r$th forward-difference matrix on the equally spaced grid,
+$m=n-r$, and $d_n=n^{1/(2r)}$. The observations $y=(y_1,\dots,y_n)$ are
+independent under their true law $\PP$, with marginal distribution functions $F_i$.
+Write $\EE$ for expectation under $\PP$ and $\theta_j^*=(\theta^*_{ij})_{i=1}^n$
+for their $\tau_j$-quantiles. Assume A and B at every level: for common
+$L,\fl,\fu>0$, every $i,j,n$, and $|z|\le L$,
+\[
+ \fl |z|\le |F_i(\theta^*_{ij}+z)-F_i(\theta^*_{ij})|\le \fu |z|.
+\]
+Assume $V_j^*=n^{r-1}\|D\theta_j^*\|_1\le\Vb$ for all $j,n$. For $v\in\R^n$
+write $\Delta_n^2(v)=n^{-1}\sum_i\min\{|v_i|,v_i^2\}$.
+
+At level $j$ fix a working scale $\sigma_j=\sigma_{0j}>0$. Write
+$\rho_\tau(z)=z(\tau-\ind_{\{z<0\}})$ and
+$h_j(y,t)=\exp\{-\sum_i\rho_{\tau_j}(y_i-t_i)/\sigma_j\}$.
+The $G_{n,j}$ are independent data-free probability priors on the positive
+unit-scale penalties $\lambda_j=\sigma_j\lambda_{\rm raw,j}$ ($\Lambda0$).
+For common $\kappa>0$, put $\ell_n=\kappa n^{r-1/2}$. The support condition is
+$G_{n,j}((0,\ell_n))=0$. The window condition $\Lambda1$ is
+\[
+ G_{n,j}([\ell_n,\kappa'_j n^{r-1/2}])\ge e^{-B_{1j}d_n},
+ \qquad \kappa'_j\ge\kappa,\quad B_{1j}\ge0,\quad n\ge n_{1j}.
+\]
+Common window constants correspond to taking the same values at every level.
+Let $\Theta=(\theta_1,\ldots,\theta_J)$ and
+$\CC=\{\Theta:\theta_{ij}\le\theta_{i,j+1}\text{ for all }i,\ j<J\}$.
+The target is the paper's \src{eq:joint_target} at the fixed scales.
+After integrating its likelihood auxiliaries, it has weight
+\begin{equation}\label{eq:target}
+ \ind_{\CC}(\Theta)\prod_{j=1}^J
+ h_j(y,\theta_j)\,\nu_{\lambda_j/\sigma_j}(d\theta_j)\,G_{n,j}(d\lambda_j).
+\end{equation}
+Here $\nu_b$ uses Lebesgue measure on orthonormal coordinates of $\ker D$
+and independent Laplace densities $(b/2)e^{-b|u|}$ on the differences
+$u=D\theta$. Write $\Pi_{\CC}(\cdot\mid y)$ for the $\Theta$-marginal.
+
+\begin{theorem}[Joint form of Theorem 1 (support condition)]\label{thm:joint-random}
+Under the preceding assumptions there are $M,C>0$ and $n_0$ such that, for
+every $n\ge n_0$, uniformly over the indicated laws and truths,
+\[
+ \EE\,\Pi_{\CC}\!\left(\max_{j\le J}\Delta_n^2(\theta_j-\theta_j^*)>
+ M n^{-1+1/(2r)}\,\middle|\,y\right)\le C n^{-1/(2r)} .
+\]
+\end{theorem}
+\tagline{New}
+$M,C$ depend only on $k,L,\fl,\fu,\Vb,\kappa$ and the fixed list
+$(\sigma_j,\kappa'_j,B_{1j})_{j=1}^J$. Only $n_0$ additionally uses the
+window onsets $n_{1j}$ and the minimum adjacent level spacing. The choices
+in \eqref{eq:constants}--\eqref{eq:onset} specify the dependence on $J$.
+
+\newpage
+\section*{Marginalizing the penalties}
+For Borel $A\subset\R^n$ let
+\[
+ H_j(A;y)=\int G_{n,j}(d\lambda)\int_A h_j(y,t)\,\nu_{\lambda/\sigma_j}(dt),
+ \qquad P_j(A\mid y)=H_j(A;y)/H_j(\R^n;y).
+\]
+These are the evidence measure and the unconstrained random-penalty posterior
+at level $j$. Proposition~\ref{prop:proper} below gives positive finite normalizers
+for every $y$. Write $P^\otimes=\bigotimes_{j=1}^J P_j(\cdot\mid y)$.
+
+\begin{lemma}[Truncated product]\label{lem:product}
+For every Borel $B\subset(\R^n)^J$ and every $y$,
+\[
+ \Pi_{\CC}(B\mid y)=P^\otimes(B\cap\CC)/P^\otimes(\CC).
+\]
+\end{lemma}
+\tagline{New}
+\begin{proof}
+In \eqref{eq:target}, $\ind_{B\cap\CC}$ depends only on $\Theta$.
+Tonelli and the product prior give its unnormalized integral as
+$\int_{B\cap\CC}\prod_j H_j(d\theta_j;y)$. The integral for the normalizer
+has the same expression with $B=(\R^n)^J$. Their common factor
+$\prod_j H_j(\R^n;y)$ cancels. The open box $j<\theta_{ij}<j+1$ for every
+$i,j$ lies in $\CC$. Each $P_j$ gives positive mass to its box, since
+$h_j>0$ and each $\nu_b$ has positive Lebesgue density. Thus $P^\otimes(\CC)>0$.
+\end{proof}
+
+\section*{The one-level localization bound}
+Suppress $j$ and use unit-scale coordinates $Y=y/\sigma_j$, $t=\theta_j/\sigma_j$,
+$t^*=\theta_j^*/\sigma_j$. The one-level inputs in these units are
+\[
+ (L',f_-,f_+,V')=(L/\sigma_j,\sigma_j\fl,\sigma_j\fu,\Vb/\sigma_j).
+\]
+Positive homogeneity of $\rho_\tau$ and the substitution $\theta_j=\sigma_j t$
+give the unit-scale posterior $P'$ for $t$ based on $Y$: the factors
+$\sigma_j^n$ from Lebesgue measure and $\sigma_j^{-m}$ from the Laplace
+normalization leave $\sigma_j^r$, which cancels. In this section write
+$\tau=\tau_j$, $\kappa'=\kappa'_j$, $B_1=B_{1j}$, $n_1=n_{1j}$, $G=G_{n,j}$.
+Put $\lambda^*=\kappa'n^{r-1/2}$ and define the oracle quantity appearing
+in the denominator estimate by
+\[
+ x=4n\left[(\lambda^*)^{-1/r}+
+ \min_{g\in\R^n}\{n^{-1}\|t^*-g\|_2^2+n^{-1}(\lambda^*)^2\|Dg\|_2^2\}\right].
+\]
+By W16 \src{eq:eo-bounds}, $4(\kappa')^{-1/r}d_n\le x\le 4K d_n$, where
+$K=(\kappa')^{-1/r}+C_{\rm bv}(V')^2(\kappa')^{2-1/r}$ and
+$C_{\rm bv}=C_{\rm bv}(r)$ is the W16 \src{lem:bias}(b) constant.
+Write $q=\kappa'/\kappa$, $B_*=B_1(\kappa')^{1/r}$ and
+\[
+ C_D=\tfrac54\max\{f_+/2,1/L'\}+\tfrac32+C_{\rm sb}(1+q),
+ \qquad \alpha_n=\tfrac{f_-}{4}n\rho_n^2,\qquad
+ \rho_n^2=n^{-(2r-1)/(2r+1)}\log n .
+\]
+Here $C_{\rm sb}=C_{\rm sb}(r)$ is the small-ball constant in T-11
+\src{lem:den}. Put $T_n=(4/\kappa)\sqrt n$ and
+$K_n=\{v:n^{-1/2}\|v\|_2\le\rho_n,\ n^{r-1}\|Dv\|_1\le T_n\}$.
+
+\newpage
+\begin{lemma}[Random-penalty sup-norm localization]\label{lem:sup}
+Let $C_{\rm int}(r)$ be the paper's \src{pf:lem:interp} constant. Set
+\begin{align*}
+ s_n&=C_{\rm int}(r)\big\{\rho_n+(\rho_n^{2r-2}T_n)^{1/(2r-1)}\big\},\\
+ \eta_{n,j}&=r!\left[\left(\frac{4\sqrt n\,\rho_n}{\alpha_n}\right)^r e^{-\alpha_n/2}
+              +(2\sqrt n\,\rho_n)^r e^{-n/4}\right]e^{4(C_D+B_*)K d_n},
+ &p_j&=\frac{5(\kappa'_j)^{1/r}}{16}+\frac{64}{(\sigma_j\fl)^2}.
+\end{align*}
+For $n\ge n_{S,j}$ there is an event $\Omega_j$ with $\PP(\Omega_j^c)\le p_j/d_n$
+on which $P_j(\|\theta_j-\theta_j^*\|_\infty>\sigma_j s_n\mid y)\le\eta_{n,j}$.
+Here $s_n\to0$ and $\eta_{n,j}=o(n^{-a})$ for every fixed $a>0$.
+\end{lemma}
+\tagline{Existing}
+Source: T-11 \src{lem:den}, \src{lem:local} at \src{cf5d81e}, and W16
+\src{eq:out-Kn} in the proof of Theorem 1 (support condition).
+
+\begin{proof}
+Write $N_\lambda(A)=\int_A\exp\{-\sum_i[
+ \rho_\tau(Y_i-t_i)-\rho_\tau(Y_i-t_i^*)]\}\nu_\lambda(dt)$.
+The factor introduced by centering cancels in the evidence ratio for $P'$.
+Take $n_{S,j}$ large enough for $n\ge n_1$, $n\ge2r+2$,
+$r^r\le\lambda^*\le(n/2)^r$, $n\ge(\kappa')^2$ and the thresholds
+$n_D(\kappa,r)$, $n_L(\kappa,r,L',f_-,f_+,V')$ of the two T-11 lemmas to hold
+for all $n\ge n_{S,j}$. Then $x\ge4$. The window mass is at least
+$e^{-B_1d_n}\ge e^{-B_*x}$. On $\Omega_E$, with
+$\PP(\Omega_E^c)\le5/(4x)$, \src{lem:den} gives
+\[
+ \int N_\lambda(\R^n)\,G(d\lambda)
+ \ge V_r(\sqrt x/2)^r e^{-(C_D+B_*)x},
+\]
+where $V_r$ is the unit Euclidean ball volume in dimension $r$. On $\Omega_G$,
+with $\PP(\Omega_G^c)\le64/(f_-^2n\rho_n^2)$, \src{lem:local}(b) bounds
+$N_\lambda((t^*+K_n)^c)$ simultaneously for $\lambda\ge\ell_n$ by
+\[
+ r!V_r\left[\left(\frac{2\sqrt n\,\rho_n}{\alpha_n}\right)^r e^{-\alpha_n/2}
+             +(\sqrt n\,\rho_n)^r e^{-n/4}\right].
+\]
+The support condition allows this bound to be integrated against all of $G$.
+Divide by the preceding denominator on $\Omega_j=\Omega_E\cap\Omega_G$.
+W16 \src{eq:out-Kn} gives the expression for $\eta_{n,j}$ with exponent
+$(C_D+B_*)x$, bounded above by the displayed deterministic exponent.
+By \src{lem:local}(a), $\|v\|_\infty\le s_n$ on $K_n$. Returning to the original
+units gives the stated posterior bound. The probability bound follows from the
+lower bound on $x$ and $n\rho_n^2=n^{2/(2r+1)}\log n\ge d_n$.
+For $r\ge2$, $\rho_n^{2r-2}T_n=(4/\kappa)n^{-(4r^2-8r+1)/(2(2r+1))}
+(\log n)^{r-1}\to0$. Also $d_n=o(\alpha_n)$ and $\alpha_n=o(n)$, so the
+exponential decay dominates every polynomial, uniformly over the specified class.
+\end{proof}
+
+\begin{lemma}[Conditioning and separation]\label{lem:cond-gap}
+For Borel $A\subset\R^n$, $\Pi_{\CC}(\theta_j\in A\mid y)\le
+ P_j(A\mid y)/P^\otimes(\CC)$. Also, with
+$g_0=\min\{L,\min_{j<J}(\tau_{j+1}-\tau_j)/\fu\}$, one has
+$\theta^*_{i,j+1}-\theta^*_{ij}\ge g_0$ for $1\le i\le n$ and $1\le j<J$.
+\end{lemma}
+\tagline{Existing}
+Sources: paper \src{pf:lem:cond} (conditioning inequality), \src{pf:lem:gap}.
+\begin{proof}
+Intersect the cylinder $\{\theta_j\in A\}$ with $\CC$ in Lemma~\ref{lem:product}
+and bound its numerator by $P_j(A\mid y)$. Assumption B implies continuity
+at each quantile, so $F_i(\theta^*_{ij})=\tau_j$ by the quantile inequalities.
+Monotonicity gives $d=\theta^*_{i,j+1}-\theta^*_{ij}>0$.
+If $d\le L$, then $\tau_{j+1}-\tau_j\le\fu d$. If $d>L$, the gap is at least $L$.
+\end{proof}
+
+\newpage
+\section*{Transfer to the ordered posterior}
+\begin{proof}[Proof of Theorem~\ref{thm:joint-random}]
+At each level take $(M_j',C_j',n_{I,j})$ from Theorem 1 (support condition)
+with the unit-scale inputs above (EXISTING, PROVED, PRE-REVIEW; T21
+\src{thm:I}, T-11 \src{cor:A1}(a)). For $\sigma>0$ the loss satisfies
+$\Delta_n^2(\sigma v)\le\max\{\sigma,\sigma^2\}\Delta_n^2(v)$. Choose
+\begin{equation}\label{eq:constants}
+ M=\max_j\big[\max\{\sigma_j,\sigma_j^2\}M'_j\big],\qquad
+ C=2\sum_{j=1}^J C'_j+\sum_{j=1}^J p_j .
+\end{equation}
+Take $n_0\ge\max_j\{n_{I,j},n_{S,j}\}$ large enough that for every $n\ge n_0$,
+\begin{equation}\label{eq:onset}
+  \max_j\sigma_j s_n\le g_0/2,\qquad \sum_j\eta_{n,j}\le1/2 .
+\end{equation}
+Lemma~\ref{lem:sup} and fixed $J$ give such a deterministic $n_0$. The half-gap
+requirement can place it far beyond practical sample sizes for small $\kappa$.
+
+Put $\Omega=\bigcap_j\Omega_j$. On the product of the balls of original radii
+$\sigma_j s_n$, adjacent fitted values differ by at least
+$g_0-\sigma_j s_n-\sigma_{j+1}s_n\ge0$. Hence on $\Omega$,
+$P^\otimes(\CC^c)\le\sum_j\eta_{n,j}\le1/2$ by a union bound.
+Let $A_j=\{t:\Delta_n^2(t-\theta_j^*)>M d_n/n\}$ and
+$U=\bigcup_j\{\Theta:\theta_j\in A_j\}$. By Lemma~\ref{lem:cond-gap},
+$\Pi_{\CC}(U\mid y)\le2\sum_j P_j(A_j\mid y)$ on $\Omega$, and it is at most
+one elsewhere. Taking expectations under the common data law gives
+\[
+ \EE\,\Pi_{\CC}(U\mid y)
+ \le 2\sum_j\EE\,P_j(A_j\mid y)+\PP(\Omega^c)
+ \le (2\textstyle\sum_j C'_j+\sum_j p_j)/d_n .
+\]
+The first sum uses the one-level theorem and the last term uses the union
+bound for $\Omega^c$; the events may depend on the same observations.
+Since $U$ is the maximum-loss event, this proves the assertion.
+\end{proof}
+
+As in paper \src{pf:sec:joint}, the conditioning identity also gives
+$\sup_B|\Pi_{\CC}(B\mid y)-P^\otimes(B)|=P^\otimes(\CC^c)$: decompose
+$B$ on $\CC$ and $\CC^c$ and take $B=\CC$ for equality. Thus on $\Omega$
+this distance is at most $\sum_j\eta_{n,j}$ (NEW application, PROVED, PRE-REVIEW).
+
+\begin{proposition}[Properness and measurability]\label{prop:proper}
+For every $n>r$, every $y\in\R^n$, and arbitrary independent probability priors
+$G_{n,j}$ on $(0,\infty)$ independent of the data, \eqref{eq:target} has
+positive finite mass and defines a Borel posterior kernel.
+\end{proposition}
+\tagline{New joint statement}
+\begin{proof}
+Use the one-level coordinate bound (EXISTING, W16 \src{lem:coord}(b)).
+Write $t=Nc+Su$, where $N$ has orthonormal columns spanning $\ker D$, $DS=I_m$,
+$c\in\R^r$, $u\in\R^m$. In these coordinates
+$\nu_b(dt)=dc\,(b/2)^m e^{-b\|u\|_1}\,du$. With
+$a_j=\min\{\tau_j,1-\tau_j\}/\sigma_j>0$, projection onto the columns of $N$
+gives $h_j(y,Nc+Su)\le e^{-a_j\|c-N^\top(y-Su)\|_2}$, since
+$\|y-t\|_1\ge\|N^\top(y-t)\|_2$. Integrate in $c$: the bound is
+$r!V_r/a_j^r$. For every $b=\lambda/\sigma_j>0$ the normalized Laplace
+factor integrates to one in $u$. Integrating in $\lambda$ now gives
+$0<H_j(\R^n;y)\le r!V_r/a_j^r$. The restricted product has at most the
+product of these masses and has positive mass on the ordered box of
+Lemma~\ref{lem:product}. In the coordinates $(c,u,\lambda)$ the weights
+are nonnegative and jointly Borel with $y$. Tonelli gives measurable
+integrals for any Borel restriction, including $\CC$; division by the
+positive finite normalizer proves measurability. This argument allows
+arbitrary atoms and requires no prior moment of $\lambda$.
+\end{proof}
+\end{document}

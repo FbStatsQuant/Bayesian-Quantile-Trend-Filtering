@@ -5,3 +5,4 @@
 - **Proposers spawned** (standing, blind; command 337628d8):
   - Fable on CT: `thread:delegated-task:command%3Amcp%3A337628d8-b2e2-42a6-b063-f915ae5089e9%3Adelegate-task%3Ab1344b56-4a49-48fb-bba3-8eda823e8333`
   - Astra on codex: `thread:delegated-task:command%3Amcp%3A337628d8-b2e2-42a6-b063-f915ae5089e9%3Adelegate-task%3A9f3f9cc2-7492-4909-8b20-afbf0ac649eb`
+- **Proposal A in.** `rounds/R1/proposal_astra.{tex,pdf}`, 4 pp, self-labelled. The proposal from the other proposer is pending.
