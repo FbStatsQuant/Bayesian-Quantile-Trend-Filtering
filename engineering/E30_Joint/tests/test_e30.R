@@ -58,6 +58,9 @@
 #   times and the IPM branch 0 times; every norm matched, max rel err 3.5e-12). k3c: half the moves as k3b; in the other half the box is
 #   one-sided at ONE coordinate i0 with the pseudo-response r[i0] placed 1 below its bound, so the unbounded map leaves the box and the IPM
 #   branch is taken in both directions. Same PASS rule as k3b (>= 100 reverse norms, rel err < 1e-6, reverse IPM and ADMM each >= 1).
+# AMENDMENT 3 (12-06, after k3c ran, before k3d runs): k3c FAILED the same coverage clause (reverse IPM 0; ADMM 452 / 520; norms
+#   matched, max rel err 3.5e-12): at gamma = 1e-4 the map moves the trend by ~gamma (r - x) = 1e-4, so it never leaves the 0.01 box. k3d:
+#   as k3c but the one-coordinate half uses gamma = 0.05 (map step ~0.05 > 0.01). Same PASS rule.
 # =============================================================================
 args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) == 3L)
 code <- normalizePath(args[1], mustWork = TRUE); sec <- args[2]; out <- args[3]; dir.create(out, showWarnings = FALSE, recursive = TRUE)
@@ -214,15 +217,17 @@ if (sec == "k") {
 }
 
 # ======================================================================================================================================
-if (sec %in% c("k3b", "k3c")) {
+if (sec %in% c("k3b", "k3c", "k3d")) {
   set.seed(92); n3 <- 40L; D3 <- diff(diag(n3), differences = 3L)
   for (cc in c(50, 1e10)) {
     mx <- 0; nrev <- 0L; rev_ipm <- 0L; rev_admm <- 0L; inb <- TRUE
     for (s in 1:600) {
       th <- sin(seq_len(n3) / 7) + rnorm(n3, 0, .02); a <- rexp(n3) * 20 + .1; r <- th + rnorm(n3, 0, .1); d <- a
       L <- th - abs(rnorm(n3, 0, .05)); U <- th + abs(rnorm(n3, 0, .05)); L[1:10] <- -Inf; U[30:40] <- Inf
-      if (sec == "k3c" && s %% 2 == 0) { i0 <- 20L; L <- rep(-Inf, n3); U <- rep(Inf, n3); L[i0] <- th[i0] - .01; r[i0] <- L[i0] - 1 }
-      gam <- 1e-4; lam <- sqrt(2 * cc / 3); rho <- 0.1 * (mean(d) + cc) / gam; xi <- rnorm(n3)
+      gam <- 1e-4
+      if (sec %in% c("k3c", "k3d") && s %% 2 == 0) { i0 <- 20L; L <- rep(-Inf, n3); U <- rep(Inf, n3); L[i0] <- th[i0] - .01; r[i0] <- L[i0] - 1
+                                                   if (sec == "k3d") gam <- 0.05 }
+      lam <- sqrt(2 * cc / 3); rho <- 0.1 * (mean(d) + cc) / gam; xi <- rnorm(n3)
       mv <- pmala_box_move_sqrt(th, a, r, lam, gam, d, cc, 2L, rho, 150L, 0, xi, 2 * gam, L, U, box_ctrl_e30)
       qf <- function(v) sum(d * v^2) + cc * sum((D3 %*% v)^2)
       v1 <- mv$prop - mv$p; mx <- max(mx, abs(mv$q_fwd - qf(v1)) / qf(v1)); inb <- inb && all(mv$p >= L & mv$p <= U)
