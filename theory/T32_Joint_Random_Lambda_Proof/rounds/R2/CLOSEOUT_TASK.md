@@ -5,10 +5,20 @@ You are a fresh Fable 5.2 on Claude Personal, at effort high, and you write the 
 ## Apply exactly these items, and nothing else
 
 ### J: the judge's fixes
-Apply every fix listed in `rounds/R2/rulings.md`. Use the replacement text exactly as the judge gives it.
+Apply Y1–Y4 from `rounds/R2/rulings.md` §5 (at l.389, 403, 467, 572 and 598). Use the replacement text exactly as the judge gives it.
+
+### H3: source note at l.79
+At the end of the sentence about the W17 working-tree edits, add: "W17 was later committed (`1fef7e3`); it also changed `appendix_theory.tex`, removing `pf:lem:cond` and `pf:lem:gap`. Lemmas cond and gap are complete here (H1)."
+
+### H4: sign-off status labels
+These are the Theory head's sign-off edits, which rulings.md §6 allows.
+- **PRE-REVIEW wording.** Remove it from the header (l.68 and l.75), from the check-list intro (l.589) and from every status tag.
+- **New review statement.** Replace that wording with: "Reviewed: R1 exhaustive council (Fable, Astra, Neon) and judge; R2 fixes-only council (Fable CP, Astra, Neon) and judge; close-out checked by one independent checker."
+- **Labels.** Set every result's label to the one in rulings.md §6. Upgrade nothing beyond that table.
+- **`cor:raw`.** Tag it "NEW, PROVED; added at close-out (HQ order); checked by the close-out checker only".
 
 ### H1: provenance note
-Append this to the status lines of Lemma cond (`lem:cond`) and Lemma gap (`lem:gap`): "The source proof was removed from the paper in W17; the statement and proof here are complete as written." Change no mathematics.
+Append this to the status lines of Lemma cond (`lem:cond`) and Lemma gap (`lem:gap`): "The source proof was removed from the paper in W17 (commit `1fef7e3`); the statement and proof here are complete as written." Change no mathematics. The judge confirmed H1 in rulings.md.
 
 ### H2: corollary in raw coordinates
 Ordered by Felipe via HQ. Add it directly after Theorem J, label it `cor:raw`, and tag it NEW, PROVED. This corollary is the statement the paper will use.

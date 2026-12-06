@@ -60,3 +60,9 @@
   - **Proposed close-out item:** a raw-coordinates corollary. Awaiting HQ OK and Felipe's choice between per-level σ0j and a common σ0.
 - **Paper statement (Felipe via HQ):** the special case only, i.e. the paper's G_n at every level, independent, common window constants, no extras. **Close-out item H2:** a raw-coordinates corollary with proof. Common σ0 gives κ_T=σ0κ and κ'_T=σ0κ'; per-level σ0j gives κ_T=κ·min σ0j and κ'_j=σ0j κ'. The checker verifies it, and the sign-off message confirms coverage plus the prior-match line.
 - **HQ OK on H2; Felipe chooses per-level fixed σ0j** (matching the sampler's per-level σ_j). `rounds/R2/CLOSEOUT_TASK.md` is drafted: J (judge fixes), H1 and H2 (`cor:raw`). It goes out once the judge rules; then one independent check, then sign-off.
+- **R2 judge in** (`rounds/R2/rulings.md`). X1–X11: 11/11 RESOLVED. The 11 claim IDs make 7 points: 5 SUBSTANTIATED, 2 NITPICK, 0 OUT OF SCOPE.
+  - **Fixes:** Y1–Y4, all trivial wording (l.389, 403, 467, 572, 598).
+  - **Readiness:** close-out plus one checker, no round 3.
+  - **H1:** confirmed (the removal was W17 commit 1fef7e3).
+  - **Head's note:** l.79 is stale, so it becomes item H3.
+  - **CLOSEOUT_TASK.md finalised:** Y1–Y4, H1, H2 (`cor:raw`), H3, and H4 (the sign-off labels from rulings §6, removing PRE-REVIEW). Close-out Fable (CP) spawned.
