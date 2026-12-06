@@ -217,15 +217,18 @@ held fixed during the trend and interweaving updates of level $j$, so the orderi
 \]
 the individual conditional \eqref{eq:Utheta} restricted to $B_j$.
 
+% W21: Sections 2.6--2.7 and Algorithm 2 checked against the built joint sampler (engineering/E30_Joint/JOINT_LAMBDA_SPEC.md,
+% Sections 1--4; sweep: Joint_Sampler_Floored.R:229--303, start: :203--214). Added from the code: the number of directions of
+% each level, set at the end of the burn-in (spec Section 3 step 8; Joint_Sampler_Floored.R:299--303), and the common q of a sweep (:271).
 Within a sweep, level $j$ is updated by the five steps of Section~\ref{subsec:individual}, with the following changes.
 \begin{enumerate}
     \item \emph{Trend $\theta_j$.} The draw is the individual P-MALA move restricted to $B_j$: the proximal map is solved over the box, the metric $M_j$ and the step size $\delta_j$ belong to level $j$, and a proposal outside $B_j$ is rejected. The line draws follow, each restricted to the values for which $\theta_j$ stays in $B_j$. These updates and the interweaving step for $\lambda_j$ are the only ones that involve the other levels.
     \item \emph{Latent variables $z_j$.} Unchanged: \eqref{eq:zupdate} at $\tau=\tau_j$.
     \item \emph{Penalty $\lambda_j$.} The exact draw from the truncated Gamma conditional \eqref{eq:lambdaupdate} is unchanged. The interweaving step for $(\lambda_j,\theta_j)$ is restricted to the values for which $\theta_j$ stays in $B_j$ and $\lambda_j \ge \ell_n$, so the penalty stays in the support of its prior.
     \item \emph{Likelihood scale $\sigma_j$.} Unchanged: \eqref{eq:sigmaupdate} at $\tau=\tau_j$.
-    \item \emph{Step size $\delta_j$.} Each level has its own step size, updated toward acceptance $0.5$ during the burn-in and held fixed afterwards.
+    \item \emph{Step size $\delta_j$.} Each level has its own step size, updated toward acceptance $0.5$ during the burn-in and held fixed afterwards. Each level also has its own number $n_{\mathrm{dir},j}$ of line-draw directions, set once, at the end of the burn-in, from the burn-in draws of $\lambda_j$.
 \end{enumerate}
-Every level starts at its pilot fit, so the trends start ordered, and at a penalty $\lambda_j^{(0)} = \mu_c\,\ell_n$ in the support of the prior. During the first $H$ sweeps of the burn-in, the trend move is replaced by a constrained optimization step and each $\lambda_j$ is held at $\lambda_j^{(0)}$; the draws of $\lambda_j$, the interweaving step, the line draws and the step-size updates start afterwards (Appendix~\ref{app:pmala:init}). Algorithm~\ref{alg:joint_pmala} summarizes one run. Every retained draw satisfies \eqref{eq:joint_order}; consequently, neither the draws nor the pointwise posterior means cross at the observed indices. For $J=1$ the joint sampler reduces to the individual sampler.
+Every level starts at its pilot fit, so the trends start ordered, and at a penalty $\lambda_j^{(0)} = \mu_c\,\ell_n$ in the support of the prior. During the first $H$ sweeps of the burn-in, the trend move is replaced by a constrained optimization step and each $\lambda_j$ is held at $\lambda_j^{(0)}$; the draws of $\lambda_j$, the interweaving step, the line draws and the step-size updates start afterwards (Appendix~\ref{app:pmala:init}). Algorithm~\ref{alg:joint_pmala} summarizes one run. Every retained draw satisfies \eqref{eq:joint_order}; consequently, neither the draws nor the pointwise posterior means cross at the observed indices. For $J=1$ the joint sampler reduces to the individual sampler, except for one numerical safeguard on the latent draws (Appendix~\ref{app:pmala:safeguards}).
 
 \begin{algorithm}[!htbp]
 \caption{Joint Bayesian-PMALA for ordered quantile levels}
@@ -249,6 +252,7 @@ Every level starts at its pilot fit, so the trends start ordered, and at a penal
         \State \textbf{if} $t>H$ \textbf{then} redraw $(\lambda_j,\theta_j)$ by interweaving, with $\theta_j\in B_j$ and $\lambda_j\ge\ell_n$
         \State Draw $\sigma_j$ from \eqref{eq:sigmaupdate}; update $\log\delta_j$ toward acceptance $0.5$ if $H < t\leq T_{\mathrm{burn}}$
     \EndFor
+    \State \textbf{if} $t = T_{\mathrm{burn}}$ \textbf{then} set each number of directions $n_{\mathrm{dir},j}$ from the burn-in draws of $\lambda_j$
 \EndFor
 \State \Return draws $\{\theta_j^{(t)}, \lambda_j^{(t)}, \sigma_j^{(t)}\}_{t > T_{\mathrm{burn}},\ j = 1,\ldots,J}$
 \end{algorithmic}
@@ -278,7 +282,7 @@ A proposal outside $B_j$ has target density zero and is rejected. Otherwise it i
 \end{equation}
 and no truncation constant enters because the proposal itself is not truncated. When no bound binds, $T_j$ is the unconstrained map \eqref{eq:prox}, computed by the same ADMM; otherwise it is computed by a primal--dual interior-point method with banded Newton systems, so each map still costs $O(n)$ per iteration (Appendix~\ref{app:pmala:boxsolver}).
 
-The interweaving step of the $\lambda_j$ block is applied within $B_j$. Write $p_j=P_q\theta_j$ and $v_j=\theta_j-p_j$, with $P_q$ the projection of the individual step. Holding $p_j$ and $\lambda_jv_j$ fixed, a new value $\lambda_j'$ implies
+The interweaving step of the $\lambda_j$ block is applied within $B_j$. Write $p_j=P_q\theta_j$ and $v_j=\theta_j-p_j$, with $P_q$ the projection of the individual step; within a sweep the dimension $q$ is the same at every level. Holding $p_j$ and $\lambda_jv_j$ fixed, a new value $\lambda_j'$ implies
 \begin{equation}
     \theta_j(\lambda_j')=p_j+(\lambda_j/\lambda_j')\,v_j ,
     \label{eq:joint_asis_curve}
