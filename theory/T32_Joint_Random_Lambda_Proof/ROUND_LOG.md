@@ -15,3 +15,4 @@
   - S-5: Remark 12 has no label.
   A narrow correction pass by the merger follows.
 - **Correction pass done** (unification §6): all 12 sweep findings fixed. **Council task written; council launched next.**
+- **Council launched** (exhaustive; blind; command 0e14e14d). Members: Fable on CW `…6968b3af…`, Astra `…3143c170…`, Neon `…cc1e5fde…`.
