@@ -87,3 +87,19 @@ Totals: about 1,900–2,100 core-h for rows 1–9 without row 3b; row 3 dominate
 4. Freeze one sampler commit for every table, with δ frozen after burn-in and the line-draw rule on (`line_c = 1.1`; E24). Add convergence gates per cell: R̂ and ESS for θ (null and rough components), log-likelihood and λ, from 2 dispersed chains on a 10% subset of cells, plus a floor share and a cap-hit share. Astra finding 4 shows that λ-only diagnostics miss θ non-convergence.
 5. Repair the E-14 table builder, which parses the current manuscript and fails on today's combined MAD/MCIW layout. Pin the E-14 and E-18 entry points to the frozen sampler; both pass the removed λ-jump arguments to the live file. Enforce canonical bytes for the sensor file (LF; the CRLF checkout breaks its SHA-256).
 6. Show that every retained table and figure can be rebuilt from a clean checkout.
+
+## HQ ruling 12-06 (after W21): the z safeguard of the individual sampler in the production reruns
+
+- **Selection runs and the resume chain:** unchanged. The harness sampler keeps its clamp z ∈ [1e-8, 1e4] (`E_T21_Harness/sampler/Individual_Sampler_PMALA_Augmented_h.R:249–251`), so all arms stay comparable. The ED's analysis puts the lower clamp at about 5e-8 per draw, which is immaterial.
+- **Post-selection production reruns:** align the individual sampler with the joint one (E30 `draw_z_e30`):
+  - drop the clip at 1e-8 and 1e4;
+  - keep the 1e-100 floor on |e|;
+  - **stop** the run on a non-finite or non-positive z, or a non-finite a_i, and log the hit count.
+  - Do it in a new-name sampler snapshot at the sampler freeze (prerequisite 4), not in place.
+- **Exactness re-check for the change:** rerun existing tests on the snapshot, which is enough per HQ:
+  - test 11 (floored P1/P2, sampler level);
+  - test 10(g) (the square-root metric and line draws against IS);
+  - plus the repro check that the other hypers are bit-identical wherever the clip never bound.
+  - Report the guard-hit counts; zero is expected.
+- **Purpose:** the paper can then describe both samplers with one safeguard.
+- **Joint reruns:** use `z_guard = "stop"`, the same as validation (E30 `JOINT_LAMBDA_SPEC.md` §5). The "log" option is not approved.

@@ -79,6 +79,7 @@ Levels are visited j = 1, …, J. The box is B_j = [θ_{j−1} (this sweep), θ_
 - Line count: 40 in burn-in, then the rule (c = 1.1), frozen.
 - ASIS: on, q ∈ {10, 20, 40}.
 - δ frozen after burn-in. z without the clamp.
+- **z overflow guard: `z_guard = "stop"` in production as in validation** (HQ ruling, 12-06; `joint_run.R:52` hard-codes it). A guard hit (a non-finite or non-positive z, or a non-finite a_i) stops the fit. The `"log"` option (substitute a value and count it) changes the law when it fires, so it is **not approved**. It stays in `Joint_Sampler_Floored.R` as a disabled option that no runner sets.
 
 ## 6. Where the paper's joint text and the code differ (for Writing; E30 makes no paper edit)
 
@@ -104,6 +105,26 @@ Paper references are to `paper/sections/methodology.tex` (M) and `paper/sections
    - the truncated conditional;
    - per-level δ_j;
    - the IPM output clipped to B ("clipped to B and returned", A boxsolver).
+
+## 8. Rerun rule for production fits (DRAFT, ED 12-06; finalised together with `JOINT_RESULT.md`, for paper §C.6)
+
+Draft for HQ. It mirrors E31 SELECTION_SPEC §6.1 and VALIDATION_PLAN D1.
+
+- **Unit:** one fit, meaning one (design, data seed). That covers all its chains and all six levels.
+- **What counts as a failure:**
+  - a validity stop: an order or floor violation, a z-guard hit, a line hi < lo, or a non-finite state;
+  - or a convergence failure. Convergence uses the D1 statistics: split-R̂ ≤ 1.05 and bulk/tail ESS ≥ 400 for log λ, U, the log-likelihood, σ and the 41 traced θ coordinates, at every level.
+  - The decision uses these diagnostics only, before any accuracy metric is read.
+- **Response:** one rerun of the failing fit at twice the sweeps (60,000 with 20,000 burn-in), with the **same data seed and the same chain seeds**. It is never replaced by a new data seed, because swapping in fresh data selects the easy datasets and biases MSE.
+  - A validity stop is a bug, not a mixing failure. It goes to the ED and HQ as type 2 before any rerun.
+- **If it still fails:**
+  - The fit is reported as "not converged" and kept, flagged, in the tables.
+  - The table notes give, per cell, the number of extended fits and the number not converged.
+  - Nothing is tuned and no fit is dropped silently.
+  - HQ decides whether a cell with non-converged fits is reported.
+- **What is reported:**
+  - for each cell, the number of fits, extensions, non-converged fits and stops;
+  - the rule itself, as one sentence in C.6.
 
 ## 7. Verification
 
