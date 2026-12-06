@@ -31,7 +31,7 @@ Throughout the proofs we write $r=k+1\ge2$, so that $D=D^{(r)}$, $m=n-r$, $\ell_
 \end{equation}
 The posterior \eqref{eq:post-random} of Theorem~\ref{thm:contraction} is not $\Pi_\lambda$ at a given $\lambda$: at $\sigma_0=1$ it integrates the numerator and the denominator of \eqref{pf:eq:post}, each multiplied by $\lambda^{m}$, over the prior $G_n$ of the penalty. Appendix~\ref{pf:sec:reduction} reduces a general $\sigma_0$ to this case.
 
-\subsection{Outline of the proof}\label{pf:sec:outline}
+\subsection{Outline of the proof of Theorem~\ref{thm:contraction}}\label{pf:sec:outline}
 
 Write $\delta=\theta-\thetas$, $Z_i=y_i-\thetas_i$, $\nn{v}=n^{-1/2}\|v\|_2$, and
 \[
@@ -571,7 +571,7 @@ by \eqref{pf:eq:eo}. The integer $n_0$ exceeds $2r+2$, $\kappa'^2$, the threshol
 % Not carried over (not claimed in T32): rem:kappaj, rem:other, cor:tv(b), rem:proper, the council check list.
 \subsection{Proof of Theorem~\ref{thm:joint}}\label{pf:sec:joint}
 
-In this subsection $J\ge2$ is the number of quantile levels, not a number of knots, and $j$ and $l$ index the levels. As in the rest of this appendix, $r=k+1$, $m=n-r$, $\en^2=n^{-(2r-1)/(2r)}$ and $\ell_n=\kappa\,n^{r-1/2}$. For each level $j$, $\thetas_j=(\thetas_{1j},\dots,\thetas_{nj})$ is the vector of the $\tau_j$-quantiles of $y_1,\dots,y_n$, $V^{*}_j=\TV^{(r)}(\thetas_j)$, and $\sigma_{0j}>0$ is the fixed scale. We write $\Theta=(\theta_1,\dots,\theta_J)\in(\R^n)^J$ and $\blambda=(\lambda_1,\dots,\lambda_J)$; the prior $G_n^{\otimes}$ of $\blambda$ is the $J$-fold product of $G_n$, and $\mathcal C$ is the set \eqref{eq:joint_order}. For $\theta\in\R^n$ and $\lambda>0$, the weight of level $j$ is
+In this subsection $J\ge2$ is the number of quantile levels, not a number of knots, and $j$ and $l$ index the levels. As in the rest of this appendix, $r=k+1$, $m=n-r$, $\en^2=n^{-(2r-1)/(2r)}$ and $\ell_n=\kappa\,n^{r-1/2}$. For each level $j$, $\thetas_j=(\thetas_{1j},\dots,\thetas_{nj})$ is the vector of the $\tau_j$-quantiles of $y_1,\dots,y_n$, $V^{*}_j=\TV^{(r)}(\thetas_j)$, and $\sigma_{0j}>0$ is the fixed scale. We write $\Theta=(\theta_1,\dots,\theta_J)\in(\R^n)^J$ and $\blambda=(\lambda_1,\dots,\lambda_J)$; the prior $G_n^{\otimes}$ of $\blambda$ is the $J$-fold product of $G_n$, and $\mathcal C$ is the set \eqref{eq:joint_order}. For $\theta\in\R^n$ and $\lambda>0$, the integrand of level $j$ is
 \[
 w_j(\theta,\lambda)=\lambda^{m}\exp\Bigl\{-\frac1{\sigma_{0j}}\sum_{i=1}^n\rho_{\tau_j}(y_i-\theta_i)-\lambda\|\Dr\theta\|_1\Bigr\},
 \]
@@ -589,6 +589,8 @@ By Tonelli's theorem, $\Pi_j(\cdot\mid y)$ is the posterior \eqref{eq:post-rando
 For Borel $B\subset(\R^n)^J$ we write $\Pi_{\mathcal C}(B\mid y)$ for the posterior probability of $\{\Theta\in B\}$; this is \eqref{eq:joint-post}. Lemma~\ref{pf:lem:tp} and Proposition~\ref{pf:prop:proper} show that $\mathcal Z_j$ and $\mathcal Z_{\mathcal C}$ are positive and finite.
 
 % W18, HQ ruling (Felipe): the four-step overview was cut here; it repeated the main-text sketch of Section 3.4.
+
+The first lemma restates the bound \eqref{pf:eq:uniform-proper} for the integrand $w_j$: at the scale $\sigma_{0j}$, without the normalization by $\exp\{\sum_i\rho_\tau(Z_i)\}$, and with the integral over $c$ evaluated.
 
 % T32 lem:ev (EXISTING, restated at a general scale). In this appendix its source is \eqref{pf:eq:uniform-proper}.
 % The constant carries 2^m because the paper's integrand has lambda^m where T32's weight has (lambda/2)^m.
@@ -609,7 +611,7 @@ As in the proof of Lemma~\ref{pf:lem:coord}(b), $\sum_i\rho_{\tau_j}(y_i-\theta_
 \end{proof}
 
 % T32 lem:tp (NEW). T32 states it for distinct laws G_{n,j}; here every level has the law G_n.
-\begin{lemma}[truncated product]\label{pf:lem:tp}
+\begin{lemma}[product conditioned on $\mathcal C$]\label{pf:lem:tp}
 Let $n>r$ and let $G_n$ be a probability distribution on $(0,\infty)$, with $G_n^{\otimes}$ as the prior of $\blambda$. Fix $y\in\R^n$.
 \begin{enumerate}
 \renewcommand{\labelenumi}{(\alph{enumi})}
@@ -756,7 +758,7 @@ a threshold $n_{\sup,l}$; and, for $n\ge n_{\sup,l}$, an event $\Omega_l$ of the
 \begin{equation}\label{pf:eq:MC}
 M=\max_{1\le l\le J}\max\{\sigma_{0l},\sigma_{0l}^2\}\,M^{(l)},\qquad C=\sum_{l=1}^J\bigl\{2\,C^{(l)}+c_l\bigr\},\qquad \Omega=\bigcap_{l=1}^J\Omega_l .
 \end{equation}
-In the notation of Section~\ref{sec:joint-result}, $M_l=\max\{\sigma_{0l},\sigma_{0l}^2\}M^{(l)}$ and $C_l=C^{(l)}$: by the reduction of Appendix~\ref{pf:sec:reduction}, these are the constants of Theorem~\ref{thm:contraction} at the level $\tau_l$ and the scale $\sigma_{0l}$ when the conditions on $G_n$ are read with $\underline\kappa/\sigma_{0l}\le\kappa$ in place of $\kappa$. The subscript is the level: $M_l$ and $C_l$ are not the constants $M_1$ of \eqref{pf:eq:M1} and $C_1$ of Lemma~\ref{pf:lem:jc}.
+In the notation of Section~\ref{sec:joint-result}, $M_l=\max\{\sigma_{0l},\sigma_{0l}^2\}M^{(l)}$ and $C_l=C^{(l)}$: by the reduction of Appendix~\ref{pf:sec:reduction}, these are the constants of Theorem~\ref{thm:contraction} at the level $\tau_l$ and the scale $\sigma_{0l}$ when the conditions on $G_n$ are read with $\underline\kappa/\sigma_{0l}\le\kappa$ in place of $\kappa$. The subscript is the level: $M_l$, $C_l$ and $c_l$ are not the constants $M_1$ of \eqref{pf:eq:M1}, $C_1$ of Lemma~\ref{pf:lem:jc} and $c_1$ of Proposition~\ref{pf:prop:exprior}.
 Let $n_0$ be the smallest integer such that every $n\ge n_0$ satisfies
 \begin{equation}\label{pf:eq:n0}
 n\ge\max_{1\le l\le J}\max\bigl\{n_0^{(l)},n_{\sup,l}\bigr\},\qquad \Bigl(\max_{1\le l\le J}\sigma_{0l}\Bigr)s_n\le\frac{g_0}2,\qquad \sum_{l=1}^J\eta_{n,l}\le\frac12 .

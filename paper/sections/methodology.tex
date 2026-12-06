@@ -183,7 +183,7 @@ With $\pi_j$ the augmented posterior \eqref{eq:posterior} at $\tau=\tau_j$, the 
     \prod_{j=1}^J \pi_j(\theta_j,z_j,\lambda_j,\sigma_j\mid\by),
     \label{eq:joint_target}
 \end{equation}
-where $\Theta=(\theta_1,\ldots,\theta_J)$ and $Z=(z_1,\ldots,z_J)$. Because the indicator depends only on $\Theta$, the conditionals of $z_j$, $\lambda_j$, and $\sigma_j$ are \eqref{eq:zupdate}--\eqref{eq:sigmaupdate} at $\tau = \tau_j$. Under \eqref{eq:joint_target} the penalties $\lambda_1,\ldots,\lambda_J$ are independent a priori, each with the prior \eqref{eq:hyperpriors}, and each level has its own scale $\sigma_j$. Theorem~\ref{thm:joint} in Section~\ref{sec:joint-result} shows that, at fixed scales, the posterior of $\Theta$ under \eqref{eq:joint_target} contracts around the true quantile curves at all levels simultaneously.
+where $\Theta=(\theta_1,\ldots,\theta_J)$ and $Z=(z_1,\ldots,z_J)$. Because the indicator depends only on $\Theta$, the conditionals of $z_j$, $\lambda_j$, and $\sigma_j$ are \eqref{eq:zupdate}--\eqref{eq:sigmaupdate} at $\tau = \tau_j$. Under \eqref{eq:joint_target} the penalties $\lambda_1,\ldots,\lambda_J$ are independent under the prior, each with the prior \eqref{eq:hyperpriors}, and each level has its own scale $\sigma_j$. Theorem~\ref{thm:joint} in Section~\ref{sec:joint-result} shows that, at fixed scales, the posterior of $\Theta$ under \eqref{eq:joint_target} contracts around the true quantile curves at all levels simultaneously.
 
 A sweep visits the levels in increasing order. At sweep $t$ the bounds of level $j$ are
 \begin{equation}
