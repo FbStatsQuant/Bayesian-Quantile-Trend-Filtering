@@ -7,6 +7,8 @@ This folder contains machine-checked proofs, in Lean 4 with Mathlib, of the pape
 - **Theorem 1** (`thm:main`): posterior contraction of Bayesian quantile trend filtering at a single quantile level, at the unit scale and at any fixed scale σ₀.
 - **Theorem 2** (`thm:joint`): joint contraction of the non-crossing posterior over a grid of quantile levels, again at unit and at general scales.
 
+**Theorem 1 with a random penalty (2026-12-06).** The paper's current Theorem 1 (`thm:contraction`) puts a prior G_n on the penalty, under conditions (Λ0), (Λ1) and the support condition. It is proved as `RandLam.rand_main_theorem : RandMainStatement` in `BQTF/RandLam/`, at any fixed scale σ₀ > 0. The same folder proves the truncated Gamma prior proposition (`trunc_gamma`), Theorem 1 for that prior (`rand_main_gamma_theorem`), the identity of the Lean posterior with the paper's eq. `post-random` (`posterior_form`), and propriety (`posterior_proper`). Statements, the plain-language map and the differences R1–R18 are in [`docs/RandLam_statements.md`](docs/RandLam_statements.md). The statement audit is `notes/reviews/RandLam_StatementAudit_Fable_2026-12-06.md`, the final review (APPROVE) is `notes/reviews/RandLam_FinalReview_Astra_2026-12-06.md`, and the build record is [`notes/builds/2026-12-06_PC_randlam.md`](notes/builds/2026-12-06_PC_randlam.md). The fixed-penalty theorems below are those of the earlier paper version; the random-penalty proof reuses their lemmas.
+
 Everything is proved: there is no `sorry`, and the only axioms are Lean's standard three (`propext`, `Classical.choice`, `Quot.sound`). No classical result enters as a hypothesis. Five are proved here:
 - the one-sided Efron–Stein inequality;
 - the Rademacher contraction principle;
