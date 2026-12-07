@@ -1,0 +1,9 @@
+[2026-12-07T11:09:00-06:00] host=bb2u13c1 job=3130250
+a0e0ea0e8b6ee58522cac72a2fc3f1ebebe9a15b9d8d20c165dcae93296b9d4a  test_e30.R
+E30 tests, section b3 | sampler md5 a8b888f01fd3f8ac2ff89a15229d663b | kernel md5 408cf0b54d59ab3a0e13da8daf0cf465 | e30 kernel md5 a0c2ebceb9a0e5c6a929b6feae8b2126
+  reference J=3: single-level acceptance 0.013/0.067/0.013, P(ordered) 0.0237, N 104339
+  chain J=3: 165 s
+  [PASS] b3 J=3 sigma learned: max |z| over 64 stats          2.56 (L1 sq th8)             max|z|<4
+  [PASS] b3 counters: line round / z guard / min gap          0,0,0 / 0 / 1.15e-06         0 / 0 / >= 0
+== section b3: 2 / 2 gates passed ==
+[2026-12-07T11:22:40-06:00] exit=0
