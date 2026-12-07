@@ -1,0 +1,7 @@
+state: lap, S/Normal/tau 0.5, n = 500, banded run of 1500 sweeps (seed 1); 1/w in [0.08251, 1e+06], cc in [0.1571, 186], sigma^2 = 0.1293
+kappa(Q) = 1.25e+08; dense inverse max|Q A - I| = 8.72e-05; symmetrised A has 0 negative eigenvalue(s), min 5.791e-09, true smallest eigenvalue 5.791e-09
+scaled residual of Q mu = B: banded 2.798e-16, dense 4.749e-11; mean banded vs dense, relative difference 6.64e-10
+ENERGY by sums (no dense quadratic form), mean/n and var/(2n): banded 1 0.9893 | pinned 0.9995 1.016
+ENERGY by the dense quadratic form r'Qr (the diagnose statistic): banded 1 0.9893 | pinned 0.9995 1.016
+agreement of the two energy computations on the banded draws: max relative difference 2.019e-11
+verdict banded: EXACT | pinned dense: exact within error  (exact draws: mean/n within 0.06 of 1 and var/(2n) within 0.12 of 1, by the sums)
