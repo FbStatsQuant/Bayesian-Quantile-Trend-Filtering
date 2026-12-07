@@ -75,6 +75,40 @@
 #              ASIS floor omitted -> 1{lambda < ell}; ASIS box omitted -> 1{crossing}; untruncated lambda block -> 1{lambda < ell};
 #              line box omitted -> 1{crossing}. Each WRONG: max over levels > 8. Correct ASIS / lambda / line on the same indicators: every
 #              indicator difference exactly 0 (no violation in any of the N moves).
+# ---- E32 ADDITIONS (12-07; ED order after engineering/E32_Sampler_Check/REVIEW_E30.md; written BEFORE any of these sections runs) ---------
+# Machine: every bit-for-bit comparison (a, r, rg_*) runs on ONE machine, the lead's Windows PC (R 4.6.1, the bundled reference BLAS); the
+#   identities are valid on that machine only (HQ H-2: line_basis eigenvectors are BLAS-dependent).
+# r1_before / r1_after (review P4, finding R1). J = 2, n = 60, VS Normal seed 1, tau (0.90, 0.95), hyper "p4", warm 20, 40 sweeps (burn 30),
+#   is_poly_k overridden by function(v, order) !identical(v, y) so the guard fires at the start and at sweep 20.
+#   r1_before (sampler 78e7300d, before fix F1): PASS = the run stops with "ordering violated after the level update at sweep 20".
+#     Pre-registered fallback (a fixture change, not a gate change): if the primary fixture does not stop, the same section is run once with
+#     tau (0.90, 0.91); the gate is then judged on that run.
+#   r1_after (after F1, same fixture(s)): PASS = no stop and the minimum gap over sweeps 20-40 >= 0.
+# rg_save / rg_compare (bit-for-bit regression of unaffected paths, and HQ condition 1 for b3): fixture G6 = n = 200, J = 6 (tau .90 .93 .96
+#   .97 .98 .99), VS Normal seed 1, P2, every move on, 400 sweeps (burn 300, warm 200), seed 9; fixture B3 = b3's exact configuration
+#   (run_chain of section b3: tau (0.15, 0.5, 0.85), sigma learned IG(5, 2), its floor rule and seed 3101) shortened to 3,000 sweeps
+#   (burn 1,000). rg_save runs on 78e7300d and saves every draw and .Random.seed; rg_compare runs on the new sha. PASS = identical() for
+#   theta, lambda, sigma, delta, acc, SD, outside, asis_moved, min_gap, line_q, final state and .Random.seed, for each fixture.
+#   If B3 is not identical, b3 reruns on the new sha before validation A/B (HQ).
+# p3 (review P3, after fixes F2, F3): exact-identity unit gates, PASS each:
+#   draw_z_e30(1e-3, 0.5, 1e-310) stops with "overflow guard"; with z_guard "log" it returns one finite positive z with n_guard = 1;
+#   line_sweep_box_c with an empty first interval (mixed-sign direction, trend below its lower bound) stops; with a non-empty interval that
+#   excludes 0 (positive direction, trend below its lower bound) it stops (F2); line_draw_box_c in the second case stops (F2);
+#   joint_run.R with a manifest row chain = 4 exits non-zero before any fit, with "chain" in its message (F3).
+# p1k0 / p1k2 (review P1; one level, FIXED two-sided box, one-step invariance from exact states). n = 8, y = cumsum(rnorm(8, 0, .3)) (seed 13),
+#   tau 0.3, sigma fixed 0.3, P2 with prior rate b = 20 (b0 = 20 n^(k+1)); rule fixed now: if the reference acceptance is < 1%, b doubles
+#   until it is >= 1% (reference-only pilot, no sampler output read). Floor ell = the median of lambda under the untruncated posterior (b2 rule).
+#   Box: L_i, U_i = the 10% and 90% quantiles of theta_i under the floored single-level posterior (10/90 instead of the reviewer's 25/75:
+#   joint inclusion of 8 coordinates at 25/75 is too rare for N = 1e5 states within the 30-min PC limit; the box still binds, gated below).
+#   Exact states: single-level exact draws (b2's accept-reject) kept when L <= theta <= U, N = 1e5; lambda | theta by independent inverse CDF;
+#   z | theta, sigma by the independent GIG(1/2) rejection of c2. ASIS q grid asis_q_grid(8, k, "fixed"); line directions 4 (k = 0), 5 (k = 2).
+#   Moves, each applied ALONE: boxed floored ASIS; boxed line sweep followed by the z refresh; box P-MALA (delta 0.2, sqrt metric, iters 300).
+#   Statistics (paired out - in): theta_i, S, lambda, log lambda, 1{lambda < ell}, 1{lambda < 1.5 ell}, 1{outside the box},
+#   1{min_i min(theta_i - L_i, U_i - theta_i) < g0} (g0 its reference median), 1{theta_i < L_i + (U_i - L_i)/4} (each i), z_i, theta_i z_i, mean z.
+#   Gates: correct ASIS, line + z, P-MALA: max |z| < 4. WRONG (max |z| > 8): ASIS with the box omitted; line sweep with the box omitted;
+#   P-MALA that CLIPS the proposal into the box (then the usual ratio with T_B of the clipped point) instead of rejecting; P-MALA without the
+#   Hastings term (q_fwd - q_rev)/(2 delta). Also gated: correct P-MALA moves whose forward or reverse map took the IPM branch > 0, and the
+#   support-rejection share >= 0.02 (the box binds). Cost measured first (p1time, N = 2,000, timing only); each p1 section <= 30 min.
 # =============================================================================
 args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) == 3L)
 code <- normalizePath(args[1], mustWork = TRUE); sec <- args[2]; out <- args[3]; dir.create(out, showWarnings = FALSE, recursive = TRUE)
@@ -446,6 +480,132 @@ if (sec == "d") {
                 paste(sprintf("%.2f", fit$outside_post), collapse = "/"), paste(fit$line_q, collapse = "/"), min(fit$lambda[201:1500, ]) / ell,
                 paste(sprintf("%.2f", fit$ipm_post), collapse = "/")))
   }
+  finish()
+}
+# ---- E32 additions -------------------------------------------------------------------------------------------------------------------
+if (sec %in% c("r1_before", "r1_after", "r1_before_fb", "r1_after_fb")) {
+  taus <- if (grepl("_fb$", sec)) c(0.90, 0.91) else c(0.90, 0.95)
+  dat <- simulate_data(1, 60L, 0.5, "VS", "Normal"); yy <- dat$y
+  assign("is_poly_k", function(v, order) !identical(v, yy), envir = globalenv())
+  set.seed(21); fit <- tryCatch(gibbs_joint_floored(yy, taus, 2L, a0 = 1, b0 = 1e-3, gibbs_iter = 40L, gibbs_burn = 30L, warm = 20L, hyper = "p4",
+                                                    line_q = 20L, line_c = 1.1), error = function(e) e)
+  msg <- if (inherits(fit, "error")) conditionMessage(fit) else "no stop"
+  if (startsWith(sec, "r1_before")) gate(sprintf("%s (tau %s)", sec, paste(taus, collapse = "/")), substr(msg, 1, 70),
+                                         grepl("ordering violated after the level update at sweep 20", msg, fixed = TRUE), "stops at sweep 20 (R1 present)")
+  else gate(sprintf("%s (tau %s)", sec, paste(taus, collapse = "/")), if (inherits(fit, "error")) substr(msg, 1, 70) else sprintf("min gap sweeps 20-40 %.3g", min(fit$min_gap[20:40])),
+            !inherits(fit, "error") && min(fit$min_gap[20:40]) >= 0, "no stop, min gap >= 0")
+  finish()
+}
+if (sec %in% c("rg_save", "rg_compare")) {
+  keep <- c("theta", "lambda", "sigma", "delta", "acc", "SD", "outside", "asis_moved", "min_gap", "line_q", "final")
+  runs <- list()
+  taus6 <- c(.90, .93, .96, .97, .98, .99); d6 <- simulate_data(1, 200L, 0.5, "VS", "Normal")
+  set.seed(9); f <- gibbs_joint_floored(d6$y, taus6, 2L, a0 = 1, b0 = 1, gibbs_iter = 400L, gibbs_burn = 300L, lambda_init = 10 * p4_floor(200, 2L, 1e-4),
+                                        warm = 200L, hyper = "p2", floor_kappa = 1e-4, line_q = 40L, line_c = 1.1)
+  runs$G6 <- c(f[keep], list(seed = .Random.seed))
+  # B3: section b3's run_chain, shortened (same reference machinery for its floor)
+  set.seed(13); nT <- 8L; kT <- 0L; yT <- cumsum(rnorm(nT, 0, .3)); mT <- nT - kT - 1L; a0T <- 1; b0T <- 160; bT <- b0T * nT^(-(kT + 1)); AT <- a0T + mT
+  DmT <- diff(diag(nT), differences = kT + 1L); Sfun <- function(TH) rowSums(abs(TH %*% t(DmT)))
+  rald <- function(N, tau, sigma) sigma * (rexp(N) / tau - rexp(N) / (1 - tau))
+  lg <- function(S, ell) -AT * log(bT + S) + (if (ell > 0) lQ(AT, (bT + S) * ell) else 0)
+  ref_level <- function(N, tau, ell, sig_fixed = NULL, as_ = 5, bs_ = 2, chunk = 2e5) { TH <- matrix(NA_real_, 0, nT); tried <- 0
+    while (nrow(TH) < N) { sg <- if (is.null(sig_fixed)) 1 / rgamma(chunk, as_, bs_) else rep(sig_fixed, chunk)
+      th <- matrix(yT, chunk, nT, byrow = TRUE) - rald(chunk * nT, tau, rep(sg, nT)); S <- Sfun(th)
+      acc <- log(runif(chunk)) < lg(S, ell) - lg(0, ell); TH <- rbind(TH, th[acc, , drop = FALSE]) }
+    list(theta = TH[seq_len(N), , drop = FALSE]) }
+  set.seed(1001); R0 <- ref_level(1e5, 0.15, 0, NULL); S0 <- Sfun(R0$theta)
+  ell <- uniroot(function(l) mean(pgamma(l, AT, bT + S0)) - 0.5, c(1e-6, 1e3), tol = 1e-10)$root
+  set.seed(3101); f <- gibbs_joint_floored(yT, c(0.15, 0.5, 0.85), kT, a0 = a0T, b0 = b0T, a_sigma = 5, b_sigma = 2, gibbs_iter = 3000L, gibbs_burn = 1000L,
+    delta_init = 0.2, lambda_init = 1.5 * ell, adapt = FALSE, warm = 0L, kappa = 3, iters = 300L, asis = TRUE, asis_q = "fixed", hyper = "p2",
+    floor_kappa = ell / nT^(kT + 0.5), line_q = 4L, line_c = 0, sigma_fixed = NULL, z_mode = "noclamp", keep_z = TRUE)
+  runs$B3 <- c(f[keep], list(z = f$z, seed = .Random.seed))
+  ref_file <- file.path(out, "rg_reference_78e7300d.rds")
+  if (sec == "rg_save") { saveRDS(runs, ref_file); gate("rg_save (on 78e7300d)", sprintf("saved %s", basename(ref_file)), file.exists(ref_file), "saved") }
+  else { R <- readRDS(ref_file)
+    for (fx in names(runs)) { nm <- names(runs[[fx]]); ok <- vapply(nm, function(k) identical(runs[[fx]][[k]], R[[fx]][[k]]), TRUE)
+      gate(sprintf("rg_compare %s vs 78e7300d", fx), if (all(ok)) "all identical" else paste("differ:", paste(nm[!ok], collapse = ",")), all(ok), "identical") } }
+  finish()
+}
+if (sec == "p3") {
+  e1 <- tryCatch(draw_z_e30(1e-3, 0.5, 1e-310), error = function(e) conditionMessage(e))
+  gate("p3 z overflow guard stops", substr(as.character(e1), 1, 60), is.character(e1) && grepl("overflow guard", e1), "stops")
+  z2 <- draw_z_e30(1e-3, 0.5, 1e-310, z_guard = "log")
+  gate("p3 z guard 'log' substitutes", sprintf("z %.3g, n_guard %d", z2, attr(z2, "n_guard")), length(z2) == 1L && is.finite(z2) && z2 > 0 && attr(z2, "n_guard") == 1L, "finite positive, n_guard 1")
+  nn <- 8L; set.seed(3); th <- rnorm(nn); yy <- th + rnorm(nn, 0, .3); Dm <- diff(diag(nn), differences = 3L)
+  umix <- c(1, -1, 1, -1, 1, -1, 1, -1) / sqrt(8); upos <- rep(1, nn) / sqrt(8); Lb <- th + 0.1; Ub <- rep(Inf, nn)
+  eA <- tryCatch(line_sweep_box_c(th, yy, .3, .3, 1, 2L, matrix(umix, nn), Dm %*% matrix(umix, nn), Lb, Ub), error = function(e) conditionMessage(e))
+  gate("p3 line sweep: empty interval stops", substr(as.character(eA)[1], 1, 60), is.character(eA) && grepl("empty t-interval", eA), "stops")
+  eB <- tryCatch(line_sweep_box_c(th, yy, .3, .3, 1, 2L, matrix(upos, nn), Dm %*% matrix(upos, nn), Lb, Ub), error = function(e) conditionMessage(e))
+  gate("p3 line sweep: interval excluding 0 stops (F2)", substr(as.character(eB)[1], 1, 60), is.character(eB) && grepl("outside its box", eB), "stops")
+  eC <- tryCatch(line_draw_box_c(th, yy, upos, .3, .3, 1, 2L, Lb, Ub), error = function(e) conditionMessage(e))
+  gate("p3 line draw: interval excluding 0 stops (F2)", substr(as.character(eC)[1], 1, 60), is.character(eC) && grepl("outside its box", eC), "stops")
+  runner <- Sys.getenv("E30_RUNNER"); mf <- tempfile(fileext = ".csv"); od <- tempfile()
+  write.csv(data.frame(task = "chk4", arm = "P2", sampler = "e30", baseline = "VS", n = 500L, noise = "Normal", levels = "0.90;0.93", data_seed = 1L, chain = 4L,
+                       iter = 100L, burn = 50L, thin = 1L), mf, row.names = FALSE)
+  o <- suppressWarnings(system2(file.path(R.home("bin"), "Rscript"), c("--vanilla", shQuote(runner), shQuote(code), shQuote(mf), shQuote(od), "1"), stdout = TRUE, stderr = TRUE))
+  st <- attr(o, "status"); st <- if (is.null(st)) 0L else st
+  gate("p3 runner refuses chain 4 (F3)", sprintf("exit %d; %s", st, substr(paste(o, collapse = " "), 1, 50)),
+       st != 0L && any(grepl("chain", o)) && !file.exists(file.path(od, "chk4.rds")), "non-zero exit, no result")
+  finish()
+}
+if (sec %in% c("p1k0", "p1k2", "p1time0", "p1time2")) {
+  kP <- if (grepl("2$", sec)) 2L else 0L; timing <- startsWith(sec, "p1time"); NS <- if (timing) 2000L else 100000L
+  set.seed(13); nP <- 8L; yP <- cumsum(rnorm(nP, 0, .3)); mP <- nP - kP - 1L; a0P <- 1; AP <- a0P + mP; tauP <- 0.3; sf <- 0.3; cs <- ald_const(tauP)
+  DmP <- diff(diag(nP), differences = kP + 1L); SfunP <- function(TH) rowSums(abs(TH %*% t(DmP)))
+  rald <- function(N, tau, sigma) sigma * (rexp(N) / tau - rexp(N) / (1 - tau))
+  refP <- function(N, ell, bP, chunk = 2e5) { TH <- matrix(NA_real_, 0, nP); tried <- 0
+    lg <- function(S) -AP * log(bP + S) + (if (ell > 0) lQ(AP, (bP + S) * ell) else 0)
+    while (nrow(TH) < N) { th <- matrix(yP, chunk, nP, byrow = TRUE) - rald(chunk * nP, tauP, sf); S <- SfunP(th)
+      acc <- log(runif(chunk)) < lg(S) - lg(0); TH <- rbind(TH, th[acc, , drop = FALSE]); tried <- tried + chunk }
+    list(theta = TH[seq_len(N), , drop = FALSE], acc = N / tried) }
+  bP <- 20; set.seed(1001); repeat { R0 <- refP(2e4, 0, bP); if (R0$acc >= 0.01) break; bP <- 2 * bP }
+  set.seed(1002); R0 <- refP(1e5, 0, bP); S0 <- SfunP(R0$theta); b0P <- bP * nP^(kP + 1)
+  ell <- uniroot(function(l) mean(pgamma(l, AP, bP + S0)) - 0.5, c(1e-8, 1e4), tol = 1e-12)$root
+  set.seed(1003); R1 <- refP(1e5, ell, bP); Lb <- apply(R1$theta, 2, quantile, .10); Ub <- apply(R1$theta, 2, quantile, .90)
+  set.seed(1004); TH <- matrix(NA_real_, 0, nP); while (nrow(TH) < NS) { R <- refP(5e4, ell, bP)$theta; TH <- rbind(TH, R[apply(R >= rep(Lb, each = nrow(R)) & R <= rep(Ub, each = nrow(R)), 1, all), , drop = FALSE]) }
+  TH <- TH[seq_len(NS), , drop = FALSE]
+  cat(sprintf("  p1 k = %d: b = %g (b0 %g), ref acceptance %.3f, ell %.4g\n", kP, bP, b0P, R0$acc, ell))
+  set.seed(4101); Rr <- bP + SfunP(TH); p0 <- pgamma(ell, AP, Rr); LAM <- qgamma(p0 + runif(NS) * (1 - p0), AP, Rr)
+  rgig_half <- function(e) { chi <- e^2 / (cs$t2 * sf); psi <- cs$psi^2 / (cs$t2 * sf) + 2 / sf; z <- numeric(length(e)); todo <- seq_along(e)
+    while (length(todo)) { x <- rgamma(length(todo), 0.5, psi / 2); acc <- log(runif(length(todo))) < -chi[todo] / (2 * x); z[todo[acc]] <- x[acc]; todo <- todo[!acc] }; z }
+  ZZ <- t(apply(TH, 1, function(th) rgig_half(yP - th)))
+  dmin <- function(th) min(pmin(th - Lb, Ub - th)); g0 <- median(apply(TH, 1, dmin)); quart <- Lb + (Ub - Lb) / 4
+  stat <- function(th, lam, z) c(th, sum(abs(DmP %*% th)), lam, log(lam), lam < ell, lam < 1.5 * ell, !all(th >= Lb & th <= Ub), dmin(th) < g0, th < quart, z, th * z, mean(z))
+  qgr <- asis_q_grid(nP, kP, "fixed"); Pq <- asis_projector(nP, qgr[1], kP); LBp <- line_basis(nP, kP, if (kP == 0L) 4L else 5L)
+  pm_wrong <- function(th, z, lam, mode) {
+    gamma <- 0.1; a <- 1 / (cs$t2 * sf * z); r <- yP - cs$psi * z; M <- metric_dc("curv", a, lam, 0, 3, cap = Inf); d <- M$d; cc <- M$c
+    rho <- 0.1 * (mean(d) + cc) / gamma; mv <- pmala_box_move_sqrt(th, a, r, lam, gamma, d, cc, kP, rho, 300L, 0, rnorm(nP), 0.2, Lb, Ub, box_ctrl_e30)
+    qf <- function(v) sum(d * v^2) + cc * sum((DmP %*% v)^2)
+    if (mode == "clip") { prop <- pmin(pmax(mv$prop, Lb), Ub)
+      pst <- pmala_box_move_sqrt(prop, a, r, lam, gamma, d, cc, kP, rho, 300L, 0, numeric(nP), 0.2, Lb, Ub, box_ctrl_e30)$p
+      la <- U_cond(th, a, r, lam, kP) - U_cond(prop, a, r, lam, kP) + (qf(prop - mv$p) - qf(th - pst)) / (2 * 0.2)
+    } else { if (mv$outside) return(th); prop <- mv$prop; la <- U_cond(th, a, r, lam, kP) - U_cond(prop, a, r, lam, kP) }
+    if (is.finite(la) && log(runif(1)) < la) prop else th }
+  onestep <- function(move, variant) {
+    set.seed(8000 + 10 * match(move, c("asis", "line", "pmala")) + match(variant, c("correct", "box omitted", "clip", "no Hastings")))
+    D <- matrix(NA_real_, NS, 4L * nP + 9L); n_ipm <- 0L; n_out <- 0L; t0 <- proc.time()[[3]]
+    for (s in seq_len(NS)) { th <- TH[s, ]; lam <- LAM[s]; z <- ZZ[s, ]; th1 <- th; lam1 <- lam; z1 <- z
+      a <- 1 / (cs$t2 * sf * z); r <- yP - cs$psi * z
+      if (move == "asis") { o <- asis_box_step_f(th, lam, a, r, a0P, bP, Pq, kP, Lb, Ub, eta_floor = log(ell), ell = ell, ignore_box = variant == "box omitted")
+        th1 <- o$theta; lam1 <- o$lambda
+      } else if (move == "line") { th1 <- line_sweep_box_c(th, yP, tauP, sf, lam, kP, LBp$U, LBp$W, Lb, Ub, 0L, as.integer(variant == "box omitted"))$theta
+        z1 <- as.numeric(draw_z_e30(yP - th1, tauP, sf))
+      } else if (variant == "correct") { st <- pmala_box_sqrt_step(th, yP, z, lam, sf, 0.2, cs, kP, Lb, Ub, iters = 300L); th1 <- st$theta
+        n_ipm <- n_ipm + (isTRUE(st$ipm > 0)); n_out <- n_out + isTRUE(st$outside)
+      } else th1 <- pm_wrong(th, z, lam, if (variant == "clip") "clip" else "noH")
+      D[s, ] <- stat(th1, lam1, z1) - stat(th, lam, z) }
+    zz <- apply(D, 2, function(v) { sv <- sd(v); if (sv == 0) 0 else abs(mean(v)) / (sv / sqrt(NS)) })
+    list(z = max(zz), ipm = n_ipm, out = n_out / NS, secs = proc.time()[[3]] - t0) }
+  for (mv in list(c("asis", "correct"), c("line", "correct"), c("pmala", "correct"), c("asis", "box omitted"), c("line", "box omitted"),
+                  c("pmala", "clip"), c("pmala", "no Hastings"))) {
+    o <- onestep(mv[1], mv[2]); lab <- sprintf("%s k=%d %s, %s", sub("time.*", "", sec), kP, mv[1], mv[2])
+    if (timing) { cat(sprintf("  TIMING %s: %.1f s for %d states -> %.0f s per 1e5\n", lab, o$secs, NS, o$secs * 1e5 / NS)); next }
+    if (mv[2] == "correct") gate(lab, sprintf("max z %.2f (%.0fs)", o$z, o$secs), o$z < 4, "max|z|<4")
+    else gate(lab, sprintf("max z %.1f (%.0fs)", o$z, o$secs), o$z > 8, "max|z|>8")
+    if (mv[1] == "pmala" && mv[2] == "correct") gate(sprintf("%s k=%d P-MALA IPM branch / support rejections", sub("time.*", "", sec), kP),
+                                                     sprintf("IPM moves %d, outside share %.3f", o$ipm, o$out), o$ipm > 0 && o$out >= 0.02, "IPM > 0, outside >= 0.02")
+  }
+  if (timing) quit(status = 0L)
   finish()
 }
 stop("unknown section: ", sec)
