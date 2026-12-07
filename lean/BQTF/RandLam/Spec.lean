@@ -8,14 +8,14 @@ Statements, as `Prop`s, for the Lean formalization of the paper's current Theore
 single quantile level when the scale is fixed at `σ₀ > 0` and the penalty `λ` has a prior `G_n`
 satisfying (Λ0), (Λ1) and the support condition. Proof: Appendix A
 (`paper/sections/appendix_theory.tex`). The truncated Gamma prior is Proposition
-`pf:prop:exprior` (Appendix A.10).
+`pf:prop:exprior` (Appendix A.13, `pf:sec:prior`).
 
 * `PosteriorFormStatement`  — the posterior defined here is the paper's ratio (eq. `post-random`);
-* `PosteriorProperStatement` — the posterior is proper (Section 3.1, Appendix A.4);
+* `PosteriorProperStatement` — the posterior is proper (Section 3.1, Appendix A.5);
 * `RandMainStatement`       — **Theorem 1** (`thm:contraction`);
 * `TruncGammaStatement`     — Proposition `pf:prop:exprior` (the prior `eq:hyperpriors`);
 * `RandMainGammaStatement`  — Theorem 1 for the prior `eq:hyperpriors` (Section 3.2 and the last
-                              paragraph of Appendix A.10).
+                              paragraph of Appendix A.13).
 
 This module is new; `BQTF/Spec.lean` and the fixed-penalty statements are unchanged (rule L1).
 It reuses from `BQTF/Spec.lean`: `checkLoss`, `diffOp`, `l1norm`, `TV`, `lossΔ`, `postWeight`,
@@ -63,7 +63,7 @@ def PosteriorFormStatement : Prop :=
           (∫⁻ lam, (∫⁻ θ in B, randWeight τ σ k n y θ lam) ∂G) /
             (∫⁻ lam, (∫⁻ θ, randWeight τ σ k n y θ lam) ∂G)
 
-/-- **Propriety** (Section 3.1; Appendix A.4): for every `n > k+1`, `τ ∈ (0,1)`, `σ > 0`, every
+/-- **Propriety** (Section 3.1; Appendix A.5, `pf:sec:mix`): for every `n > k+1`, `τ ∈ (0,1)`, `σ > 0`, every
 probability distribution `G` on `(0, ∞)` and every data vector `y`, the normalizing integral is
 positive and finite, so `randPosterior` is a probability measure. -/
 def PosteriorProperStatement : Prop :=
@@ -150,7 +150,7 @@ def TruncGammaStatement : Prop :=
         truncGamma a₀ b₀ κ k n (Set.Icc (ell κ k n) (lamSeq κ' k n))) ∧
     ∃ n₁ : ℕ, PriorConditions k (truncGamma a₀ b₀ κ k) κ κ' 1 n₁
 
-/-- **Theorem 1 for the prior `eq:hyperpriors`** (Section 3.2; last paragraph of Appendix A.10):
+/-- **Theorem 1 for the prior `eq:hyperpriors`** (Section 3.2; last paragraph of Appendix A.13):
 at every fixed scale `σ₀ > 0` and for all `a₀, b₀, κ > 0`, the bound of Theorem 1 holds with
 `M, C` depending only on `k, L, f̲, f̄, V̄, σ₀, κ` and a chosen `κ' > κ`, and with `n₀` depending
 also on `a₀, b₀`. -/

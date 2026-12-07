@@ -49,7 +49,7 @@ def RandMainUnitStatement : Prop :=
           ∀ (μ : Fin n → Measure ℝ) (θs : Fin n → ℝ), DataHyp k n τ μ θs L fl fu Vb →
             RandConclusion k n τ 1 (G n) μ θs M C
 
-/-- **Mixture** (Appendix A.4, eq. `pf:eq:mix`), at `σ = 1`: joint measurability of
+/-- **Mixture** (Appendix A.5, eq. `pf:eq:mix`), at `σ = 1`: joint measurability of
 `(y, λ) ↦ N_λ(B)`, measurability of `y ↦ Π(B ∣ y)`, `0 < ∫ N_λ(ℝⁿ) G(dλ) < ∞`, and
 `Π(B ∣ y) = ∫ N_λ(B) G(dλ) / ∫ N_λ(ℝⁿ) G(dλ)` for every reference point `θ*`. -/
 def MixtureInterface : Prop :=
@@ -100,7 +100,7 @@ def LocalizationInterface : Prop :=
                   (Real.sqrt n * Real.sqrt (rhoSq (k + 1) n)) ^ (k + 1) *
                     Real.exp (-(n / 4 : ℝ))))
 
-/-- **Shells, uniformly in `λ ≥ ℓ_n`** (Lemma `pf:lem:shell`(b) as used in Appendix A.9): the
+/-- **Shells, uniformly in `λ ≥ ℓ_n`** (Lemma `pf:lem:shell`(b) as used in Appendix A.11): the
 fixed-penalty `shells` bound with `c = κ`, holding for every `λ ≥ ℓ_n` (its cost term decreases
 in `λ`). -/
 def ShellInterface : Prop :=

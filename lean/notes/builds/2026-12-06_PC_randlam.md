@@ -20,7 +20,7 @@ The repository's `lean/` at the commit that records this file, with these RandLa
 | 2d2a153, c23b0eb | Sol-2 | `RandLam/GammaPrior.lean`, `RandLam/NonVacuity.lean` | `trunc_gamma`, `rand_main_gamma_of`, `priorConditions_dirac`, `dirac_uniform_hyps`, `gamma_uniform_hyps` |
 | 7586af5 | Opus CW | `RandLam/Final.lean` | `rand_main_theorem : RandMainStatement`, `rand_main_gamma_theorem : RandMainGammaStatement` |
 
-This commit adds the twelve RandLam imports to `BQTF.lean`, the RandLam section of `AxiomCheck.lean` (five `example`s pinning the exact Spec types, seven `#print axioms`), and the regenerated `SHA256SUMS.txt` (73 files).
+This commit adds twelve RandLam imports to `BQTF.lean` (`RandLam.Spec` was imported since b2a5d4b, so all thirteen RandLam modules are imported), the RandLam section of `AxiomCheck.lean` (five `example`s pinning the exact Spec types, seven `#print axioms`), and the regenerated `SHA256SUMS.txt` (73 files).
 
 ## Clean build
 
@@ -39,6 +39,8 @@ bc28ee3890559e47f0dc214a39edb2f0a60e1f95803d19fd3b3ae52b41ccf103  2026-12-06_PC_
 
 Terminal colour codes and carriage returns were stripped; no other edits.
 
-## Still to do
+## Astra review and rebuild
 
-The Astra review of the whole RandLam development against the paper (HQ GO), and fixes of its important findings.
+Astra (gpt-6.2-astra, high) reviewed the whole RandLam development against the paper: **APPROVE** (`notes/reviews/RandLam_FinalReview_Astra_2026-12-06.md`). Its six findings (F1–F3 minor, F4–F6 nit) are all documentation or comments, and all were fixed: `docs/RandLam_statements.md` (new row R18, R14, status pointers, appendix numbers), comment-only appendix pointers in `RandLam/Spec.lean`, `RandLam/Interfaces.lean` and, by Opus CW in 4dc45b7, `RandLam/Basic.lean`, `Mixture.lean`, `Main.lean`; the two fixed-penalty headings in `AxiomCheck.lean`; and this record. No statement or proof changed.
+
+After these fixes the build folder was resynced and rebuilt (incremental; every RandLam module recompiled): "Build completed successfully (9003 jobs)", 177 s, exit 0, the same three warnings; AxiomCheck again printed thirteen lines, all `[propext, Classical.choice, Quot.sound]`. `SHA256SUMS.txt` was regenerated (73 files) and matches the build folder.
