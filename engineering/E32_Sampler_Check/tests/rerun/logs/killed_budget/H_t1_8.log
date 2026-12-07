@@ -1,0 +1,36 @@
+[2026-12-07T11:08:56-0600] host=DESKTOP-955G53S R=R version 4.6.1 (2026-06-24 ucrt) test=t1_8
+sha256 sampler \0f6cc26dc9fca3c14212add11f549c648b6ef587b1543921261fe9cedb58def8 *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\hsnap\\code/method/individual/Individual_Sampler_PMALA_Augmented_h.R 
+sha256 kernel  \ce4cf22ca7a48e1dab5fb65aa52777687dcb57198f36449708f846f24c159ad1 *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\hsnap\\code/method/individual/prox_admm_metric.cpp 
+sha256 boxkern \e42e541e0da871e7d505d26bcb4a964cd941e6920d6599e7f7e0b13cc0424e0a *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\hsnap\\code/method/joint/prox_box_metric.cpp 
+load + compile: 55.8 s
+== test 1: augmentation reproduces the ALD(0, sigma, tau) ==
+   max |ecdf - F_ALD| = 0.0013  (MC sd ~ 0.0011)  P(eps<0) = 0.2995 vs tau = 0.30
+== test 2: z conditional (InvGauss on 1/z) matches the GIG kernel ==
+   E z: sample 0.37855 vs GIG 0.37800
+== test 3: prox_U returns the minimiser of the weighted objective ==
+   perturbations with larger objective: 300 / 300 | ||ADMM - glmgen|| = 2.10e-05
+== test 3b: metric prox (c > 0) is the minimiser of U + ||.||_M^2/(2 gamma) ==
+   perturbations with larger objective: 300 / 300
+== test 4a: lambda = 0, c = 20 -> conditional is N(r_i, 1/a_i) exactly; prox and metric non-trivial ==
+   acc 0.89 | max |mean z| = 0.89 | max |sd z| = 2.29 | max |sd ratio - 1| = 0.088
+== test 4b: lambda > 0, c = 5, n = 4, first differences -> P-MALA vs exact grid integration of U ==
+   P-MALA acc 0.71 | max |mean z| = 0.91 | max |sd z| = 0.41 | exact sd ~ 0.503 | max |sd ratio - 1| = 0.003
+== test 4c: same target, curvature metric P = diag(a) + 3 lambda^2/2 D'D (kappa = 3), delta = 1 ==
+   P-MALA acc 0.74 | max |mean z| = 1.57 | max |sd z| = 1.37 | max |sd ratio - 1| = 0.012
+== test 5: fused pmala_move reproduces the separate proxes (tol = 0) and the early exit matches to 1e-6 ==
+   fused vs separate: 0.0e+00 0.0e+00 0.0e+00 0.0e+00 0.0e+00 | early exit at 11/11 its, ||T - T_ref(20k)|| = 1.7e-12 (150 its: 8.9e-16)
+== test 6: ASIS-interwoven (theta, lambda) Gibbs vs grid integration of the lambda-marginalised target, n = 4 ==
+   acc 0.74 | max |mean z| = 1.82 | max |sd z| = 0.95 | E lambda: chain 3.300 (se 0.010) vs exact 3.287
+== test 6b: generalised ASIS (enlarged held-fixed subspace) vs the same grid reference; a wrong Jacobian must fail ==
+   subspace lin  q = 2, Jacobian q = 2 (correct) | max |mean z| 1.34 | max |sd z| 2.71 | E lambda z 3.65
+   subspace bump q = 3, Jacobian q = 3 (correct) | max |mean z| 1.21 | max |sd z| 2.55 | E lambda z 1.88
+   subspace bump q = 3, Jacobian q = 1 (WRONG) | max |mean z| 12.80 | max |sd z| 57.76 | E lambda z 132.17
+== test 6c: banded B-spline projector = dense projection, reproduces quadratics, O(n) cost ==
+   |P - dense| = 4.3e-14 | |P quad - quad| = 7.1e-15 | per call: n = 2000 0.20 ms, n = 20000 0.60 ms (ratio 3.0 for 10x n, q = n/25)
+== test 6d: theta block move (spline subspace, q = 5, n = 7, k = 1) + P-MALA vs importance sampling; a wrong ratio must fail ==
+   block mala correct | block acc 0.52 | IS ESS 546 | max |mean z| 1.42 | max |sd z| 1.56 | max |sd ratio - 1| 0.037
+   block rw   correct | block acc 0.43 | IS ESS 546 | max |mean z| 1.57 | max |sd z| 1.76 | max |sd ratio - 1| 0.042
+   block rw   WRONG   | block acc 0.85 | IS ESS 546 | max |mean z| 4.00 | max |sd z| 11.70 | max |sd ratio - 1| 0.306
+== test 7 (E-21): learned prior rate b -- prior-only beta-prime check; (theta, lambda, b) Gibbs + ASIS at the current b vs grid ==
+   prior-only: KS D = 0.0135, p = 0.476 (n = 3900 thinned draws) vs Beta(2, 3)
+   ASIS at current b     | max |mean z| 2.35 | max |sd z| 1.81 | E lambda 3.037 vs 2.999 (z 2.36) | E b 0.936 vs 0.936 (z 0.23)

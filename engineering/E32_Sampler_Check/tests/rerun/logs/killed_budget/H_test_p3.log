@@ -1,0 +1,10 @@
+[2026-12-07T11:23:12-0600] host=DESKTOP-955G53S R=R version 4.6.1 (2026-06-24 ucrt) test=test_p3
+sha256 sampler \0f6cc26dc9fca3c14212add11f549c648b6ef587b1543921261fe9cedb58def8 *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\hsnap\\code/method/individual/Individual_Sampler_PMALA_Augmented_h.R 
+sha256 kernel  \ce4cf22ca7a48e1dab5fb65aa52777687dcb57198f36449708f846f24c159ad1 *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\hsnap\\code/method/individual/prox_admm_metric.cpp 
+sha256 boxkern \e42e541e0da871e7d505d26bcb4a964cd941e6920d6599e7f7e0b13cc0424e0a *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\hsnap\\code/method/joint/prox_box_metric.cpp 
+load + compile: 44.4 s
+== test 14 (E-T21 P3): two-level Gamma, floor on the JOINT law -- prior-only Gibbs vs truncated Beta; (theta, lambda, b) Gibbs + ASIS vs an exact accept-reject reference; sampler (p3) vs accept-reject ==
+   (a) prior only, binding ell = 3.14: correct                    | min lambda / ell 1.0002 | KS p = 0.804 (n = 19800 thinned)
+   (a) prior only, binding ell = 3.14: WRONG untruncated lambda   | min lambda / ell 0.0090 | KS p = 0 (n = 19800 thinned)
+   (a) prior only, binding ell = 3.14: WRONG truncate lambda | b  | min lambda / ell 1.0001 | KS p = 2.99e-252 (n = 19800 thinned)
+   (a) prior only, free    ell = 0.00314: correct                    | min lambda / ell 1.7094 | KS p = 0.321 (n = 19800 thinned)

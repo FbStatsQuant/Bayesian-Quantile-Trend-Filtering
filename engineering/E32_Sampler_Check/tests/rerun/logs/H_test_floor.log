@@ -1,0 +1,29 @@
+[2026-12-07T11:08:56-0600] host=DESKTOP-955G53S R=R version 4.6.1 (2026-06-24 ucrt) test=test_floor
+sha256 sampler \0f6cc26dc9fca3c14212add11f549c648b6ef587b1543921261fe9cedb58def8 *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\hsnap\\code/method/individual/Individual_Sampler_PMALA_Augmented_h.R 
+sha256 kernel  \ce4cf22ca7a48e1dab5fb65aa52777687dcb57198f36449708f846f24c159ad1 *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\hsnap\\code/method/individual/prox_admm_metric.cpp 
+sha256 boxkern \e42e541e0da871e7d505d26bcb4a964cd941e6920d6599e7f7e0b13cc0424e0a *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\hsnap\\code/method/joint/prox_box_metric.cpp 
+load + compile: 57.2 s
+== test 11 (E-21): floored Gamma priors P1 / P2 -- truncated-Gamma block; (theta, lambda) Gibbs + ASIS vs grid; sampler (p2) vs IS ==
+   (a) no floor (k=0)   correct            | non-finite 0 | below floor 0 | mean 1.9983 vs 2.0000 | KS p = 0.277
+   (a) no floor (k=0)   WRONG untruncated  | non-finite 0 | below floor 0 | mean 1.9998 vs 2.0000 | KS p = 0.962
+   (a) no floor (k=0)   WRONG lower-tail   | non-finite 0 | below floor 0 | mean 2.0007 vs 2.0000 | KS p = 0.277
+   (a) floor below mode correct            | non-finite 0 | below floor 0 | mean 2.0296 vs 2.0312 | KS p = 0.277
+   (a) floor below mode WRONG untruncated  | non-finite 0 | below floor 3818 | mean 1.9998 vs 2.0312 | KS p = 3.68e-64
+   (a) floor below mode WRONG lower-tail   | non-finite 0 | below floor 0 | mean 2.0319 vs 2.0312 | KS p = 0.277
+   (a) floor in bulk    correct            | non-finite 0 | below floor 0 | mean 3.3238 vs 3.3242 | KS p = 0.723
+   (a) floor in bulk    WRONG untruncated  | non-finite 0 | below floor 146964 | mean 1.9998 vs 3.3242 | KS p = 0
+   (a) floor in bulk    WRONG lower-tail   | non-finite 0 | below floor 0 | mean 3.3245 vs 3.3242 | KS p = 0.277
+   (a) far tail         correct            | non-finite 0 | below floor 0 | mean 1174.2316 vs 1174.2306 | KS p = 0.252
+   (a) far tail         WRONG untruncated  | non-finite 0 | below floor 200000 | mean 500.9471 vs 1174.2306 | KS p = 0
+   (a) far tail         WRONG lower-tail   | non-finite 200000 | below floor 0 | mean NaN vs 1174.2306 | KS p = NA
+   (b) reference: E lambda 5.1635 (IS se 0.0057) | the floor binds: untruncated P(lambda < ell) = 0.547
+   (b) P1, n = 4, ell = 3: block only            | min lambda 3.000 | at-floor share 0.013 | max |mean z| 2.09 | max |sd z| 1.15 | E lambda 5.163 vs 5.163 (z 0.01)
+   (b) P1, n = 4, ell = 3: ASIS only             | min lambda 3.000 | at-floor share 0.012 | max |mean z| 0.65 | max |sd z| 1.43 | E lambda 5.189 vs 5.163 (z 1.79)
+   (b) P1, n = 4, ell = 3: block + ASIS          | min lambda 3.000 | at-floor share 0.013 | max |mean z| 1.55 | max |sd z| 1.02 | E lambda 5.174 vs 5.163 (z 1.08)
+   (b) P1, n = 4, ell = 3: WRONG ASIS unfloored  | min lambda 0.163 | at-floor share 0.319 | max |mean z| 13.70 | max |sd z| 51.16 | E lambda 4.216 vs 5.163 (z 109.21)
+   (b) P1, n = 4, ell = 3: WRONG untruncated     | min lambda 0.083 | at-floor share 0.549 | max |mean z| 11.41 | max |sd z| 47.76 | E lambda 3.323 vs 5.163 (z 152.08)
+   (c) floor at the untruncated posterior median of lambda: ell = 6.5603 (kappa 3.2802) | untruncated P(lambda < ell) = 0.500
+   (c) gibbs_pmala_aug(hyper = "p2", cap fix, delta frozen), n = 4: correct                | IS ESS 1352 | acc 0.95 | min lambda 6.5604 (ell 6.5603) | max |mean z| 0.77 | max |sd z| 1.72 | E lambda 14.4910 vs 14.2268 (z 1.39, p 0.17) | E sigma 0.3529 vs 0.3541 (z 1.42)
+   (c) gibbs_pmala_aug(hyper = "p2", cap fix, delta frozen), n = 4: WRONG ASIS unfloored   | IS ESS 1352 | acc 0.96 | min lambda 0.1393 (ell 6.5603) | max |mean z| 22.72 | max |sd z| 16.01 | E lambda 10.3741 vs 14.2268 (z 20.19, p 1.2e-90) | E sigma 0.3444 vs 0.3541 (z 9.45)
+test 11 passed
+T1 RESULT: test_floor completed without error; test time 874.9 s; total 932.1 s
