@@ -18,4 +18,12 @@
   same argument); Tonelli `setLIntegral_mixWeight`; propriety directly at σ (no scaling needed);
   `PosteriorFormStatement` is Tonelli only. Measurability in y: Tonelli (`lintegral_prod_right'`).
   `#print axioms` (all three): `[propext, Classical.choice, Quot.sound]`.
-- Next: `Reduction.lean`.
+- `BQTF/RandLam/Reduction.lean`: compiles, no `sorry`. Proves `rand_main_of_unit :
+  RandMainUnitStatement → RandMainStatement` (Appendix A.3), with `M = max{σ₀,σ₀²} M_unit`, same `C`,
+  `n₀ = max n₀_unit (k+2)` (so `G n` is a probability measure, for measurability of `y ↦ Π`).
+  Pieces: `randWeight_scale`, `mixWeight_scale`, `randPosterior_map_inv_smul` (law of θ/σ₀ = unit
+  posterior at y/σ₀ with prior `map (σ₀ * ·) G`), `PriorConditions.scale` ((σ₀κ, σ₀κ', B₁, n₁)),
+  `DataHyp.scale` reused. Copied private lemmas: `rl_checkLoss_mul`, `rl_postWeight_scale`,
+  `rl_lossΔ_smul_le`, `rl_measurableSet_farSet`.
+  `#print axioms rand_main_of_unit`: `[propext, Classical.choice, Quot.sound]`.
+- Next: `Final.lean` (all interfaces proved per LD 12-06).
