@@ -4,12 +4,14 @@
 #              method/individual/{Individual_Sampler_PMALA_Augmented_h.R, prox_admm_metric.cpp (H01)}, method/joint/prox_box_metric.cpp,
 #              engineering/E_T21_Harness/harness_priors.R, engineering/E18_Air_Refit/{e18_common.R, e18_prepare_spod.R, table2_offsets.csv,
 #              table2_data_sha256.csv}, the sealed air archive (e18_archive), applications/Air Quality/S08_2018-06-15.csv
-#   MANIFEST = CSV, one row per task: task,data,prior,tau,seed,chain,iter,burn
+#   MANIFEST = CSV, one row per task: task,data,prior,tau,seed,chain,iter,burn[,line_c]
 #              data  "sim"  = the sealed E-18 Table 2 archive, data seed `seed` (1-100), truth = baseline + the sealed 0.25 qnorm(tau) offset
 #                    "spod" = the SPod d-PID series of 2018-06-15, 10-s block means, standardised (e18_prepare_spod.R); `seed` unused (0)
 #              prior "P2" (harness_priors.R) or "GN" = hyper "fixed", a0 = n, b0 = 1e-2 (E-18's published Gamma(n, 1e-2), on the H kernel);
 #                    any other harness prior with sigma learned and rough "none" is accepted
 #   INDEX    = 1-based row of the manifest (= SLURM_ARRAY_TASK_ID)
+#   line_c   = optional column: the E-21 line-count constant c passed to gibbs_pmala_aug (an existing argument of H; H is not edited).
+#              Absent or NA = 1.1, the harness value. T34 (TD ruling ea3f370a): c = 2.2 only in the tau = 0.01 simulation arm.
 # Sampler settings: EXACTLY harness_run.R's base_args (prior_scale "none", k = 2, square-root metric, line draws line_q 40 / line_c 1.1
 # frozen at the end of burn-in, asis TRUE with asis_q "fixed", warm 200, init "data", adapt_all FALSE, K 1, sigma ~ IG(0.1, 0.1) learned,
 # rough "none"). Chain c starts at lambda0 = LAMBDA_MULT[c + 1] * ell_n for every prior (GN included); chain seeds are paired across priors.
@@ -85,7 +87,7 @@ air_spod_data <- function(code, E = air_e18(code)) {                           #
   if (!is.na(SPOD_BLOCK_MEAN_SHA)) stopifnot(identical(bm_sha, SPOD_BLOCK_MEAN_SHA))
   d$block_mean_sha <- bm_sha; d$standardized_sha <- E$e18_vector_sha(d$standardized); d
 }
-air_fit <- function(y, tau, prior, chain, iter, burn, chain_seed) {            # THE sampler call: harness_run.R's base_args, sigma learned
+air_fit <- function(y, tau, prior, chain, iter, burn, chain_seed, line_c = 1.1) {          # THE sampler call: harness_run.R's base_args, sigma learned
   n <- length(y); order <- 2L; ell <- ell_n(n, order); lam0 <- LAMBDA_MULT[chain + 1L] * ell
   pargs <- air_prior_args(prior, n, order)
   if (isTRUE(air_tm$installed)) air_tm$lb <- NULL
@@ -99,7 +101,7 @@ air_fit <- function(y, tau, prior, chain, iter, burn, chain_seed) {            #
     delta_bounds = delta_bounds, control = tf_control, metric = metric, c_fixed = c_metric, rho = admm_rho, iters = admm_iter, mh = mh_correct,
     adapt = TRUE, init = theta_init, warm = 200L, gamma_warm = gamma_warm, prior_scale = "none", cmap = FALSE, kappa = kappa_metric,
     adapt_all = FALSE, K = K_theta, asis = TRUE, tol = admm_tol, asis_q = "fixed", block = 0L, block_mode = block_mode, verbose = FALSE,
-    metric_sqrt = TRUE, line_q = 40L, line_c = 1.1, sigma_fixed = NULL, rough = "none")
+    metric_sqrt = TRUE, line_q = 40L, line_c = line_c, sigma_fixed = NULL, rough = "none")
   air_tm$first_pmala <- NULL
   t0 <- proc.time()[["elapsed"]]
   fit <- tryCatch(do.call(gibbs_pmala_aug, c(base_args, pargs)), error = function(e) e)
@@ -187,8 +189,9 @@ E <- air_e18(code)
 d <- if (task$data == "sim") air_sim_data(code, as.integer(task$seed), task$tau, E) else air_spod_data(code, E)
 y <- if (task$data == "sim") d$y else d$standardized
 chain_seed <- air_chain_seed(task$data, task$seed, task$tau, as.integer(task$chain))
-run <- air_fit(y, task$tau, task$prior, as.integer(task$chain), as.integer(task$iter), as.integer(task$burn), chain_seed)
-res <- c(list(task = task, prior = task$prior, prior_args = run$prior_args, chain = task$chain, chain_seed = chain_seed,
+lc <- if (is.null(task$line_c) || is.na(task$line_c)) 1.1 else as.numeric(task$line_c); stopifnot(is.finite(lc), lc > 0)
+run <- air_fit(y, task$tau, task$prior, as.integer(task$chain), as.integer(task$iter), as.integer(task$burn), chain_seed, lc)
+res <- c(list(task = task, prior = task$prior, line_c = lc, prior_args = run$prior_args, chain = task$chain, chain_seed = chain_seed,
   lambda_start = run$lambda_start, ell = run$ell, n = length(y), y = y, md5 = md5, load_seconds = t_load, timing = run$timing,
   host = Sys.info()[["nodename"]], R = R.version.string, blas = extSoftVersion()[["BLAS"]], la = La_version()),
   if (task$data == "sim") list(truth = d$truth, signal = d$signal, data_shas = d$shas)

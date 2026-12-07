@@ -1,0 +1,36 @@
+SPod block_mean sha256: 46964e503f01a11bc9a54a18abce6ed1e09bd708f67b96d615963c356dfec91b | standardized sha256: 15de19e19b0d8c444ba9bef2a66db4554898778ac0c78e490bd84f2ed8f4e91d | center 0x1.72131fc6c9396p+10 scale 0x1.95a866b2f5a73p+6 
+List of 22
+ $ prior                      : chr "P2"
+ $ iter                       : int 700
+ $ burn                       : int 500
+ $ timing                     :List of 12
+  ..$ eigen_seconds        : num 10.8
+  ..$ call_seconds         : num 522
+  ..$ r_heap_max_mb_eigen  : num 2967
+  ..$ r_heap_max_mb        : num 3832
+  ..$ setup_seconds        : num 3.65
+  ..$ pilot_seconds        : num 0.11
+  ..$ warm_seconds         : num 125
+  ..$ burn_seconds         : num 202
+  ..$ sample_seconds       : num 175
+  ..$ basis_rebuild_seconds: num 17
+  ..$ burn_s_per_sweep     : num 0.672
+  ..$ sample_s_per_sweep   : num 0.873
+ $ ell                        : num 693880
+ $ lambda_start               : num 700819
+ $ line_q                     : int 57
+ $ line_q_burn                : int 40
+ $ line_lambda_tilde          : num 4712976
+ $ line_sigma_tilde           : num 0.0188
+ $ acc_post                   : num 0
+ $ acc_burn                   : num 0
+ $ delta_final                : num 0.002
+ $ n_sigma_guard              : int 0
+ $ floor_share_post           : num 0
+ $ floor_share_burn_after_hold: num 0
+ $ finite                     : logi TRUE
+ $ peak_rss_mb                : num 3911
+ $ load_before                : num [1:2] 100 16
+ $ load_after                 : num [1:2] 100 16
+ $ block_mean_sha             : chr "46964e503f01a11bc9a54a18abce6ed1e09bd708f67b96d615963c356dfec91b"
+ $ substitute_basis           : logi TRUE

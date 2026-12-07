@@ -1,0 +1,10 @@
+List of 9
+ $ N                 : int 4000
+ $ crossprod_seconds : num 58
+ $ line_basis_seconds: num 314
+ $ r_heap_max_mb     : num 781
+ $ peak_rss_mb       : num 878
+ $ load_before       : num [1:2] 100 22
+ $ load_after        : num [1:2] 100 20
+ $ blas              : chr ""
+ $ la                : chr "3.12.1"

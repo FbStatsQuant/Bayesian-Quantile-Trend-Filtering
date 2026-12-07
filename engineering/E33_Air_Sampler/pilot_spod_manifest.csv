@@ -1,0 +1,5 @@
+task,data,prior,tau,seed,chain,iter,burn,line_c
+e33p_spod_P2_t05_ch0,spod,P2,0.05,0,0,30000,10000,1.1
+e33p_spod_P2_t05_ch1,spod,P2,0.05,0,1,30000,10000,1.1
+e33p_spod_GN_t05_ch0,spod,GN,0.05,0,0,30000,10000,1.1
+e33p_spod_GN_t05_ch1,spod,GN,0.05,0,1,30000,10000,1.1

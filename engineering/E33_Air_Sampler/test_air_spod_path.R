@@ -13,13 +13,13 @@ fill_cache <- function(n = 8640L, K = 800L) {
   assign(paste("eigen", n, 2L), list(values = rep(NA_real_, n), vectors = vecs), envir = .line_basis_cache)
 }
 instrument_H_orig <- instrument_H; instrument_H <- function() { fill_cache(); instrument_H_orig() }
-man <- file.path(od, "test_manifest.csv")
-task <- sprintf("test_spod_%s_t05_ch%s", prior, chain)
-write.csv(data.frame(task = task, data = "spod", prior = prior, tau = 0.05, seed = 0L, chain = as.integer(chain), iter = as.integer(iter),
+man <- file.path(od, paste0("test_manifest_ch", chain, ".csv"))
+tname <- sprintf("test_spod_%s_t05_ch%s", prior, chain)
+write.csv(data.frame(task = tname, data = "spod", prior = prior, tau = 0.05, seed = 0L, chain = as.integer(chain), iter = as.integer(iter),
                      burn = as.integer(burn)), man, row.names = FALSE)
 commandArgs <- function(trailingOnly = FALSE) c(code, man, od, "1")
 eval(parse(text = lines[main_at:length(lines)]), envir = globalenv())
-r <- readRDS(file.path(od, paste0(task, ".rds")))
+r <- readRDS(file.path(od, paste0(tname, ".rds")))
 stopifnot(is.na(r$error), length(r$spod$median_curve$curve) == 8640L, ncol(r$theta_thin) == 8640L, length(r$ess_theta_t30) == 8640L)
 cat("SPod path OK | post", round(r$post_seconds, 1), "s | frac below", r$spod$median_curve$fraction_below, "| t95",
     r$spod$median_curve$thresholds[["t95"]], "\n")
