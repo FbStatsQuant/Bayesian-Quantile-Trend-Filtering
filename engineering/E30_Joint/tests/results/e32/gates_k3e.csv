@@ -1,0 +1,3 @@
+"section","item","value","rule","pass"
+"k3e","k3e reverse map = fresh T_B(prop), c = 5e+01 (reverse IPM 46 / ADMM 258)","304 identities, 0 differ",">=100 identical, both branches",TRUE
+"k3e","k3e reverse map = fresh T_B(prop), c = 1e+10 (reverse IPM 27 / ADMM 392)","419 identities, 0 differ",">=100 identical, both branches",TRUE

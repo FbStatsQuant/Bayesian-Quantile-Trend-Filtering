@@ -1,0 +1,3 @@
+"section","item","value","rule","pass"
+"rg_compare","rg_compare G6 vs 78e7300d","differ: theta,lambda,sigma,delta,acc,SD,outside,min_gap,final,seed","identical",FALSE
+"rg_compare","rg_compare B3 vs 78e7300d","differ: theta,lambda,sigma,acc,SD,outside,min_gap,final,z,seed","identical",FALSE

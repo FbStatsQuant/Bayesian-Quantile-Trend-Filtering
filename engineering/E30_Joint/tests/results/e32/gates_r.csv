@@ -1,0 +1,4 @@
+"section","item","value","rule","pass"
+"r","r old-joint regression J=1","all identical","identical",TRUE
+"r","r old-joint regression J=2","all identical","identical",TRUE
+"r","r old-joint regression J=3","all identical","identical",TRUE

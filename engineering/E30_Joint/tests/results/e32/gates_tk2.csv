@@ -1,0 +1,3 @@
+"section","item","value","rule","pass"
+"tk2","tk2 line_core replayed uniforms (400 configurations)","failures 0, worst 2.14e-14","0 failures, worst < 1e-6",TRUE
+"tk2","tk2 WRONG (wrong = 1 hook)","100 of 100 fail",">= 90 of 100 fail",TRUE

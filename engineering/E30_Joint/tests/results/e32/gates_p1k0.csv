@@ -1,0 +1,9 @@
+"section","item","value","rule","pass"
+"p1k0","p1k0 k=0 asis, correct","max z 2.26 (65s)","max|z|<4",TRUE
+"p1k0","p1k0 k=0 line, correct","max z 2.31 (24s)","max|z|<4",TRUE
+"p1k0","p1k0 k=0 pmala, correct","max z 2.16 (46s)","max|z|<4",TRUE
+"p1k0","p1k0 k=0 P-MALA IPM branch / support rejections","IPM moves 19, outside share 0.438","IPM > 0, outside >= 0.02",TRUE
+"p1k0","p1k0 k=0 asis, box omitted","max z 126.7 (59s)","max|z|>8",TRUE
+"p1k0","p1k0 k=0 line, box omitted","max z 377.6 (27s)","max|z|>8",TRUE
+"p1k0","p1k0 k=0 pmala, clip","max z 78.7 (71s)","max|z|>8",TRUE
+"p1k0","p1k0 k=0 pmala, no Hastings","max z 33.2 (52s)","max|z|>8",TRUE

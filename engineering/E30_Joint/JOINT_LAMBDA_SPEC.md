@@ -39,6 +39,7 @@ Levels are visited j = 1, …, J. The box is B_j = [θ_{j−1} (this sweep), θ_
    - After that: one P-MALA move in B_j with the **uncapped** square-root metric P = diag(w) + 3(λ_j²/2)DᵀD. The code is `pmala_box_sqrt_step` (JF:72–89) calling JK `pmala_box_move_sqrt` (JK:72–112).
    - T_B(x) is computed by the unbounded ADMM on the square-root system. If that output is feasible it is the solution; otherwise B's interior-point solver runs and its output is clipped to B_j. That clip acts on the proposal mean, never on the state (JK:32–54).
    - A proposal outside B_j is rejected (α = 0, no uniform consumed).
+   - Ridge behaviour (E32, 12-07): the square-root factors (the proposal metric and the unbounded ADMM system) use no ridge at all. In the interior-point stage of T_B, each Newton system is factorised plainly first; a ridge of 10⁻¹² max(diag), multiplied by 100 up to six times, is added only if that factorisation fails. T_B never returns a point with a larger box objective than clip(T(x)). (The old joint sampler and the warm-up proximal step still use the frozen H01/B kernels, whose Cholesky always adds the 10⁻¹² ridge before the first attempt.)
    - One factor L serves the noise and both Hastings norms (JK:87–100).
 2. **Collapsed line draws** (t > 200), at (λ_j, σ_j) with z_j integrated out: JK `line_sweep_box_c` (JK:125–150), called at JF:254–258.
    - The directions are H `line_basis`: null-space polynomials, then the smoothest DᵀD eigenvectors.

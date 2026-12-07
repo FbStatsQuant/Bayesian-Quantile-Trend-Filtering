@@ -118,7 +118,7 @@ Inputs are reconciled against the manifests: a fit is evaluable only if every ex
   - `joint_run.R`, `joint_read.R` and `harness_priors.R`, copied beside each other, with `projections/proj_n500.csv` in a `projections/` folder beside them (shape and content digest checked by the runner);
   - the manifests;
   - `out/`, plus `out_ext/` for the D1 extension only.
-- **sha256 (prefixes)** at the commit named in the go message (46aa4b9 or later). `stage_code.sh` prints the full values; check them before submission.
+- **sha256 (prefixes)** at the final commit ab33d2c3 (or the commit named in the go message); hashes are of the committed blobs (LF). `stage_code.sh` prints the full values; check them before submission.
 
   | File | sha256 prefix |
   |---|---|
@@ -126,14 +126,15 @@ Inputs are reconciled against the manifests: a fit is evaluable only if every ex
   | H01 `prox_admm_metric.cpp` | ce4cf22c |
   | `prox_box_metric.cpp` | e42e541e |
   | `Joint_Sampler_PMALA_Augmented.R` (OLD) | 339a1660 |
-  | `Joint_Sampler_Floored.R` | 78e7300d |
-  | `prox_box_sqrt.cpp` | 5fa071fa |
+  | `Joint_Sampler_Floored.R` | c1135ef6 |
+  | `prox_box_sqrt.cpp` | d6a5d591 |
   | generator source | 300d2b66 |
-  | `joint_run.R` | ce69d51d |
-  | `joint_read.R` | 4dcfa473 |
+  | `joint_run.R` | 117960bd |
+  | `joint_read.R` | 6c6e8b66 |
   | `harness_priors.R` | 9bee99e3 |
-  | `val_A.csv` | a5600423 |
-  | `val_B.csv` | 297af2aa |
+  | `val_A.csv` | ef20694b (committed blob, LF) |
+  | `val_B.csv` | 30d1eca5 (committed blob, LF) |
+  | `projections/proj_n500.csv` | 427ea5e9 (committed blob, LF); content digest e462cde6… (checked by the runner) |
 
 - **Batch A:** `Rscript --vanilla joint_run.R code manifests/val_A.csv out $SLURM_ARRAY_TASK_ID`.
   - 240 tasks, 1 core each, about 490 core-h.

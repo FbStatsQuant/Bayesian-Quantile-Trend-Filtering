@@ -1,0 +1,2 @@
+"section","item","value","rule","pass"
+"r1_before","r1_before (tau 0.9/0.95)","ordering violated after the level update at sweep 20, level 2 (max vio","stops at sweep 20 (R1 present)",TRUE

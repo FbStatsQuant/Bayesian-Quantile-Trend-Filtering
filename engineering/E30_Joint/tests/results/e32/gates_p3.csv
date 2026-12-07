@@ -1,0 +1,7 @@
+"section","item","value","rule","pass"
+"p3","p3 z overflow guard stops","draw_z_e30: overflow guard hit (1 draws; min |e| 0.001, sigm","stops",TRUE
+"p3","p3 z guard 'log' substitutes","z 27.8, n_guard 1","finite positive, n_guard 1",TRUE
+"p3","p3 line sweep: empty interval stops","line_sweep_box_c: empty t-interval at direction 1 (lo 0.2828","stops",TRUE
+"p3","p3 line sweep: interval excluding 0 stops (F2)","line_sweep_box_c: t-interval [0.282843, inf] at direction 1 ","stops",TRUE
+"p3","p3 line draw: interval excluding 0 stops (F2)","line_draw_box_c: t-interval excludes 0 (the trend is outside","stops",TRUE
+"p3","p3 runner refuses chain 4 (F3)","exit 1; Error: chain must be 0-3 (lambda starts mu_c ell_n","non-zero exit, no result",TRUE

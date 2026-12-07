@@ -1,0 +1,2 @@
+"section","item","value","rule","pass"
+"r1_after","r1_after (tau 0.9/0.95)","min gap sweeps 20-40 0","no stop, min gap >= 0",TRUE
