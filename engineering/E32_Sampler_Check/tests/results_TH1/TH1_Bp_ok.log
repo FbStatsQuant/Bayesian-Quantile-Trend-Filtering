@@ -1,0 +1,6 @@
+TH1 | Bp_ok | host DESKTOP-955G53S | R version 4.6.1 (2026-06-24 ucrt) | sampler md5 a8b888f01fd3f8ac2ff89a15229d663b | kernel md5 408cf0b54d59ab3a0e13da8daf0cf465
+TH1 | Bp_ok | test_TH1.R md5 a5a0e711f81604e5717fbbb70d27e555 (lines 82-178 evaluated)
+TH1 | Bp_ok | chain (none) 600000 sweeps: acc 0.50 | line_q burn 6 -> 8 (lambda~ 49.98) | min lambda/ell 1.00000073 | ESS lambda 2799 log lambda 1409 | checks asis_calls=TRUE,asis_spline=TRUE,asis_q_cycle=TRUE,asis_eta_lo=TRUE,line_calls=TRUE,line_q_rule=TRUE,floor=TRUE,prior_rate=TRUE,sigma_moves=TRUE,restored=TRUE
+TH1 | Bp_ok | E lambda 311.02 vs 349.053 (z 0.67) | E log lambda 4.04666 vs 4.05776 (z 0.54) | E sigma z 0.51 | sd lambda z 0.73 | P(lambda < ell) 0.0000 vs 0.0000 (z 0.00) | P(lambda < 2 ell) 0.8645 vs 0.8641 (z 0.11) | max |E theta z| 0.93 | max z 0.93 (E_theta10) | REPORTED max z without the indicators 0.93 | nb 25/100: 1.10/0.97
+TH1 | Bp_ok | GATE B'-G1  PASS | chain correct vs strong reference: max z < 4, min lambda >= ell, wiring checks | value max z 0.93 (no indicators 0.93), min lambda/ell 1.00000073, checks 10/10
+TH1 | Bp_ok | ALL GATES PASS | 597 s
