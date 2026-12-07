@@ -1,5 +1,5 @@
 # =============================================================================
-# E30 (12-06): the FLOORED joint (multi-quantile, non-crossing) sampler. Spec: engineering/E30_Joint/DESIGN_SPEC.md (v1.2).
+# E30 (12-06): the FLOORED joint (multi-quantile, non-crossing) sampler. Spec: engineering/E30_Joint/DESIGN_SPEC.md (v1.3).
 #
 # Target: 1{theta_1 <= ... <= theta_J} prod_j pi_j(theta_j, z_j, lambda_j, sigma_j | y), each pi_j the E-T21 harness individual model at
 # tau_j (raw lambda, prior_scale "none", k = 2), the SAME lambda prior at every level, independent across levels, taken from one
@@ -250,7 +250,9 @@ gibbs_joint_floored <- function(y, tau_list, order = 2L, a0, b0, a_sigma = 0.1, 
         chk_box(th, lower, upper, it, j, "P-MALA")
       }
       if ((p4 || rp_guard) && it == warm && j == J) {                         # P4 / RP: leave the warm-up non-polynomial, all levels at once
-        theta[, j] <- th; theta <- joint_poly_guard(theta, y, order); th <- theta[, j] }
+        theta[, j] <- th; theta <- joint_poly_guard(theta, y, order); th <- theta[, j]
+        if (J > 1L) { lower <- theta[, J - 1L]                                 # E32 R1 fix (F1): the guard moved every level; refresh J's bound
+                      if (!all(theta[, -1L] >= theta[, -J])) stop(sprintf("ordering violated by the polynomial guard at sweep %d", it)) } }
       if (!is.null(LB[[j]]) && it > warm) {                                    # Block 1c': collapsed exact line draws (z_j integrated out)
         if (free) th <- line_sweep_c(th, y, tau_list[j], sg, lam, order, LB[[j]]$U, LB[[j]]$W)
         else { ls <- line_sweep_box_c(th, y, tau_list[j], sg, lam, order, LB[[j]]$U, LB[[j]]$W, lower, upper, hk_line_wrong, as.integer(!hk_line_box))

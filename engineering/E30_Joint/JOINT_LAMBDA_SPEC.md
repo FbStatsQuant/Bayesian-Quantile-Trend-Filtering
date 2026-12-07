@@ -22,7 +22,7 @@ Notation: levels τ_1 < … < τ_J, k = 2, r = 3, m = n − k − 1, ℓ_n = κ 
 | Arm selection | any `harness_priors.R` entry, through `pr$args(n, k)`, exactly as the harness passes it. a₀, b₀ and κ are frozen across designs (R3) | `engineering/E30_Joint/joint_run.R` |
 | Arms run now | P2 and P1 (validated); G and G5 (no floor; the baseline) | spec §3.5 |
 | Ported but not validated | P3 and P4 (type 1, R2) | JF:262–268 |
-| Refused | P5 and P6 (they need M1 in the box, deferred by R2); p4eff; gamma_rate; prior_scale "sigma" | JF:174–176 |
+| Refused | In the sampler: rough ≠ "none" (M1/M2 in the box, deferred by R2), p4eff, gamma_rate, prior_scale "sigma" (JF:174–176). P5 and P6 are refused by the runner, because their harness entries set rough = "m1" (`joint_run.R`). A direct sampler call with hyper "fixed" or "rp" and rough "none" runs, unvalidated (E32 R5) | JF:174–176; `joint_run.R` |
 | σ_j | IG(0.1, 0.1), learned, or fixed per level | JF:280–283 |
 
 ## 2. Posterior treatment

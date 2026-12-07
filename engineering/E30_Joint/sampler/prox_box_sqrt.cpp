@@ -139,6 +139,7 @@ List line_sweep_box_c(NumericVector theta, NumericVector y, double tau, double s
     double lo = R_NegInf, hi = R_PosInf;
     if (!ignore_box) line_interval(th.begin(), u, lower.begin(), upper.begin(), n, lo, hi);
     if (hi < lo) stop("line_sweep_box_c: empty t-interval at direction %d (lo %g > hi %g): the trend is outside its box", k + 1, lo, hi);
+    if (!ignore_box && (lo > 0 || hi < 0)) stop("line_sweep_box_c: t-interval [%g, %g] at direction %d excludes 0: the trend is outside its box", lo, hi, k + 1);   // E32 F2
     if (lo == hi) { ++n_single; continue; }                                // singleton: t = 0, the exact draw from the point mass
     double t = line_core(e.data(), u, n, d.data(), w, m, tau, sigma, lambda, lo, hi, wrong);
     bool ok = true;
@@ -159,6 +160,7 @@ double line_draw_box_c(NumericVector theta, NumericVector y, NumericVector u, do
   apply_D(th, st, d); apply_D(uu, st, w);
   double lo, hi; line_interval(th.data(), uu.data(), lower.begin(), upper.begin(), n, lo, hi);
   if (hi < lo) stop("line_draw_box_c: empty t-interval (the trend is outside its box)");
+  if (lo > 0 || hi < 0) stop("line_draw_box_c: t-interval excludes 0 (the trend is outside its box)");   // E32 F2
   if (lo == hi) return 0.0;
   return line_core(e.data(), uu.data(), n, d.data(), w.data(), m, tau, sigma, lambda, lo, hi, wrong);
 }

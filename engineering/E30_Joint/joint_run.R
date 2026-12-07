@@ -17,7 +17,9 @@
 args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) == 4L)
 code <- normalizePath(args[1], mustWork = TRUE); man <- read.csv(args[2], stringsAsFactors = FALSE, colClasses = c(levels = "character"))
 out <- args[3]; idx <- as.integer(args[4])
-stopifnot(idx >= 1L, idx <= nrow(man)); task <- as.list(man[idx, ]); dir.create(out, showWarnings = FALSE, recursive = TRUE)
+stopifnot(idx >= 1L, idx <= nrow(man)); task <- as.list(man[idx, ])
+if (!(task$chain %in% 0:3)) stop("chain must be 0-3 (lambda starts mu_c ell_n, c = 0..3); got chain ", task$chain)   # E32 F3
+dir.create(out, showWarnings = FALSE, recursive = TRUE)
 f_out <- file.path(out, paste0(task$task, ".rds")); if (file.exists(f_out)) quit(status = 0L)
 here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))))
 source(file.path(here, "harness_priors.R"))                                    # the harness prior table (copied beside this runner)
