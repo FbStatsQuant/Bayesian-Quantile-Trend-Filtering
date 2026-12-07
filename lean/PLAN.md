@@ -2,6 +2,8 @@
 
 BQTF Lean Department, 2026-11-25.
 
+**Outcome (2026-12-07): the paper's current Theorem 2, joint levels with random penalties, is proved** (`BQTF/RandLamJoint/`, `rand_joint_theorem`; split and rules in `notes/logs/RJ_POLICY.md`, build record `notes/builds/2026-12-07_PC_randlamjoint.md`, Astra final review APPROVE WITH CHANGES, all findings fixed).
+
 **Outcome (2026-12-06): the paper's current Theorem 1, with a random penalty, is proved** (`BQTF/RandLam/`, `rand_main_theorem`; split and rules in `notes/logs/RL_POLICY.md`, build record `notes/builds/2026-12-06_PC_randlam.md`, Astra final review APPROVE).
 
 **Outcome (2026-11-26): both theorems are proved.** Theorem 1 was completed at merge 4498143 and Theorem 2 at merge d0366d5. `main_theorem`, `main_theorem_scale`, `joint_theorem` and `joint_theorem_scale` depend only on propext, Classical.choice and Quot.sound (`AxiomCheck.lean`). The rest of this file is the plan as it was followed, kept for the record.
