@@ -27,4 +27,19 @@ TH1_B_ref.rds (30 MB, the reference draws) is on the PC only (size hook).
 ## B' (test_TH1_Bprime.R, a NEW test per the ruling; header and gates committed in 21e3b57e before any B' run)
 Same n = 24 setting, same data and ell; stronger reference: floored sampler with ASIS "poly" (q 3) and fixed line draws (6), 1.4e6 sweeps.
 Statistics add the bounded P(lambda < ell) and P(lambda < 2 ell); the max z without them is reported beside each gate.
-Status: running (Bp_ref, Bp_ok, Bp_w1, Bp_w2, one R process, sequential). Results below when done.
+Status: COMPLETE, all B' gates PASS (finished 14:06 CT). No R process of T2 running.
+
+| Gate | Value | Result |
+|---|---|---|
+| B'-ref strong reference (ASIS poly q 3, fixed 6 lines, 1.4e6 sweeps) | min lambda/ell 1.0000004, wiring 10/10; ESS log lambda 19,366 (B's reference: 119) | PASS |
+| B'-G1 chain correct (spline cycle q 4/5/6, floor, line rule) vs reference | max z 0.93 (0.93 without the indicators), min lambda/ell 1.0000007, wiring 10/10 | PASS |
+| B'-G2 chain WRONG 1 (test_asis_unfloored) | max z 155.8 (20.2 without the indicators); min lambda/ell 0.105 | PASS |
+| B'-G3 chain WRONG 2 (q_jac = q + 1) | max z 161.1 (161.1 without the indicators) | PASS |
+
+Runtimes (s): Bp_ref 1234, Bp_ok 597, Bp_w1 876, Bp_w2 1062.
+Note: the tested spline-cycle chain mixes lambda more slowly than the polynomial-ASIS reference (ESS log lambda 1,409 per 6e5 sweeps vs
+19,366 per 1.4e6); efficiency only, not exactness.
+
+## Summary
+H-1 (floor x spline-cycle ASIS x line rule) is closed by A-G0..A-G6 (n 8, exact reference) and B'-G1..G3 (n 24, q 4/5/6). T-H1's B-G2 stays
+FAILED AS REGISTERED (control power, weak reference), per the ED ruling.

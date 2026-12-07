@@ -1,0 +1,6 @@
+TH1 | Bp_w2 | host DESKTOP-955G53S | R version 4.6.1 (2026-06-24 ucrt) | sampler md5 a8b888f01fd3f8ac2ff89a15229d663b | kernel md5 408cf0b54d59ab3a0e13da8daf0cf465
+TH1 | Bp_w2 | test_TH1.R md5 a5a0e711f81604e5717fbbb70d27e555 (lines 82-178 evaluated)
+TH1 | Bp_w2 | chain (w2) 600000 sweeps: acc 0.49 | line_q burn 6 -> 4 (lambda~ 2.21e+04) | min lambda/ell 1.00001864 | ESS lambda 5688 log lambda 212 | checks asis_calls=TRUE,asis_spline=TRUE,asis_q_cycle=TRUE,asis_eta_lo=TRUE,line_calls=TRUE,line_q_rule=TRUE,floor=TRUE,prior_rate=TRUE,sigma_moves=TRUE,restored=TRUE
+TH1 | Bp_w2 | E lambda 22556.1 vs 349.053 (z 22.45) | E log lambda 8.87356 vs 4.05776 (z 22.76) | E sigma z 22.81 | sd lambda z 161.09 | P(lambda < ell) 0.0000 vs 0.0000 (z 0.00) | P(lambda < 2 ell) 0.1498 vs 0.8641 (z 24.28) | max |E theta z| 23.70 | max z 161.09 (sd_lambda) | REPORTED max z without the indicators 161.09 | nb 25/100: 148.06/174.03
+TH1 | Bp_w2 | GATE B'-G3  PASS | chain WRONG 2 (q_jac = q + 1): max z > 8 | value max z 161.09 (no indicators 161.09)
+TH1 | Bp_w2 | ALL GATES PASS | 1062 s
