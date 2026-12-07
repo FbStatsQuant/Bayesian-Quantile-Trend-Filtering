@@ -82,7 +82,7 @@ Also read: `DESIGN_SPEC.md` v1.3, `JOINT_LAMBDA_SPEC.md`, `VALIDATION_PLAN.md`, 
 ### R2. ROBUSTNESS: the P-MALA step size is set by the box, and the rough part of the trends has no convergence gate
 
 - **Where:** JF:80 (a proposal outside the box counts as α = 0) with JF:284–287 (δ_j adapts toward total acceptance 0.5).
-- **What:** δ_j shrinks until about half of the proposals stay inside the box. In the pilot (n = 500, J = 6, VS Mixed, 600 sweeps) the share outside was 0.18–0.49 and the acceptance was 0.43–0.65, so proposals inside the box were accepted about 80–85% of the time. At τ = 0.99, δ was 0.016 in the joint run against 0.029 in the J = 1 run.
+- **What:** δ_j shrinks until about half of the proposals stay inside the box. In the pilot (n = 500, J = 6, VS Mixed, 600 sweeps) the share outside was 0.18–0.49 and the acceptance was 0.43–0.65, so proposals inside the box were accepted about 80–85% of the time in chain 0 (50–70% in chain 3, whose λ was still far from its range). At τ = 0.99, chain 0, δ was 0.016 in the joint run against 0.029 in the J = 1 run.
 - **Why it matters:** P-MALA is the only move for the directions outside the 10–67 line directions, apart from the one-dimensional ASIS rescaling. A throttled δ slows exactly those directions.
 - **Failure scenario:** the shape of the rough part of θ_j mixes slowly. D1 can still pass:
   - λ_j and U_j = ‖Dθ_j‖₁ mix through ASIS, which rescales the rough part without changing its shape;
@@ -107,7 +107,7 @@ Also read: `DESIGN_SPEC.md` v1.3, `JOINT_LAMBDA_SPEC.md`, `VALIDATION_PLAN.md`, 
 - **Where:** JF:252–253 with JF:290.
 - **What:** at the last warm-up sweep, if any level is a polynomial, `joint_poly_guard` moves **all** levels 10⁻³ of the way to y. This happens inside level J's update. The check at JF:290 then compares level J with `lower`, which is the copy of θ_{J−1} taken **before** the guard.
 - **Failure scenario:** where level J touches level J−1 (usual after the warm-up) and y_i < θ_{J,i}, the moved θ_J is below the old bound and the run stops with "ordering violated after the level update", although the state is ordered. Levels below J also keep a z_j drawn for their old trend (burn-in only).
-- **Reach:** arms P4 and P6 only, which are ported and not validated. P2 never enters this branch.
+- **Reach:** the P4 arm (ported, not validated), and `hyper = "rp"` if it is called directly. P2 never enters this branch.
 - **Proposed fix:** apply the guard after the level loop of sweep H, then redraw every z_j.
 - **Proposed test:** a unit run with a level forced to a polynomial at sweep H. **Gate (exact identity):** the run completes and min gap ≥ 0. **Cost:** seconds.
 
