@@ -222,3 +222,9 @@ At τ = 0.99 all three arms are at 0.30–0.65, and the well-mixed J3 and IND fi
 4. **More line directions:** `line_c` 2.2 instead of 1.1. Line draws are exact and box-respecting; line_q froze at 13–23 in chains 1 and 2.
 5. **Design point, not a sampler option:** J = 3 mixes like IND, but 0.96/0.97/0.98/0.99 at spacing 0.01 makes the boxes thin. A move that shifts all levels together (needs new code) would target exactly this.
 6. **D2's coverage clause** is a gate question for HQ, not a sampler option (§6).
+
+## HQ note (12-07, after reading §6): λ regime
+
+- **Burn-in reached the large-λ regime.** λ peaked at 2.78e6 at J = 6 (μ = 1000 chain) and at 7.7e6 at J = 3, in about 1% of the burn-in. Both are above the IPM-accuracy threshold of about 3e5 estimated by E30 reviewer 2 (REVIEW2_E30.md R1), so the fixed IPM regime (ab33d2c3) **was exercised in burn-in**.
+- **Retained draws stayed below it.** Retained λ was ≤ 3.4e5 everywhere, and 1–10% of retained moves took the IPM branch.
+- **Blocker unchanged:** no joint production at n ≥ 1000 before an n ≥ 1000 validation exercises and gates the IPM path.

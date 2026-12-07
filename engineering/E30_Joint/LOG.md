@@ -39,3 +39,17 @@
 - 12-07: kernel-fix gates on sampler c1135ef6 / kernel d6a5d591: tr2 PASS (gates 1-2 in all 500 instances, n 500/4000, c 1e8-1e16, fallback 0); tk1 new kernel PASS (G <= 0, max|out - comp| <= 0.044, all 28 cells incl. n = 500 at lambda 5.6e5 and 3e6); tk1 WRONG control FAILED AS REGISTERED (HQ ruling): the pre-fix kernel gives G > 1e4 in 13 of 14 cells with lambda >= 3e6 (3.66e5, 4.21e6, 5.99e7, 8.3e5, 1.83e7, 3.55e4, 8.64e6, 2.9e6, 5.94e4, 1.91e6, 1.37e6, 2.06e7, 7.58e5); the 14th (n = 200, lambda 1e8, delta 0.01) gives G = +4.3e3: still positive (vs <= 0 for the new kernel) but below the registered 1e4 bar. The control detects the pre-fix error in all 14; it does not gate the kernel. At n = 500 the pre-fix kernel is fine at lambda 5.6e5 (G -45 / -333) and fails at 3e6. tk2 PASS (0 failures in 400, worst 2.1e-14; WRONG 100/100). k3d, k3e PASS on the new kernel (reverse IPM 51/20 and 46/27). Test-harness crash fixes (competitor solve; tail and wide-segment integration) logged in the test header; no gate change.
 - 12-07: Sol review 8 (D1b): APPROVED WITH CHANGES, all applied: false-alarm statement corrected (~0.2% per fit, ~6% per design, nominal); D1b failures stay in D1 (non-finite projections no longer fail D0); projection provenance by a line-ending-independent content digest (e462cde6…) stored with the traces, shape checked; second staging BLOCKER added (no joint production at n >= 1000 before an n >= 1000 validation with the IPM path gated).
 - 12-07: final-sha gate set (sampler c1135ef6, kernel d6a5d591; PC, R 4.6.1, reference BLAS; tables in tests/results/e32/): r1_before PASS (on 78e7300d), r1_after PASS; a 7/7 and r 3/3 identical (no IPM path); rg_compare G6 and B3 DIFFER from 78e7300d (both take the IPM branch, changed by the kernel fix; expected) -> b3 reruns on NOTS on the final sha; p3 6/6; p1k0 8/8 (correct 2.16-2.31, WRONG 33.2-377.6, IPM 19, outside 0.44); p1k2 8/8 (correct 1.17-2.81, WRONG 36.5-420.5, IPM 91, outside 0.40); tk1 correct PASS / WRONG failed as registered; tk2 2/2; tr2 2/2; k3d 2/2; k3e 2/2. Runner + reader smoke (2 chains, J = 6, n = 500, 300 sweeps): proj_post saved with the registered digest, shape 50 x 8 x 6; D1b statistic NA only because 50 retained sweeps < 100 needed for 50-batch errors (validation keeps 20,000).
+
+## 2026-12-07: mixing probe and HQ rulings (pointer)
+
+The PC mixing probe is `probe/MIXING_PROBE.md` (a9819f3). It used A's data seed 1 and A's chain seeds, at 12k/4k for J = 6 and 22k/7k for J = 3, so it is a probe, not the D1 standard.
+
+**What it suggests:**
+- J = 6 may not reach D1, even with the extension: VS Mixed R̂ 1.16–1.70, and S Normal ESS about 12 at τ = 0.98. J = 3 and the individual sampler do.
+- D2's coverage clause (≥ 0.80) looks unreachable at τ ≥ 0.96 for every sampler, IND included.
+
+**HQ rulings (12-07):**
+1. Nothing changes in the gates, the plan or the A/B read, since the probe previews A's data. A and B are read exactly as registered once both halves are in.
+2. If A confirms that J = 6 does not converge, the registered path applies: the 60k/20k extension, then "not converged". That then goes to Felipe as a design question, not a gate question.
+3. JOINT_RESULT.md reports D2 as read, with IND's coverage in the same cells shown beside E30's as context only, plainly labelled as not part of the gate.
+4. The probe's burn-in exercised the fixed IPM regime (λ up to 2.8e6 / 7.7e6); see the note at the end of MIXING_PROBE.md. The n ≥ 1000 validation blocker is unchanged.
