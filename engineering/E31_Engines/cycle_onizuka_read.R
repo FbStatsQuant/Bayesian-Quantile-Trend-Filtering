@@ -15,6 +15,14 @@ args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) %in% 2:3)
 run_root <- normalizePath(args[1], mustWork = TRUE); outdir <- args[2]; dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
 code_root <- file.path(run_root, "code")
 source(file.path(code_root, "E31_Engines", "config_cycle.R")); source(file.path(code_root, "E31_Engines", "common_cycle.R"))
+# E32 / HQ ruling 12-07 (config enforcement): production tables refuse any overlay and require the sealed production config file.
+if (nzchar(Sys.getenv("E31_CFG_OVERLAY"))) stop("refused: E31_CFG_OVERLAY is set; the reader uses the production config only (HQ 12-07)")
+PRODUCTION_CONFIG_SHA256 <- "d108d2973b472f27da6a16d176cb3d32bb4109681dbf2e19f2ece547524ee671"   # config_cycle.R as staged in both cycle runs
+cfg_file_sha <- unname(tools::sha256sum(file.path(code_root, "E31_Engines", "config_cycle.R")))
+if (!identical(cfg_file_sha, PRODUCTION_CONFIG_SHA256)) stop(sprintf("refused: config_cycle.R sha256 %s is not the production config %s", cfg_file_sha, PRODUCTION_CONFIG_SHA256))
+validate_config(cfg, production = TRUE)
+cat(sprintf("production config verified (sha256 %s), no overlay
+", substr(cfg_file_sha, 1, 16)))
 grid <- task_grid(cfg); grid <- grid[grid$method %in% c("onizuka_lap", "onizuka_hs"), ]
 if (length(args) == 3L) {
   idx <- as.integer(readLines(args[3])); stopifnot(!anyNA(idx), all(idx %in% grid$index)); grid <- grid[grid$index %in% idx, ]

@@ -146,3 +146,24 @@ Job temp and Rcpp cache are `/scratch/$USER/BQTF/tmp`. Slurm logs are relative t
 **Purge window:** no published purge policy was found for NOTS `/scratch` on 2026-12-04. Treat it as unknown and possibly short. Every summary is copied back to `/projects` and the repo **the same day** it is produced. Scratch holds working data only.
 
 **Never** write to or touch `/projects/ml75/fb31/BVS`.
+
+## Fixed rules for failures and configuration (HQ ruling, 12-07, after the E32 Onizuka review)
+
+These rules were fixed before any cycle result was read.
+
+### Deterministic failures
+- A fit that fails again on its same-seed retry is **reported as failed**. It stays in the counts, flagged, and is **never reseeded**. This matches the E-18 and the joint rerun rules (E30 `JOINT_LAMBDA_SPEC.md` §8).
+- Every table shows **n_success / n_planned** per cell.
+  - `cycle_tables_read.R` prints this for every cell.
+  - `cell_summary.csv` carries `n_valid`, `n_tasks`, `n_failed` and `n_discarded`.
+- Any **paired comparison** between methods uses the **common successful seeds** of the two methods, and that count is reported with it.
+
+### Configuration enforcement
+- **The readers** (`cycle_tables_read.R`, `cycle_onizuka_read.R`) refuse to run if `E31_CFG_OVERLAY` is set. They then require:
+  - `code/E31_Engines/config_cycle.R` to equal the production file (sha256 d108d297…, as staged in both cycle runs);
+  - `validate_config(cfg, production = TRUE)` to pass.
+  - They print "production config verified".
+  - Each task's saved config must still equal `cfg`, as before.
+- **The ED orchestrator** refuses to submit a cycle batch, stopping on a BREAK, if `E31_CFG_OVERLAY` is set in the submitting shell or appears in the batch's Slurm file.
+- **Workers already submitted are not changed.**
+- **One-time check, 12-07:** no cycle production task has been submitted yet. There are no `tasks/` folders under either cycle run, and no `overlay=` lines in any cycle log on NOTS. The NOTS submit shell has `E31_CFG_OVERLAY` unset, and none of the batch Slurm files set it.

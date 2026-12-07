@@ -36,6 +36,14 @@ outdir <- args[1]; roots <- normalizePath(args[-1], mustWork = TRUE)
 dir.create(file.path(outdir, "tables"), showWarnings = FALSE, recursive = TRUE)
 code_root <- file.path(roots[1], "code")
 source(file.path(code_root, "E31_Engines", "config_cycle.R")); source(file.path(code_root, "E31_Engines", "common_cycle.R"))
+# E32 / HQ ruling 12-07 (config enforcement): production tables refuse any overlay and require the sealed production config file.
+if (nzchar(Sys.getenv("E31_CFG_OVERLAY"))) stop("refused: E31_CFG_OVERLAY is set; the reader uses the production config only (HQ 12-07)")
+PRODUCTION_CONFIG_SHA256 <- "d108d2973b472f27da6a16d176cb3d32bb4109681dbf2e19f2ece547524ee671"   # config_cycle.R as staged in both cycle runs
+cfg_file_sha <- unname(tools::sha256sum(file.path(code_root, "E31_Engines", "config_cycle.R")))
+if (!identical(cfg_file_sha, PRODUCTION_CONFIG_SHA256)) stop(sprintf("refused: config_cycle.R sha256 %s is not the production config %s", cfg_file_sha, PRODUCTION_CONFIG_SHA256))
+validate_config(cfg, production = TRUE)
+cat(sprintf("production config verified (sha256 %s), no overlay
+", substr(cfg_file_sha, 1, 16)))
 grid <- task_grid(cfg)
 labels_method <- c(onizuka_lap = "Onizuka (Laplace)", onizuka_hs = "Onizuka (Horseshoe)", admm = "ADMM")
 labels_noise <- c(Beta = "Beta", Mixed = "Mixed normal", Normal = "Gaussian")          # paper's block order: Beta, Mixed normal, Gaussian
@@ -111,6 +119,10 @@ cells <- do.call(rbind, lapply(seq_len(nrow(keys)), function(i) {
     admm_paper_mean_MAD = if (is_adm) nz(mean, pd$MAD) else NA_real_, admm_paper_se_MAD = if (is_adm) se(pd$MAD) else NA_real_,
     row.names = NULL, stringsAsFactors = FALSE)
 }))
+# HQ 12-07: replication count per cell, printed (n_success / n_planned; failed fits are kept in the counts, flagged, never reseeded)
+for (i in seq_len(nrow(cells))) cat(sprintf("cell %s %s %s n=%d tau=%.2f: n_success/n_planned = %d/%d (failed %d, discarded %d)
+", cells$method[i],
+  cells$baseline[i], cells$noise[i], as.integer(cells$n[i]), cells$tau[i], cells$n_valid[i], cells$n_tasks[i], cells$n_failed[i], cells$n_discarded[i]))
 write.csv(cells, file.path(outdir, "cell_summary.csv"), row.names = FALSE)
 
 # LaTeX tables in the paper's layout.
