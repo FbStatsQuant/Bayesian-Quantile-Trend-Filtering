@@ -1,0 +1,5 @@
+"task","arm","sampler","baseline","n","noise","levels","data_seed","chain","iter","burn","thin"
+"T_J6_VS_Mixed_c0","P2","e30","VS",500,"Mixed","0.90;0.93;0.96;0.97;0.98;0.99",1,0,600,400,5
+"T_J6_VS_Mixed_c3","P2","e30","VS",500,"Mixed","0.90;0.93;0.96;0.97;0.98;0.99",1,3,600,400,5
+"T_J3_VS_Mixed_c0","P2","e30","VS",500,"Mixed","0.90;0.96;0.99",1,0,600,400,5
+"T_J1_VS_Mixed_99_c0","P2","e30","VS",500,"Mixed","0.99",1,0,600,400,5
