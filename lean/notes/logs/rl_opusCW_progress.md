@@ -10,4 +10,12 @@
   `{p | 0 < p.2}`; algebra in `hpt`; one `simp` and one measurability argument). No statement changed.
   `#print axioms` on `nu_eq_smul_withDensity`, `Nmass_eq_randWeight`, `measurable_Nmass_pair`:
   `[propext, Classical.choice, Quot.sound]`.
-- Next: `Mixture.lean`.
+- `BQTF/RandLam/Mixture.lean`: compiles, no `sorry`. Proves `mixture_interface : MixtureInterface`,
+  `posterior_form : PosteriorFormStatement`, `posterior_proper : PosteriorProperStatement` (any σ > 0).
+  Route: uniform bound `lintegral_randWeight_le` (∫ randWeight dθ ≤ C(y,σ) for all λ > 0; eq.
+  `pf:eq:uniform-proper` via (c,u) coordinates, with the ℓ₁ bound ∑_p |(Nᵀv)_p| ≤ r‖v‖₁, as |N_{ip}| ≤ 1,
+  instead of the paper's Euclidean one; this gives the constant (2r/a)^r in place of ∫e^{−a‖c‖₂}dc,
+  same argument); Tonelli `setLIntegral_mixWeight`; propriety directly at σ (no scaling needed);
+  `PosteriorFormStatement` is Tonelli only. Measurability in y: Tonelli (`lintegral_prod_right'`).
+  `#print axioms` (all three): `[propext, Classical.choice, Quot.sound]`.
+- Next: `Reduction.lean`.
