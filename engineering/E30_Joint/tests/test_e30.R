@@ -114,6 +114,8 @@
 # Crash fix (tk1 first run, after 11 cells, before any gate: solve() of the competitor's 3x3 barrier Newton system was singular at large lambda;
 #   the competitor's barrier now stops at its last feasible iterate when its Newton system is non-finite or singular; any feasible competitor
 #   keeps G a valid bound). No gate or design change.
+# Crash fix (tk2 first run, before any gate: integrate() declared an infinite tail divergent at rel.tol 1e-12; the tails are now integrated
+#   over a finite range holding all but e^-80 of their mass, rel.tol 1e-10). No gate or design change.
 # The fix under test: prox_box_sqrt.cpp's T_B uses its own interior-point routine (box_ipm_e30) whose Newton systems are factorised plainly
 #   first and with the ridge only on failure (band_chol_retry_e30). WRONG control = the pre-fix kernel, commit 5b82a87 (prox_box_sqrt.cpp
 #   sha256 10f043ec...), staged beside the new one as method/joint/prox_box_sqrt_pre_e32.cpp and compiled into its own environment.
@@ -692,12 +694,16 @@ if (sec == "tk2") {
       lf <- function(t) vapply(t, function(s) -sum(rho_t(e - s * u, tau)) / sigma - lambda * sum(abs(d + s * w)), 0)
       bp <- sort(unique(c(e[u != 0] / u[u != 0], -d[w != 0] / w[w != 0]))); M <- max(lf(bp))
       f <- function(t) exp(lf(t) - M); edges <- c(-Inf, bp, Inf)
-      seg <- vapply(seq_len(length(edges) - 1L), function(i) integrate(f, edges[i], edges[i + 1L], rel.tol = 1e-12, abs.tol = 0, subdivisions = 2000L)$value, 0)
+      sL <- lf(bp[1]) - lf(bp[1] - 1); sR <- lf(bp[length(bp)] + 1) - lf(bp[length(bp)])          # tail slopes (log density linear there)
+      cutL <- bp[1] - 80 / sL; cutR <- bp[length(bp)] + 80 / (-sR)                               # e^-80 of the tail mass lies beyond
+      lim <- function(v) if (v == -Inf) cutL else if (v == Inf) cutR else v
+      I <- function(lo, hi) integrate(f, lim(lo), lim(hi), rel.tol = 1e-10, abs.tol = 0, subdivisions = 2000L)$value
+      seg <- vapply(seq_len(length(edges) - 1L), function(i) I(edges[i], edges[i + 1L]), 0)
       tot <- sum(seg); cum <- c(0, cumsum(seg)) / tot
       set.seed(seed); t <- line_draw_c(e, u, d, w, tau, sigma, lambda, -Inf, Inf, wrong); nxt <- runif(1)
       set.seed(seed); U <- runif(3)
       k <- findInterval(t, edges, left.open = TRUE); k <- max(1L, min(k, length(seg)))
-      Ft <- cum[k] + integrate(f, edges[k], t, rel.tol = 1e-12, abs.tol = 0, subdivisions = 2000L)$value / tot
+      Ft <- cum[k] + I(edges[k], t) / tot
       frac <- (Ft - cum[k]) / (cum[k + 1L] - cum[k])
       slope <- (lf(min(t + 1e-9, if (is.finite(edges[k + 1L])) (edges[k + 1L] + t) / 2 else t + 1)) - lf(t)) / 1e-9
       rising <- if (!is.finite(edges[k])) FALSE else if (!is.finite(edges[k + 1L])) TRUE else { mid <- (edges[k] + edges[k + 1L]) / 2; lf(mid + 1e-7 * (edges[k + 1L] - edges[k])) > lf(mid) + 1e-15 }
