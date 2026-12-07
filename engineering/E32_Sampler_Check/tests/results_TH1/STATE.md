@@ -1,12 +1,30 @@
-# T-H1 state (T2, 2026-12-07 13:02 CT): STOPPED on a gate FAIL, awaiting the ED
+# T-H1 state (T2, 2026-12-07)
 
-- Part A (n = 8, exact accept-reject reference): A-G0..A-G6 all PASS.
-- Part B (n = 24, cycle q 4/5/6): B-G0 PASS, B_ref PASS, B-G1 (correct) PASS with max z 1.82.
-- **B-G2 FAIL**: chain WRONG 1 (test_asis_unfloored) max z 4.96 (pre-registered gate: > 8). The WRONG chain does leave the support
-  (min lambda/ell 0.085; 28.8% of retained lambda below ell), so the reviewer's alternative clause "or min lambda < ell" would hold. That clause
-  was not the pre-registered gate, so the gate stands as FAIL.
-- Cause (my reading, not acted on): little power in the Part B comparison. The reference chain (asis FALSE, line_q 0) mixes slowly
-  (ESS log lambda 119 over 7e5 sweeps), and lambda has a heavy right tail (reference E lambda 1023 vs ell 36), so the reference standard errors
-  are large. Part B correct (E lambda 391 vs 1023) passes with z 1.38 for the same reason.
-- B_w2 NOT run. No gate amended. No R process of mine running.
-- TH1_B_ref.rds (30 MB, reference draws) is on the PC only (size hook); B_ok/B_w1 need it to be recomputed.
+## T-H1 (test_TH1.R; gates pre-registered in 18358fe, run lengths ad26105d / 63c00cf4, before the runs they govern)
+| Gate | Value | Result |
+|---|---|---|
+| A-G0 binding | untruncated P(lambda < ell) 0.4995 (independent batch) | PASS |
+| A-G1 one-step correct (q 4 spline, floor) | max z 1.43, min lambda'/ell 1.00001 | PASS |
+| A-G2 one-step WRONG 1 (unfloored) | max z 107.1 | PASS |
+| A-G3 one-step WRONG 2 (q_jac + 1) | max z 90.8 | PASS |
+| A-G4 chain correct (n 8) | max z 2.00, min lambda/ell 1.00002, wiring 10/10 | PASS |
+| A-G5 chain WRONG 1 | max z 681 | PASS |
+| A-G6 chain WRONG 2 | max z 158 | PASS |
+| B-G0 binding (n 24) | 0.4987 | PASS |
+| B-ref reference chain | floor respected, wiring 10/10 | PASS |
+| B-G1 chain correct vs reference | max z 1.82, wiring 10/10 | PASS |
+| **B-G2 chain WRONG 1** | **max z 4.96 < 8** | **FAILED AS REGISTERED** |
+| B-G3 chain WRONG 2 | not run (stopped at B-G2) | — |
+
+**ED ruling (12-07, ~13:02 CT):** B-G2 is recorded as FAILED AS REGISTERED. Facts beside it: the unfloored variant does leave the support
+(min lambda/ell 0.085; 28.8% of retained lambda below ell). B's reference is weak (asis FALSE, line_q 0; ESS of log lambda 119 per 7e5 sweeps;
+heavy lambda tail, reference E lambda 1023 vs ell 36). This is a control-power shortfall, not a defect in H: the correct arms A-G0..G6 and B-G1
+PASS. No amendment of B.
+
+Runtimes (s): A_ref 1156, A_ok 1085, A_w1 796, A_w2 620, B_pilot 215, B_ref 474, B_ok 302, B_w1 317.
+TH1_B_ref.rds (30 MB, the reference draws) is on the PC only (size hook).
+
+## B' (test_TH1_Bprime.R, a NEW test per the ruling; header and gates committed in 21e3b57e before any B' run)
+Same n = 24 setting, same data and ell; stronger reference: floored sampler with ASIS "poly" (q 3) and fixed line draws (6), 1.4e6 sweeps.
+Statistics add the bounded P(lambda < ell) and P(lambda < 2 ell); the max z without them is reported beside each gate.
+Status: running (Bp_ref, Bp_ok, Bp_w1, Bp_w2, one R process, sequential). Results below when done.
