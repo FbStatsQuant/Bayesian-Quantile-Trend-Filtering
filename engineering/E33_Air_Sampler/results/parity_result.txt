@@ -1,0 +1,3 @@
+E33 parity (parity_P2_VS_n500_t0.5_s1_ch0): PASS
+y = TRUE; chain_seed = TRUE; theta = TRUE; lambda = TRUE; sigma = TRUE; line_q = TRUE
+theta 300 x 500; line_q 22; lambda~ 15787.5; acc 0.0000; max|dtheta| 0

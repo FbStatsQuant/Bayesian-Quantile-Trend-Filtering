@@ -1,0 +1,7 @@
+task,data,prior,tau,seed,chain,iter,burn
+smoke_sim_P2_t01_s1_ch0,sim,P2,0.01,1,0,3000,1000
+smoke_sim_GN_t01_s1_ch0,sim,GN,0.01,1,0,3000,1000
+smoke_sim_P2_t05_s1_ch0,sim,P2,0.05,1,0,3000,1000
+smoke_sim_GN_t05_s1_ch0,sim,GN,0.05,1,0,3000,1000
+smoke_sim_P2_t10_s1_ch0,sim,P2,0.10,1,0,3000,1000
+smoke_sim_GN_t10_s1_ch0,sim,GN,0.10,1,0,3000,1000
