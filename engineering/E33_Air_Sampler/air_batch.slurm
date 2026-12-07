@@ -3,11 +3,11 @@
 #SBATCH --partition=commons
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=12G
-#SBATCH --time=08:00:00
+#SBATCH --time=10:00:00
 #SBATCH --output=logs/%x_%A_%a.out
 # E33 air pilot (PILOT_PLAN.md). One air_run.R task (one chain) per array element, 1 CPU, single-threaded BLAS.
-# --mem / --time are the SPod (n = 8,640) values from the PC probe with margin (PILOT_PLAN.md section 2); the simulation tasks use far less,
-# and the ED may submit them as a separate array with --mem=2G --time=01:00:00 on the sbatch line.
+# --mem / --time are the SPod (n = 8,640) values (PILOT_PLAN.md section 2: <= 6 GB and <= 7.1 h projected, incl. the one-off eigen step);
+# the simulation array overrides them on the sbatch line: --mem=2G --time=01:00:00.
 # Submit from the run folder (code/ = stage_code.sh snapshot, the manifest beside it):
 #   sbatch --array=1-N air_batch.slurm MANIFEST.csv OUTDIR
 set -uo pipefail
