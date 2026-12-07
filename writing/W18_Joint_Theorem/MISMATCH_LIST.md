@@ -152,3 +152,4 @@ those of `paper/sections/` after W21. F row 1 was updated in place.
   - the joint warm-up step adds the ridge always, as in the individual sampler.
 
   The ridge row above is closed.
+- **Correction (ED):** at most 6 ridge tries means $\epsilon$ is multiplied by 100 up to **five** times, as in the individual sampler (`prox_box_sqrt.cpp`:43 at ab33d2c3). The paper is fixed.
