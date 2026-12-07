@@ -9,8 +9,9 @@ quantile levels at once, of the posterior restricted to non-crossing trends, whe
 fixed at `σ_{0j} > 0` and the penalties `λ_1, …, λ_J` are independent under the prior, each with
 the prior `G_n` of Theorem 1. Proof: Appendix A.12 (`pf:sec:joint`).
 
-* `JointPosteriorFormStatement`  — the joint posterior defined here is the paper's eq. `joint-post`
-                                   (equivalently `pf:eq:joint`), with independent penalties;
+* `JointPosteriorFormStatement`  — the joint posterior defined here is the paper's eq. `joint-post`,
+                                   the trend marginal of `pf:eq:joint` (same normalizer), with
+                                   independent penalties;
 * `JointPosteriorProperStatement` — the joint posterior is proper (§3.4; Proposition
                                    `pf:prop:proper`(a));
 * `RandJointStatement`           — **Theorem 2** (`thm:joint`).
@@ -42,8 +43,10 @@ def jointMixWeight {J : ℕ} (τ σ : Fin J → ℝ) (G : Measure ℝ) (k n : �
 
 /-- The joint posterior of the trends (eq. `joint-post`): with `G^⊗` the `J`-fold product of `G`,
 `Π_𝒞(B ∣ y) = ∫∫_{B∩𝒞} ∏_j Ψ_j(θ_j, λ_j) dΘ G^⊗(dλ) / ∫∫_𝒞 ∏_j Ψ_j(θ_j, λ_j) dΘ G^⊗(dλ)`.
-It is written with the penalties integrated level by level, as the density `jointMixWeight`
-on `𝒞`; `JointPosteriorFormStatement` states that this is the paper's ratio (docs J1). -/
+It is written with the penalties integrated level by level: `jointMixWeight` is the unnormalized
+density on `𝒞`, divided by its integral over `𝒞`. It is a measure on trends only, the trend
+marginal of the paper's joint law `pf:eq:joint` of `(Θ, λ)`, with the same normalizer;
+`JointPosteriorFormStatement` states that this is the paper's ratio (docs J1). -/
 def randJointPosterior {J : ℕ} (τ σ : Fin J → ℝ) (G : Measure ℝ) (k n : ℕ) (y : Fin n → ℝ) :
     Measure (Fin J → Fin n → ℝ) :=
   (∫⁻ Θ in orderSet J n, jointMixWeight τ σ G k n y Θ)⁻¹ •

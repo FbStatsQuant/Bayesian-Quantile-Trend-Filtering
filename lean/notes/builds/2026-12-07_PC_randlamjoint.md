@@ -36,6 +36,11 @@ This commit adds nine RandLamJoint imports to `BQTF.lean` (`RandLamJoint.Spec` w
 
 Terminal colour codes and carriage returns were stripped; no other edits.
 
-## Still to do
+## Astra review, checksum fix and rebuild
 
-The Astra review of the whole RandLamJoint development against the paper, and fixes of its important findings.
+Astra (gpt-6.2-astra, high) reviewed the whole RandLamJoint development against the paper: **APPROVE WITH CHANGES** (`notes/reviews/RandLamJoint_FinalReview_Astra_2026-12-07.md`); the proof differences reveal no paper error. Its findings and fixes:
+
+- **F1 (important): four checksums failed on a fresh checkout.** `RandLam/Denominator.lean`, `RandLamJoint/Final.lean`, `RandLamJoint/NonVacuity.lean` and `RandLamJoint/Posterior.lean` had CRLF or mixed line endings in the working tree from which `SHA256SUMS.txt` was generated, while git stores them with LF (`lean/.gitattributes`); `RandLam/Denominator.lean` had the same fault in the 2026-12-06 file. The four files were checked out again from the index (now LF; content unchanged), `SHA256SUMS.txt` was regenerated (83 files), and every entry was compared against the committed blob (`git show HEAD:lean/<file> | sha256sum`), with no mismatch.
+- **F2–F4 (minor), F5 (nit): documentation and comments.** `docs/RandLamJoint_statements.md` (the posterior is the trend marginal of `pf:eq:joint`, with the same normalizer; "unnormalized density" in J1; J1, J2 and §4 cite the proofs and the checked J = 2 grid (1/4, 3/4); J11 cites the paragraph at theory.tex l.139; J13); comments in `RandLamJoint/Spec.lean` (comment only); and the docstring of `prodPosterior_orderSet_pos` in `RandLamJoint/Product.lean` (Opus CP-1, fde7a61). No statement or proof changed.
+
+After these fixes the build folder was resynced and rebuilt (incremental): "Build completed successfully (9013 jobs)", 193 s, exit 0, the same three warnings; AxiomCheck again printed seventeen lines, all `[propext, Classical.choice, Quot.sound]`.
