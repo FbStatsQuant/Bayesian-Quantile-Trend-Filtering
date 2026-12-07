@@ -40,3 +40,4 @@ import BQTF.Prob.Symmetrization
 import BQTF.Shift.PrekopaLaplace
 import BQTF.NonVacuity
 import BQTF.T21.Spec
+import BQTF.RandLam.Spec
