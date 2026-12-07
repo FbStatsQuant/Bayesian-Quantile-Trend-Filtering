@@ -1,0 +1,5 @@
+TH1 | B_ok | host DESKTOP-955G53S | R version 4.6.1 (2026-06-24 ucrt) | sampler md5 a8b888f01fd3f8ac2ff89a15229d663b | kernel md5 408cf0b54d59ab3a0e13da8daf0cf465
+TH1 | B_ok | chain (none) 300000 sweeps: acc 0.50 | delta 0.823 | line_q burn 6 -> 8 (lambda~ 48.89) | sigma guard 0 | min lambda/ell 1.00000897 (share below 0.0000) | ESS lambda 1276 | checks asis_calls=TRUE,asis_spline=TRUE,asis_q_cycle=TRUE,asis_eta_lo=TRUE,line_calls=TRUE,line_q_rule=TRUE,floor=TRUE,prior_rate=TRUE,sigma_moves=TRUE,restored=TRUE
+TH1 | B_ok | E lambda 390.878 vs ref 1023.18 (z 1.38) | E log lambda 4.07555 vs 4.27768 (z 1.35) | E sigma 0.18274 vs 0.18744 (z 1.39) | sd lambda z 1.82 | max |E theta z| 1.41 | max z 1.82 (sd_lambda) | nb 25/100: 1.42/2.21
+TH1 | B_ok | GATE B-G1   PASS | chain correct vs reference: max z < 4, min lambda >= ell, wiring checks | value max z 1.82, min lambda/ell 1.00000897, checks 10/10
+TH1 | B_ok | ALL GATES PASS | 302 s
