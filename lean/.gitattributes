@@ -3,3 +3,11 @@
 *.lean text eol=lf
 # Build-record logs are hashed in their build record; store and check them out byte for byte.
 notes/builds/*.log -text
+# Docs, Lake config and text files: LF in the index already (checked 2026-12-07); keep them LF in
+# every checkout so Windows agents do not reintroduce CRLF. None of these patterns matches *.log.
+*.md text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+# ...except the sealed manifest, which stays byte-exact as in the root .gitattributes.
+SHA256SUMS* -text -eol
