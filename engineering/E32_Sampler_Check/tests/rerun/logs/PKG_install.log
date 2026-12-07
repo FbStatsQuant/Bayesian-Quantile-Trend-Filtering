@@ -1,0 +1,35 @@
+also installing the dependencies 'SparseM', 'MatrixModels', 'mcmc', 'quantreg'
+
+trying URL 'https://cloud.r-project.org/bin/windows/contrib/4.6/SparseM_1.84-2.zip'
+trying URL 'https://cloud.r-project.org/bin/windows/contrib/4.6/MatrixModels_0.5-4.zip'
+trying URL 'https://cloud.r-project.org/bin/windows/contrib/4.6/mcmc_0.9-8.zip'
+trying URL 'https://cloud.r-project.org/bin/windows/contrib/4.6/quantreg_6.1.zip'
+trying URL 'https://cloud.r-project.org/bin/windows/contrib/4.6/clarabel_0.11.3.zip'
+trying URL 'https://cloud.r-project.org/bin/windows/contrib/4.6/GIGrvg_0.8.zip'
+trying URL 'https://cloud.r-project.org/bin/windows/contrib/4.6/invgamma_1.2.zip'
+trying URL 'https://cloud.r-project.org/bin/windows/contrib/4.6/MCMCpack_1.7-2.zip'
+package 'SparseM' successfully unpacked and MD5 sums checked
+package 'MatrixModels' successfully unpacked and MD5 sums checked
+package 'mcmc' successfully unpacked and MD5 sums checked
+package 'quantreg' successfully unpacked and MD5 sums checked
+package 'clarabel' successfully unpacked and MD5 sums checked
+package 'GIGrvg' successfully unpacked and MD5 sums checked
+package 'invgamma' successfully unpacked and MD5 sums checked
+package 'MCMCpack' successfully unpacked and MD5 sums checked
+
+The downloaded binary packages are in
+	C:\Users\felip\AppData\Local\Temp\RtmpuoETMU\downloaded_packages
+PRIVATE LIB: C:/Users/felip/AppData/Local/Temp/claude/a44cf644702ece85/d56c550c-8dda-455d-ae13-9021e3192e20/scratchpad/Rlib_t1 
+repository: https://cloud.r-project.org (type = binary)
+  clarabel     0.11.3     requested
+  GIGrvg       0.8        requested
+  invgamma     1.2        requested
+  MatrixModels 0.5-4      dependency
+  mcmc         0.9-8      dependency
+  MCMCpack     1.7-2      requested
+  quantreg     6.1        dependency
+  SparseM      1.84-2     dependency
+  load clarabel   TRUE (from C:/Users/felip/AppData/Local/Temp/claude/a44cf644702ece85/d56c550c-8dda-455d-ae13-9021e3192e20/scratchpad/Rlib_t1)
+  load GIGrvg     TRUE (from C:/Users/felip/AppData/Local/Temp/claude/a44cf644702ece85/d56c550c-8dda-455d-ae13-9021e3192e20/scratchpad/Rlib_t1)
+  load invgamma   TRUE (from C:/Users/felip/AppData/Local/Temp/claude/a44cf644702ece85/d56c550c-8dda-455d-ae13-9021e3192e20/scratchpad/Rlib_t1)
+  load MCMCpack   TRUE (from C:/Users/felip/AppData/Local/Temp/claude/a44cf644702ece85/d56c550c-8dda-455d-ae13-9021e3192e20/scratchpad/Rlib_t1)

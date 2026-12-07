@@ -1,0 +1,25 @@
+[2026-12-07T11:49:08-0600] host=DESKTOP-955G53S R=R version 4.6.1 (2026-06-24 ucrt) test=test_capfix
+sha256 sampler \0f6cc26dc9fca3c14212add11f549c648b6ef587b1543921261fe9cedb58def8 *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\hsnap\\code/method/individual/Individual_Sampler_PMALA_Augmented_h.R 
+sha256 kernel  \ce4cf22ca7a48e1dab5fb65aa52777687dcb57198f36449708f846f24c159ad1 *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\hsnap\\code/method/individual/prox_admm_metric.cpp 
+sha256 boxkern \e42e541e0da871e7d505d26bcb4a964cd941e6920d6599e7f7e0b13cc0424e0a *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\hsnap\\code/method/joint/prox_box_metric.cpp 
+load + compile: 90.3 s
+== test 10: cap fix (square-root metric, collapsed line draws) ==
+   (a) LL' = P: 5.2e-16, L = chol(P)': 1.6e-15
+   (b) lambda 1e+04 (c 1.5e+08): null-space block relative error 7.9e-14
+   (b) lambda 1e+06 (c 1.5e+12): null-space block relative error 4.5e-12
+   (b) lambda 1e+08 (c 1.5e+16): null-space block relative error 6.6e-11
+   (c) sqrt vs branch kernel: |T| 5.4e-09, |prop| 5.4e-09, rel q_fwd 4.0e-13, rel q_rev 5.0e-09
+   (d) uncapped metric, n = 5, lambda = 2e4: correct | acc 0.68 | max |mean z| 1.59 | max |sd z| 2.56
+   (d) uncapped metric, n = 5, lambda = 2e4: WRONG   | acc 0.59 | max |mean z| 1.06 | max |sd z| 94.74
+   (e) line draws alone, n = 3: correct | max |mean z| 0.77 | max |sd z| 0.31
+   (e) line draws alone, n = 3: WRONG   | max |mean z| 43.20 | max |sd z| 41.39
+   (f) sweep order, n = 4: correct     | IS ESS 72529 | max |mean z| 1.86 | max |sd z| 2.20 | E lambda 2.832 vs 2.830 (z 0.19)
+   (f) sweep order, n = 4: WRONG order | IS ESS 72529 | max |mean z| 2.23 | max |sd z| 4.75 | E lambda 3.105 vs 2.830 (z 12.06)
+   (g) gibbs_pmala_aug(metric_sqrt, line_q = 3), n = 4 | IS ESS 118846 | acc 0.47 | max |mean z| 1.91 | max |sd z| 1.03 | E lambda 2.986 vs 2.984 (z 0.21) | E sigma 0.3515 vs 0.3518 (z 0.61)
+   (h) far breakpoint (u_3 = 2.8e-17): P(-1 < t < 1) 0.4875 vs quadrature 0.4866 (z 0.81)
+   (i) truncation [-0.3, 0.4]: mean -0.2749 vs -0.2747, sd 0.0236 vs 0.0236 | z 2.78 / 1.17 | out of range 0
+   (i) truncation [-Inf, 0.1]: mean -0.5857 vs -0.5856, sd 0.0813 vs 0.0811 | z 0.75 / 0.60 | out of range 0
+   (i) truncation [-0.2, Inf]: mean -0.1796 vs -0.1796, sd 0.0204 vs 0.0205 | z 0.47 / 0.51 | out of range 0
+   (j) production loop: line sweeps 280 (expected 280) | max metric c 3.06e+10 (old cap 1e8) | median psi/sigma 3.58e+03
+test 10 passed
+T1 RESULT: test_capfix completed without error; test time 1278.5 s; total 1368.8 s
