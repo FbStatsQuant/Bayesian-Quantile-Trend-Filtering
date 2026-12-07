@@ -109,6 +109,29 @@
 #   P-MALA that CLIPS the proposal into the box (then the usual ratio with T_B of the clipped point) instead of rejecting; P-MALA without the
 #   Hastings term (q_fwd - q_rev)/(2 delta). Also gated: correct P-MALA moves whose forward or reverse map took the IPM branch > 0, and the
 #   support-rejection share >= 0.02 (the box binds). Cost measured first (p1time, N = 2,000, timing only); each p1 section <= 30 min.
+# ---- E32 KERNEL ADDITIONS (12-07, ED order after engineering/E32_Sampler_Check/REVIEW_KERNELS.md R1; written BEFORE tk1 / tk2 run) --------
+# Crash fix (p1time0/p1time2 crashed before any gate: the paired-statistic matrix had one column too many). No gate or design change.
+# The fix under test: prox_box_sqrt.cpp's T_B uses its own interior-point routine (box_ipm_e30) whose Newton systems are factorised plainly
+#   first and with the ridge only on failure (band_chol_retry_e30). WRONG control = the pre-fix kernel, commit 5b82a87 (prox_box_sqrt.cpp
+#   sha256 10f043ec...), staged beside the new one as method/joint/prox_box_sqrt_pre_e32.cpp and compiled into its own environment.
+# tk1 (review T-K1): k = 2, theta = sin(6t), r = theta + 0.2 noise, a = 1/(8 * 0.14 z), z ~ Exp(rate 7), d = a, c = 1.5 lambda^2, gamma = delta/2,
+#   rho by the sampler's rule, 150 iterations; upper = (the unbounded map) - 0.03 on indices 0.3n..0.7n, no lower bound; output
+#   pmala_box_move_sqrt(theta, ...)$p with the IPM branch asserted (diag_fwd$outer == 1). Competitor: x + N beta (N orthonormal quadratics),
+#   beta minimising sum a/2 (x + N beta - r)^2 + sum d/(2 gamma) (N beta)^2 subject to x + N beta <= upper (log-barrier Newton in R; feasible).
+#   G = f(output) - f(competitor), f = sum a/2 (b - r)^2 + sum d/(2 gamma)(b - x)^2 + lambda ||D b||_1 + c/(2 gamma) ||D (b - x)||^2.
+#   Cells: n in {200, 1000} x lambda in {1e4, 1e5, 1e6, 3e6, 2e7, 1e8} x delta in {0.1, 0.01}; plus (HQ) n = 500 x lambda in {5.6e5 (validation
+#   A's largest start, 1000 ell_500), 3e6} x delta in {0.1, 0.01}.
+#   PASS (new kernel): G <= 0 in every cell and max |output - competitor| <= 0.05. WRONG (pre-fix kernel): G > 1e4 in every cell with lambda >= 3e6.
+#   Reported: whether validation A's lambda range (starts up to 5.6e5; posterior lambda below the starts) reaches the ~3e6 failure threshold.
+# tk2 (review T-K2; line_core regression, K unchanged): 400 random configurations (seed 2027: n 5-12, k 0-2, tau, sigma, lambda, e, u, theta
+#   random; lo = -Inf, hi = Inf). For each: set.seed(s); t = line_draw_c(...); then set.seed(s); runif(3). Checks against the normalised
+#   CDF F of the piecewise-linear log density evaluated from its definition (integrate per segment between consecutive breakpoints): U1 within
+#   1e-7 of [F(segment start), F(segment end)] of the segment holding t; (F(t) - F(start)) / (F(end) - F(start)) = U2 (falling, flat, left
+#   tail) or 1 - U2 (rising, right tail) within 1e-6; the next uniform after the draw equals the third replayed one.
+#   PASS: 0 failures, worst error < 1e-6. WRONG (wrong = 1 hook, first 100 configurations): >= 90 of 100 fail.
+# Re-run on the final sha with gates unchanged: k3d, k3e (reverse-map identity on the new kernel), a, r, r1_after, rg_compare (G6 and the b3
+#   configuration; the B3 fixture may now differ, because its IPM path changed: then b3 reruns on NOTS), p3, p1k0, p1k2; b2 and c if time
+#   allows before 14:30 CT (stated in the LOG if not).
 # =============================================================================
 args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) == 3L)
 code <- normalizePath(args[1], mustWork = TRUE); sec <- args[2]; out <- args[3]; dir.create(out, showWarnings = FALSE, recursive = TRUE)
@@ -583,7 +606,7 @@ if (sec %in% c("p1k0", "p1k2", "p1time0", "p1time2")) {
     if (is.finite(la) && log(runif(1)) < la) prop else th }
   onestep <- function(move, variant) {
     set.seed(8000 + 10 * match(move, c("asis", "line", "pmala")) + match(variant, c("correct", "box omitted", "clip", "no Hastings")))
-    D <- matrix(NA_real_, NS, 4L * nP + 9L); n_ipm <- 0L; n_out <- 0L; t0 <- proc.time()[[3]]
+    D <- matrix(NA_real_, NS, length(stat(TH[1, ], LAM[1], ZZ[1, ]))); n_ipm <- 0L; n_out <- 0L; t0 <- proc.time()[[3]]
     for (s in seq_len(NS)) { th <- TH[s, ]; lam <- LAM[s]; z <- ZZ[s, ]; th1 <- th; lam1 <- lam; z1 <- z
       a <- 1 / (cs$t2 * sf * z); r <- yP - cs$psi * z
       if (move == "asis") { o <- asis_box_step_f(th, lam, a, r, a0P, bP, Pq, kP, Lb, Ub, eta_floor = log(ell), ell = ell, ignore_box = variant == "box omitted")
@@ -606,6 +629,74 @@ if (sec %in% c("p1k0", "p1k2", "p1time0", "p1time2")) {
                                                      sprintf("IPM moves %d, outside share %.3f", o$ipm, o$out), o$ipm > 0 && o$out >= 0.02, "IPM > 0, outside >= 0.02")
   }
   if (timing) quit(status = 0L)
+  finish()
+}
+if (sec == "tk1") {
+  oldenv <- new.env(); bdir <- file.path(tempdir(), "pre_e32"); dir.create(bdir, showWarnings = FALSE)
+  file.copy(file.path(code, "method", "joint", "prox_box_sqrt_pre_e32.cpp"), file.path(bdir, "prox_box_sqrt.cpp"), overwrite = TRUE)
+  oldf <- Sys.getenv("PKG_CPPFLAGS"); Sys.setenv(PKG_CPPFLAGS = sprintf('-I"%s" -I"%s"', file.path(code, "method", "joint"), file.path(code, "method", "individual")))
+  Rcpp::sourceCpp(file.path(bdir, "prox_box_sqrt.cpp"), env = oldenv); Sys.setenv(PKG_CPPFLAGS = oldf)
+  quad_comp <- function(x, a, r, d, gamma, up, n) {                     # competitor: x + N beta in the quadratics, x + N beta <= up (finite entries)
+    N <- qr.Q(qr(outer(seq_len(n) / n, 0:2, "^"))); fi <- is.finite(up)
+    H <- crossprod(N, (a + d / gamma) * N); g0 <- crossprod(N, a * (x - r))
+    s0 <- max(0, max((x - up)[fi])) + 0.1; beta <- as.numeric(crossprod(N, rep(-s0, n)))   # a constant shift down: feasible
+    for (mu in 10^seq(2, -12, by = -1)) for (it in 1:60) {
+      sl <- (up - x - N %*% beta)[fi]; G <- H %*% beta + g0 + mu * crossprod(N[fi, , drop = FALSE], 1 / sl)
+      Hb <- H + mu * crossprod(N[fi, , drop = FALSE] / as.numeric(sl), N[fi, , drop = FALSE] / as.numeric(sl)); st <- -solve(Hb, G)
+      tt <- 1; obj <- function(b) { s2 <- (up - x - N %*% b)[fi]; if (any(s2 <= 0)) Inf else 0.5 * sum(b * (H %*% b)) + sum(g0 * b) - mu * sum(log(s2)) }
+      o0 <- obj(beta); while (obj(beta + tt * st) > o0 + 1e-4 * tt * sum(G * st) && tt > 1e-12) tt <- tt / 2
+      beta <- beta + tt * as.numeric(st); if (sqrt(sum(st^2)) * tt < 1e-14) break }
+    as.numeric(x + N %*% beta) }
+  fobj <- function(b, x, a, r, d, gamma, lam, cc, Dm) sum(a / 2 * (b - r)^2) + sum(d / (2 * gamma) * (b - x)^2) + lam * sum(abs(Dm %*% b)) + cc / (2 * gamma) * sum((Dm %*% (b - x))^2)
+  cells <- rbind(expand.grid(n = c(200L, 1000L), lam = c(1e4, 1e5, 1e6, 3e6, 2e7, 1e8), del = c(0.1, 0.01)), expand.grid(n = 500L, lam = c(5.6e5, 3e6), del = c(0.1, 0.01)))
+  okN <- TRUE; okW <- TRUE; rows <- list()
+  for (i in seq_len(nrow(cells))) {
+    n <- cells$n[i]; lam <- cells$lam[i]; del <- cells$del[i]; set.seed(500 + i); tt <- seq_len(n) / n; th <- sin(6 * tt); r <- th + 0.2 * rnorm(n)
+    z <- rexp(n, 7); a <- 1 / (8 * 0.14 * z); d <- a; cc <- 1.5 * lam^2; gamma <- del / 2; rho <- 0.1 * (mean(d) + cc) / gamma; Dm <- diff(diag(n), differences = 3L)
+    ninf <- rep(-Inf, n); pinf <- rep(Inf, n); xi <- rnorm(n)
+    unb <- pmala_box_move_sqrt(th, a, r, lam, gamma, d, cc, 2L, rho, 150L, 0, xi, del, ninf, pinf, box_ctrl_e30)$p
+    up <- pinf; mid <- seq(floor(0.3 * n), ceiling(0.7 * n)); up[mid] <- unb[mid] - 0.03
+    comp <- quad_comp(th, a, r, d, gamma, up, n); stopifnot(all(comp <= up))
+    mvN <- pmala_box_move_sqrt(th, a, r, lam, gamma, d, cc, 2L, rho, 150L, 0, xi, del, ninf, up, box_ctrl_e30)
+    mvO <- oldenv$pmala_box_move_sqrt(th, a, r, lam, gamma, d, cc, 2L, rho, 150L, 0, xi, del, ninf, up, box_ctrl_e30)
+    stopifnot(mvN$diag_fwd$outer == 1, mvO$diag_fwd$outer == 1)
+    fc <- fobj(comp, th, a, r, d, gamma, lam, cc, Dm); GN <- fobj(mvN$p, th, a, r, d, gamma, lam, cc, Dm) - fc; GO <- fobj(mvO$p, th, a, r, d, gamma, lam, cc, Dm) - fc
+    eN <- max(abs(mvN$p - comp)); okN <- okN && GN <= 0 && eN <= 0.05; if (lam >= 3e6) okW <- okW && GO > 1e4
+    rows[[i]] <- sprintf("    n %4d lambda %.1e delta %.2f | new G %10.3g max|out-comp| %.3g | pre-fix G %10.3g", n, lam, del, GN, eN, GO); cat(rows[[i]], "\n")
+  }
+  gate("tk1 new kernel: G <= 0 and max|output - competitor| <= 0.05 in every cell", sprintf("%d cells", nrow(cells)), okN, "all cells")
+  gate("tk1 WRONG (pre-fix kernel): G > 1e4 in every cell with lambda >= 3e6", sprintf("%d cells", sum(cells$lam >= 3e6)), okW, "all such cells")
+  cat("  validation A at n = 500: largest lambda start mu = 1000 -> 1000 * ell_500 =", sprintf("%.3g", 1000 * p4_floor(500, 2L, 1e-4)),
+      "< 3e6, so A's starts stay below the failure threshold; A exercises the fix only if a posterior lambda exceeds ~3e6 (pilot posterior medians were ~1e4-1e5).\n")
+  finish()
+}
+if (sec == "tk2") {
+  rho_t <- function(u, tau) u * (tau - (u < 0))
+  check1 <- function(cfg, wrong) {
+    with(cfg, {
+      lf <- function(t) vapply(t, function(s) -sum(rho_t(e - s * u, tau)) / sigma - lambda * sum(abs(d + s * w)), 0)
+      bp <- sort(unique(c(e[u != 0] / u[u != 0], -d[w != 0] / w[w != 0]))); M <- max(lf(bp))
+      f <- function(t) exp(lf(t) - M); edges <- c(-Inf, bp, Inf)
+      seg <- vapply(seq_len(length(edges) - 1L), function(i) integrate(f, edges[i], edges[i + 1L], rel.tol = 1e-12, abs.tol = 0, subdivisions = 2000L)$value, 0)
+      tot <- sum(seg); cum <- c(0, cumsum(seg)) / tot
+      set.seed(seed); t <- line_draw_c(e, u, d, w, tau, sigma, lambda, -Inf, Inf, wrong); nxt <- runif(1)
+      set.seed(seed); U <- runif(3)
+      k <- findInterval(t, edges, left.open = TRUE); k <- max(1L, min(k, length(seg)))
+      Ft <- cum[k] + integrate(f, edges[k], t, rel.tol = 1e-12, abs.tol = 0, subdivisions = 2000L)$value / tot
+      frac <- (Ft - cum[k]) / (cum[k + 1L] - cum[k])
+      slope <- (lf(min(t + 1e-9, if (is.finite(edges[k + 1L])) (edges[k + 1L] + t) / 2 else t + 1)) - lf(t)) / 1e-9
+      rising <- if (!is.finite(edges[k])) FALSE else if (!is.finite(edges[k + 1L])) TRUE else { mid <- (edges[k] + edges[k + 1L]) / 2; lf(mid + 1e-7 * (edges[k + 1L] - edges[k])) > lf(mid) + 1e-15 }
+      flat <- is.finite(edges[k]) && is.finite(edges[k + 1L]) && abs(lf(edges[k + 1L]) - lf(edges[k])) < 1e-12
+      target <- if (rising && !flat) 1 - U[2] else U[2]
+      err1 <- if (U[1] < cum[k] - 1e-7) cum[k] - U[1] else if (U[1] > cum[k + 1L] + 1e-7) U[1] - cum[k + 1L] else 0
+      c(e1 = err1, e2 = abs(frac - target), e3 = as.numeric(nxt != U[3])) }) }
+  set.seed(2027); cfgs <- lapply(1:400, function(s) { n <- sample(5:12, 1); k <- sample(0:2, 1); Dm <- diff(diag(n), differences = k + 1L)
+    th <- rnorm(n); u <- rnorm(n); u <- u / sqrt(sum(u^2)); y <- th + rnorm(n, 0, .5)
+    list(e = y - th, u = u, d = as.numeric(Dm %*% th), w = as.numeric(Dm %*% u), tau = runif(1, .05, .95), sigma = runif(1, .1, 1), lambda = exp(runif(1, log(.1), log(10))), seed = 9000L + s) })
+  E <- t(vapply(cfgs, check1, numeric(3), wrong = 0L)); fails <- sum(E[, 1] > 0 | E[, 2] > 1e-6 | E[, 3] > 0)
+  gate("tk2 line_core replayed uniforms (400 configurations)", sprintf("failures %d, worst %.2e", fails, max(E[, 1:2])), fails == 0 && max(E[, 1:2]) < 1e-6, "0 failures, worst < 1e-6")
+  W <- t(vapply(cfgs[1:100], check1, numeric(3), wrong = 1L)); fw <- sum(W[, 1] > 0 | W[, 2] > 1e-6 | W[, 3] > 0)
+  gate("tk2 WRONG (wrong = 1 hook)", sprintf("%d of 100 fail", fw), fw >= 90, ">= 90 of 100 fail")
   finish()
 }
 stop("unknown section: ", sec)
