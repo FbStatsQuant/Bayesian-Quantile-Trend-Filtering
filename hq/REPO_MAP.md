@@ -2,6 +2,8 @@
 
 Written by the HQ repo organiser, 2026-12-02 (Phase A: map and index, no files moved). It indexes every top-level folder and every task folder. Rules are in `OWNER_RULES.md` (O13); the other files of `hq/` are listed in `README.md`. Paths are repo-relative. Commit hashes are the first and last commit that touched the folder (`git log -- <folder>`); the E-03 migration commits (`1d40e99`, `2ed6bae`, `6aaf5ac`, `380bf08`, `7beb5d2`) only renamed folders, so for a moved folder the "made by" entry names the first content commit where there is one.
 
+**Scribe refresh, 2026-12-07** (HQ request). Rows were added for the folders made since 12-02 that HQ named (E30–E33, T32–T34, W17–W21, Lean `RandLam/` and `RandLamJoint/`), and the status of changed rows was updated; each change says "(12-07)" and cites a commit or file. Other folders made since 12-02 (`engineering/E23_Rerun`, `E27_NOTS_Cleanup`, `E_T21_*`; `theory/T21_Natural_Prior`, `T31_Joint_Random_Lambda`; `writing/T21_Brief`, `W11`, `W13`–`W16`; `lean/BQTF/T21`) have no row yet. The frozen-area list of §7 and the clutter list of §8 are as of 12-02 and were not re-checked.
+
 **Status words.** ACTIVE: work is still going on. DONE: finished and still true. SUPERSEDED: finished, but a later task or file replaces it. ARCHIVED: kept for the record only. NOT ADOPTED: finished, and the owner or HQ decided not to use the result.
 
 **Find anything in a minute.**
@@ -10,7 +12,9 @@ Written by the HQ repo organiser, 2026-12-02 (Phase A: map and index, no files m
 |---|---|
 | The paper, its sections, its figures | `paper/` (`main.tex`, `sections/`, `figures/`); the PDF is `paper/main.pdf` |
 | The samplers (the code the paper runs) | `method/individual/`, `method/joint/`, `method/admm_qtf/` |
-| The Lean proofs of Theorems 1 and 2 | `lean/` (statements: `lean/BQTF/Spec.lean`, plain-language: `lean/docs/statements.md`) |
+| The Lean proofs of Theorems 1 and 2 | `lean/` (statements: `lean/BQTF/Spec.lean`, plain-language: `lean/docs/statements.md`). The paper's current random-penalty theorems (12-07): `lean/BQTF/RandLam/` (Theorem 1) and `lean/BQTF/RandLamJoint/` (Theorem 2), with `lean/docs/RandLam_statements.md` and `lean/docs/RandLamJoint_statements.md` |
+| HQ's owner-level calls while Felipe is away (12-07) | `hq/P9_DECISIONS.md` (D1–D18) |
+| Sampler verdicts (12-07) | `engineering/E32_Sampler_Check/REVIEW_*.md` |
 | Which theorem is proved, audited, or pre-review | `theory/THEOREM_INDEX.md` |
 | The current T-11 (random λ) work and round state | `theory/T11_Random_Lambda/` (`ROUND_LOG.md`, `HANDOFF_STATE.md`), summary in `hq/STATUS.md` |
 | Where a paper table or figure came from | `experiments/README.md` (table and figure index) |
@@ -27,10 +31,10 @@ Written by the HQ repo organiser, 2026-12-02 (Phase A: map and index, no files m
 |---|---|---|---|---|
 | `paper/` | The manuscript, its figures, and the dated edit-session notes | ACTIVE | Writing (edits only on HQ's instruction, W1) | `main.tex`, `sections/`, `references.bib`, `main.pdf`, `figures/`, `history/`, `README.md` |
 | `method/` | The canonical sampler code, one copy | ACTIVE (frozen for the sampler work) | Engineering | `individual/Individual_Sampler_PMALA_Augmented.R`, `joint/Joint_Sampler_PMALA_Augmented.R`, `admm_qtf/ADMM_QTF_Individual.R`, `README.md` |
-| `lean/` | Lean 4 proofs of Theorems 1 and 2 | DONE for Theorems 1 and 2; T-11 not formalised | Lean | `BQTF/Spec.lean`, `AxiomCheck.lean`, `SHA256SUMS.txt`, `docs/statements.md`, `notes/PAPER_CORRECTIONS.md`, `README.md`, `PLAN.md` |
-| `theory/` | Theory department: proofs, audits, the T-11 random-λ programme | ACTIVE (T-11); T01–T10 DONE | Theory | `THEOREM_INDEX.md`, `T11_Random_Lambda/`, `README.md` (new) |
-| `engineering/` | Engineering department: one folder per E-xx task, the working rules, the public-build kit | ACTIVE (E-21, H-RW) | Engineering | `README.md` (working rules), `E01_*` to `E21_*`, `H_RW/` |
-| `writing/` | Writing department: one folder per W-xx task | ACTIVE (W-10) | Writing | `README.md` (task table), `W04_Paper/STYLE_GUIDE.md`, `W04_Paper/INCONSISTENCIES.md` |
+| `lean/` | Lean 4 proofs of Theorems 1 and 2 | DONE for Theorems 1 and 2; T-11 not formalised. (12-07) DONE also for the paper's current random-penalty Theorem 1 (12-06) and Theorem 2 (12-07), both Astra-reviewed (`ca2e7bd`, `0580299`; `lean/README.md`) | Lean | `BQTF/Spec.lean`, `AxiomCheck.lean`, `SHA256SUMS.txt`, `docs/statements.md`, `notes/PAPER_CORRECTIONS.md`, `README.md`, `PLAN.md` |
+| `theory/` | Theory department: proofs, audits, the T-11 random-λ programme | ACTIVE (T-11); T01–T10 DONE. (12-07) T32 signed off, T33 done, T34 pre-review (§2) | Theory | `THEOREM_INDEX.md`, `T11_Random_Lambda/`, `README.md` (new) |
+| `engineering/` | Engineering department: one folder per E-xx task, the working rules, the public-build kit | ACTIVE (E-21, H-RW). (12-07) ACTIVE: E30 validation on NOTS, E32 sampler check, E33 air pilot (§3) | Engineering | `README.md` (working rules), `E01_*` to `E21_*`, `H_RW/` |
+| `writing/` | Writing department: one folder per W-xx task | ACTIVE (W-10). (12-07) Paper text-final, numerics pending (W20 `FINAL_DELIVERY.md`); W17–W21 in §4 | Writing | `README.md` (task table), `W04_Paper/STYLE_GUIDE.md`, `W04_Paper/INCONSISTENCIES.md` |
 | `experiments/` | Everything that produced numbers in the paper: frozen packages, summaries, tables | DONE (records, kept as run) | Engineering | `README.md` (table-to-folder index), `interior_quantiles/`, `extreme_quantiles/`, `joint_upper_levels/`, `air_simulation/` |
 | `applications/` | Real-data analyses (growth centiles, air-quality sensors) | DONE | Engineering | `README.md`, `Growth/`, `Air Quality/` |
 | `examples/` | The README hero figure and the curves it is drawn from | DONE | Writing (W-08), data from Engineering (E-20) | `readme_figures/` |
@@ -53,11 +57,14 @@ The folder also holds three loose files: `THEOREM_INDEX.md` (the theorem status 
 | `T04_Template_Sweep/` | Search for a proof template. Verdict: nobody has a proof we could copy | DONE | `SHORTLIST.md`, `search_log.md` | `1d40e99`, `8ee739b` | none |
 | `T05_Proofs/` | Theorem B: oracle contraction under a global MGF condition, lemmas L2–L10, `checks/` | DONE (fallback theorem, not in the paper) | `THEOREM_B_COMPLETE.md`, `SKELETON.md`, `B_light_tail.md` | `1d40e99` … `6f988d6` | T07 for the paper (Theorem 1) |
 | `T06_Alignment/` | The learned-σ / learned-λ programme (theorems C, C*, V0T*, LB, J, H and more) and the Fable/Astra work files; `.py` checks | DONE (mostly AUDITED, not in the paper by W2) | `THEOREM_C.md`, `THEOREM_C_STAR.md`, `FABLE_*.md`, `astra_*.md` | `706f352` … `58a0da8` | bears on T11 (floor-free question) |
-| `T07_Bayes_Thm3/` | The Bayesian version of Padilla and Chatterjee's Theorem 3. It became the paper's Theorem 1 | DONE, AUDITED, Lean-verified. **FROZEN (Lean)** | `T07a_statement.tex`, `T07c_proof.tex`, `AUDIT.md`, `PADILLA_THM3_BREAKDOWN.md` | `97af150` … `fae4124` | none (it is the paper's Theorem 1) |
+| `T07_Bayes_Thm3/` | The Bayesian version of Padilla and Chatterjee's Theorem 3. It became the paper's Theorem 1 | DONE, AUDITED, Lean-verified. **FROZEN (Lean)** | `T07a_statement.tex`, `T07c_proof.tex`, `AUDIT.md`, `PADILLA_THM3_BREAKDOWN.md` | `97af150` … `fae4124` | none (it is the paper's Theorem 1) (12-07: the paper's current Theorem 1 is the random-λ version, W17; Lean `RandLam/`) |
 | `T08_Joint_Feasibility/` | Can the T07 rate extend to the joint non-crossing sampler? Yes | DONE | `NOTE.md`, three agent answers | `b19ed3c` | T09 |
-| `T09_Joint_Theorem/` | The joint non-crossing theorem (the paper's Theorem 2) | DONE, AUDITED over 3 rounds, Lean-verified. **FROZEN (Lean)** | `STATEMENT.tex`, `PROOF.tex`, `T09.tex`, `AUDIT.md` | `af1e7c8`, `f7b8e38` | none |
+| `T09_Joint_Theorem/` | The joint non-crossing theorem (the paper's Theorem 2) | DONE, AUDITED over 3 rounds, Lean-verified. **FROZEN (Lean)** | `STATEMENT.tex`, `PROOF.tex`, `T09.tex`, `AUDIT.md` | `af1e7c8`, `f7b8e38` | none (12-07: the paper's current Theorem 2 is the random-λ joint version from T32, W18; Lean `RandLamJoint/`) |
 | `T10_gr_positivity/` | Proof that the appendix constant g_r is positive | DONE. **FROZEN (Lean)** | `NOTE.md`, `INSERT.tex`, `appendix_theory.diff` | `0c9f176` | none |
-| `T11_Random_Lambda/` | The random-λ programme: write-up, theorem sheet, review rounds, advisers' drafts, engineering plan | **ACTIVE. FROZEN** (review round R1; briefs cite exact paths) | `WRITEUP.tex`, `ROUND_LOG.md`, `HANDOFF_STATE.md`, `ENG_THEORY_PLAN.md`, `G1G2_CANDIDATES.md`, `rounds/R1/`, `drafts/` | `5efa1e9` … `ebd8862` (48 commits) | none |
+| `T11_Random_Lambda/` | The random-λ programme: write-up, theorem sheet, review rounds, advisers' drafts, engineering plan | **ACTIVE. FROZEN** (review round R1; briefs cite exact paths) | `WRITEUP.tex`, `ROUND_LOG.md`, `HANDOFF_STATE.md`, `ENG_THEORY_PLAN.md`, `G1G2_CANDIDATES.md`, `rounds/R1/`, `drafts/` | `5efa1e9` … `ebd8862` (48 commits) | none. (12-07) Since 12-02: T-11 v1 frozen, WRITEUP at `cf5d81e`, errata go to v1.1 (T22, `hq/OWNER_RULES.md:130`) |
+| `T32_Joint_Random_Lambda_Proof/` | (12-07) The joint-quantile theorem with random λ (support condition), full T23 protocol; its Corollary R became the paper's Theorem 2 (W18) | DONE, SIGNED OFF on `FINAL.tex` (Astra close-out 22 PASS, 0 FAIL; `ROUND_LOG.md`) | `README.md`, `ROUND_LOG.md`, `FINAL.tex`, `FINAL.pdf`, `rounds/` | `a180436` … `78e68b6` (34 commits; sign-off `cffe127`) | none |
+| `T33_Paper_Proof_Review/` | (12-07) Review of the paper's proofs of Theorems 1 and 2, triage and fixes | DONE: both theorems stand, 0 errors, 0 gaps; fixes in the paper, verifier 16/0 (`6c37b59`; `hq/P9_DECISIONS.md` D15, D16) | `BRIEF.md`, `review_T1.md`, `review_T2.md`, `fix.md`, `verify.md` | `6a22d5c` … `6c37b59` (9 commits) | none |
+| `T34_Air_Line_Constant/` | (12-07) The line-draw constant c at the air σ̃, for E33 (efficiency only) | PRE-REVIEW heuristic; no code, no runs (`NOTE.md`) | `NOTE.md` | `ea3f370` (single commit) | none |
 
 ## 3. Engineering (`engineering/`), owner: Engineering
 
@@ -85,6 +92,10 @@ Top level: `README.md` is the working-rules file (commits, absolute paths, size 
 | `E19_Default_Prior/` | Air prior Gamma(n, 1e-2) as the interior default: FAIL | DONE (FAIL; air-only framing stands) | `README.md` | `49e625d` … `e71ed79` | none |
 | `E20_Showcase/` | Fits behind the README hero figure | DONE | `README.md` | `9c80936`, `86e9292` | none |
 | `E21_Hier_Lambda/` | Hierarchical (beta-prime) λ priors: pilot code recovered from NOTS, cap diagnostic | **ACTIVE. FROZEN** (runners on NOTS) | `README.md`, `e21_run.R`, `fit.R`, `recovered/` | `3e482a2` … `a16417d` | none |
+| `E30_Joint/` | (12-07) The floored joint sampler (target of Theorem 2): spec, sampler, kernels, tests, runner, reader, validation plan and manifests (P9) | **ACTIVE.** Final sha `ab33d2c3`; b3 PASS on NOTS (job 3131013); validation A/B running on NOTS (A's E30 rows job 3131081) (`6df360e`, `LOG.md`). PC mixing probe: J6 does not mix to D1 (`a9819f3`, `MIXING_PROBE.md`). Two production-staging blockers (`VALIDATION_PLAN.md:63–64`) | `DESIGN_SPEC.md`, `JOINT_LAMBDA_SPEC.md`, `VALIDATION_PLAN.md`, `LOG.md`, `sampler/`, `tests/`, `joint_run.R`, `joint_read.R`, `manifests/` | `3b7c62a` … `ec8edf8` (45 commits) | none |
+| `E31_Engines/` | (12-07) Onizuka (Laplace, HS; exact banded θ update) and ADMM engines for the selection cycle | ACTIVE (cycle engines; no production Onizuka run before HQ's go, `README.md`) | `README.md`, `BQTF-function_banded.R`, `VALIDATION_BASIS.md`, `CYCLE_DRIVER.md` | `0ad2a60` … `67f2cd7` (28 commits) | none |
+| `E32_Sampler_Check/` | (12-07) Read-only review and targeted tests of every sampler, individual to joint (Felipe 12-07) | ACTIVE: reviews in (H works; J works-with-fixes; J-pub problem; I0 works; G works-with-fixes; E30 works-with-fixes; O works); tests running on the PC; `RESULT.md` not yet written | `README.md`, `REVIEW_H.md`, `REVIEW_J.md`, `REVIEW_E30.md`, `REVIEW_KERNELS.md`, `REVIEW_ONIZUKA.md`, `tests/` | `6a9bbec` … `841d03b` (30 commits) | none |
+| `E33_Air_Sampler/` | (12-07) A sampler for the air data (simulation and SPod): H with P2 through a new runner; NOTS pilot | **ACTIVE**: pilot running on NOTS (HQ, 12-07); plan and pre-registration in `PILOT_PLAN.md` (`62f0344`) | `STATUS.md`, `PILOT_PLAN.md`, `air_run.R`, `air_read.R`, `parity_check.R`, `air_batch.slurm`, `results/` | `de21d2c` … `1076cde` (7 commits) | none |
 | `H_RW/` | The public-repository build kit (filter-repo pipeline, privacy rules, audits, hook draft) | ACTIVE (waits for submission). **Build-bound: every path in it is pinned** | `PLAN.md`, `build.sh`, `public_build.py`, `audit.py`, `remove-paths.txt`, `replace-text.txt` | `6db3469` … `86e9292` | none |
 
 ## 4. Writing (`writing/`), owner: Writing
@@ -102,6 +113,12 @@ Top level: `README.md` is the working-rules file (commits, absolute paths, size 
 | `W08_Repo/` | Public-repo arrangement: brief, proposal, drafts, reviews; produced the root `README.md` | DONE (the proposal; the build is `engineering/H_RW/`) | `PROPOSAL.md`, `BRIEF.md`, `drafts/` | `d387043` … `dea27b1` | none |
 | `W09_Thm1_Guide/` | 19-page reading guide to the proof of Theorem 1. **Move only as a whole folder** | DONE | `thm1_guide.tex`, `content.tex`, `thm1_guide.pdf` | `900c4c7`, `b05be37` | none |
 | `W10_PC_Review/` | PC review round and audit fixes | ACTIVE (open items in its README) | `README.md` | `9e08b87` | none |
+| `W17_Paper_Update/` | (12-07) Paper Theorem 1 with a random λ; truncated Gamma prior; appendix proof; correctness pass | DONE (`W20_Polish/FINAL_DELIVERY.md`) | see `git log -- writing/W17_Paper_Update` | `1fef7e3`, `64e4368` | none |
+| `W18_Joint_Theorem/` | (12-07) Paper Theorem 2 (joint, non-crossing) from T32; correctness and consistency passes | DONE for the text (`FINAL_DELIVERY.md`); later safeguard (iii) edits to 12-07 | see `git log -- writing/W18_Joint_Theorem` | `807dcb0` … `dac1c08` (13 commits) | none |
+| `W19_Notation_Audit/` | (12-07) Notation audit; new A.1 "Notation and conventions" | DONE | see `git log -- writing/W19_Notation_Audit` | `9fb362b` (single commit) | none |
+| `W19b_Lambda_Methodology/` | (12-07) Methodology and App. C matched to the current λ treatment; the floored joint sampler as target | DONE (follow-ups in `hq/P9_DECISIONS.md` D12) | see `git log -- writing/W19b_Lambda_Methodology` | `2161856` (single commit) | none |
+| `W20_Polish/` | (12-07) Polish, end-to-end consistency, renames, cold read; the final-paper delivery note | DONE: text-final, numerics pending (D8). Later WD fixes to 12-07 (`e7a8725`) | `FINAL_DELIVERY.md` | `2161856` … `e7a8725` (6 commits) | none |
+| `W21_Joint_Code_Match/` | (12-07) The paper's joint sampler text matched to the E30 code | DONE; target unchanged (D18) | see `git log -- writing/W21_Joint_Code_Match` | `4642bb0` (single commit) | none |
 
 ## 5. Experiments (`experiments/`), owner: Engineering
 
@@ -126,10 +143,12 @@ Everything here is a record of a finished campaign. The packages carry `SHA256SU
 | `archive/scratch_2026/` | Two page-render previews | ARCHIVED | Engineering | `air_lap_previews/` | `380bf08` |
 | `examples/readme_figures/` | The README hero figure, its script and saved curves | DONE | Writing | `README.md`, `make_readme_figures.R`, `reference_outputs/readme_combined.png` | `8be4523` … `b291029` |
 | `literature/` | Reading list; the third-party PDFs are untracked | DONE | Theory | `READING_LIST.md`, `README.md`, `Large Prior.pdf` | `d3fd95f` (renamed from `Papers/`) |
-| `method/individual/`, `method/joint/`, `method/admm_qtf/` | The three sampler entry points (see `method/README.md`) | ACTIVE, frozen | Engineering | see `method/README.md` | `7beb5d2` … `86e9292` |
+| `method/individual/`, `method/joint/`, `method/admm_qtf/` | The three sampler entry points (see `method/README.md`) | ACTIVE, frozen. (12-07) E32 verdicts: individual (I0) works; joint at HEAD (J) works-with-fixes (`engineering/E32_Sampler_Check/REVIEW_J.md`) | Engineering | see `method/README.md` | `7beb5d2` … `86e9292` |
 | `paper/sections/`, `paper/figures/` | Section files; the figures the paper includes | ACTIVE, frozen (Writing build) | Writing | `main.tex` inputs `sections/` | `cf8df62` … `f8407f7` |
 | `paper/history/` | 261 files of dated edit-session notes (2026-09 and 2026-10): builds, backups, QA, snapshots | ARCHIVED (inside `paper/`) | Writing | subfolders named `<topic>_<date>/` | none. **Named by the public build** (`engineering/H_RW/remove-paths.txt`) |
-| `lean/BQTF/`, `lean/docs/`, `lean/notes/` | The development, the plain-language statements, reviews and work logs | DONE (Theorems 1–2). Frozen | Lean | `Spec.lean`, `Main.lean`, `Joint/Main.lean`; `notes/reviews/`, `notes/audits/`, `notes/logs/` | `cd29334` … `6f66f73` |
+| `lean/BQTF/`, `lean/docs/`, `lean/notes/` | The development, the plain-language statements, reviews and work logs | DONE (Theorems 1–2). Frozen. (12-07) Since 12-02 also `docs/RandLam*_statements.md`, `notes/builds/`, and the folders below | Lean | `Spec.lean`, `Main.lean`, `Joint/Main.lean`; `notes/reviews/`, `notes/audits/`, `notes/logs/` | `cd29334` … `6f66f73`; to `aafd1f8` (12-07) |
+| `lean/BQTF/RandLam/` | (12-07) The paper's current Theorem 1 (random penalty): `RandLam.rand_main_theorem : RandMainStatement`, truncated Gamma proposition, posterior form and propriety | DONE 12-06. Astra final review APPROVE; AxiomCheck 13/13 standard axioms (`ca2e7bd`) | Lean | `docs/RandLam_statements.md`, `notes/reviews/RandLam_FinalReview_Astra_2026-12-06.md`, `notes/builds/2026-12-06_PC_randlam.md` | `b2a5d4b` … `ca2e7bd` (15 commits) |
+| `lean/BQTF/RandLamJoint/` | (12-07) The paper's current Theorem 2 (joint, non-crossing, J ≥ 2, random penalties): `RandLamJoint.rand_joint_theorem : RandJointStatement`, joint posterior form and propriety | DONE 12-07. Astra final review APPROVE WITH CHANGES, all fixed; AxiomCheck 17/17 standard axioms (`0580299`) | Lean | `docs/RandLamJoint_statements.md`, `notes/reviews/RandLamJoint_FinalReview_Astra_2026-12-07.md`, `notes/builds/2026-12-07_PC_randlamjoint.md` | `5291d2d` … `0580299` (12 commits) |
 
 ## 7. Frozen areas (no moves or renames)
 
