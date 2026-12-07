@@ -45,3 +45,16 @@ example : RandLam.PosteriorProperStatement := RandLam.posterior_proper
 #print axioms RandLam.posterior_proper
 #print axioms RandLam.dirac_uniform_hyps
 #print axioms RandLam.gamma_uniform_hyps
+
+/-! Theorem 2 with random penalties (`BQTF/RandLamJoint/Spec.lean`; the paper's current
+`thm:joint`: the non-crossing joint posterior with independent penalties, each with the prior of
+Theorem 1, at fixed scales σ_{0j}), with the joint-posterior identity and propriety. -/
+
+example : RandLamJoint.RandJointStatement := RandLamJoint.rand_joint_theorem
+example : RandLamJoint.JointPosteriorFormStatement := RandLamJoint.joint_posterior_form
+example : RandLamJoint.JointPosteriorProperStatement := RandLamJoint.joint_posterior_proper
+
+#print axioms RandLamJoint.rand_joint_theorem
+#print axioms RandLamJoint.joint_posterior_form
+#print axioms RandLamJoint.joint_posterior_proper
+#print axioms RandLamJoint.rand_joint_theorem_uniform

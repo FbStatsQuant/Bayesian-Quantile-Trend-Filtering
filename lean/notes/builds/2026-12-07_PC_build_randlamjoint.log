@@ -1,0 +1,102 @@
+✔ [8931/9013] Built BQTF.Spec (34s)
+✔ [8932/9013] Built BQTF.Shift.PrekopaLaplace.BrunnMinkowski (77s)
+✔ [8933/9013] Built BQTF.Prob.EfronStein (78s)
+✔ [8934/9013] Built BQTF.Lin.EckartYoung (80s)
+✔ [8935/9013] Built BQTF.Lin.GaussianSmallBall (82s)
+✔ [8936/9013] Built BQTF.Scale.Posterior (79s)
+✔ [8937/9013] Built BQTF.RandLam.Spec (79s)
+✔ [8938/9013] Built BQTF.T21.Spec (89s)
+✔ [8939/9013] Built BQTF.Basic (91s)
+✔ [8940/9013] Built BQTF.Scale.Data (30s)
+✔ [8941/9013] Built BQTF.Shift.PrekopaLaplace.OneDim (74s)
+✔ [8942/9013] Built BQTF.RandLam.GammaPrior (79s)
+✔ [8943/9013] Built BQTF.RandLamJoint.Spec (80s)
+✔ [8944/9013] Built BQTF.Asym.Rates (78s)
+✔ [8945/9013] Built BQTF.Prob.Contraction.Cube (83s)
+✔ [8946/9013] Built BQTF.Prob.Symmetrization (85s)
+✔ [8947/9013] Built BQTF.Shift.Rademacher (90s)
+✔ [8948/9013] Built BQTF.Asym.Vector (76s)
+✔ [8949/9013] Built BQTF.Asym.Laplace (87s)
+✔ [8950/9013] Built BQTF.Lin.LaplaceMixture (46s)
+✔ [8951/9013] Built BQTF.Asym.ShellRates (28s)
+✔ [8952/9013] Built BQTF.Shift.PrekopaLaplace.Slice (80s)
+✔ [8953/9013] Built BQTF.Gram (73s)
+✔ [8954/9013] Built BQTF.Falling (77s)
+✔ [8955/9013] Built BQTF.Shift.PrekopaLaplace.Tensor (74s)
+✔ [8956/9013] Built BQTF.CheckLoss (82s)
+✔ [8957/9013] Built BQTF.Prob.Contraction.Compare (68s)
+✔ [8958/9013] Built BQTF.Joint.Gap (65s)
+✔ [8959/9013] Built BQTF.Asym.CheckIntegrals (67s)
+✔ [8960/9013] Built BQTF.Prob.Contraction (59s)
+⚠ [8961/9013] Built BQTF.Shift.PrekopaLaplace (69s)
+warning: BQTF/Shift/PrekopaLaplace.lean:28:17: Variable name `hs₀` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hs₀
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: BQTF/Shift/PrekopaLaplace.lean:28:32: Variable name `hs₁` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hs₁
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [8962/9013] Built BQTF.Coord (72s)
+✔ [8963/9013] Built BQTF.RandLamJoint.Interfaces (31s)
+✔ [8964/9013] Built BQTF.Joint.Product (72s)
+✔ [8965/9013] Built BQTF.Asym.LocalGeometry (82s)
+✔ [8966/9013] Built BQTF.Concentration (84s)
+✔ [8967/9013] Built BQTF.Interp (101s)
+✔ [8968/9013] Built BQTF.Shift.LaplaceMeasure (108s)
+✔ [8969/9013] Built BQTF.RandLam.Basic (108s)
+✔ [8970/9013] Built BQTF.Smooth (110s)
+✔ [8971/9013] Built BQTF.Joint.Conditioning (53s)
+✔ [8972/9013] Built BQTF.Shift.SliceBounds (30s)
+✔ [8973/9013] Built BQTF.SplineApprox (120s)
+✔ [8974/9013] Built BQTF.Shift.ScalarBounds (48s)
+✔ [8975/9013] Built BQTF.Asym.LocalMass (48s)
+✔ [8976/9013] Built BQTF.Width (69s)
+✔ [8977/9013] Built BQTF.QuadShift (77s)
+✔ [8978/9013] Built BQTF.Asym.LocalRates (88s)
+✔ [8979/9013] Built BQTF.SmallBall (89s)
+✔ [8980/9013] Built BQTF.Score (115s)
+✔ [8981/9013] Built BQTF.Prior.Geometry (47s)
+✔ [8982/9013] Built BQTF.Prior.Window (32s)
+✔ [8983/9013] Built BQTF.PriorMass (47s)
+✔ [8984/9013] Built BQTF.Denominator (59s)
+✔ [8985/9013] Built BQTF.RandLam.PriorWindow (60s)
+✔ [8986/9013] Built BQTF.Localization (92s)
+✔ [8987/9013] Built BQTF.Shells (45s)
+⚠ [8988/9013] Built BQTF.Joint.SupNorm (50s)
+warning: BQTF/Joint/SupNorm.lean:64:56: Variable name `hc` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hc
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [8989/9013] Built BQTF.Joint.SupNormScale (51s)
+✔ [8990/9013] Built BQTF.RandLam.Interfaces (58s)
+✔ [8991/9013] Built BQTF.Main (107s)
+✔ [8992/9013] Built BQTF.Joint.Transfer (58s)
+✔ [8993/9013] Built BQTF.RandLam.Mixture (79s)
+✔ [8994/9013] Built BQTF.RandLam.Denominator (100s)
+✔ [8995/9013] Built BQTF.RandLam.Shells (103s)
+✔ [8996/9013] Built BQTF.Reduction (62s)
+✔ [8997/9013] Built BQTF.RandLam.Main (113s)
+✔ [8998/9013] Built BQTF.RandLam.Localization (139s)
+✔ [8999/9013] Built BQTF.RandLamJoint.Constraint (64s)
+✔ [9000/9013] Built BQTF.RandLamJoint.Posterior (79s)
+✔ [9001/9013] Built BQTF.RandLamJoint.Product (85s)
+✔ [9002/9013] Built BQTF.Joint.Main (61s)
+✔ [9003/9013] Built BQTF.RandLam.Reduction (72s)
+✔ [9004/9013] Built BQTF.RandLamJoint.SupNorm (58s)
+✔ [9005/9013] Built BQTF.RandLamJoint.SupNormScale (27s)
+✔ [9006/9013] Built BQTF.NonVacuity (44s)
+✔ [9007/9013] Built BQTF.RandLam.Final (49s)
+✔ [9008/9013] Built BQTF.RandLam.NonVacuity (24s)
+✔ [9009/9013] Built BQTF.RandLamJoint.Main (27s)
+✔ [9010/9013] Built BQTF.RandLamJoint.NonVacuity (33s)
+✔ [9011/9013] Built BQTF.RandLamJoint.Final (28s)
+✔ [9012/9013] Built BQTF (32s)
+Build completed successfully (9013 jobs).
+exit 0, 1342 s
