@@ -53,3 +53,24 @@ The PC mixing probe is `probe/MIXING_PROBE.md` (a9819f3). It used A's data seed 
 2. If A confirms that J = 6 does not converge, the registered path applies: the 60k/20k extension, then "not converged". That then goes to Felipe as a design question, not a gate question.
 3. JOINT_RESULT.md reports D2 as read, with IND's coverage in the same cells shown beside E30's as context only, plainly labelled as not part of the gate.
 4. The probe's burn-in exercised the fixed IPM regime (λ up to 2.8e6 / 7.7e6); see the note at the end of MIXING_PROBE.md. The n ≥ 1000 validation blocker is unchanged.
+
+## STATE at the 15:00 CT stop, 2026-12-07 (ED)
+
+**Code:**
+- Final code sha ab33d2c3; docs head f8f1361c.
+- b3 PASS on the final sha (job 3131013).
+- D1b is Sol-approved.
+
+**Validation (run folder `/scratch/fb31/BQTF/runs/E30-val-20261207`):**
+- A's E30 half, job 3131081: 120/120 COMPLETED, not read.
+- A's OLD chunk 1, job 3131521: 99 tasks, running.
+- The side queue (`sidequeue.sh`, its own lock) submits the remaining OLD rows (21) and B (4 × 90) as room opens. Its reserve is the chain's next pending step.
+
+**Nothing is read until both halves are in.**
+
+**Before the real read:**
+1. Fix the read_dryrun reader findings: write D1/D1b/D3/D4, the extension tables and the recommendation to disk; name the failing criterion; add a `val_ext.csv` generator; check the extension manifest first.
+2. Run the read as a NOTS compute job (about 2 h).
+3. Check `acc_post`: it was 0.00 in the helper's tiny real run.
+
+**Production blockers:** the memory fix for n ≥ 2000, and an n ≥ 1000 joint validation that exercises the IPM path.
