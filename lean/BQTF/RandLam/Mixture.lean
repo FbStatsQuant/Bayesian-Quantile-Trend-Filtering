@@ -2,7 +2,7 @@ import BQTF.RandLam.Basic
 import BQTF.RandLam.Interfaces
 
 /-!
-# Random penalty: the posterior as a mixture (Appendix A.4)
+# Random penalty: the posterior as a mixture (Appendix A.5, `pf:sec:mix`)
 
 Owner: Opus CW.
 

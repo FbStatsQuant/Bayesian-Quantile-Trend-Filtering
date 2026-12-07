@@ -6,7 +6,7 @@ import BQTF.Asym.Rates
 
 Owner: Neon. Assembles `RandMainUnitStatement` from the four internal interfaces
 `MixtureInterface`, `DenominatorInterface`, `LocalizationInterface`, and `ShellInterface`
-(Appendix A.9, "Proof of Theorem 1").
+(Appendix A.11, `pf:sec:main`, "Proof of Theorem 1").
 -/
 
 open MeasureTheory ProbabilityTheory
