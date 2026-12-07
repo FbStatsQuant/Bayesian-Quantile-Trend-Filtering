@@ -25,3 +25,21 @@ with a constant trend, and the two theorems apply to that example. -/
 
 #print axioms NonVacuity.main_theorem_uniform
 #print axioms NonVacuity.joint_theorem_uniform
+
+/-! Theorem 1 with a random penalty (`BQTF/RandLam/Spec.lean`; the paper's current `thm:contraction`,
+with (Λ0), (Λ1) and the support condition), the posterior identity and propriety, the truncated
+Gamma prior (Proposition `pf:prop:exprior`), and Theorem 1 for that prior. -/
+
+example : RandLam.RandMainStatement := RandLam.rand_main_theorem
+example : RandLam.RandMainGammaStatement := RandLam.rand_main_gamma_theorem
+example : RandLam.TruncGammaStatement := RandLam.trunc_gamma
+example : RandLam.PosteriorFormStatement := RandLam.posterior_form
+example : RandLam.PosteriorProperStatement := RandLam.posterior_proper
+
+#print axioms RandLam.rand_main_theorem
+#print axioms RandLam.rand_main_gamma_theorem
+#print axioms RandLam.trunc_gamma
+#print axioms RandLam.posterior_form
+#print axioms RandLam.posterior_proper
+#print axioms RandLam.dirac_uniform_hyps
+#print axioms RandLam.gamma_uniform_hyps
