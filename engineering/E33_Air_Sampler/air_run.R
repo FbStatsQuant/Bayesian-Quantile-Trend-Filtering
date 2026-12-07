@@ -74,7 +74,7 @@ air_sim_data <- function(code, seed, tau, E = air_e18(code)) {                 #
             identical(unname(shas["truth"]), audit[[sprintf("q%02d_sha256", round(100 * tau))]][seed]))
   list(y = d$y, truth = truth, signal = d$s, shas = shas, E = E)
 }
-SPOD_BLOCK_MEAN_SHA <- NA_character_                                           # pinned below after the first PC preparation
+SPOD_BLOCK_MEAN_SHA <- "46964e503f01a11bc9a54a18abce6ed1e09bd708f67b96d615963c356dfec91b"   # PC prep 12-07 (R 4.6.1)
 air_spod_data <- function(code, E = air_e18(code)) {                           # e18_prepare_spod.R, run in-process into a temp file
   f <- tempfile(fileext = ".rds"); old <- setwd(code); on.exit(setwd(old), add = TRUE)
   env <- new.env(parent = globalenv()); env$commandArgs <- function(...) f; env$e18_sha <- air_sha
@@ -198,9 +198,14 @@ if (inherits(run$fit, "error")) {                                             # 
   res$error <- conditionMessage(run$fit)
 } else {
   t_post <- proc.time()[["elapsed"]]
-  S <- air_summarise(run, y, task$tau, task$data, as.integer(task$iter), as.integer(task$burn))
-  res <- c(res, list(error = NA_character_), S,
-    if (task$data == "sim") air_sim_metrics(S, d, task$tau) else list(spod = air_spod_metrics(S, d)))
+  S <- tryCatch({ S <- air_summarise(run, y, task$tau, task$data, as.integer(task$iter), as.integer(task$burn))
+    c(S, if (task$data == "sim") air_sim_metrics(S, d, task$tau) else list(spod = air_spod_metrics(S, d))) }, error = function(e) e)
+  if (inherits(S, "error")) {                                                 # never lose a long chain to a summary bug: keep the
+    f <- run$fit; th <- f$theta                                               # every-30th theta draws and the scalar traces
+    res <- c(res, list(error = paste("post-processing:", conditionMessage(S)), fallback = list(theta_t30 = th[seq.int(THIN_E18, nrow(th),
+      by = THIN_E18), , drop = FALSE], lambda = f$lambda, sigma = f$sigma, SD = f$SD, acc = f$acc, line_q = f$line_q,
+      line_lambda_tilde = f$line_lambda_tilde, line_sigma_tilde = f$line_sigma_tilde, acc_post = f$acc_post)))
+  } else res <- c(res, list(error = NA_character_), S)
   res$post_seconds <- proc.time()[["elapsed"]] - t_post
 }
 res$total_seconds <- proc.time()[["elapsed"]] - t_start; res$peak_rss_mb <- peak_rss_mb()

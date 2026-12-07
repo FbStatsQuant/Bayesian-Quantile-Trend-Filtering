@@ -14,7 +14,7 @@ G=experiments/interior_quantiles/individual_nots_20261003/source/Individual_Samp
 for f in harness_priors.R harness_run.R; do put engineering/E_T21_Harness/$f engineering/E_T21_Harness/$f; done
 for f in e18_common.R e18_prepare_spod.R table2_offsets.csv table2_data_sha256.csv results_a0_n/spod_curves.csv; do
   put engineering/E18_Air_Refit/$f engineering/E18_Air_Refit/$f; done                                         # spod_curves: published Fig. 3
-for f in air_run.R air_read.R parity_check.R spod_probe.R; do put engineering/E33_Air_Sampler/$f engineering/E33_Air_Sampler/$f; done
+for f in air_run.R air_read.R parity_check.R spod_probe.R test_air_spod_path.R; do put engineering/E33_Air_Sampler/$f engineering/E33_Air_Sampler/$f; done
 put $ARC/results.rds $ARC/results.rds
 put "applications/Air Quality/S08_2018-06-15.csv" "applications/Air Quality/S08_2018-06-15.csv"
 grep -q "E-T21 H01" "$D/method/individual/prox_admm_metric.cpp" || { echo "not the H01 kernel" >&2; exit 1; }

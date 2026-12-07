@@ -1,0 +1,6 @@
+[11:41:47] task 1 start, CPU load 100%
+[11:44:54] task 2 start, CPU load 100%
+[11:46:37] task 3 start, CPU load 100%
+[11:48:41] task 4 start, CPU load 100%
+[11:50:17] task 5 start, CPU load 100%
+[11:52:28] task 6 start, CPU load 100%
