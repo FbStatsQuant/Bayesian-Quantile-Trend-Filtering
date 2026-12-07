@@ -4,7 +4,7 @@ import BQTF.Spec
 # BQTF, random penalty: specification (statements only)
 
 Statements, as `Prop`s, for the Lean formalization of the paper's current Theorem 1
-(`thm:contraction`, `paper/sections/theory.tex`, origin/main 8b6f8ad): posterior contraction at a
+(`thm:contraction`, `paper/sections/theory.tex`, commit 8b6f8ad): posterior contraction at a
 single quantile level when the scale is fixed at `σ₀ > 0` and the penalty `λ` has a prior `G_n`
 satisfying (Λ0), (Λ1) and the support condition. Proof: Appendix A
 (`paper/sections/appendix_theory.tex`). The truncated Gamma prior is Proposition
