@@ -1,0 +1,3 @@
+"section","item","value","rule","pass"
+"b3","b3 J=3 sigma learned: max |z| over 64 stats","2.04 (L2 lambda)","max|z|<4",TRUE
+"b3","b3 counters: line round / z guard / min gap","0,0,0 / 0 / 1.92e-06","0 / 0 / >= 0",TRUE
