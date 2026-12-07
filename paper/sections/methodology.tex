@@ -81,7 +81,7 @@ We sample \eqref{eq:posterior} by a Gibbs sampler with four blocks, which we cal
         U(\theta) = \frac{1}{2}\sum_{i=1}^n w_i (\theta_i - r_i)^2 + \lambda \norm{D\theta}_1 .
         \label{eq:Utheta}
     \end{equation}
-    This conditional is not a standard distribution: $U$ is a weighted quadratic plus the $\ell_1$ penalty, convex but not differentiable wherever a difference $(D\theta)_j$ vanishes. We draw $\theta$ by P-MALA, a Metropolis--Hastings move built on the proximal map of $U$ (Section~\ref{subsec:pmala}). The move is followed by line draws: exact draws of $\theta$ along a fixed set of $n_{\mathrm{dir}}$ directions, the polynomials of degree at most $k$ and the smoothest directions orthogonal to them, made at the current $(\lambda, \sigma)$ with $z$ integrated out (Appendix~\ref{app:pmala:linedraws}).
+    This conditional is not a standard distribution: $U$ is a weighted quadratic plus the $\ell_1$ penalty, convex but not differentiable wherever a difference $(D\theta)_j$ vanishes. We draw $\theta$ by P-MALA, a Metropolis--Hastings move built on the proximal map of $U$ (Section~\ref{subsec:pmala}). The move is followed by line draws: exact draws of $\theta$ along a fixed set of $n_{\mathrm{dir}}$ directions, the polynomials of degree at most $k$ and further smooth directions computed once before sampling, made at the current $(\lambda, \sigma)$ with $z$ integrated out (Appendix~\ref{app:pmala:linedraws}).
     \item \emph{Latent variables $z$.} Given $(\theta, \sigma)$, the $z_i$ are independent with
     \begin{equation}
         z_i^{-1} \mid \theta, \sigma, \by \sim \mathrm{InvGauss}\!\left(\frac{1}{\tau(1-\tau)\,|y_i - \theta_i|},\ \frac{1}{2\tau(1-\tau)\,\sigma}\right),
