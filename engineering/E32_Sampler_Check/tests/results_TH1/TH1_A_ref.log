@@ -1,0 +1,11 @@
+TH1 | A_ref | host DESKTOP-955G53S | R version 4.6.1 (2026-06-24 ucrt) | sampler md5 a8b888f01fd3f8ac2ff89a15229d663b | kernel md5 408cf0b54d59ab3a0e13da8daf0cf465
+TH1 | A_ref | n 8 k 2 m 5 tau 0.30 | y 1.221 1.439 0.685 -0.168 -0.990 -1.760 -1.421 0.361 | P2 rate b = 0.00195312 | unfloored acceptance 0.002109 | ell = 343.417 (kappa 1.89713) | untruncated P(lambda < ell): RB 0.4995, empirical 0.5001 (independent batch)
+TH1 | A_ref | floored reference: 200000 iid draws, acceptance 0.002033 | E lambda 856.277 (se 1.1; RB 855.523) | E log lambda 6.61280 | E sigma 0.36123 (se 0.00027) | at-floor share (< 1.01 ell) 0.0069
+TH1 | A_ref | one-step ASIS (q = 4 spline, correct) on 100000 exact states: moved 1.000 | E log lambda' - E log lambda -0.0011 (z 0.59) | E U'/E U - 1 -0.0008 | min lambda'/ell 1.000015 | share below ell 0.0000 | max z 1.43 (mean_theta3) | z clamp hits 0
+TH1 | A_ref | one-step ASIS (q = 4 spline, w1) on 100000 exact states: moved 1.000 | E log lambda' - E log lambda -0.2743 (z 107.13) | E U'/E U - 1 +0.5904 | min lambda'/ell 0.003846 | share below ell 0.2263 | max z 107.13 (loglam) | z clamp hits 0
+TH1 | A_ref | one-step ASIS (q = 4 spline, w2) on 100000 exact states: moved 1.000 | E log lambda' - E log lambda +0.1735 (z 90.75) | E U'/E U - 1 -0.1112 | min lambda'/ell 1.000001 | share below ell 0.0000 | max z 90.75 (loglam) | z clamp hits 0
+TH1 | A_ref | GATE A-G0   PASS | untruncated P(lambda < ell) >= 0.2 (independent batch, RB) | value 0.4995
+TH1 | A_ref | GATE A-G1   PASS | one-step correct: max z < 4 and min lambda' >= ell | value max z 1.43, min lambda'/ell 1.00001490
+TH1 | A_ref | GATE A-G2   PASS | one-step WRONG 1 (unfloored ASIS): max z > 8 | value max z 107.13 (share below ell 0.2263)
+TH1 | A_ref | GATE A-G3   PASS | one-step WRONG 2 (q_jac = q + 1): max z > 8 | value max z 90.75
+TH1 | A_ref | ALL GATES PASS | 1156 s
