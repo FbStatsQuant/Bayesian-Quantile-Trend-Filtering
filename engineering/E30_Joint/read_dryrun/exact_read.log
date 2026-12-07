@@ -1,0 +1,12 @@
+Mon Dec  7 14:15:56 CST 2026
+wrote 100 rows to out 
+Mon Dec  7 14:16:34 CST 2026
+           design seeds   D1
+VS Mixed VS Mixed     5 TRUE
+D0 (R5): PASS | E30 joint chains 20, failing 0 | line-rounding events 0 | warm-up / burn-in share of time 0.01 / 0.33
+D2: FAIL | cells 6 (evaluable 6), max r 1.000, geometric mean r 0.991, min coverage 0.948
+D3 (stress cell VS Mixed 0.99): no degradation | paired r vs current OLD 0.950, vs archived Oct 7 seeds 1-5 0.900 | E30 5-seed mean 0.1316 (published 100-seed 0.1240, se 0.0041)
+D4 (reported): joint < individual in 2 of 6 cells (0 unevaluable) -> flag to HQ / Writing
+RECOMMENDATION: HQ decides (D0 passed; failing items listed above) 
+EXIT 0
+Mon Dec  7 14:28:03 CST 2026

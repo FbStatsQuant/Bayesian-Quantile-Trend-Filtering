@@ -1,0 +1,50 @@
+same names in same order: TRUE 
+task                       ok  real list list 0                  len 12           | synth list list 0                  len 12
+taus                       ok  real double numeric 0             len 6            | synth double numeric 0             len 6
+chain_seed                 ok  real integer integer 0            len 1            | synth integer integer 0            len 1
+ell                        ok  real double numeric 0             len 1            | synth double numeric 0             len 1
+info                       ok  real list list 0                  len 4            | synth list list 0                  len 1
+y                          ok  real double numeric 0             len 500          | synth double numeric 0             len 20
+truth                      ok  real double matrix 2              500x6            | synth double matrix 2              20x6
+seconds                    ok  real double numeric 0             len 1            | synth double numeric 0             len 1
+host                       ok  real character character 0        len 1            | synth character character 0        len 1
+error                      ok  real character character 0        len 1            | synth character character 0        len 1
+est                        ok  real double matrix 2              500x6            | synth double matrix 2              20x6
+lo                         ok  real double matrix 2              500x6            | synth double matrix 2              20x6
+hi                         ok  real double matrix 2              500x6            | synth double matrix 2              20x6
+qgrid                      ok  real double array 3               399x500x6        | synth double array 3               399x20x6
+qgrid_probs                ok  real double numeric 0             len 399          | synth double numeric 0             len 399
+mse                        ok  real double numeric 0             len 6            | synth double numeric 0             len 6
+mad                        ok  real double numeric 0             len 6            | synth double numeric 0             len 6
+coverage                   ok  real double numeric 0             len 6            | synth double numeric 0             len 6
+mciw                       ok  real double numeric 0             len 6            | synth double numeric 0             len 6
+crossing_est               DIF real list data.frame 2            5x5              | synth list list 0                  len 1
+min_gap_draws              ok  real double numeric 0             len 1            | synth double numeric 0             len 1
+share_draws_crossing       ok  real double numeric 0             len 5            | synth double numeric 0             len 5
+min_gap_sweeps             ok  real double numeric 0             len 1            | synth double numeric 0             len 1
+lambda_post                ok  real double matrix 2              210x6            | synth double matrix 2              20000x6
+U_post                     ok  real double matrix 2              210x6            | synth double matrix 2              20000x6
+proj_post                  ok  real double array 3               210x8x6          | synth double array 3               20000x8x6
+proj_digest                ok  real character character 0        len 1            | synth character character 0        len 1
+sigma_post                 ok  real double matrix 2              210x6            | synth double matrix 2              20000x6
+loglik_post                ok  real double matrix 2              210x6            | synth double matrix 2              20000x6
+theta_idx                  ok  real integer integer 0            len 41           | synth integer integer 0            len 41
+theta_trace                ok  real double array 3               42x41x6          | synth double array 3               4000x41x6
+lambda_burn                ok  real double matrix 2              25x6             | synth double matrix 2              1000x6
+acc_post                   ok  real double numeric 0             len 6            | synth double numeric 0             len 6
+outside_post               ok  real double numeric 0             len 6            | synth double numeric 0             len 6
+ipm_post                   ok  real double numeric 0             len 6            | synth double numeric 0             len 6
+asis_moved_post            ok  real double numeric 0             len 6            | synth double numeric 0             len 6
+delta_final                ok  real double numeric 0             len 6            | synth double numeric 0             len 6
+line_q                     ok  real logical logical 0            len 1            | synth logical logical 0            len 1
+line_lambda_tilde          ok  real logical logical 0            len 1            | synth logical logical 0            len 1
+n_line_round               ok  real logical logical 0            len 1            | synth logical logical 0            len 1
+n_line_single              ok  real logical logical 0            len 1            | synth logical logical 0            len 1
+n_z_guard                  ok  real logical logical 0            len 1            | synth logical logical 0            len 1
+n_z_outside_harness_clamp  ok  real logical logical 0            len 1            | synth logical logical 0            len 1
+n_sigma_guard              DIF real double numeric 0             len 6            | synth integer integer 0            len 6
+seconds_sampler            ok  real double numeric 0             len 1            | synth double numeric 0             len 1
+seconds_warm               ok  real double numeric 0             len 1            | synth double numeric 0             len 1
+seconds_burn               ok  real double numeric 0             len 1            | synth double numeric 0             len 1
+share_below_1.01ell        ok  real double numeric 0             len 6            | synth double numeric 0             len 6
+nonfinite                  ok  real logical logical 0            len 1            | synth logical logical 0            len 1
