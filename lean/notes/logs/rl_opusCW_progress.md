@@ -26,4 +26,10 @@
   `DataHyp.scale` reused. Copied private lemmas: `rl_checkLoss_mul`, `rl_postWeight_scale`,
   `rl_lossΔ_smul_le`, `rl_measurableSet_farSet`.
   `#print axioms rand_main_of_unit`: `[propext, Classical.choice, Quot.sound]`.
-- Next: `Final.lean` (all interfaces proved per LD 12-06).
+- `BQTF/RandLam/Final.lean`: compiles. `rand_main_unit_theorem : RandMainUnitStatement`
+  (Main.lean 7544902 + the four interfaces), `rand_main_theorem : RandMainStatement`
+  (`rand_main_of_unit`), `rand_main_gamma_theorem : RandMainGammaStatement`
+  (`rand_main_gamma_of rand_main_theorem trunc_gamma`, GammaPrior.lean 2d2a153). Checked in my build
+  folder against the committed Denominator/PriorWindow (bcddee5), Localization (9941dea), Shells
+  (76dbbb7), Main (7544902), GammaPrior (2d2a153). `#print axioms` (all three):
+  `[propext, Classical.choice, Quot.sound]`. Not yet imported by `BQTF.lean` (LD's file).
