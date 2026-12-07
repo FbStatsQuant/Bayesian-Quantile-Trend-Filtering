@@ -38,6 +38,9 @@ pool_band <- function(QG, probs, p) {
 bm_se <- function(v, nb = 50L) { b <- floor(length(v) / nb); if (b < 2L) return(NA_real_); sd(colMeans(matrix(v[seq_len(b * nb)], b, nb))) / sqrt(nb) }
 # D1b projection mixing gate (VALIDATION_PLAN D1b): for each of the 8 fixed projections and each chain c, z_c = |m_c - mean of the other chains'
 # means| / sqrt(se_c^2 + sum_{c' != c} se_c'^2 / (C - 1)^2), se by batch means (50 batches); the statistic is the max over chains and projections.
+PROJ_DIGEST <- c(`500` = "e462cde6890215c84dfe64359211ca12")                    # the registered projection file (content digest; see joint_run.R)
+proj_ok <- function(r, j) { P <- r$proj_post; !is.null(P) && identical(r$proj_digest, unname(PROJ_DIGEST[as.character(r$task$n)])) &&
+  length(dim(P)) == 3L && dim(P)[1] == r$task$iter - r$task$burn && dim(P)[2] == 8L && dim(P)[3] == length(r$taus) && all(is.finite(P[, , j])) }
 proj_z <- function(PJ) { if (any(vapply(PJ, function(M) is.null(M) || any(!is.finite(M)), TRUE))) return(NA_real_); C <- length(PJ)
   max(vapply(seq_len(ncol(PJ[[1]])), function(k) { m <- vapply(PJ, function(M) mean(M[, k]), 0); se <- vapply(PJ, function(M) bm_se(M[, k]), 0)
     max(vapply(seq_len(C), function(c) abs(m[c] - mean(m[-c])) / sqrt(se[c]^2 + sum(se[-c]^2) / (C - 1)^2), 0)) }, 0)) }
@@ -46,7 +49,7 @@ fitkey <- function(t) paste(t$sampler, t$arm, t$baseline, t$noise, t$levels, t$d
 METRICS <- c("mse", "mad", "coverage", "mciw", "proj_zmax", "rhat_max", "essb_U", "essb_lambda", "essb_loglik", "esst_theta_min", "essb_theta_med",
              "essb_theta_per_s", "lambda_med", "acc_post", "outside_post", "cross_est_next", "seconds_total")
 finite_all <- function(r) all(is.finite(r$est)) && all(is.finite(r$qgrid)) && all(is.finite(r$qgrid_probs)) && all(is.finite(r$truth)) &&
-  all(is.finite(r$lambda_post)) && all(is.finite(r$sigma_post)) && all(is.finite(r$U_post)) && all(is.finite(r$loglik_post)) && all(is.finite(r$theta_trace)) && (is.null(r$proj_post) || all(is.finite(r$proj_post))) &&
+  all(is.finite(r$lambda_post)) && all(is.finite(r$sigma_post)) && all(is.finite(r$U_post)) && all(is.finite(r$loglik_post)) && all(is.finite(r$theta_trace)) &&
   (length(r$taus) < 2L || (is.finite(r$min_gap_draws) &&                         # every sampler: gap over the stored draws
                            (r$task$sampler != "e30" || is.finite(r$min_gap_sweeps))))  # per-sweep gap: E30 only (OLD does not record it)
 read_run <- function(out, mans) {
@@ -85,7 +88,7 @@ read_run <- function(out, mans) {
       thr <- vapply(seq_along(rr[[1]]$theta_idx), function(i) { M <- tm(function(r) r$theta_trace[, i, j]); c(rhat(M), ess_bulk(M), ess_tail(M)) }, numeric(3))
       fits[[length(fits) + 1L]] <- cbind(base, data.frame(level = j, tau = taus[j], mse = mean((est[, j] - truth[, j])^2), mad = mean(abs(est[, j] - truth[, j])),
         coverage = mean(truth[, j] >= lo & truth[, j] <= hi), mciw = mean(hi - lo),
-        proj_zmax = proj_z(lapply(rr, function(r) if (is.null(r$proj_post)) NULL else r$proj_post[, , j])),
+        proj_zmax = proj_z(lapply(rr, function(r) if (!proj_ok(r, j)) NULL else r$proj_post[, , j])),   # NA (fails D1) if missing, unregistered or misshapen
         rhat_max = max(rhat(log(L)), rhat(U), rhat(LL), rhat(S), thr[1, ]),               # NA if any is undefined (no na.rm)
         essb_U = ess_bulk(U), essb_lambda = ess_bulk(L), essb_loglik = ess_bulk(LL), esst_theta_min = min(thr[3, ]), essb_theta_med = median(thr[2, ]),
         essb_theta_per_s = median(thr[2, ]) / secs, lambda_med = median(L),

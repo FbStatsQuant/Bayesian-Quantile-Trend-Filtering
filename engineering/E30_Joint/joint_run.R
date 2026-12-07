@@ -42,11 +42,15 @@ stopifnot(identical(jd$y, y), isTRUE(all.equal(unname(jd$truth), unname(truth), 
 n <- length(y); order <- 2L; ell <- ell_n(n, order)
 # Projection mixing gate (HQ R2 ruling 12-07; VALIDATION_PLAN D1b): 8 FIXED unit vectors outside every possible line span, read from a file
 # computed once (never re-decomposed here: H-2, eigenvectors are BLAS-dependent). Only n = 500 has a file; other n stop until one is made.
-PROJ_MD5 <- c(`500` = "401c6961fbf72d5224ff944ae39e18da")
+# Provenance is checked by a CONTENT digest (md5 of the values written as %.17g, one per line, LF), which does not depend on the file's line
+# endings (Git stores LF, a Windows checkout may hold CRLF; Sol review 8).
+PROJ_DIGEST <- c(`500` = "e462cde6890215c84dfe64359211ca12")
+proj_digest <- function(P) { tf <- tempfile(); con <- file(tf, "wb"); writeLines(sprintf("%.17g", as.numeric(P)), con, sep = "
+"); close(con); unname(tools::md5sum(tf)) }
 pf <- file.path(here, "projections", sprintf("proj_n%d.csv", n))
-if (!file.exists(pf) || is.na(PROJ_MD5[as.character(n)]) || unname(tools::md5sum(pf)) != PROJ_MD5[[as.character(n)]])
-  stop("projection file for n = ", n, " missing or not the registered one (", pf, ")")
-PROJ <- as.matrix(read.csv(pf)); stopifnot(nrow(PROJ) == n, ncol(PROJ) == 8L)
+if (!file.exists(pf) || is.na(PROJ_DIGEST[as.character(n)])) stop("no registered projection file for n = ", n, " (", pf, ")")
+PROJ <- as.matrix(read.csv(pf))
+if (!identical(dim(PROJ), c(n, 8L)) || proj_digest(PROJ) != PROJ_DIGEST[[as.character(n)]]) stop("projection file for n = ", n, " is not the registered one (", pf, ")")
 chain_seed <- 50001L + 1000L * task$data_seed + 7L * (match(task$baseline, c("VS", "S")) * 10L + match(task$noise, c("Normal", "Beta", "Mixed"))) +
   100000L * task$chain                                                         # same for every arm (paired)
 RNGkind("Mersenne-Twister", "Inversion", "Rejection"); set.seed(chain_seed)
@@ -88,7 +92,7 @@ if (inherits(fit, "error")) { res$error <- conditionMessage(fit)
     mse = colMeans((est - truth)^2), mad = colMeans(abs(est - truth)), coverage = colMeans(truth >= lo & truth <= hi), mciw = colMeans(hi - lo),
     crossing_est = crossing_metrics_e30(est), min_gap_draws = dgap, share_draws_crossing = cross_draws,
     min_gap_sweeps = if (J > 1L && !is.null(fit$min_gap)) min(fit$min_gap[seq.int(201L, iter)]) else NA_real_,
-    lambda_post = fit$lambda[post, , drop = FALSE], U_post = fit$SD[post, , drop = FALSE], proj_post = vapply(seq_len(J), function(j) th[, , j] %*% PROJ, matrix(0, keep, 8L)), sigma_post = fit$sigma[post, , drop = FALSE], loglik_post = ll,
+    lambda_post = fit$lambda[post, , drop = FALSE], U_post = fit$SD[post, , drop = FALSE], proj_post = vapply(seq_len(J), function(j) th[, , j] %*% PROJ, matrix(0, keep, 8L)), proj_digest = proj_digest(PROJ), sigma_post = fit$sigma[post, , drop = FALSE], loglik_post = ll,
     theta_idx = tix, theta_trace = th[ks, tix, , drop = FALSE], lambda_burn = fit$lambda[seq(1L, burn, by = 10L), , drop = FALSE],
     acc_post = fit$acc_post, outside_post = fit$outside_post, ipm_post = fit$ipm_post, asis_moved_post = fit$asis_moved_post, delta_final = fit$delta_final,
     line_q = fit$line_q %||% NA, line_lambda_tilde = fit$line_lambda_tilde %||% NA, n_line_round = fit$n_line_round %||% NA, n_line_single = fit$n_line_single %||% NA,
