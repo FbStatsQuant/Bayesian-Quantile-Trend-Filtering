@@ -253,3 +253,25 @@ For every τ = 0.01 chain (`tau01_mixing.csv`): the frozen n_dir and λ̃ (and �
 - **The NOTS eigendecomposition time is unmeasured.** It is covered by the 10 h wall time and the wave rule.
 - **H's line basis keeps the full n × n eigenvector matrix** (0.6 GB at n = 8,640) for the life of the process. That is included in the 12G.
 
+
+## Amendment 1 (HQ ruling 12-07, before any output was opened): the SPod read without wave 2 (dry-run finding F4)
+
+1. **Wave 2 is not declined silently.** If the measured wave-1 cost breaks the ≤ 30 core-h rule, the ED takes the numbers to HQ. HQ expects to approve the extra cost so that SPod gets R̂; the SPod prior question must not rest on one chain per arm.
+2. **If wave 2 is nevertheless not run:**
+   - the SPod read is B1–B6 against the published curve and against GN;
+   - A4 (sanity) is reported over the chains present, with n_ok / n_planned;
+   - A1–A3 (between-chain R̂ and ESS) are marked **"not evaluable (wave 2 not run)"**;
+   - **no convergence claim** is made for SPod.
+
+   The SPod outcome is then labelled **PROVISIONAL**. It cannot decide the SPod prior on its own, and it goes to Felipe with that label.
+
+**Reader fixes F1–F3** (`air_read.R`, the same commit as this amendment). None changes a gate threshold:
+- **F1:** the T34 comparison uses only seeds with a complete pair. Fewer than 4 complete seeds gives "not computable", with the incomplete seeds listed.
+- **F2:** the final print no longer fails when the cells have no between-chain columns (chain 0 only).
+- **F3:** the `_GN` comparisons gate P2 only when GN converged, as §3(b) says. Before the fix, an unconverged GN could fail P2.
+
+The dry run (`read_dryrun/`) was re-run on all three synthetic scenarios after the fix:
+- every read exits 0;
+- `main`: P2 `B_all` = FALSE (planted failure caught);
+- `alt`: P2 `B_all` = TRUE with GN unconverged (F3 fixed);
+- `wave1` (chain 0 only): the SPod read completes, and T34 drops the incomplete seed and decides on 4 complete seeds.

@@ -136,7 +136,8 @@ if (nrow(spod) && length(curves)) {
         big_episodes = sum(peak_epi >= EPI_BIG), big_detected = sum(det[peak_epi >= EPI_BIG]),
         B5_plumes = length(epi) > 0 && mean(det) >= EPI_SHARE && all(det[peak_epi >= EPI_BIG]), peak = C$peak, B6_peak = C$peak > PEAK_MIN,
         GN_converged = gn_conv, y_iqr = iqr)
-      bb <- unlist(b[grep("^B[0-9]", names(b))]); b$B_all <- all(bb, na.rm = TRUE) &&
+      # F3 (12-07): the _GN comparisons gate P2 only if GN converged (PILOT_PLAN 3(b)); they are excluded from bb and enter via the term below
+      bb <- unlist(b[grepl("^B[0-9]", names(b)) & !grepl("_GN$", names(b))]); b$B_all <- all(bb, na.rm = TRUE) &&
         (is.na(gn_conv) || !gn_conv || all(unlist(b[c("B2_t95_vs_GN", "B3_jaccard_GN", "B4_distance_GN")])))
       rows[[length(rows) + 1L]] <- as.data.frame(b)
     }
@@ -168,16 +169,19 @@ if (nrow(sc) && any(sc$prior == "P2_c2.2")) {
   A <- A[match(s, A$seed), ]; B <- B[match(s, B$seed), ]
   th_ratio <- (A$theta_ess_full_med / A$cpu_h) / (B$theta_ess_full_med / B$cpu_h); lam_ratio <- A$log_lambda_ess / B$log_lambda_ess
   g <- function(v) exp(mean(log(v)))
-  gain <- length(s) > 0 && g(th_ratio) >= C_GAIN && sum(th_ratio > 1) >= min(C_SEEDS_MIN, length(s)) && g(lam_ratio) >= C_LAM_MIN
+  # F1 (12-07): only seeds with a complete pair (both arms finite) enter; fewer than C_SEEDS_MIN complete seeds -> "not computable"
+  cmp <- is.finite(th_ratio) & is.finite(lam_ratio); s_inc <- s[!cmp]
+  gain <- if (sum(cmp) < C_SEEDS_MIN) NA else (g(th_ratio[cmp]) >= C_GAIN && sum(th_ratio[cmp] > 1) >= C_SEEDS_MIN && g(lam_ratio[cmp]) >= C_LAM_MIN)
   t34 <- data.frame(seed = s, theta_ess_per_core_h_c22 = A$theta_ess_full_med / A$cpu_h, theta_ess_per_core_h_c11 = B$theta_ess_full_med / B$cpu_h,
     theta_ratio = th_ratio, log_lambda_ess_c22 = A$log_lambda_ess, log_lambda_ess_c11 = B$log_lambda_ess, lambda_ratio = lam_ratio,
     lambda_ess_per_core_h_ratio = (A$log_lambda_ess / A$cpu_h) / (B$log_lambda_ess / B$cpu_h), n_dir_c22 = A$n_dir, n_dir_c11 = B$n_dir,
     mse_c22 = A$mse, mse_c11 = B$mse, converged_c22 = A$A_all, converged_c11 = B$A_all)
-  t34$geo_theta_ratio <- g(th_ratio); t34$geo_lambda_ratio <- g(lam_ratio)
-  t34$verdict <- if (gain) "c = 2.2 CLEARLY GAINS at tau = 0.01" else "no clear gain: keep c = 1.1"
+  t34$complete <- cmp; t34$geo_theta_ratio <- if (any(cmp)) g(th_ratio[cmp]) else NA; t34$geo_lambda_ratio <- if (any(cmp)) g(lam_ratio[cmp]) else NA
+  t34$verdict <- if (is.na(gain)) sprintf("not computable: %d complete seeds (< %d); incomplete seeds %s", sum(cmp), C_SEEDS_MIN, paste(s_inc, collapse = " "))
+    else if (gain) "c = 2.2 CLEARLY GAINS at tau = 0.01" else "no clear gain: keep c = 1.1"
   write.csv(t34, file.path(rep_dir, "t34_line_c.csv"), row.names = FALSE)
   cat(sprintf("T34 tau 0.01: theta ESS/core-h ratio (c2.2/c1.1) geo %.2f, >1 in %d/%d seeds; log-lambda ESS ratio geo %.2f -> %s\n",
-    g(th_ratio), sum(th_ratio > 1), length(s), g(lam_ratio), t34$verdict[1]))
+    t34$geo_theta_ratio[1], sum(th_ratio[cmp] > 1), sum(cmp), t34$geo_lambda_ratio[1], t34$verdict[1]))
 }
 # ---- (c) tau = 0.01 mixing report (reported, no gate) ----
 t01 <- chains[!is.na(chains$tau) & abs(chains$tau - .01) < 1e-9, c("task", "data", "prior", "chain", "n_dir", "lambda_tilde",
@@ -189,6 +193,8 @@ if (nrow(t01)) {
   t01$ess_ratio_vs_published <- t01$ess_theta_t30_med / t01$published_theta_ess_med
   write.csv(t01, file.path(rep_dir, "tau01_mixing.csv"), row.names = FALSE)
 }
+for (k in c("theta_rhat_med", "theta_rhat_p90", "theta_ess_med", "theta_ess_p05", "log_lambda_rhat", "log_lambda_ess"))   # F2 (12-07): chain-0-only
+  if (!k %in% names(cells)) cells[[k]] <- NA_real_                       #   cells have no between-chain columns; print NA instead of failing
 for (i in seq_len(nrow(cells))) with(cells[i, ], cat(sprintf("%-22s ok %d/%d | theta R-hat med %.3f p90 %.3f | ESS med %.0f p05 %.0f | log-lam R-hat %.3f ESS %.0f | A %s\n",
   cell, n_ok, n_planned, num(theta_rhat_med), num(theta_rhat_p90), num(theta_ess_med), num(theta_ess_p05), num(log_lambda_rhat),
   num(log_lambda_ess), A_all)))

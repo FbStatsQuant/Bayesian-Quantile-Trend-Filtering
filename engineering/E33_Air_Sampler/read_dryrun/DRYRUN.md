@@ -146,3 +146,17 @@ The minimal F1 patch then prints "no clear gain" with geo NA, which is misleadin
 - `make_synthetic.R`: the generator.
 - `reports/{main,alt,wave1}/`: `report_sim/`, `report_spod/`, the reader stdout (`read_*.out`) and the exit codes.
 - `../PILOT_RESULT_SKELETON.md`: the result shell (no numbers).
+
+## Re-run after the fixes (ED, 12-07 14:35)
+
+F1–F3 were applied to `air_read.R`, with PILOT_PLAN Amendment 1, and all three scenarios were re-run on the PC.
+
+**All six reads exit 0, and every registered CSV is written in each scenario.**
+
+| Scenario | SPod P2 `B_all` | GN converged | T34 verdict |
+|---|---|---|---|
+| main | FALSE (planted B failure caught) | TRUE | CLEARLY GAINS (5/5) |
+| alt | TRUE (F3 fixed; was FALSE) | FALSE | no clear gain (3/5) |
+| wave1 | TRUE | FALSE | decided on 4 complete seeds (CLEARLY GAINS 4/4) |
+
+F4 is answered by PILOT_PLAN Amendment 1. F5–F8 (minor) are logged, not changed.
