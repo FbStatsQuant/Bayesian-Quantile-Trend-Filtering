@@ -8,15 +8,15 @@ $run = Join-Path $here "run"; $logs = Join-Path $here "logs"; New-Item -ItemType
 $rscript = "C:\Users\felip\AppData\Local\Programs\R\R-4.6.1\bin\Rscript.exe"
 $man = (Resolve-Path $Manifest).Path; $cut = [datetime]::ParseExact($Cutoff, "HH:mm", $null)
 foreach ($i in $Rows.Split(",")) {
-  if (Test-Path (Join-Path $here "STOP")) { Add-Content (Join-Path $here "lane_events.txt") "$(Get-Date -Format s) STOP file: lane ends before row $i"; break }
-  if ((Get-Date) -gt $cut) { Add-Content (Join-Path $here "lane_events.txt") "$(Get-Date -Format s) cutoff $Cutoff passed: lane ends before row $i"; break }
+  if (Test-Path (Join-Path $here "STOP")) { Add-Content (Join-Path $here "lane_log.txt") "$(Get-Date -Format s) STOP file: lane ends before row $i"; break }
+  if ((Get-Date) -gt $cut) { Add-Content (Join-Path $here "lane_log.txt") "$(Get-Date -Format s) cutoff $Cutoff passed: lane ends before row $i"; break }
   $tag = "{0}_{1}" -f [IO.Path]::GetFileNameWithoutExtension($Manifest), $i
   $p = Start-Process -FilePath $rscript -WorkingDirectory $run -WindowStyle Hidden -PassThru `
        -ArgumentList @("--vanilla", "joint_run.R", "code", $man, $Out, $i) `
        -RedirectStandardOutput (Join-Path $logs "$tag.out") -RedirectStandardError (Join-Path $logs "$tag.err")
   "{0} {1} {2}" -f $p.Id, $tag, (Get-Date -Format "yyyy-MM-dd HH:mm:ss") | Add-Content (Join-Path $here "pids.txt")
   $done = $p.WaitForExit(30 * 60 * 1000)
-  if (-not $done) { taskkill /T /F /PID $p.Id | Out-Null; Add-Content (Join-Path $here "lane_events.txt") "$(Get-Date -Format s) row $i ($tag) passed 30 min: killed" }
-  else { Add-Content (Join-Path $here "lane_events.txt") "$(Get-Date -Format s) row $i ($tag) finished" }
+  if (-not $done) { taskkill /T /F /PID $p.Id | Out-Null; Add-Content (Join-Path $here "lane_log.txt") "$(Get-Date -Format s) row $i ($tag) passed 30 min: killed" }
+  else { Add-Content (Join-Path $here "lane_log.txt") "$(Get-Date -Format s) row $i ($tag) finished" }
 }
-Add-Content (Join-Path $here "lane_events.txt") "$(Get-Date -Format s) lane [$Rows] done"
+Add-Content (Join-Path $here "lane_log.txt") "$(Get-Date -Format s) lane [$Rows] done"
