@@ -112,7 +112,8 @@
 # ---- E32 KERNEL ADDITIONS (12-07, ED order after engineering/E32_Sampler_Check/REVIEW_KERNELS.md R1; written BEFORE tk1 / tk2 run) --------
 # Crash fix (p1time0/p1time2 crashed before any gate: the paired-statistic matrix had one column too many). No gate or design change.
 # Crash fix (tk1 first run, after 11 cells, before any gate: solve() of the competitor's 3x3 barrier Newton system was singular at large lambda;
-#   it now falls back to a tiny-ridge qr.solve inside the COMPETITOR only). No gate or design change.
+#   the competitor's barrier now stops at its last feasible iterate when its Newton system is non-finite or singular; any feasible competitor
+#   keeps G a valid bound). No gate or design change.
 # The fix under test: prox_box_sqrt.cpp's T_B uses its own interior-point routine (box_ipm_e30) whose Newton systems are factorised plainly
 #   first and with the ridge only on failure (band_chol_retry_e30). WRONG control = the pre-fix kernel, commit 5b82a87 (prox_box_sqrt.cpp
 #   sha256 10f043ec...), staged beside the new one as method/joint/prox_box_sqrt_pre_e32.cpp and compiled into its own environment.
@@ -651,12 +652,15 @@ if (sec == "tk1") {
     N <- qr.Q(qr(outer(seq_len(n) / n, 0:2, "^"))); fi <- is.finite(up)
     H <- crossprod(N, (a + d / gamma) * N); g0 <- crossprod(N, a * (x - r))
     s0 <- max(0, max((x - up)[fi])) + 0.1; beta <- as.numeric(crossprod(N, rep(-s0, n)))   # a constant shift down: feasible
-    for (mu in 10^seq(2, -12, by = -1)) for (it in 1:60) {
+    done <- FALSE
+    for (mu in 10^seq(2, -12, by = -1)) { if (done) break; for (it in 1:60) {
       sl <- (up - x - N %*% beta)[fi]; G <- H %*% beta + g0 + mu * crossprod(N[fi, , drop = FALSE], 1 / sl)
-      Hb <- H + mu * crossprod(N[fi, , drop = FALSE] / as.numeric(sl), N[fi, , drop = FALSE] / as.numeric(sl)); st <- -tryCatch(solve(Hb, G), error = function(e) qr.solve(Hb + diag(1e-12 * max(abs(diag(Hb))), 3L), G))   # competitor numerics only
+      Hb <- H + mu * crossprod(N[fi, , drop = FALSE] / as.numeric(sl), N[fi, , drop = FALSE] / as.numeric(sl))
+      st <- if (all(is.finite(Hb)) && all(is.finite(G))) tryCatch(-solve(Hb, G), error = function(e) NULL) else NULL   # competitor numerics only:
+      if (is.null(st) || any(!is.finite(st))) { done <- TRUE; break }                                                  # stop at the last feasible beta
       tt <- 1; obj <- function(b) { s2 <- (up - x - N %*% b)[fi]; if (any(s2 <= 0)) Inf else 0.5 * sum(b * (H %*% b)) + sum(g0 * b) - mu * sum(log(s2)) }
       o0 <- obj(beta); while (obj(beta + tt * st) > o0 + 1e-4 * tt * sum(G * st) && tt > 1e-12) tt <- tt / 2
-      beta <- beta + tt * as.numeric(st); if (sqrt(sum(st^2)) * tt < 1e-14) break }
+      beta <- beta + tt * as.numeric(st); if (sqrt(sum(st^2)) * tt < 1e-14) break } }
     as.numeric(x + N %*% beta) }
   fobj <- function(b, x, a, r, d, gamma, lam, cc, Dm) sum(a / 2 * (b - r)^2) + sum(d / (2 * gamma) * (b - x)^2) + lam * sum(abs(Dm %*% b)) + cc / (2 * gamma) * sum((Dm %*% (b - x))^2)
   cells <- rbind(expand.grid(n = c(200L, 1000L), lam = c(1e4, 1e5, 1e6, 3e6, 2e7, 1e8), del = c(0.1, 0.01)), expand.grid(n = 500L, lam = c(5.6e5, 3e6), del = c(0.1, 0.01)))
