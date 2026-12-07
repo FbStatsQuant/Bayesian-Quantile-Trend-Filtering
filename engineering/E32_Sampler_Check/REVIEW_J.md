@@ -37,7 +37,7 @@ J today differs from J-pub in the start, the warm-up solver, the λ hold, the σ
 |---|---|---|---|---|
 | R1 | ROBUSTNESS (high) | `method/joint/Joint_Sampler_PMALA_Augmented.R:356, 465–468`; `method/joint/prox_box_metric.cpp:420` | Step size is set by box exits, not by the Metropolis–Hastings test. Published joint chains have θ ESS of 2–24 per 20,000 draws. | J, J-pub; the joint tables |
 | C1 | CORRECTNESS (known, negligible size) | `applications/Growth/Growth_Joint_PMALA_k2.R:179–189`; frozen copy `…/Extreme_Joint_Sampler/source/Joint/Joint_Sampler_PMALA_Augmented.R:198–208` | Old inverse-Gaussian formula returns x ≤ 0 for tiny residuals, so z lands on the 10⁴ clamp. | J-pub, G |
-| R2 | ROBUSTNESS | `method/joint/prox_box_metric.cpp:417`; `method/individual/prox_admm_metric.cpp:194, 250, 265` | The metric factorisation has no ridge retry (run stops), and its noise factor is not the matrix the Hastings norms use. | J, J-pub, I0, G |
+| R2 | CORRECTNESS (finite precision; frozen, report only) for the mismatch, ROBUSTNESS for the stop. Re-classified 12-07, see Addendum 1 | `method/joint/prox_box_metric.cpp:417`; `method/individual/prox_admm_metric.cpp:194, 250, 265` | The metric factorisation has no ridge retry (run stops), and its noise factor is not the matrix the Hastings norms use. | J, J-pub, I0, G |
 | R3 | ROBUSTNESS | `Joint_Sampler…R:194`; `Individual_Sampler…R:195` | Metric cap 10⁸: valid, but above λ ≈ 8,165 the step size must shrink like (8,165/λ)². | J, I0 (air, S signal) |
 | R4 | ROBUSTNESS (environment) | `Joint_Sampler…R:72–99`; `Individual_Sampler…R:55–70` | The Windows fallback build does not bind `prox_admm_metric_conv`, so the warm-up errors at sweep 1. | J, I0 on a PC without Rtools |
 | N1 | NIT | `applications/Growth/Growth_Joint_checks.R:114–147` | Checks G3/G4 compare G with J at HEAD and can no longer be bitwise equal. | G |
@@ -203,3 +203,38 @@ T-J1 and T-J2 fill the one real gap in the existing suite: tests T2, T3 and T3b 
 **Check B (C1).** For each |e| ∈ {10⁻⁴, …, 10⁻¹⁰}: 2·10⁶ draws of y = ν², the old and the stable root with the same y and the same uniform, then the clamp. Results in the C1 table. The stable form gave P(z on the clamp) = 0 in every row.
 
 **Check C (R1).** A summary of `joint6_oct7_summary.csv` and `joint6_oct7_per_task_metrics.csv`; results quoted in R1.
+
+## Addendum 1 (2026-12-07): HQ's question on R2
+
+**Question (ED, for HQ).** Does J's Hastings ratio use the exact density of the noise actually drawn?
+
+**Answer: no. The ED's reading is correct, and I re-classify the mismatch part of R2 as CORRECTNESS (finite precision; frozen, report only).** The stop on a failed factorisation stays ROBUSTNESS.
+
+**The code.**
+- Noise: `band_chol(Mc, "metric P")` then `band_solve_Lt(Mc, z)` (`method/joint/prox_box_metric.cpp:417`), so the draw is θ* = T_B(θ) + √δ·L̃⁻ᵀξ with the *computed* factor L̃. Its law is N(T_B(θ), δ(L̃L̃ᵀ)⁻¹).
+- Norms: `pnorm2` (`:421–425`) returns Σ dᵢvᵢ² + c‖Dv‖², the quadratic form of the *assembled* P. `q_fwd` (`:428`) and `q_rev` (`:434`) both use it.
+- So the ratio is the one for N(T, δP⁻¹), and the draw is from N(T, δ(L̃L̃ᵀ)⁻¹). The determinants still cancel, because the same L̃ serves both directions.
+- One correction to the line numbers: in `method/individual/prox_admm_metric.cpp` the same pattern is in `pmala_move` at `:194` (factor) and `:200–204` (norms). Lines `:240–250` are `prox_admm_metric_conv` and `minv_sqrt_noise`; the latter is used only on the `mh = FALSE` path. I0 and G share the defect through these kernels.
+
+**The error in one move.** With E = P − L̃L̃ᵀ and G = L̃⁻¹PL̃⁻ᵀ,
+
+log α(code) − log α(exact for the draw) = ½ ξᵀ(G − I)ξ − (θ − T_B(θ*))ᵀ E (θ − T_B(θ*)) / (2δ).
+
+The first term has mean ½ tr(G − I). The second is of the same order, because θ − T_B(θ*) is of the size of the noise. G − I is concentrated in a few directions (the null space of D, where P equals diag(a) alone), so the trace norm is the right measure, not n times the spectral norm.
+
+**Size (Appendix A, check A: n = 500, k = 2).**
+
+| State | ‖G − I‖₂ | Σ\|eig(G − I)\| | Error in log α per move, order |
+|---|---|---|---|
+| Normal, c below the cap (λ = 500 to 2,000) | 1.4·10⁻¹¹ to 2.0·10⁻¹⁰ | 2·10⁻¹⁰ to 1.7·10⁻⁹ | 10⁻¹⁰ to 10⁻⁹ |
+| Normal, c at the cap 10⁸ | 1.3·10⁻⁹ to 1.9·10⁻⁹ | 1.0·10⁻⁸ to 1.1·10⁻⁸ | 10⁻⁸ |
+| σ spike × 100, cap | 3.0·10⁻⁶ | 1.2·10⁻⁵ | 10⁻⁵ |
+| σ spike × 10⁴ | 4.4·10⁻³ to 2.0·10⁻² | 6.0·10⁻³ to 3.6·10⁻² | 0.3% to 2% |
+
+- **Normal states:** the ratio is wrong by about 10⁻⁸ or less per move. Even multiplied by an autocorrelation time of 10⁴ sweeps, the effect on the invariant law is far below the Monte Carlo error of any published number.
+- **σ spikes:** up to a few per cent per move, for about 5 sweeps per event, with about 0.01 events per published joint run under the old z draw (C1). Beyond a/c ≈ 10⁻¹⁴ the factorisation fails and the run stops instead.
+- **Verdict on published numbers:** unchanged. No table entry can move from this.
+
+**Limits of this estimate.** Check A re-implements the kernel's banded recurrence in R; it did not call the compiled kernel, and a compiler that contracts to FMA can change the rounding. I measured the forward term's matrix and bounded the reverse term by the same order; I did not measure the reverse term. Proposed test T-J3 measures q_fwd/δ − ξᵀξ on the compiled kernel and would replace these figures with direct ones.
+
+**Why the current samplers are not affected.** The harness sampler and E30 use one square-root factor for the noise and for both norms (`appendix_pmala.tex:130`, safeguard (ii)), so their ratio is exact for the draw whatever the factor's accuracy. For Writing: the paper's description of the earlier versions (`appendix_pmala.tex:171`) says M "is factorized by a banded Cholesky factorization" but not that the norms use the assembled M, so the exactness claim for those versions holds only up to the factor error above.
