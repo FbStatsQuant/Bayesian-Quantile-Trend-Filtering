@@ -1,0 +1,30 @@
+Warning: package 'invgamma' was built under R version 4.6.2
+Warning: package 'MCMCpack' was built under R version 4.6.2
+Warning: package 'coda' was built under R version 4.6.2
+=== (i) band checks ===
+PASS D sparse == pinned dense D: TForder 0, X = index | max rel diff 0.00e+00
+PASS D sparse == pinned dense D: TForder 1, X = index | max rel diff 0.00e+00
+PASS D sparse == pinned dense D: TForder 2, X = index | max rel diff 0.00e+00
+PASS D sparse == pinned dense D: TForder 0, X = unit | max rel diff 0.00e+00
+PASS D sparse == pinned dense D: TForder 1, X = unit | max rel diff 0.00e+00
+PASS D sparse == pinned dense D: TForder 2, X = unit | max rel diff 0.00e+00
+PASS D sparse == pinned dense D: TForder 0, X = irregular | max rel diff 0.00e+00
+PASS D sparse == pinned dense D: TForder 1, X = irregular | max rel diff 0.00e+00
+PASS D sparse == pinned dense D: TForder 2, X = irregular | max rel diff 0.00e+00
+PASS Q banded == dense Q (X = index) | max rel diff 2.46e-16
+PASS Q has half-bandwidth 3 (X = index)
+PASS Q symmetric (X = index)
+PASS Q banded == dense Q (X = unit) | max rel diff 1.26e-16
+PASS Q has half-bandwidth 3 (X = unit)
+PASS Q symmetric (X = unit)
+PASS Q banded == dense Q (X = irregular) | max rel diff 3.26e-16
+PASS Q has half-bandwidth 3 (X = irregular)
+PASS Q symmetric (X = irregular)
+PASS banded solve == dense solve, n = 50, benign state | rel diff 2.29e-14
+PASS L/Lt solve guard passes, n = 50, benign state
+PASS banded solve == dense solve, n = 50, wide-range state | backward error banded 1.2e-16 dense 7.1e-17, rel diff 2.4e-12
+PASS L/Lt solve guard passes, n = 50, wide state
+PASS banded solve == dense solve, n = 500, benign state | rel diff 5.46e-14
+PASS L/Lt solve guard passes, n = 500, benign state
+PASS banded solve == dense solve, n = 500, wide-range state | backward error banded 3.5e-17 dense 2.0e-17, rel diff 1.4e-12
+PASS L/Lt solve guard passes, n = 500, wide state

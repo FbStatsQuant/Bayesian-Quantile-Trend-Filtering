@@ -1,0 +1,101 @@
+[2026-12-07T13:36:17-0600] host=DESKTOP-955G53S R=R version 4.6.1 (2026-06-24 ucrt) test=test_rp
+sha256 sampler \0f6cc26dc9fca3c14212add11f549c648b6ef587b1543921261fe9cedb58def8 *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\hsnap\\code/method/individual/Individual_Sampler_PMALA_Augmented_h.R 
+sha256 kernel  \ce4cf22ca7a48e1dab5fb65aa52777687dcb57198f36449708f846f24c159ad1 *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\hsnap\\code/method/individual/prox_admm_metric.cpp 
+sha256 boxkern \e42e541e0da871e7d505d26bcb4a964cd941e6920d6599e7f7e0b13cc0424e0a *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\hsnap\\code/method/joint/prox_box_metric.cpp 
+load + compile: 32.1 s
+== test 15 (E-T21 SF-RP): ramp-Pareto soft floor -- rtgamma_upper; lambda | U mixture vs quadrature; (theta, lambda) Gibbs + ASIS vs IS; sampler (rp, sigma fixed) vs IS ==
+   (a) no truncation          correct              | log F(u)      -0.0 | bad 0 | above u 0 | mean 1.99902 vs 2 | KS p = 0.726
+   (a) no truncation          WRONG untruncated    | log F(u)      -0.0 | bad 0 | above u 0 | mean 1.99725 vs 2 | KS p = 0.2
+   (a) no truncation          WRONG naive inverse  | log F(u)      -0.0 | bad 0 | above u 0 | mean 1.99902 vs 2 | KS p = 0.726
+   (a) u in bulk              correct              | log F(u)      -0.3 | bad 0 | above u 0 | mean 1.52289 vs 1.52252 | KS p = 0.726
+   (a) u in bulk              WRONG untruncated    | log F(u)      -0.3 | bad 0 | above u 52726 | mean 1.99725 vs 1.52252 | KS p = 0
+   (a) u in bulk              WRONG naive inverse  | log F(u)      -0.3 | bad 0 | above u 0 | mean 1.52289 vs 1.52252 | KS p = 0.726
+   (a) below mode (inv CDF)   correct              | log F(u)      -1.5 | bad 0 | above u 0 | mean 0.86684 vs 0.866503 | KS p = 0.726
+   (a) below mode (inv CDF)   WRONG untruncated    | log F(u)      -1.5 | bad 0 | above u 155575 | mean 1.99725 vs 0.866503 | KS p = 0
+   (a) below mode (inv CDF)   WRONG naive inverse  | log F(u)      -1.5 | bad 0 | above u 0 | mean 0.86684 vs 0.866503 | KS p = 0.726
+   (a) below mode (envelope)  correct              | log F(u)      -3.4 | bad 0 | above u 0 | mean 0.459258 vs 0.458752 | KS p = 0.236
+   (a) below mode (envelope)  WRONG untruncated    | log F(u)      -3.4 | bad 0 | above u 193214 | mean 1.99725 vs 0.458752 | KS p = 0
+   (a) below mode (envelope)  WRONG naive inverse  | log F(u)      -3.4 | bad 0 | above u 0 | mean 0.458938 vs 0.458752 | KS p = 0.726
+   (a) shape < 1              correct              | log F(u)      -0.7 | bad 0 | above u 0 | mean 0.0315649 vs 0.0315903 | KS p = 0.726
+   (a) shape < 1              WRONG untruncated    | log F(u)      -0.7 | bad 0 | above u 105436 | mean 0.250337 vs 0.0315903 | KS p = 0
+   (a) shape < 1              WRONG naive inverse  | log F(u)      -0.7 | bad 0 | above u 0 | mean 0.0315649 vs 0.0315903 | KS p = 0.726
+   (a) far tail               correct              | log F(u)   -4969.7 | bad 0 | above u 0 | mean 799.81 vs 799.81 | KS p = 0.201
+   (a) far tail               WRONG untruncated    | log F(u)   -4969.7 | bad 0 | above u 200000 | mean 5001.04 vs 799.81 | KS p = 0
+   (a) far tail               WRONG naive inverse  | log F(u)   -4969.7 | bad 200000 | above u 0 | mean 0 vs 799.81 | KS p = NA
+   (a) n=1000 near mode       correct              | log F(u)      -1.2 | bad 0 | above u 0 | mean 6281.88 vs 6281.81 | KS p = 0.726
+   (a) n=1000 near mode       WRONG untruncated    | log F(u)      -1.2 | bad 0 | above u 138947 | mean 6359.02 vs 6281.81 | KS p = 0
+   (a) n=1000 near mode       WRONG naive inverse  | log F(u)      -1.2 | bad 0 | above u 0 | mean 6281.88 vs 6281.81 | KS p = 0.726
+   (a) n=1000 k_- deep        correct              | log F(u)  -15283.8 | bad 0 | above u 0 | mean 6323.79 vs 6323.79 | KS p = 0.199
+   (a) n=1000 k_- deep        WRONG untruncated    | log F(u)  -15283.8 | bad 0 | above u 200000 | mean 89048.4 vs 6323.79 | KS p = 0
+   (a) n=1000 k_- deep        WRONG naive inverse  | log F(u)  -15283.8 | bad 200000 | above u 0 | mean 0 vs 6323.79 | KS p = NA
+   (a) rtgamma_lower_rp below mode         | log S(ell)      -0.0 | below ell 0 | KS p = 0.726
+   (a) rtgamma_lower_rp just past mode     | log S(ell)      -0.7 | below ell 0 | KS p = 0.726
+   (a) rtgamma_lower_rp 1.5 sd past mode   | log S(ell)      -2.6 | below ell 0 | KS p = 0.153
+   (a) rtgamma_lower_rp shape < 1          | log S(ell)      -1.5 | below ell 0 | KS p = 0.726
+   (a) rtgamma_lower_rp n=1000 k_+ far tail | log S(ell)   -3493.5 | below ell 0 | KS p = 0.204
+   (b) n=4 ramp-free           x0 = U rho = 0.003  | weight below rho: closed form 7.15419e-07, quadrature 7.15419e-07, test form 7.15419e-07 | rho-free weight 0.0714 | log mass 14.914119 vs quadrature 14.914119 | E lambda 2000.0075 vs 2000.0075
+   (b)     correct        | N 100000 | share below rho 0 | KS p = 0.722
+   (b)     WRONG weights  | N 100000 | share below rho 0.07072 | KS p = 0
+   (b)     WRONG k+ only  | N 100000 | share below rho 0 | KS p = 0.722
+   (b) n=4 both                x0 = U rho = 3      | weight below rho: closed form 0.186459, quadrature 0.186459, test form 0.186459 | rho-free weight 1 | log mass -0.30873464 vs quadrature -0.30873464 | E lambda 3.9662411 vs 3.9662411
+   (b)     correct        | N 100000 | share below rho 0.1864 | KS p = 0.272
+   (b)     WRONG weights  | N 100000 | share below rho 1 | KS p = 0
+   (b)     WRONG k+ only  | N 100000 | share below rho 0 | KS p = 0
+   (b) n=4 ramp                x0 = U rho = 12     | weight below rho: closed form 0.79158, quadrature 0.79158, test form 0.79158 | rho-free weight 1 | log mass -9.5408254 vs quadrature -9.5408254 | E lambda 2.5868388 vs 2.5868388
+   (b)     correct        | N 100000 | share below rho 0.79 | KS p = 0.769
+   (b)     WRONG weights  | N 100000 | share below rho 1 | KS p = 0
+   (b)     WRONG k+ only  | N 100000 | share below rho 0 | KS p = 0
+   (b) n=4 deep ramp           x0 = U rho = 40     | weight below rho: closed form 1, quadrature 1, test form 1 | rho-free weight 1 | log mass -24.135103 vs quadrature -24.135103 | E lambda 0.94088824 vs 0.94088824
+   (b)     correct        | N 100000 | share below rho 1 | KS p = 0.722
+   (b)     WRONG weights  | N 100000 | share below rho 1 | KS p = 0.722
+   (b)     WRONG k+ only  | N 100000 | share below rho 0 | KS p = 0
+   (b) n=4 alpha 2.5 both      x0 = U rho = 3      | weight below rho: closed form 0.257292, quadrature 0.257292, test form 0.257292 | rho-free weight 1 | log mass -0.63073656 vs quadrature -0.63073656 | E lambda 3.5991296 vs 3.5991296
+   (b)     correct        | N 100000 | share below rho 0.2595 | KS p = 0.221
+   (b)     WRONG weights  | N 100000 | share below rho 1 | KS p = 0
+   (b)     WRONG k+ only  | N 100000 | share below rho 0 | KS p = 0
+   (b) n=1000 ramp-free        x0 = U rho = 300    | weight below rho: closed form 2.40265e-220, quadrature 0, test form 2.40265e-220 | rho-free weight 1 | log mass 8922.5705 vs quadrature 8922.5705 | E lambda 20997.524 vs 20997.524
+   (b)     correct        | N 100000 | share below rho 0 | KS p = 0.722
+   (b)     WRONG weights  | N 100000 | share below rho 1 | KS p = 0
+   (b)     WRONG k+ only  | N 100000 | share below rho 0 | KS p = 0.722
+   (b) n=1000 k+ mode at knee  x0 = U rho = 996    | weight below rho: closed form 0.00320038, quadrature 0.00320038, test form 0.00320038 | rho-free weight 1 | log mass 7726.7072 vs quadrature 7726.7072 | E lambda 6485.2792 vs 6485.2792
+   (b)     correct        | N 100000 | share below rho 0.00379 | KS p = 0.0576
+   (b)     WRONG weights  | N 100000 | share below rho 1 | KS p = 0
+   (b)     WRONG k+ only  | N 100000 | share below rho 0 | KS p = 0.206
+   (b) n=1000 both             x0 = U rho = 3000   | weight below rho: closed form 0.253515, quadrature 0.253515, test form 0.253515 | rho-free weight 1 | log mass 5718.6272 vs quadrature 5718.6272 | E lambda 6326.6374 vs 6326.6374
+   (b)     correct        | N 100000 | share below rho 0.2537 | KS p = 0.732
+   (b)     WRONG weights  | N 100000 | share below rho 1 | KS p = 0
+   (b)     WRONG k+ only  | N 100000 | share below rho 0 | KS p = 0
+   (b) n=1000 k- mode at knee  x0 = U rho = 8905   | weight below rho: closed form 0.990617, quadrature 0.990617, test form 0.990617 | rho-free weight 1 | log mass -183.36864 vs quadrature -183.36864 | E lambda 6271.6762 vs 6271.6762
+   (b)     correct        | N 100000 | share below rho 0.99 | KS p = 0.468
+   (b)     WRONG weights  | N 100000 | share below rho 1 | KS p = 2.52e-08
+   (b)     WRONG k+ only  | N 100000 | share below rho 0 | KS p = 0
+   (b) n=1000 deep ramp        x0 = U rho = 20000  | weight below rho: closed form 1, quadrature 1, test form 1 | rho-free weight 1 | log mass -7387.6997 vs quadrature -7387.6997 | E lambda 2815.9309 vs 2815.9309
+   (b)     correct        | N 100000 | share below rho 1 | KS p = 0.722
+   (b)     WRONG weights  | N 100000 | share below rho 1 | KS p = 0.722
+   (b)     WRONG k+ only  | N 100000 | share below rho 0 | KS p = 0
+   (b) scalar m=alpha=1        x0 = U rho = 0.5    | weight below rho: closed form 0.0969718, quadrature 0.0969719, test form 0.0969718 | rho-free weight 0.9999
+   (b)     correct        | N  10000 | share below rho 0.0933 | KS p = 0.402
+   (b) scalar m=alpha=1 ramp   x0 = U rho = 5      | weight below rho: closed form 0.486305, quadrature 0.486305, test form 0.486305 | rho-free weight 1
+   (b)     correct        | N  10000 | share below rho 0.4918 | KS p = 0.24
+   (b) scalar m=1 alpha=2.5    x0 = U rho = 2      | weight below rho: closed form 0.316139, quadrature 0.316139, test form 0.316139 | rho-free weight 1
+   (b)     correct        | N  10000 | share below rho 0.3231 | KS p = 0.0565
+   (b) U=0 m=1 alpha=2.5       x0 = U rho = 0      | weight below rho: closed form 0.124531, quadrature 0.124531, test form 0.124531 | rho-free weight 0.1245
+   (b)     correct        | N 100000 | share below rho 0.1252 | KS p = 0.34
+   (c) ramp knee rho = 0.04299 (rho-free weight factor exp(-38.7)) | reference E lambda 0.1744 (se 0.0001), P(lambda < rho) 0.0453 (se 0.0000), IS ESS 3179277
+   (c) ramp block only             | max |mean z| 0.91 | max |sd z| 1.03 | E lambda 0.1772 vs 0.1744 (z 1.78) | P(lambda < rho) 0.0439 vs 0.0453 (z 1.21)
+   (c) ramp ASIS only              | max |mean z| 1.71 | max |sd z| 3.09 | E lambda 0.1742 vs 0.1744 (z 0.10) | P(lambda < rho) 0.0449 vs 0.0453 (z 0.32)
+   (c) ramp block + ASIS           | max |mean z| 2.29 | max |sd z| 0.87 | E lambda 0.1749 vs 0.1744 (z 0.49) | P(lambda < rho) 0.0443 vs 0.0453 (z 0.87)
+   (c) ramp WRONG weights          | max |mean z| 1.49 | max |sd z| 2.14 | E lambda 0.1803 vs 0.1744 (z 4.65) | P(lambda < rho) 0.0000 vs 0.0453 (z 59.63)
+   (c) ramp WRONG k+ only          | max |mean z| 1.49 | max |sd z| 2.14 | E lambda 0.1803 vs 0.1744 (z 4.65) | P(lambda < rho) 0.0000 vs 0.0453 (z 59.63)
+   (c) ramp WRONG ASIS no Jacobian | max |mean z| 6.65 | max |sd z| 14.06 | E lambda 0.0891 vs 0.1744 (z 109.51) | P(lambda < rho) 0.1066 vs 0.0453 (z 41.56)
+   (c) free knee rho = 4.299e-05 (rho-free weight factor exp(-123.6)) | reference E lambda 0.0592 (se 0.0000), P(lambda < rho) 0.0033 (se 0.0000), IS ESS 3880177
+   (c) free block only             | max |mean z| 1.60 | max |sd z| 1.29 | E lambda 0.0581 vs 0.0592 (z 1.49) | P(lambda < rho) 0.0033 vs 0.0033 (z 0.09)
+   (c) free ASIS only              | max |mean z| 1.01 | max |sd z| 0.83 | E lambda 0.0548 vs 0.0592 (z 1.59) | P(lambda < rho) 0.0036 vs 0.0033 (z 0.71)
+   (c) free block + ASIS           | max |mean z| 1.07 | max |sd z| 0.74 | E lambda 0.0590 vs 0.0592 (z 0.21) | P(lambda < rho) 0.0031 vs 0.0033 (z 0.57)
+   (c) free WRONG weights          | max |mean z| 1.05 | max |sd z| 1.16 | E lambda 0.0586 vs 0.0592 (z 0.89) | P(lambda < rho) 0.0000 vs 0.0033 (z 15.71)
+   (c) free WRONG k+ only          | max |mean z| 1.05 | max |sd z| 1.16 | E lambda 0.0586 vs 0.0592 (z 0.89) | P(lambda < rho) 0.0000 vs 0.0033 (z 15.71)
+   (c) free WRONG ASIS no Jacobian | max |mean z| 9.16 | max |sd z| 11.66 | E lambda 0.0011 vs 0.0592 (z 243.10) | P(lambda < rho) 0.0581 vs 0.0033 (z 32.96)
+   (d) sampler hyper = "rp", n = 4, ramp rho = 0.0772 (rho-free factor exp(-31.5)), ASIS TRUE : correct    | IS ESS 918498 | acc 0.95 | max |mean z| 0.78 | max |sd z| 1.19 | E lambda 0.3303 vs 0.3305 (z 0.17) | P(lambda < rho) 0.0446 vs 0.0447 (z 0.13)
+   (d) sampler hyper = "rp", n = 4, free rho = 7.72e-05 (rho-free factor exp(-116.4)), ASIS TRUE : correct    | IS ESS 563683 | acc 0.95 | max |mean z| 1.82 | max |sd z| 1.69 | E lambda 0.1133 vs 0.1115 (z 0.71) | P(lambda < rho) 0.0034 vs 0.0033 (z 0.63)
+   (d) sampler hyper = "rp", n = 4, ramp rho = 0.0772 (rho-free factor exp(-31.5)), ASIS FALSE: correct    | IS ESS 918498 | acc 0.95 | max |mean z| 1.17 | max |sd z| 0.67 | E lambda 0.3298 vs 0.3305 (z 0.49) | P(lambda < rho) 0.0448 vs 0.0447 (z 0.22)
+   (d) sampler hyper = "rp", n = 4, ramp rho = 0.0772 (rho-free factor exp(-31.5)), ASIS FALSE: WRONG weights | IS ESS 918498 | acc 0.95 | max |mean z| 2.05 | max |sd z| 1.65 | E lambda 0.3403 vs 0.3305 (z 6.94) | P(lambda < rho) 0.0000 vs 0.0447 (z 95.42)

@@ -5,3 +5,15 @@ sha256 boxkern \e42e541e0da871e7d505d26bcb4a964cd941e6920d6599e7f7e0b13cc0424e0a
 load + compile: 27.4 s
 == test 13 (E-21 B1): roughness-amplitude moves M1 / M2 -- chains vs the sharp IS reference, n = 7, k = 1, q = 3 ==
    (a) reference: lambda 0.40 | IS ESS 509394 | E U 6.8581 (IS se 0.0045)
+   (a) P-MALA + M1                | max |mean z| 2.68 | max |sd z| 1.32 | E U 6.8340 vs 6.8581 (z 1.11)
+   (a) WRONG Jacobian n - q - 1   | max |mean z| 10.18 | max |sd z| 19.03 | E U 5.6685 vs 6.8581 (z 58.04)
+   (b) reference: floor ell = 2.7229 at the untruncated posterior median | IS ESS 120650 | E U 1.0959 (se 0.0021) | E lambda 4.8660 (se 0.0076)
+   (b) P-MALA + M2                | min lambda 2.7230 (ell 2.7229) | max |mean z| 1.67 | max |sd z| 1.18 | E U 1.0991 vs 1.0959 (z 0.71) | E lambda 4.8541 vs 4.8660 (z 0.89)
+   (b) P-MALA + block + M2        | min lambda 2.7230 (ell 2.7229) | max |mean z| 2.09 | max |sd z| 1.47 | E U 1.0974 vs 1.0959 (z 0.29) | E lambda 4.8612 vs 4.8660 (z 0.34)
+   (b) WRONG Jacobian n - q - 1   | min lambda 2.7233 (ell 2.7229) | max |mean z| 12.79 | max |sd z| 19.61 | E U 0.7753 vs 1.0959 (z 72.43) | E lambda 5.7073 vs 4.8660 (z 48.76)
+   (b) WRONG log Q dropped        | min lambda 2.7230 (ell 2.7229) | max |mean z| 10.42 | max |sd z| 19.83 | E U 1.8426 vs 1.0959 (z 61.63) | E lambda 4.2728 vs 4.8660 (z 43.99)
+   (c) reference: floor ell = 3.4324 (kappa 0.1853) | IS ESS 325400 | E U 0.8459 (se 0.0009) | E lambda 5.7428 (se 0.0038)
+   (c) gibbs_pmala_aug(p2, rough m2): correct             | acc 0.92 | min lambda 3.4324 (ell 3.4324) | max |mean z| 1.80 | max |sd z| 1.84 | E U 0.8463 vs 0.8459 (z 0.17) | E lambda 5.7481 vs 5.7428 (z 0.55)
+   (c) gibbs_pmala_aug(p2, rough m2): WRONG log Q dropped | acc 0.93 | min lambda 3.4324 (ell 3.4324) | max |mean z| 13.76 | max |sd z| 15.74 | E U 1.0893 vs 0.8459 (z 68.49) | E lambda 5.6163 vs 5.7428 (z 15.17)
+test 13 passed
+T1 RESULT: test_rough completed without error; test time 506.2 s; total 533.6 s
