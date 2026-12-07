@@ -13,3 +13,4 @@
 [2026-12-07 12:50:12 CST] start B_ok
 [2026-12-07 12:55:17 CST] end B_ok exit 0
 [2026-12-07 12:55:17 CST] start B_w1
+[2026-12-07 13:00:37 CST] end B_w1 exit 1
