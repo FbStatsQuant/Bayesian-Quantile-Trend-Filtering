@@ -40,6 +40,13 @@ jgen <- Filter(function(e) is.call(e) && identical(e[[1L]], quote(`<-`)) && iden
 eval(jgen[[1L]], jenv); jd <- jenv$simulate_data(task$data_seed, task$n, taus, task$baseline, task$noise)
 stopifnot(identical(jd$y, y), isTRUE(all.equal(unname(jd$truth), unname(truth), tolerance = 1e-10)))
 n <- length(y); order <- 2L; ell <- ell_n(n, order)
+# Projection mixing gate (HQ R2 ruling 12-07; VALIDATION_PLAN D1b): 8 FIXED unit vectors outside every possible line span, read from a file
+# computed once (never re-decomposed here: H-2, eigenvectors are BLAS-dependent). Only n = 500 has a file; other n stop until one is made.
+PROJ_MD5 <- c(`500` = "401c6961fbf72d5224ff944ae39e18da")
+pf <- file.path(here, "projections", sprintf("proj_n%d.csv", n))
+if (!file.exists(pf) || is.na(PROJ_MD5[as.character(n)]) || unname(tools::md5sum(pf)) != PROJ_MD5[[as.character(n)]])
+  stop("projection file for n = ", n, " missing or not the registered one (", pf, ")")
+PROJ <- as.matrix(read.csv(pf)); stopifnot(nrow(PROJ) == n, ncol(PROJ) == 8L)
 chain_seed <- 50001L + 1000L * task$data_seed + 7L * (match(task$baseline, c("VS", "S")) * 10L + match(task$noise, c("Normal", "Beta", "Mixed"))) +
   100000L * task$chain                                                         # same for every arm (paired)
 RNGkind("Mersenne-Twister", "Inversion", "Rejection"); set.seed(chain_seed)
@@ -81,7 +88,7 @@ if (inherits(fit, "error")) { res$error <- conditionMessage(fit)
     mse = colMeans((est - truth)^2), mad = colMeans(abs(est - truth)), coverage = colMeans(truth >= lo & truth <= hi), mciw = colMeans(hi - lo),
     crossing_est = crossing_metrics_e30(est), min_gap_draws = dgap, share_draws_crossing = cross_draws,
     min_gap_sweeps = if (J > 1L && !is.null(fit$min_gap)) min(fit$min_gap[seq.int(201L, iter)]) else NA_real_,
-    lambda_post = fit$lambda[post, , drop = FALSE], U_post = fit$SD[post, , drop = FALSE], sigma_post = fit$sigma[post, , drop = FALSE], loglik_post = ll,
+    lambda_post = fit$lambda[post, , drop = FALSE], U_post = fit$SD[post, , drop = FALSE], proj_post = vapply(seq_len(J), function(j) th[, , j] %*% PROJ, matrix(0, keep, 8L)), sigma_post = fit$sigma[post, , drop = FALSE], loglik_post = ll,
     theta_idx = tix, theta_trace = th[ks, tix, , drop = FALSE], lambda_burn = fit$lambda[seq(1L, burn, by = 10L), , drop = FALSE],
     acc_post = fit$acc_post, outside_post = fit$outside_post, ipm_post = fit$ipm_post, asis_moved_post = fit$asis_moved_post, delta_final = fit$delta_final,
     line_q = fit$line_q %||% NA, line_lambda_tilde = fit$line_lambda_tilde %||% NA, n_line_round = fit$n_line_round %||% NA, n_line_single = fit$n_line_single %||% NA,

@@ -35,12 +35,18 @@ pool_band <- function(QG, probs, p) {
     Fm <- function(x) mean(vapply(QG, function(g) approx(g[, i], probs, x, rule = 2, ties = "ordered")$y, 0))
     lo <- min(vapply(QG, function(g) g[1, i], 0)); hi <- max(vapply(QG, function(g) g[nrow(g), i], 0))
     if (Fm(lo) >= p) return(lo); if (Fm(hi) <= p) return(hi); uniroot(function(x) Fm(x) - p, c(lo, hi), tol = 1e-10)$root }, 0) }
+bm_se <- function(v, nb = 50L) { b <- floor(length(v) / nb); if (b < 2L) return(NA_real_); sd(colMeans(matrix(v[seq_len(b * nb)], b, nb))) / sqrt(nb) }
+# D1b projection mixing gate (VALIDATION_PLAN D1b): for each of the 8 fixed projections and each chain c, z_c = |m_c - mean of the other chains'
+# means| / sqrt(se_c^2 + sum_{c' != c} se_c'^2 / (C - 1)^2), se by batch means (50 batches); the statistic is the max over chains and projections.
+proj_z <- function(PJ) { if (any(vapply(PJ, function(M) is.null(M) || any(!is.finite(M)), TRUE))) return(NA_real_); C <- length(PJ)
+  max(vapply(seq_len(ncol(PJ[[1]])), function(k) { m <- vapply(PJ, function(M) mean(M[, k]), 0); se <- vapply(PJ, function(M) bm_se(M[, k]), 0)
+    max(vapply(seq_len(C), function(c) abs(m[c] - mean(m[-c])) / sqrt(se[c]^2 + sum(se[-c]^2) / (C - 1)^2), 0)) }, 0)) }
 fitkey <- function(t) paste(t$sampler, t$arm, t$baseline, t$noise, t$levels, t$data_seed, sep = "|")
 
-METRICS <- c("mse", "mad", "coverage", "mciw", "rhat_max", "essb_U", "essb_lambda", "essb_loglik", "esst_theta_min", "essb_theta_med",
+METRICS <- c("mse", "mad", "coverage", "mciw", "proj_zmax", "rhat_max", "essb_U", "essb_lambda", "essb_loglik", "esst_theta_min", "essb_theta_med",
              "essb_theta_per_s", "lambda_med", "acc_post", "outside_post", "cross_est_next", "seconds_total")
 finite_all <- function(r) all(is.finite(r$est)) && all(is.finite(r$qgrid)) && all(is.finite(r$qgrid_probs)) && all(is.finite(r$truth)) &&
-  all(is.finite(r$lambda_post)) && all(is.finite(r$sigma_post)) && all(is.finite(r$U_post)) && all(is.finite(r$loglik_post)) && all(is.finite(r$theta_trace)) &&
+  all(is.finite(r$lambda_post)) && all(is.finite(r$sigma_post)) && all(is.finite(r$U_post)) && all(is.finite(r$loglik_post)) && all(is.finite(r$theta_trace)) && (is.null(r$proj_post) || all(is.finite(r$proj_post))) &&
   (length(r$taus) < 2L || (is.finite(r$min_gap_draws) &&                         # every sampler: gap over the stored draws
                            (r$task$sampler != "e30" || is.finite(r$min_gap_sweeps))))  # per-sweep gap: E30 only (OLD does not record it)
 read_run <- function(out, mans) {
@@ -79,6 +85,7 @@ read_run <- function(out, mans) {
       thr <- vapply(seq_along(rr[[1]]$theta_idx), function(i) { M <- tm(function(r) r$theta_trace[, i, j]); c(rhat(M), ess_bulk(M), ess_tail(M)) }, numeric(3))
       fits[[length(fits) + 1L]] <- cbind(base, data.frame(level = j, tau = taus[j], mse = mean((est[, j] - truth[, j])^2), mad = mean(abs(est[, j] - truth[, j])),
         coverage = mean(truth[, j] >= lo & truth[, j] <= hi), mciw = mean(hi - lo),
+        proj_zmax = proj_z(lapply(rr, function(r) if (is.null(r$proj_post)) NULL else r$proj_post[, , j])),
         rhat_max = max(rhat(log(L)), rhat(U), rhat(LL), rhat(S), thr[1, ]),               # NA if any is undefined (no na.rm)
         essb_U = ess_bulk(U), essb_lambda = ess_bulk(L), essb_loglik = ess_bulk(LL), esst_theta_min = min(thr[3, ]), essb_theta_med = median(thr[2, ]),
         essb_theta_per_s = median(thr[2, ]) / secs, lambda_med = median(L),
@@ -95,12 +102,12 @@ write.csv(M$fits, file.path(out, sprintf("%s_fits.csv", pref)), row.names = FALS
 des_of <- function(d) paste(d$baseline, d$noise)
 is6 <- function(d) d$sampler == "e30" & grepl(";", d$levels, fixed = TRUE)
 yes <- function(v) !is.na(v) & v                                               # NA counts as failure everywhere below
-# ---- D1 per design (E30 six-level): every expected seed and level evaluable; rhat_max <= 1.05; bulk ESS U, lambda, loglik >= 400; tail ESS
+# ---- D1 per design (E30 six-level): every expected seed and level evaluable; D1b projection gate proj_zmax < 4; rhat_max <= 1.05; bulk ESS U, lambda, loglik >= 400; tail ESS
 #      >= 400 at the 41 coordinates; rhat_max <= 1.01 in >= (manifest seeds - 1) seeds at every level (4 of 5). NA fails.
 d1 <- function(F, man) { f <- F[is6(F), ]; m6 <- man[is6(man), ]
   do.call(rbind, lapply(split(f, des_of(f)), function(g) {
     ns <- length(unique(m6$data_seed[des_of(m6) == des_of(g[1, ])]))
-    ok <- ns == 5L && all(g$evaluable) && all(yes(g$rhat_max <= 1.05)) && all(yes(g$essb_U >= 400) & yes(g$essb_lambda >= 400) & yes(g$essb_loglik >= 400) & yes(g$esst_theta_min >= 400)) &&
+    ok <- ns == 5L && all(g$evaluable) && all(yes(g$proj_zmax < 4)) && all(yes(g$rhat_max <= 1.05)) && all(yes(g$essb_U >= 400) & yes(g$essb_lambda >= 400) & yes(g$essb_loglik >= 400) & yes(g$esst_theta_min >= 400)) &&
       all(tapply(yes(g$rhat_max <= 1.01), g$level, sum) >= ns - 1L) && nrow(g) == ns * 6L
     data.frame(design = des_of(g[1, ]), seeds = ns, D1 = isTRUE(ok)) })) }
 D1m <- d1(M$fits, M$man); print(D1m)
