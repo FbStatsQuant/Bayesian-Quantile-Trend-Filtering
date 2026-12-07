@@ -1,0 +1,2 @@
+exit sim 1
+exit spod 1

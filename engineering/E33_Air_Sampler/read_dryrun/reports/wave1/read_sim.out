@@ -1,0 +1,11 @@
+   tau n_seeds mse_ratio_geo P2_coverage GN_coverage P2_lambda_over_ell_median
+1 0.01       5     8.9905876      0.4512           1                  3.002480
+2 0.05       5     1.2093067      1.0000           1                  2.997599
+3 0.10       5     0.8232093      1.0000           1                  3.001836
+                                  outcome
+1             S2 P2 lands rougher than GN
+2   S1 burn-in artefact: P2 lands near GN
+3 S3 unresolved: P2 lambda not stationary
+Error in if (gain) "c = 2.2 CLEARLY GAINS at tau = 0.01" else "no clear gain: keep c = 1.1" : 
+  missing value where TRUE/FALSE needed
+Execution halted

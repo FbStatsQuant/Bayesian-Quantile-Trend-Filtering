@@ -1,0 +1,3 @@
+"task","data","prior","line_c","tau","seed","chain","error","total_s","eigen_s","warm_s","burn_s","sample_s","s_per_sweep_sample","peak_rss_mb","acc","n_dir","lambda_tilde","lambda_tilde_over_ell","sigma_tilde","floor_share","lambda_median","ell","ess_theta_t30_med","ess_log_lambda","sigma_guards_post","nonfinite","stalled","mse","coverage"
+"e33p_spod_P2_t05_ch0","spod","P2",1.1,0.05,0,0,NA,15000,1,10,4500,9000,0.45,100,0.5,49,728573.977154634,1.05,0.02,0.36755,724645.947978581,693879.978242508,599.152249051258,1100.39308176857,0,FALSE,FALSE,NA,NA
+"e33p_spod_GN_t05_ch0","spod","GN",1.1,0.05,0,0,NA,15000,1,10,4500,9000,0.45,100,0.5,49,1110207.96518801,1.6,0.02,0,1119092.55267023,693879.978242508,600.447731884196,1027.15615836207,0,FALSE,FALSE,NA,NA

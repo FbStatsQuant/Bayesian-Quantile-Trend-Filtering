@@ -1,0 +1,44 @@
+   tau n_seeds mse_ratio_geo P2_coverage GN_coverage P2_lambda_over_ell_median
+1 0.01       5     9.0015951      0.4512           1                  3.003368
+2 0.05       5     1.2083808      1.0000           1                  3.001633
+3 0.10       5     0.8234903      1.0000           1                  3.004598
+                                  outcome
+1             S2 P2 lands rougher than GN
+2   S1 burn-in artefact: P2 lands near GN
+3 S3 unresolved: P2 lambda not stationary
+T34 tau 0.01: theta ESS/core-h ratio (c2.2/c1.1) geo 1.98, >1 in 3/5 seeds; log-lambda ESS ratio geo 0.96 -> no clear gain: keep c = 1.1
+sim|0.01|P2|1          ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1198 p05 1072 | log-lam R-hat 1.000 ESS 2105 | A TRUE
+sim|0.01|GN|1          ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1197 p05 1067 | log-lam R-hat 1.000 ESS 2069 | A TRUE
+sim|0.05|P2|1          ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1207 p05 1074 | log-lam R-hat 1.001 ESS 2013 | A TRUE
+sim|0.05|GN|1          ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1193 p05 1065 | log-lam R-hat 1.001 ESS 2047 | A TRUE
+sim|0.1|P2|1           ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1199 p05 1067 | log-lam R-hat 1.000 ESS 2178 | A TRUE
+sim|0.1|GN|1           ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1200 p05 1054 | log-lam R-hat 1.000 ESS 2141 | A TRUE
+sim|0.01|P2|2          ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1195 p05 1062 | log-lam R-hat 1.001 ESS 2104 | A TRUE
+sim|0.01|GN|2          ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1195 p05 1063 | log-lam R-hat 1.002 ESS 2091 | A TRUE
+sim|0.05|P2|2          ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1198 p05 1065 | log-lam R-hat 1.001 ESS 2128 | A FALSE
+sim|0.05|GN|2          ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1198 p05 1069 | log-lam R-hat 1.002 ESS 2082 | A TRUE
+sim|0.1|P2|2           ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1196 p05 1059 | log-lam R-hat 1.000 ESS 2146 | A TRUE
+sim|0.1|GN|2           ok 2/2 | theta R-hat med 1.000 p90 1.000 | ESS med 1199 p05 1063 | log-lam R-hat 1.001 ESS 2078 | A TRUE
+sim|0.01|P2|3          ok 2/2 | theta R-hat med 1.000 p90 1.000 | ESS med 1211 p05 1068 | log-lam R-hat 1.002 ESS 2147 | A TRUE
+sim|0.01|GN|3          ok 2/2 | theta R-hat med 1.000 p90 1.000 | ESS med 1207 p05 1071 | log-lam R-hat 1.000 ESS 2085 | A TRUE
+sim|0.05|P2|3          ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1200 p05 1079 | log-lam R-hat 1.001 ESS 2060 | A TRUE
+sim|0.05|GN|3          ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1204 p05 1073 | log-lam R-hat 1.001 ESS 2116 | A TRUE
+sim|0.1|P2|3           ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1202 p05 1062 | log-lam R-hat 1.000 ESS 2037 | A TRUE
+sim|0.1|GN|3           ok 2/2 | theta R-hat med 1.525 p90 1.547 | ESS med 1196 p05 1068 | log-lam R-hat 1.000 ESS 2023 | A FALSE
+sim|0.01|P2|4          ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 60 p05 54 | log-lam R-hat 1.002 ESS 2229 | A FALSE
+sim|0.01|GN|4          ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1204 p05 1070 | log-lam R-hat 1.001 ESS 2184 | A TRUE
+sim|0.05|P2|4          ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1201 p05 1067 | log-lam R-hat 1.001 ESS 2023 | A TRUE
+sim|0.05|GN|4          ok 2/2 | theta R-hat med 1.000 p90 1.000 | ESS med 1197 p05 1062 | log-lam R-hat 1.000 ESS 2101 | A TRUE
+sim|0.1|P2|4           ok 2/2 | theta R-hat med 1.000 p90 1.000 | ESS med 1202 p05 1064 | log-lam R-hat 1.591 ESS 1122 | A FALSE
+sim|0.1|GN|4           ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1196 p05 1063 | log-lam R-hat 1.001 ESS 2026 | A TRUE
+sim|0.01|P2|5          ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1193 p05 1057 | log-lam R-hat 1.000 ESS 2129 | A TRUE
+sim|0.01|GN|5          ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1196 p05 1063 | log-lam R-hat 1.002 ESS 1998 | A TRUE
+sim|0.05|P2|5          ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1196 p05 1060 | log-lam R-hat 1.034 ESS 2168 | A TRUE
+sim|0.05|GN|5          ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1205 p05 1059 | log-lam R-hat 1.002 ESS 2126 | A TRUE
+sim|0.1|P2|5           ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1198 p05 1065 | log-lam R-hat 1.001 ESS 2087 | A TRUE
+sim|0.1|GN|5           ok 2/2 | theta R-hat med 1.000 p90 1.000 | ESS med 1201 p05 1062 | log-lam R-hat 1.001 ESS 2107 | A TRUE
+sim|0.01|P2_c2.2|1     ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1201 p05 1066 | log-lam R-hat 1.001 ESS 2001 | A TRUE
+sim|0.01|P2_c2.2|2     ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1197 p05 1067 | log-lam R-hat 1.002 ESS 1993 | A TRUE
+sim|0.01|P2_c2.2|3     ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1204 p05 1073 | log-lam R-hat 1.002 ESS 2107 | A TRUE
+sim|0.01|P2_c2.2|4     ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1203 p05 1070 | log-lam R-hat 1.001 ESS 2068 | A TRUE
+sim|0.01|P2_c2.2|5     ok 2/2 | theta R-hat med 1.000 p90 1.001 | ESS med 1202 p05 1056 | log-lam R-hat 1.000 ESS 2108 | A TRUE

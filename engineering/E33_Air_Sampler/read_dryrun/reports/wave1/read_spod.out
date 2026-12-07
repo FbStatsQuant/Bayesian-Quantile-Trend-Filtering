@@ -1,0 +1,4 @@
+Error in eval(substitute(expr), data, enclos = parent.frame()) : 
+  object 'theta_rhat_med' not found
+Calls: with ... with.default -> eval -> eval -> cat -> sprintf -> num
+Execution halted
