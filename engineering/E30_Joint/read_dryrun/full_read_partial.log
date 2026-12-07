@@ -1,0 +1,9 @@
+Mon Dec  7 14:10:39 CST 2026
+             design seeds    D1
+S Beta       S Beta     5  TRUE
+S Mixed     S Mixed     5  TRUE
+S Normal   S Normal     5 FALSE
+VS Beta     VS Beta     5 FALSE
+VS Mixed   VS Mixed     5  TRUE
+VS Normal VS Normal     5  TRUE
+EXIT 124 (killed by the 25-min cap at 14:35:39 while reading the extension)
