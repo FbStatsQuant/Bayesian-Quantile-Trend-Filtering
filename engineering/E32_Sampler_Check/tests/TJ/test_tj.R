@@ -76,6 +76,10 @@ cat("kernel loader returned:", ldr, "\n"); stopifnot(identical(ldr, "sourceCpp")
 cat(sprintf("load + compile %.1f s\n", proc.time()[["elapsed"]] - t_all))
 
 # ---- T-J3 ---------------------------------------------------------------------------------------------------------------------------
+# AMENDMENT 1 (12-07 12:45, after the first T-J3 runs crashed before any gate: the kernel stopped one call with "banded Cholesky (metric P):
+#   matrix not positive definite", and the harness did not catch per-call errors). Harness fix only, no gate change: each call is wrapped in
+#   tryCatch; an error is recorded with its state (err = 1, rel = NA). For the healthy states an error counts as a violation of the identity
+#   (the conservative reading: the call did not return a valid q_fwd), so the gate cannot pass with errors. Errors are listed by state.
 if (arm == "tj3") {
   dat <- simulate_data(1, 500L, c(0.75, 0.95), "VS", "Normal"); nn <- 500L; ord <- 2L; set.seed(3003)
   res <- data.frame()
@@ -84,16 +88,25 @@ if (arm == "tj3") {
     if (sinf > 1 && rep_ > 1L) next                                                  # inflated states: 24 calls each (reported only)
     cst <- ald_const(tau_); sg <- 0.3 * sinf; zz <- pmin(pmax(rexp(nn, 1 / sg), 1e-8), 1e4); a_ <- 1 / (cst$t2 * sg * zz); r_ <- dat$y - cst$psi * zz
     gam_ <- delta_ / 2; M <- metric_dc("curv", a_, lam_, 0, 3); pen_ <- box_penalties(a_, M$d, M$c, gam_); xi <- rnorm(nn); th0 <- r_
-    mv <- pmala_box_move(th0, a_, r_, lam_, gam_, M$d, M$c, ord, pen_$rho, pen_$zeta, 150L, 0, xi, delta_, rep(-Inf, nn), rep(Inf, nn), box_ctrl)
-    xx <- sum(xi^2); qw <- mnorm2(mv$prop - mv$p, M$d, 1.01 * M$c, ord)
-    res <- rbind(res, data.frame(sinf = sinf, tau = tau_, lambda = lam_, delta = delta_, c = M$c, min_a = min(a_),
-      rel = abs(mv$q_fwd / delta_ - xx) / xx, rel_wrong = abs(qw / delta_ - xx) / xx))
+    mv <- tryCatch(pmala_box_move(th0, a_, r_, lam_, gam_, M$d, M$c, ord, pen_$rho, pen_$zeta, 150L, 0, xi, delta_, rep(-Inf, nn), rep(Inf, nn), box_ctrl),
+                   error = function(e) conditionMessage(e))
+    xx <- sum(xi^2)
+    if (is.character(mv)) { rel <- NA_real_; relw <- NA_real_; err <- 1L; msg <- mv } else {
+      qw <- tryCatch(mnorm2(mv$prop - mv$p, M$d, 1.01 * M$c, ord), error = function(e) NA_real_)
+      rel <- abs(mv$q_fwd / delta_ - xx) / xx; relw <- abs(qw / delta_ - xx) / xx; err <- 0L; msg <- "" }
+    res <- rbind(res, data.frame(sinf = sinf, tau = tau_, lambda = lam_, delta = delta_, c = M$c, min_a = min(a_), max_z = max(zz),
+      err = err, msg = msg, rel = rel, rel_wrong = relw))
   }
-  h <- res[res$sinf == 1, ]; ok1 <- all(h$rel <= 1e-6); ok2 <- all(h$rel_wrong > 1e-6)
-  cat(sprintf("T-J3 healthy: %d calls | max rel |q_fwd/delta - xi'xi| / xi'xi = %.2e | gate <= 1e-6 in every call: %s\n", nrow(h), max(h$rel), ok1))
-  cat(sprintf("T-J3 WRONG (c -> 1.01 c): min rel = %.2e | violated in every call: %s\n", min(h$rel_wrong), ok2))
-  for (s in c(100, 1e4)) { r <- res[res$sinf == s, ]; cat(sprintf("T-J3 reported, sigma x %g: %d calls | max rel %.2e | median rel %.2e | min a %.1e\n", s, nrow(r), max(r$rel), median(r$rel), min(r$min_a))) }
-  print(aggregate(rel ~ sinf + lambda, res, max), digits = 3)
+  h <- res[res$sinf == 1, ]; ok1 <- all(h$err == 0L) && all(h$rel <= 1e-6); ok2 <- all(h$err == 0L) && all(h$rel_wrong > 1e-6)
+  cat(sprintf("T-J3 healthy: %d calls | errors %d | max rel |q_fwd/delta - xi'xi| / xi'xi = %.2e | gate <= 1e-6 in every call (errors count as violations): %s\n",
+              nrow(h), sum(h$err), suppressWarnings(max(h$rel, na.rm = TRUE)), ok1))
+  cat(sprintf("T-J3 WRONG (c -> 1.01 c): min rel = %.2e | violated in every call: %s\n", suppressWarnings(min(h$rel_wrong, na.rm = TRUE)), ok2))
+  for (s in c(100, 1e4)) { r <- res[res$sinf == s, ]; cat(sprintf("T-J3 reported, sigma x %g: %d calls | errors %d | max rel %.2e | median rel %.2e | min a %.1e\n", s, nrow(r), sum(r$err),
+    suppressWarnings(max(r$rel, na.rm = TRUE)), median(r$rel, na.rm = TRUE), min(r$min_a))) }
+  if (any(res$err == 1L)) { cat("T-J3 calls that stopped with an error (by state):\n")
+    print(aggregate(err ~ sinf + tau + lambda + delta, res[res$err == 1L, ], sum), row.names = FALSE); cat("  message:", unique(res$msg[res$err == 1L]), "\n")
+    print(aggregate(cbind(min_a, max_z, c) ~ sinf + lambda, res[res$err == 1L, ], min), digits = 3, row.names = FALSE) }
+  print(aggregate(rel ~ sinf + lambda, res[res$err == 0L, ], max), digits = 3)
   write.csv(res, file.path(out, sprintf("tj3_%s.csv", variant)), row.names = FALSE)
   cat(if (ok1 && ok2) "T-J3 GATE PASS\n" else "T-J3 GATE FAIL\n"); quit(status = if (ok1 && ok2) 0L else 1L)
 }
