@@ -1,0 +1,5 @@
+TH1 | A_w1 | host DESKTOP-955G53S | R version 4.6.1 (2026-06-24 ucrt) | sampler md5 a8b888f01fd3f8ac2ff89a15229d663b | kernel md5 408cf0b54d59ab3a0e13da8daf0cf465
+TH1 | A_w1 | chain (w1) 400000 sweeps: acc 0.51 | delta 2.04 | line_q burn 4 -> 4 (lambda~ 343.4) | sigma guard 9160 | min lambda/ell 0.11222232 (share below ell 0.8874) | ESS lambda 6959 sigma 174 | checks asis_calls=TRUE,asis_spline=TRUE,asis_q_cycle=TRUE,asis_eta_lo=TRUE,line_calls=TRUE,line_q_rule=TRUE,floor=TRUE,prior_rate=TRUE,sigma_moves=TRUE,restored=TRUE
+TH1 | A_w1 | E lambda 343.415 vs 856.277 (z 447.50) | E log lambda 5.83894 vs 6.61280 (z 680.95) | E sigma 4235.84347 vs 0.36123 (z 14.60) | max |E theta z| 17.00 | max |sd theta z| 21.28 | max z 680.95 (E_loglam) | nb 25/100: 680.95/680.95
+TH1 | A_w1 | GATE A-G5   PASS | chain WRONG 1 (test_asis_unfloored): max z > 8 | value max z 680.95 (min lambda/ell 0.1122; checks 10/10)
+TH1 | A_w1 | ALL GATES PASS | 796 s
