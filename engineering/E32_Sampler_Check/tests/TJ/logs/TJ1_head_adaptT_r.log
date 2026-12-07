@@ -1,0 +1,6 @@
+[2026-12-07T13:01:35-0600] host=DESKTOP-955G53S T-J variant=head arm=adaptT ITER=150000
+sha256
+\339a1660e86b32d6721f777cc2d1b4f1a84ad4c022859f03e3c2145f9bf1b4af *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\tjsnap/head/method/joint/Joint_Sampler_PMALA_Augmented.R
+\e42e541e0da871e7d505d26bcb4a964cd941e6920d6599e7f7e0b13cc0424e0a *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\tjsnap/head/method/joint/prox_box_metric.cpp
+\e5308028b463484bcd7e683c5b1dbd29d24190cd8330497592e2c7cfe7992a7c *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\tjsnap/head/method/individual/prox_admm_metric.cpp
+\a66fd85db76a15001298ca3430ce7c621405695fcb695e197b60943b5f109790 *C:\\Users\\felip\\Bayesian-Quantile-Trend-Filtering/engineering/E30_Joint/tests/test_e30.R

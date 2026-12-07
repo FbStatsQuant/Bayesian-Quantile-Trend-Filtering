@@ -1,0 +1,10 @@
+[2026-12-07T12:42:49-0600] host=DESKTOP-955G53S T-J variant=pub arm=tj3 ITER=150000
+sha256
+\f6046f5e9963bd0ebf9cbc6a9e303fd83e0ce1daa23e149679b67b98a2c64969 *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\tjsnap/pub/method/joint/Joint_Sampler_PMALA_Augmented.R
+\1f0d62dd740a84b2cf94eb7c6a3c4e29f4f1c874f07c91c8d9cc4109944cd4c7 *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\tjsnap/pub/method/joint/prox_box_metric.cpp
+\ed607632e3518d63ac0d8b87671de287970e9a5b3bd9f943fb1ae94e5042f766 *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\tjsnap/pub/method/individual/prox_admm_metric.cpp
+\a66fd85db76a15001298ca3430ce7c621405695fcb695e197b60943b5f109790 *C:\\Users\\felip\\Bayesian-Quantile-Trend-Filtering/engineering/E30_Joint/tests/test_e30.R
+kernel loader returned: sourceCpp 
+load + compile 23.2 s
+Error: banded Cholesky (metric P): matrix not positive definite
+Execution halted

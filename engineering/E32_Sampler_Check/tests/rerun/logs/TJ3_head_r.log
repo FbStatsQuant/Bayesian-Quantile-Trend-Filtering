@@ -1,0 +1,33 @@
+[2026-12-07T13:00:10-0600] host=DESKTOP-955G53S T-J variant=head arm=tj3 ITER=150000
+sha256
+\339a1660e86b32d6721f777cc2d1b4f1a84ad4c022859f03e3c2145f9bf1b4af *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\tjsnap/head/method/joint/Joint_Sampler_PMALA_Augmented.R
+\e42e541e0da871e7d505d26bcb4a964cd941e6920d6599e7f7e0b13cc0424e0a *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\tjsnap/head/method/joint/prox_box_metric.cpp
+\e5308028b463484bcd7e683c5b1dbd29d24190cd8330497592e2c7cfe7992a7c *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\tjsnap/head/method/individual/prox_admm_metric.cpp
+\a66fd85db76a15001298ca3430ce7c621405695fcb695e197b60943b5f109790 *C:\\Users\\felip\\Bayesian-Quantile-Trend-Filtering/engineering/E30_Joint/tests/test_e30.R
+kernel loader returned: sourceCpp 
+load + compile 24.9 s
+T-J3 healthy: 1000 calls | errors 0 | max rel |q_fwd/delta - xi'xi| / xi'xi = 9.84e-10 | gate <= 1e-6 in every call (errors count as violations): TRUE
+T-J3 WRONG (c -> 1.01 c): min rel = 8.75e-03 | violated in every call: TRUE
+T-J3 reported, sigma x 100: 24 calls | errors 0 | max rel 2.47e-07 | median rel 5.32e-09 | min a 2.7e-06
+T-J3 reported, sigma x 10000: 24 calls | errors 2 | max rel 3.04e-03 | median rel 7.52e-06 | min a 7.9e-10
+T-J3 calls that stopped with an error (by state):
+  sinf  tau lambda delta err
+ 10000 0.95  10000  0.02   1
+ 10000 0.95  10000  0.50   1
+  message: banded Cholesky (metric P): matrix not positive definite 
+  sinf lambda    min_a max_z     c
+ 10000  10000 7.92e-10 10000 1e+08
+    sinf lambda      rel
+1      1    100 5.79e-13
+2    100    100 3.61e-10
+3  10000    100 7.23e-07
+4      1    500 6.40e-12
+5    100    500 5.84e-09
+6  10000    500 1.28e-05
+7      1   2000 7.84e-11
+8    100   2000 7.16e-08
+9  10000   2000 5.89e-04
+10     1  10000 9.84e-10
+11   100  10000 2.47e-07
+12 10000  10000 3.04e-03
+T-J3 GATE PASS

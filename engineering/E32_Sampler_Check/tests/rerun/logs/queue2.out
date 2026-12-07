@@ -3,3 +3,16 @@
 [12:12:02] start H_test_fixed
 [12:27:42] start PKG_install
 [12:28:07] start J_prox_full_pkg
+[12:29:25] start J_tests
+[12:36:02] start TJ_ref
+[12:39:53] start TJ_time_head
+[12:41:23] start TJ_time_pub
+[12:42:06] start TJ3_head
+[12:42:49] start TJ3_pub
+[12:43:21] start TJ1_head_adaptT
+[12:43:43] start TJ1_head_adaptF
+[12:49:19] start TJ2_pub_adaptT
+[12:54:44] start TJ2_pub_adaptF
+[13:00:09] start TJ3_head_r
+[13:00:52] start TJ3_pub_r
+[13:01:34] start TJ1_head_adaptT_r

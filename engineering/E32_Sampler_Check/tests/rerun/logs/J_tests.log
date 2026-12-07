@@ -1,0 +1,22 @@
+[2026-12-07T12:29:28-0600] host=DESKTOP-955G53S mode=tests
+sha256
+\339a1660e86b32d6721f777cc2d1b4f1a84ad4c022859f03e3c2145f9bf1b4af *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\oldsnap/method/joint/Joint_Sampler_PMALA_Augmented.R
+\e42e541e0da871e7d505d26bcb4a964cd941e6920d6599e7f7e0b13cc0424e0a *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\oldsnap/method/joint/prox_box_metric.cpp
+\e5308028b463484bcd7e683c5b1dbd29d24190cd8330497592e2c7cfe7992a7c *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\oldsnap/method/individual/prox_admm_metric.cpp
+\f72302c235c67e10b05db1bdbdbc768529a1b48ac962e23fbbb6b8f62369aca3 *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\oldsnap/method/individual/Individual_Sampler_PMALA_Augmented.R
+clarabel installed: FALSE 
+kernel loader: sourceCpp 
+load + compile: 51.5 s
+== T1: J = 1 reproduces the individual script's sampler (init "data"; same seed -> identical trajectories and final RNG state) ==
+   theta 0.0e+00 | lambda 0.0e+00 | sigma 0.0e+00 | delta 0.0e+00 | acc 0.0e+00 | RNG identical TRUE
+== T2: box P-MALA kernel vs grid integration of exp(-U) 1_B at n = 4 (curvature metric, kappa = 3) ==
+   acc 0.24 | outside 0.74 | all draws in box TRUE | max |mean z| = 1.89 | max |sd z| = 1.84 | max |sd ratio - 1| = 0.037
+== T3: box P-MALA + conjugate lambda + constrained ASIS vs grid integration of the lambda-marginalised target on the box ==
+   acc 0.19 | asis moved 1.00 | all in box TRUE | max |mean z| = 1.86 | max |sd z| = 1.52 | E lambda: chain 1.089 (se 0.004) vs exact 1.090
+== T3b: constrained generalised ASIS (enlarged held-fixed subspace) vs the same box reference; a wrong Jacobian must fail ==
+   q = 3, Jacobian q = 3 (correct) | asis moved 1.00 | all in box TRUE | max |mean z| 1.97 | max |sd z| 0.96 | E lambda z 0.34
+   q = 3, Jacobian q = 1 (WRONG) | asis moved 1.00 | all in box TRUE | max |mean z| 27.97 | max |sd z| 1.15 | E lambda z 3.66
+== T4: short joint run (n = 80, three levels): ordering holds in every kept draw; movement and solver usage reported ==
+   acc 0.47/0.55/0.50 | outside 0.10/0.39/0.37 | ipm share 0.02/0.03/0.05 | asis moved 1.00/1.00/1.00 | draws with any adjacent crossing 0/0 | max draw violation 0.0e+00 | mean-curve crossings 0/0
+all sampler tests passed (331 s)
+T1 RESULT: tests completed without error; test time 331.8 s; total 383.3 s

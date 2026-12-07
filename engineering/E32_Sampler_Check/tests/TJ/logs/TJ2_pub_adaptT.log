@@ -1,0 +1,15 @@
+[2026-12-07T12:49:19-0600] host=DESKTOP-955G53S T-J variant=pub arm=adaptT ITER=150000
+sha256
+\f6046f5e9963bd0ebf9cbc6a9e303fd83e0ce1daa23e149679b67b98a2c64969 *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\tjsnap/pub/method/joint/Joint_Sampler_PMALA_Augmented.R
+\1f0d62dd740a84b2cf94eb7c6a3c4e29f4f1c874f07c91c8d9cc4109944cd4c7 *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\tjsnap/pub/method/joint/prox_box_metric.cpp
+\ed607632e3518d63ac0d8b87671de287970e9a5b3bd9f943fb1ae94e5042f766 *C:\\Users\\felip\\AppData\\Local\\Temp\\claude\\a44cf644702ece85\\d56c550c-8dda-455d-ae13-9021e3192e20\\scratchpad\\tjsnap/pub/method/individual/prox_admm_metric.cpp
+\a66fd85db76a15001298ca3430ce7c621405695fcb695e197b60943b5f109790 *C:\\Users\\felip\\Bayesian-Quantile-Trend-Filtering/engineering/E30_Joint/tests/test_e30.R
+kernel loader returned: sourceCpp 
+load + compile 23.8 s
+reference sha256: d03417e1d5d8aafa1f2854867c8f81fbc00ea23c034848e7478ea7f1e5b9ad4f *../TJ/out/ref_tj.rds 
+chain: 150000 sweeps in 283 s (0.0019 s/sweep) | acc_post 0.499/0.499 | outside_post 0.426/0.423 | delta_final 0.314/0.314 | asis moved 1.000/1.000
+sigma spikes? L1 sigma q(.5/.99/.999/max) 0.324/0.851/1.259/2.388 | max/median 7.4 | lambda max 1.05 | max c = 1.5 lambda^2 = 1.66 vs min over sweeps of 1/(t2 sigma^2) = 0.0184
+sigma spikes? L2 sigma q(.5/.99/.999/max) 0.317/0.847/1.233/2.363 | max/median 7.4 | lambda max 1.1 | max c = 1.5 lambda^2 = 1.8 vs min over sweeps of 1/(t2 sigma^2) = 0.0215
+chain P(min gap < 0) = 0.00000 (reference 0 by construction)
+largest |z|: L1 sq th1 3.40 | L2 lambda 1.91 | L2 mean th3 1.83 | L2 mean th2 1.77 | L2 mean th4 1.76 | L2 S 1.73 
+T-J pub adaptT: max |z| = 3.40 over 39 statistics | gate < 4 | PASS
