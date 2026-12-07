@@ -1,0 +1,4 @@
+TH1 | B_pilot | host DESKTOP-955G53S | R version 4.6.1 (2026-06-24 ucrt) | sampler md5 a8b888f01fd3f8ac2ff89a15229d663b | kernel md5 408cf0b54d59ab3a0e13da8daf0cf465
+TH1 | B_pilot | n 24 m 21 | P2 rate b 7.2338e-05 | unfloored chain 100000 sweeps: acc 0.49, line_q 8, ESS lambda 321 | median lambda (RB, first half) ell = 36.2666 (kappa 0.0128522) | untruncated P(lambda < ell) second half: RB 0.4987, empirical 0.4987
+TH1 | B_pilot | GATE B-G0   PASS | untruncated P(lambda < ell) >= 0.2 (second half of the unfloored pilot, RB) | value 0.4987
+TH1 | B_pilot | ALL GATES PASS | 215 s
