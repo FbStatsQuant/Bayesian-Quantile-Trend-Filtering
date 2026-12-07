@@ -76,7 +76,20 @@ VS Normal VS Normal     5  TRUE
 **Hedge, short traces:** the same set with manifests copied at iter 3000 / burn 1000 (keep 2,000; the 60k/20k extension unchanged, since the reader requires exactly 60000/20000), same plants.
 
 - With the extension (14:32:41–14:38): main D1 printed FALSE for all six designs (with 400 thinned θ draws per chain the "R̂ ≤ 1.01 in 4 of 5 seeds" criterion fails by noise; a synthetic artifact of the short traces). The failing set (6) then differs from the extension manifest (2 designs), so the reader would refuse it (`stop`, correct behaviour) — but only after reading all 40 extension files (see finding 9). Killed at 14:38 to save time (`short_ext_read.log`).
-- Without the extension (`- -`): SHORT2_PLACEHOLDER
+- Without the extension (`- -`), 14:38:24–14:42:21, EXIT 0 (`short_read.log`, `short_D2_cells.csv`):
+```
+TYPE-2 FLAG: line-rounding rejections in E30 chains ( 2 ): report to the ED
+D0 (R5): PASS | E30 joint chains 120, failing 0 | line-rounding events 2 | warm-up / burn-in share of time 0.01 / 0.33
+D2: FAIL | cells 36 (evaluable 36), max r 1.600, geometric mean r 1.012, min coverage 0.400
+D3 (stress cell VS Mixed 0.99): no degradation | paired r vs current OLD 0.950, vs archived Oct 7 seeds 1-5 0.900 | E30 5-seed mean 0.1316 (published 100-seed 0.1240, se 0.0041)
+D4 (reported): joint < individual in 3 of 36 cells (0 unevaluable) -> flag to HQ / Writing
+RECOMMENDATION: HQ decides (D0 passed; failing items listed above)
+```
+  Every plant caught: P5 TYPE-2 flag (2 events, D0 still PASS); P3 `S Beta 0.93` r = 1.6; P4 `VS Normal 0.98` coverage_e30 = 0.40; all other cells r = 1 (geometric mean 1.6^(1/36) = 1.013 ✓); D3 0.950 / 0.900 as planted; D4 3 of 36 matches the values written (IND MSE scale was level-1 at every τ, generator quirk) and raises the flag; recommendation text correct for D0 pass + other failures.
+
+**Coverage of the plan's registered outputs:** D0 ✓ (incl. TYPE-2 flag), D1 incl. D1b ✓ (FULL main read), extension: validity check exercised only on the refusal path (short traces) — the accept path (FULL with `out_ext`, D1 "after the extension:" table and D0/D2 on extension fits) was NOT completed within the PC caps; D2 ✓ (CSV + line), D3 ✓, D4 ✓, recommendation ✓.
+
+**STATE (14:45):** left undone — the FULL read with the extension accepted (expected: VS Beta → TRUE after the extension, S Normal stays FALSE; D0 over 160 chains). It needs ≈ 35–40 min of one R process here, over the 30-min cap; run it as one job (e.g. on a NOTS compute node with these synthetic files, or on the PC with a lifted cap) with: `Rscript --vanilla joint_read.R out manifests/val_A.csv,manifests/val_B.csv val out_ext manifests/val_ext.csv <ARCH>` from the scratch `fast/` folder (`make_synth.R` regenerates it in ≈ 5 min).
 
 ## 4. Findings
 
@@ -89,5 +102,5 @@ No crash in any read. Proposed fixes only; `joint_read.R` was not edited.
 5. **No extension-manifest generator.** `val_ext.csv` must be hand-built when D1 fails; the reader validates it strictly (designs = failing set, same seeds/chains/levels, 60000/20000, same arm/n/thin), which caught nothing wrong here. Proposal: add a `make_ext_manifest` step to `make_val_manifests.R` so it is not built by hand on the day.
 6. **Reader writes its CSVs into the raw output folder `out/`.** Harmless, but the run folder then mixes results and summaries; keep in mind when hashing or syncing `out/`.
 7. **Structure differences found (no effect on the reader):** `n_z_guard` / `n_z_outside_harness_clamp` are scalars in real E30 outputs (summed by the reader, fine); OLD has `min_gap_sweeps` = NA and `min_gap_draws` = 0 exactly in the tiny run (the reader's `≥ 0` accepts 0; D0 does not gate OLD).
-9. **Extension manifest is validated only after the whole extension is read.** `read_run(ext_out, ext_man)` (40 files × 40,000 sweeps, several minutes) runs before the `valid` check, so a wrong `val_ext.csv` costs the full extension read before the `stop`. Proposal: move `E <- read_run(...)` after the `valid` check (the check uses only `ext_man`).
+8b. **Extension manifest is validated only after the whole extension is read.** `read_run(ext_out, ext_man)` (40 files × 40,000 sweeps, several minutes) runs before the `valid` check, so a wrong `val_ext.csv` costs the full extension read before the `stop`. Proposal: move `E <- read_run(...)` after the `valid` check (the check uses only `ext_man`).
 8. **Observation from the tiny real run (not a reader issue, tiny config only):** `acc_post` printed 0.00 at every level for E30, IND and OLD after 210 retained sweeps (250 burn-in, warm-up 200). Probably the short config; worth a glance at the first real batch-A logs.

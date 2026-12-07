@@ -1,0 +1,16 @@
+Mon Dec  7 14:38:24 CST 2026
+             design seeds    D1
+S Beta       S Beta     5 FALSE
+S Mixed     S Mixed     5 FALSE
+S Normal   S Normal     5 FALSE
+VS Beta     VS Beta     5 FALSE
+VS Mixed   VS Mixed     5 FALSE
+VS Normal VS Normal     5 FALSE
+TYPE-2 FLAG: line-rounding rejections in E30 chains ( 2 ): report to the ED
+D0 (R5): PASS | E30 joint chains 120, failing 0 | line-rounding events 2 | warm-up / burn-in share of time 0.01 / 0.33
+D2: FAIL | cells 36 (evaluable 36), max r 1.600, geometric mean r 1.012, min coverage 0.400
+D3 (stress cell VS Mixed 0.99): no degradation | paired r vs current OLD 0.950, vs archived Oct 7 seeds 1-5 0.900 | E30 5-seed mean 0.1316 (published 100-seed 0.1240, se 0.0041)
+D4 (reported): joint < individual in 3 of 36 cells (0 unevaluable) -> flag to HQ / Writing
+RECOMMENDATION: HQ decides (D0 passed; failing items listed above) 
+EXIT 0
+Mon Dec  7 14:42:21 CST 2026
