@@ -74,3 +74,4 @@ The PC mixing probe is `probe/MIXING_PROBE.md` (a9819f3). It used A's data seed 
 3. Check `acc_post`: it was 0.00 in the helper's tiny real run.
 
 **Production blockers:** the memory fix for n ≥ 2000, and an n ≥ 1000 joint validation that exercises the IPM path.
+- **HQ 12-07, 14:4x:** at the resume, check `acc_post` FIRST, with a medium-length PC run on synthetic data (A's outputs are never opened for it). If acceptance is really 0 after burn-in in a normal-length configuration, that is a correctness-level flag and goes to HQ before any read of A. Reader fixes (1)–(5) are approved for the resume; the read runs as a NOTS job.
