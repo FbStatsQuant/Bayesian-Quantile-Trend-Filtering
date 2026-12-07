@@ -115,7 +115,9 @@
 #   the competitor's barrier now stops at its last feasible iterate when its Newton system is non-finite or singular; any feasible competitor
 #   keeps G a valid bound). No gate or design change.
 # Crash fix (tk2 first run, before any gate: integrate() declared an infinite tail divergent at rel.tol 1e-12; the tails are now integrated
-#   over a finite range holding all but e^-80 of their mass, rel.tol 1e-10). No gate or design change.
+#   over a finite range holding all but e^-80 of their mass, rel.tol 1e-10; second run: a segment thousands of units wide (a near-zero u_i)
+#   was still judged divergent, so each segment, on which the log density is linear, is trimmed to within 80 log-units of its higher end).
+#   No gate or design change.
 # The fix under test: prox_box_sqrt.cpp's T_B uses its own interior-point routine (box_ipm_e30) whose Newton systems are factorised plainly
 #   first and with the ridge only on failure (band_chol_retry_e30). WRONG control = the pre-fix kernel, commit 5b82a87 (prox_box_sqrt.cpp
 #   sha256 10f043ec...), staged beside the new one as method/joint/prox_box_sqrt_pre_e32.cpp and compiled into its own environment.
@@ -697,7 +699,10 @@ if (sec == "tk2") {
       sL <- lf(bp[1]) - lf(bp[1] - 1); sR <- lf(bp[length(bp)] + 1) - lf(bp[length(bp)])          # tail slopes (log density linear there)
       cutL <- bp[1] - 80 / sL; cutR <- bp[length(bp)] + 80 / (-sR)                               # e^-80 of the tail mass lies beyond
       lim <- function(v) if (v == -Inf) cutL else if (v == Inf) cutR else v
-      I <- function(lo, hi) integrate(f, lim(lo), lim(hi), rel.tol = 1e-10, abs.tol = 0, subdivisions = 2000L)$value
+      I <- function(lo, hi) { a <- lim(lo); b <- lim(hi); if (!(b > a)) return(0)                # within a segment lf is linear: keep the part
+        la <- lf(a); lb <- lf(b); sl <- abs(lb - la) / (b - a)                                      # within 80 log-units of its higher end
+        if (sl * (b - a) > 80) { if (la > lb) b <- a + 80 / sl else a <- b - 80 / sl }
+        integrate(f, a, b, rel.tol = 1e-10, abs.tol = 0, subdivisions = 2000L)$value }
       seg <- vapply(seq_len(length(edges) - 1L), function(i) I(edges[i], edges[i + 1L]), 0)
       tot <- sum(seg); cum <- c(0, cumsum(seg)) / tot
       set.seed(seed); t <- line_draw_c(e, u, d, w, tau, sigma, lambda, -Inf, Inf, wrong); nxt <- runif(1)
