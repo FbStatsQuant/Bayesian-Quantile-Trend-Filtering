@@ -62,6 +62,8 @@
 # Run lengths were fixed from the PART "time" run (short, ungated) before any gated run; they are the constants below. PC timing
 #   (shared, loaded PC, 12-07): A production 2.3 ms/sweep, B production 4.0 ms/sweep, B reference 1.7 ms/sweep, A unfloored accept-reject
 #   acceptance 0.0021. The 30-min cap per process sets N_CAL 5e4, N_REF 2e5, B reference 8e5 and B chains 3.5e5 (reviewer: 4e5-8e5).
+#   Amended before any Part B run (12:15 CT; no gate changed): A_ok took 1085 s vs 924 s estimated (PC load +17%), so the B lengths are cut
+#   to stay inside the 30-min cap: B reference 7e5, B chains 3e5.
 args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) == 3L)
 code <- normalizePath(args[1], mustWork = TRUE); out <- args[2]; part <- args[3]
 PARTS <- c("time", "A_ref", "A_ok", "A_w1", "A_w2", "B_pilot", "B_ref", "B_ok", "B_w1", "B_w2", "summary")
@@ -96,7 +98,7 @@ say("TH1 | %s | host %s | %s | sampler md5 %s | kernel md5 %s", part, Sys.info()
 ORD <- 2L; TAU <- 0.3; AS <- 5; BS <- 2; A0 <- 1; B0 <- 1; WARM <- 200L; BURN <- 10000L; LAMMULT <- 10
 N_CAL <- 50000L; N_REF <- 200000L; N1 <- 100000L                                  # Part A: calibration batches, reference, one-step states
 ITER_A <- 400000L                                                                 # Part A chains
-ITER_BP <- 100000L; ITER_BREF <- 800000L; ITER_B <- 350000L; THIN_B1 <- 20L       # Part B: pilot, reference, chains; one-step thinning
+ITER_BP <- 100000L; ITER_BREF <- 700000L; ITER_B <- 300000L; THIN_B1 <- 20L       # Part B: pilot, reference, chains; one-step thinning
 ITER_TIME <- 12000L                                                               # PART time
 bm_se <- function(v, nb = 50) { b <- floor(length(v) / nb); sd(colMeans(matrix(v[1:(b * nb)], b, nb))) / sqrt(nb) }
 zstat <- function(x, nb = 50) list(m = mean(x), se = bm_se(x, nb), s = sd(x), se_s = bm_se((x - mean(x))^2, nb) / (2 * sd(x)))
