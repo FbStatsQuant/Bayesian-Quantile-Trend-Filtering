@@ -9,3 +9,5 @@
 [2026-12-07 12:38:30 CST] start B_pilot
 [2026-12-07 12:42:14 CST] end B_pilot exit 0
 [2026-12-07 12:42:14 CST] start B_ref
+[2026-12-07 12:50:12 CST] end B_ref exit 0
+[2026-12-07 12:50:12 CST] start B_ok

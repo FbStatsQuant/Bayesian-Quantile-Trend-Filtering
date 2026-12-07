@@ -1,0 +1,7 @@
+TH1 | B_ref | host DESKTOP-955G53S | R version 4.6.1 (2026-06-24 ucrt) | sampler md5 a8b888f01fd3f8ac2ff89a15229d663b | kernel md5 408cf0b54d59ab3a0e13da8daf0cf465
+TH1 | B_ref | reference chain (asis FALSE, line_q 0) 700000 sweeps: acc 0.48 | delta 0.885 | min lambda/ell 1.00000269 | E lambda 1023.18 | E log lambda 4.27768 | E sigma 0.18744 | ESS lambda 860, loglam 119, sigma 2957, theta1 11398, theta6 3240, theta10 4476, theta15 7900, theta19 7207, theta24 2588 | checks asis_calls=TRUE,asis_spline=TRUE,asis_q_cycle=TRUE,asis_eta_lo=TRUE,line_calls=TRUE,line_q_rule=TRUE,floor=TRUE,prior_rate=TRUE,sigma_moves=TRUE,restored=TRUE
+TH1 | B_ref | REPORTED one-step ASIS q = 4 (spline, floored) on 34500 thinned reference states: max z 4.02 (lambda) | min lambda'/ell 1.00000418
+TH1 | B_ref | REPORTED one-step ASIS q = 5 (spline, floored) on 34500 thinned reference states: max z 2.09 (loglam) | min lambda'/ell 1.00000903
+TH1 | B_ref | REPORTED one-step ASIS q = 6 (spline, floored) on 34500 thinned reference states: max z 2.07 (loglam) | min lambda'/ell 1.00003904
+TH1 | B_ref | GATE B-ref  PASS | reference chain: min lambda >= ell and its wiring checks | value min lambda/ell 1.00000269, checks 10/10
+TH1 | B_ref | ALL GATES PASS | 474 s
