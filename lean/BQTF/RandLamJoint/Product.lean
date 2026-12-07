@@ -206,7 +206,7 @@ theorem prodPosterior_level (k n : ℕ) (hn : k + 1 < n) {J : ℕ} (τ σ : Fin 
   exact (measurePreserving_eval (fun l => randPosterior (τ l) (σ l) G k n y) j).measure_preimage
     hA.nullMeasurableSet
 
-/-- Proposition `pf:prop:proper`(b) / Lemma `pf:lem:cond`: `Π^⊗(𝒞 ∣ y) > 0`. -/
+/-- Lemma `pf:lem:tp`(c): `Π^⊗(𝒞 ∣ y) > 0`. -/
 theorem prodPosterior_orderSet_pos (k n : ℕ) (hn : k + 1 < n) {J : ℕ} (τ σ : Fin J → ℝ)
     (hτ : ∀ j, 0 < τ j ∧ τ j < 1) (hσ : ∀ j, 0 < σ j) (G : Measure ℝ)
     [IsProbabilityMeasure G] (hG : G (Set.Iic 0) = 0) (y : Fin n → ℝ) :
