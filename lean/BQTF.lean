@@ -53,3 +53,4 @@ import BQTF.RandLam.Reduction
 import BQTF.RandLam.GammaPrior
 import BQTF.RandLam.NonVacuity
 import BQTF.RandLam.Final
+import BQTF.RandLamJoint.Spec
