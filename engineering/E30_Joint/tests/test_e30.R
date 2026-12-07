@@ -132,6 +132,15 @@
 # Re-run on the final sha with gates unchanged: k3d, k3e (reverse-map identity on the new kernel), a, r, r1_after, rg_compare (G6 and the b3
 #   configuration; the B3 fixture may now differ, because its IPM path changed: then b3 reruns on NOTS), p3, p1k0, p1k2; b2 and c if time
 #   allows before 14:30 CT (stated in the LOG if not).
+# ---- E32 REVIEW-2 ADDITION (12-07; engineering/E30_Joint/REVIEW2_E30.md R1; written BEFORE tr2 runs) ---------------------------------------
+# Kernel change folded into the same fix (before any kernel test ran): T_B's IPM stage returns whichever of {clip(IPM output), clip(T(x)) of
+#   the unbounded map} has the smaller box objective (deterministic; diag outer = 2 marks the fallback). Note: the P-MALA wrapper counts
+#   ipm = outer > 0, so a fallback counts as an IPM-branch move.
+# tr2 (review 2's test): n in {500, 4000}, k = 2, c in {1e8, 1e10, 1e12, 1e14, 1e16} (lambda = sqrt(2c/3)), 50 states each: theta = sin(6t) +
+#   0.02 noise, r = theta + 0.2 noise, a = 1/(8 * 0.14 z), z ~ Exp(7), d = a, gamma = 0.05, rho by the sampler's rule, 150 ADMM iterations;
+#   upper = (unbounded map) - 0.03 on indices 0.3n..0.7n (binding). F = box_objective. Gate 1: F(T_B(x)) <= F(clip(T(x))) in every instance.
+#   Gate 2: F(T_B(x)) - F_best <= 1e-2, F_best = min of {T_B(x), the same map with ipm_max_iter = 1000, clip(T(x))}. Reported: the share of
+#   instances where the fallback was used and where the IPM won.
 # =============================================================================
 args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) == 3L)
 code <- normalizePath(args[1], mustWork = TRUE); sec <- args[2]; out <- args[3]; dir.create(out, showWarnings = FALSE, recursive = TRUE)
@@ -697,6 +706,26 @@ if (sec == "tk2") {
   gate("tk2 line_core replayed uniforms (400 configurations)", sprintf("failures %d, worst %.2e", fails, max(E[, 1:2])), fails == 0 && max(E[, 1:2]) < 1e-6, "0 failures, worst < 1e-6")
   W <- t(vapply(cfgs[1:100], check1, numeric(3), wrong = 1L)); fw <- sum(W[, 1] > 0 | W[, 2] > 1e-6 | W[, 3] > 0)
   gate("tk2 WRONG (wrong = 1 hook)", sprintf("%d of 100 fail", fw), fw >= 90, ">= 90 of 100 fail")
+  finish()
+}
+if (sec == "tr2") {
+  ok1 <- TRUE; ok2 <- TRUE; ctrl1000 <- c(1, 1, 1000, 1e-8, 0)
+  for (n in c(500L, 4000L)) for (cc in 10^c(8, 10, 12, 14, 16)) {
+    nfb <- 0L; worst <- -Inf; g1 <- TRUE
+    for (s in 1:50) {
+      set.seed(7000 + s + n); tt <- seq_len(n) / n; th <- sin(6 * tt) + rnorm(n, 0, .02); r <- th + 0.2 * rnorm(n); z <- rexp(n, 7); a <- 1 / (8 * 0.14 * z); d <- a
+      lam <- sqrt(2 * cc / 3); gamma <- 0.05; rho <- 0.1 * (mean(d) + cc) / gamma; ninf <- rep(-Inf, n); pinf <- rep(Inf, n); xi <- numeric(n)
+      Tu <- pmala_box_move_sqrt(th, a, r, lam, gamma, d, cc, 2L, rho, 150L, 0, xi, 2 * gamma, ninf, pinf, box_ctrl_e30)$p
+      up <- pinf; mid <- seq(floor(0.3 * n), ceiling(0.7 * n)); up[mid] <- Tu[mid] - 0.03
+      m1 <- pmala_box_move_sqrt(th, a, r, lam, gamma, d, cc, 2L, rho, 150L, 0, xi, 2 * gamma, ninf, up, box_ctrl_e30)
+      m2 <- pmala_box_move_sqrt(th, a, r, lam, gamma, d, cc, 2L, rho, 150L, 0, xi, 2 * gamma, ninf, up, ctrl1000)
+      F <- function(b) box_objective(b, th, a, r, lam, gamma, d, cc, 2L, ninf, up)
+      f1 <- F(m1$p); fc <- F(pmin(Tu, up)); fb <- min(f1, F(m2$p), fc)
+      g1 <- g1 && f1 <= fc; worst <- max(worst, f1 - fb); nfb <- nfb + (m1$diag_fwd$outer == 2) }
+    ok1 <- ok1 && g1; ok2 <- ok2 && worst <= 1e-2
+    cat(sprintf("    n %4d c %.0e | gate1 %s | worst F - F_best %.3g | fallback %d / 50\n", n, cc, g1, worst, nfb)) }
+  gate("tr2 gate 1: F(T_B) <= F(clip(T)) in every instance", "", ok1, "all")
+  gate("tr2 gate 2: F(T_B) - F_best <= 1e-2", "", ok2, "all")
   finish()
 }
 stop("unknown section: ", sec)

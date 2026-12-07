@@ -28,6 +28,168 @@
 // Compile with -I<folder of prox_box_metric.cpp> -I<folder of prox_admm_metric.cpp>.
 #include "prox_box_metric.cpp"
 
+// ---- E32 kernel review R1 (12-07): the interior-point stage of T_B with its OWN Newton factorisation ----------------------------------
+// box_ipm of prox_box_metric.cpp factorises every Newton system with band_chol_ridge, which ALWAYS adds a ridge 1e-12 max(diag) before the
+// first attempt (prox_admm_metric.cpp:83-88). With the uncapped metric max(diag) ~ c/gamma, so the ridge swamps the curvature a + d/gamma in
+// the null space of D and the Newton steps drift at lambda >~ 3e6 (the returned map is 2-8 data units off; the move is then rejected).
+// band_chol_retry_e30 tries the PLAIN banded Cholesky first and adds the ridge (1e-12 max(diag), x100 up to six times) only if it fails:
+// the retry the paper's safeguard (iii) describes. box_ipm_e30 is a verbatim copy of box_ipm with that one call changed. K and B are frozen.
+// Still a deterministic function of its input, so the MH ratio stays exact; only the accuracy of the map (and so the acceptance) changes.
+static void band_chol_retry_e30(Band& A, const char* what) {
+  Band A0 = A;
+  if (band_chol_try(A)) return;                                            // plain factorisation first
+  double dmax = 0; for (int i = 0; i < A.n; ++i) dmax = std::max(dmax, A0.B[0][i]);
+  double eps = 1e-12;
+  for (int k = 0; k < 6; ++k) { A = A0; for (int i = 0; i < A.n; ++i) A.B[0][i] += eps * dmax; if (band_chol_try(A)) return; eps *= 100; }
+  stop("banded Cholesky (%s): not positive definite even with ridge", what);
+}
+static void box_ipm_e30(const std::vector<double>& st, NumericVector a, NumericVector r, NumericVector d, double c, double gamma, double lambda,
+                    NumericVector lower, NumericVector upper, const std::vector<double>& x, int max_iter, double tol,
+                    std::vector<double>& theta, BoxDiag& dg, const std::vector<double>* x0 = nullptr, bool trace = false) {
+  int n = (int)x.size(), p = (int)st.size() - 1, m = n - p;
+  // Q = diag(qd) + (c/gamma) D'D,  q = -(a r + (d x + c D'D x)/gamma)
+  std::vector<double> qd(n), qv(n), Dx(m), DtDx(n);
+  for (int i = 0; i < n; ++i) qd[i] = a[i] + d[i] / gamma;
+  apply_D(x, st, Dx); apply_Dt(Dx, st, DtDx);
+  for (int i = 0; i < n; ++i) qv[i] = -(a[i] * r[i] + (d[i] * x[i] + c * DtDx[i]) / gamma);
+  std::vector<int> fx(n, 0), hasU(n, 0), hasL(n, 0);
+  for (int i = 0; i < n; ++i) {
+    if (lower[i] == upper[i]) fx[i] = 1;
+    else { if (R_finite(upper[i])) hasU[i] = 1; if (R_finite(lower[i])) hasL[i] = 1; }
+  }
+  // state: theta (n), t (m), slacks/duals s1,y1,s2,y2 (m), s3,y3 (U rows), s4,y4 (L rows); unused rows carry s = y = 0 and are skipped
+  theta.resize(n);
+  for (int i = 0; i < n; ++i) theta[i] = fx[i] ? lower[i] : clampd(x0 ? (*x0)[i] : x[i], lower[i], upper[i]);   // start: clipped unbounded solution if given
+  double thscale = 1.0; for (int i = 0; i < n; ++i) thscale = std::max(thscale, std::fabs(theta[i]));
+  double smin = 1e-2 * thscale;
+  std::vector<double> t(m), Dth(m), s1(m), y1(m, 0.5 * lambda + 1e-8), s2(m), y2(m, 0.5 * lambda + 1e-8), s3(n, 0.0), y3(n, 0.0), s4(n, 0.0), y4(n, 0.0);   // y1 = y2 = lambda/2: the t-block starts dual feasible
+  apply_D(theta, st, Dth);
+  for (int j = 0; j < m; ++j) { t[j] = std::fabs(Dth[j]) + smin; s1[j] = t[j] - Dth[j]; s2[j] = t[j] + Dth[j]; }
+  for (int i = 0; i < n; ++i) { if (hasU[i]) { s3[i] = std::max(upper[i] - theta[i], smin); y3[i] = 1.0; } if (hasL[i]) { s4[i] = std::max(theta[i] - lower[i], smin); y4[i] = 1.0; } }
+  int N = 2 * m; for (int i = 0; i < n; ++i) N += hasU[i] + hasL[i];
+  // work
+  std::vector<double> Qth(n), rdth(n), rdt(m), r1(m), r2(m), r3(n, 0.0), r4(n, 0.0), tmp(m), tmpn(n), rho1(m), rho2(m), rho3(n), rho4(n),
+                      W1(m), W2(m), W3(n), W4(n), Wt(m), ct(m), rhs(n), dth(n), dt(m), dy1(m), dy2(m), dy3(n), dy4(n), ds1(m), ds2(m), ds3(n), ds4(n),
+                      dth_a(n), dt_a(m), dy1a(m), dy2a(m), dy3a(n), dy4a(n), ds1a(m), ds2a(m), ds3a(n), ds4a(n), Ddth(m), rc1(m), rc2(m), rc3(n), rc4(n);
+  double qn = 1.0; for (int i = 0; i < n; ++i) qn = std::max(qn, std::fabs(qv[i]));
+  auto residuals = [&](double& rp_inf, double& rd_inf, double& mu, double& pobj) {
+    apply_D(theta, st, Dth); apply_Dt(Dth, st, tmpn);                     // tmpn = D'D theta
+    for (int i = 0; i < n; ++i) Qth[i] = qd[i] * theta[i] + (c / gamma) * tmpn[i];
+    for (int j = 0; j < m; ++j) tmp[j] = y1[j] - y2[j];
+    apply_Dt(tmp, st, tmpn);
+    rp_inf = 0; rd_inf = 0; double sy = 0; pobj = 0;
+    for (int i = 0; i < n; ++i) {
+      rdth[i] = fx[i] ? 0.0 : Qth[i] + qv[i] + tmpn[i] + y3[i] - y4[i];
+      rd_inf = std::max(rd_inf, std::fabs(rdth[i]));
+      r3[i] = hasU[i] ? theta[i] - upper[i] + s3[i] : 0.0; r4[i] = hasL[i] ? lower[i] - theta[i] + s4[i] : 0.0;
+      rp_inf = std::max(rp_inf, std::max(std::fabs(r3[i]), std::fabs(r4[i])));
+      sy += s3[i] * y3[i] + s4[i] * y4[i];
+      pobj += 0.5 * Qth[i] * theta[i] + qv[i] * theta[i];
+    }
+    for (int j = 0; j < m; ++j) {
+      rdt[j] = lambda - y1[j] - y2[j]; rd_inf = std::max(rd_inf, std::fabs(rdt[j]));
+      r1[j] = Dth[j] - t[j] + s1[j]; r2[j] = -Dth[j] - t[j] + s2[j];
+      rp_inf = std::max(rp_inf, std::max(std::fabs(r1[j]), std::fabs(r2[j])));
+      sy += s1[j] * y1[j] + s2[j] * y2[j]; pobj += lambda * t[j];
+    }
+    mu = sy / N;
+  };
+  // Newton solve for given complementarity right-hand sides rc_k (S dy + Y ds = rc)
+  auto newton = [&](const std::vector<double>& c1, const std::vector<double>& c2, const std::vector<double>& c3, const std::vector<double>& c4,
+                    std::vector<double>& o_dth, std::vector<double>& o_dt, std::vector<double>& o_dy1, std::vector<double>& o_dy2,
+                    std::vector<double>& o_dy3, std::vector<double>& o_dy4, std::vector<double>& o_ds1, std::vector<double>& o_ds2,
+                    std::vector<double>& o_ds3, std::vector<double>& o_ds4) {
+    for (int j = 0; j < m; ++j) {
+      W1[j] = y1[j] / s1[j]; W2[j] = y2[j] / s2[j];
+      rho1[j] = r1[j] + c1[j] / y1[j]; rho2[j] = r2[j] + c2[j] / y2[j];
+      Wt[j] = 4.0 * W1[j] * W2[j] / (W1[j] + W2[j]);
+      ct[j] = W1[j] * rho1[j] - W2[j] * rho2[j] - (W1[j] - W2[j]) * (W1[j] * rho1[j] + W2[j] * rho2[j] - rdt[j]) / (W1[j] + W2[j]);
+    }
+    apply_Dt(ct, st, tmpn);
+    Band A(n, p);
+    for (int q = 0; q <= p; ++q) std::fill(A.B[q].begin(), A.B[q].end(), 0.0);
+    { Band DtD = DtD_band(n, st); for (int q = 0; q <= p; ++q) for (int i = 0; i < n; ++i) A.B[q][i] = (c / gamma) * DtD.B[q][i]; }
+    add_DtWD(A, st, Wt);
+    for (int i = 0; i < n; ++i) {
+      W3[i] = hasU[i] ? y3[i] / s3[i] : 0.0; W4[i] = hasL[i] ? y4[i] / s4[i] : 0.0;
+      rho3[i] = hasU[i] ? r3[i] + c3[i] / y3[i] : 0.0; rho4[i] = hasL[i] ? r4[i] + c4[i] / y4[i] : 0.0;
+      A.B[0][i] += qd[i] + W3[i] + W4[i];
+      rhs[i] = -rdth[i] - tmpn[i] - W3[i] * rho3[i] + W4[i] * rho4[i];
+    }
+    for (int i = 0; i < n; ++i) if (fx[i]) {                                  // eliminated coordinate: d theta_i = 0
+      for (int q = 1; q <= p; ++q) { if (i + q < n) A.B[q][i] = 0.0; if (i - q >= 0) A.B[q][i - q] = 0.0; }
+      A.B[0][i] = 1.0; rhs[i] = 0.0;
+    }
+    band_chol_retry_e30(A, "IPM Newton system (E30)");
+    band_solve(A, rhs);
+    for (int i = 0; i < n; ++i) o_dth[i] = fx[i] ? 0.0 : rhs[i];
+    apply_D(o_dth, st, Ddth);
+    for (int j = 0; j < m; ++j) {
+      o_dt[j] = ((W1[j] - W2[j]) * Ddth[j] + W1[j] * rho1[j] + W2[j] * rho2[j] - rdt[j]) / (W1[j] + W2[j]);
+      o_dy1[j] = W1[j] * (Ddth[j] - o_dt[j] + rho1[j]); o_dy2[j] = W2[j] * (-Ddth[j] - o_dt[j] + rho2[j]);
+      o_ds1[j] = (c1[j] - s1[j] * o_dy1[j]) / y1[j]; o_ds2[j] = (c2[j] - s2[j] * o_dy2[j]) / y2[j];
+    }
+    for (int i = 0; i < n; ++i) {
+      o_dy3[i] = hasU[i] ? W3[i] * (o_dth[i] + rho3[i]) : 0.0; o_dy4[i] = hasL[i] ? W4[i] * (-o_dth[i] + rho4[i]) : 0.0;
+      o_ds3[i] = hasU[i] ? (c3[i] - s3[i] * o_dy3[i]) / y3[i] : 0.0; o_ds4[i] = hasL[i] ? (c4[i] - s4[i] * o_dy4[i]) / y4[i] : 0.0;
+    }
+  };
+  auto maxstep = [&](const std::vector<double>& s, const std::vector<double>& ds, const std::vector<int>* mask) {
+    double al = 1.0;
+    for (size_t i = 0; i < s.size(); ++i) { if (mask && !(*mask)[i]) continue; if (ds[i] < 0) al = std::min(al, -s[i] / ds[i]); }
+    return al; };
+  auto step_p = [&](const std::vector<double>& a1, const std::vector<double>& a2, const std::vector<double>& a3, const std::vector<double>& a4) {
+    return std::min(std::min(maxstep(s1, a1, nullptr), maxstep(s2, a2, nullptr)), std::min(maxstep(s3, a3, &hasU), maxstep(s4, a4, &hasL))); };
+  auto step_d = [&](const std::vector<double>& a1, const std::vector<double>& a2, const std::vector<double>& a3, const std::vector<double>& a4) {
+    return std::min(std::min(maxstep(y1, a1, nullptr), maxstep(y2, a2, nullptr)), std::min(maxstep(y3, a3, &hasU), maxstep(y4, a4, &hasL))); };
+  // Stopping rule in THETA units.  tol is the wanted accuracy of theta: with lam_min(Q) >= qmin = min(a + d/gamma),
+  //   ||theta - theta*|| <= ||r_dual|| / qmin  and  ||theta - theta*||^2 <= 2 gap / qmin,
+  // so the thresholds are  rp <= tol (1 + thscale),  rd <= tol qmin,  gap = s'y <= tol^2 qmin / 2.  (A criterion relative to
+  // ||q|| would be meaningless here: Q theta and q are ~1e9 and cancel.)  phi = the largest ratio to its threshold; the BEST
+  // iterate is returned (an IPM pushed past its numerical floor can diverge) and the loop stops at phi <= 1, on stall (no 10%
+  // improvement of phi for 10 iterations after the first 15), on non-finite values, or at max_iter.
+  double qmin = R_PosInf; for (int i = 0; i < n; ++i) if (!fx[i]) qmin = std::min(qmin, qd[i]);
+  if (!R_finite(qmin)) qmin = 1.0;
+  // On stiff instances the dual threshold is below the rounding floor of the 1e9-scale gradient, so the loop usually ends on the
+  // stall rule at its numerical floor (converged = 0 then); the returned best iterate is still accurate to ~1e-10 (tests P4/P6).
+  const double tol_rp = tol * (1.0 + thscale), tol_rd = tol * qmin, tol_gap = 0.5 * tol * tol * qmin;
+  double rp_inf = 0, rd_inf = 0, mu = 0, pobj = 0; int it = 0, since_best = 0;
+  double phi_best = R_PosInf, rp_best = NA_REAL, rd_best = NA_REAL, gap_best = NA_REAL; std::vector<double> th_best(theta);
+  for (it = 0; it < max_iter; ++it) {
+    residuals(rp_inf, rd_inf, mu, pobj);
+    double phi = std::max(std::max(rp_inf / tol_rp, rd_inf / tol_rd), mu * N / tol_gap);
+    if (trace) Rprintf("  ipm %3d: rp %.2e rd %.2e gap %.2e pobj %.8g phi %.2e\n", it, rp_inf, rd_inf, mu * N, pobj, phi);
+    if (!R_finite(phi)) break;
+    // the starting point is excluded from best-tracking (its small primal residual is not a sign of optimality: the first
+    // iterations trade it for the dual residual); it remains the fallback only if the first step is already non-finite
+    if (it >= 1 && phi < phi_best) { if (phi < 0.9 * phi_best) since_best = 0; else ++since_best; phi_best = phi; th_best = theta; rp_best = rp_inf; rd_best = rd_inf; gap_best = mu * N; }
+    else if (it >= 1) ++since_best;
+    else { rp_best = rp_inf; rd_best = rd_inf; gap_best = mu * N; }
+    if (phi_best <= 1.0 || (it >= 15 && since_best >= 10)) break;
+    // predictor (affine scaling)
+    for (int j = 0; j < m; ++j) { rc1[j] = -s1[j] * y1[j]; rc2[j] = -s2[j] * y2[j]; }
+    for (int i = 0; i < n; ++i) { rc3[i] = -s3[i] * y3[i]; rc4[i] = -s4[i] * y4[i]; }
+    newton(rc1, rc2, rc3, rc4, dth_a, dt_a, dy1a, dy2a, dy3a, dy4a, ds1a, ds2a, ds3a, ds4a);
+    double ap = step_p(ds1a, ds2a, ds3a, ds4a), ad = step_d(dy1a, dy2a, dy3a, dy4a);
+    double mu_aff = 0;
+    for (int j = 0; j < m; ++j) mu_aff += (s1[j] + ap * ds1a[j]) * (y1[j] + ad * dy1a[j]) + (s2[j] + ap * ds2a[j]) * (y2[j] + ad * dy2a[j]);
+    for (int i = 0; i < n; ++i) { if (hasU[i]) mu_aff += (s3[i] + ap * ds3a[i]) * (y3[i] + ad * dy3a[i]); if (hasL[i]) mu_aff += (s4[i] + ap * ds4a[i]) * (y4[i] + ad * dy4a[i]); }
+    mu_aff /= N;
+    double sig = std::pow(std::max(mu_aff, 0.0) / mu, 3.0); if (sig > 1.0) sig = 1.0;
+    // corrector
+    for (int j = 0; j < m; ++j) { rc1[j] = -s1[j] * y1[j] - ds1a[j] * dy1a[j] + sig * mu; rc2[j] = -s2[j] * y2[j] - ds2a[j] * dy2a[j] + sig * mu; }
+    for (int i = 0; i < n; ++i) { rc3[i] = hasU[i] ? -s3[i] * y3[i] - ds3a[i] * dy3a[i] + sig * mu : 0.0; rc4[i] = hasL[i] ? -s4[i] * y4[i] - ds4a[i] * dy4a[i] + sig * mu : 0.0; }
+    newton(rc1, rc2, rc3, rc4, dth, dt, dy1, dy2, dy3, dy4, ds1, ds2, ds3, ds4);
+    ap = std::min(1.0, 0.99 * step_p(ds1, ds2, ds3, ds4)); ad = std::min(1.0, 0.99 * step_d(dy1, dy2, dy3, dy4));
+    for (int i = 0; i < n; ++i) { theta[i] += ap * dth[i]; if (hasU[i]) { s3[i] += ap * ds3[i]; y3[i] += ad * dy3[i]; } if (hasL[i]) { s4[i] += ap * ds4[i]; y4[i] += ad * dy4[i]; } }
+    for (int j = 0; j < m; ++j) { t[j] += ap * dt[j]; s1[j] += ap * ds1[j]; s2[j] += ap * ds2[j]; y1[j] += ad * dy1[j]; y2[j] += ad * dy2[j]; }
+  }
+  theta = th_best;
+  dg.iters = it; dg.rp_D = rp_best; dg.rd = rd_best; dg.gap = gap_best; dg.conv = (phi_best <= 1.0) ? 1 : 0;
+  double mv = 0; for (int i = 0; i < n; ++i) mv = std::max(mv, std::max(lower[i] - theta[i], theta[i] - upper[i]));
+  dg.rp_B = std::max(0.0, mv);
+}
+
 // T_B with the square-root factored ADMM system Asq (built once per move, shared by the forward and reverse maps)
 static void tb_sqrt(const Band& Asq, int n, const std::vector<double>& st, NumericVector a, NumericVector r, NumericVector d, double c,
                     double gamma, double lambda, double rho, const BoxCtrl& K, NumericVector lower, NumericVector upper,
@@ -48,10 +210,16 @@ static void tb_sqrt(const Band& Asq, int n, const std::vector<double>& st, Numer
     }
   }
   std::vector<double> th;
-  box_ipm(st, a, r, d, c, gamma, lambda, lower, upper, x, K.ipm_max_iter, K.ipm_tol, th, dg, start, K.trace);
+  box_ipm_e30(st, a, r, d, c, gamma, lambda, lower, upper, x, K.ipm_max_iter, K.ipm_tol, th, dg, start, K.trace);   // E32 R1: own factorisation
   dg.outer = 1; b.resize(n);
   for (int i = 0; i < n; ++i) b[i] = clampd(th[i], lower[i], upper[i]);   // the map's output (proposal mean), not the state
-  dg.n_active = count_active(b, lower, upper); dg.max_viol = 0; dg.obj = box_objective_core(b, st, a, r, d, c, gamma, lambda, x);
+  dg.obj = box_objective_core(b, st, a, r, d, c, gamma, lambda, x);
+  if (start != nullptr) {                                                   // E32 review 2 R1: never return a point worse than the start:
+    std::vector<double> bc(n); for (int i = 0; i < n; ++i) bc[i] = clampd(bu[i], lower[i], upper[i]);   // clip(T(x)) of the unbounded map
+    double oc = box_objective_core(bc, st, a, r, d, c, gamma, lambda, x);
+    if (!(dg.obj <= oc)) { b = bc; dg.obj = oc; dg.outer = 2; }             // deterministic rule, same forward and reverse; outer 2 = fallback
+  }
+  dg.n_active = count_active(b, lower, upper); dg.max_viol = 0;
 }
 
 static void check_sqrt_inputs(int n, int p, NumericVector a, NumericVector r, NumericVector d, double c, double gamma, double lambda,

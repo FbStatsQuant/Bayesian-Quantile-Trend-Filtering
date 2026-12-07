@@ -49,9 +49,13 @@ fit <- tryCatch({
   if (task$sampler == "e30") {
     stopifnot(task$arm %in% names(harness_priors)); pr <- harness_priors[[task$arm]]
     if (!identical(pr$rough, "none")) stop("arm ", task$arm, " needs M1 (rough = '", pr$rough, "'), deferred in the joint sampler (HQ R2)")
-    do.call(gibbs_joint_floored, c(list(y, taus, order = order, a_sigma = .1, b_sigma = .1, gibbs_iter = iter, gibbs_burn = burn, delta_init = 0.2,
+    fargs <- c(list(y, taus, order = order, a_sigma = .1, b_sigma = .1, gibbs_iter = iter, gibbs_burn = burn, delta_init = 0.2,
       lambda_init = LAMBDA_MULT[task$chain + 1L] * ell, warm = 200L, gamma_warm = 1e4, kappa = 3, iters = 150L, adapt_all = FALSE, asis = TRUE,
-      asis_q = "fixed", metric_sqrt = TRUE, line_q = 40L, line_c = 1.1, z_mode = "noclamp", z_guard = "stop", keep_every = 1L), pr$args(n, order)))
+      asis_q = "fixed", metric_sqrt = TRUE, line_q = 40L, line_c = 1.1, z_mode = "noclamp", z_guard = "stop", keep_every = 1L), pr$args(n, order))
+    # E32 (HQ 12-07): production refuses the capped-metric path (metric_sqrt = FALSE); it exists only for the old-joint regression test (r) and
+    # inherits the old joint's noise/norm mismatch (E32 R2). The OLD comparator arm (sampler "old") is the old code itself, not this path.
+    if (sum(names(fargs) == "metric_sqrt") != 1L || !isTRUE(fargs$metric_sqrt)) stop("metric_sqrt = FALSE (the capped regression path) is refused in production runs")
+    do.call(gibbs_joint_floored, fargs)
   } else if (task$sampler == "old") {
     stopifnot(task$arm == "OLD"); b0_old <- c(VS = 1e-2, S = 1e-3)[[task$baseline]]
     olde <- new.env(parent = globalenv()); ma <- grep("^# ---- Main", jl); old_wd <- setwd(file.path(code, "method", "joint"))
