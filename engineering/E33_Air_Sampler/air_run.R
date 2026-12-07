@@ -56,8 +56,13 @@ air_chain_seed <- function(data, seed, tau, chain) {                           #
   if (data == "sim") 50001L + 1000L * as.integer(seed) + 7L * tc + 100000L * as.integer(chain)
   else if (data == "spod") 70001L + 7L * tc + 100000L * as.integer(chain) else stop("unknown data ", data)
 }
-air_e18 <- function(code) {                                                    # the E-18 helpers, read-only
-  env <- new.env(parent = globalenv()); sys.source(file.path(code, "engineering", "E18_Air_Refit", "e18_common.R"), envir = env); env
+air_sha <- function(path) {                                                    # = e18_sha, also on Windows: Git's sha256sum prefixes "\"
+  res <- system2("sha256sum", shQuote(gsub("\\\\", "/", path)), stdout = TRUE)  # to the line when the path holds backslashes
+  stopifnot(length(res) == 1L, is.null(attr(res, "status"))); substr(sub("^\\\\", "", res), 1L, 64L)
+}
+air_e18 <- function(code) {                                                    # the E-18 helpers, read-only (e18_sha replaced by air_sha)
+  env <- new.env(parent = globalenv()); sys.source(file.path(code, "engineering", "E18_Air_Refit", "e18_common.R"), envir = env)
+  env$e18_sha <- air_sha; env
 }
 air_sim_data <- function(code, seed, tau, E = air_e18(code)) {                 # as e18_run.R (stage "sim"): sealed archive + audited truth
   offset <- E$e18_checked_offset(E$e18_table2_offsets(code)[match(tau, E$e18_taus)], qnorm(tau))
@@ -72,7 +77,7 @@ air_sim_data <- function(code, seed, tau, E = air_e18(code)) {                 #
 SPOD_BLOCK_MEAN_SHA <- NA_character_                                           # pinned below after the first PC preparation
 air_spod_data <- function(code, E = air_e18(code)) {                           # e18_prepare_spod.R, run in-process into a temp file
   f <- tempfile(fileext = ".rds"); old <- setwd(code); on.exit(setwd(old), add = TRUE)
-  env <- new.env(parent = globalenv()); env$commandArgs <- function(...) f
+  env <- new.env(parent = globalenv()); env$commandArgs <- function(...) f; env$e18_sha <- air_sha
   utils::capture.output(sys.source(file.path("engineering", "E18_Air_Refit", "e18_prepare_spod.R"), envir = env))
   d <- readRDS(f); unlink(f)
   stopifnot(length(d$standardized) == 8640L, all(is.finite(d$standardized)))
