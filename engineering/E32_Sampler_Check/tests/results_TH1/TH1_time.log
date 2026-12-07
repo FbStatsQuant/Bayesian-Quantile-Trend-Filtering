@@ -1,0 +1,6 @@
+TH1 | time | host DESKTOP-955G53S | R version 4.6.1 (2026-06-24 ucrt) | sampler md5 a8b888f01fd3f8ac2ff89a15229d663b | kernel md5 408cf0b54d59ab3a0e13da8daf0cf465
+TH1 | time | part A n 8 | production | 12000 sweeps (burn 10000) | 2.31 ms/sweep | line_q 4 | lambda med 1365
+TH1 | time | part A n 8 | reference  | 12000 sweeps (burn 10000) | 1.71 ms/sweep | line_q 0 | lambda med 1360
+TH1 | time | part B n 24 | production | 12000 sweeps (burn 10000) | 4.00 ms/sweep | line_q 4 | lambda med 1e+04
+TH1 | time | part B n 24 | reference  | 12000 sweeps (burn 10000) | 1.71 ms/sweep | line_q 0 | lambda med 1.508e+04
+TH1 | time | A unfloored accept-reject acceptance 0.002067 | 6.7 s for 2000 draws

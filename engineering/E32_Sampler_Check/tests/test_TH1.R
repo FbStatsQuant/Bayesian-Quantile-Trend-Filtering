@@ -59,7 +59,9 @@
 #   sweep 200 with ncol(U) = line_q (burn-in) and = fit$line_q afterwards; fit$line_q = line_q_rule(n, 2, fit$line_lambda_tilde, 1.1);
 #   fit$p4_floor = ell; fit$prior_rate = b0 n^-3; sigma moves; asis_step and line_sweep_c restored after the run.
 #   The PART exits 0 iff its gates pass (time / B_pilot / B_ref gate only their own items: B_pilot B-G0; B_ref its min lambda >= ell).
-# Run lengths were fixed from the PART "time" run (short, ungated) before any gated run; they are the constants below.
+# Run lengths were fixed from the PART "time" run (short, ungated) before any gated run; they are the constants below. PC timing
+#   (shared, loaded PC, 12-07): A production 2.3 ms/sweep, B production 4.0 ms/sweep, B reference 1.7 ms/sweep, A unfloored accept-reject
+#   acceptance 0.0021. The 30-min cap per process sets N_CAL 5e4, N_REF 2e5, B reference 8e5 and B chains 3.5e5 (reviewer: 4e5-8e5).
 args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) == 3L)
 code <- normalizePath(args[1], mustWork = TRUE); out <- args[2]; part <- args[3]
 PARTS <- c("time", "A_ref", "A_ok", "A_w1", "A_w2", "B_pilot", "B_ref", "B_ok", "B_w1", "B_w2", "summary")
@@ -92,10 +94,10 @@ say("TH1 | %s | host %s | %s | sampler md5 %s | kernel md5 %s", part, Sys.info()
 
 # ---- constants (set AFTER sourcing H: its settings block assigns n, tau, a0, b0 ... in globalenv) -----------------------------------
 ORD <- 2L; TAU <- 0.3; AS <- 5; BS <- 2; A0 <- 1; B0 <- 1; WARM <- 200L; BURN <- 10000L; LAMMULT <- 10
-N_CAL <- 100000L; N_REF <- 400000L; N1 <- 100000L                                 # Part A: calibration batches, reference, one-step states
+N_CAL <- 50000L; N_REF <- 200000L; N1 <- 100000L                                  # Part A: calibration batches, reference, one-step states
 ITER_A <- 400000L                                                                 # Part A chains
-ITER_BP <- 100000L; ITER_BREF <- 1600000L; ITER_B <- 800000L; THIN_B1 <- 40L      # Part B: pilot, reference, chains; one-step thinning
-ITER_TIME <- 4000L                                                                # PART time
+ITER_BP <- 100000L; ITER_BREF <- 800000L; ITER_B <- 350000L; THIN_B1 <- 20L       # Part B: pilot, reference, chains; one-step thinning
+ITER_TIME <- 12000L                                                               # PART time
 bm_se <- function(v, nb = 50) { b <- floor(length(v) / nb); sd(colMeans(matrix(v[1:(b * nb)], b, nb))) / sqrt(nb) }
 zstat <- function(x, nb = 50) list(m = mean(x), se = bm_se(x, nb), s = sd(x), se_s = bm_se((x - mean(x))^2, nb) / (2 * sd(x)))
 pz <- function(f0, f1) { d <- f1 - f0; if (sd(d) == 0) return(if (mean(d) == 0) 0 else Inf); abs(mean(d)) / (sd(d) / sqrt(length(d))) }
