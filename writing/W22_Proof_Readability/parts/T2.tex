@@ -1,0 +1,226 @@
+%======================================================================
+% Proof of Theorem J (paper Theorem 2) and the truncated Gamma prior.
+% Mathematics: theory/T32_Joint_Random_Lambda_Proof/FINAL.tex (close-out, commit cffe127), as carried into the paper
+% by W18 and shortened by W21 (baseline 855ccecc). The paper states the theorem in raw coordinates with the prior G_n
+% of Theorem 1 at every level (T32 Corollary R, cor:raw).
+% W22 (T2 writer): exposition rewritten for readability; statements and proof steps unchanged.
+% Map of changes: writing/W22_Proof_Readability/LOG_T2.md
+\subsection{Proof of Theorem~\ref{thm:joint}}\label{pf:sec:joint}
+
+We use the notation of Appendix~\ref{pf:sec:notation} for $J\ge2$ quantile levels. We first outline the proof, then prove three lemmas, and finally prove the theorem.
+
+\paragraph{Outline of the proof.}
+The main difference with Theorem~\ref{thm:contraction} is that the trends of the $J$ levels are not independent under the posterior: the restriction to the set $\mathcal C$ of \eqref{eq:joint_order} couples them, so the joint posterior $\Pi_{\mathcal C}(\cdot\mid y)$ is not the product $\Pi^{\otimes}(\cdot\mid y)$ of the $J$ single-level posteriors $\Pi_j(\cdot\mid y)$. We do not repeat the analysis of Appendices~\ref{pf:sec:coord} to~\ref{pf:sec:main} for the coupled posterior. Instead, we show that with high probability the restriction at most doubles the posterior mass of a set, and then apply Theorem~\ref{thm:contraction} level by level. The proof has four steps.
+\begin{enumerate}
+\renewcommand{\labelenumi}{\textbf{\arabic{enumi}.}}
+\item \emph{Conditioning.} The penalties are independent under the prior and $\mathcal C$ restricts the trends only, so each penalty can be integrated out at its own level. Lemma~\ref{pf:lem:tp} shows that the joint posterior is then the product posterior conditioned on $\mathcal C$. Consequently, for every level $j$ and every Borel set $A\subset\R^n$,
+\[
+\Pi_{\mathcal C}\bigl(\Theta:\ \theta_j\in A\bigm|y\bigr)\le\frac{\Pi_j(A\mid y)}{\Pi^{\otimes}(\mathcal C\mid y)} .
+\]
+Theorem~\ref{thm:contraction} bounds the numerator when $A$ is the set of trends far from $\thetas_j$. The main task is therefore to bound the denominator from below: $J$ independent draws, one from each single-level posterior, must be ordered with a probability that is bounded away from zero.
+\item \emph{Separation.} Lemma~\ref{pf:lem:gap} shows that the true curves are ordered with room to spare: neighboring curves are at least $g_0>0$ apart at every index. This uses only Assumption~\ref{ass:B} and the fact that the levels are fixed and distinct.
+\item \emph{Supremum-norm concentration.} The ordering is required at every index, whereas the loss $\Delta_n^2$ of Theorem~\ref{thm:contraction} is an average over the indices; that theorem alone does not show that draws from the single-level posteriors are ordered. The localization step of its proof does. By Lemma~\ref{pf:lem:sup}, with high probability each single-level posterior places all but a mass $\eta_n$ on trends within $s_n$ of its true curve in the supremum norm, where $s_n\to0$ and $\eta_n$ decreases faster than any power of $n$.
+\item \emph{Transfer.} Once the radius of step~3, at the scale of each level, is at most $g_0/2$, trends that are within this radius of the true curves at all levels are ordered. Steps~2 and~3 then give $\Pi^{\otimes}(\mathcal C\mid y)\ge1/2$ with high probability, so the bound of step~1 becomes $\Pi_{\mathcal C}(\theta_j\in A\mid y)\le2\,\Pi_j(A\mid y)$. Theorem~\ref{thm:contraction} at each level and a union bound over the levels give the rate.
+\end{enumerate}
+
+\paragraph{The single-level and joint posteriors.}
+Recall that $\bar\Psi_j$ is the integrand $\Psi_j$ of level $j$ with its penalty integrated out, $\bar\Psi_j(\theta)=\int\Psi_j(\theta,\lambda)\,G_n(d\lambda)$; it depends on the data $y$. After a change in the order of integration, $\int_A\bar\Psi_j(\theta)\,d\theta$, for Borel $A\subset\R^n$, and $\mathcal Z_j$ are the numerator and the denominator of \eqref{eq:post-random} at the level $\tau_j$ and the scale $\sigma_{0j}$. Since \eqref{pf:eq:uniform-proper} holds for each $y$ uniformly in $\lambda>0$, the argument of Appendix~\ref{pf:sec:mix} at the scale $\sigma_{0j}$ applies at each fixed $y$ to every probability distribution $G_n$ on $(0,\infty)$, and it gives $0<\mathcal Z_j<\infty$. Hence $\Pi_j(\cdot\mid y)$ is the posterior \eqref{eq:post-random} of Theorem~\ref{thm:contraction} at that level and scale.
+
+The joint posterior on $(\R^n)^J\times(0,\infty)^J$ is
+\begin{equation}\label{pf:eq:joint}
+\begin{aligned}
+\Pi_{\mathcal C}(d\Theta,d\blambda\mid y)&=\frac1{\mathcal Z_{\mathcal C}}\,\ind_{\mathcal C}(\Theta)\prod_{j=1}^J\Psi_j(\theta_j,\lambda_j)\,d\Theta\,G_n^{\otimes}(d\blambda),\\
+\mathcal Z_{\mathcal C}&=\int\!\!\int\ind_{\mathcal C}(\Theta)\prod_{j=1}^J\Psi_j(\theta_j,\lambda_j)\,d\Theta\,G_n^{\otimes}(d\blambda).
+\end{aligned}
+\end{equation}
+Its marginal in $\Theta$, written $\Pi_{\mathcal C}(B\mid y)$ for Borel $B\subset(\R^n)^J$, is \eqref{eq:joint-post}.
+
+% --- Lemma: product conditioned on C (T32 lem:tp, prop:proper, lem:cond) ---
+\paragraph{Three lemmas.}
+We now make step~1 precise. The next lemma shows that the joint posterior is proper and that it is the product of the single-level posteriors conditioned on $\mathcal C$. Part~(c) is the inequality used in the proof of the theorem, and part~(d) allows expectations over the data to be taken. The lemma holds for every probability distribution $G_n$: neither \textup{($\Lambda1$)} nor the support condition is used. What is used is the independence of the penalties under the prior, in the first equality of \eqref{pf:eq:tonelli}.
+
+\begin{lemma}[Product conditioned on $\mathcal C$]\label{pf:lem:tp}
+Let $n>r$ and $\sigma_{0j}>0$ for every $j$, and let $G_n$ be any probability distribution on $(0,\infty)$; it may have atoms, and no moment is assumed. Let $\blambda$ have the prior $G_n^{\otimes}$. In \textup{(a)}--\textup{(c)}, $y\in\R^n$ is fixed.
+\begin{enumerate}
+\renewcommand{\labelenumi}{(\alph{enumi})}
+\item $\Pi^{\otimes}(\cdot\mid y)$ has the Lebesgue density $\prod_{j=1}^J\bar\Psi_j(\theta_j)/\mathcal Z_j$, and for every Borel $B\subset(\R^n)^J$,
+\begin{equation}\label{pf:eq:tonelli}
+\begin{aligned}
+\int\!\!\int\ind_{B\cap\mathcal C}(\Theta)\prod_{j=1}^J\Psi_j(\theta_j,\lambda_j)\,d\Theta\,G_n^{\otimes}(d\blambda)
+&=\int_{B\cap\mathcal C}\prod_{j=1}^J\bar\Psi_j(\theta_j)\,d\Theta\\
+&=\Bigl\{\prod_{j=1}^J\mathcal Z_j\Bigr\}\,\Pi^{\otimes}(B\cap\mathcal C\mid y).
+\end{aligned}
+\end{equation}
+\item $\Pi^{\otimes}(\mathcal C\mid y)>0$ and $\mathcal Z_{\mathcal C}=\{\prod_j\mathcal Z_j\}\,\Pi^{\otimes}(\mathcal C\mid y)\in(0,\infty)$, so the joint posterior \eqref{pf:eq:joint} is proper; for every Borel $B\subset(\R^n)^J$,
+\begin{equation}\label{pf:eq:tp}
+\Pi_{\mathcal C}(B\mid y)=\frac{\Pi^{\otimes}(B\cap\mathcal C\mid y)}{\Pi^{\otimes}(\mathcal C\mid y)} .
+\end{equation}
+\item For every $j$ and every Borel $A\subset\R^n$, $\Pi_{\mathcal C}\bigl(\Theta:\ \theta_j\in A\bigm|y\bigr)\le\Pi_j(A\mid y)/\Pi^{\otimes}(\mathcal C\mid y)$.
+\item If $G_n$ does not depend on $y$, as \textup{($\Lambda0$)} requires, then for all Borel $B\subset(\R^n)^J$ and $A\subset\R^n$ the maps $y\mapsto\Pi^{\otimes}(B\mid y)$, $y\mapsto\Pi_{\mathcal C}(B\mid y)$, and $y\mapsto\Pi_j(A\mid y)=\Pi^{\otimes}(\theta_j\in A\mid y)$ are Borel measurable.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) First, notice that $\bar\Psi_j$ is positive and that, because $0<\mathcal Z_j<\infty$, it is finite almost everywhere. Hence $\Pi_j(\cdot\mid y)$ has the Lebesgue density $\bar\Psi_j/\mathcal Z_j$ on $\R^n$, the product $\Pi^{\otimes}(\cdot\mid y)$ has the density $\prod_j\bar\Psi_j(\theta_j)/\mathcal Z_j$ on $(\R^n)^J$, and integrating this density over $B\cap\mathcal C$ gives the second equality of \eqref{pf:eq:tonelli}. For the first equality we integrate over $\blambda$ first. The indicator of $B\cap\mathcal C$ does not involve $\blambda$, and $G_n^{\otimes}$ is a product measure, so for every $\Theta$
+\[
+\int\prod_{j=1}^J\Psi_j(\theta_j,\lambda_j)\,G_n^{\otimes}(d\blambda)=\prod_{j=1}^J\int\Psi_j(\theta_j,\lambda_j)\,G_n(d\lambda_j)=\prod_{j=1}^J\bar\Psi_j(\theta_j) .
+\]
+Integrating over $\Theta\in B\cap\mathcal C$ gives the first equality.
+
+(b) Notice that $\mathcal C$ contains the open box $\prod_{j=1}^J(j,j+1)^n$: if every entry of $\theta_j$ lies in $(j,j+1)$, for each $j$, then $\theta_{ij}<j+1<\theta_{i,j+1}$ for all $i$ and all $j<J$. The box has positive Lebesgue measure and the density of $\Pi^{\otimes}(\cdot\mid y)$ is positive, so $\Pi^{\otimes}(\mathcal C\mid y)>0$. Next, \eqref{pf:eq:tonelli} with $B=(\R^n)^J$ reads $\mathcal Z_{\mathcal C}=\{\prod_j\mathcal Z_j\}\,\Pi^{\otimes}(\mathcal C\mid y)$, which lies in $(0,\infty)$ because each $\mathcal Z_j$ does and $0<\Pi^{\otimes}(\mathcal C\mid y)\le1$. Finally, by \eqref{pf:eq:joint}, $\Pi_{\mathcal C}(B\mid y)$ is the left side of \eqref{pf:eq:tonelli} divided by $\mathcal Z_{\mathcal C}$; the factor $\prod_j\mathcal Z_j$ cancels in this ratio, which gives \eqref{pf:eq:tp}.
+
+(c) By \eqref{pf:eq:tp} with $B=\{\Theta:\ \theta_j\in A\}$,
+\[
+\Pi_{\mathcal C}(\theta_j\in A\mid y)=\frac{\Pi^{\otimes}(\{\theta_j\in A\}\cap\mathcal C\mid y)}{\Pi^{\otimes}(\mathcal C\mid y)}\le\frac{\Pi^{\otimes}(\theta_j\in A\mid y)}{\Pi^{\otimes}(\mathcal C\mid y)}=\frac{\Pi_j(A\mid y)}{\Pi^{\otimes}(\mathcal C\mid y)} ,
+\]
+where the last equality holds because the $j$th marginal of $\Pi^{\otimes}(\cdot\mid y)$ is $\Pi_j(\cdot\mid y)$.
+
+(d) Suppose that $G_n$ does not depend on $y$. Then $\Psi_j(\theta,\lambda)$ is continuous in $(y,\theta,\lambda)$, so $\int_B\prod_j\bar\Psi_j(\theta_j)\,d\Theta$ is a measurable function of $y$ for every Borel $B\subset(\R^n)^J$; the case $B=(\R^n)^J$ is $\prod_j\mathcal Z_j\in(0,\infty)$. By~(a), $\Pi^{\otimes}(B\mid y)$ is the ratio of these two functions, and by \eqref{pf:eq:tp}, $\Pi_{\mathcal C}(B\mid y)$ is the ratio of two such probabilities, with a positive denominator.
+\end{proof}
+
+% --- Lemma: separation of the true curves (T32 lem:gap) ---
+Next, we show that the true curves are separated, which is step~2. No separation is assumed in Theorem~\ref{thm:joint}: between the $\tau_j$-quantile and the $\tau_{j+1}$-quantile of $y_i$, the distribution function $F_{y_i}$ rises by at least $\tau_{j+1}-\tau_j$, and by Assumption~\ref{ass:B} it rises with slope at most $\fu$ within distance $L$ of the $\tau_j$-quantile. The resulting lower bound $g_0$ is the only place where the spacing of the levels enters the proof.
+
+\begin{lemma}[Separation of the true curves]\label{pf:lem:gap}
+Let Assumption~\ref{ass:B} hold at $\tau_1<\cdots<\tau_J$ with constants $L>0$ and $0<\fu<\infty$, and let
+\[
+g_0=\min\Bigl\{L,\ \min_{1\le j<J}\frac{\tau_{j+1}-\tau_j}{\fu}\Bigr\}.
+\]
+Then $\thetas_{i,j+1}-\thetas_{ij}\ge g_0$ for all $n$, $i$ and $1\le j<J$.
+\end{lemma}
+
+\begin{proof}
+Fix $n$, $i$ and $j<J$, and write $F=F_{y_i}$ and $d=\thetas_{i,j+1}-\thetas_{ij}$. First, notice that $F(\thetas_{ij})=\tau_j$. Indeed, $\thetas_{ij}$ is a $\tau_j$-quantile of $y_i$, so $F(\thetas_{ij}-)\le\tau_j\le F(\thetas_{ij})$, and $F$ is continuous at $\thetas_{ij}$ by Assumption~\ref{ass:B} at the level $\tau_j$. Next, $d>0$, because $F(\thetas_{i,j+1})\ge\tau_{j+1}>\tau_j=F(\thetas_{ij})$ and $F$ is nondecreasing. Suppose now that $d\le L$. Then Assumption~\ref{ass:B} at the level $\tau_j$, with the increment $d$ at the index $i$, gives
+\[
+\tau_{j+1}-\tau_j\le F(\thetas_{ij}+d)-F(\thetas_{ij})\le\fu\,d ,
+\]
+so that $d\ge(\tau_{j+1}-\tau_j)/\fu\ge g_0$. Otherwise $d>L\ge g_0$. The claim follows.
+\end{proof}
+
+% --- Lemma: supremum-norm concentration (T32 lem:sup) ---
+We now turn to step~3, the key step. Consider a single level at the scale $\sigma_0=1$, in the setting of Appendix~\ref{pf:sec:main}. Recall from that appendix the set $\mathcal A_n=\{\theta:\ \theta-\thetas\in K_n\}$, the event $\Omega_E$ on which the denominator of the posterior is at least $d_n$, and the event $\Omega_G$ on which the trends outside $\mathcal A_n$ carry an exponentially small mass. In the proof of Theorem~\ref{thm:contraction} they serve to discard the trends outside $\mathcal A_n$ before the shells are analyzed; here they have a different purpose. By Lemma~\ref{pf:lem:local}(a), every trend in $\mathcal A_n$ is within $s_n$ of $\thetas$ in the supremum norm, so the bound \eqref{pf:eq:out} on the posterior mass outside $\mathcal A_n$ also bounds the posterior mass of $\{\theta:\ \|\theta-\thetas\|_\infty>s_n\}$. The next lemma records this consequence, with explicit constants; it requires no new estimate.
+
+\begin{lemma}[Supremum-norm concentration]\label{pf:lem:sup}
+Let the hypotheses of Theorem~\ref{thm:contraction} hold at $\sigma_0=1$, and use the notation of Appendices~\ref{pf:sec:notation} and~\ref{pf:sec:main}. Let
+\begin{align*}
+s_n&=C_I\bigl\{\rho_n+(\rho_n^{2r-2}T_n)^{1/(2r-1)}\bigr\},\\
+\eta_n&=r!\Bigl\{\Bigl(\frac{4\sqrt n\rho_n}{\alpha_n}\Bigr)^re^{-\alpha_n/2}+(2\sqrt n\rho_n)^re^{-n/4}\Bigr\}\exp\bigl\{4(C_D+B_2)C_1'\,n^{1/(2r)}\bigr\},
+\end{align*}
+and $c_{\sup}=\tfrac5{16}\kappa'^{1/r}+64/\fl^2$. Let $n_{\sup}$ be the least integer such that every $n\ge n_{\sup}$ satisfies $n\ge\max\{n_1,n_D,n_L,2r+2,\kappa'^2\}$ and $r^r\le\kappa'n^{r-1/2}\le(n/2)^r$. Then, for every $n\ge n_{\sup}$, $\pr\{(\Omega_E\cap\Omega_G)^c\}\le c_{\sup}\,n^{-1/(2r)}$ and, on $\Omega_E\cap\Omega_G$,
+\begin{equation}\label{pf:eq:sup}
+\Pi\bigl(\theta:\ \|\theta-\thetas\|_\infty>s_n\bigm|y\bigr)\le\Pi\bigl(\theta:\ \theta-\thetas\notin K_n\bigm|y\bigr)\le\eta_n .
+\end{equation}
+Moreover, $s_n\to0$ and $n^p\eta_n\to0$ for every $p>0$. The sequence $s_n$ depends only on $r$ and $\kappa$; the sequence $\eta_n$ depends only on $r$, $L$, $\fl$, $\fu$, $\Vb$, $\kappa$, $\kappa'$ and $B_1$; and $n_{\sup}$ depends only on these constants and $n_1$. None of them depends on $\tau$.
+\end{lemma}
+
+\begin{proof}
+\emph{The posterior bound.} Let $n\ge n_{\sup}$. First, notice that Lemma~\ref{pf:lem:local}(a) applies, since $n\ge n_L$, and that the bound it gives is $\|\delta\|_\infty\le s_n$ for every $\delta\in K_n$. Hence $\|\theta-\thetas\|_\infty>s_n$ implies $\theta-\thetas\notin K_n$, which is the first inequality of \eqref{pf:eq:sup}. For the second inequality, the conditions that define $n_{\sup}$ are those under which Appendix~\ref{pf:sec:main} establishes the bounds \eqref{pf:eq:eo}, the lower bound \eqref{pf:eq:den} on $\Omega_E$, and the bound \eqref{pf:eq:out} on $\Omega_E\cap\Omega_G$. Therefore, on $\Omega_E\cap\Omega_G$,
+\begin{align*}
+\Pi(\mathcal A_n^c\mid y)
+&=\frac{\int G_n(d\lambda)\,\Nl(\mathcal A_n^c)}{\int G_n(d\lambda)\,\Nl(\R^n)}
+\le\frac1{d_n}\int G_n(d\lambda)\,\Nl(\mathcal A_n^c)\\
+&\le r!\Bigl\{\Bigl(\frac{4\sqrt n\rho_n}{\alpha_n}\Bigr)^re^{-\alpha_n/2}+(2\sqrt n\rho_n)^re^{-n/4}\Bigr\}e^{(C_D+B_2)x}
+\le\eta_n ,
+\end{align*}
+where the equality is the mixture representation \eqref{pf:eq:mix}, the first inequality follows from \eqref{pf:eq:den}, the second is \eqref{pf:eq:out}, and the last follows from $x\le4C_1'n^{1/(2r)}$, which is the upper bound of \eqref{pf:eq:eo}.
+
+\emph{The probability of the event.} By the lower bound of \eqref{pf:eq:eo}, $x\ge4\kappa'^{-1/r}n^{1/(2r)}$. Moreover, $n\rho_n^2=n^{2/(2r+1)}\log n\ge n^{1/(2r)}$, because $2/(2r+1)>1/(2r)$ and $\log n\ge1$ for $n\ge2r+2$. Hence Lemmas~\ref{pf:lem:den} and~\ref{pf:lem:local}(b) give
+\[
+\pr(\Omega_E^c)\le\frac5{4x}\le\frac5{16}\,\kappa'^{1/r}n^{-1/(2r)},\qquad
+\pr(\Omega_G^c)\le\frac{64}{\fl^2n\rho_n^2}\le\frac{64}{\fl^2}\,n^{-1/(2r)} ,
+\]
+and adding the two bounds gives $\pr\{(\Omega_E\cap\Omega_G)^c\}\le c_{\sup}\,n^{-1/(2r)}$.
+
+\emph{The limits and the constants.} That $s_n\to0$ is part of Lemma~\ref{pf:lem:local}(a). For $\eta_n$, write $c_\eta=4(C_D+B_2)C_1'$ and recall that $\alpha_n=(\fl/4)n\rho_n^2=(\fl/4)n^{2/(2r+1)}\log n$. Since $1/(2r)<2/(2r+1)<1$, we have $n^{1/(2r)}=o(\alpha_n)$ and $\alpha_n=o(n)$, so the exponent $c_\eta n^{1/(2r)}$ is both $o(\alpha_n)$ and $o(n)$. Moreover, $\sqrt n\rho_n/\alpha_n=4/(\fl\sqrt n\rho_n)\to0$ and $\sqrt n\rho_n\le n$, so the two prefactors of $\eta_n$ are at most $1$ and $(2n)^r$ for large $n$. Hence, for large $n$, $\eta_n$ is at most $r!$ times the sum of $\exp\{-\alpha_n/2+c_\eta n^{1/(2r)}\}$ and $(2n)^r\exp\{-n/4+c_\eta n^{1/(2r)}\}$. Because $\alpha_n/\log n\to\infty$, both terms still tend to zero after multiplication by $n^p$, so $n^p\eta_n\to0$ for every $p>0$. Finally, the dependence of $s_n$, $\eta_n$ and $n_{\sup}$ on the constants is read from their definitions: $C_I$ and $\rho_n$ depend only on $r$; $T_n=(4/\kappa)\sqrt n$; $\alpha_n$ depends only on $r$ and $\fl$; the dependence of $C_1'$, $B_2$ and $C_D$ is given in Appendix~\ref{pf:sec:main}; and that of $n_D$ and $n_L$ is given in Lemmas~\ref{pf:lem:den} and~\ref{pf:lem:local}. None of these quantities involves $\tau$.
+\end{proof}
+
+% --- Proof of the theorem (T32 Theorem J, Steps 0 to 4; constants T32 eq:MC; threshold T32 eq:n0) ---
+We now combine the three lemmas as in the outline. The only preparation is a change of scale, which brings every level to the scale $1$ at which Lemma~\ref{pf:lem:sup} is stated.
+
+\begin{proof}[Proof of Theorem~\ref{thm:joint}]
+\emph{Rescaling the levels.} Let $\underline\kappa=\kappa\min_{1\le l\le J}\sigma_{0l}$, as in Section~\ref{sec:joint-result}, and fix a level $l$. Since $\underline\kappa/\sigma_{0l}\le\kappa\le\kappa'$,
+\[
+\bigl(0,(\underline\kappa/\sigma_{0l})\,n^{r-1/2}\bigr)\subset(0,\ell_n),\qquad
+[\ell_n,\kappa'n^{r-1/2}]\subset\bigl[(\underline\kappa/\sigma_{0l})\,n^{r-1/2},\kappa'n^{r-1/2}\bigr] .
+\]
+By the first inclusion, $G_n$ gives no mass to the penalties below $(\underline\kappa/\sigma_{0l})\,n^{r-1/2}$; by the second, the mass that \textup{($\Lambda1$)} guarantees lies in the larger window on the right. Hence $G_n$ satisfies \textup{($\Lambda0$)}, \textup{($\Lambda1$)} and the support condition with the constants $(\underline\kappa/\sigma_{0l},\kappa',B_1,n_1)$. We now apply Appendix~\ref{pf:sec:reduction} with $\sigma_0=\sigma_{0l}$. The law of $\theta/\sigma_{0l}$ under $\Pi_l(\cdot\mid y)$ is the posterior at the scale $1$ for the data $y/\sigma_{0l}$; we call this the rescaled problem of level $l$. Its prior for the penalty is the law of $\sigma_{0l}\lambda$, which satisfies the three conditions with $(\underline\kappa,\sigma_{0l}\kappa',B_1,n_1)$. Its data $y/\sigma_{0l}$ satisfy Assumptions~\ref{ass:A} and~\ref{ass:B} at $\tau_l$ with $(L/\sigma_{0l},\sigma_{0l}\fl,\sigma_{0l}\fu)$, and its target is $\thetas_l/\sigma_{0l}$, whose total variation is at most $\Vb/\sigma_{0l}$.
+
+\emph{Supremum-norm concentration at each level (step~3 of the outline).} We apply Lemma~\ref{pf:lem:sup} to the rescaled problem of level $l$. The radius $s_n$ of that lemma depends only on $r$ and on the lower constant, which is $\underline\kappa$ at every level; this is the reason for replacing $\kappa$ by $\underline\kappa/\sigma_{0l}$ in the first step, and one sequence $s_n$ serves all levels. The lemma also gives a sequence $\eta_{n,l}$, the constant
+\[
+c_{(l)}=\frac5{16}(\sigma_{0l}\kappa')^{1/r}+\frac{64}{(\sigma_{0l}\fl)^2},
+\]
+which is $c_{\sup}$ with $(\sigma_{0l}\kappa',\sigma_{0l}\fl)$ in place of $(\kappa',\fl)$, a threshold $n_{\sup,l}$ and, for $n\ge n_{\sup,l}$, an event $\Omega_{\sup,l}$ with $\pr(\Omega_{\sup,l}^c)\le c_{(l)}\,n^{-1/(2r)}$. On this event, the posterior of the rescaled problem gives mass at most $\eta_{n,l}$ to the trends farther than $s_n$ from $\thetas_l/\sigma_{0l}$ in the supremum norm. Since $\|\theta-\thetas_l\|_\infty=\sigma_{0l}\|\theta/\sigma_{0l}-\thetas_l/\sigma_{0l}\|_\infty$, this means that, on $\Omega_{\sup,l}$,
+\begin{equation}\label{pf:eq:sup-l}
+\Pi_l\bigl(\theta:\ \|\theta-\thetas_l\|_\infty>\sigma_{0l}s_n\bigm|y\bigr)\le\eta_{n,l} .
+\end{equation}
+
+\emph{Theorem~\ref{thm:contraction} at each level.} By the first step, Theorem~\ref{thm:contraction} applies at the level $\tau_l$ and the scale $\sigma_{0l}$ with $\underline\kappa/\sigma_{0l}$ in place of $\kappa$. It gives the constants $M_{(l)}$ and $C_{(l)}$ of Section~\ref{sec:joint-result} and a threshold $n_0^{(l)}$ such that, for all $n\ge n_0^{(l)}$,
+\begin{equation}\label{pf:eq:thm1-l}
+\E\,\Pi_l\bigl(\theta:\ \Delta_n^2(\theta-\thetas_l)>M_{(l)}\en^2\bigm|y\bigr)\le C_{(l)}\,n^{-1/(2r)} .
+\end{equation}
+
+\emph{Constants and the threshold.} With $g_0$ from Lemma~\ref{pf:lem:gap}, put
+\begin{equation}\label{pf:eq:MC}
+M=\max_{1\le l\le J}M_{(l)},\qquad C=\sum_{l=1}^J\bigl\{2\,C_{(l)}+c_{(l)}\bigr\} ,
+\end{equation}
+and let $n_0$ be the least integer such that every $n\ge n_0$ satisfies
+\begin{equation}\label{pf:eq:n0}
+n\ge\max_{1\le l\le J}\max\bigl\{n_0^{(l)},n_{\sup,l}\bigr\},\qquad \Bigl(\max_{1\le l\le J}\sigma_{0l}\Bigr)s_n\le\frac{g_0}2,\qquad \sum_{l=1}^J\eta_{n,l}\le\frac12 .
+\end{equation}
+Such an $n_0$ exists because $s_n\to0$ and each $\eta_{n,l}\to0$ by Lemma~\ref{pf:lem:sup}, $g_0>0$, and $J$ is fixed. The first requirement makes the two previous steps available at every level, the second makes the radii $\sigma_{0l}s_n$ at most half of the separation $g_0$, and the third keeps the total mass outside the supremum-norm balls at most $1/2$. From here on, fix $n\ge n_0$ and a law of $y$ that satisfies the hypotheses of the theorem, and let $\Omega_{\sup}=\bigcap_{l=1}^J\Omega_{\sup,l}$; a union bound gives $\pr(\Omega_{\sup}^c)\le\sum_lc_{(l)}\,n^{-1/(2r)}$.
+
+\emph{The product posterior and the constraint (steps~2 and~3 of the outline).} Suppose that $\|\theta_l-\thetas_l\|_\infty\le\sigma_{0l}s_n$ for every $l$. Then, for all $i$ and all $j<J$,
+\[
+\theta_{i,j+1}-\theta_{ij}\ge(\thetas_{i,j+1}-\thetas_{ij})-\sigma_{0,j+1}s_n-\sigma_{0j}s_n\ge g_0-\frac{g_0}2-\frac{g_0}2=0 ,
+\]
+where the first inequality is the triangle inequality and the second follows from Lemma~\ref{pf:lem:gap} and the second requirement of \eqref{pf:eq:n0}. Hence $\Theta\in\mathcal C$. In other words, $\Theta\notin\mathcal C$ only if $\|\theta_l-\thetas_l\|_\infty>\sigma_{0l}s_n$ for at least one $l$. Since the $l$th marginal of $\Pi^{\otimes}(\cdot\mid y)$ is $\Pi_l(\cdot\mid y)$, a union bound, \eqref{pf:eq:sup-l} and the third requirement of \eqref{pf:eq:n0} give, on $\Omega_{\sup}$,
+\begin{equation}\label{pf:eq:Cc}
+\Pi^{\otimes}(\mathcal C^c\mid y)\le\sum_{l=1}^J\Pi_l\bigl(\theta_l:\ \|\theta_l-\thetas_l\|_\infty>\sigma_{0l}s_n\bigm|y\bigr)\le\sum_{l=1}^J\eta_{n,l}\le\frac12 .
+\end{equation}
+
+\emph{Transfer (steps~1 and~4 of the outline).} Put $A_j=\{\theta\in\R^n:\ \Delta_n^2(\theta-\thetas_j)>M\en^2\}$ and $U=\bigcup_{j=1}^J\{\Theta:\ \theta_j\in A_j\}$. On $\Omega_{\sup}$,
+\[
+\Pi_{\mathcal C}(U\mid y)\le\sum_{j=1}^J\Pi_{\mathcal C}(\theta_j\in A_j\mid y)\le\sum_{j=1}^J\frac{\Pi_j(A_j\mid y)}{\Pi^{\otimes}(\mathcal C\mid y)}\le2\sum_{j=1}^J\Pi_j(A_j\mid y),
+\]
+where the first inequality is a union bound, the second is Lemma~\ref{pf:lem:tp}(c), and the third holds because $\Pi^{\otimes}(\mathcal C\mid y)\ge1/2$ by \eqref{pf:eq:Cc}. On $\Omega_{\sup}^c$ we use $\Pi_{\mathcal C}(U\mid y)\le1$.
+
+\emph{Expectation.} By Lemma~\ref{pf:lem:tp}(d), the posterior probabilities of the last display are measurable functions of $y$, so we can take expectations. Since $M\ge M_{(j)}$ and $n\ge n_0^{(j)}$, the set $A_j$ is contained in the set of \eqref{pf:eq:thm1-l} at the level $j$, so the expectation of $\Pi_j(A_j\mid y)$ is at most $C_{(j)}\,n^{-1/(2r)}$. Together with the transfer step and the bound on $\pr(\Omega_{\sup}^c)$, this gives
+\[
+\E\,\Pi_{\mathcal C}(U\mid y)\le\pr(\Omega_{\sup}^c)+2\sum_{j=1}^J\E\,\Pi_j(A_j\mid y)\le\sum_{j=1}^J\bigl\{c_{(j)}+2\,C_{(j)}\bigr\}\,n^{-1/(2r)}=C\,n^{-1/(2r)} .
+\]
+
+\emph{Conclusion.} Since $U=\{\Theta:\ \max_{1\le j\le J}\Delta_n^2(\theta_j-\thetas_j)>M\en^2\}$, $\en^2=n^{-(2k+1)/(2k+2)}$ and $2r=2k+2$, the last display is the bound of Theorem~\ref{thm:joint}. It remains to trace the constants. Because $\underline\kappa=\kappa\min_l\sigma_{0l}$, Theorem~\ref{thm:contraction}, Lemma~\ref{pf:lem:sup} and \eqref{pf:eq:MC} show that $M$ and $C$ depend only on $k$, $J$, $L$, $\fl$, $\fu$, $\Vb$, $\sigma_{01},\dots,\sigma_{0J}$, $\kappa$, $\kappa'$ and $B_1$, and not on $\tau_1,\dots,\tau_J$. In \eqref{pf:eq:n0}, $s_n$, $\eta_{n,l}$, $n_{\sup,l}$ and $n_0^{(l)}$ depend only on these constants and $n_1$, so the levels enter $n_0$ only through $g_0$, that is, through $\min_{j<J}(\tau_{j+1}-\tau_j)$. Finally, none of $M$, $C$ and $n_0$ depends on the law of $y$ beyond $(L,\fl,\fu,\Vb)$, so the bound is uniform over the class.
+\end{proof}
+
+%----------------------------------------------------------------------
+\subsection{The truncated Gamma prior}\label{pf:sec:prior}
+
+We now show that the prior \eqref{eq:hyperpriors} of the model satisfies the three conditions of Section~\ref{sec:prior-conditions}, so that Theorems~\ref{thm:contraction} and~\ref{thm:joint} apply to it. With $r=k+1$, this prior is the $\mathrm{Gamma}(a_0,b_0n^{-r})$ distribution conditioned on $\lambda\ge\ell_n$, so \textup{($\Lambda0$)} and the support condition hold by construction, and the substance of the next proposition is a lower bound on the mass of the window $[\ell_n,\kappa'n^{r-1/2}]$. Condition \textup{($\Lambda1$)} allows this mass to be as small as $\exp\{-B_1n^{1/(2r)}\}$; the truncated Gamma prior has much more, a mass of the polynomial order $n^{-a_0/2}$. The reason is that multiplication by the rate $b_0n^{-r}$ turns the Gamma distribution into the $\mathrm{Gamma}(a_0,1)$ distribution and the window into an interval with endpoints of order $n^{-1/2}$, where the $\mathrm{Gamma}(a_0,1)$ density is of order $t^{a_0-1}$.
+
+\begin{proposition}[Truncated Gamma prior]\label{pf:prop:exprior}
+Let $a_0$, $b_0$, $\kappa>0$ and $\kappa'>\kappa$, let $\ell_n=\kappa\,n^{r-1/2}$, and let $G_n$ be the $\mathrm{Gamma}(a_0,b_0n^{-r})$ distribution conditioned on $\lambda\ge\ell_n$. Then $G_n$ satisfies \textup{($\Lambda0$)} and the support condition, and for every $n>r$
+\[
+G_n\bigl([\ell_n,\ \kappa'n^{r-1/2}]\bigr)\ \ge\ c_1\,n^{-a_0/2},\qquad c_1=\frac{(b_0\kappa)^{a_0}\{(\kappa'/\kappa)^{a_0}-1\}e^{-b_0\kappa'}}{\Gamma(a_0+1)}>0.
+\]
+Consequently \textup{($\Lambda1$)} holds with $B_1=1$ and an $n_1$ that depends only on $(a_0,b_0,\kappa,\kappa',r)$.
+\end{proposition}
+
+\begin{proof}
+First, notice that the $\mathrm{Gamma}(a_0,b_0n^{-r})$ distribution gives positive mass to $[\ell_n,\infty)$, so $G_n$ is well defined and is a probability distribution on $(0,\infty)$. It does not depend on the data, which is \textup{($\Lambda0$)}, and $G_n((0,\ell_n))=0$ by construction, which is the support condition.
+
+Next, we bound the mass of the window. Conditioning on $\lambda\ge\ell_n$ divides the mass of the window, which is contained in $[\ell_n,\infty)$, by a probability that is at most $1$, so $G_n$ gives the window at least the mass that the $\mathrm{Gamma}(a_0,b_0n^{-r})$ distribution gives it. If $\lambda$ has the latter distribution, then $b_0n^{-r}\lambda$ has the $\mathrm{Gamma}(a_0,1)$ distribution, and $\ell_n\le\lambda\le\kappa'n^{r-1/2}$ if and only if $\gamma_n\le b_0n^{-r}\lambda\le(\kappa'/\kappa)\gamma_n$, where $\gamma_n=b_0\kappa\,n^{-1/2}$. Hence
+\begin{align*}
+G_n\bigl([\ell_n,\kappa'n^{r-1/2}]\bigr)
+&\ge\frac1{\Gamma(a_0)}\int_{\gamma_n}^{(\kappa'/\kappa)\gamma_n}t^{a_0-1}e^{-t}\,dt
+\ge\frac{e^{-b_0\kappa'}}{\Gamma(a_0)}\int_{\gamma_n}^{(\kappa'/\kappa)\gamma_n}t^{a_0-1}\,dt\\
+&=\frac{e^{-b_0\kappa'}}{\Gamma(a_0)}\cdot\frac{\gamma_n^{a_0}\{(\kappa'/\kappa)^{a_0}-1\}}{a_0}
+=c_1\,n^{-a_0/2},
+\end{align*}
+where the second inequality holds because $t\le(\kappa'/\kappa)\gamma_n=b_0\kappa'n^{-1/2}\le b_0\kappa'$ on the range of integration, and the last equality uses $\gamma_n^{a_0}=(b_0\kappa)^{a_0}n^{-a_0/2}$ and $a_0\Gamma(a_0)=\Gamma(a_0+1)$. The constant $c_1$ is positive because $\kappa'>\kappa$.
+
+Finally, $n^{1/(2r)}$ grows faster than $\log n$, so $c_1n^{-a_0/2}\ge\exp\{-n^{1/(2r)}\}$ for all sufficiently large $n$, with a threshold $n_1$ that depends only on $a_0$, $c_1$ and $r$, that is, only on $(a_0,b_0,\kappa,\kappa',r)$. Hence \textup{($\Lambda1$)} holds with $B_1=1$ and this $n_1$.
+\end{proof}
+
+For $a_0=b_0=1$ the Gamma distribution is exponential, and the mass of the window is exactly $1-\exp\{-(\kappa'-\kappa)n^{-1/2}\}$. In this subsection $G_n$ is the prior of the penalty of the model, before the reduction of Appendix~\ref{pf:sec:reduction}.
+
+The proposition has two consequences. Under Assumptions~\ref{ass:A} and~\ref{ass:B} and $V^{*}\le\Vb$, the bound of Theorem~\ref{thm:contraction} holds for the prior \eqref{eq:hyperpriors} at every fixed scale $\sigma_0>0$, for all $a_0$, $b_0$, $\kappa>0$, with constants $M$ and $C$ that depend only on $k$, $L$, $\fl$, $\fu$, $\Vb$, $\sigma_0$, $\kappa$ and the chosen $\kappa'$, and with an $n_0$ that depends also on $a_0$ and $b_0$. In the same way, under the hypotheses of Theorem~\ref{thm:joint} on the data, the bound of that theorem holds when each penalty $\lambda_j$ has the prior \eqref{eq:hyperpriors}, independently across the levels, at all fixed scales $\sigma_{01},\dots,\sigma_{0J}>0$.

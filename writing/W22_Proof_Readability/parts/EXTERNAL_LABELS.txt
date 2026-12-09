@@ -1,0 +1,5 @@
+app:proofs: sections/introduction.tex sections/theory.tex 
+pf:prop:exprior: sections/theory.tex 
+pf:sec:joint: sections/theory.tex 
+pf:sec:mix: sections/theory.tex 
+pf:sec:prior: sections/theory.tex 
