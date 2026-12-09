@@ -6,7 +6,7 @@ import BQTF.RandLamJoint.Posterior
 
 Owner: Opus CP-1.
 
-Appendix A.12: Lemma `pf:lem:tp`, Proposition `pf:prop:proper`(b).
+Appendix A.12: Lemma `pf:lem:tp`(a), (b), (d).
 
 The key identity: `jointMixWeight = ∏_j mixWeight_j(θ_j)` and each `randPosterior_j` has density
 `Z_j⁻¹ mixWeight_j` with `Z_j ∈ (0, ∞)` (`RandLam.posterior_proper`), so

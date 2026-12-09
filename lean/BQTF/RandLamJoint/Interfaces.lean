@@ -8,10 +8,10 @@ and are not paper statements; the paper statements are in `Spec.lean`.
 
 | Result                                        | Proved in                      | Paper (Appendix A.12)          |
 |-----------------------------------------------|--------------------------------|--------------------------------|
-| `joint_posterior_form`, `joint_posterior_proper` (Spec) | `RandLamJoint/Posterior.lean` | eq. `pf:eq:tonelli`, Prop. `proper`(a) |
-| `measurable_randJointPosterior`, `randJointPosterior_eq_cond` | `RandLamJoint/Product.lean` | Lemma `tp`, Prop. `proper`(b) |
+| `joint_posterior_form`, `joint_posterior_proper` (Spec) | `RandLamJoint/Posterior.lean` | Lemma `pf:lem:tp`(a), (b) |
+| `measurable_randJointPosterior`, `randJointPosterior_eq_cond` | `RandLamJoint/Product.lean` | Lemma `pf:lem:tp`(a), (b), (d) |
 | `sup_norm`                                    | `RandLamJoint/SupNorm.lean`    | Lemma `sup`, eq. `pf:eq:sup-l` |
-| `prodPosterior_eval_le`                       | `RandLamJoint/Constraint.lean` | Lemma `cond` (marginal bound)  |
+| `prodPosterior_eval_le`                       | `RandLamJoint/Constraint.lean` | Lemma `pf:lem:tp`(c) (marginal bound) |
 | `rand_joint_theorem : RandJointStatement` (Spec) | `RandLamJoint/Main.lean`    | Lemma `gap`, eq. `pf:eq:Cc`, proof of Theorem 2 |
 
 The fixed-penalty analogues are in `BQTF/Joint/` (`Product`, `Conditioning`, `Gap`, `SupNorm`,

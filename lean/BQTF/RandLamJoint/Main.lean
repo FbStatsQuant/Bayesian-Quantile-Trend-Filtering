@@ -86,7 +86,7 @@ theorem rand_joint_theorem : RandJointStatement := by
         (measure_iUnion_fintype_le _ _).trans' <| measure_mono <|
         Set.compl_subset_comm.mp fun Θ hΘ => mem_orderSet_of_near hτ hL hfl hdata Θ fun l i =>
           (not_lt.mp fun h => hΘ (Set.mem_iUnion.mpr ⟨l, i, h⟩)).trans (hlev l).2.2) 1
-    -- The transfer: union bound under `Π_𝒞`, Lemma `pf:lem:cond` at each level, the factor 2.
+    -- The transfer: union bound under `Π_𝒞`, Lemma `pf:lem:tp`(c) at each level, the factor 2.
     simp only [jointFarSet_eq_iUnion, Set.indicator_of_notMem hy, add_zero, Finset.mul_sum]
     refine (measure_iUnion_fintype_le _ _).trans (Finset.sum_le_sum fun j _ => ?_)
     rw [randJointPosterior_eq_cond _ _ hnk _ _ hτ.1 hσ₀ _ hG0 y, div_eq_mul_inv, mul_comm]

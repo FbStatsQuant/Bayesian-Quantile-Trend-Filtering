@@ -5,9 +5,9 @@ import BQTF.RandLamJoint.Spec
 /-!
 # Form and propriety of the joint random-penalty posterior
 
-Tonelli gives the marginal on trends of the paper's eq. `pf:eq:joint`. The normalizer
-is positive on the ordered box from Lemma `pf:lem:tp`(c) and bounded by the product
-of the single-level normalizers, as in Proposition `pf:prop:proper`(a).
+Tonelli gives the marginal on trends of the paper's eq. `pf:eq:joint` (Lemma `pf:lem:tp`(a)). The
+normalizer is positive on the ordered box and bounded by the product of the single-level
+normalizers (Lemma `pf:lem:tp`(b)).
 
 The Tonelli lemma `lintegral_fin_pi_prod` and `randJointPosterior_apply` are also used by
 `RandLamJoint/Product.lean`.
