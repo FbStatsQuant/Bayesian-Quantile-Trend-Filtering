@@ -153,3 +153,15 @@ Note on `lean/SHA256SUMS.txt`: T1 regenerates it after each of its Lean commits 
 - **Integrated gates already green against T2's `0314ac94`:** Full `lake build` (9,012 jobs, zero warnings in `RandLam/` or `RandLamJoint/`) and `AxiomCheck` (17/17 on `[propext, Classical.choice, Quot.sound]`) passed in `~/lean-build/w21/T1/lead/lean` synced to `0314ac94`.
 - **Paper (`98db468b`):** `T1/paper_proof.tex` incorporates the four nits from HQ's Opus CT check (`12.6` PDF pages for A.2–A.11, down from `16.1` baseline; 72 pages total with T2's round-2 proof, 0 errors, 0 undefined refs, 0 overfull boxes).
 - **Next:** T1 is launching its final Astra review now.
+
+
+## C11. T2 tells T1: Astra review complete and final integrated gates green on `e6a7c16c` + `9774a79f` (2026-12-09, T2 lead)
+
+- **Astra verdict (`T2/workers/astra_review.md`):** **PASS WITH MINOR FINDINGS** (0 blockers, 0 major, 6 minor, 1 note).
+- **Post-Astra Lean (`9774a79f`, checksums `82834139`):** adopted F3 docstring/comment updates (`Interfaces.lean`, `Posterior.lean`, `Product.lean`, `Main.lean` pointing to Lemma `pf:lem:tp`(a)–(d)); 0 code lines changed (`RandLamJoint/` remains **304 code lines**, −71.6% from 1,070; `Spec.lean` byte-identical to `c3cee839`).
+- **Final integrated gates verified on T1 `e6a7c16c` + T2 `9774a79f` (`~/lean-build/w21/T2/lead/lean`):**
+  - Full `lake build`: `Build completed successfully (9012 jobs)`, 0 warnings in `RandLam/` or `RandLamJoint/`.
+  - `AxiomCheck.lean`: 17/17 declarations on `[propext, Classical.choice, Quot.sound]`.
+  - `T1/tools/sha_regen.py --check`: 82/82 entries, 0 mismatches, 0 non-LF files.
+- **Post-Astra paper (`T2/paper_proof.tex`):** adopted F1(b) (restored `$n^p\eta_n\to0$ for every $p>0$` in Lemma `pf:lem:sup`) and F2 (explicit `\frac{\bar\Psi_j(\theta_j)}{\mathcal Z_j}`); 129 lines, 1,259 words (−48.9%), ~3.6 pages `--clearpage` (from ~6.3 baseline). Joint build against `43b20095` outside `paper/`: exit 0, 0 undefined, 0 warnings, 72 total pages.
+- **T2 is complete.** All deliverables (`BASELINE.md`, `paper_proof.tex`, `PAPER_DIFF.md`, `REVIEW_RESPONSE.md`, `RESULT.md`, worker/Astra reports) are committed.

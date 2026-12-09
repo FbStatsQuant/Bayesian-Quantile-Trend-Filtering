@@ -16,7 +16,7 @@ Its $\Theta$-marginal, written $\Pi_{\mathcal C}(B\mid y)$ for Borel $B\subset(\
 Let $n>r$ and $\sigma_{0j}>0$, and let $G_n$ be any probability distribution on $(0,\infty)$ (atoms allowed, no moment assumed), with prior $G_n^{\otimes}$ for $\blambda$. Fix $y\in\R^n$ in \textup{(a)}--\textup{(c)}.
 \begin{enumerate}
 \renewcommand{\labelenumi}{(\alph{enumi})}
-\item $\Pi^{\otimes}(\cdot\mid y)$ has Lebesgue density $\prod_{j=1}^J\bar\Psi_j(\theta_j)/\mathcal Z_j$, and for every Borel $B\subset(\R^n)^J$,
+\item $\Pi^{\otimes}(\cdot\mid y)$ has Lebesgue density $\prod_{j=1}^J\frac{\bar\Psi_j(\theta_j)}{\mathcal Z_j}$, and for every Borel $B\subset(\R^n)^J$,
 \begin{equation}\label{pf:eq:tonelli}
 \begin{aligned}
 \int\!\!\int\ind_{B\cap\mathcal C}(\Theta)\prod_{j=1}^J\Psi_j(\theta_j,\lambda_j)\,d\Theta\,G_n^{\otimes}(d\blambda)
@@ -35,7 +35,7 @@ The independence of the penalties is used in the first equality of \eqref{pf:eq:
 \end{lemma}
 
 \begin{proof}
-(a) Since $(\theta,\lambda)\mapsto\Psi_j(\theta,\lambda)$ is continuous and positive and $G_n$ is a probability measure, Tonelli's theorem makes $\bar\Psi_j$ Borel in $(0,\infty]$; because $0<\mathcal Z_j<\infty$, $\bar\Psi_j$ is finite Lebesgue-almost everywhere, so $\Pi_j(\cdot\mid y)$ has density $\bar\Psi_j/\mathcal Z_j$ and $\Pi^{\otimes}(\cdot\mid y)$ has product density $\prod_j\bar\Psi_j(\theta_j)/\mathcal Z_j$, giving the second equality of \eqref{pf:eq:tonelli}. For the first, $\mathcal C$ is closed, so the integrand is nonnegative and jointly Borel; by Tonelli's theorem, integrating first over the product measure $G_n^{\otimes}$ turns $\prod_j\Psi_j(\theta_j,\lambda_j)$ into $\prod_j\int\Psi_j(\theta_j,\lambda_j)\,G_n(d\lambda_j)=\prod_j\bar\Psi_j(\theta_j)\in(0,\infty]$.
+(a) Since $(\theta,\lambda)\mapsto\Psi_j(\theta,\lambda)$ is continuous and positive and $G_n$ is a probability measure, Tonelli's theorem makes $\bar\Psi_j$ Borel in $(0,\infty]$; because $0<\mathcal Z_j<\infty$, $\bar\Psi_j$ is finite Lebesgue-almost everywhere, so $\Pi_j(\cdot\mid y)$ has density $\bar\Psi_j/\mathcal Z_j$ and $\Pi^{\otimes}(\cdot\mid y)$ has product density $\prod_j\frac{\bar\Psi_j(\theta_j)}{\mathcal Z_j}$, giving the second equality of \eqref{pf:eq:tonelli}. For the first, $\mathcal C$ is closed, so the integrand is nonnegative and jointly Borel; by Tonelli's theorem, integrating first over the product measure $G_n^{\otimes}$ turns $\prod_j\Psi_j(\theta_j,\lambda_j)$ into $\prod_j\int\Psi_j(\theta_j,\lambda_j)\,G_n(d\lambda_j)=\prod_j\bar\Psi_j(\theta_j)\in(0,\infty]$.
 (b) $\mathcal C$ contains the open box $\prod_{j=1}^J(j,j+1)^n$, each factor having positive Lebesgue measure and $\bar\Psi_j>0$, so $\Pi^{\otimes}(\mathcal C\mid y)>0$. Setting $B=(\R^n)^J$ in \eqref{pf:eq:tonelli} gives the identity for $\mathcal Z_{\mathcal C}$, which lies in $(0,\infty)$ since each $\mathcal Z_j\in(0,\infty)$ and $0<\Pi^{\otimes}(\mathcal C\mid y)\le1$; dividing \eqref{pf:eq:tonelli} by it gives \eqref{pf:eq:tp}.
 (c) By \eqref{pf:eq:tp}, $\Pi_{\mathcal C}(\theta_j\in A\mid y)\le\Pi^{\otimes}(\theta_j\in A\mid y)/\Pi^{\otimes}(\mathcal C\mid y)=\Pi_j(A\mid y)/\Pi^{\otimes}(\mathcal C\mid y)$.
 (d) Since $(y,\theta,\lambda)\mapsto\Psi_j(\theta,\lambda)$ is continuous and $G_n$ does not depend on $y$, Tonelli's theorem shows that $(y,\theta)\mapsto\bar\Psi_j(\theta)$ and hence $y\mapsto\int_B\prod_j\bar\Psi_j(\theta_j)\,d\Theta$ are Borel for every Borel $B\subset(\R^n)^J$, including $y\mapsto\prod_j\mathcal Z_j\in(0,\infty)$ for $B=(\R^n)^J$. By (a), their ratio $\Pi^{\otimes}(B\mid y)$ is Borel; since $\mathcal C$ is closed and $\Pi^{\otimes}(\mathcal C\mid y)>0$, \eqref{pf:eq:tp} gives the measurability of $\Pi_{\mathcal C}(B\mid y)$.
@@ -66,7 +66,7 @@ and $c_{\sup}=\tfrac5{16}\kappa'^{1/r}+64/\fl^2$. Let $n_{\sup}$ be the least in
 \begin{equation}\label{pf:eq:sup}
 \Pi\bigl(\theta:\ \|\theta-\thetas\|_\infty>s_n\bigm|y\bigr)\le\Pi\bigl(\theta:\ \theta-\thetas\notin K_n\bigm|y\bigr)\le\eta_n .
 \end{equation}
-Moreover $s_n\to0$ and $\eta_n\to0$, with $s_n$ depending only on $r$ and $\kappa$, $\eta_n$ only on $r$, $L$, $\fl$, $\fu$, $\Vb$, $\kappa$, $\kappa'$ and $B_1$, and $n_{\sup}$ only on these and $n_1$; none depends on $\tau$.
+Moreover $s_n\to0$ and $n^p\eta_n\to0$ for every $p>0$, with $s_n$ depending only on $r$ and $\kappa$, $\eta_n$ only on $r$, $L$, $\fl$, $\fu$, $\Vb$, $\kappa$, $\kappa'$ and $B_1$, and $n_{\sup}$ only on these and $n_1$; none depends on $\tau$.
 \end{lemma}
 
 \begin{proof}
@@ -74,7 +74,7 @@ Let $n\ge n_{\sup}$. By Lemma~\ref{pf:lem:local}(a), $\|\theta-\thetas\|_\infty>
 
 By \eqref{pf:eq:eo}, $x\ge4\kappa'^{-1/r}n^{1/(2r)}$, so $\pr(\Omega_E^c)\le5/(4x)\le\tfrac5{16}\kappa'^{1/r}n^{-1/(2r)}$. Since $2/(2r+1)>1/(2r)$ and $\log n\ge1$ for $n\ge2r+2$, we have $n\rho_n^2=n^{2/(2r+1)}\log n\ge n^{1/(2r)}$, so $\pr(\Omega_G^c)\le64/(\fl^2n\rho_n^2)\le64\,\fl^{-2}n^{-1/(2r)}$; summing gives $\pr\{(\Omega_E\cap\Omega_G)^c\}\le c_{\sup}\,n^{-1/(2r)}$.
 
-Finally, $s_n\to0$ by Lemma~\ref{pf:lem:local}(a); for $\eta_n$, since $1/(2r)<2/(2r+1)<1$, the exponent $4(C_D+B_2)C_1'n^{1/(2r)}$ is $o(\alpha_n)$ and $o(n)$, while $\sqrt n\rho_n/\alpha_n=4/(\fl\sqrt n\rho_n)\to0$ and $\sqrt n\rho_n\le n$, so $\eta_n\to0$. The dependence claims follow from those of $C_I$ and $\rho_n$ (only $r$), $T_n=(4/\kappa)\sqrt n$, $\alpha_n$ (only $r,\fl$), $C_1'$, $B_2$, and $C_D$ (after \eqref{pf:eq:M1}), and $n_D$ and $n_L$ (Lemmas~\ref{pf:lem:den} and~\ref{pf:lem:local}).
+Finally, $s_n\to0$ by Lemma~\ref{pf:lem:local}(a); for $\eta_n$, since $1/(2r)<2/(2r+1)<1$, the exponent $4(C_D+B_2)C_1'n^{1/(2r)}$ is $o(\alpha_n)$ and $o(n)$, $\alpha_n/\log n\to\infty$, $\sqrt n\rho_n/\alpha_n=4/(\fl\sqrt n\rho_n)\to0$, and $\sqrt n\rho_n\le n$, so $n^p\eta_n\to0$ for every $p>0$. The dependence claims follow from those of $C_I$ and $\rho_n$ (only $r$), $T_n=(4/\kappa)\sqrt n$, $\alpha_n$ (only $r,\fl$), $C_1'$, $B_2$, and $C_D$ (after \eqref{pf:eq:M1}), and $n_D$ and $n_L$ (Lemmas~\ref{pf:lem:den} and~\ref{pf:lem:local}).
 \end{proof}
 
 % T32 Theorem J, proof (Steps 0 to 4), constants (T32 eq:MC) and onset (T32 eq:n0), at the unit-scale constants of T32
