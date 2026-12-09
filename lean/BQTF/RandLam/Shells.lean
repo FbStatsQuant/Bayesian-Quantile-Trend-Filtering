@@ -95,32 +95,6 @@ private theorem shell_score_decomp (r n J : ℕ) (hr : 1 ≤ r) (hn : r < n)
   rw [hres, hterm] at hd
   linarith only [hd, horth]
 
-private theorem measurableSet_shell (k n : ℕ) (L fl fu a : ℝ) (θs : Fin n → ℝ) :
-    MeasurableSet (Eshell k n L fl fu a θs) := by
-  have hi (i : Fin n) : Measurable (fun θ : Fin n → ℝ => |θ i - θs i|) :=
-    ((measurable_pi_apply i).sub_const _).abs
-  have hs : Measurable (fun θ => l2sq (θ - θs)) :=
-    (continuous_l2sq n).measurable.comp (measurable_id.sub_const _)
-  rw [Eshell, Set.ofPred_and, Set.ofPred_forall, Set.ofPred_and]
-  exact (MeasurableSet.iInter fun i => measurableSet_le (hi i) measurable_const).inter
-    ((measurableSet_lt measurable_const hs).inter (measurableSet_le hs measurable_const))
-
-private theorem measurable_score_vector {n : ℕ} (τ : ℝ) (θs : Fin n → ℝ) :
-    Measurable (fun y => score τ (y - θs)) :=
-  Measurable.of_eval fun i => (measurable_scoreZ τ).comp ((measurable_pi_apply i).sub_const _)
-
-private theorem measurableSet_shell_score (r n J : ℕ) (τ : ℝ) (θs : Fin n → ℝ) :
-    MeasurableSet (OmegaZeta r n J τ θs) := by
-  have hζ := measurable_score_vector τ θs
-  have hp := (PJ r n J).continuous_of_finiteDimensional.measurable.comp hζ
-  have ht : Measurable (fun y => tScore r n J (score τ (y - θs))) :=
-    Measurable.of_eval fun _ => (continuous_dot n).measurable.comp (measurable_const.prodMk hζ)
-  rw [OmegaZeta, Set.ofPred_and, Set.ofPred_and, Set.ofPred_forall]
-  exact (measurableSet_le ((continuous_l2sq n).measurable.comp hp) measurable_const).inter
-    ((MeasurableSet.iInter fun j =>
-      measurableSet_le ((measurable_pi_apply j).comp ht).abs measurable_const).inter
-      (measurableSet_le ((continuous_l2sq (n-r)).measurable.comp ht) measurable_const))
-
 private theorem inv_one_sub_le_exp {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1 / 2) :
     (1 - x)⁻¹ ≤ Real.exp (2 * x) := by
   have hv : 0 < 1 - x := by linarith
@@ -204,7 +178,7 @@ private theorem shell_score_integral {k n J : ℕ} {L fl fu a lam : ℝ} (hn : k
     linarith only [hproj hθ, hdot]
   calc
     _ = ∫⁻ θ, Y.indicator (fun θ => ENNReal.ofReal (Real.exp (2 * dot (θ - θs) ζ))) θ
-        ∂(nu r n lam) := (lintegral_indicator (measurableSet_shell ..) _).symm
+        ∂(nu r n lam) := (lintegral_indicator (measurableSet_Eshell ..) _).symm
     _ ≤ ∫⁻ θ, ENNReal.ofReal (Real.exp B) * U.indicator (fun θ => H (diffOp r n θ)) θ
         ∂(nu r n lam) := by
       refine lintegral_mono fun θ => ?_
@@ -396,12 +370,12 @@ private theorem shell_average {k n J : ℕ} {L fl fu Vb a τ lam B : ℝ}
   have hμ (i : Fin n) : IsProbabilityMeasure (μ i) := hdata.prob i
   have : IsProbabilityMeasure (laplace lam) := laplace_probability hlam
   have : SFinite ν := by dsimp [ν, nu, Qlam]; infer_instance
-  have hZ : MeasurableSet Z := measurableSet_shell_score ..
-  have hE : MeasurableSet E := measurableSet_shell ..
+  have hZ : MeasurableSet Z := measurableSet_OmegaZeta ..
+  have hE : MeasurableSet E := measurableSet_Eshell ..
   have hf : Measurable f := by
     apply (Real.measurable_exp.comp _).ennreal_ofReal
     exact (continuous_dot n).measurable.comp
-      ((measurable_snd.sub_const _).prodMk ((measurable_score_vector τ θs).comp measurable_fst))
+      ((measurable_snd.sub_const _).prodMk ((measurable_score_sub τ θs).comp measurable_fst))
   have hg : Measurable g := by
     apply (Real.measurable_exp.comp _).ennreal_ofReal
     refine Measurable.neg (Finset.measurable_sum _ fun i _ => ?_)

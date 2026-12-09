@@ -21,35 +21,9 @@ namespace BQTF.RandLam
 
 open BQTF
 
-private theorem measurableSet_farSet {n : ℕ} (k : ℕ) (θs : Fin n → ℝ) (M : ℝ) :
-    MeasurableSet (farSet k θs M) := by
-  unfold farSet lossΔ
-  exact measurableSet_lt measurable_const (by fun_prop)
-
-private theorem measurableSet_Eshell (k n : ℕ) (L fl fu a : ℝ) (θs : Fin n → ℝ) :
-    MeasurableSet (Eshell k n L fl fu a θs) := by
-  have hs : Measurable (fun θ : Fin n → ℝ => l2sq (θ - θs)) :=
-    (continuous_l2sq n).measurable.comp (measurable_id.sub_const _)
-  simp only [Eshell, Set.ofPred_and, Set.ofPred_forall]
-  exact (MeasurableSet.iInter fun i => measurableSet_le (by fun_prop) measurable_const).inter
-    ((measurableSet_lt measurable_const hs).inter (measurableSet_le hs measurable_const))
-
 theorem measurableSet_Aout (k n : ℕ) (κ : ℝ) (θs : Fin n → ℝ) :
     MeasurableSet {θ : Fin n → ℝ | θ - θs ∉ Kn k n κ} :=
   ((isClosed_Kset (k + 1) n _ _).measurableSet.preimage (measurable_id.sub_const θs)).compl
-
-private theorem measurableSet_OmegaZeta (r n J : ℕ) (τ : ℝ) (θs : Fin n → ℝ) :
-    MeasurableSet (OmegaZeta r n J τ θs) := by
-  have hsc : Measurable (fun y : Fin n → ℝ => score τ (y - θs)) :=
-    Measurable.of_eval fun i => (measurable_scoreZ τ).comp ((measurable_pi_apply i).sub_const _)
-  have ht : Measurable (fun y : Fin n → ℝ => tScore r n J (score τ (y - θs))) :=
-    Measurable.of_eval fun j => (continuous_dot n).measurable.comp (measurable_const.prodMk hsc)
-  simp only [OmegaZeta, Set.ofPred_and, Set.ofPred_forall]
-  refine (measurableSet_le ((continuous_l2sq n).measurable.comp
-    ((PJ r n J).continuous_of_finiteDimensional.measurable.comp hsc)) measurable_const).inter ?_
-  exact (MeasurableSet.iInter fun j => measurableSet_le ((measurable_pi_apply j).comp ht).abs
-    measurable_const).inter (measurableSet_le ((continuous_l2sq _).measurable.comp ht)
-    measurable_const)
 
 theorem ae_ge_ell {G : Measure ℝ} {ℓ : ℝ}
     (hpos : G (Set.Iic 0) = 0) (hsupp : G (Set.Ioo 0 ℓ) = 0) :

@@ -119,4 +119,35 @@ def ShellInterface : Prop :=
                   (1 + Cfine (k + 1) fl / (κ ^ 2 * M ^ (2 * (k + 1) - 1))) *
                     n * epsSq (k + 1) n))
 
+/-! ### Measurability of the sets and events that several modules use -/
+
+theorem measurableSet_farSet {n : ℕ} (k : ℕ) (θs : Fin n → ℝ) (M : ℝ) :
+    MeasurableSet (farSet k θs M) := by
+  unfold farSet lossΔ
+  exact measurableSet_lt measurable_const (by fun_prop)
+
+theorem measurableSet_Eshell (k n : ℕ) (L fl fu a : ℝ) (θs : Fin n → ℝ) :
+    MeasurableSet (Eshell k n L fl fu a θs) := by
+  have hs : Measurable (fun θ : Fin n → ℝ => l2sq (θ - θs)) :=
+    (continuous_l2sq n).measurable.comp (measurable_id.sub_const _)
+  simp only [Eshell, Set.ofPred_and, Set.ofPred_forall]
+  exact (MeasurableSet.iInter fun i => measurableSet_le (by fun_prop) measurable_const).inter
+    ((measurableSet_lt measurable_const hs).inter (measurableSet_le hs measurable_const))
+
+theorem measurable_score_sub {n : ℕ} (τ : ℝ) (θs : Fin n → ℝ) :
+    Measurable (fun y : Fin n → ℝ => score τ (y - θs)) :=
+  Measurable.of_eval fun i => (measurable_scoreZ τ).comp ((measurable_pi_apply i).sub_const _)
+
+theorem measurableSet_OmegaZeta (r n J : ℕ) (τ : ℝ) (θs : Fin n → ℝ) :
+    MeasurableSet (OmegaZeta r n J τ θs) := by
+  have hsc := measurable_score_sub τ θs
+  have ht : Measurable (fun y : Fin n → ℝ => tScore r n J (score τ (y - θs))) :=
+    Measurable.of_eval fun j => (continuous_dot n).measurable.comp (measurable_const.prodMk hsc)
+  simp only [OmegaZeta, Set.ofPred_and, Set.ofPred_forall]
+  refine (measurableSet_le ((continuous_l2sq n).measurable.comp
+    ((PJ r n J).continuous_of_finiteDimensional.measurable.comp hsc)) measurable_const).inter ?_
+  exact (MeasurableSet.iInter fun j => measurableSet_le ((measurable_pi_apply j).comp ht).abs
+    measurable_const).inter (measurableSet_le ((continuous_l2sq _).measurable.comp ht)
+    measurable_const)
+
 end BQTF.RandLam
