@@ -1,0 +1,49 @@
+# W23 writer brief (from the W23 task lead, 2026-12-09)
+
+You are the W23 writer (Fable). You do Stage 1 and Stage 2 of `writing/W23_Sections1_3_Style/BRIEF.md`. That brief and `hq/OWNER_RULES.md` rule P14 (also W3) are the authority; read them in full first. This file adds the task lead's operating rules.
+
+## Inputs (read all)
+- Baseline sources (identical to `paper/sections/` at 855ccecc): `work/baseline/{abstract,introduction,methodology,theory}.tex`.
+- Exemplar passages extracted by workers: `work/EXEMPLARS_PADILLA_BRANTLEY.md`, `work/EXEMPLARS_KOWAL_LARGEPRIOR.md`. You may also open the PDFs in `literature/` yourself (Sections 1–3 only).
+- Appendix C coverage audit: `work/APPC_COVERAGE.md` (which implementation details of Sections 1–2 are already stated in `paper/sections/appendix_pmala.tex`).
+- Label and citation inventory: `work/LABELS_CITES.md`.
+- Context you may read but must not edit: the rest of `paper/sections/` (e.g. `simulations.tex` for the facts behind the 1.22 sentence, `appendix_pmala.tex`).
+
+(All `work/`, `drafts/` paths are under `writing/W23_Sections1_3_Style/`.)
+
+## Outputs
+1. Stage 1: `writing/W23_Sections1_3_Style/STYLE_AUDIT.md` — (i) positive cadence patterns from the four exemplars, each tied to a quote; (ii) a complete numbered inventory of robotic, code-audit, defensive, repetitive or stiff passages in our abstract and Sections 1–3 (file:line, quote, problem), each with a disposition: **rewrite naturally**, **trim**, or **verify present in appendix_pmala.tex before trimming** (use `work/APPC_COVERAGE.md` for the last). Include the four ALD/misspecification repetitions explicitly.
+2. Stage 2: rewritten files in `writing/W23_Sections1_3_Style/drafts/`: `introduction.tex`, `methodology.tex`, `theory.tex`, and `abstract.tex` only if you change it. Plus `drafts/CHANGES.md`: per-section summary of changes; a list of every implementation detail trimmed from the main text with its Appendix C location (file:line) or "NOT IN APPENDIX C"; and any open question for the task lead.
+
+## Hard invariants (Stage 3 will check each one against the baseline)
+- **Byte-identical blocks** (copy them verbatim from baseline): every `theorem`, `assumption` environment; the `description` list stating ($\Lambda0$), ($\Lambda1$) and the support condition; every displayed equation (numbered or not) in Sections 2–3, including the constants display after Theorem 2; both `algorithm` environments (Algorithms 1–2). If you believe one of these must change, don't change it: list it in CHANGES.md.
+- Theorems stay unnamed (`\begin{theorem}\label{...}`, no optional title). Assumption titles stay.
+- **No mathematical change** anywhere: hypotheses, conclusions, quantifiers, dependence of constants, rates, the conditions on the prior, what the theorems do and do not cover (fixed σ; independent penalties; fixed levels; J ≥ 2 and the J = 1 sentence). Prose that states a mathematical fact (e.g. the comparison-of-rates remark, the explanation of the constants of Theorem 2, the proof sketches, the posterior-propriety sentence, the λ^m sentence) may be tightened but must keep every claim.
+- **Sampler fidelity**: every step, order, conditional, constant and parameterization of Section 2 must remain exactly as in the baseline (the baseline is checked against code). You may move a detail to "see Appendix C" only if `APPC_COVERAGE.md` shows Appendix C states it; otherwise keep it or list it in CHANGES.md as NOT IN APPENDIX C.
+- **Every `\label`** in the four files stays, with the same key, on the same object. Every `\ref`/`\eqref`/cite must still resolve. Do not add bib keys that are not in `paper/references.bib`.
+- **W20 honesty note**: the introduction (and abstract) must keep saying, accurately, that the numerical results of Section 4 were obtained with earlier versions of the samplers in which the prior of λ is a Gamma distribution without the truncation (pointer to `app:pmala:interior`). Never imply the numerics used the truncated Gamma prior. Don't touch Section 4 files.
+- Standing paper rules: math in LaTeX; no asymptotic caveats ("only asymptotic", "n_0 may be huge" etc.); say "support condition", never "hard/soft floor"; never "P2"; no repo paths, file names, rule IDs, or internal labels (W20, T32, ...) in rendered text; natbib `\citet`/`\citep` only; abbreviations defined once; a paragraph after a display/algorithm doesn't open by repeating its label; no section named "Theory" (keep the section titles unless you have a strong reason, and say so).
+- **LaTeX `%` comments**: keep provenance comments or trim them, but every comment must be on its own line (or at the very end of a line whose remaining text is only the comment). Never insert a `%` before text that must render. Double-check after edits.
+
+## Felipe's flagged issues (binding)
+1. **Section 2 complexity** (baseline `methodology.tex:178`, and `introduction.tex:24`): remove the code-audit minutiae ($I = 2\times150$, $S$ slice evaluations, sorting $n+m$ breakpoints, the eigendecomposition counts) from Section 2 and drop the eigendecomposition sentence from the introduction. Replace with an honest conceptual statement of scaling at methodology-section altitude: what is linear in n (each ADMM iteration of the proximal maps, the banded factorization, the z/λ/σ draws), what is $n\log n$ (the line draws, per direction), and that the directions come from a one-time precomputation per fit whose cost is not linear (point to Appendix C for counts and memory). **Never claim "linear per sweep"** or anything that implies it. Keep the P-MALA-move linear-in-n claim, which is true.
+2. **Smooth audit-like/defensive phrasing** and stiff roadmaps everywhere in Sections 1–3, e.g. "within a factor of 1.22" (keep it true; frame it cleanly — check `simulations.tex`), "except for one numerical safeguard on the latent draws" (state plainly what differs, or point to Appendix C), the "This section presents X. Section 2.1 does Y ..." openers of Sections 2 and 3, the end-of-intro roadmap (a short one is fine, as in the exemplars).
+3. **Working likelihood**: In Sections 1–2 just say "asymmetric Laplace working likelihood" naturally (it is standard in Bayesian quantile regression) with no disclaimers that the data need not follow it. In Section 3, state ONCE, cleanly, as a strength, that contraction holds for data distributions satisfying Assumptions A–B, with no requirement that the working likelihood be correct; merge the current setting sentence (theory.tex:16) and the Misspecification remark so the point is made once (the Gibbs-posterior/learning-rate/KL explanation and the coverage caveat may stay, tight and non-defensive). The abstract may keep at most one short, positively phrased clause on this (e.g. that the conditions are on the distribution functions near the quantiles); flag your choice in CHANGES.md.
+
+## Style target
+JASA/JRSSB as in the exemplars: confident declarative sentences, literature woven into the argument, contributions stated plainly, method section at modelling altitude with implementation in the appendix, assumptions motivated briefly before they are stated, theorems followed by an interpretation rather than a restatement. Avoid repetition across sections (e.g. the contraction statement appears in the abstract, the intro contributions, Section 3's lead-in and after the theorem; say it fully once in the intro and once in Section 3). Don't add new claims, new citations or new results.
+
+**Length**: Sections 1–3 currently run pages 3–17 (15 pages) of a 72-page build. Do not make them longer; shorter is welcome.
+
+## Scratch build (required before you finish)
+Copy `paper/main.tex`, `paper/references.bib`, `paper/latexmkrc`, `paper/sections/`, `paper/figures/` into your own scratchpad folder; replace `sections/appendix_theory.tex` there with the committed version (`git show HEAD:paper/sections/appendix_theory.tex`); overwrite the copies of the files you changed with your drafts; run `latexmk -pdf -bibtex -interaction=nonstopmode main.tex` there. Report: errors, undefined references/citations, multiply defined labels, overfull boxes in Sections 1–3, total pages and the start pages of Sections 1–4 (from `main.toc`). Baseline: 72 pages; Sections 1/2/3/4 start on pages 3/5/13/18; 0 warnings.
+
+## Coverage-audit points you must respect (from `work/APPC_COVERAGE.md`)
+- Appendix C does NOT state the slice-sampler cost ($S$ density evaluations, each $O(n)$) or the combined $2\times150$ iteration count / cost per move. So the Section 2 cost statement must still mention, at conceptual altitude, that the interweaving step's slice sampler costs linear time per density evaluation (no symbol $S$ needed), or you must list the loss in CHANGES.md as NOT IN APPENDIX C. Prefer keeping it in a clean conceptual sentence.
+- Keep in Section 2 (not implementation minutiae, or not in Appendix C): $a_0=b_0=1$, $\kappa=10^{-4}$, $k=2$, $\kappa_M=3$, $\gamma=\delta/2$, the block order, the 2.5%/97.5% interval rule, why the interweaving step is needed ($\|D\theta\|_1\approx m/\lambda$), rejection of proposals outside $B_j$, Robbins--Monro naming.
+- "For $J=1$ ... except for one numerical safeguard on the latent draws": the safeguard is in `app:pmala:safeguards` (individual sampler clips each $z_i$ to $[10^{-8},10^{4}]$; joint does not). Say it plainly with the pointer, or point to the appendix; don't hide that there is a difference.
+- Appendix C cites `sec:main-result` for the "windows of order $\lambda^{1/(k+1)}$" heuristic in the comparison remark: keep that heuristic in Section 3.
+
+## Rules
+- Write only in `writing/W23_Sections1_3_Style/` (STYLE_AUDIT.md, drafts/) and your scratchpad. Never edit anything in `paper/`; never touch `paper/sections/appendix_theory.tex`. No git add/commit. Run no R or Python (LaTeX builds and pdftotext are fine).
+- Start no subagents.
