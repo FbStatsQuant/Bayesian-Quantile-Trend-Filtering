@@ -38,7 +38,10 @@ NEW101 = (r'\item[Proof of Theorem~\ref{thm:joint}.] $g_0$, a lower bound on the
           r'and the event $\Omega_{\sup,l}$ (proof of the theorem).')
 if new != lines[start:end]:  # companion edits only when the proof text is the new one
     for old, rep in ((OLD35, NEW35), (OLD101, NEW101)):
-        assert text.count(old) == 1, old[:60]
-        text = text.replace(old, rep)
+        if old in text:
+            assert text.count(old) == 1, old[:60]
+            text = text.replace(old, rep)
+        else:
+            assert rep in text, rep[:60]
 io.open(out, 'w', encoding='utf-8', newline='\n').write(text)
 print('replaced lines %d-%d (%d lines) by %d lines' % (start + 1, end, end - start, len(new)))
