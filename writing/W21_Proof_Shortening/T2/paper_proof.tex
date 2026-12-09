@@ -1,7 +1,7 @@
 % W21 (T2): shortened; same steps as the W18 text. Map: writing/W21_Proof_Shortening/T2/PAPER_DIFF.md
 \subsection{Proof of Theorem~\ref{thm:joint}}\label{pf:sec:joint}
 
-We use the notation of Appendix~\ref{pf:sec:notation} for $J\ge2$ quantile levels; $\Psi_j$ depends on $y$. By Tonelli's theorem, for Borel $A\subset\R^n$, $\int_A\bar\Psi_j(\theta)\,d\theta$ and $\mathcal Z_j$ are the two integrals of \eqref{eq:post-random} at level $\tau_j$ and scale $\sigma_{0j}$. Since \eqref{pf:eq:uniform-proper} holds for each $y$ uniformly in $\lambda>0$, Appendix~\ref{pf:sec:mix} at scale $\sigma_{0j}$ gives $0<\mathcal Z_j<\infty$ for every $y$ and every probability distribution $G_n$ on $(0,\infty)$, so $\Pi_j(\cdot\mid y)$ is the posterior \eqref{eq:post-random} of Theorem~\ref{thm:contraction} at that level and scale. The joint posterior on $(\R^n)^J\times(0,\infty)^J$ is
+We use the notation of Appendix~\ref{pf:sec:notation} for $J\ge2$ quantile levels; $\Psi_j$ depends on $y$. By Tonelli's theorem, for Borel $A\subset\R^n$, $\int_A\bar\Psi_j(\theta)\,d\theta$ and $\mathcal Z_j$ are the two integrals of \eqref{eq:post-random} at level $\tau_j$ and scale $\sigma_{0j}$. Since \eqref{pf:eq:uniform-proper} holds for each $y$ uniformly in $\lambda>0$, Appendix~\ref{pf:sec:mix} at scale $\sigma_{0j}$ gives $0<\mathcal Z_j<\infty$ for every $y$ and every probability distribution $G_n$ on $(0,\infty)$ (at fixed $y$), so $\Pi_j(\cdot\mid y)$ is the posterior \eqref{eq:post-random} of Theorem~\ref{thm:contraction} at that level and scale. The joint posterior on $(\R^n)^J\times(0,\infty)^J$ is
 \begin{equation}\label{pf:eq:joint}
 \begin{aligned}
 \Pi_{\mathcal C}(d\Theta,d\blambda\mid y)&=\frac1{\mathcal Z_{\mathcal C}}\,\ind_{\mathcal C}(\Theta)\prod_{j=1}^J\Psi_j(\theta_j,\lambda_j)\,d\Theta\,G_n^{\otimes}(d\blambda),\\
@@ -74,7 +74,7 @@ Let $n\ge n_{\sup}$. By Lemma~\ref{pf:lem:local}(a), $\|\theta-\thetas\|_\infty>
 
 By \eqref{pf:eq:eo}, $x\ge4\kappa'^{-1/r}n^{1/(2r)}$, so $\pr(\Omega_E^c)\le5/(4x)\le\tfrac5{16}\kappa'^{1/r}n^{-1/(2r)}$. Since $2/(2r+1)>1/(2r)$ and $\log n\ge1$ for $n\ge2r+2$, we have $n\rho_n^2=n^{2/(2r+1)}\log n\ge n^{1/(2r)}$, so $\pr(\Omega_G^c)\le64/(\fl^2n\rho_n^2)\le64\,\fl^{-2}n^{-1/(2r)}$; summing gives $\pr\{(\Omega_E\cap\Omega_G)^c\}\le c_{\sup}\,n^{-1/(2r)}$.
 
-Finally, $s_n\to0$ by Lemma~\ref{pf:lem:local}(a); for $\eta_n$, since $1/(2r)<2/(2r+1)<1$, the exponent $4(C_D+B_2)C_1'n^{1/(2r)}$ is $o(\alpha_n)$ and $o(n)$, $\alpha_n/\log n\to\infty$, $\sqrt n\rho_n/\alpha_n=4/(\fl\sqrt n\rho_n)\to0$, and $\sqrt n\rho_n\le n$, so $n^p\eta_n\to0$ for every $p>0$. The dependence claims follow from those of $C_I$ and $\rho_n$ (only $r$), $T_n=(4/\kappa)\sqrt n$, $\alpha_n$ (only $r,\fl$), $C_1'$, $B_2$, and $C_D$ (after \eqref{pf:eq:M1}), and $n_D$ and $n_L$ (Lemmas~\ref{pf:lem:den} and~\ref{pf:lem:local}).
+Finally, $s_n\to0$ by Lemma~\ref{pf:lem:local}(a); for $\eta_n$, since $1/(2r)<2/(2r+1)<1$, the exponent $4(C_D+B_2)C_1'n^{1/(2r)}$ is $o(\alpha_n)$ and $o(n)$, $\alpha_n/\log n\to\infty$, $\alpha_n=o(n)$, $\sqrt n\rho_n/\alpha_n=4/(\fl\sqrt n\rho_n)\to0$, and $\sqrt n\rho_n\le n$, so $n^p\eta_n\to0$ for every $p>0$. The dependence claims follow from those of $C_I$ and $\rho_n$ (only $r$), $T_n=(4/\kappa)\sqrt n$, $\alpha_n$ (only $r,\fl$), $C_1'$, $B_2$, and $C_D$ (after \eqref{pf:eq:M1}), and $n_D$ and $n_L$ (Lemmas~\ref{pf:lem:den} and~\ref{pf:lem:local}).
 \end{proof}
 
 % T32 Theorem J, proof (Steps 0 to 4), constants (T32 eq:MC) and onset (T32 eq:n0), at the unit-scale constants of T32

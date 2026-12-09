@@ -35,9 +35,9 @@ Drop-in replacement for lines 643–866 at baseline `c3cee839`: `writing/W21_Pro
 |---|---:|---:|---:|---:|---:|
 | Source lines | 224 | 131 | 129 | **129** | −42.4% |
 | Non-comment lines | 204 | 121 | 119 | **119** | −41.7% |
-| Words (comments stripped) | 2,466 | 1,649 | 1,252 | **1,259** | **−48.9%** |
-| Characters (comments stripped, incl. 1 LF/line) | 24,979 | — | 14,202 | **14,279** | **−42.8%** |
-| Characters (comments stripped, excl. LFs) | 24,775 | — | 14,083 | **14,160** | **−42.8%** |
+| Words (comments stripped) | 2,466 | 1,649 | 1,252 | **1,263** | **−48.8%** |
+| Characters (comments stripped, incl. 1 LF/line) | 24,979 | — | 14,202 | **14,311** | **−42.7%** |
+| Characters (comments stripped, excl. LFs) | 24,775 | — | 14,083 | **14,192** | **−42.7%** |
 | Lemmas / propositions | 6 | 3 | 3 | **3** | −50.0% |
 | Subsection length on its own pages (`--clearpage`) | ~6.3 pp. (6 full + 14 lines) | ~4.0 pp. | ~3.5 pp. (3 full + 29 lines) | **~3.6 pp.** (3 full + 39 lines) | **−2.7 pp. (−43%)** |
 | Whole paper pages (T2 alone on `c3cee839`) | 78 | 76 | 75 | **75** | −3 pp. |
@@ -70,7 +70,7 @@ Independent reviewer: **Astra** (`codex`, `gpt-6.2-astra`, `reasoningEffort: hig
 
 - **Verdict:** **PASS WITH MINOR FINDINGS** (0 blockers, 0 major, 6 minor, 1 note).
 - **Decisions (details in `REVIEW_RESPONSE.md`):**
-  - **F1 (MINOR, Paper) — Partially adopted:** restored `$n^p\eta_n\to0$ for every $p>0$` in Lemma `pf:lem:sup` (+7 words net, preserving full superpolynomial strength); rejected restoring the unused explicit evidence constant $C_{{\rm ev},j} = 2^m j_n r! V_r (\sigma_{0j}/a_j)^r$ (duplicates `pf:sec:mix`; can still be restored verbatim per `PAPER_DIFF.md`).
+  - **F1 (MINOR, Paper) — Partially adopted (+ HQ check items 5–6):** restored `$n^p\eta_n\to0$ for every $p>0$` in Lemma `pf:lem:sup` along with both `$\alpha_n/\log n\to\infty$` and `$\alpha_n=o(n)$`, and added `(at fixed $y$)` to the intro citation of Appendix `pf:sec:mix` per HQ's Opus CT paper check; rejected restoring the unused explicit evidence constant $C_{{\rm ev},j} = 2^m j_n r! V_r (\sigma_{0j}/a_j)^r$ (duplicates `pf:sec:mix`; restorable verbatim per `PAPER_DIFF.md`).
   - **F2 (MINOR, Paper) — Adopted:** wrote `\frac{\bar\Psi_j(\theta_j)}{\mathcal Z_j}` explicitly inside the product at lines 19 and 38.
   - **F3 (MINOR, Lean) — Adopted:** updated module docstrings/comments in `Interfaces.lean`, `Posterior.lean`, `Product.lean`, and `Main.lean` to cite Lemma `pf:lem:tp`(a)/(b)/(c)/(d) accurately (0 code lines changed).
   - **F4 (MINOR, Docs) — Deferred / recorded below** (files lie outside T2's owned `RandLamJoint/*`).
@@ -165,4 +165,5 @@ working-tree Lean files that are not LF: 0
 - `81e953cb`: `COORDINATION.md` C9 and `neonF` report
 - `9774a79f`: Lean Astra `F3` docstring/comment updates (0 code lines changed)
 - `82834139`: `lean/SHA256SUMS.txt` after Astra `F3` commit (82 entries)
-- Final commit (this file): post-Astra `paper_proof.tex` (F1b/F2), `PAPER_DIFF.md` (F5/F6), `REVIEW_RESPONSE.md`, `RESULT.md`, `workers/astra_review.md`, and `COORDINATION.md` C11.
+- `501c00ef`: post-Astra `paper_proof.tex` (F1b/F2), `PAPER_DIFF.md` (F5/F6), `REVIEW_RESPONSE.md`, `RESULT.md`, `workers/astra_review.md`, and `COORDINATION.md` C11.
+- Post-HQ paper check commit: `paper_proof.tex` (HQ items 5–6: `α_n = o(n)` and `(at fixed y)`), `PAPER_DIFF.md`, and `RESULT.md`.
