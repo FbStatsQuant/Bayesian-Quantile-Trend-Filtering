@@ -21,6 +21,7 @@ noncomputable section
 namespace BQTF.RandLam
 
 open BQTF
+open private smallBall_rate_bound neg_log_toReal_le from BQTF.PriorMass
 
 /-- **Prior mass, uniformly over the window.** With `0 < κ ≤ κ'` and `V* ≤ V̄`, there are
 `C_pr > 0` and `n₁` (depending only on `κ, κ', V̄, k`) such that for `n ≥ n₁` there is `u₀`, not
@@ -66,24 +67,21 @@ theorem prior_mass_window (k : ℕ) (hk : 1 ≤ k) (κ κ' Vb : ℝ) (hκ : 0 < 
   let δ := deltaA A
   have hs : 1 ≤ s := priorBudget_ge_one r n hn₀
   have hlam : 0 < lam := lt_of_lt_of_le (by positivity) hlo
-  have hε : 0 < ε := Real.sqrt_pos.2 (Real.rpow_pos_of_pos hn' _)
-  have hϱ : 0 < ϱ := half_pos hε
+  have hϱ : 0 < ϱ := half_pos (Real.sqrt_pos.2 (Real.rpow_pos_of_pos hn' _))
   have hsb_rate (d : ℝ) (hd : 0 < d) :
       ENNReal.ofReal (Real.exp (-(Csb * (1 + (d / κ) ^ smoothingPower r) * s))) ≤
         Qlam (n - r) lam (BA A (ε / d)) := by
+    -- `smallBall_rate_bound` at `c = λ / q ≥ κ`; its exponent decreases in `c`.
+    have hq : 0 < (n : ℝ) ^ ((r : ℝ) - 1 / 2) := Real.rpow_pos_of_pos hn' _
+    have h := smallBall_rate_bound r n hr hnr (div_pos hlam hq) hCsb hd hsb
+    rw [div_mul_cancel₀ lam hq.ne'] at h
+    rw [BA_priorMatrix]
+    refine le_trans ?_ h
     have hp : 0 ≤ smoothingPower r := by
       have : (2 : ℝ) ≤ r := by exact_mod_cast hr
       exact div_nonneg (by norm_num) (by linarith)
-    rw [BA_priorMatrix]
-    refine le_trans ?_ (hsb n hnr lam (ε / d) hlam (by positivity))
-    rw [mul_assoc Csb, add_mul, one_mul]
     gcongr
-    rw [show s = (ε ^ smoothingPower r)⁻¹ from by rw [eps_smoothingPower r n hr, inv_inv],
-      ← div_eq_mul_inv, ← Real.div_rpow (by positivity) hε.le]
-    refine Real.rpow_le_rpow (by positivity) ?_ hp
-    have hq : q ≠ 0 := (Real.rpow_pos_of_pos hn' _).ne'
-    calc q / (lam * (ε / d)) ≤ q / (κ * q * (ε / d)) := by gcongr
-      _ = _ := by field_simp [hq]
+    exact (le_div_iff₀ hq).mpr hlo
   have hball : ENNReal.ofReal (Real.exp (-(C₂ * s))) ≤ Qlam (n - r) lam (BA A ϱ) :=
     hsb_rate 2 (by norm_num)
   have hball₈ : ENNReal.ofReal (Real.exp (-(C₈ * s))) ≤ Qlam (n - r) lam (BA A (ϱ / 4)) := by
@@ -101,11 +99,7 @@ theorem prior_mass_window (k : ℕ) (hk : 1 ≤ k) (κ κ' Vb : ℝ) (hκ : 0 < 
     hδs.trans <| (show (2 / κ) * (lam * ϱ) = (lam * ϱ / 2) * (4 / κ) by ring).trans_le <|
       mul_le_mul_of_nonneg_left (hNK n (by omega)) (by positivity)
   let φ := -Real.log (Qlam (n - r) lam (BA A (ϱ / 4))).toReal
-  have hφ : φ ≤ C₈ * s := by
-    have := Qlam_isProbabilityMeasure (n - r) lam hlam
-    have h1 := ENNReal.toReal_mono (measure_ne_top _ _) hball₈
-    rw [ENNReal.toReal_ofReal (Real.exp_nonneg _)] at h1
-    linarith [Real.log_exp (-(C₈ * s)), Real.log_le_log (Real.exp_pos _) h1]
+  have hφ : φ ≤ C₈ * s := neg_log_toReal_le (mul_pos hC₈ (one_pos.trans_le hs)).le hball₈
   have hK : 4 * δ * φ / (lam * ϱ) ≤ Kmax := (div_le_iff₀ (by positivity)).mpr <| by
     calc 4 * δ * φ ≤ 4 * C₈ * (δ * s) := by nlinarith [hφ, hδ₀]
       _ ≤ Kmax * (lam * ϱ) := by dsimp [Kmax]; nlinarith [hδs, hC₈]

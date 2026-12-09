@@ -9,25 +9,20 @@ noncomputable section
 
 namespace BQTF.RandLam
 
-open BQTF.NonVacuity (unif01 dataHyp_unif)
+open BQTF.NonVacuity (unif01 dataHyp_unif main_hyps_satisfiable)
 
 /-- The point mass at the lower window endpoint satisfies the prior conditions for every
 threshold `n₁` and every nonnegative `B₁`. -/
 theorem priorConditions_dirac (k n₁ : ℕ) {κ κ' B₁ : ℝ}
     (hκ : 0 < κ) (hκ' : κ ≤ κ') (hB₁ : 0 ≤ B₁) :
     PriorConditions k (fun n => Measure.dirac (ell κ k n)) κ κ' B₁ n₁ := by
-  have hell n (hn : k + 1 < n) : 0 < ell κ k n :=
-    mul_pos hκ (Real.rpow_pos_of_pos (Nat.cast_pos.mpr (by omega)) _)
-  refine ⟨fun _ _ => inferInstance, ?_, ?_, ?_⟩
-  · intro n hn
-    simp [Measure.dirac_apply' _ measurableSet_Iic, (hell n hn).not_ge]
-  · intro n _ _
-    have hmem : ell κ k n ∈ Icc (ell κ k n) (lamSeq κ' k n) :=
-      ⟨le_rfl, mul_le_mul_of_nonneg_right hκ' (by positivity)⟩
-    rw [Measure.dirac_apply_of_mem hmem, ← ENNReal.ofReal_one]
-    exact ENNReal.ofReal_le_ofReal (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (by positivity)))
-  · intro n _
-    simp [Measure.dirac_apply' _ measurableSet_Ioo]
+  refine ⟨fun _ _ => inferInstance, fun n hn => ?_, fun n _ _ => ?_, fun n _ => ?_⟩
+  · have : 0 < ell κ k n := mul_pos hκ (Real.rpow_pos_of_pos (Nat.cast_pos.mpr (by omega)) _)
+    simp [Measure.dirac_apply' _ measurableSet_Iic, this.not_ge]
+  · rw [Measure.dirac_apply_of_mem (a := ell κ k n) (s := Icc _ (lamSeq κ' k n))
+      ⟨le_rfl, mul_le_mul_of_nonneg_right hκ' (by positivity)⟩]
+    exact ENNReal.ofReal_le_one.mpr (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (by positivity)))
+  · simp [Measure.dirac_apply' _ measurableSet_Ioo]
 
 /-- The point-mass prior and uniform data at the median satisfy the hypotheses jointly. -/
 theorem dirac_uniform_hyps (k n₁ : ℕ) {κ κ' B₁ : ℝ}
@@ -51,12 +46,11 @@ example (hmain : RandMainStatement) :
     ∃ (M C : ℝ) (n₀ : ℕ), 0 < M ∧ 0 < C ∧ ∀ n, n₀ ≤ n →
       RandConclusion 1 n (1 / 2) 1 (Measure.dirac (ell 1 1 n))
         (fun _ => unif01) (fun _ => 1 / 2) M C := by
-  have ⟨hprior, hdata⟩ := dirac_uniform_hyps 1 0 one_pos le_rfl le_rfl
-  obtain ⟨M, C, hM, hC, hthreshold⟩ :=
+  obtain ⟨M, C, hM, hC, hthr⟩ :=
     hmain 1 le_rfl 1 1 1 0 (1 / 4) 1 1 0 one_pos one_pos le_rfl le_rfl (by norm_num) one_pos
-  obtain ⟨n₀, h⟩ := hthreshold 0
-  exact ⟨M, C, n₀, hM, hC, fun n hn =>
-    h _ hprior n hn (1 / 2) (by norm_num) (by norm_num) _ _ (hdata n)⟩
+  obtain ⟨n₀, h⟩ := hthr 0
+  exact ⟨M, C, n₀, hM, hC, fun n hn => h _ (priorConditions_dirac 1 0 one_pos le_rfl le_rfl)
+    n hn (1 / 2) (by norm_num) (by norm_num) _ _ (main_hyps_satisfiable n)⟩
 
 /-- The random-penalty conclusion for uniform data and the truncated Gamma prior at order one.
 The constants `M` and `C` work for all positive shape and rate parameters. -/
@@ -64,11 +58,10 @@ example (hmain : RandMainStatement) :
     ∃ (M C : ℝ), 0 < M ∧ 0 < C ∧ ∀ (a b : ℝ), 0 < a → 0 < b → ∃ n₀ : ℕ,
       ∀ n, n₀ ≤ n → RandConclusion 1 n (1 / 2) 1 (truncGamma a b 1 1 n)
         (fun _ => unif01) (fun _ => 1 / 2) M C := by
-  obtain ⟨M, C, hM, hC, hthreshold⟩ :=
+  obtain ⟨M, C, hM, hC, hthr⟩ :=
     rand_main_gamma_of hmain trunc_gamma 1 le_rfl 1 1 2 (1 / 4) 1 1 0
       one_pos one_pos (by norm_num) (by norm_num) one_pos
-  refine ⟨M, C, hM, hC, fun a b ha hb => (hthreshold a b ha hb).imp fun n₀ h n hn => ?_⟩
-  exact h n hn (1 / 2) (by norm_num) (by norm_num) _ _
-    (dataHyp_unif 1 n (by norm_num) (by norm_num) (by norm_num) (by norm_num))
+  exact ⟨M, C, hM, hC, fun a b ha hb => (hthr a b ha hb).imp fun n₀ h n hn =>
+    h n hn (1 / 2) (by norm_num) (by norm_num) _ _ (main_hyps_satisfiable n)⟩
 
 end BQTF.RandLam

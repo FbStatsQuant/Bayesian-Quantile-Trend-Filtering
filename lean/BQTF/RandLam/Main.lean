@@ -1,5 +1,5 @@
 import BQTF.RandLam.Interfaces
-import BQTF.Asym.Rates
+import BQTF.Main
 
 /-!
 # Assembly of Theorem 1 with a random penalty at unit scale (`σ₀ = 1`)
@@ -20,6 +20,8 @@ noncomputable section
 namespace BQTF.RandLam
 
 open BQTF
+
+open private farSet_subset_shells dyadic_decay score_constant_bound from BQTF.Main
 
 theorem measurableSet_Aout (k n : ℕ) (κ : ℝ) (θs : Fin n → ℝ) :
     MeasurableSet {θ : Fin n → ℝ | θ - θs ∉ Kn k n κ} :=
@@ -48,33 +50,6 @@ theorem denomBound_le_window {k n : ℕ} {κ κ' B₁ CD : ℝ} {G : Measure ℝ
       -(B₁ * (n * epsSq (k + 1) n)) + -(CD * n * epsSq (k + 1) n) by ring,
     Real.exp_add, ENNReal.ofReal_mul (Real.exp_nonneg _)]
   ac_rfl
-
-private theorem farSet_subset_shells {k n : ℕ} {L fl fu M : ℝ} {c : ℝ} (θs : Fin n → ℝ)
-    (hn : 0 < n) (hM : 0 < M)
-    (hlocal : ∀ δ ∈ Kn k n c, ∀ i, |δ i| ≤ s0 L fl fu) :
-    farSet k θs M ⊆ {θ | θ - θs ∉ Kn k n c} ∪
-      ⋃ j : ℕ, Eshell k n L fl fu ((2 : ℝ) ^ j * M) θs := by
-  intro θ hθ
-  refine or_iff_not_imp_left.mpr fun hK => ?_
-  rw [Set.mem_ofPred_eq, not_not] at hK
-  have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
-  let t := M * (n : ℝ) * epsSq (k + 1) n
-  have ht : 0 < t := mul_pos (mul_pos hM hn') (Real.rpow_pos_of_pos hn' _)
-  have htlt : t < l2sq (θ - θs) := by
-    have hsum : lossΔ (θ - θs) ≤ l2sq (θ - θs) / n :=
-      div_le_div_of_nonneg_right (Finset.sum_le_sum fun _ _ => min_le_right _ _) hn'.le
-    rw [farSet, Set.mem_ofPred_eq, Asym.rate_eq_epsSq] at hθ
-    simpa only [t, mul_right_comm M] using (lt_div_iff₀ hn').mp (hθ.trans_le hsum)
-  obtain ⟨j, hj⟩ := pow_unbounded_of_one_lt (l2sq (θ - θs) / t) one_lt_two
-  have hex : ∃ j : ℕ, l2sq (θ - θs) ≤ (2 : ℝ) ^ j * t := ⟨j, ((div_lt_iff₀ ht).mp hj).le⟩
-  have hfind := Nat.find_spec hex
-  obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero (n := Nat.find hex)
-    fun hz => not_le_of_gt htlt (by simpa [hz] using hfind)
-  have hlo : (2 : ℝ) ^ j * t < l2sq (θ - θs) :=
-    lt_of_not_ge (Nat.find_min hex (hj.symm ▸ Nat.lt_succ_self j))
-  rw [hj, pow_succ'] at hfind
-  exact Set.mem_iUnion.mpr ⟨j, hlocal _ hK,
-    by simpa only [t, mul_assoc] using hlo, by simpa only [t, mul_assoc] using hfind⟩
 
 /-- Absorb the radial factors from `LocalizationInterface` into `denomBound k n CE`. -/
 theorem local_ratio_bound {k n : ℕ} {fl CE : ℝ}
@@ -235,32 +210,6 @@ private theorem shell_ratio_bound {k n : ℕ} {τ CE a A ℓ : ℝ}
         ENNReal.ofReal_mul (show 0 ≤ (8 * a) ^ (((k + 1 : ℕ) : ℝ) / 2) by positivity)]
       ac_rfl
 
-/-- The residual shell factors are bounded by a geometric sequence with ratio one half. -/
-private theorem dyadic_decay {r : ℕ} (hr : 2 ≤ r) {M X : ℝ} (hM : 0 < M)
-    (hX : (r : ℝ) ≤ X) (j : ℕ) :
-    (8 * ((2 : ℝ) ^ j * M)) ^ ((r : ℝ) / 2) * Real.exp (-((2 : ℝ) ^ j * X))
-      ≤ ((8 * M) ^ ((r : ℝ) / 2) * Real.exp (-X)) * (1 / 2 : ℝ) ^ j := by
-  have hr' : (2 : ℝ) ≤ r := by exact_mod_cast hr
-  have hj : (j : ℝ) + 1 ≤ (2 : ℝ) ^ j := by exact_mod_cast Nat.lt_two_pow_self (n := j)
-  have htwo : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp 1]
-  rw [show 8 * ((2 : ℝ) ^ j * M) = (8 * M) * (2 : ℝ) ^ j by ring,
-    Real.mul_rpow (by positivity) (by positivity), mul_assoc, mul_assoc]
-  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-  calc
-    ((2 : ℝ) ^ j) ^ ((r : ℝ) / 2) * Real.exp (-((2 : ℝ) ^ j * X))
-      ≤ Real.exp ((j : ℝ) * (r / 2)) * Real.exp (-((2 : ℝ) ^ j * X)) := by
-          rw [← Real.rpow_natCast_mul (by norm_num), ← Real.exp_one_rpow ((j : ℝ) * (r / 2))]
-          gcongr
-    _ ≤ Real.exp (-X) * Real.exp (-1) ^ j := by
-          rw [← Real.exp_nat_mul, mul_neg, mul_one, ← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
-          have hscale := mul_le_mul_of_nonneg_right hj (show 0 ≤ X by linarith)
-          have hgap := mul_le_mul_of_nonneg_left
-            (show (r : ℝ) / 2 + 1 ≤ X by linarith) (Nat.cast_nonneg j)
-          linarith only [hscale, hgap]
-    _ ≤ Real.exp (-X) * (1 / 2 : ℝ) ^ j := by
-          rw [Real.exp_neg 1, one_div]
-          gcongr
-
 /-- **Theorem 1 at unit scale (`σ₀ = 1`)**, assembled from the four internal interfaces. -/
 theorem rand_main_unit_of_interfaces (hMix : MixtureInterface) (hDen : DenominatorInterface)
     (hLoc : LocalizationInterface) (hSh : ShellInterface) : RandMainUnitStatement := by
@@ -331,15 +280,8 @@ theorem rand_main_unit_of_interfaces (hMix : MixtureInterface) (hDen : Denominat
     refine (measure_union_le _ _).trans (add_le_add hΩO_prob ?_)
     refine (score_events k hk n hkn J hJpos hJm τ L fl fu Vb ⟨hτ₀, hτ₁⟩ hL hfl μ θs hdata).trans
       (ENNReal.ofReal_le_ofReal ?_)
-    calc
-      _ ≤ 4 / (9 * (s * x)) + 1 / (2 * x) + 8 * (k + 1 : ℝ) / (3 * (s * x)) := by
-        gcongr
-        linarith only [hJlower', show (0 : ℝ) ≤ k + 1 by positivity]
-      _ = Cscore * x⁻¹ := by
-        dsimp [Cscore, r]
-        push_cast
-        field_simp
-        ring
+    simpa only [Cscore, r, Nat.cast_add, Nat.cast_one, Nat.cast_succ] using
+      score_constant_bound (Nat.succ_pos k) hs hx hxn hJlower'
   let a := fun j : ℕ => (2 : ℝ) ^ j * M
   let B := fun j => Eshell k n L fl fu (a j) θs
   have hlocal' (y : Fin n → ℝ) (hy : y ∈ good) :
@@ -360,10 +302,8 @@ theorem rand_main_unit_of_interfaces (hMix : MixtureInterface) (hDen : Denominat
     apply (shell_ratio_bound hn hgood hZmeas (hM.trans_le ha)
       (ae_ge_ell hGpos (hGprior.support n hkn)) (hmixB j).1 (fun y => ((hmixB j).2.2 y).2.2)
       (fun y hy => (hΩO y hy.1).1) (fun _ hy => hy.2) (hnum (a j) ha τ hτ₀ hτ₁ μ θs hdata)).trans
-    rw [show (2⁻¹ : ℝ≥0∞) ^ j = ENNReal.ofReal ((1 / 2 : ℝ) ^ j) by
-        rw [ENNReal.ofReal_pow (by norm_num), one_div, ENNReal.ofReal_inv_of_pos two_pos,
-          ENNReal.ofReal_ofNat],
-      ← ENNReal.ofReal_mul (by positivity)]
+    rw [← ENNReal.ofReal_ofNat (n := 2), ← ENNReal.ofReal_inv_of_pos two_pos,
+      ← one_div (2 : ℝ), ← ENNReal.ofReal_pow (by norm_num), ← ENNReal.ofReal_mul (by positivity)]
     apply ENNReal.ofReal_le_ofReal
     calc
       _ ≤ (8 * a j) ^ ((r : ℝ) / 2) * Real.exp (-((2 : ℝ) ^ j * (b * x))) := by
@@ -372,6 +312,7 @@ theorem rand_main_unit_of_interfaces (hMix : MixtureInterface) (hDen : Denominat
           (hbudget.trans (mul_le_mul_of_nonneg_left ha (by positivity))) hx.le
         dsimp [a, b, x] at h ⊢
         nlinarith only [h]
+      -- The residual shell factors are bounded by a geometric sequence with ratio one half.
       _ ≤ (V * Real.exp (-(b * x))) * (1 / 2 : ℝ) ^ j := dyadic_decay (Nat.succ_le_succ hk) hM hX j
       _ ≤ _ := by
         rw [mul_assoc V b⁻¹ x⁻¹]

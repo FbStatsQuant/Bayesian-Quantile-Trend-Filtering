@@ -16,8 +16,9 @@ data. Jensen's inequality for `v̄` gives
 and `ρ(S) ≥ G(W_n) V_r (√x/2)^r e^{−C_pr x}`. The mean and variance of `y ↦ ∫ L̂ dv̄` are bounded
 as in the fixed-penalty proof, and Chebyshev's inequality bounds the exceptional event.
 
-The private lemmas of `BQTF/Denominator.lean` used here are copied with the prefix `rl_`
-(rule L1).
+The private lemmas `evidence_set_data`, `evidence_average_bounds` and `evidence_ell_abs` of
+`BQTF/Denominator.lean` are used directly through `open private` (that file is not edited, rule
+L1). Only what depends on the random penalty is proved here.
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -28,93 +29,7 @@ noncomputable section
 namespace BQTF.RandLam
 
 open BQTF
-
-private theorem rl_empNorm_sub {n : ℕ} (v w : Fin n → ℝ) :
-    empNorm (v - w) ≤ empNorm v + empNorm w := by
-  have h (x : Fin n → ℝ) : empNorm x = ‖toE n x‖ / Real.sqrt n := by
-    rw [norm_toE_eq_l2norm, empNorm, l2norm, Real.sqrt_div (l2sq_nonneg _)]
-  rw [h, h, h, map_sub, ← add_div]
-  exact div_le_div_of_nonneg_right (norm_sub_le _ _) (Real.sqrt_nonneg _)
-
-private theorem rl_evidence_set_data {k n : ℕ} (hn : k + 1 < n)
-    (θs : Fin n → ℝ) (u₀ : Fin (n - (k + 1)) → ℝ)
-    (hu : empNorm (Pperp (k + 1) n (Smul (k + 1) n (ustar (k + 1) n θs - u₀))) ≤
-      Real.sqrt (epsSq (k + 1) n) / 2) :
-    let r := k + 1
-    let ε := Real.sqrt (epsSq r n)
-    let R := Real.sqrt n * ε / 2
-    let U := {u | u - u₀ ∈ Bsb r n (ε / 2)}
-    ∃ S : Set (Fin n → ℝ),
-      MeasurableSet S ∧ (∀ θ ∈ S, l2sq (θ - θs) ≤ 5 / 4 * (n * epsSq r n)) ∧
-        ∀ lam, 0 < lam → nu r n lam S = Vr r * ENNReal.ofReal (R ^ r) * Qlam (n - r) lam U := by
-  let r := k + 1
-  let ε := Real.sqrt (epsSq r n)
-  let R := Real.sqrt n * ε / 2
-  let U := {u | u - u₀ ∈ Bsb r n (ε / 2)}
-  let B := {θ | l2norm (NT r n (θ - θs)) ≤ R}
-  let S := B ∩ (diffOp r n) ⁻¹' U
-  have hr : 1 ≤ r := by omega
-  have hn₀ : 0 < n := by omega
-  have hn' : 0 < (n : ℝ) := by exact_mod_cast hn₀
-  have heps : 0 < epsSq r n := Real.rpow_pos_of_pos hn' _
-  have hB : MeasurableSet B := measurableSet_le
-    ((continuous_l2norm.comp (continuous_NT r n)).comp
-      (continuous_id.sub continuous_const)).measurable measurable_const
-  have hAsb : Continuous (Asb r n) :=
-    ((Pperp r n).comp (SmulLinear r n)).continuous_of_finiteDimensional.const_smul
-      ((n : ℝ) ^ (-(1 / 2 : ℝ)))
-  have hU : MeasurableSet U :=
-    (measurableSet_le (continuous_l2norm.comp hAsb).measurable measurable_const).preimage
-      (measurable_id.sub_const _)
-  have hS : MeasurableSet S := hB.inter (hU.preimage (continuous_diffOp r n).measurable)
-  refine ⟨S, hS, ?_, fun lam hlam => ?_⟩
-  · intro θ hθ
-    obtain ⟨hbij, hdu⟩ := coordMap_bijective r n hr hn
-    obtain ⟨⟨z, u⟩, rfl⟩ := hbij.2 θ
-    have htail : empNorm (Pperp r n (Smul r n (u - u₀))) ≤ ε / 2 := by
-      have hh : l2norm (Asb r n (u - u₀)) ≤ ε / 2 := by
-        have := hθ.2
-        rwa [Set.mem_preimage, hdu (z, u)] at this
-      rwa [Asb, l2norm_smul_real, Real.rpow_neg hn'.le, ← Real.sqrt_eq_rpow,
-        abs_of_nonneg (by positivity), l2norm, ← div_eq_inv_mul,
-        ← Real.sqrt_div (l2sq_nonneg _)] at hh
-    have htv : empNorm (Pperp r n (Smul r n (u - ustar r n θs))) ≤ ε := by
-      rw [show u - ustar r n θs = (u - u₀) - (ustar r n θs - u₀) by abel, Smul_sub, map_sub]
-      exact (rl_empNorm_sub _ _).trans (by linarith)
-    have htvSq : l2sq (Pperp r n (Smul r n (u - ustar r n θs))) ≤ n * epsSq r n := by
-      simpa [ε, Real.sq_sqrt heps.le] using l2sq_le_of_empNorm_le hn₀ htv
-    have hzSq : l2sq (z - cbar r n θs u) ≤ n * epsSq r n / 4 := by
-      have hz : l2norm (z - cbar r n θs u) ≤ R := by
-        rw [sub_cbar_eq r n hr hn]
-        exact hθ.1
-      refine (Real.sqrt_le_iff.mp hz).2.trans_eq ?_
-      dsimp [R, ε]
-      rw [div_pow, mul_pow, Real.sq_sqrt hn'.le, Real.sq_sqrt heps.le]
-      ring
-    rw [pythagoras r n hr hn]
-    linarith
-  · rw [← lintegral_indicator_one hS]
-    have hvol := vol_formula r n hr hn lam hlam θs (U.indicator 1)
-      (measurable_one.indicator hU) (fun _ => R) measurable_const
-      (fun _ => by dsimp [R]; positivity)
-    rw [lintegral_const_mul _ (measurable_one.indicator hU), lintegral_indicator_one hU,
-      ← mul_assoc] at hvol
-    rw [← hvol]
-    refine lintegral_congr fun θ => ?_
-    by_cases hθ : θ ∈ B <;> by_cases hθ' : diffOp r n θ ∈ U <;> simp_all [S, B]
-
-private theorem rl_evidence_ell_abs (τ : ℝ) (hτ : 0 < τ ∧ τ < 1) (t z : ℝ) :
-    |BQTF.ell τ t z| ≤ |t| := by
-  simpa [(ell_props τ z hτ).2.1] using (ell_props τ z hτ).2.2.1 t 0
-
-private theorem rl_coord_sq_le {n : ℕ} (v : Fin n → ℝ) (i : Fin n) :
-    v i ^ 2 ≤ l2sq v :=
-  Finset.single_le_sum (fun j _ => sq_nonneg (v j)) (Finset.mem_univ i)
-
-private theorem rl_abs_sub_le_sqrt {n : ℕ} {B : ℝ} {θ θs : Fin n → ℝ}
-    (h : l2sq (θ - θs) ≤ B) (i : Fin n) : |θ i - θs i| ≤ Real.sqrt B := by
-  rw [← Real.sqrt_sq_eq_abs]
-  exact Real.sqrt_le_sqrt ((rl_coord_sq_le (θ - θs) i).trans h)
+open private evidence_set_data evidence_ell_abs evidence_average_bounds from BQTF.Denominator
 
 private theorem rl_measurable_lossHat_pair {n : ℕ} (τ : ℝ) (θs : Fin n → ℝ) :
     Measurable (fun p : (Fin n → ℝ) × (Fin n → ℝ) => lossHat τ (p.1 - θs) (p.2 - θs)) := by
@@ -123,94 +38,6 @@ private theorem rl_measurable_lossHat_pair {n : ℕ} (τ : ℝ) (θs : Fin n →
   exact Finset.measurable_sum _ fun i _ => (measurable_ell_pair τ).comp
     (show Measurable fun p : (Fin n → ℝ) × (Fin n → ℝ) => (p.2 i - θs i, p.1 i - θs i) by
       fun_prop)
-
-private theorem rl_evidence_average_bounds {k n : ℕ} {τ L fl fu Vb B : ℝ}
-    (hL : 0 < L) (hfl : 0 < fl) {μ : Fin n → Measure ℝ} {θs : Fin n → ℝ}
-    (hτ : 0 < τ ∧ τ < 1) (hdata : DataHyp k n τ μ θs L fl fu Vb)
-    (v : Measure (Fin n → ℝ)) [IsProbabilityMeasure v]
-    (hball : ∀ᵐ θ ∂v, l2sq (θ - θs) ≤ B) :
-    let X := fun y => ∫ θ, lossHat τ (y - θs) (θ - θs) ∂v
-    MemLp X 2 (Measure.pi μ) ∧ (∫ y, X y ∂Measure.pi μ) ≤ C1 L fu * B ∧
-      variance X (Measure.pi μ) ≤ B := by
-  let X := fun y => ∫ θ, lossHat τ (y - θs) (θ - θs) ∂v
-  let P := Measure.pi μ
-  let g (i : Fin n) (z : ℝ) (θ : Fin n → ℝ) := BQTF.ell τ (θ i - θs i) (z - θs i)
-  let f (i : Fin n) (z : ℝ) := ∫ θ, g i z θ ∂v
-  let d (i : Fin n) := ∫ θ, |θ i - θs i| ∂v
-  let C := Real.sqrt B
-  change MemLp X 2 P ∧ (∫ y, X y ∂P) ≤ C1 L fu * B ∧ variance X P ≤ B
-  have hμ (i : Fin n) : IsProbabilityMeasure (μ i) := hdata.prob i
-  have hgc (i : Fin n) : Measurable (fun p : ℝ × (Fin n → ℝ) => g i p.1 p.2) :=
-    (measurable_ell_pair τ).comp
-      (show Measurable fun p : ℝ × (Fin n → ℝ) => (p.2 i - θs i, p.1 - θs i) by fun_prop)
-  have hfm (i : Fin n) : Measurable (f i) :=
-    (hgc i).stronglyMeasurable.integral_prod_right'.measurable
-  have hcoord (i : Fin n) : ∀ᵐ θ ∂v, |θ i - θs i| ≤ C :=
-    hball.mono fun _ hθ => rl_abs_sub_le_sqrt hθ i
-  have hdi (i : Fin n) : Integrable (fun θ => |θ i - θs i|) v :=
-    (integrable_const C).mono' ((measurable_pi_apply i).sub_const _).abs.aestronglyMeasurable
-      (by simpa only [Real.norm_eq_abs, abs_abs] using hcoord i)
-  have hg_le (i : Fin n) (z : ℝ) (θ : Fin n → ℝ) : ‖g i z θ‖ ≤ |θ i - θs i| := by
-    simpa only [Real.norm_eq_abs] using rl_evidence_ell_abs τ hτ (θ i - θs i) (z - θs i)
-  have hgi (i : Fin n) (z : ℝ) : Integrable (g i z) v :=
-    (hdi i).mono' ((hgc i).comp measurable_prodMk_left).aestronglyMeasurable
-      (.of_forall (hg_le i z))
-  have hprod (i : Fin n) : Integrable (Function.uncurry (g i)) ((μ i).prod v) :=
-    (integrable_const C).mono' (hgc i).aestronglyMeasurable <|
-      ((measurePreserving_snd (μ := μ i) (ν := v)).quasiMeasurePreserving.ae (hcoord i)).mono
-        fun p hp => (hg_le i p.1 p.2).trans hp
-  have hfa (i : Fin n) (z : ℝ) : |f i z| ≤ d i := by
-    simpa only [f, d, Real.norm_eq_abs] using norm_integral_le_of_norm_le (f := g i z) (hdi i)
-      (.of_forall (hg_le i z))
-  have hf₂ (i : Fin n) : MemLp (f i) 2 (μ i) :=
-    memLp_of_bounded (.of_forall fun z => abs_le.mp (hfa i z)) (hfm i).aestronglyMeasurable 2
-  have hX : X = ∑ i, fun y : Fin n → ℝ => f i (y i) := by
-    funext y
-    change (∫ θ, ∑ i, g i (y i) θ ∂v) = _
-    rw [integral_finsetSum _ fun i _ => hgi i (y i), Finset.sum_apply]
-  have hsqI (i : Fin n) : Integrable (fun θ : Fin n → ℝ => (θ i - θs i) ^ 2) v := by
-    refine (integrable_const B).mono'
-      (((measurable_pi_apply i).sub_const _).pow_const _).aestronglyMeasurable ?_
-    filter_upwards [hball] with θ hθ
-    rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-    exact (rl_coord_sq_le (θ - θs) i).trans hθ
-  have hsI : Integrable (fun θ : Fin n → ℝ => l2sq (θ - θs)) v :=
-    integrable_finsetSum _ fun i _ => hsqI i
-  have hInt : (∫ θ, l2sq (θ - θs) ∂v) ≤ B := by
-    simpa [measureReal_def] using integral_mono_ae hsI (integrable_const B) hball
-  have hpi (i : Fin n) : MemLp (fun y : Fin n → ℝ => f i (y i)) 2 P :=
-    (hf₂ i).comp_measurePreserving (measurePreserving_eval μ i)
-  refine ⟨hX ▸ memLp_finsetSum' _ fun i _ => hpi i, ?_, ?_⟩
-  · have hi (i : Fin n) : (∫ y : Fin n → ℝ, f i (y i) ∂P) =
-        ∫ θ, mFun τ (μ i) (θs i) (θ i - θs i) ∂v := by
-      have hpre := measurePreserving_eval μ i
-      exact (integral_map hpre.measurable.aemeasurable (hfm i).aestronglyMeasurable).symm.trans <|
-        by rw [hpre.map_eq]; exact integral_integral_swap (hprod i)
-    have hmi (i : Fin n) : Integrable (fun θ => mFun τ (μ i) (θs i) (θ i - θs i)) v :=
-      (hprod i).integral_prod_right
-    have hC : 0 ≤ C1 L fu := (by positivity : 0 ≤ 1 / L).trans (le_max_right _ _)
-    simp only [hX, Finset.sum_apply]
-    rw [integral_finsetSum _ fun i _ => (hpi i).integrable (by norm_num)]
-    simp_rw [hi]
-    rw [← integral_finsetSum _ fun i _ => hmi i]
-    refine (integral_mono (integrable_finsetSum _ fun i _ => hmi i)
-      (hsI.const_mul (C1 L fu)) fun θ => ?_).trans ?_
-    · change (∑ i, mFun τ (μ i) (θs i) (θ i - θs i)) ≤ C1 L fu * ∑ i, (θ i - θs i) ^ 2
-      rw [Finset.mul_sum]
-      exact Finset.sum_le_sum fun i _ =>
-        (mFun_props (dataCoordHyp hdata hτ hL hfl i) (θ i - θs i)).2.2.2.2
-    · rw [integral_const_mul]
-      gcongr
-  · rw [hX, variance_sum_pi hf₂]
-    refine (Finset.sum_le_sum fun i _ => ?_).trans <| by
-      rw [← integral_finsetSum _ fun i _ => hsqI i]
-      exact hInt
-    have hv := (variance_le_sq_of_bounded (μ := μ i) (.of_forall fun z => abs_le.mp (hfa i z))
-      (hfm i).aemeasurable).trans_eq (by ring : ((d i - -d i) / 2) ^ 2 = d i ^ 2)
-    refine hv.trans ?_
-    simpa only [Function.comp_def, sq_abs] using (even_two.convexOn_pow (𝕜 := ℝ)).map_integral_le
-      (by fun_prop) isClosed_univ (.of_forall fun _ => Set.mem_univ _) (hdi i)
-      (by simpa only [Function.comp_def, sq_abs] using hsqI i)
 
 /-- Jensen's inequality for the normalized restriction `v = ρ(S)⁻¹ ρ|_S` of an arbitrary measure
 `ρ` on `θ` (the fixed-penalty `evidence_jensen` has `ρ = ν_λ`). -/
@@ -229,7 +56,10 @@ private theorem rl_jensen {n : ℕ} {τ B : ℝ} {S : Set (Fin n → ℝ)}
     change |∑ i, BQTF.ell τ (θ i - θs i) (y i - θs i)| ≤ C
     calc _ ≤ ∑ i, |BQTF.ell τ (θ i - θs i) (y i - θs i)| := Finset.abs_sum_le_sum_abs ..
       _ ≤ ∑ _i : Fin n, Real.sqrt B := Finset.sum_le_sum fun i _ =>
-          (rl_evidence_ell_abs τ hτ _ _).trans (rl_abs_sub_le_sqrt hθ i)
+          (evidence_ell_abs τ hτ _ _).trans <| by
+            rw [← Real.sqrt_sq_eq_abs]
+            exact Real.sqrt_le_sqrt <| (Finset.single_le_sum (fun j _ => sq_nonneg ((θ - θs) j))
+              (Finset.mem_univ i)).trans hθ
       _ = C := by simp [C]
   have hFi : Integrable F v := (integrable_const C).mono' hFm.aestronglyMeasurable
     (by simpa only [Real.norm_eq_abs] using hb)
@@ -294,8 +124,13 @@ theorem denominator_interface : DenominatorInterface := by
   by_cases hGW : G W = 0
   · exact ⟨Set.univ, .univ, by simp, fun _ _ => by change G W * _ ≤ _; simp [hGW]⟩
   obtain ⟨u₀, hu₀, hprob⟩ := hprior n hn θs (by rw [TVr_eq_TV]; exact hdata.signal)
-  obtain ⟨S, hS, hball, hmass⟩ := rl_evidence_set_data hn' θs u₀ hu₀
+  -- The set `S` of `evidence_set_data` does not depend on `λ`.
+  have hset (lam : ℝ) (hlam : 0 < lam) := evidence_set_data hn' hlam θs u₀ hu₀
   let M := Vr r * ENNReal.ofReal (R ^ r)
+  obtain ⟨S, hS, hball, hmass⟩ : ∃ S, MeasurableSet S ∧
+      (∀ θ ∈ S, l2sq (θ - θs) ≤ 5 / 4 * n * epsSq r n) ∧
+      ∀ lam, 0 < lam → nu r n lam S = M * Qlam (n - r) lam {u | u - u₀ ∈ Bsb r n (ε / 2)} :=
+    ⟨_, (hset 1 one_pos).1, (hset 1 one_pos).2.1, fun lam hlam => (hset lam hlam).2.2⟩
   -- The kernel `λ ↦ ν_λ` and the mixed prior `ρ = ∫_{W} G(dλ) ν_λ`.
   have hK : Measurable (nu r n) := rl_measurable_nu r n (by omega) hn'
   let ρ := (G.restrict W).bind (nu r n)
@@ -328,8 +163,9 @@ theorem denominator_interface : DenominatorInterface := by
       ENNReal.inv_mul_cancel hρS0 hρStop]⟩
   let X := fun y => ∫ θ, lossHat τ (y - θs) (θ - θs) ∂v
   have hball_ae : ∀ᵐ θ ∂v, l2sq (θ - θs) ≤ (5 / 4) * x :=
-    Measure.ae_smul_measure ((ae_restrict_mem hS).mono hball) _
-  obtain ⟨hX, hmean, hvar⟩ := rl_evidence_average_bounds hL hfl hτ hdata v hball_ae
+    Measure.ae_smul_measure ((ae_restrict_mem hS).mono fun θ hθ =>
+      (hball θ hθ).trans_eq (mul_assoc _ _ _)) _
+  obtain ⟨hX, hmean, hvar⟩ := evidence_average_bounds (by linarith) hL hfl hτ hdata v hball_ae
   have hmean' : (∫ y, X y ∂P) ≤ (C0 - 1) * x := hmean.trans_eq (by dsimp [C0]; ring)
   have hf := rl_measurable_lossHat_pair τ θs
   have hXm : Measurable X := hf.stronglyMeasurable.integral_prod_right'.measurable
