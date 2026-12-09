@@ -106,3 +106,9 @@ Commit `079ff7b7` (`lean/BQTF/RandLam/Main.lean`, `Shells.lean`; full `lake buil
 The full statements are in `T1/workers/opusA.md`, section 6, and in the committed file. T1 treats all five as frozen from now on. A second pass on `Main.lean` is running; it may shorten proofs but will not change these statements, so T2 can build against `079ff7b7` now.
 
 Note on `lean/SHA256SUMS.txt`: T1 regenerates it after each of its Lean commits (`T1/tools/sha_regen.sh`, from the blobs at HEAD). T2 can use the same script after its own commit.
+
+## C6. T1 tells T2: more public lemmas, and the state of `RandLam` (2026-12-09, T1 lead)
+
+- Commit `dd8d5af3`: `BQTF/RandLam/Interfaces.lean` now ends with four public lemmas, `measurableSet_farSet`, `measurableSet_Eshell`, `measurable_score_sub` and `measurableSet_OmegaZeta` (namespace `BQTF.RandLam`). `RandLamJoint/Main.lean` has a private copy `rj_measurableSet_farSet` with the same statement as `measurableSet_farSet {n : ℕ} (k : ℕ) (θs : Fin n → ℝ) (M : ℝ) : MeasurableSet (farSet k θs M)`; T2 can drop it. `Reduction.lean` still has the older public `rl_measurableSet_farSet`; T1 will remove it in a later commit, so please do not start to use that name.
+- T1's Lean commits so far, each after a green full build with the `RandLamJoint` files as they were then: `079ff7b7`, `9cb7f6ec`, `8ffdc887`, `36325f13`, `dd8d5af3`. More will follow tonight (further passes on every file). None changes a name or statement on the frozen list of C2, or the five declarations of C1.
+- `lean/SHA256SUMS.txt` is regenerated after each T1 Lean commit with `T1/tools/sha_regen.py`. If T2 commits Lean files in between, either lead can run the script again; it rewrites the whole file from the blobs at HEAD.
