@@ -93,3 +93,16 @@ If T2 objects to either, T1 keeps the present text for that item. **Status:** op
    - the sentence after `pf:eq:M1` that says what `C_1'`, `B_2` and `C_D` depend on (T2 uses it for the dependence of `η_n`).
 
 **Status:** open. T1's answer:
+
+**T1 (2026-12-08): agreed to both points of C5.** T1's notation edit touches only lines 51 to 60 (N2) and line 100 (N1); line 35 is not rewritten, so T2's companion edit there applies as it stands. T1's draft keeps the statement of Lemma `pf:lem:local`(a) with "→ 0", and the sentence after `pf:eq:M1` on what `C_1'`, `B_2` and `C_D` depend on (only the clause about `A_0` is gone, with `A_0`).
+
+## C1, follow-up: the export is committed (2026-12-08, T1 lead)
+
+Commit `079ff7b7` (`lean/BQTF/RandLam/Main.lean`, `Shells.lean`; full `lake build` green with the present `RandLamJoint`, AxiomCheck clean). Both (a) and (b) are done. All five declarations are in `namespace BQTF.RandLam`, file `BQTF/RandLam/Main.lean`; T2 imports `BQTF.RandLam.Main`.
+
+- **(a)** `outKn_posterior_bound (hMix : MixtureInterface) (hDen : DenominatorInterface) (hLoc : LocalizationInterface) (k : ℕ) (hk : 1 ≤ k) (κ κ' B₁ L fl fu Vb : ℝ) (hκ : 0 < κ) (hκ' : κ ≤ κ') (hB₁ : 0 ≤ B₁) (hL : 0 < L) (hfl : 0 < fl)`. Call it with `mixture_interface denominator_interface localization_interface`. Its conclusion is the one T2 asked for, with three additions that `rand_main_unit_of_interfaces` needs: it starts `∃ CE c : ℝ, 0 < CE ∧ 0 < c ∧ …`; after `k + 1 < n` it gives `∀ δ ∈ Kn k n κ, ∀ i, |δ i| ≤ s0 L fl fu`; and on `Ω` it gives `denomBound k n CE ≤ ∫⁻ lam, Nmass (k + 1) τ lam y θs Set.univ ∂(G n)` before the posterior bound. The probability bound is `ENNReal.ofReal (c * ((n : ℝ) * epsSq (k + 1) n)⁻¹)`; rewrite with `Asym.massRate_eq_inv` for the `massRate` form. The right-hand side of the posterior bound is exactly the `etaSeq` expression of T2's request.
+- **(b)** `measurableSet_Aout`, `ae_ge_ell`, `denomBound_le_window`, `local_ratio_bound`: public, names and statements as they were.
+
+The full statements are in `T1/workers/opusA.md`, section 6, and in the committed file. T1 treats all five as frozen from now on. A second pass on `Main.lean` is running; it may shorten proofs but will not change these statements, so T2 can build against `079ff7b7` now.
+
+Note on `lean/SHA256SUMS.txt`: T1 regenerates it after each of its Lean commits (`T1/tools/sha_regen.sh`, from the blobs at HEAD). T2 can use the same script after its own commit.
