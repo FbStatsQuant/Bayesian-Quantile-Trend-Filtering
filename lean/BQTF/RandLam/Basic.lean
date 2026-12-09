@@ -10,8 +10,9 @@ Owner: Opus CW (drafted by LD). Shared by every `BQTF/RandLam/` module.
 * `nu_eq_smul_withDensity`: the prior `ν_λ` of `θ` given `λ` has the Lebesgue density
   `J (λ/2)^m e^{−λ‖Dθ‖₁}`, with `J ∈ (0, ∞)` the Jacobian factor of `(c, u) ↦ Nc + Su`, which
   does not depend on `λ` (Appendix A.5 (`pf:sec:mix`), first sentences).
-* `Nmass_eq_randWeight`: `N_λ(B) = J e^{∑ρ_τ(Z_i)} 2^{−m} ∫_B λ^m e^{⋯} dθ` for `λ > 0`, the
-  bridge between `Nmass` (fixed-penalty proofs) and `randWeight` (the random-penalty Spec).
+* `Nmass_eq_randWeight`: `N_λ(B) = J e^{∑ρ_τ(Z_i)} ∫_B λ^m e^{⋯} dθ` for `λ > 0`, where the
+  existential constant `J ∈ (0, ∞)` combines the Jacobian factor of `nu_eq_smul_withDensity`
+  with `2^{−m}` (the bridge between `Nmass` and `randWeight` in the random-penalty Spec).
 * measurability of `randWeight` and of `(y, λ) ↦ N_λ(B)`.
 -/
 

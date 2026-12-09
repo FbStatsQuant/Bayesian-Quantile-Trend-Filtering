@@ -122,7 +122,9 @@ theorem denominator_interface : DenominatorInterface := by
     lt_of_lt_of_le (mul_pos hκ (Real.rpow_pos_of_pos hn0 _)) hl.1
   -- If `G(W_n) = 0` there is nothing to prove.
   by_cases hGW : G W = 0
-  · exact ⟨Set.univ, .univ, by simp, fun _ _ => by change G W * _ ≤ _; simp [hGW]⟩
+  · refine ⟨Set.univ, .univ, by simp, fun _ _ => ?_⟩
+    change G W * _ ≤ _
+    simp [hGW]
   obtain ⟨u₀, hu₀, hprob⟩ := hprior n hn θs (by rw [TVr_eq_TV]; exact hdata.signal)
   -- The set `S` of `evidence_set_data` does not depend on `λ`.
   have hset (lam : ℝ) (hlam : 0 < lam) := evidence_set_data hn' hlam θs u₀ hu₀
@@ -192,7 +194,9 @@ theorem denominator_interface : DenominatorInterface := by
             show -(CD * n * epsSq r n) = -(Cpr * x) + -(C0 * x) by dsimp [CD, x]; ring,
             Real.exp_add, ENNReal.ofReal_mul (Real.exp_nonneg _)]
           ring
-      _ ≤ ρ S * ENNReal.ofReal (Real.exp (-(X y))) := by gcongr; exact hy
+      _ ≤ ρ S * ENNReal.ofReal (Real.exp (-(X y))) := by
+          gcongr
+          exact hy
       _ ≤ ∫⁻ θ in S, e θ ∂ρ := rl_jensen hτ ρ hρS0 hρStop y θs hFm hball_ae
       _ ≤ ∫⁻ lam, Nmass (k + 1) τ lam y θs Set.univ ∂G := by
           rw [← lintegral_indicator hS,
