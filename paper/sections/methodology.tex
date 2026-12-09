@@ -19,8 +19,6 @@ Let $D = D^{(k+1)} \in \R^{m \times n}$ be the difference operator of order $k+1
     \label{eq:prior_theta}
 \end{equation}
 The prior is flat on the null space of $D$, the polynomials of degree at most $k$, and the penalty $\lambda$ controls the smoothness of the trend. The penalty and the likelihood scale $\sigma$ receive the conjugate priors
-% W19b: prior provisional until selection RESULT.md (the prior of lambda below is the paper's current choice;
-% engineering/LAMBDA_SPEC_FOR_PAPER.md, Section 3.6, lists what changes in the lambda update if another one is selected).
 \begin{equation}
     \lambda \sim \mathrm{Gamma}\bigl(a_0,\, b_0 n^{-(k+1)}\bigr) \ \text{restricted to } [\ell_n, \infty), \quad\ \ell_n = \kappa\, n^{(2k+1)/2}, \quad\ \sigma \sim \mathrm{IG}(a_\sigma, b_\sigma).
     \label{eq:hyperpriors}
