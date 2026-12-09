@@ -6,10 +6,12 @@
 # shared notation section (lines 1-105). paper/ itself is never written.
 #
 # usage: build_paper.sh [build-dir]     (default: $HOME/lean-build/w21/T1/paper/new)
+# Set PROOF=/path/to/file.tex to build with another draft than T1/paper_proof.tex.
 set -e
 here="$(cd "$(dirname "$0")/.." && pwd)"
 repo="$(cd "$here/../../.." && pwd)"
 out="${1:-$HOME/lean-build/w21/T1/paper/new}"
+proof="${PROOF:-$here/paper_proof.tex}"
 rm -rf "$out"
 mkdir -p "$(dirname "$out")"
 cp -r "$repo/paper" "$out"
@@ -21,7 +23,7 @@ sed -n '106p' "$src" | grep -q 'label{pf:sec:outline}' || { echo "line 106 is no
 sed -n '628p' "$src" | grep -q 'qed' || { echo "line 628 is not the end of the proof"; exit 1; }
 head -n 105 "$src" > head.tmp
 python "$here/tools/notation_edit.py" head.tmp
-{ cat head.tmp; cat "$here/paper_proof.tex"; tail -n +629 "$src"; } > sections/appendix_theory.tex
+{ cat head.tmp; cat "$proof"; tail -n +629 "$src"; } > sections/appendix_theory.tex
 rm head.tmp
 latexmk -silent main.tex > build.log 2>&1 || { echo "latexmk failed"; grep -n '^!' main.log | head; exit 1; }
 grep 'Output written' main.log

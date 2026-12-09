@@ -74,3 +74,38 @@ Owner, 12-08: "make the proofs as short as possible with working lean code under
 - Look for what a first pass leaves: a long proof that can be split so that two branches share one lemma; several `have` steps that one `calc`, `gcongr`, `nlinarith`, `positivity`, `field_simp`, `fun_prop` or `simp` call replaces; a helper that is used once and is shorter inlined, or the reverse; hypotheses of a private lemma that are never used; a statement of a private lemma that can be put in the form its one use needs, so that the glue at the use disappears.
 - The rules above do not change: same statements for public declarations, same mathematical argument, no joined lines, no new `set_option`, no proof that is much slower.
 - Stop when a further pass saves less than about 2 % of the file's code lines.
+
+## RAM rule (HQ, 2026-12-09; binding)
+
+Free RAM on the PC is limited, and a crash stops every thread of every project.
+
+- A **heavy job** is any `lake build`, and `lake env lean` on `Main.lean`, `Shells.lean`, `Localization.lean` or `Denominator.lean` (of `RandLam/` or of `RandLamJoint/`).
+- T1 may run **one heavy job at a time**, and only when the PC has at least 6 GB of free RAM. Run every heavy job through the lock script, from your build folder:
+  `bash /c/Users/felip/Bayesian-Quantile-Trend-Filtering/writing/W21_Proof_Shortening/T1/tools/heavy.sh lake env lean BQTF/RandLam/Shells.lean`
+  The script waits for the T1 lock and for the RAM, runs the command, and frees the lock. Never start a heavy job without it, and never remove the lock folder by hand.
+- Other single-file checks (`Basic`, `Mixture`, `Reduction`, `NonVacuity`, `GammaPrior`, `PriorWindow`, `Interfaces`, scratch files) are not heavy. Still run only one Lean process of your own at a time.
+- HQ's watchdog kills Lean and lake processes when free RAM drops below 4 GB, and logs each kill in `~/lean-build/w21/ram_watchdog.log`. If a check dies for no clear reason, read that log and run the check again through `heavy.sh`.
+- Because the heavy slot is shared by the whole team, do not waste it: think first, change several lemmas between two checks when you are confident, and try a risky step in a small scratch file that imports only what it needs (a scratch file is not a heavy job).
+
+## Round four: use the base library's lemmas instead of the copies (added 2026-12-09)
+
+At the W21 baseline (commit `d8e7adc8`), the `RandLam/` files held verbatim copies of `private` lemmas of the fixed-penalty library (`BQTF/Shells.lean`, `BQTF/Localization.lean`, `BQTF/Denominator.lean`, `BQTF/Main.lean`, `BQTF/PriorMass.lean`, `BQTF/Reduction.lean`, `BQTF/Scale/Posterior.lean`). They were copied because those files may not be edited. Rounds one to three shortened, merged or inlined these copies, but the proofs are still written twice.
+
+Batteries has a command that makes a `private` declaration of an imported module usable in the current file, without editing that module:
+
+```lean
+open private local_ray_bound local_gamma_tail norm_NT_le_empNorm from BQTF.Localization
+```
+
+After this line the names resolve in the current file (the base lemmas live in `namespace BQTF`). The base files stay untouched, and the kernel checks the same proofs, so no axiom is added.
+
+**Your task in round four:** in your files, replace every copy of a base lemma by the base lemma itself, then make a last pass over what is left.
+
+1. For each private lemma of your file, and for each block that an earlier round inlined or merged, find the base lemma it came from. The table in `T1/workers/base_copies.md` lists, per file, the baseline copies whose statement was identical to the base statement. Read the baseline file with `git show d8e7adc8:lean/BQTF/RandLam/<File>.lean` to see how the interface proof called each copy.
+2. Use the base lemma. Delete the copy. Where a later round changed the copy's statement (an implicit binder, a dropped unused hypothesis, a reassociated product), adapt the call, not the base lemma.
+3. Where an earlier round inlined or merged a copy into a bigger proof, go back to calling the base lemma if that makes the file shorter. It nearly always does: the base proof costs no lines here.
+4. Keep the lemmas that were really adapted to a random penalty (their statement differs from the base statement in content, not only in form). If a base lemma is more special than what you need (for example it fixes `λ = lamSeq c k n` where you need all `λ` in a window), keep your version, and say so in the report.
+5. Never edit a file outside `BQTF/RandLam/`. Public statements stay as they are; the frozen list above still holds.
+6. Then make one more ordinary pass over the file (round-two rules).
+
+Report as before, and add: which base lemmas you now use, which copies you kept and why.
