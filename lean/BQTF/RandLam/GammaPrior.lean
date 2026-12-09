@@ -73,10 +73,10 @@ theorem trunc_gamma : TruncGammaStatement := by
     have : 0 < (κ' / κ) ^ a - 1 := sub_pos.mpr (Real.one_lt_rpow ((one_lt_div hκ).mpr hκ') ha)
     unfold gammaWindowConst
     positivity
+  have hn₀ n (hn : k + 1 < n) : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
   have hprob n (hn : k + 1 < n) :
       IsProbabilityMeasure (gammaMeasure a (b * (n : ℝ) ^ (-(k + 1 : ℝ)))) :=
-    have : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-    isProbabilityMeasure_gammaMeasure ha (by positivity)
+    isProbabilityMeasure_gammaMeasure ha (mul_pos hb (Real.rpow_pos_of_pos (hn₀ n hn) _))
   have hbase n (hn : k + 1 < n) := gammaMeasure_lamSeq_window_ge ha hb hκ hκ' k n (by omega)
   have hwindow n (hn : k + 1 < n) :
       ENNReal.ofReal (gammaWindowConst a b κ κ' * (n : ℝ) ^ (-(a / 2))) ≤
@@ -94,14 +94,12 @@ theorem trunc_gamma : TruncGammaStatement := by
       ((isLittleO_exp_neg_mul_rpow_atTop one_pos (-(a / 2) / d)).def hconst))
   refine ⟨hconst, hwindow, n₁, ⟨?_, ?_, ?_, ?_⟩⟩
   · intro n hn
+    have := hn₀ n hn
     have := hprob n hn
-    have hn₀ : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
     exact cond_isProbabilityMeasure ((ENNReal.ofReal_pos.mpr (by positivity)).trans_le
       ((hbase n hn).trans (measure_mono Icc_subset_Ici_self))).ne'
-  · intro n hn
-    have hn₀ : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-    have hell : 0 < ell κ k n := mul_pos hκ (Real.rpow_pos_of_pos hn₀ _)
-    exact hnull n (disjoint_left.mpr fun _ hx hx₀ => (hell.trans_le hx).not_ge hx₀)
+  · exact fun n hn => hnull n (disjoint_left.mpr fun _ hx hx₀ =>
+      ((mul_pos hκ (Real.rpow_pos_of_pos (hn₀ n hn) _)).trans_le hx).not_ge hx₀)
   · intro n hn₁n hn
     have hcast : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
     have hle : Real.exp (-(1 * (n : ℝ) ^ (1 / (2 * k + 2 : ℝ)))) ≤

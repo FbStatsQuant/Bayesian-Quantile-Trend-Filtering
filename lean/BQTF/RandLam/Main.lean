@@ -101,16 +101,9 @@ theorem local_ratio_bound {k n : ℕ} {fl CE : ℝ}
     ← ENNReal.ofReal_mul (by positivity)]
   refine mul_le_mul' le_rfl (ENNReal.ofReal_le_ofReal ?_)
   have hρSq : 0 < rhoSq (k + 1) n := Real.sqrt_pos.mp hρ
-  rw [show (Real.sqrt n * Real.sqrt (epsSq (k + 1) n) / 2) ^ (k + 1) *
-        Real.exp (-(CE * n * epsSq (k + 1) n)) * (((k + 1).factorial : ℝ) *
-          (Real.exp (-(fl * n * rhoSq (k + 1) n / 16)) + Real.exp (-(n / 8 : ℝ)))) =
-      ((k + 1).factorial : ℝ) *
-        ((Real.sqrt n * Real.sqrt (epsSq (k + 1) n) / 2) ^ (k + 1) *
-            Real.exp (-(CE * n * epsSq (k + 1) n) + -(fl * n * rhoSq (k + 1) n / 16)) +
-          (Real.sqrt n * Real.sqrt (epsSq (k + 1) n) / 2) ^ (k + 1) *
-            Real.exp (-(CE * n * epsSq (k + 1) n) + -(n / 8 : ℝ))) by
-    simp only [Real.exp_add]
-    ring]
+  conv_rhs =>
+    rw [mul_left_comm, mul_add]
+    simp only [mul_assoc, ← Real.exp_add]
   refine mul_le_mul_of_nonneg_left (add_le_add ?_ ?_) (by positivity)
   · gcongr
     linarith
@@ -207,16 +200,11 @@ private theorem shell_ratio_bound {k n : ℕ} {τ CE a A ℓ : ℝ}
   have hFmeas : Measurable (Function.uncurry F) :=
     hNmeas.indicator (hZmeas.preimage measurable_fst)
   calc
-    _ = ∫⁻ y, good.indicator (fun y => randPosterior τ 1 G k n y E) y ∂P :=
-        (lintegral_indicator hgood _).symm
-    _ ≤ ∫⁻ y, (∫⁻ lam, F y lam ∂G) / D ∂P := lintegral_mono fun y => by
-      by_cases hy : y ∈ good
-      · rw [Set.indicator_of_mem hy, hpost_eq y]
-        simp only [F, Set.indicator_of_mem (hZ hy)]
-        have := hD_le y hy
-        gcongr
-      · rw [Set.indicator_of_notMem hy]
-        exact bot_le
+    _ ≤ ∫⁻ y, (∫⁻ lam, F y lam ∂G) / D ∂P := by
+      refine (setLIntegral_mono' hgood fun y hy => ?_).trans (setLIntegral_le_lintegral _ _)
+      rw [hpost_eq]
+      simp only [F, Set.indicator_of_mem (hZ hy)]
+      exact ENNReal.div_le_div_left (hD_le y hy) _
     _ = (∫⁻ y, ∫⁻ lam, F y lam ∂G ∂P) / D := by
       simp_rw [div_eq_mul_inv]
       exact lintegral_mul_const _ hFmeas.lintegral_prod_right'
@@ -263,15 +251,12 @@ private theorem dyadic_decay {r : ℕ} (hr : 2 ≤ r) {M X : ℝ} (hM : 0 < M)
       ≤ Real.exp ((j : ℝ) * (r / 2)) * Real.exp (-((2 : ℝ) ^ j * X)) := by
           rw [← Real.rpow_natCast_mul (by norm_num), ← Real.exp_one_rpow ((j : ℝ) * (r / 2))]
           gcongr
-    _ ≤ Real.exp (-X + -(j : ℝ)) := by
-          rw [← Real.exp_add]
-          apply Real.exp_le_exp.mpr
-          nlinarith [mul_nonneg (show 0 ≤ (2 : ℝ) ^ j - ((j : ℝ) + 1) by linarith)
-              (show 0 ≤ X by linarith),
-            mul_nonneg (show 0 ≤ (j : ℝ) by positivity) (show 0 ≤ X - r / 2 - 1 by linarith)]
-    _ = Real.exp (-X) * Real.exp (-1) ^ j := by
-          rw [Real.exp_add, ← Real.exp_nat_mul]
-          ring_nf
+    _ ≤ Real.exp (-X) * Real.exp (-1) ^ j := by
+          rw [← Real.exp_nat_mul, mul_neg, mul_one, ← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
+          have hscale := mul_le_mul_of_nonneg_right hj (show 0 ≤ X by linarith)
+          have hgap := mul_le_mul_of_nonneg_left
+            (show (r : ℝ) / 2 + 1 ≤ X by linarith) (Nat.cast_nonneg j)
+          linarith only [hscale, hgap]
     _ ≤ Real.exp (-X) * (1 / 2 : ℝ) ^ j := by
           rw [Real.exp_neg 1, one_div]
           gcongr
@@ -402,12 +387,11 @@ theorem rand_main_unit_of_interfaces (hMix : MixtureInterface) (hDen : Denominat
         setLIntegral_mono' hgood fun y hy =>
           (measure_mono (farSet_subset_shells θs hn hM hlocal)).trans
             ((measure_union_le _ _).trans (add_le_add (hlocal' y hy) (measure_iUnion_le _)))
-      _ = ENNReal.ofReal (Clocal * x⁻¹) * P good + ∑' j, ∫⁻ y in good, post y (B j) ∂P := by
-        rw [lintegral_add_left measurable_const, lintegral_const,
-          Measure.restrict_apply_univ, lintegral_tsum fun j => (hmixB j).2.1.aemeasurable]
       _ ≤ ENNReal.ofReal (Clocal * x⁻¹) +
-          ∑' j : ℕ, ENNReal.ofReal (V * b⁻¹ * x⁻¹) * (2⁻¹ : ℝ≥0∞) ^ j :=
-        add_le_add (mul_le_of_le_one_right zero_le prob_le_one) (ENNReal.tsum_le_tsum hpeel)
+          ∑' j : ℕ, ENNReal.ofReal (V * b⁻¹ * x⁻¹) * (2⁻¹ : ℝ≥0∞) ^ j := by
+        rw [lintegral_add_left measurable_const, setLIntegral_const,
+          lintegral_tsum fun j => (hmixB j).2.1.aemeasurable]
+        exact add_le_add (mul_le_of_le_one_right zero_le prob_le_one) (ENNReal.tsum_le_tsum hpeel)
       _ = _ := by
         rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric_two, ← ENNReal.ofReal_ofNat (n := 2),
           ← ENNReal.ofReal_mul (by positivity),
@@ -416,7 +400,7 @@ theorem rand_main_unit_of_interfaces (hMix : MixtureInterface) (hDen : Denominat
         dsimp [Cshell]
         ring
   have hbadInt : ∫⁻ y in goodᶜ, F y ∂P ≤ P goodᶜ := by
-    refine (lintegral_mono (μ := P.restrict goodᶜ) (g := fun _ => 1) fun y => ?_).trans_eq (by simp)
+    refine (lintegral_mono (g := fun _ => 1) fun y => ?_).trans_eq (setLIntegral_one _)
     dsimp only [F, post]
     rw [(hmix_far y).2.2]
     apply ENNReal.div_le_of_le_mul'

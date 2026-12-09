@@ -16,10 +16,8 @@ threshold `n₁` and every nonnegative `B₁`. -/
 theorem priorConditions_dirac (k n₁ : ℕ) {κ κ' B₁ : ℝ}
     (hκ : 0 < κ) (hκ' : κ ≤ κ') (hB₁ : 0 ≤ B₁) :
     PriorConditions k (fun n => Measure.dirac (ell κ k n)) κ κ' B₁ n₁ := by
-  have hell n (hn : k + 1 < n) : 0 < ell κ k n := by
-    have hn₀ : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-    unfold ell lamSeq
-    positivity
+  have hell n (hn : k + 1 < n) : 0 < ell κ k n :=
+    mul_pos hκ (Real.rpow_pos_of_pos (Nat.cast_pos.mpr (by omega)) _)
   refine ⟨fun _ _ => inferInstance, ?_, ?_, ?_⟩
   · intro n hn
     simp [Measure.dirac_apply' _ measurableSet_Iic, (hell n hn).not_ge]
@@ -44,18 +42,16 @@ jointly, with `B₁ = 1`. -/
 theorem gamma_uniform_hyps (k : ℕ) (hk : 1 ≤ k) {a b κ κ' : ℝ}
     (ha : 0 < a) (hb : 0 < b) (hκ : 0 < κ) (hκ' : κ < κ') :
     ∃ n₁ : ℕ, PriorConditions k (truncGamma a b κ k) κ κ' 1 n₁ ∧
-      ∀ n : ℕ, DataHyp k n (1 / 2) (fun _ => unif01) (fun _ => 1 / 2) (1 / 4) 1 1 0 := by
-  obtain ⟨n₁, hprior⟩ := (trunc_gamma k hk a b κ κ' ha hb hκ hκ').2.2
-  exact ⟨n₁, hprior,
-    fun n => dataHyp_unif k n (by norm_num) (by norm_num) (by norm_num) (by norm_num)⟩
+      ∀ n : ℕ, DataHyp k n (1 / 2) (fun _ => unif01) (fun _ => 1 / 2) (1 / 4) 1 1 0 :=
+  (trunc_gamma k hk a b κ κ' ha hb hκ hκ').2.2.imp fun _ h =>
+    ⟨h, fun n => dataHyp_unif k n (by norm_num) (by norm_num) (by norm_num) (by norm_num)⟩
 
 /-- The random-penalty conclusion for uniform data and a point-mass prior at order one. -/
 example (hmain : RandMainStatement) :
     ∃ (M C : ℝ) (n₀ : ℕ), 0 < M ∧ 0 < C ∧ ∀ n, n₀ ≤ n →
       RandConclusion 1 n (1 / 2) 1 (Measure.dirac (ell 1 1 n))
         (fun _ => unif01) (fun _ => 1 / 2) M C := by
-  have ⟨hprior, hdata⟩ := dirac_uniform_hyps 1 0 one_pos (le_rfl : (1 : ℝ) ≤ 1)
-    (le_rfl : (0 : ℝ) ≤ 0)
+  have ⟨hprior, hdata⟩ := dirac_uniform_hyps 1 0 one_pos le_rfl le_rfl
   obtain ⟨M, C, hM, hC, hthreshold⟩ :=
     hmain 1 le_rfl 1 1 1 0 (1 / 4) 1 1 0 one_pos one_pos le_rfl le_rfl (by norm_num) one_pos
   obtain ⟨n₀, h⟩ := hthreshold 0

@@ -44,17 +44,16 @@ private theorem rl_evidence_set_data {k n : ℕ} (hn : k + 1 < n)
     let ε := Real.sqrt (epsSq r n)
     let R := Real.sqrt n * ε / 2
     let U := {u | u - u₀ ∈ Bsb r n (ε / 2)}
-    let S := {θ | l2norm (NT r n (θ - θs)) ≤ R} ∩ (diffOp r n) ⁻¹' U
-    MeasurableSet S ∧ (∀ θ ∈ S, l2sq (θ - θs) ≤ 5 / 4 * (n * epsSq r n)) ∧
-      ∀ lam, 0 < lam → nu r n lam S = Vr r * ENNReal.ofReal (R ^ r) * Qlam (n - r) lam U := by
+    ∃ S : Set (Fin n → ℝ),
+      MeasurableSet S ∧ (∀ θ ∈ S, l2sq (θ - θs) ≤ 5 / 4 * (n * epsSq r n)) ∧
+        ∀ lam, 0 < lam → nu r n lam S = Vr r * ENNReal.ofReal (R ^ r) * Qlam (n - r) lam U := by
   let r := k + 1
   let ε := Real.sqrt (epsSq r n)
   let R := Real.sqrt n * ε / 2
   let U := {u | u - u₀ ∈ Bsb r n (ε / 2)}
   let B := {θ | l2norm (NT r n (θ - θs)) ≤ R}
   let S := B ∩ (diffOp r n) ⁻¹' U
-  change MeasurableSet S ∧ (∀ θ ∈ S, l2sq (θ - θs) ≤ 5 / 4 * (n * epsSq r n)) ∧
-    ∀ lam, 0 < lam → nu r n lam S = Vr r * ENNReal.ofReal (R ^ r) * Qlam (n - r) lam U
+  have hr : 1 ≤ r := by omega
   have hn₀ : 0 < n := by omega
   have hn' : 0 < (n : ℝ) := by exact_mod_cast hn₀
   have heps : 0 < epsSq r n := Real.rpow_pos_of_pos hn' _
@@ -68,14 +67,14 @@ private theorem rl_evidence_set_data {k n : ℕ} (hn : k + 1 < n)
     (measurableSet_le (continuous_l2norm.comp hAsb).measurable measurable_const).preimage
       (measurable_id.sub_const _)
   have hS : MeasurableSet S := hB.inter (hU.preimage (continuous_diffOp r n).measurable)
-  refine ⟨hS, ?_, fun lam hlam => ?_⟩
+  refine ⟨S, hS, ?_, fun lam hlam => ?_⟩
   · intro θ hθ
-    obtain ⟨⟨z, u⟩, rfl⟩ := (coordMap_bijective r n (by omega) hn).1.2 θ
-    have hdu := (coordMap_bijective r n (by omega) hn).2 (z, u)
+    obtain ⟨hbij, hdu⟩ := coordMap_bijective r n hr hn
+    obtain ⟨⟨z, u⟩, rfl⟩ := hbij.2 θ
     have htail : empNorm (Pperp r n (Smul r n (u - u₀))) ≤ ε / 2 := by
       have hh : l2norm (Asb r n (u - u₀)) ≤ ε / 2 := by
         have := hθ.2
-        rwa [Set.mem_preimage, hdu] at this
+        rwa [Set.mem_preimage, hdu (z, u)] at this
       rwa [Asb, l2norm_smul_real, Real.rpow_neg hn'.le, ← Real.sqrt_eq_rpow,
         abs_of_nonneg (by positivity), l2norm, ← div_eq_inv_mul,
         ← Real.sqrt_div (l2sq_nonneg _)] at hh
@@ -85,17 +84,17 @@ private theorem rl_evidence_set_data {k n : ℕ} (hn : k + 1 < n)
     have htvSq : l2sq (Pperp r n (Smul r n (u - ustar r n θs))) ≤ n * epsSq r n := by
       simpa [ε, Real.sq_sqrt heps.le] using l2sq_le_of_empNorm_le hn₀ htv
     have hzSq : l2sq (z - cbar r n θs u) ≤ n * epsSq r n / 4 := by
-      have h1 := pow_le_pow_left₀ (Real.sqrt_nonneg _)
-        (by rw [sub_cbar_eq r n (by omega) hn]; exact hθ.1 : l2norm (z - cbar r n θs u) ≤ R) 2
-      rw [Real.sq_sqrt (l2sq_nonneg _)] at h1
-      refine h1.trans_eq ?_
+      have hz : l2norm (z - cbar r n θs u) ≤ R := by
+        rw [sub_cbar_eq r n hr hn]
+        exact hθ.1
+      refine (Real.sqrt_le_iff.mp hz).2.trans_eq ?_
       dsimp [R, ε]
       rw [div_pow, mul_pow, Real.sq_sqrt hn'.le, Real.sq_sqrt heps.le]
       ring
-    rw [pythagoras r n (by omega) hn]
+    rw [pythagoras r n hr hn]
     linarith
   · rw [← lintegral_indicator_one hS]
-    have hvol := vol_formula r n (by omega) hn lam hlam θs (U.indicator 1)
+    have hvol := vol_formula r n hr hn lam hlam θs (U.indicator 1)
       (measurable_one.indicator hU) (fun _ => R) measurable_const
       (fun _ => by dsimp [R]; positivity)
     rw [lintegral_const_mul _ (measurable_one.indicator hU), lintegral_indicator_one hU,
@@ -108,11 +107,14 @@ private theorem rl_evidence_ell_abs (τ : ℝ) (hτ : 0 < τ ∧ τ < 1) (t z : 
     |BQTF.ell τ t z| ≤ |t| := by
   simpa [(ell_props τ z hτ).2.1] using (ell_props τ z hτ).2.2.1 t 0
 
+private theorem rl_coord_sq_le {n : ℕ} (v : Fin n → ℝ) (i : Fin n) :
+    v i ^ 2 ≤ l2sq v :=
+  Finset.single_le_sum (fun j _ => sq_nonneg (v j)) (Finset.mem_univ i)
+
 private theorem rl_abs_sub_le_sqrt {n : ℕ} {B : ℝ} {θ θs : Fin n → ℝ}
     (h : l2sq (θ - θs) ≤ B) (i : Fin n) : |θ i - θs i| ≤ Real.sqrt B := by
   rw [← Real.sqrt_sq_eq_abs]
-  exact Real.sqrt_le_sqrt <|
-    (Finset.single_le_sum (fun j _ => sq_nonneg ((θ - θs) j)) (Finset.mem_univ i)).trans h
+  exact Real.sqrt_le_sqrt ((rl_coord_sq_le (θ - θs) i).trans h)
 
 private theorem rl_measurable_lossHat_pair {n : ℕ} (τ : ℝ) (θs : Fin n → ℝ) :
     Measurable (fun p : (Fin n → ℝ) × (Fin n → ℝ) => lossHat τ (p.1 - θs) (p.2 - θs)) := by
@@ -148,19 +150,18 @@ private theorem rl_evidence_average_bounds {k n : ℕ} {τ L fl fu Vb B : ℝ}
   have hdi (i : Fin n) : Integrable (fun θ => |θ i - θs i|) v :=
     (integrable_const C).mono' ((measurable_pi_apply i).sub_const _).abs.aestronglyMeasurable
       (by simpa only [Real.norm_eq_abs, abs_abs] using hcoord i)
+  have hg_le (i : Fin n) (z : ℝ) (θ : Fin n → ℝ) : ‖g i z θ‖ ≤ |θ i - θs i| := by
+    simpa only [Real.norm_eq_abs] using rl_evidence_ell_abs τ hτ (θ i - θs i) (z - θs i)
   have hgi (i : Fin n) (z : ℝ) : Integrable (g i z) v :=
     (hdi i).mono' ((hgc i).comp measurable_prodMk_left).aestronglyMeasurable
-      (.of_forall fun θ => by
-        simpa only [Real.norm_eq_abs, abs_abs] using rl_evidence_ell_abs τ hτ _ _)
-  have hprod (i : Fin n) : Integrable (Function.uncurry (g i)) ((μ i).prod v) := by
-    refine (integrable_const C).mono' (hgc i).aestronglyMeasurable ?_
-    filter_upwards [(measurePreserving_snd (μ := μ i) (ν := v)).quasiMeasurePreserving.ae
-      (hcoord i)] with p hp
-    exact (by simpa only [Real.norm_eq_abs] using rl_evidence_ell_abs τ hτ _ _ :
-      ‖g i p.1 p.2‖ ≤ _).trans hp
+      (.of_forall (hg_le i z))
+  have hprod (i : Fin n) : Integrable (Function.uncurry (g i)) ((μ i).prod v) :=
+    (integrable_const C).mono' (hgc i).aestronglyMeasurable <|
+      ((measurePreserving_snd (μ := μ i) (ν := v)).quasiMeasurePreserving.ae (hcoord i)).mono
+        fun p hp => (hg_le i p.1 p.2).trans hp
   have hfa (i : Fin n) (z : ℝ) : |f i z| ≤ d i := by
     simpa only [f, d, Real.norm_eq_abs] using norm_integral_le_of_norm_le (f := g i z) (hdi i)
-      (.of_forall fun θ => by simpa only [Real.norm_eq_abs] using rl_evidence_ell_abs τ hτ _ _)
+      (.of_forall (hg_le i z))
   have hf₂ (i : Fin n) : MemLp (f i) 2 (μ i) :=
     memLp_of_bounded (.of_forall fun z => abs_le.mp (hfa i z)) (hfm i).aestronglyMeasurable 2
   have hX : X = ∑ i, fun y : Fin n → ℝ => f i (y i) := by
@@ -172,13 +173,14 @@ private theorem rl_evidence_average_bounds {k n : ℕ} {τ L fl fu Vb B : ℝ}
       (((measurable_pi_apply i).sub_const _).pow_const _).aestronglyMeasurable ?_
     filter_upwards [hball] with θ hθ
     rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-    exact (Finset.single_le_sum (fun j _ => sq_nonneg ((θ - θs) j)) (Finset.mem_univ i)).trans hθ
+    exact (rl_coord_sq_le (θ - θs) i).trans hθ
   have hsI : Integrable (fun θ : Fin n → ℝ => l2sq (θ - θs)) v :=
     integrable_finsetSum _ fun i _ => hsqI i
   have hInt : (∫ θ, l2sq (θ - θs) ∂v) ≤ B := by
     simpa [measureReal_def] using integral_mono_ae hsI (integrable_const B) hball
-  refine ⟨hX ▸ memLp_finsetSum' _ fun i _ =>
-      (hf₂ i).comp_measurePreserving (measurePreserving_eval _ i), ?_, ?_⟩
+  have hpi (i : Fin n) : MemLp (fun y : Fin n → ℝ => f i (y i)) 2 P :=
+    (hf₂ i).comp_measurePreserving (measurePreserving_eval μ i)
+  refine ⟨hX ▸ memLp_finsetSum' _ fun i _ => hpi i, ?_, ?_⟩
   · have hi (i : Fin n) : (∫ y : Fin n → ℝ, f i (y i) ∂P) =
         ∫ θ, mFun τ (μ i) (θs i) (θ i - θs i) ∂v := by
       have hpre := measurePreserving_eval μ i
@@ -187,11 +189,8 @@ private theorem rl_evidence_average_bounds {k n : ℕ} {τ L fl fu Vb B : ℝ}
     have hmi (i : Fin n) : Integrable (fun θ => mFun τ (μ i) (θs i) (θ i - θs i)) v :=
       (hprod i).integral_prod_right
     have hC : 0 ≤ C1 L fu := (by positivity : 0 ≤ 1 / L).trans (le_max_right _ _)
-    rw [hX]
-    simp_rw [Finset.sum_apply]
-    rw [integral_finsetSum _ fun i _ =>
-        show Integrable (fun y : Fin n → ℝ => f i (y i)) P from
-          ((hf₂ i).comp_measurePreserving (measurePreserving_eval _ i)).integrable (by norm_num)]
+    simp only [hX, Finset.sum_apply]
+    rw [integral_finsetSum _ fun i _ => (hpi i).integrable (by norm_num)]
     simp_rw [hi]
     rw [← integral_finsetSum _ fun i _ => hmi i]
     refine (integral_mono (integrable_finsetSum _ fun i _ => hmi i)
@@ -216,30 +215,29 @@ private theorem rl_evidence_average_bounds {k n : ℕ} {τ L fl fu Vb B : ℝ}
 /-- Jensen's inequality for the normalized restriction `v = ρ(S)⁻¹ ρ|_S` of an arbitrary measure
 `ρ` on `θ` (the fixed-penalty `evidence_jensen` has `ρ = ν_λ`). -/
 private theorem rl_jensen {n : ℕ} {τ B : ℝ} {S : Set (Fin n → ℝ)}
-    (hτ : 0 < τ ∧ τ < 1) (hS : MeasurableSet S) (ρ : Measure (Fin n → ℝ))
+    (hτ : 0 < τ ∧ τ < 1) (ρ : Measure (Fin n → ℝ))
     (hm : ρ S ≠ 0) (hmt : ρ S ≠ ∞) [IsProbabilityMeasure ((ρ S)⁻¹ • ρ.restrict S)]
     (y θs : Fin n → ℝ) (hFm : Measurable (fun θ => lossHat τ (y - θs) (θ - θs)))
-    (hball : ∀ θ ∈ S, l2sq (θ - θs) ≤ B) :
+    (hball : ∀ᵐ θ ∂((ρ S)⁻¹ • ρ.restrict S), l2sq (θ - θs) ≤ B) :
     ρ S * ENNReal.ofReal (Real.exp (-(∫ θ, lossHat τ (y - θs) (θ - θs)
         ∂((ρ S)⁻¹ • ρ.restrict S)))) ≤
       ∫⁻ θ in S, ENNReal.ofReal (Real.exp (-lossHat τ (y - θs) (θ - θs))) ∂ρ := by
   let v := (ρ S)⁻¹ • ρ.restrict S
   let F (θ : Fin n → ℝ) := lossHat τ (y - θs) (θ - θs)
   let C := (n : ℝ) * Real.sqrt B
-  have hb (θ : Fin n → ℝ) (hθ : θ ∈ S) : |F θ| ≤ C := by
+  have hb : ∀ᵐ θ ∂v, |F θ| ≤ C := hball.mono fun θ hθ => by
     change |∑ i, BQTF.ell τ (θ i - θs i) (y i - θs i)| ≤ C
     calc _ ≤ ∑ i, |BQTF.ell τ (θ i - θs i) (y i - θs i)| := Finset.abs_sum_le_sum_abs ..
       _ ≤ ∑ _i : Fin n, Real.sqrt B := Finset.sum_le_sum fun i _ =>
-          (rl_evidence_ell_abs τ hτ _ _).trans (rl_abs_sub_le_sqrt (hball θ hθ) i)
+          (rl_evidence_ell_abs τ hτ _ _).trans (rl_abs_sub_le_sqrt hθ i)
       _ = C := by simp [C]
-  have hs : ∀ᵐ θ ∂v, θ ∈ S := Measure.ae_smul_measure (ae_restrict_mem hS) _
   have hFi : Integrable F v := (integrable_const C).mono' hFm.aestronglyMeasurable
-    (hs.mono fun θ hθ => by simpa only [Real.norm_eq_abs] using hb θ hθ)
+    (by simpa only [Real.norm_eq_abs] using hb)
   have hEi : Integrable (fun θ => Real.exp (-F θ)) v :=
     (integrable_const (Real.exp C)).mono' (Real.measurable_exp.comp hFm.neg).aestronglyMeasurable
-      (hs.mono fun θ hθ => by
+      (hb.mono fun θ hθ => by
         rw [Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _)]
-        exact Real.exp_le_exp.mpr (by linarith [(abs_le.mp (hb θ hθ)).1]))
+        exact Real.exp_le_exp.mpr ((neg_le_abs _).trans hθ))
   have hj : Real.exp (-(∫ θ, F θ ∂v)) ≤ ∫ θ, Real.exp (-F θ) ∂v := by
     rw [← integral_neg]
     exact convexOn_exp.map_integral_le Real.continuous_exp.continuousOn isClosed_univ
@@ -296,9 +294,7 @@ theorem denominator_interface : DenominatorInterface := by
   by_cases hGW : G W = 0
   · exact ⟨Set.univ, .univ, by simp, fun _ _ => by change G W * _ ≤ _; simp [hGW]⟩
   obtain ⟨u₀, hu₀, hprob⟩ := hprior n hn θs (by rw [TVr_eq_TV]; exact hdata.signal)
-  let U := {u | u - u₀ ∈ Bsb r n (ε / 2)}
-  let S := {θ | l2norm (NT r n (θ - θs)) ≤ R} ∩ (diffOp r n) ⁻¹' U
-  obtain ⟨hS, hball, hmass⟩ := rl_evidence_set_data hn' θs u₀ hu₀
+  obtain ⟨S, hS, hball, hmass⟩ := rl_evidence_set_data hn' θs u₀ hu₀
   let M := Vr r * ENNReal.ofReal (R ^ r)
   -- The kernel `λ ↦ ν_λ` and the mixed prior `ρ = ∫_{W} G(dλ) ν_λ`.
   have hK : Measurable (nu r n) := rl_measurable_nu r n (by omega) hn'
@@ -306,10 +302,9 @@ theorem denominator_interface : DenominatorInterface := by
   have hρS : ρ S = ∫⁻ lam in W, nu r n lam S ∂G := Measure.bind_apply hS hK.aemeasurable
   have hρlow : G W * (M * ENNReal.ofReal (Real.exp (-(Cpr * x)))) ≤ ρ S := by
     rw [hρS, mul_comm, ← setLIntegral_const]
-    refine setLIntegral_mono ((Measure.measurable_coe hS).comp hK) fun lam hl => ?_
+    refine setLIntegral_mono' hW fun lam hl => ?_
     rw [hmass lam (hWpos lam hl)]
-    gcongr
-    exact hprob lam hl.1 hl.2
+    exact mul_le_mul_right (hprob lam hl.1 hl.2) M
   have hρup : ρ S ≤ M := by
     rw [hρS]
     refine (setLIntegral_mono' (g := fun _ => M) hW fun lam hl => ?_).trans ?_
@@ -320,18 +315,16 @@ theorem denominator_interface : DenominatorInterface := by
       exact (mul_le_mul_right prob_le_one M).trans_eq (mul_one M)
   have hρS0 : ρ S ≠ 0 := by
     have hVol : 0 < Vr r := Metric.measure_ball_pos _ _ one_pos
-    have hp : G W * (M * ENNReal.ofReal (Real.exp (-(Cpr * x)))) ≠ 0 :=
-      mul_ne_zero hGW (mul_ne_zero
-        (mul_ne_zero hVol.ne' (ENNReal.ofReal_pos.mpr (by positivity)).ne')
-        (ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne')
-    exact ((pos_iff_ne_zero.mpr hp).trans_le hρlow).ne'
+    have hM : 0 < M := ENNReal.mul_pos hVol.ne' (ENNReal.ofReal_pos.mpr (pow_pos hR _)).ne'
+    have hp := ENNReal.mul_pos hGW
+      (ENNReal.mul_pos hM.ne' (ENNReal.ofReal_pos.mpr (Real.exp_pos (-(Cpr * x)))).ne').ne'
+    exact (hp.trans_le hρlow).ne'
   have hρStop : ρ S ≠ ∞ :=
     ne_top_of_le_ne_top (ENNReal.mul_ne_top measure_ball_ne_top ENNReal.ofReal_ne_top) hρup
   -- The data-free probability measure `v̄ = ρ(S)⁻¹ ρ|_S`.
   let v := (ρ S)⁻¹ • ρ.restrict S
   have : IsProbabilityMeasure v := ⟨by
-    change ((ρ S)⁻¹ • ρ.restrict S) Set.univ = 1
-    rw [Measure.smul_apply, Measure.restrict_apply_univ, smul_eq_mul,
+    simp only [v, Measure.smul_apply, Measure.restrict_apply_univ, smul_eq_mul,
       ENNReal.inv_mul_cancel hρS0 hρStop]⟩
   let X := fun y => ∫ θ, lossHat τ (y - θs) (θ - θs) ∂v
   have hball_ae : ∀ᵐ θ ∂v, l2sq (θ - θs) ≤ (5 / 4) * x :=
@@ -364,12 +357,12 @@ theorem denominator_interface : DenominatorInterface := by
             Real.exp_add, ENNReal.ofReal_mul (Real.exp_nonneg _)]
           ring
       _ ≤ ρ S * ENNReal.ofReal (Real.exp (-(X y))) := by gcongr; exact hy
-      _ ≤ ∫⁻ θ in S, e θ ∂ρ := rl_jensen hτ hS ρ hρS0 hρStop y θs hFm hball
+      _ ≤ ∫⁻ θ in S, e θ ∂ρ := rl_jensen hτ ρ hρS0 hρStop y θs hFm hball_ae
       _ ≤ ∫⁻ lam, Nmass (k + 1) τ lam y θs Set.univ ∂G := by
           rw [← lintegral_indicator hS,
             Measure.lintegral_bind hK.aemeasurable (he.indicator hS).aemeasurable]
           refine (setLIntegral_mono' hW fun lam _ => ?_).trans (setLIntegral_le_lintegral _ _)
-          rw [lintegral_indicator hS, Nmass, Measure.restrict_univ]
-          exact setLIntegral_le_lintegral S e
+          simpa only [lintegral_indicator hS, Nmass, Measure.restrict_univ] using
+            (setLIntegral_le_lintegral (μ := nu r n lam) S e)
 
 end BQTF.RandLam

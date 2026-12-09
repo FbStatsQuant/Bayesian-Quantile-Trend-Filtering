@@ -58,36 +58,32 @@ theorem prior_mass_window (k : ℕ) (hk : 1 ≤ k) (κ κ' Vb : ℝ) (hκ : 0 < 
   obtain ⟨u₀, hu, hu_cost⟩ := hW n (by omega) hnr θs hTV
   refine ⟨u₀, hu, fun lam hlo hhi => ?_⟩
   rw [lamSeq_eq_prior] at hlo hhi
+  let q := (n : ℝ) ^ ((r : ℝ) - 1 / 2)
   let s := priorBudget r n
   let ε := Real.sqrt (epsSq r n)
   let ϱ := ε / 2
   let A := priorMatrix r n
   let δ := deltaA A
-  have hs : 0 < s := zero_lt_one.trans_le (priorBudget_ge_one r n hn₀)
+  have hs : 1 ≤ s := priorBudget_ge_one r n hn₀
   have hlam : 0 < lam := lt_of_lt_of_le (by positivity) hlo
-  have hε : 0 < ε := by unfold ε epsSq; positivity
-  have hϱ : 0 < ϱ := by dsimp [ϱ]; positivity
+  have hε : 0 < ε := Real.sqrt_pos.2 (Real.rpow_pos_of_pos hn' _)
+  have hϱ : 0 < ϱ := half_pos hε
   have hsb_rate (d : ℝ) (hd : 0 < d) :
       ENNReal.ofReal (Real.exp (-(Csb * (1 + (d / κ) ^ smoothingPower r) * s))) ≤
         Qlam (n - r) lam (BA A (ε / d)) := by
     have hp : 0 ≤ smoothingPower r := by
       have : (2 : ℝ) ≤ r := by exact_mod_cast hr
-      unfold smoothingPower
       exact div_nonneg (by norm_num) (by linarith)
     rw [BA_priorMatrix]
     refine le_trans ?_ (hsb n hnr lam (ε / d) hlam (by positivity))
     rw [mul_assoc Csb, add_mul, one_mul]
     gcongr
-    · exact priorBudget_ge_one r n hn₀
-    · rw [show s = (ε ^ smoothingPower r)⁻¹ from by rw [eps_smoothingPower r n hr, inv_inv],
-        ← div_eq_mul_inv, ← Real.div_rpow (by positivity) hε.le]
-      refine Real.rpow_le_rpow (by positivity) ?_ hp
-      have h1 : (n : ℝ) ^ ((r : ℝ) - 1 / 2) / (lam * (ε / d)) ≤
-          (n : ℝ) ^ ((r : ℝ) - 1 / 2) / (κ * (n : ℝ) ^ ((r : ℝ) - 1 / 2) * (ε / d)) := by
-        gcongr
-      refine h1.trans_eq ?_
-      have : (n : ℝ) ^ ((r : ℝ) - 1 / 2) ≠ 0 := by positivity
-      field_simp
+    rw [show s = (ε ^ smoothingPower r)⁻¹ from by rw [eps_smoothingPower r n hr, inv_inv],
+      ← div_eq_mul_inv, ← Real.div_rpow (by positivity) hε.le]
+    refine Real.rpow_le_rpow (by positivity) ?_ hp
+    have hq : q ≠ 0 := (Real.rpow_pos_of_pos hn' _).ne'
+    calc q / (lam * (ε / d)) ≤ q / (κ * q * (ε / d)) := by gcongr
+      _ = _ := by field_simp [hq]
   have hball : ENNReal.ofReal (Real.exp (-(C₂ * s))) ≤ Qlam (n - r) lam (BA A ϱ) :=
     hsb_rate 2 (by norm_num)
   have hball₈ : ENNReal.ofReal (Real.exp (-(C₈ * s))) ≤ Qlam (n - r) lam (BA A (ϱ / 4)) := by
@@ -96,10 +92,12 @@ theorem prior_mass_window (k : ℕ) (hk : 1 ≤ k) (κ κ' Vb : ℝ) (hκ : 0 < 
   have ⟨hδ₀, hδn⟩ := deltaA_priorMatrix r n hr (by omega)
   have hδs : δ * s ≤ (2 / κ) * (lam * ϱ) := by
     calc δ * s ≤ (n : ℝ) ^ (r - 2) * s := by gcongr
-      _ ≤ (n : ℝ) ^ ((r : ℝ) - 1 / 2) * ε := priorBudget_delta_bound r n hr hn₀
-      _ = (2 / κ) * (κ * (n : ℝ) ^ ((r : ℝ) - 1 / 2) * ϱ) := by dsimp [ϱ]; field_simp
+      _ ≤ q * ε := priorBudget_delta_bound r n hr hn₀
+      _ = (2 / κ) * (κ * q * ϱ) := by
+        dsimp [ϱ]
+        field_simp
       _ ≤ (2 / κ) * (lam * ϱ) := by gcongr
-  have hδ : δ ≤ lam * ϱ / 2 := (mul_le_mul_iff_left₀ hs).mp <|
+  have hδ : δ ≤ lam * ϱ / 2 := (mul_le_mul_iff_left₀ (zero_lt_one.trans_le hs)).mp <|
     hδs.trans <| (show (2 / κ) * (lam * ϱ) = (lam * ϱ / 2) * (4 / κ) by ring).trans_le <|
       mul_le_mul_of_nonneg_left (hNK n (by omega)) (by positivity)
   let φ := -Real.log (Qlam (n - r) lam (BA A (ϱ / 4))).toReal
@@ -114,8 +112,7 @@ theorem prior_mass_window (k : ℕ) (hk : 1 ≤ k) (κ κ' Vb : ℝ) (hκ : 0 < 
   let cK := (1 + (4 * δ * φ / (lam * ϱ)) / 2) / D
   have hl2 : 0 ≤ l2sq u₀ := Finset.sum_nonneg fun _ _ => sq_nonneg _
   have hshift_cost : cK * lam ^ 2 * l2sq u₀ ≤ H * U * s := by
-    calc cK * lam ^ 2 * l2sq u₀
-        ≤ H * (κ' * (n : ℝ) ^ ((r : ℝ) - 1 / 2)) ^ 2 * l2sq u₀ := by
+    calc cK * lam ^ 2 * l2sq u₀ ≤ H * (κ' * q) ^ 2 * l2sq u₀ := by
           dsimp [cK, H]
           gcongr
       _ ≤ H * U * s := by rw [mul_assoc, mul_assoc]; gcongr

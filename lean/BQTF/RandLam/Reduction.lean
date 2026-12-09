@@ -27,33 +27,17 @@ open BQTF
 
 private theorem rl_checkLoss_mul (τ : ℝ) {a : ℝ} (ha : 0 < a) (u : ℝ) :
     checkLoss τ (a * u) = a * checkLoss τ u := by
-  have hsign : a * u < 0 ↔ u < 0 := by
-    simpa only [mul_zero] using (mul_lt_mul_iff_right₀ ha : a * u < a * 0 ↔ u < 0)
-  simp only [checkLoss, hsign, mul_assoc]
+  rw [checkLoss_eq_max, checkLoss_eq_max, mul_max_of_nonneg _ _ ha.le, mul_left_comm τ,
+    mul_left_comm (τ - 1)]
 
 /-- Copy of the private `postWeight_scale` of `BQTF/Scale/Posterior.lean`. -/
 private theorem rl_postWeight_scale (τ lam : ℝ) {σ : ℝ} (hσ : 0 < σ)
     (k n : ℕ) (y θ : Fin n → ℝ) :
     postWeight τ σ lam k n y θ =
       postWeight τ 1 (σ * lam) k n (σ⁻¹ • y) (σ⁻¹ • θ) := by
-  have scale_back (v : Fin n → ℝ) : σ • (σ⁻¹ • v) = v :=
-    smul_inv_smul₀ hσ.ne' v
-  have hl (i : Fin n) :
-      checkLoss τ (y i - θ i) =
-        σ * checkLoss τ ((σ⁻¹ • y) i - (σ⁻¹ • θ) i) := by
-    rw [← rl_checkLoss_mul τ hσ]
-    congr 1
-    calc
-      y i - θ i = (σ • (σ⁻¹ • y)) i - (σ • (σ⁻¹ • θ)) i := by
-        rw [scale_back, scale_back]
-      _ = _ := by simp only [Pi.smul_apply, smul_eq_mul, mul_sub]
-  have hd : l1norm (diffOp (k + 1) n θ) =
-      σ * l1norm (diffOp (k + 1) n (σ⁻¹ • θ)) := by
-    conv_lhs => rw [← scale_back θ]
-    exact l1norm_diffOp_smul hσ.le _ _ _
   unfold postWeight
-  rw [hd]
-  simp_rw [hl, ← Finset.mul_sum, div_one]
+  simp only [Pi.smul_apply, smul_eq_mul, ← mul_sub, rl_checkLoss_mul τ (inv_pos.mpr hσ),
+    ← Finset.mul_sum, l1norm_diffOp_smul (inv_nonneg.mpr hσ.le)]
   congr 2
   field_simp
 
@@ -61,24 +45,12 @@ private theorem rl_postWeight_scale (τ lam : ℝ) {σ : ℝ} (hσ : 0 < σ)
 private theorem rl_lossΔ_smul_le {n : ℕ} {σ : ℝ} (hσ : 0 < σ) (v : Fin n → ℝ) :
     lossΔ (σ • v) ≤ max σ (σ ^ 2) * lossΔ v := by
   unfold lossΔ
-  rw [← mul_div_assoc]
-  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg n)
-  rw [Finset.mul_sum]
-  apply Finset.sum_le_sum
-  intro i _
+  rw [← mul_div_assoc, Finset.mul_sum]
+  gcongr with i
   simp only [Pi.smul_apply, smul_eq_mul, abs_mul, abs_of_pos hσ, mul_pow]
   rw [mul_min_of_nonneg _ _ (hσ.le.trans (le_max_left σ (σ ^ 2)))]
-  exact min_le_min
-    (mul_le_mul_of_nonneg_right (le_max_left _ _) (abs_nonneg _))
-    (mul_le_mul_of_nonneg_right (le_max_right _ _) (sq_nonneg _))
-
-/-- Copy of the private `measurableSet_farSet` of `BQTF/Reduction.lean`. -/
-theorem rl_measurableSet_farSet {n : ℕ} (k : ℕ) (θs : Fin n → ℝ) (M : ℝ) :
-    MeasurableSet (farSet k θs M) := by
-  have hc : Continuous (fun θ : Fin n → ℝ => lossΔ (θ - θs)) := by
-    unfold lossΔ
-    fun_prop
-  exact measurableSet_lt measurable_const hc.measurable
+  gcongr
+  exacts [le_max_left _ _, le_max_right _ _]
 
 /-! ## Scaling of the posterior -/
 
@@ -92,7 +64,7 @@ lemma randWeight_scale (τ : ℝ) {σ : ℝ} (hσ : 0 < σ) (k n : ℕ) (y θ : 
   rw [rl_postWeight_scale τ lam hσ k n y θ, ← mul_assoc,
     ← ENNReal.ofReal_mul (pow_nonneg (inv_nonneg.mpr hσ.le) _)]
   congr 2
-  rw [mul_pow, ← mul_assoc, ← mul_pow, inv_mul_cancel₀ hσ.ne', one_pow, one_mul]
+  rw [← mul_pow, inv_mul_cancel_left₀ hσ.ne']
 
 lemma mixWeight_scale (τ : ℝ) {σ : ℝ} (hσ : 0 < σ) (G : Measure ℝ) (k n : ℕ)
     (y θ : Fin n → ℝ) :
@@ -100,10 +72,8 @@ lemma mixWeight_scale (τ : ℝ) {σ : ℝ} (hσ : 0 < σ) (G : Measure ℝ) (k 
       ENNReal.ofReal (σ⁻¹ ^ (n - (k + 1))) *
         mixWeight τ 1 (G.map (σ * ·)) k n (σ⁻¹ • y) (σ⁻¹ • θ) := by
   unfold mixWeight
-  have hf : Measurable (fun lam => randWeight τ 1 k n (σ⁻¹ • y) (σ⁻¹ • θ) lam) :=
-    (measurable_randWeight τ 1 k n).comp
-      (measurable_const.prodMk (measurable_const.prodMk measurable_id))
-  rw [lintegral_map hf (measurable_const_mul σ), ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  rw [lintegral_map (by fun_prop) (measurable_const_mul σ),
+    ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   exact lintegral_congr fun lam => randWeight_scale τ hσ k n y θ lam
 
 /-- **Scaling of the posterior** (Appendix A.3): the law of `θ/σ` under the `σ`-posterior with
@@ -119,14 +89,11 @@ theorem randPosterior_map_inv_smul (τ : ℝ) {σ : ℝ} (hσ : 0 < σ) (G : Mea
   let c : ℝ≥0∞ := ENNReal.ofReal (σ⁻¹ ^ (n - (k + 1)))
   let w := mixWeight τ 1 (G.map (σ * ·)) k n (σ⁻¹ • y)
   have hv : v.map e = J • v := Measure.map_addHaar_smul v (inv_ne_zero hσ.ne')
-  have hJ₀ : J ≠ 0 := by
-    dsimp [J]
-    positivity
-  have hJtop : J ≠ ∞ := ENNReal.ofReal_ne_top
-  have hc₀ : c ≠ 0 := (ENNReal.ofReal_pos.mpr (pow_pos (inv_pos.mpr hσ) _)).ne'
   have hctop : c ≠ ∞ := ENNReal.ofReal_ne_top
-  have hcJ₀ : c * J ≠ 0 := mul_ne_zero hc₀ hJ₀
-  have hcJtop : c * J ≠ ∞ := ENNReal.mul_ne_top hctop hJtop
+  have hcJ₀ : c * J ≠ 0 := by
+    dsimp [c, J]
+    positivity
+  have hcJtop : c * J ≠ ∞ := ENNReal.mul_ne_top hctop ENNReal.ofReal_ne_top
   have hw : mixWeight τ σ G k n y = fun x => c * w (e x) :=
     funext (mixWeight_scale τ hσ G k n y)
   have hmap : (v.withDensity (fun x => c * w (e x))).map e = (c * J) • v.withDensity w := by
@@ -138,30 +105,11 @@ theorem randPosterior_map_inv_smul (τ : ℝ) {σ : ℝ} (hσ : 0 < σ) (G : Mea
   change (randPosterior τ σ G k n y).map e = _
   unfold randPosterior
   rw [hw, Measure.map_smul _ e.measurable.aemeasurable, hmap, lintegral_const_mul' _ _ hctop,
-    ← lintegral_map_equiv w e, hv, lintegral_smul_measure, smul_smul, smul_eq_mul]
-  have hs : ∀ X : ℝ≥0∞, (c * (J * X))⁻¹ * (c * J) = X⁻¹ := by
-    intro X
-    rw [← mul_assoc c J X, ENNReal.mul_inv (Or.inl hcJ₀) (Or.inl hcJtop), mul_comm _ (c * J),
-      ← mul_assoc, ENNReal.mul_inv_cancel hcJ₀ hcJtop, one_mul]
-  rw [hs]
+    ← lintegral_map_equiv w e, hv, lintegral_smul_measure, smul_smul, smul_eq_mul, ← mul_assoc c J,
+    ENNReal.mul_inv (Or.inl hcJ₀) (Or.inl hcJtop), mul_comm _ (c * J), ← mul_assoc,
+    ENNReal.mul_inv_cancel hcJ₀ hcJtop, one_mul]
 
 /-! ## Transfer of the prior conditions -/
-
-lemma preimage_mul_Icc {σ : ℝ} (hσ : 0 < σ) (a b : ℝ) :
-    (σ * ·) ⁻¹' Set.Icc (σ * a) (σ * b) = Set.Icc a b := by
-  exact (OrderIso.mulLeft₀ σ hσ).toOrderEmbedding.preimage_Icc a b
-
-lemma preimage_mul_Ioo {σ : ℝ} (hσ : 0 < σ) (b : ℝ) :
-    (σ * ·) ⁻¹' Set.Ioo 0 (σ * b) = Set.Ioo 0 b := by
-  have h := (OrderIso.mulLeft₀ σ hσ).toOrderEmbedding.preimage_Ioo 0 b
-  change (σ * ·) ⁻¹' Set.Ioo (σ * 0) (σ * b) = _ at h
-  simpa only [mul_zero] using h
-
-lemma preimage_mul_Iic {σ : ℝ} (hσ : 0 < σ) :
-    (σ * ·) ⁻¹' Set.Iic (0 : ℝ) = Set.Iic 0 := by
-  have h := (OrderIso.mulLeft₀ σ hσ).toOrderEmbedding.preimage_Iic 0
-  change (σ * ·) ⁻¹' Set.Iic (σ * 0) = _ at h
-  simpa only [mul_zero] using h
 
 lemma lamSeq_mul (σ c : ℝ) (k n : ℕ) : lamSeq (σ * c) k n = σ * lamSeq c k n := by
   simp only [lamSeq, mul_assoc]
@@ -174,11 +122,14 @@ theorem PriorConditions.scale {k : ℕ} {G : ℕ → Measure ℝ} {κ κ' B₁ :
   refine ⟨fun n hn => ?_, fun n hn => ?_, fun n hn₁ hn => ?_, fun n hn => ?_⟩
   · have := h.prob n hn
     exact (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).mpr inferInstance
-  · rw [Measure.map_apply hm measurableSet_Iic, preimage_mul_Iic hσ]
+  · rw [Measure.map_apply hm measurableSet_Iic, Set.preimage_const_mul_Iic₀ _ hσ, zero_div]
     exact h.pos n hn
-  · rw [Measure.map_apply hm measurableSet_Icc, ell, lamSeq_mul, lamSeq_mul, preimage_mul_Icc hσ]
+  · rw [Measure.map_apply hm measurableSet_Icc, ell, lamSeq_mul, lamSeq_mul,
+      Set.preimage_const_mul_Icc₀ _ _ hσ, mul_div_cancel_left₀ _ hσ.ne',
+      mul_div_cancel_left₀ _ hσ.ne']
     exact h.window n hn₁ hn
-  · rw [Measure.map_apply hm measurableSet_Ioo, ell, lamSeq_mul, preimage_mul_Ioo hσ]
+  · rw [Measure.map_apply hm measurableSet_Ioo, ell, lamSeq_mul, Set.preimage_const_mul_Ioo₀ _ _ hσ,
+      zero_div, mul_div_cancel_left₀ _ hσ.ne']
     exact h.support n hn
 
 /-! ## Reduction -/
@@ -195,39 +146,25 @@ theorem rand_main_of_unit : RandMainUnitStatement → RandMainStatement := by
   refine ⟨a * M, C, mul_pos ha hM, hC, fun n₁ => ?_⟩
   obtain ⟨n₀, hn₀⟩ := hrest n₁
   refine ⟨max n₀ (k + 2), fun G hG n hn τ hτ₀ hτ₁ μ θs hdata => ?_⟩
-  have hn₀n : n₀ ≤ n := (le_max_left _ _).trans hn
-  have hkn : k + 1 < n := Nat.lt_of_lt_of_le (Nat.lt_succ_self _) ((le_max_right _ _).trans hn)
-  have hGp : IsProbabilityMeasure (G n) := hG.prob n hkn
+  have hGp : IsProbabilityMeasure (G n) := hG.prob n (by omega)
   let θs' := σ⁻¹ • θs
   let μ' := scaleData σ μ
-  have hscaled := hn₀ (fun n => (G n).map (σ * ·)) (hG.scale hσ) n hn₀n τ hτ₀ hτ₁ μ' θs'
+  have hscaled := hn₀ (fun n => (G n).map (σ * ·)) (hG.scale hσ) n (by omega) τ hτ₀ hτ₁ μ' θs'
     (hdata.scale hσ)
   have hsub : farSet k θs (a * M) ⊆ (σ⁻¹ • ·) ⁻¹' farSet k θs' M := by
-    intro θ hθ
-    change (a * M) * rate k n < lossΔ (θ - θs) at hθ
+    intro θ (hθ : a * M * rate k n < lossΔ (θ - θs))
     change M * rate k n < lossΔ (σ⁻¹ • θ - θs')
-    apply (mul_lt_mul_iff_right₀ ha).mp
-    rw [← mul_assoc]
-    refine hθ.trans_le ?_
+    rw [mul_assoc] at hθ
+    refine lt_of_mul_lt_mul_left (hθ.trans_le ?_) ha.le
     simpa only [θs', ← smul_sub, smul_inv_smul₀ hσ.ne'] using
       rl_lossΔ_smul_le hσ (σ⁻¹ • θ - θs')
-  have hf : Measurable (σ⁻¹ • · : (Fin n → ℝ) → (Fin n → ℝ)) :=
-    measurable_const_smul _
-  refine ⟨measurable_randPosterior τ σ (G n) k n (rl_measurableSet_farSet _ _ _), ?_⟩
-  calc
-    (∫⁻ y, randPosterior τ σ (G n) k n y (farSet k θs (a * M)) ∂(Measure.pi μ))
-        ≤ ∫⁻ y, randPosterior τ 1 ((G n).map (σ * ·)) k n (σ⁻¹ • y) (farSet k θs' M)
-            ∂(Measure.pi μ) := by
-          apply lintegral_mono
-          intro y
-          change randPosterior τ σ (G n) k n y (farSet k θs (a * M)) ≤
-            randPosterior τ 1 ((G n).map (σ * ·)) k n (σ⁻¹ • y) (farSet k θs' M)
-          rw [← randPosterior_map_inv_smul τ hσ (G n) k n y,
-            Measure.map_apply hf (rl_measurableSet_farSet _ _ _)]
-          exact measure_mono hsub
-    _ = ∫⁻ y, randPosterior τ 1 ((G n).map (σ * ·)) k n y (farSet k θs' M)
-          ∂(Measure.pi μ') := by
-        rw [← pi_scaleData σ hdata.prob, lintegral_map hscaled.1 hf]
-    _ ≤ ENNReal.ofReal (C * massRate k n) := hscaled.2
+  refine ⟨measurable_randPosterior τ σ (G n) k n (measurableSet_farSet _ _ _),
+    le_trans ?_ hscaled.2⟩
+  rw [← pi_scaleData σ hdata.prob, lintegral_map hscaled.1 (measurable_const_smul _)]
+  refine lintegral_mono fun y => ?_
+  beta_reduce
+  rw [← randPosterior_map_inv_smul τ hσ (G n) k n y,
+    Measure.map_apply (measurable_const_smul _) (measurableSet_farSet _ _ _)]
+  exact measure_mono hsub
 
 end BQTF.RandLam

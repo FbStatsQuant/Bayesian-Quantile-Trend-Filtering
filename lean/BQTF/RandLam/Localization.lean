@@ -60,8 +60,7 @@ private theorem rl_local_ray_bound {k n : ℕ} {c L fl fu Vb τ : ℝ}
     refine ⟨2 * (n * s0 L fl fu), ?_⟩
     rintro _ ⟨w, hw, rfl⟩
     have hb : ∀ᵐ z ∂Measure.pi μ, ‖lossHat τ (z - θs) w‖ ≤ l1norm w :=
-      Filter.Eventually.of_forall fun z => by
-        simpa only [Real.norm_eq_abs] using hloss (z - θs) w
+      Filter.Eventually.of_forall fun z => hloss (z - θs) w
     have hE' : |lossExp τ μ θs w| ≤ l1norm w := by
       simpa [lossExp, Real.norm_eq_abs, measureReal_def] using norm_integral_le_of_norm_le_const hb
     have hl1 : l1norm w ≤ n * s0 L fl fu :=
@@ -118,16 +117,12 @@ private theorem rl_local_gamma_tail (n r : ℕ) (hn : 0 < n) {lam α : ℝ} (hla
     _ = ENNReal.ofReal (Real.exp A) * ENNReal.ofReal ((1 - b)⁻¹ ^ (n - r)) := by
       rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
         Qlam_lintegral_exp_l1 _ hlam (by linarith)]
-    _ ≤ ENNReal.ofReal (Real.exp A) * ENNReal.ofReal (Real.exp ((n : ℝ) * (23 / 32))) := by
+    _ ≤ ENNReal.ofReal (Real.exp A) * ENNReal.ofReal (Real.exp (23 / 32) ^ n) := by
       gcongr
-      calc (1 - b)⁻¹ ^ (n - r)
-          ≤ Real.exp (23 / 32) ^ (n - r) := pow_le_pow_left₀ (inv_nonneg.2 (by linarith)) hbase _
-        _ = Real.exp (((n - r : ℕ) : ℝ) * (23 / 32)) := (Real.exp_nat_mul _ _).symm
-        _ ≤ _ := by
-          gcongr
-          exact_mod_cast Nat.sub_le n r
+      exact (pow_le_pow_left₀ (inv_nonneg.2 (by linarith)) hbase _).trans
+        (pow_le_pow_right₀ (Real.one_le_exp (by norm_num)) (Nat.sub_le n r))
     _ ≤ _ := by
-      rw [← ENNReal.ofReal_mul (Real.exp_nonneg _), ← Real.exp_add]
+      rw [← Real.exp_nat_mul, ← ENNReal.ofReal_mul (Real.exp_nonneg _), ← Real.exp_add]
       gcongr
       dsimp [A]
       linarith
@@ -190,7 +185,7 @@ theorem localization_interface : LocalizationInterface := by
       rl_local_ray_bound hn₀ hL hfl ⟨hτ₀, hτ₁⟩ hdata hρ hT hlocal hy' hθ
     have h₁ : Nmass r τ lam y θs A₁ ≤ Vr r * ENNReal.ofReal
         ((r.factorial : ℝ) * (2 * Real.sqrt n * ρ / α) ^ r * Real.exp (-α / 2)) := by
-      let κ₁ := α / (2 * (Real.sqrt n * ρ))
+      let κ₁ := (2 * Real.sqrt n * ρ / α)⁻¹
       have hκ₁ : 0 < κ₁ := by positivity
       unfold Nmass
       rw [← lintegral_indicator (hA.inter (measurableSet_le hT_m hE_m))]
@@ -211,12 +206,9 @@ theorem localization_interface : LocalizationInterface := by
           have htt' : 1 < empNorm (θ - θs) / ρ := htt
           nlinarith
         _ = _ := by
-          have hk : κ₁⁻¹ = 2 * Real.sqrt n * ρ / α := by
-            dsimp [κ₁]
-            rw [inv_div, mul_assoc]
           rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
             nu_lintegral_exp_NT r n (Nat.succ_pos k) hnr lam κ₁ hlam hκ₁,
-            mul_left_comm, ← ENNReal.ofReal_mul (Real.exp_nonneg _), hk, mul_comm (Real.exp _)]
+            mul_left_comm, ← ENNReal.ofReal_mul (Real.exp_nonneg _), inv_inv, mul_comm (Real.exp _)]
     have hTruth : TVr r n θs / T ≤ 1 / 2 := by
       calc TVr r n θs / T ≤ Vb / T := div_le_div_of_nonneg_right
             (by simpa [r, TVr_eq_TV] using hdata.signal) hT.le
@@ -241,9 +233,7 @@ theorem localization_interface : LocalizationInterface := by
         fun_prop
       have hqc : Continuous q := by fun_prop
       have hSm : MeasurableSet S := measurableSet_lt measurable_const (by fun_prop)
-      have hHm : Measurable H :=
-        (Real.measurable_exp.comp (measurable_const.mul hqc.measurable)).ennreal_ofReal.indicator
-          hSm
+      have hHm : Measurable H := Measurable.indicator (by fun_prop) hSm
       unfold Nmass
       rw [← lintegral_indicator (hA.inter (measurableSet_lt hE_m hT_m))]
       calc
@@ -288,8 +278,8 @@ theorem localization_interface : LocalizationInterface := by
           vol_formula r n (Nat.succ_pos k) hnr lam hlam θs H hHm
             (fun v => R * q v) (measurable_const.mul hqc.measurable)
             (fun v => mul_nonneg (by positivity) (hq v))
-        _ ≤ Vr r * (ENNReal.ofReal ((r.factorial : ℝ) * R ^ r) *
-            ENNReal.ofReal (Real.exp (-(n / 4 : ℝ)))) := by
+        _ ≤ _ := by
+          rw [ENNReal.ofReal_mul (by positivity)]
           gcongr
           let f := S.indicator (fun v => ENNReal.ofReal (Real.exp ((α + 1) * q v)))
           calc
@@ -309,15 +299,11 @@ theorem localization_interface : LocalizationInterface := by
             _ ≤ _ := by
               rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
               exact mul_le_mul_right (rl_local_gamma_tail n r hn₀ hlam hαn) _
-        _ = _ := by rw [← ENNReal.ofReal_mul (by positivity)]
-    calc Nmass r τ lam y θs A
-        ≤ Nmass r τ lam y θs A₁ + Nmass r τ lam y θs A₂ :=
-          (lintegral_mono_set hSub).trans (lintegral_union_le _ _ _)
-      _ ≤ _ := by
-        refine (add_le_add h₁ h₂).trans_eq ?_
-        rw [← mul_add, ← ENNReal.ofReal_add (by positivity) (by positivity)]
-        congr 2
-        dsimp [α, ρ, r]
-        ring
+    refine ((lintegral_mono_set hSub).trans (lintegral_union_le _ _ _)).trans
+      ((add_le_add h₁ h₂).trans_eq ?_)
+    rw [← mul_add, ← ENNReal.ofReal_add (by positivity) (by positivity)]
+    congr 2
+    dsimp [α, ρ, r]
+    ring
 
 end BQTF.RandLam
