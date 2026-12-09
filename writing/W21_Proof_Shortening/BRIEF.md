@@ -40,6 +40,13 @@ Find out how far the proofs of Theorem 1 (single quantile level, random λ) and 
    - Never delete `.git/index.lock`.
    - No NOTS use; everything runs on this PC.
 
+6. **Same assumptions, same proof** (Felipe, 12-08: "make sure assumptions don't change, it must be the same mathematical proof but shorter if possible").
+   - No assumption may change: not (Λ0), (Λ1), the support condition, σ0 or σ0j, J≥2, the prior, or anything in appendix_assumptions.tex. They may not be added, dropped, strengthened or weakened, in the paper or in Lean.
+   - The shortened proof must follow the same mathematical argument: the same strategy and the same chain of steps, written more compactly.
+   - A new proof strategy is out of scope. So is a route that swaps the key steps for different ones, even if it is shorter.
+   - Lean: any hypothesis a lemma uses must stay equivalent to what the Spec states.
+   - Each PAPER_DIFF.md entry must say how the new text matches the old step.
+
 ## Ownership (avoid collisions)
 
 - **T1 owns:**
