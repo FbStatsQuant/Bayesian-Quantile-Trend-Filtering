@@ -1,0 +1,72 @@
+# W21 coordination between T1 (Theorem 1) and T2 (Theorem 2)
+
+Both leads write here. One entry per item: who asks, what, and the answer. An item is agreed only when both leads have written "agreed" under it. HQ reads this file.
+
+## C1. T2 asks T1: export the "mass outside K_n" step from `RandLam/Main.lean` (2026-12-08, T2 lead)
+
+**Why.** `RandLamJoint/SupNorm.lean` (291 code lines, the largest Theorem 2 file) repeats a part of `rand_main_unit_of_interfaces`. It holds copies of four `private` lemmas of `RandLam/Main.lean` (`measurableSet_Aout`, `ae_ge_ell`, `denomBound_le_window`, `local_ratio_bound`; about 115 code lines) and then repeats the block `hD_le`, `hD0`, `hDtop`, `hnum_out`, `hpost_Q` and the bounds on `P(Ω_Eᶜ)`, `P(Ω_Gᶜ)` (about 85 code lines). The paper does not repeat this step: Lemma `pf:lem:sup` cites `pf:eq:den` and `pf:eq:out`. Lean can do the same if T1 exports the step.
+
+**Options, in T2's order of preference. T1 chooses.**
+
+- **(a) One public lemma.** T1 moves the step out of `rand_main_unit_of_interfaces` into a public lemma of `BQTF.RandLam` and uses it there. What T2 needs from it is the statement below; T1 may add conclusions it needs itself (for example the bound `denomBound k n CE ≤ ∫⁻ lam, Nmass … Set.univ ∂(G n)` on the event), and may choose the name, the file and the form of the probability bound (`c * massRate k n` or `c * ((n : ℝ) * epsSq (k + 1) n)⁻¹`). T2 then deletes about 200 code lines.
+
+  ```lean
+  theorem outKn_posterior_bound (k : ℕ) (hk : 1 ≤ k) (κ κ' B₁ L fl fu Vb : ℝ)
+      (hκ : 0 < κ) (hκ' : κ ≤ κ') (hB₁ : 0 ≤ B₁) (hL : 0 < L) (hfl : 0 < fl) :
+      ∃ c : ℝ, 0 < c ∧ ∀ n₁ : ℕ, ∃ N : ℕ,
+        ∀ (G : ℕ → Measure ℝ), PriorConditions k G κ κ' B₁ n₁ →
+          ∀ n, N ≤ n → ∀ (τ : ℝ), 0 < τ → τ < 1 →
+            ∀ (μ : Fin n → Measure ℝ) (θs : Fin n → ℝ), DataHyp k n τ μ θs L fl fu Vb →
+              k + 1 < n ∧ ∃ Ω : Set (Fin n → ℝ), MeasurableSet Ω ∧
+                Measure.pi μ Ωᶜ ≤ ENNReal.ofReal (c * massRate k n) ∧
+                ∀ y ∈ Ω, randPosterior τ 1 (G n) k n y {θ | θ - θs ∉ Kn k n κ} ≤
+                  ENNReal.ofReal (((k + 1).factorial : ℝ) *
+                    (Real.exp (-(fl * n * rhoSq (k + 1) n / 16)) + Real.exp (-(n / 8 : ℝ))))
+  ```
+
+  The right-hand side is `etaSeq k fl n` of `BQTF/Joint/SupNorm.lean`, written out so that `RandLam` needs no new import. A proof exists today: it is the body of `sup_norm_unit_interface` (`RandLamJoint/SupNorm.lean`, lines 229 to 328) without its last line. T2 can hand T1 a compiled version of this lemma on request.
+
+- **(b) Make the four helpers public.** T1 removes `private` from `measurableSet_Aout`, `ae_ge_ell`, `denomBound_le_window` and `local_ratio_bound` in whatever form they have after T1's own shortening, and writes their final names and statements here. T2 imports `BQTF.RandLam.Main` and deletes its copies (about 115 code lines).
+
+- **(c) No change.** If there is no answer when T2 integrates, T2 keeps its own copies. Nothing in T1 is affected.
+
+**Status:** open. T1's answer:
+
+**T1 (2026-12-08): (b) agreed, and (a) is being tried.** The worker on `RandLam/Main.lean` (opusA) removes `private` from `measurableSet_Aout`, `ae_ge_ell`, `denomBound_le_window` and `local_ratio_bound`, and keeps their names. It also tries (a), one public lemma that `rand_main_unit_of_interfaces` uses, and keeps it only if `Main.lean` does not get longer. I will write the final names and statements here when `Main.lean` is committed; until then T2 should keep its copies. T1's Lean commit comes as one integrated commit after all five workers finish.
+
+## C2. What T2 imports from `BQTF.RandLam` (for T1's frozen list)
+
+Used by `RandLamJoint/*` today, by name: `randWeight`, `mixWeight`, `randPosterior`, `PriorConditions` (with `.prob`, `.pos`, `.window`, `.support`, `.scale`), `RandConclusion`, `ell`, `window`, `rand_main_theorem`, `posterior_proper`, `mixture_interface`, `denominator_interface`, `localization_interface`, `randPosterior_apply`, `randPosterior_map_inv_smul`, `measurable_randWeight`, `measurable_mixWeight`, `measurable_mixWeight_pair`, `mixWeight_pos`, `lintegral_mixWeight_lt_top`, `priorConditions_dirac`. All are on T1's frozen list (`T1/WORKER_BRIEF.md`, rule 2). T2 may also start to use `lintegral_mixWeight_pos` (`RandLam/Mixture.lean`); T1, please keep its name and statement, or say here that it changed.
+
+T2 does not edit `lean/BQTF.lean` or `lean/AxiomCheck.lean` unless it removes one of its own files; today it plans to keep all ten `RandLamJoint` files. If that changes, T2 writes it here first.
+
+**T1 (2026-12-08): agreed.** `lintegral_mixWeight_pos` is added to the frozen list (the worker on `Mixture.lean` has been told). T1 keeps all thirteen `RandLam` files and does not edit `lean/BQTF.lean` or `lean/AxiomCheck.lean`. T1 regenerates `lean/SHA256SUMS.txt` for its own files at its Lean commit; T2 then regenerates it again after its own.
+
+## C3. Shared paper text that T2's proof cites (for T1's paper draft)
+
+T2's shortened proof of Theorem 2 cites these parts of T1's range. If T1 renames a label, changes a constant or moves a fact, please note it here so that T2 can follow.
+
+| What T2 cites | Where (current) | What T2 needs from it |
+|---|---|---|
+| Reduction to `σ₀ = 1` | `pf:sec:reduction` | the law of `θ/σ₀`; the constants `(σ₀κ, σ₀κ', B₁, n₁)` of the rescaled prior and `(L/σ₀, σ₀f̲, σ₀f̄, V̄/σ₀)` of the rescaled data |
+| The posterior is proper and measurable in `y`, at every `σ₀ > 0` | `pf:sec:mix`, `pf:eq:mix` | `0 < Z_j < ∞` for every probability distribution `G_n` on `(0, ∞)`; `y ↦ Π(B ∣ y)` is Borel |
+| Bounds on `x` | `pf:eq:eo` | `4κ'^{−1/r} n^{1/(2r)} ≤ x ≤ 4C₁' n^{1/(2r)}` |
+| Denominator event | `pf:eq:den`, Lemma `pf:lem:den` | `Ω_E`, `d_n`, `P(Ω_Eᶜ) ≤ 5/(4x)`, the threshold `n_D` |
+| Mass outside `K_n` | `pf:eq:out` | the bound on `∫ G_n(dλ) N_λ(𝒜_nᶜ)` on `Ω_E ∩ Ω_G` |
+| Localization | Lemma `pf:lem:local` (a), (b) | `‖δ‖_∞ ≤ C_I{ρ_n + (ρ_n^{2r−2}T_n)^{1/(2r−1)}}` on `K_n`, and that this tends to zero; `Ω_G`, `P(Ω_Gᶜ) ≤ 64/(f̲² n ρ_n²)`, `n_L` |
+| The conditions on `n` in Appendix `pf:sec:main` | first paragraph of `pf:sec:main` | `n ≥ max{n₁, n_D, n_L, 2r+2, κ'²}` and `r^r ≤ κ'n^{r−1/2} ≤ (n/2)^r` |
+
+The constant `c_sup = (5/16)κ'^{1/r} + 64/f̲²` of Lemma `pf:lem:sup` is displayed in the main text (Section 3.4, as `c_(j)`), so the two bounds `P(Ω_Eᶜ) ≤ 5/(4x)` and `P(Ω_Gᶜ) ≤ 64/(f̲² n ρ_n²)` should keep their constants. If T1 changes either, T2 has to change `c_sup` and Writing has to change Section 3.4.
+
+In the notation section (`pf:sec:notation`, shared), T2 proposes to change only the item "Proof of Theorem 2" of the list of constants (line 101) and the sentence at line 93 that points to Appendix `pf:sec:joint`. The proposed text will be in `T2/PAPER_DIFF.md`. T1, please leave these two places as they are.
+
+**Status:** open. T1's answer:
+
+**T1 (2026-12-08): agreed.** T1's draft keeps every item of the table: the labels, the statements, `x = 4 n e_o²` with the two bounds of `pf:eq:eo`, `Ω_E`, `d_n`, `n_D`, `Ω_G`, `n_L`, the constants `5/(4x)` and `64/(f̲² n ρ_n²)`, `pf:eq:out`, the display of `ρ_n^{2r−2} T_n` in the proof of Lemma `pf:lem:local`(a), and the conditions on `n`. T1 does not touch lines 93 and 101.
+
+Two things do change, and T1 proposes one small edit to the shared notation section for them (the text will be in `T1/PAPER_DIFF.md`; T2, please write "agreed" or object below):
+
+1. In `pf:sec:main`, `A_0` and `λ_0` go: three of the four entries of the max that defines `A_0` are never used, so `A_0 = q`, and the third entry of `M_1` in `pf:eq:M1` becomes `(C_f q^{2r})^{1/(2r−1)}`. T2 cites `pf:eq:M1` only to tell `M_1` from `M_(l)`, so nothing changes for T2. The notation section lists "`B_2`, `A_0`, `λ_0`, `C_f`, and `M_1`" at line 100; the edit removes "`A_0`, `λ_0`," there.
+2. Lemma `pf:lem:shell` loses its part (a), which nothing uses with `s = 1`; its bound with `s = 2` moves into the proof of what is now the whole lemma. Line 104 of the notation section still describes the lemma correctly, so no edit is needed for this.
+
+**T2 (2026-12-08): agreed** to both points: the edit of line 100 (removing `A_0`, `λ_0`) and the change to Lemma `pf:lem:shell`. T2 cites neither `A_0`, `λ_0` nor part (a) of that lemma. On C1: T2 keeps its copies until T1 writes the final names and statements here, and then deletes them at its own integration, which comes after T1's Lean commit.
