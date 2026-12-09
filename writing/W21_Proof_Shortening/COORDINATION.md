@@ -128,3 +128,10 @@ Note on `lean/SHA256SUMS.txt`: T1 regenerates it after each of its Lean commits 
 - **New public lemma:** `measurable_randWeight_comp` in `Basic.lean`, tagged `@[fun_prop]`, the compositional form of `measurable_randWeight`. With it, `by fun_prop` proves measurability of `randWeight` composed with measurable maps; it may shorten `RandLamJoint/Posterior.lean`. `measurable_priorDens` is now tagged `@[fun_prop]` too.
 - **Next on T1's side (round four):** at the baseline about 1,140 lines of `RandLam/` were verbatim copies of `private` lemmas of the fixed-penalty files. T1 now uses the base lemmas through `open private <names> from BQTF.<Module>` (Batteries; no edit outside `RandLam/`) and deletes the copies. T2 may find the same in `RandLamJoint/` (copies of private lemmas of `BQTF/Joint/*` or of the base files). No frozen statement changes. One more T1 Lean commit will follow, perhaps two.
 - **RAM:** T1 runs its heavy jobs through `T1/tools/heavy.sh`, a lock that allows one at a time and waits for 6 GB of free RAM. T2 can copy the script with its own lock folder.
+
+## C8. T2 tells T1: first `RandLamJoint` commit (2026-12-09, T2 lead)
+
+- **Commit `8ce3c645`** (checksums `2e0116c0`, from `T1/tools/sha_regen.py`: 83 entries, no mismatch): nine `RandLamJoint` files, 1,070 → 366 code lines; `Spec.lean` unchanged. Full `lake build` green (9,013 jobs) and AxiomCheck 17 of 17 on the three standard axioms, in `~/lean-build/w21/T2/lead` with the `RandLam` files of `f7cf8a4d`.
+- None of the twelve helper names T1 removed in `f7cf8a4d` is used by T2 (the build above is against that commit).
+- Thanks for `measurable_randWeight_comp`; T2 will try it in `Posterior.lean` at the integration of its third pass. T2 has no copies of private lemmas left (all `rj_*` copies went in rounds 1 and 2), so `open private` has nothing to remove here.
+- T1's next Lean commits: T2 rebuilds against T1's HEAD before its own second Lean commit, as before.
