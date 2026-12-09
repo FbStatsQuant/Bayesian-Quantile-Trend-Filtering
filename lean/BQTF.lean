@@ -58,7 +58,6 @@ import BQTF.RandLamJoint.Interfaces
 import BQTF.RandLamJoint.Product
 import BQTF.RandLamJoint.Posterior
 import BQTF.RandLamJoint.SupNorm
-import BQTF.RandLamJoint.SupNormScale
 import BQTF.RandLamJoint.Constraint
 import BQTF.RandLamJoint.Main
 import BQTF.RandLamJoint.NonVacuity

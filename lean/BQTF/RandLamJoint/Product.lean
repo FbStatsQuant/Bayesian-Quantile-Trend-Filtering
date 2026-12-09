@@ -43,8 +43,7 @@ theorem randJointPosterior_eq_cond (k n : ℕ) (hn : k + 1 < n) {J : ℕ} (τ σ
     randJointPosterior τ σ G k n y B =
       prodPosterior τ σ G k n y (B ∩ orderSet J n) / prodPosterior τ σ G k n y (orderSet J n) := by
   -- Each `Z_j = ∫ mixWeight_j` is in `(0, ∞)` and each `Π_j(· ∣ y)` is a probability measure.
-  have hP (j) := posterior_proper k n hn _ _ (hτ j).1 (hτ j).2 (hσ j) G ‹_› hG y
-  have := fun j => (hP j).2.2
+  choose h0 htop _ using fun j => posterior_proper k n hn _ _ (hτ j).1 (hτ j).2 (hσ j) G ‹_› hG y
   -- The density of the product (Lemma `pf:lem:tp`), checked on boxes by Tonelli.
   have hden : prodPosterior τ σ G k n y = (∏ j, (∫⁻ θ, mixWeight (τ j) (σ j) G k n y θ)⁻¹) •
       volume.withDensity (jointMixWeight τ σ G k n y) := by
@@ -53,8 +52,8 @@ theorem randJointPosterior_eq_cond (k n : ℕ) (hn : k + 1 < n) {J : ℕ} (τ σ
       Finset.prod_mul_distrib, ← lintegral_fin_pi_prod (μ := fun j => volume.restrict (s j))
         fun j => measurable_mixWeight (τ j) (σ j) G k n y, ← Measure.restrict_pi_pi, ← volume_pi]
   simp [hden, withDensity_apply', randJointPosterior_apply]
-  rw [ENNReal.mul_div_mul_left, div_eq_mul_inv, mul_comm]
-  · exact Finset.prod_ne_zero_iff.mpr fun j _ => by simp [(hP j).2.1.ne]
-  · exact ENNReal.prod_ne_top fun j _ => by simp [(hP j).1.ne']
+  rw [ENNReal.mul_div_mul_left, ENNReal.div_eq_inv_mul]
+  · exact Finset.prod_ne_zero_iff.mpr fun j _ => by simp [(htop j).ne]
+  · exact ENNReal.prod_ne_top fun j _ => by simp [(h0 j).ne']
 
 end BQTF.RandLamJoint

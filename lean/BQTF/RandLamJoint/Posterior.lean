@@ -30,8 +30,7 @@ lemma lintegral_fin_pi_prod {α : Type*} [MeasurableSpace α] {J : ℕ} {μ : Fi
     simp [Fin.prod_univ_succ]
     have h : Measurable (fun x : Fin J → α => ∏ j, f j.succ (x j)) :=
       Finset.measurable_prod _ fun j _ => (hf j.succ).comp (measurable_pi_apply j)
-    rw [lintegral_prod_mul (hf 0).aemeasurable h.aemeasurable,
-      ih (μ := fun j => μ j.succ) fun j => hf j.succ]
+    rw [lintegral_prod_mul (hf 0).aemeasurable h.aemeasurable, ih fun j => hf j.succ]
 
 /-- `Π_𝒞(B ∣ y) = (∫_𝒞 jointMixWeight)⁻¹ ∫_{B ∩ 𝒞} jointMixWeight`, for every set `B`. -/
 lemma randJointPosterior_apply {J k n τ σ G y B} :
@@ -48,13 +47,8 @@ theorem joint_posterior_form : JointPosteriorFormStatement := by
   have hswap (S) : ∫⁻ Θ in S, jointMixWeight τ σ G k n y Θ =
       ∫⁻ lam, (∫⁻ Θ in S, ∏ j, randWeight (τ j) (σ j) k n y (Θ j) (lam j))
         ∂Measure.pi fun _ => G := by
-    rw [← lintegral_lintegral_swap]
-    · refine lintegral_congr fun Θ => Eq.symm (lintegral_fin_pi_prod fun j => ?_)
-      exact (measurable_randWeight _ _ k n).comp (f := fun l => (y, Θ j, l)) (by fun_prop)
-    · apply Measurable.aemeasurable
-      refine Finset.measurable_prod _ fun j _ => (measurable_randWeight _ _ k n).comp
-        (f := fun p : (Fin J → _) × (Fin J → _) => (y, p.1 j, p.2 j)) ?_
-      fun_prop
+    rw [← lintegral_lintegral_swap (Finset.measurable_prod _ fun j _ => by fun_prop).aemeasurable]
+    exact lintegral_congr fun Θ => Eq.symm (lintegral_fin_pi_prod fun j => by fun_prop)
   rw [randJointPosterior_apply, hswap, hswap, div_eq_mul_inv, mul_comm]
 
 /-- The restricted normalizer is positive and finite, giving a probability measure. -/
@@ -66,11 +60,9 @@ theorem joint_posterior_proper : JointPosteriorProperStatement := by
     · refine lt_of_lt_of_le (b := volume (Set.Icc (fun (j : Fin J) (_ : Fin n) => (j.1 : ℝ))
         fun j _ => (j.1.succ : ℝ))) ?_ (measure_mono fun Θ hΘ => ?_)
       · simp [← Set.pi_univ_Icc, volume_pi_pi]
-      · refine ⟨Finset.prod_ne_zero_iff.mpr fun j _ => (mixWeight_pos _ _ G hG k n y _).ne',
-          fun i j₁ j₂ hle => ?_⟩
-        rcases hle.eq_or_lt with rfl | hlt
-        · rfl
-        · exact (hΘ.2 j₁ i).trans (le_trans (Nat.cast_le.mpr hlt) (hΘ.1 j₂ i))
+      · exact ⟨Finset.prod_ne_zero_iff.mpr fun j _ => (mixWeight_pos _ _ G hG k n y _).ne',
+          fun i j₁ j₂ hle => hle.eq_or_lt.elim (· ▸ le_rfl) fun hlt =>
+            (hΘ.2 j₁ i).trans (le_trans (Nat.cast_le.mpr hlt) (hΘ.1 j₂ i))⟩
     · exact Finset.measurable_prod _ fun j _ =>
         (measurable_mixWeight _ _ G k n y).comp (measurable_pi_apply j)
   have hfin : ∫⁻ Θ in orderSet J n, jointMixWeight τ σ G k n y Θ < ∞ :=

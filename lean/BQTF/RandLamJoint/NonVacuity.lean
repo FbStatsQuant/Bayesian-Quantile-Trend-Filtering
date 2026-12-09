@@ -21,11 +21,10 @@ theorem dirac_uniform_joint_hyps (k n₁ : ℕ) {κ κ' B₁ : ℝ}
 theorem rand_joint_uniform_of (hjoint : RandJointStatement) :
     ∃ (M C : ℝ) (n₀ : ℕ), 0 < M ∧ 0 < C ∧ ∀ n, n₀ ≤ n →
       RandJointConclusion 1 n tauGrid (fun _ => 1) (Measure.dirac (RandLam.ell 1 1 n))
-        (fun _ => unif01) (fun j _ => tauGrid j) M C := by
-  obtain ⟨hprior, hgrid, hdata⟩ := dirac_uniform_joint_hyps 1 0 one_pos le_rfl le_rfl
-  obtain ⟨M, C, hM, hC, ht⟩ := hjoint 1 le_rfl 2 le_rfl _ (fun _ => one_pos)
+        (fun _ => unif01) (fun j _ => tauGrid j) M C :=
+  let ⟨p, g, d⟩ := dirac_uniform_joint_hyps 1 0 one_pos le_rfl le_rfl
+  let ⟨M, C, hM, hC, ht⟩ := hjoint 1 le_rfl 2 le_rfl _ (fun _ => one_pos)
     1 1 0 (1 / 4) 1 1 0 one_pos le_rfl le_rfl (by norm_num) one_pos
-  obtain ⟨n₀, h⟩ := ht (1 / 2) (by norm_num) 0
-  exact ⟨M, C, n₀, hM, hC, fun n hn => h _ hprior n hn _ hgrid _ _ (hdata n)⟩
+  ⟨M, C, (ht _ (half_pos one_pos) 0).imp fun _ h => ⟨hM, hC, fun n hn => h _ p n hn _ g _ _ (d n)⟩⟩
 
 end BQTF.RandLamJoint
