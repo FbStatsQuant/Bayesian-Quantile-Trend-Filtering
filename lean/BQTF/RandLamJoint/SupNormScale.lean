@@ -1,4 +1,4 @@
-import BQTF.RandLamJoint.Interfaces
+import BQTF.RandLamJoint.SupNorm
 import BQTF.RandLam.Reduction
 import BQTF.Scale.Data
 
@@ -19,11 +19,10 @@ Reduction of Appendix A.3 applied to the supremum-norm concentration bound (Appe
 * Since `‖θ - θs‖_∞ > σ * s` iff `‖θ/σ - θs/σ‖_∞ > s`, we take `s_σ n = σ * s_unit n → 0`,
   keeping `η` and `c`.
 
-Target: `sup_norm_of_unit : SupNormUnitInterface → SupNormInterface`.
+Target: `sup_norm : 0 < σ → SupNormAt σ`.
 -/
 
-open MeasureTheory ProbabilityTheory Filter Topology
-open scoped ENNReal
+open MeasureTheory
 
 noncomputable section
 
@@ -31,43 +30,25 @@ namespace BQTF.RandLamJoint
 
 open BQTF BQTF.RandLam
 
-/-- **Supremum-norm concentration at a general scale `σ > 0`**, reduced to the unit-scale bound
-(`SupNormUnitInterface → SupNormInterface`). -/
-theorem sup_norm_of_unit : SupNormUnitInterface → SupNormInterface := by
-  intro hunit k hk σ κ κ' B₁ L fl fu Vb hσ hκ hκκ' hB₁ hL hfl
+/-- **Supremum-norm concentration at a general scale `σ > 0`**, reduced to `sup_norm_unit`
+(`SupNormAt 1`). -/
+theorem sup_norm {σ : ℝ} (hσ : 0 < σ) : SupNormAt σ := by
+  intro k hk κ κ' B₁ L fl fu Vb hκ hκκ' hB₁ hL hfl
   obtain ⟨c, hc, hrest⟩ :=
-    hunit k hk (σ * κ) (σ * κ') B₁ (L / σ) (σ * fl) (σ * fu) (Vb / σ)
-      (mul_pos hσ hκ) (mul_le_mul_of_nonneg_left hκκ' hσ.le) hB₁
-      (div_pos hL hσ) (mul_pos hσ hfl)
+    sup_norm_unit k hk (σ * κ) (σ * κ') B₁ (L / σ) (σ * fl) (σ * fu) (Vb / σ)
+      (by positivity) (by gcongr) hB₁ (by positivity) (by positivity)
   refine ⟨c, hc, fun n₁ => ?_⟩
   obtain ⟨s, η, N, hs, hη, hconc⟩ := hrest n₁
-  refine ⟨fun n => σ * s n, η, N, ?_, hη, ?_⟩
-  · simpa only [mul_zero] using hs.const_mul σ
-  · intro G hG n hn τ hτ₀ hτ₁ μ θs hdata
-    let e : (Fin n → ℝ) ≃ᵐ (Fin n → ℝ) :=
-      (Homeomorph.smul (isUnit_iff_ne_zero.mpr (inv_ne_zero hσ.ne')).unit).toMeasurableEquiv
-    obtain ⟨Ω', hΩ'm, hprob, hpost⟩ :=
-      hconc (fun m => (G m).map (σ * ·)) (hG.scale hσ) n hn τ hτ₀ hτ₁
-        (scaleData σ μ) (σ⁻¹ • θs) (hdata.scale hσ)
-    have htail : e ⁻¹' supFarSet (σ⁻¹ • θs) (s n) = supFarSet θs (σ * s n) := by
-      ext θ
-      simp only [Set.mem_preimage, supFarSet, Set.mem_ofPred_eq]
-      apply exists_congr
-      intro i
-      change s n < |σ⁻¹ * θ i - σ⁻¹ * θs i| ↔ σ * s n < |θ i - θs i|
-      rw [← mul_sub, abs_mul, abs_of_pos (inv_pos.mpr hσ), ← div_eq_inv_mul,
-        lt_div_iff₀ hσ, mul_comm (s n) σ]
-    refine ⟨e ⁻¹' Ω', e.measurable hΩ'm, ?_, ?_⟩
-    · have hmap : (Measure.pi μ).map e = Measure.pi (scaleData σ μ) :=
-        pi_scaleData σ hdata.prob
-      change Measure.pi μ (e ⁻¹' Ω'ᶜ) ≤ _
-      rw [← e.map_apply, hmap]
-      exact hprob
-    · intro y hy
-      have hmap : (randPosterior τ σ (G n) k n y).map e =
-          randPosterior τ 1 ((G n).map (σ * ·)) k n (σ⁻¹ • y) :=
-        randPosterior_map_inv_smul τ hσ (G n) k n y
-      rw [← htail, ← e.map_apply, hmap]
-      exact hpost (e y) hy
+  refine ⟨fun n => σ * s n, η, N, by simpa using hs.const_mul σ, hη, ?_⟩
+  intro G hG n hn τ hτ₀ hτ₁ μ θs hdata
+  have he := measurableEmbedding_const_smul₀ (α := Fin n → ℝ) (inv_ne_zero hσ.ne')
+  obtain ⟨Ω', hΩ'm, hprob, hpost⟩ := hconc _ (hG.scale hσ) n hn τ hτ₀ hτ₁ _ _ (hdata.scale hσ)
+  have htail : (σ⁻¹ • ·) ⁻¹' supFarSet (σ⁻¹ • θs) (s n) = supFarSet θs (σ * s n) := by
+    ext θ
+    simp [supFarSet, ← mul_sub, abs_mul, abs_of_pos hσ, lt_inv_mul_iff₀ hσ]
+  refine ⟨(σ⁻¹ • ·) ⁻¹' Ω', he.measurable hΩ'm, ?_, fun y hy => ?_⟩
+  · rwa [← Set.preimage_compl, ← he.map_apply, pi_scaleData σ hdata.prob]
+  rw [← htail, ← he.map_apply, randPosterior_map_inv_smul τ hσ (G n) k n y]
+  exact hpost _ hy
 
 end BQTF.RandLamJoint
