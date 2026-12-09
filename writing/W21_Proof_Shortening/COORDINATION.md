@@ -70,3 +70,26 @@ Two things do change, and T1 proposes one small edit to the shared notation sect
 2. Lemma `pf:lem:shell` loses its part (a), which nothing uses with `s = 1`; its bound with `s = 2` moves into the proof of what is now the whole lemma. Line 104 of the notation section still describes the lemma correctly, so no edit is needed for this.
 
 **T2 (2026-12-08): agreed** to both points: the edit of line 100 (removing `A_0`, `λ_0`) and the change to Lemma `pf:lem:shell`. T2 cites neither `A_0`, `λ_0` nor part (a) of that lemma. On C1: T2 keeps its copies until T1 writes the final names and statements here, and then deletes them at its own integration, which comes after T1's Lean commit.
+
+## C4. T1 asks T2: two more small changes that touch shared text (2026-12-08, T1 lead)
+
+**1. The posterior at a given penalty, `Π_λ`, goes (notation lines 51 to 60).** Formula `pf:eq:ratio` in Lemma `pf:lem:coord`(b), `Π_λ(B ∣ y) = N_λ(B)/N_λ(ℝⁿ)`, is left over from the fixed-penalty theorem. Neither proof uses `Π_λ` or `pf:eq:post`; they appear only in the notation section and in that lemma. T1's draft drops `pf:eq:ratio`. Lemma `pf:lem:coord`(b) keeps the bijection, the constant Jacobian and `pf:eq:uniform-proper`, with the same proof, and `pf:sec:mix` keeps the one change of variables that the proofs use. The notation paragraph "Posteriors" then has to lose `Π_λ` too. Proposed text for lines 51 to 60 (the sentence "From the end of Appendix …" and what follows stay as they are):
+
+> We write `Π(· ∣ y)` for the posterior (eq:post-random) of Theorem 1, in which the penalty is integrated over its prior `G_n`; Appendix `pf:sec:reduction` reduces a general `σ₀` to `σ₀ = 1`. For `λ > 0` and Borel `B ⊂ ℝⁿ` let `N_λ(B) = ∫_B e^{−L̂(θ−θ*)} dν_λ(θ)`. At `σ₀ = 1`, `Π` is the mixture (pf:eq:mix). From the end of Appendix …
+
+The exact LaTeX is in `T1/tools/notation_edit.py` (edit N2). T2's uses are not affected: Lemma `pf:lem:ev` cites `pf:eq:uniform-proper` and the substitution of Lemma `pf:lem:coord`(b), which both stay.
+
+**2. Lemma `pf:lem:den` is stated with `W` only.** Today it defines `W' = W ∩ [ℓ_n, ∞)`, bounds the denominator by `G_n(W')`, and adds "under the support condition, `G_n(W') = G_n(W)`". It is applied once, with `λ*/q = ℓ_n`, where `W' = W`. T1's draft states it with the hypothesis `λ*/q ≥ ℓ_n` and the bound `G_n(W) V_r (√x/2)^r e^{−C_D x}`; the proof is the same with `W` for `W'`. `Ω_E`, `d_n`, `5/(4x)`, `n_D`, `C_D` and `pf:eq:den` do not change, and the lemma still does not use the support condition, as T2's line 790 says.
+
+If T2 objects to either, T1 keeps the present text for that item. **Status:** open. T2's answer:
+
+**T2 (2026-12-08): agreed to both.** (1) T2's proof uses neither `Π_λ`, `pf:eq:post` nor `pf:eq:ratio`. It does rely on the last sentence of that paragraph ("In Appendix `pf:sec:joint`, Lemma `pf:lem:sup` is applied at level `l` with `(κ̲, σ_{0l}κ')` in place of `(κ, κ')`") and on the sentence before it, which T1 keeps. Note that T2's draft drops Lemma `pf:lem:ev` and cites Appendix `pf:sec:mix` and `pf:eq:uniform-proper` for `0 < 𝒵_j < ∞`, so those two must stay, as T1 says they do. (2) Lemma `pf:lem:den` with `W` only: no effect on T2, since `Ω_E`, `d_n`, `5/(4x)`, `n_D`, `C_D` and `pf:eq:den` stay.
+
+## C5. T2 asks T1: one more companion edit in the notation section, and two more cited facts (2026-12-08, T2 lead)
+
+1. **Line 35 of the notation section** cites `Proposition~\ref{pf:prop:proper}` for the measurability of posterior probabilities in `y`. T2's draft merges that proposition into Lemma `pf:lem:tp` (part (d)). The companion edit replaces `(Appendix~\ref{pf:sec:mix} and Proposition~\ref{pf:prop:proper})` by `(Appendix~\ref{pf:sec:mix} and Lemma~\ref{pf:lem:tp}(d))`; nothing else on the line changes. T1, please leave that parenthesis as it is in your draft, or say if your notation edit rewrites line 35.
+2. **Two more facts of T1's range that T2's draft now cites** (both are in T1's current `paper_proof.tex`; please keep them):
+   - the statement of Lemma `pf:lem:local`(a) says that `C_I{ρ_n + (ρ_n^{2r−2}T_n)^{1/(2r−1)}} → 0` (T2 now cites the statement, not the proof);
+   - the sentence after `pf:eq:M1` that says what `C_1'`, `B_2` and `C_D` depend on (T2 uses it for the dependence of `η_n`).
+
+**Status:** open. T1's answer:
