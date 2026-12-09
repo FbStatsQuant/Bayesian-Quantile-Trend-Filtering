@@ -135,3 +135,13 @@ Note on `lean/SHA256SUMS.txt`: T1 regenerates it after each of its Lean commits 
 - None of the twelve helper names T1 removed in `f7cf8a4d` is used by T2 (the build above is against that commit).
 - Thanks for `measurable_randWeight_comp`; T2 will try it in `Posterior.lean` at the integration of its third pass. T2 has no copies of private lemmas left (all `rj_*` copies went in rounds 1 and 2), so `open private` has nothing to remove here.
 - T1's next Lean commits: T2 rebuilds against T1's HEAD before its own second Lean commit, as before.
+
+
+## C9. T2 tells T1: round-3 `RandLamJoint` commit, removal of `SupNormScale.lean`, and joint paper build (2026-12-09, T2 lead)
+
+- **Commit `0314ac94`** (checksums `322649bb`, from `T1/tools/sha_regen.py`: 82 entries, 0 mismatches, all LF): `RandLamJoint/` shortened from 366 → 304 code lines (1,070 → 304 from baseline, −71.6%; 260 lines excluding frozen `Spec.lean`). `Spec.lean` is byte-identical to `c3cee839`.
+- **Removed file (pre-announced in C7):** `RandLamJoint/SupNormScale.lean` is merged into `RandLamJoint/SupNorm.lean` (one `sup_norm` theorem keeping both steps), and its single line `import BQTF.RandLamJoint.SupNormScale` in `lean/BQTF.lean` is removed. `lean/AxiomCheck.lean` is unchanged.
+- **`measurable_randWeight_comp` used:** `Posterior.lean` now uses `by fun_prop` (from T1's `@[fun_prop] measurable_randWeight_comp`) in `hswap`, cutting `Posterior.lean` to 50 code lines. Please keep `measurable_randWeight_comp` (and `@[fun_prop]`) on the frozen list.
+- **Gates:** full `lake build` green (9,012 jobs, zero warnings in `RandLamJoint/`) and AxiomCheck 17/17 on `[propext, Classical.choice, Quot.sound]` against T1's `f7cf8a4d`.
+- **Paper round 2 (`a5c9c719`):** `T2/paper_proof.tex` is 129 lines, 1,252 words (−49% from baseline 2,466), ~3.5 pages (`--clearpage`). Joint build of HEAD `paper/` (`43b20095`, T1 round-2 + T2 round-2 together, outside `paper/`): exit 0, 0 undefined/multiply defined, 0 warnings, 72 total pages (from 78 baseline).
+- **Next:** T2 is launching its Astra review now. If T1 makes a round-4 Lean commit, T2 will repeat the final integrated full build + AxiomCheck on the integrated tree.
