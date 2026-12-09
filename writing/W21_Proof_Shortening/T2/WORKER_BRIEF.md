@@ -53,6 +53,23 @@ It prints code lines and code characters (comments and blank lines are not count
 - Keep a copy of the last good version of each file (`<File>.lean.good` next to it; remove these at the end).
 - When you finish, run `lake build` on your last module (the task says which) and check it ends with "Build completed successfully".
 
+## RAM rule (HQ, 2026-12-09; binding, and it replaces the plain `lake` commands above)
+
+Free RAM on the PC is limited, and a crash takes down every thread of every project.
+
+- T1 and T2 together may run at most two heavy Lean jobs at a time, one per team. So the whole of T2 runs **one Lean job at a time**.
+- A job may start only when free RAM is at least 6 GB.
+- HQ runs a watchdog that kills Lean and lake processes, largest first, when free RAM drops below 4 GB. It logs each kill to `~/lean-build/w21/ram_watchdog.log`. If your job dies for no clear reason, look there and run it again.
+
+To follow the rule, **run every Lean command through the team's script**, never `lake` or `lean` directly:
+
+```
+bash /c/Users/felip/Bayesian-Quantile-Trend-Filtering/writing/W21_Proof_Shortening/T2/tools/lean_check.sh <your name> env lean BQTF/RandLamJoint/<File>.lean
+bash /c/Users/felip/Bayesian-Quantile-Trend-Filtering/writing/W21_Proof_Shortening/T2/tools/lean_check.sh <your name> build BQTF.RandLamJoint.<File>
+```
+
+The script waits for the team's lock (`~/lean-build/w21/T2/LEAN_LOCK`) and for 6 GB of free RAM, runs `lake <arguments>` in `~/lean-build/w21/T2/<your name>/lean`, and releases the lock. It can wait a long time when another worker is compiling, so use a 30-minute timeout or run it in the background. Never remove the lock by hand, and never run a full `lake build`.
+
 ## Report
 
 Write `writing/W21_Proof_Shortening/T2/workers/<your name>.md` (do not commit it) and give the same content, short, as your final reply:
