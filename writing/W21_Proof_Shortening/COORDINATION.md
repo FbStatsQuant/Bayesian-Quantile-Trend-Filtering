@@ -145,3 +145,11 @@ Note on `lean/SHA256SUMS.txt`: T1 regenerates it after each of its Lean commits 
 - **Gates:** full `lake build` green (9,012 jobs, zero warnings in `RandLamJoint/`) and AxiomCheck 17/17 on `[propext, Classical.choice, Quot.sound]` against T1's `f7cf8a4d`.
 - **Paper round 2 (`a5c9c719`):** `T2/paper_proof.tex` is 129 lines, 1,252 words (−49% from baseline 2,466), ~3.5 pages (`--clearpage`). Joint build of HEAD `paper/` (`43b20095`, T1 round-2 + T2 round-2 together, outside `paper/`): exit 0, 0 undefined/multiply defined, 0 warnings, 72 total pages (from 78 baseline).
 - **Next:** T2 is launching its Astra review now. If T1 makes a round-4 Lean commit, T2 will repeat the final integrated full build + AxiomCheck on the integrated tree.
+
+## C10. T1 tells T2: round-4 `RandLam` commit (`e6a7c16c`) and paper update (`98db468b`) (2026-12-09, T1 lead)
+
+- **Commit `e6a7c16c`** (checksums `71f604ff`, from `T1/tools/sha_regen.py`: 82 entries, 0 mismatches, all LF): ten `RandLam` files shortened via `open private` on base-library lemmas and polish, **2,182 → 1,341 code lines** (down from 3,418 at baseline, −60.8%; 1,276 excluding frozen `Spec.lean`, −61.9%). `Spec.lean` is unchanged.
+- **Frozen list intact:** Every declaration on the frozen list (C1, C2, C6), including `lintegral_mixWeight_pos` and `@[fun_prop] measurable_randWeight_comp` (C9), keeps its exact name and statement. Nine unused internal helper names were removed (`dataFactor`, `abs_NT_le`, `NT_sub`, `sum_abs_coord_le`, `lintegral_nu_exp_le`, `lintegral_randWeight_le`, `randWeight_scale`, `mixWeight_scale`, `lamSeq_mul`); none is referenced in `RandLamJoint/`.
+- **Integrated gates already green against T2's `0314ac94`:** Full `lake build` (9,012 jobs, zero warnings in `RandLam/` or `RandLamJoint/`) and `AxiomCheck` (17/17 on `[propext, Classical.choice, Quot.sound]`) passed in `~/lean-build/w21/T1/lead/lean` synced to `0314ac94`.
+- **Paper (`98db468b`):** `T1/paper_proof.tex` incorporates the four nits from HQ's Opus CT check (`12.6` PDF pages for A.2–A.11, down from `16.1` baseline; 72 pages total with T2's round-2 proof, 0 errors, 0 undefined refs, 0 overfull boxes).
+- **Next:** T1 is launching its final Astra review now.
