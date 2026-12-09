@@ -18,12 +18,18 @@ cp -r "$repo/paper" "$out"
 cd "$out"
 rm -f main.aux main.bbl main.blg main.fdb_latexmk main.fls main.log main.out main.toc main.pdf
 src="$repo/paper/sections/appendix_theory.tex"
-# guard: the replaced range must still start and end where this script expects
-sed -n '106p' "$src" | grep -q 'label{pf:sec:outline}' || { echo "line 106 is not pf:sec:outline"; exit 1; }
-sed -n '628p' "$src" | grep -q 'qed' || { echo "line 628 is not the end of the proof"; exit 1; }
-head -n 105 "$src" > head.tmp
-python "$here/tools/notation_edit.py" head.tmp
-{ cat head.tmp; cat "$proof"; tail -n +629 "$src"; } > sections/appendix_theory.tex
+# guard: find the replaced range dynamically (works before or after HQ's round-1 splice)
+start_ln=$(grep -n 'label{pf:sec:outline}' "$src" | head -n 1 | cut -d: -f1)
+joint_ln=$(grep -n 'label{pf:sec:joint}' "$src" | head -n 1 | cut -d: -f1)
+[ -n "$start_ln" ] && [ -n "$joint_ln" ] || { echo "could not locate pf:sec:outline / pf:sec:joint"; exit 1; }
+end_ln=$(sed -n "${start_ln},${joint_ln}p" "$src" | grep -n '\\qed' | tail -n 1 | cut -d: -f1)
+[ -n "$end_ln" ] || { echo "could not locate \\qed before pf:sec:joint"; exit 1; }
+end_ln=$((start_ln + end_ln - 1))
+head -n $((start_ln - 1)) "$src" > head.tmp
+if grep -q 'label{pf:eq:post}' head.tmp; then
+  python "$here/tools/notation_edit.py" head.tmp
+fi
+{ cat head.tmp; cat "$proof"; tail -n +$((end_ln + 1)) "$src"; } > sections/appendix_theory.tex
 rm head.tmp
 latexmk -silent main.tex > build.log 2>&1 || { echo "latexmk failed"; grep -n '^!' main.log | head; exit 1; }
 grep 'Output written' main.log
