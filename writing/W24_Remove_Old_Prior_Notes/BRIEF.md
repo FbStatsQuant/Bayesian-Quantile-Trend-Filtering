@@ -7,13 +7,12 @@
 - **Writer:** Writing Manager spawns **one `claude-fable-5-2` agent on Claude Personal (`claude-personal`, `effort: "high"`)**.
 - **Rules:** On a usage limit, pause until reset (P3); never switch provider or account. No R or Python compute (LaTeX and text edits only, E2a).
 
-## 2. Exact Scope (`abstract.tex` and Sections 1–3 ONLY)
+## 2. Exact Scope (Sections 1–3 ONLY; `abstract.tex` is READ-ONLY)
 
 All simulations will be redone, so Sections 1–3 must assume throughout that everything uses the truncated Gamma prior \eqref{eq:hyperpriors} and contain **zero** remarks referring to an older untruncated prior or earlier sampler versions:
 
-1. **`paper/sections/abstract.tex`:**
-   - Felipe's Overleaf edit (`dc302937`) already removed the old-prior disclaimer and old simulation MSE sentences and is synced in `HEAD`.
-   - **Preserve Felipe's edit:** Do **not** restore the old-prior disclaimer or the old simulation MSE numbers. Only smooth `abstract.tex` slightly if flow needs it (and if no change is needed, leave Felipe's exact text untouched).
+1. **`paper/sections/abstract.tex` (READ-ONLY — DO NOT TOUCH):**
+   - **DO NOT MODIFY `paper/sections/abstract.tex`.** Felipe edited it himself on Overleaf (`dc302937`), and his exact text is already synced verbatim into `HEAD`. Read it only for context/alignment; never touch a single character.
 2. **`paper/sections/introduction.tex`:**
    - Remove the entire paragraph at line 28 referencing the earlier samplers and untruncated Gamma prior (*"The numerical results of Section~\ref{sec:numerical} were obtained with earlier versions of the samplers, in which the prior of $\lambda$ is a Gamma distribution without the truncation (Appendix~\ref{app:pmala:interior}). In simulations at the five quantile levels ... at most $22\%$ larger, and ADMM has the smallest error on a smooth signal."*).
    - Because all simulations are being redone (do **not** carry over the old `22%` / horseshoe MSE numbers or cite `app:pmala:interior` in Section 1), either replace line 28 with a crisp, natural JASA/JRSSB summary of what the numerical study investigates (e.g., simulations comparing Bayesian-PMALA against the horseshoe Gibbs sampler and ADMM across quantile levels and signal shapes, alongside the air-quality and growth-chart applications — without citing old numeric ratios) or fold that smoothly into the section roadmap paragraph at line 30 so Sections 1 reads seamlessly.
