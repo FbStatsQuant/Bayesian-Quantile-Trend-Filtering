@@ -1,5 +1,6 @@
 import BQTF.RandLam.Spec
 import BQTF.Coord
+import BQTF.CheckLoss
 
 /-!
 # Random penalty: shared foundations
@@ -82,17 +83,9 @@ lemma nu_of_nonpos (r n : ℕ) (hn : r < n) {lam : ℝ} (hlam : lam ≤ 0) : nu 
 
 lemma measurable_randWeight (τ σ : ℝ) (k n : ℕ) :
     Measurable (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ => randWeight τ σ k n p.1 p.2.1 p.2.2) := by
-  unfold randWeight postWeight checkLoss l1norm diffOp
-  refine Measurable.mul (by fun_prop) (ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp ?_))
-  refine Measurable.sub (Measurable.div_const (Measurable.neg ?_) σ) ?_
-  · refine Finset.measurable_sum _ fun i _ => ?_
-    have hsub : Measurable (fun p : (Fin n → ℝ) × (Fin n → ℝ) × ℝ => p.1 i - p.2.1 i) := by
-      fun_prop
-    refine hsub.mul (measurable_const.sub ?_)
-    exact Measurable.ite (measurableSet_lt hsub measurable_const) measurable_const measurable_const
-  · exact Measurable.mul (by fun_prop)
-      (Finset.measurable_sum _ fun i _ => Measurable.abs (Finset.measurable_sum _ fun l _ =>
-        measurable_const.mul (by fun_prop)))
+  simp_rw [randWeight, postWeight, checkLoss_eq_max]
+  unfold l1norm diffOp
+  fun_prop
 
 /-- The data factor `e^{∑ ρ_τ(y_i − θ*_i)} 2^{−m}` that links `N_λ` and `randWeight`. -/
 def dataFactor (τ : ℝ) (k n : ℕ) (y θs : Fin n → ℝ) : ℝ≥0∞ :=
@@ -108,14 +101,8 @@ lemma dataFactor_ne_top (τ : ℝ) (k n : ℕ) (y θs : Fin n → ℝ) : dataFac
 
 lemma measurable_dataFactor (τ : ℝ) (k n : ℕ) (θs : Fin n → ℝ) :
     Measurable (fun y => dataFactor τ k n y θs) := by
-  unfold dataFactor checkLoss
-  refine Measurable.mul (ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp ?_))
-    measurable_const
-  refine Finset.measurable_sum _ fun i _ => ?_
-  have hsub : Measurable (fun y : Fin n → ℝ => y i - θs i) :=
-    (measurable_pi_apply i).sub measurable_const
-  exact hsub.mul (measurable_const.sub
-    (Measurable.ite (measurableSet_lt hsub measurable_const) measurable_const measurable_const))
+  simp_rw [dataFactor, checkLoss_eq_max]
+  fun_prop
 
 /-- **Bridge.** For `n > k+1` there is `J ∈ (0, ∞)` (not depending on `τ, y, θ*, λ, B`) with
 `N_λ(B) = J · e^{∑ρ_τ(y_i − θ*_i)} 2^{−m} · ∫_B λ^m e^{−∑ρ_τ(y_i − θ_i) − λ‖Dθ‖₁} dθ`
@@ -128,16 +115,10 @@ theorem Nmass_eq_randWeight (k n : ℕ) (hn : k + 1 < n) :
   obtain ⟨J, hJ0, hJtop, hnu⟩ := nu_eq_smul_withDensity (k + 1) n (Nat.succ_pos k) hn
   refine ⟨J, hJ0, hJtop, fun τ y θs lam hlam B hB => ?_⟩
   let r := k + 1
-  let m := n - r
   have hmeasL : Measurable (fun θ : Fin n → ℝ =>
       ENNReal.ofReal (Real.exp (-lossHat τ (y - θs) (θ - θs)))) := by
-    unfold lossHat checkLoss
-    refine ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp (Measurable.neg ?_))
-    refine Finset.measurable_sum _ fun i _ => Measurable.sub ?_ measurable_const
-    have hsub : Measurable (fun θ : Fin n → ℝ => (y - θs) i - (θ - θs) i) :=
-      measurable_const.sub ((measurable_pi_apply i).sub measurable_const)
-    exact hsub.mul (measurable_const.sub
-      (Measurable.ite (measurableSet_lt hsub measurable_const) measurable_const measurable_const))
+    simp_rw [lossHat, checkLoss_eq_max]
+    fun_prop
   have hpt : ∀ θ : Fin n → ℝ,
       priorDens r n lam θ * ENNReal.ofReal (Real.exp (-lossHat τ (y - θs) (θ - θs))) =
         dataFactor τ k n y θs * randWeight τ 1 k n y θ lam := by
@@ -146,21 +127,17 @@ theorem Nmass_eq_randWeight (k n : ℕ) (hn : k + 1 < n) :
     rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
       ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
     congr 1
-    have hsub : ∀ i : Fin n, (y - θs) i - (θ - θs) i = y i - θ i := fun i => by
-      change y i - θs i - (θ i - θs i) = y i - θ i; ring
-    simp_rw [hsub, Pi.sub_apply]
-    rw [Finset.sum_sub_distrib, div_one, div_pow, one_div_pow]
+    simp only [Pi.sub_apply, sub_sub_sub_cancel_right, Finset.sum_sub_distrib, div_one]
     generalize ∑ i : Fin n, checkLoss τ (y i - θ i) = S1
     generalize ∑ i : Fin n, checkLoss τ (y i - θs i) = S0
     generalize l1norm (diffOp (k + 1) n θ) = A
     have hexp : Real.exp (-(lam * A)) * Real.exp (-(S1 - S0)) =
         Real.exp S0 * Real.exp (-S1 - lam * A) := by
-      rw [← Real.exp_add, ← Real.exp_add]; congr 1; ring
-    have h2 : (2 : ℝ) ^ (n - (k + 1)) ≠ 0 := pow_ne_zero _ two_ne_zero
-    calc lam ^ (n - (k + 1)) / 2 ^ (n - (k + 1)) * Real.exp (-(lam * A)) * Real.exp (-(S1 - S0))
-        = lam ^ (n - (k + 1)) / 2 ^ (n - (k + 1)) *
-            (Real.exp (-(lam * A)) * Real.exp (-(S1 - S0))) := by ring
-      _ = _ := by rw [hexp]; field_simp
+      rw [← Real.exp_add, ← Real.exp_add]
+      congr 1
+      ring
+    rw [div_pow, one_div_pow, mul_assoc, hexp, div_eq_mul_inv]
+    ring
   unfold Nmass
   rw [hnu lam hlam, setLIntegral_smul_measure,
     setLIntegral_withDensity_eq_setLIntegral_mul _ (measurable_priorDens r n lam) hmeasL hB]
@@ -180,23 +157,14 @@ theorem measurable_Nmass_pair (k n : ℕ) (hn : k + 1 < n) (τ : ℝ) (θs : Fin
         (fun p => J * dataFactor τ k n p.1 θs * ∫⁻ θ in B, randWeight τ 1 k n p.1 θ p.2) := by
     funext p
     by_cases hp : 0 < p.2
-    · rw [Set.indicator_of_mem (show p ∈ {p : (Fin n → ℝ) × ℝ | 0 < p.2} from hp),
-        hJ τ p.1 θs p.2 hp B hB]
-    · rw [Set.indicator_of_notMem (show p ∉ {p : (Fin n → ℝ) × ℝ | 0 < p.2} from hp)]
-      unfold Nmass
-      rw [nu_of_nonpos (k + 1) n hn (not_lt.mp hp)]
-      simp
+    · simp [hp, hJ τ p.1 θs p.2 hp B hB]
+    · simp [hp, Nmass, nu_of_nonpos (k + 1) n hn (not_lt.mp hp)]
   rw [heq]
-  have hint : Measurable (fun p : (Fin n → ℝ) × ℝ =>
-      ∫⁻ θ in B, randWeight τ 1 k n p.1 θ p.2) := by
-    have hf : Measurable (fun q : ((Fin n → ℝ) × ℝ) × (Fin n → ℝ) =>
-        randWeight τ 1 k n q.1.1 q.2 q.1.2) :=
-      (measurable_randWeight τ 1 k n).comp
-        (measurable_fst.fst.prodMk (measurable_snd.prodMk measurable_fst.snd))
-    exact hf.lintegral_prod_right'
-  have hfull : Measurable (fun p : (Fin n → ℝ) × ℝ =>
-      J * dataFactor τ k n p.1 θs * ∫⁻ θ in B, randWeight τ 1 k n p.1 θ p.2) :=
-    (measurable_const.mul ((measurable_dataFactor τ k n θs).comp measurable_fst)).mul hint
-  exact hfull.indicator (measurableSet_lt measurable_const measurable_snd)
+  have hf : Measurable (fun q : ((Fin n → ℝ) × ℝ) × (Fin n → ℝ) =>
+      randWeight τ 1 k n q.1.1 q.2 q.1.2) :=
+    (measurable_randWeight τ 1 k n).comp
+      (measurable_fst.fst.prodMk (measurable_snd.prodMk measurable_fst.snd))
+  exact ((measurable_const.mul ((measurable_dataFactor τ k n θs).comp measurable_fst)).mul
+    hf.lintegral_prod_right').indicator (measurableSet_lt measurable_const measurable_snd)
 
 end BQTF.RandLam

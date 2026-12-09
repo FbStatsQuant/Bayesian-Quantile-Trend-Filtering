@@ -43,24 +43,19 @@ private theorem shell_size (k : ℕ) (hk : 1 ≤ k) (fl M d : ℝ)
     rw [mul_comm]
     exact (div_le_iff₀ hD).mp (hN₁ n hn₁).2
   have hf : ⌊2 * D * x⌋₊ ≤ n := by
-    have h : (⌊2 * D * x⌋₊ : ℝ) ≤ n := by
-      apply (Nat.floor_le (show 0 ≤ (2 * D * x : ℝ) by positivity)).trans
-      have he := (le_div_iff₀ (show 0 < 2 * D by positivity)).mp (hN₂ n hn₂)
-      dsimp [x]
-      nlinarith only [mul_le_mul_of_nonneg_right he (show 0 ≤ (n : ℝ) by positivity)]
-    exact_mod_cast h
+    apply Nat.floor_le_of_le
+    have he := (le_div_iff₀ (show 0 < 2 * D by positivity)).mp (hN₂ n hn₂)
+    dsimp [x]
+    nlinarith only [mul_le_mul_of_nonneg_right he hnpos.le]
   have hf' : (2 * D * x : ℝ) < ⌊2 * D * x⌋₊ + 1 := Nat.lt_floor_add_one _
   have hr' : (0 : ℝ) ≤ r := by positivity
   have hfloor : r ≤ ⌊2 * D * x⌋₊ := Nat.le_floor (by linarith)
-  have hsub : ((⌊2 * D * x⌋₊ - r : ℕ) : ℝ) = (⌊2 * D * x⌋₊ : ℕ) - (r : ℝ) :=
-    Nat.cast_sub hfloor
-  have hJ : Jshell k n fl M = ⌊2 * D * x⌋₊ - r := by
-    unfold Jshell
-    congr 2
+  have hcap : 2 * D * x = fl ^ 2 / 128 * M * n * epsSq r n := by
     dsimp [D, x]
     ring
+  have hJ : Jshell k n fl M = ⌊2 * D * x⌋₊ - r := by rw [hcap, Jshell]
   have hlow : D * x ≤ ((⌊2 * D * x⌋₊ - r : ℕ) : ℝ) := by
-    rw [hsub]
+    rw [Nat.cast_sub hfloor]
     linarith
   refine ⟨?_, ?_, ?_, ?_, hN₃ n hn₃⟩
   · rw [hJ]
@@ -68,14 +63,10 @@ private theorem shell_size (k : ℕ) (hk : 1 ≤ k) (fl M d : ℝ)
   · rw [hJ]
     exact Nat.sub_le_sub_right hf _
   · rw [hJ]
-    convert hlow using 1
-    dsimp [D, x, r]
-    ring
+    simpa only [D, x, mul_assoc] using hlow
   · change ((Jshell k n fl M + r : ℕ) : ℝ) ≤ _
     rw [hJ, Nat.sub_add_cancel hfloor]
-    convert Nat.floor_le (show 0 ≤ 2 * D * x by positivity) using 1
-    dsimp [D, x, r]
-    ring
+    exact (Nat.floor_le (show 0 ≤ 2 * D * x by positivity)).trans_eq hcap
 
 private theorem shell_score_decomp (r n J : ℕ) (hr : 1 ≤ r) (hn : r < n)
     (ζ δ : Fin n → ℝ) :
@@ -89,25 +80,20 @@ private theorem shell_score_decomp (r n J : ℕ) (hr : 1 ≤ r) (hn : r < n)
   rw [map_sub] at hp
   have hres : δ - PJ r n J δ = Smul r n u - PJ r n J (Smul r n u) := by
     linear_combination -hp
-  have hsum : Smul r n u = ∑ j, u j • sCol r n j := by
-    ext i
-    simp [Smul, Finset.sum_apply]
   have hterm : dot (Smul r n u - PJ r n J (Smul r n u)) ζ = dot (tScore r n J ζ) u := by
-    rw [hsum, map_sum, ← Finset.sum_sub_distrib]
+    rw [Smul_eq_sum, map_sum, ← Finset.sum_sub_distrib]
     simp_rw [map_smul, ← smul_sub]
     unfold dot tScore
     simp_rw [Finset.sum_apply, Finset.sum_mul, Pi.smul_apply, smul_eq_mul, mul_assoc]
     rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [← Finset.mul_sum, mul_comm]
-    rfl
+    exact Finset.sum_congr rfl fun j _ => by
+      rw [← Finset.mul_sum, mul_comm]
+      rfl
   have horth : dot (PJ r n J δ) ζ = dot δ (PJ r n J ζ) := dot_orthProj _ _ _
   have hd : dot (δ - PJ r n J δ) ζ = dot δ ζ - dot (PJ r n J δ) ζ := by
     simp [dot, sub_mul, Finset.sum_sub_distrib]
   rw [hres, hterm] at hd
-  rw [← horth]
-  linarith
+  linarith only [hd, horth]
 
 private theorem measurableSet_shell (k n : ℕ) (L fl fu a : ℝ) (θs : Fin n → ℝ) :
     MeasurableSet (Eshell k n L fl fu a θs) := by
@@ -115,8 +101,7 @@ private theorem measurableSet_shell (k n : ℕ) (L fl fu a : ℝ) (θs : Fin n �
     ((measurable_pi_apply i).sub_const _).abs
   have hs : Measurable (fun θ => l2sq (θ - θs)) :=
     (continuous_l2sq n).measurable.comp (measurable_id.sub_const _)
-  unfold Eshell
-  rw [Set.ofPred_and, Set.ofPred_forall, Set.ofPred_and]
+  rw [Eshell, Set.ofPred_and, Set.ofPred_forall, Set.ofPred_and]
   exact (MeasurableSet.iInter fun i => measurableSet_le (hi i) measurable_const).inter
     ((measurableSet_lt measurable_const hs).inter (measurableSet_le hs measurable_const))
 
@@ -128,12 +113,9 @@ private theorem measurableSet_shell_score (r n J : ℕ) (τ : ℝ) (θs : Fin n 
     MeasurableSet (OmegaZeta r n J τ θs) := by
   have hζ := measurable_score_vector τ θs
   have hp := (PJ r n J).continuous_of_finiteDimensional.measurable.comp hζ
-  have ht : Measurable (fun y => tScore r n J (score τ (y - θs))) := by
-    apply Measurable.of_eval
-    intro j
-    exact (continuous_dot n).measurable.comp (measurable_const.prodMk hζ)
-  unfold OmegaZeta
-  rw [Set.ofPred_and, Set.ofPred_and, Set.ofPred_forall]
+  have ht : Measurable (fun y => tScore r n J (score τ (y - θs))) :=
+    Measurable.of_eval fun _ => (continuous_dot n).measurable.comp (measurable_const.prodMk hζ)
+  rw [OmegaZeta, Set.ofPred_and, Set.ofPred_and, Set.ofPred_forall]
   exact (measurableSet_le ((continuous_l2sq n).measurable.comp hp) measurable_const).inter
     ((MeasurableSet.iInter fun j =>
       measurableSet_le ((measurable_pi_apply j).comp ht).abs measurable_const).inter
@@ -142,10 +124,8 @@ private theorem measurableSet_shell_score (r n J : ℕ) (τ : ℝ) (θs : Fin n 
 private theorem inv_one_sub_le_exp {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1 / 2) :
     (1 - x)⁻¹ ≤ Real.exp (2 * x) := by
   have hv : 0 < 1 - x := by linarith
-  rw [← Real.exp_log (inv_pos.mpr hv), Real.exp_le_exp, Real.log_inv]
-  have hb := Real.log_le_sub_one_of_pos (inv_pos.mpr hv)
-  rw [Real.log_inv] at hb
-  refine hb.trans ?_
+  rw [← Real.exp_log (inv_pos.mpr hv), Real.exp_le_exp]
+  apply (Real.log_le_sub_one_of_pos (inv_pos.mpr hv)).trans
   rw [sub_le_iff_le_add, inv_eq_one_div, div_le_iff₀ hv]
   nlinarith [mul_nonneg hx (show 0 ≤ 1 - 2 * x by linarith)]
 
@@ -154,10 +134,8 @@ private theorem Qlam_score_bound {m : ℕ} {lam : ℝ} (hlam : 0 < lam) (t : Fin
     (∫⁻ u, ENNReal.ofReal (Real.exp (dot (fun j => 2 * t j) u)) ∂Qlam m lam)
       ≤ ENNReal.ofReal (Real.exp (8 * l2sq t / lam ^ 2)) := by
   have hsmall (j : Fin m) : |2 * t j| < lam := by
-    have hp : |2 * t j / lam| < 1 := by
-      rw [← sq_lt_sq₀ (abs_nonneg _) (by norm_num : (0 : ℝ) ≤ 1), sq_abs]
-      exact (ht j).trans_lt (by norm_num)
-    rwa [abs_div, abs_of_pos hlam, div_lt_one hlam] at hp
+    rw [← div_lt_one hlam, ← abs_of_pos hlam, ← abs_div]
+    exact abs_lt_of_sq_lt_sq ((ht j).trans_lt (by norm_num)) zero_le_one
   rw [Qlam_lintegral_exp_dot hlam _ hsmall]
   calc
     _ ≤ ∏ j, ENNReal.ofReal (Real.exp (2 * (2 * t j / lam) ^ 2)) :=
@@ -168,6 +146,10 @@ private theorem Qlam_score_bound {m : ℕ} {lam : ℝ} (hlam : 0 < lam) (t : Fin
       congr 2
       rw [l2sq, Finset.mul_sum, Finset.sum_div]
       exact Finset.sum_congr rfl fun j _ => by ring
+
+private theorem sqrt_pow_nat {x : ℝ} (hx : 0 ≤ x) (r : ℕ) :
+    Real.sqrt x ^ r = x ^ ((r : ℝ) / 2) := by
+  rw [Real.rpow_div_two_eq_sqrt _ hx, Real.rpow_natCast]
 
 private theorem shell_score_integral {k n J : ℕ} {L fl fu a lam : ℝ} (hn : k + 1 < n)
     (hlam : 0 < lam) (ha : 0 < a) (θs ζ : Fin n → ℝ)
@@ -184,52 +166,42 @@ private theorem shell_score_integral {k n J : ℕ} {L fl fu a lam : ℝ} (hn : k
   let t := tScore r n J ζ
   let x := a * (n : ℝ) * epsSq r n
   let R := Real.sqrt (2 * x)
-  let B := fl / 4 * x - 2 * dot t (ustar r n θs)
+  let B := fl / 4 * a * n * epsSq r n - 2 * dot t (ustar r n θs)
   let H (u : Fin (n - r) → ℝ) := ENNReal.ofReal (Real.exp (dot (fun j => 2 * t j) u))
   let U := {θ : Fin n → ℝ | l2norm (NT r n (θ - θs)) ≤ R}
+  let Y := Eshell k n L fl fu a θs
+  have hr : 1 ≤ r := by omega
   have hn' : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
   have hx : 0 < x := mul_pos (mul_pos ha hn') (Real.rpow_pos_of_pos hn' _)
-  have hH : Measurable H := by
-    exact (Real.measurable_exp.comp ((continuous_dot (n-r)).measurable.comp
+  have hH : Measurable H :=
+    (Real.measurable_exp.comp ((continuous_dot (n - r)).measurable.comp
       (measurable_const.prodMk measurable_id))).ennreal_ofReal
-  have hpow : R ^ r = (2 * a * n * epsSq r n) ^ ((k + 1 : ℝ) / 2) := by
-    dsimp only [R]
-    rw [Real.sqrt_eq_rpow, ← Real.rpow_mul_natCast (by positivity)]
-    dsimp [r, x]
-    push_cast
-    ring_nf
-  have hproj (θ : Fin n → ℝ) (hθ : θ ∈ Eshell k n L fl fu a θs) :
+  have hθsq {θ : Fin n → ℝ} (hθ : θ ∈ Y) : l2sq (θ - θs) ≤ 2 * x := by
+    simpa only [x, mul_assoc] using hθ.2.2
+  have hproj {θ : Fin n → ℝ} (hθ : θ ∈ Y) :
       dot (θ - θs) (PJ r n J ζ) ≤ fl / 8 * x := by
-    have hθ' : l2sq (θ - θs) ≤ 2 * x := by
-      simpa only [x, mul_assoc] using hθ.2.2
+    refine ((le_abs_self _).trans (abs_dot_le _ _)).trans ?_
     have hPJ' : l2sq (PJ r n J ζ) ≤ fl ^ 2 / 128 * x := by
       simpa only [x, mul_assoc] using hPJ
-    have hp : l2norm (θ - θs) * l2norm (PJ r n J ζ) ≤ fl / 8 * x := by
-      rw [← sq_le_sq₀ (by unfold l2norm; positivity) (by positivity)]
-      unfold l2norm
-      rw [mul_pow, Real.sq_sqrt (l2sq_nonneg _), Real.sq_sqrt (l2sq_nonneg _)]
-      exact (mul_le_mul hθ' hPJ' (l2sq_nonneg _) (by positivity)).trans_eq (by ring)
-    exact (le_abs_self _).trans ((abs_dot_le _ _).trans hp)
-  have hU (θ : Fin n → ℝ) (hθ : θ ∈ Eshell k n L fl fu a θs) : θ ∈ U := by
-    obtain ⟨⟨c, u⟩, rfl⟩ := (coordMap_bijective r n (by dsimp [r]; omega) hn).1.2 θ
+    rw [← sq_le_sq₀ (by unfold l2norm; positivity) (by positivity)]
+    simp only [l2norm, mul_pow, Real.sq_sqrt (l2sq_nonneg _)]
+    exact (mul_le_mul (hθsq hθ) hPJ' (l2sq_nonneg _) (by positivity)).trans_eq (by ring)
+  have hU {θ : Fin n → ℝ} (hθ : θ ∈ Y) : θ ∈ U := by
+    obtain ⟨⟨c, u⟩, rfl⟩ := (coordMap_bijective r n hr hn).1.2 θ
     change l2norm (NT r n (coordMap r n (c,u) - θs)) ≤ R
-    rw [← sub_cbar_eq r n (by dsimp [r]; omega) hn]
+    rw [← sub_cbar_eq r n hr hn]
     apply Real.sqrt_le_sqrt
-    have h := pythagoras r n (by dsimp [r]; omega) hn θs c u
-    have hθ' : l2sq (coordMap r n (c,u) - θs) ≤ 2 * x := by
-      simpa only [x, mul_assoc] using hθ.2.2
-    linarith [l2sq_nonneg (Pperp r n (Smul r n (u - ustar r n θs)))]
-  have he (θ : Fin n → ℝ) (hθ : θ ∈ Eshell k n L fl fu a θs) :
+    exact (le_add_of_nonneg_right (l2sq_nonneg _)).trans
+      ((pythagoras r n hr hn θs c u).symm.le.trans (hθsq hθ))
+  have he {θ : Fin n → ℝ} (hθ : θ ∈ Y) :
       2 * dot (θ - θs) ζ ≤ B + dot (fun j => 2 * t j) (diffOp r n θ) := by
-    rw [shell_score_decomp r n J (by dsimp [r]; omega) hn, diffOp_sub]
+    rw [shell_score_decomp r n J hr hn, diffOp_sub]
     have hdot : 2 * dot t (diffOp r n θ - diffOp r n θs) =
         dot (fun j => 2 * t j) (diffOp r n θ) - 2 * dot t (ustar r n θs) := by
       simp [dot, ustar, mul_sub, Finset.sum_sub_distrib, Finset.mul_sum, mul_assoc]
-    dsimp [B]
+    dsimp only [B, x] at hproj ⊢
     change 2 * (dot (θ - θs) (PJ r n J ζ) + dot t _) ≤ _
-    rw [mul_add, hdot]
-    linarith [hproj θ hθ]
-  let Y := Eshell k n L fl fu a θs
+    linarith only [hproj hθ, hdot]
   calc
     _ = ∫⁻ θ, Y.indicator (fun θ => ENNReal.ofReal (Real.exp (2 * dot (θ - θs) ζ))) θ
         ∂(nu r n lam) := (lintegral_indicator (measurableSet_shell ..) _).symm
@@ -237,16 +209,15 @@ private theorem shell_score_integral {k n J : ℕ} {L fl fu a lam : ℝ} (hn : k
         ∂(nu r n lam) := by
       refine lintegral_mono fun θ => ?_
       by_cases hθ : θ ∈ Y
-      · change Y.indicator _ θ ≤ ENNReal.ofReal (Real.exp B) * U.indicator _ θ
-        rw [Set.indicator_of_mem hθ, Set.indicator_of_mem (hU θ hθ)]
+      · rw [Set.indicator_of_mem hθ, Set.indicator_of_mem (hU hθ)]
         dsimp [H]
         rw [← ENNReal.ofReal_mul (Real.exp_nonneg _), ← Real.exp_add]
-        exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr (he θ hθ))
+        exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr (he hθ))
       · exact (Set.indicator_of_notMem hθ _).trans_le zero_le
     _ = ENNReal.ofReal (Real.exp B) *
         (Vr r * (ENNReal.ofReal (R ^ r) * ∫⁻ u, H u ∂(Qlam (n-r) lam))) := by
       rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-      rw [vol_formula r n (by dsimp [r]; omega) hn lam hlam θs H hH
+      rw [vol_formula r n hr hn lam hlam θs H hH
         (fun _ => R) measurable_const (fun _ => Real.sqrt_nonneg _)]
       rw [lintegral_const_mul _ hH]
     _ ≤ ENNReal.ofReal (Real.exp B) *
@@ -254,10 +225,11 @@ private theorem shell_score_integral {k n J : ℕ} {L fl fu a lam : ℝ} (hn : k
       gcongr
       exact Qlam_score_bound hlam t ht
     _ = _ := by
-      have hB : B = fl / 4 * a * n * epsSq r n - 2 * dot t (ustar r n θs) := by
-        dsimp [B, x]
-        ring
-      rw [hpow, hB, Real.exp_add, ENNReal.ofReal_mul (Real.exp_nonneg _)]
+      have hpow : R ^ r = (2 * a * n * epsSq r n) ^ ((k + 1 : ℝ) / 2) := by
+        simpa only [R, r, x, Nat.cast_add, Nat.cast_one, mul_assoc]
+          using sqrt_pow_nat (show 0 ≤ 2 * x by positivity) r
+      dsimp only [B]
+      rw [hpow, Real.exp_add, ENNReal.ofReal_mul (Real.exp_nonneg _)]
       ac_rfl
 
 private theorem shell_score_sizes {k n J : ℕ} {c fl M Vb d lam : ℝ}
@@ -280,6 +252,7 @@ private theorem shell_score_sizes {k n J : ℕ} {c fl M Vb d lam : ℝ}
     |dot t (ustar r n θs)| ≤ x := by
   intro r p D K x t hd hsmall hshift
   let h := BQTF.hJ (n - r) J
+  let C := cF r ^ 2 * (h : ℝ) ^ p
   have hp : p = 2 * k + 1 := by dsimp [p, r]; omega
   have hn' : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
   have hx' : 1 ≤ x := by
@@ -300,13 +273,12 @@ private theorem shell_score_sizes {k n J : ℕ} {c fl M Vb d lam : ℝ}
     apply ((hJ_le r n J hn hJ hJm).2.1).trans
     apply div_le_div_of_nonneg_left (by positivity) (by positivity)
     simpa only [D, x, mul_assoc] using hJlow
-  have hpow : cF r ^ 2 * (h : ℝ) ^ p ≤ K * (n : ℝ) ^ p / x ^ p := by
+  have hpow : C ≤ K * (n : ℝ) ^ p / x ^ p := by
     calc
       _ ≤ cF r ^ 2 * (2 * n / (D * x)) ^ p :=
         mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hProj _) (sq_nonneg _)
       _ = _ := by
-        dsimp [K]
-        rw [div_pow, mul_pow (2 : ℝ), mul_pow D]
+        simp only [K, div_pow, mul_pow]
         field_simp
   have hellSq : ell c k n ^ 2 = c ^ 2 * (n : ℝ) ^ p := by
     dsimp [ell, lamSeq]
@@ -314,27 +286,25 @@ private theorem shell_score_sizes {k n J : ℕ} {c fl M Vb d lam : ℝ}
     congr 2
     push_cast
     ring
-  have hscaled : cF r ^ 2 * (h : ℝ) ^ p / lam ^ 2 ≤ (K / c ^ 2) / x ^ p := by
+  have hscaled : C / lam ^ 2 ≤ (K / c ^ 2) / x ^ p := by
     calc
-      _ ≤ (K * (n : ℝ) ^ p / x ^ p) / lam ^ 2 :=
-        div_le_div_of_nonneg_right hpow (by positivity)
       _ ≤ (K * (n : ℝ) ^ p / x ^ p) / ell c k n ^ 2 :=
-        div_le_div_of_nonneg_left (by positivity) (pow_pos hell _) (pow_le_pow_left₀ hell.le hlam_ge _)
+        div_le_div₀ (by positivity) hpow (pow_pos hell _) (pow_le_pow_left₀ hell.le hlam_ge _)
       _ = _ := by rw [hellSq]; field_simp
   let H := cF r * (h : ℝ) ^ ((r : ℝ) - 1 / 2) * Real.sqrt (Real.log (2 * n))
-  have hsquare : H ^ 2 = cF r ^ 2 * (h : ℝ) ^ p * Real.log (2 * n) := by
+  have hsquare : H ^ 2 = C * Real.log (2 * n) := by
     have he : ((h : ℝ) ^ ((r : ℝ) - 1 / 2)) ^ 2 = (h : ℝ) ^ p := by
       rw [← Real.rpow_mul_natCast (by positivity), hp, ← Real.rpow_natCast]
       push_cast
       congr 1
       simp only [r, Nat.cast_add, Nat.cast_one]
       ring
-    dsimp [H]
+    dsimp only [H, C]
     rw [mul_pow, mul_pow, he, Real.sq_sqrt hlogs]
-  have hSupSq (j : Fin (n - r)) : (t j) ^ 2 ≤ cF r ^ 2 * (h : ℝ) ^ p * Real.log (2 * n) := by
+  have hSupSq (j : Fin (n - r)) : (t j) ^ 2 ≤ C * Real.log (2 * n) := by
     rw [← hsquare, ← sq_abs (t j)]
     exact pow_le_pow_left₀ (abs_nonneg _) (hy.2.1 j) 2
-  have hl2 : l2sq t ≤ cF r ^ 2 * (h : ℝ) ^ p * (n : ℝ) :=
+  have hl2 : l2sq t ≤ C * (n : ℝ) :=
     (hy.2.2.trans_eq (mul_right_comm _ _ _)).trans (mul_le_mul_of_nonneg_left
       (by exact_mod_cast Nat.sub_le _ _) (by positivity))
   have hpFine : Cfine r fl / (c ^ 2 * M ^ p) = 4 * (K / c ^ 2) := by
@@ -350,22 +320,20 @@ private theorem shell_score_sizes {k n J : ℕ} {c fl M Vb d lam : ℝ}
       _ = _ := by rw [hratPow]; dsimp [K]; ring
   refine ⟨?_, ?_, ?_⟩
   · intro j
-    have hxx : x ≤ x ^ p := le_self_pow₀ hx' (by omega)
+    have hlog' : Real.log (2 * n) ≤ d * x ^ p :=
+      hlog.trans (mul_le_mul_of_nonneg_left (le_self_pow₀ hx' (by omega)) hd)
     calc
       _ = 4 * ((t j) ^ 2 / lam ^ 2) := by ring
-      _ ≤ 4 * ((cF r ^ 2 * (h : ℝ) ^ p / lam ^ 2) * Real.log (2 * n)) := by
+      _ ≤ 4 * (C / lam ^ 2 * Real.log (2 * n)) := by
         rw [← mul_div_right_comm]
         gcongr
         exact hSupSq j
-      _ ≤ 4 * ((K / c ^ 2 / x ^ p) * (d * x)) := by
-        gcongr
-      _ ≤ 4 * ((K / c ^ 2 / x ^ p) * (d * x ^ p)) := by
-        gcongr
+      _ ≤ 4 * (K / c ^ 2 / x ^ p * (d * x ^ p)) := by gcongr
       _ = 4 * (K / c ^ 2) * d := by
         field_simp
       _ ≤ _ := hsmall
   · calc
-      _ ≤ 8 * ((cF r ^ 2 * (h : ℝ) ^ p / lam ^ 2) * (n : ℝ)) := by
+      _ ≤ 8 * (C / lam ^ 2 * (n : ℝ)) := by
         rw [← mul_div_right_comm, mul_div_assoc]
         gcongr
       _ ≤ 8 * ((K / c ^ 2 / x ^ p) * (n : ℝ)) := by gcongr
@@ -385,7 +353,7 @@ private theorem shell_score_sizes {k n J : ℕ} {c fl M Vb d lam : ℝ}
     rw [← sq_le_sq₀ (abs_nonneg _) hx.le]
     calc
       _ ≤ (H * (Vb / (n : ℝ) ^ k)) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hdot _
-      _ = (cF r ^ 2 * (h : ℝ) ^ p) * (Real.log (2 * n) * (Vb / (n : ℝ) ^ k) ^ 2) := by
+      _ = C * (Real.log (2 * n) * (Vb / (n : ℝ) ^ k) ^ 2) := by
         rw [mul_pow, hsquare]
         ring
       _ ≤ (K * (n : ℝ) ^ p / x ^ p) * (Real.log (2 * n) * (Vb / (n : ℝ) ^ k) ^ 2) :=
@@ -419,7 +387,7 @@ private theorem shell_average {k n J : ℕ} {L fl fu Vb a τ lam B : ℝ}
   let ν := nu r n lam
   let PZ := P.restrict Z
   let νE := ν.restrict E
-  let D := -(fl / 2 * a * (n : ℝ) * epsSq r n)
+  let D := -(fl / 2 * (a * (n : ℝ) * epsSq r n))
   let W := Vr r * ENNReal.ofReal ((2 * a * n * epsSq r n) ^ ((k + 1 : ℝ) / 2))
   let S (p : (Fin n → ℝ) × (Fin n → ℝ)) := dot (p.2 - θs) (score τ (p.1 - θs))
   let R (p : (Fin n → ℝ) × (Fin n → ℝ)) := ∑ i, remK (p.2 i - θs i) (p.1 i - θs i)
@@ -463,15 +431,13 @@ private theorem shell_average {k n J : ℕ} {L fl fu Vb a τ lam B : ℝ}
     let x := 2 * a * (n : ℝ) * epsSq r n
     have hx : 0 ≤ x := by dsimp [x, epsSq]; positivity
     calc
-      _ ≤ ν {θ | l2norm (θ - θs) ≤ Real.sqrt x} := by
-        apply measure_mono
-        intro θ hθ
-        exact Real.sqrt_le_sqrt hθ.2.2
+      _ ≤ ν {θ | l2norm (θ - θs) ≤ Real.sqrt x} :=
+        measure_mono fun _ hθ => Real.sqrt_le_sqrt hθ.2.2
       _ ≤ Vr r * ENNReal.ofReal ((Real.sqrt x) ^ (k + 1)) :=
         nu_ball_le r n (by dsimp [r]; omega) hn lam hlam θs _ (Real.sqrt_nonneg _)
       _ = W := by
-        rw [Real.sqrt_eq_rpow, ← Real.rpow_mul_natCast hx,
-          show (1 / 2 : ℝ) * (k + 1 : ℕ) = (k + 1 : ℝ) / 2 by push_cast; ring]
+        simpa only [W, x, Nat.cast_add, Nat.cast_one]
+          using congrArg (fun z => Vr r * ENNReal.ofReal z) (sqrt_pow_nat hx (k + 1))
   have hsecond : (∫⁻ p, g p ^ (2 : ℝ) ∂PZ.prod νE) ≤ W * ENNReal.ofReal (Real.exp D) := by
     rw [lintegral_prod_symm _ (hg.pow_const _).aemeasurable]
     simp only [g, hsq, mul_neg, ← neg_mul]
@@ -483,10 +449,8 @@ private theorem shell_average {k n J : ℕ} {L fl fu Vb a τ lam B : ℝ}
           (hθ.1 i).trans (min_le_right _ _)
         apply (setLIntegral_le_lintegral Z _).trans
         apply (lintegral_exp_remK_le hdata hτ hL hfl hδ).trans
-        apply ENNReal.ofReal_le_ofReal
-        apply Real.exp_le_exp.mpr
-        exact neg_le_neg (by
-          linarith only [mul_le_mul_of_nonneg_left hθ.2.1.le (show 0 ≤ fl / 2 by positivity)])
+        exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr
+          (neg_le_neg (mul_le_mul_of_nonneg_left hθ.2.1.le (by positivity))))
       _ ≤ _ := by
         rw [lintegral_const, Measure.restrict_apply_univ, mul_comm]
         exact mul_le_mul_left hmass _
@@ -555,10 +519,8 @@ theorem shell_interface : ShellInterface := by
     hJlow hlog hlam_ge hd.le hd₁ hd₂
   have hPJ : l2sq (PJ r n J ζ) ≤ fl ^ 2 / 128 * a * n * epsSq r n :=
     hy.1.trans ((Nat.cast_add J r).symm.le.trans (hJhigh.trans (by gcongr)))
-  apply (shell_score_integral hn' hlam (hM.trans_le ha) θs ζ hPJ hfl ht).trans
-  apply mul_le_mul_right
-  apply ENNReal.ofReal_le_ofReal
-  apply Real.exp_le_exp.mpr
+  refine (shell_score_integral hn' hlam (hM.trans_le ha) θs ζ hPJ hfl ht).trans ?_
+  refine mul_le_mul_right (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr ?_)) _
   have hdot : -(dot t (ustar r n θs)) ≤ x := (neg_le_abs _).trans hshift
   dsimp [B]
   linarith only [hdot, hl2]

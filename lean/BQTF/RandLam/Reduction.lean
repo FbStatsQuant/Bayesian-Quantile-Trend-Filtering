@@ -113,15 +113,15 @@ theorem randPosterior_map_inv_smul (τ : ℝ) {σ : ℝ} (hσ : 0 < σ) (G : Mea
     (randPosterior τ σ G k n y).map (σ⁻¹ • ·) =
       randPosterior τ 1 (G.map (σ * ·)) k n (σ⁻¹ • y) := by
   let e : (Fin n → ℝ) ≃ᵐ (Fin n → ℝ) :=
-    (Homeomorph.smul (isUnit_iff_ne_zero.mpr (inv_ne_zero hσ.ne')).unit).toMeasurableEquiv
+    MeasurableEquiv.smul₀ σ⁻¹ (inv_ne_zero hσ.ne')
   let v : Measure (Fin n → ℝ) := volume
   let J : ℝ≥0∞ := ENNReal.ofReal |((σ⁻¹) ^ Module.finrank ℝ (Fin n → ℝ))⁻¹|
   let c : ℝ≥0∞ := ENNReal.ofReal (σ⁻¹ ^ (n - (k + 1)))
   let w := mixWeight τ 1 (G.map (σ * ·)) k n (σ⁻¹ • y)
   have hv : v.map e = J • v := Measure.map_addHaar_smul v (inv_ne_zero hσ.ne')
   have hJ₀ : J ≠ 0 := by
-    apply (ENNReal.ofReal_pos.mpr _).ne'
-    exact abs_pos.mpr (inv_ne_zero (pow_ne_zero _ (inv_ne_zero hσ.ne')))
+    dsimp [J]
+    positivity
   have hJtop : J ≠ ∞ := ENNReal.ofReal_ne_top
   have hc₀ : c ≠ 0 := (ENNReal.ofReal_pos.mpr (pow_pos (inv_pos.mpr hσ) _)).ne'
   have hctop : c ≠ ∞ := ENNReal.ofReal_ne_top
@@ -149,34 +149,19 @@ theorem randPosterior_map_inv_smul (τ : ℝ) {σ : ℝ} (hσ : 0 < σ) (G : Mea
 
 lemma preimage_mul_Icc {σ : ℝ} (hσ : 0 < σ) (a b : ℝ) :
     (σ * ·) ⁻¹' Set.Icc (σ * a) (σ * b) = Set.Icc a b := by
-  ext x
-  simp only [Set.mem_preimage, Set.mem_Icc]
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨le_of_mul_le_mul_left h1 hσ, le_of_mul_le_mul_left h2 hσ⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨mul_le_mul_of_nonneg_left h1 hσ.le, mul_le_mul_of_nonneg_left h2 hσ.le⟩
+  exact (OrderIso.mulLeft₀ σ hσ).toOrderEmbedding.preimage_Icc a b
 
 lemma preimage_mul_Ioo {σ : ℝ} (hσ : 0 < σ) (b : ℝ) :
     (σ * ·) ⁻¹' Set.Ioo 0 (σ * b) = Set.Ioo 0 b := by
-  ext x
-  simp only [Set.mem_preimage, Set.mem_Ioo]
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨pos_of_mul_pos_right h1 hσ.le, lt_of_mul_lt_mul_left h2 hσ.le⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨mul_pos hσ h1, mul_lt_mul_of_pos_left h2 hσ⟩
+  have h := (OrderIso.mulLeft₀ σ hσ).toOrderEmbedding.preimage_Ioo 0 b
+  change (σ * ·) ⁻¹' Set.Ioo (σ * 0) (σ * b) = _ at h
+  simpa only [mul_zero] using h
 
 lemma preimage_mul_Iic {σ : ℝ} (hσ : 0 < σ) :
     (σ * ·) ⁻¹' Set.Iic (0 : ℝ) = Set.Iic 0 := by
-  ext x
-  simp only [Set.mem_preimage, Set.mem_Iic]
-  constructor
-  · intro h
-    by_contra hx
-    exact absurd h (not_le.mpr (mul_pos hσ (lt_of_not_ge hx)))
-  · intro h
-    exact mul_nonpos_of_nonneg_of_nonpos hσ.le h
+  have h := (OrderIso.mulLeft₀ σ hσ).toOrderEmbedding.preimage_Iic 0
+  change (σ * ·) ⁻¹' Set.Iic (σ * 0) = _ at h
+  simpa only [mul_zero] using h
 
 lemma lamSeq_mul (σ c : ℝ) (k n : ℕ) : lamSeq (σ * c) k n = σ * lamSeq c k n := by
   simp only [lamSeq, mul_assoc]
@@ -191,13 +176,9 @@ theorem PriorConditions.scale {k : ℕ} {G : ℕ → Measure ℝ} {κ κ' B₁ :
     exact (Measure.isProbabilityMeasure_map_iff hm.aemeasurable).mpr inferInstance
   · rw [Measure.map_apply hm measurableSet_Iic, preimage_mul_Iic hσ]
     exact h.pos n hn
-  · rw [Measure.map_apply hm measurableSet_Icc]
-    simp only [ell] at *
-    rw [lamSeq_mul, lamSeq_mul, preimage_mul_Icc hσ]
+  · rw [Measure.map_apply hm measurableSet_Icc, ell, lamSeq_mul, lamSeq_mul, preimage_mul_Icc hσ]
     exact h.window n hn₁ hn
-  · rw [Measure.map_apply hm measurableSet_Ioo]
-    simp only [ell] at *
-    rw [lamSeq_mul, preimage_mul_Ioo hσ]
+  · rw [Measure.map_apply hm measurableSet_Ioo, ell, lamSeq_mul, preimage_mul_Ioo hσ]
     exact h.support n hn
 
 /-! ## Reduction -/
@@ -228,10 +209,8 @@ theorem rand_main_of_unit : RandMainUnitStatement → RandMainStatement := by
     apply (mul_lt_mul_iff_right₀ ha).mp
     rw [← mul_assoc]
     refine hθ.trans_le ?_
-    have hback : σ • (σ⁻¹ • θ - θs') = θ - θs := by
-      dsimp [θs']
-      rw [← smul_sub, smul_inv_smul₀ hσ.ne']
-    simpa only [hback] using rl_lossΔ_smul_le hσ (σ⁻¹ • θ - θs')
+    simpa only [θs', ← smul_sub, smul_inv_smul₀ hσ.ne'] using
+      rl_lossΔ_smul_le hσ (σ⁻¹ • θ - θs')
   have hf : Measurable (σ⁻¹ • · : (Fin n → ℝ) → (Fin n → ℝ)) :=
     measurable_const_smul _
   refine ⟨measurable_randPosterior τ σ (G n) k n (rl_measurableSet_farSet _ _ _), ?_⟩

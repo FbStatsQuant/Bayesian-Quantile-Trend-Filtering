@@ -24,13 +24,10 @@ theorem priorConditions_dirac (k n₁ : ℕ) {κ κ' B₁ : ℝ}
   · intro n hn
     simp [Measure.dirac_apply' _ measurableSet_Iic, (hell n hn).not_ge]
   · intro n _ _
-    have hmem : ell κ k n ∈ Icc (ell κ k n) (lamSeq κ' k n) := by
-      refine ⟨le_rfl, ?_⟩
-      unfold ell lamSeq
-      exact mul_le_mul_of_nonneg_right hκ' (by positivity)
+    have hmem : ell κ k n ∈ Icc (ell κ k n) (lamSeq κ' k n) :=
+      ⟨le_rfl, mul_le_mul_of_nonneg_right hκ' (by positivity)⟩
     rw [Measure.dirac_apply_of_mem hmem, ← ENNReal.ofReal_one]
-    exact ENNReal.ofReal_le_ofReal
-      (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (by positivity)))
+    exact ENNReal.ofReal_le_ofReal (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (by positivity)))
   · intro n _
     simp [Measure.dirac_apply' _ measurableSet_Ioo]
 
@@ -74,9 +71,8 @@ example (hmain : RandMainStatement) :
   obtain ⟨M, C, hM, hC, hthreshold⟩ :=
     rand_main_gamma_of hmain trunc_gamma 1 le_rfl 1 1 2 (1 / 4) 1 1 0
       one_pos one_pos (by norm_num) (by norm_num) one_pos
-  refine ⟨M, C, hM, hC, fun a b ha hb => ?_⟩
-  obtain ⟨n₀, h⟩ := hthreshold a b ha hb
-  exact ⟨n₀, fun n hn => h n hn (1 / 2) (by norm_num) (by norm_num) _ _
-    (dataHyp_unif 1 n (by norm_num) (by norm_num) (by norm_num) (by norm_num))⟩
+  refine ⟨M, C, hM, hC, fun a b ha hb => (hthreshold a b ha hb).imp fun n₀ h n hn => ?_⟩
+  exact h n hn (1 / 2) (by norm_num) (by norm_num) _ _
+    (dataHyp_unif 1 n (by norm_num) (by norm_num) (by norm_num) (by norm_num))
 
 end BQTF.RandLam
