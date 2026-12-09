@@ -1,6 +1,6 @@
 # W21 / T1 Lean Worker Report — `neonA`
 
-Build folder: `C:\Users\felip\lean-build\w21\T1\neonA\lean` (edited only inside this folder; repository `lean/` untouched, nothing committed).
+Build folder: `~/lean-build/w21\T1\neonA\lean` (edited only inside this folder; repository `lean/` untouched, nothing committed).
 
 **Same assumptions, same proof confirmation:** No hypothesis or type of any frozen/public declaration (`denominator_interface : DenominatorInterface`) changed, and both files keep the exact same mathematical proof and chain of steps; `prior_mass_window` (used only by `Denominator.lean`) changed only in algebraic grouping `Cpr * n * epsSq` → `Cpr * (n * epsSq)` (same assumptions and identical mathematical statement).
 

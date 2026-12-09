@@ -42,7 +42,7 @@ Make the Lean proof of Theorem 1 **shorter without changing what it proves**. Ea
 
 ## Build folder
 
-- Yours is `~/lean-build/w21/T1/<your name>/lean` (the home folder is `C:\Users\felip`). It is a copy of the repository's `lean/` with its own `.lake/build`, already built. Its `.lake/packages` is a junction to the shared Mathlib; never run `lake update`, `lake clean`, `lake exe cache …`, or anything else that writes to `.lake/packages`.
+- Yours is `~/lean-build/w21/T1/<your name>/lean`. It is a copy of the repository's `lean/` with its own `.lake/build`, already built. Its `.lake/packages` is a junction to the shared Mathlib; never run `lake update`, `lake clean`, `lake exe cache …`, or anything else that writes to `.lake/packages`.
 - Edit the files **in the build folder only**. Do not edit `lean/` in the repository, do not commit, do not push. The lead integrates and commits.
 - In Git Bash: `export PATH="$HOME/.elan/bin:$PATH"`, then `cd ~/lean-build/w21/T1/<your name>/lean`.
 - Check one file: `lake env lean BQTF/RandLam/<File>.lean` (about 40 s of imports plus the file). No output means it compiled; warnings are printed. Record the baseline time of each of your files before you change it (`time lake env lean …`).
@@ -81,7 +81,7 @@ Free RAM on the PC is limited, and a crash stops every thread of every project.
 
 - A **heavy job** is any `lake build`, and `lake env lean` on `Main.lean`, `Shells.lean`, `Localization.lean` or `Denominator.lean` (of `RandLam/` or of `RandLamJoint/`).
 - T1 may run **one heavy job at a time**, and only when the PC has at least 6 GB of free RAM. Run every heavy job through the lock script, from your build folder:
-  `bash /c/Users/felip/Bayesian-Quantile-Trend-Filtering/writing/W21_Proof_Shortening/T1/tools/heavy.sh lake env lean BQTF/RandLam/Shells.lean`
+  `bash writing/W21_Proof_Shortening/T1/tools/heavy.sh lake env lean BQTF/RandLam/Shells.lean`
   The script waits for the T1 lock and for the RAM, runs the command, and frees the lock. Never start a heavy job without it, and never remove the lock folder by hand.
 - Other single-file checks (`Basic`, `Mixture`, `Reduction`, `NonVacuity`, `GammaPrior`, `PriorWindow`, `Interfaces`, scratch files) are not heavy. Still run only one Lean process of your own at a time.
 - HQ's watchdog kills Lean and lake processes when free RAM drops below 4 GB, and logs each kill in `~/lean-build/w21/ram_watchdog.log`. If a check dies for no clear reason, read that log and run the check again through `heavy.sh`.

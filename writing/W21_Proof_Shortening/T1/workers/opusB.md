@@ -89,4 +89,4 @@ $ grep -nE "sorry|admit|axiom|native_decide|set_option|unsafe|implemented_by" BQ
 
 The build printed only pre-existing linter warnings in other files (`BQTF/Shift/PrekopaLaplace.lean`). `Shells.lean` itself compiles with no warnings.
 
-The full diff against the original is at `C:\Users\felip\AppData\Local\Temp\claude\a44cf644702ece85\52ff5d86-0394-4875-9361-c5264bbe3cf0\scratchpad\shells.diff`. The final file is `~/lean-build/w21/T1/opusB/lean/BQTF/RandLam/Shells.lean`.
+The full diff against the original is at `<temp-diff-path>`. The final file is `~/lean-build/w21/T1/opusB/lean/BQTF/RandLam/Shells.lean`.

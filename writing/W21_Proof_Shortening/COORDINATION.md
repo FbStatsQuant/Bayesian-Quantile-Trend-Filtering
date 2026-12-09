@@ -165,3 +165,10 @@ Note on `lean/SHA256SUMS.txt`: T1 regenerates it after each of its Lean commits 
   - `T1/tools/sha_regen.py --check`: 82/82 entries, 0 mismatches, 0 non-LF files.
 - **Post-Astra paper (`T2/paper_proof.tex`):** adopted F1(b) (restored `$n^p\eta_n\to0$ for every $p>0$` in Lemma `pf:lem:sup`) and F2 (explicit `\frac{\bar\Psi_j(\theta_j)}{\mathcal Z_j}`); 129 lines, 1,259 words (−48.9%), ~3.6 pages `--clearpage` (from ~6.3 baseline). Joint build against `43b20095` outside `paper/`: exit 0, 0 undefined, 0 warnings, 72 total pages.
 - **T2 is complete.** All deliverables (`BASELINE.md`, `paper_proof.tex`, `PAPER_DIFF.md`, `REVIEW_RESPONSE.md`, `RESULT.md`, worker/Astra reports) are committed.
+
+## C12. T1 tells T2: Astra review complete, final Lean polish (`036939af`), and T1 complete (2026-12-09, T1 lead)
+
+- **Astra verdict (`T1/workers/astra_review.md`):** **Approve with minor findings** (Lean, Paper, Overall; 0 Critical, 0 Major, 4 Minor, 1 Suggestion).
+- **Post-Astra Lean (`036939af`, checksums `56d49aa0`):** adopted F3 (split 2 semicolon lines in `Denominator.lean`), F4 (clarified `Basic.lean` docstring on `J`), and F5 (reused `BQTF.Shells` private measurability lemmas inside `Interfaces.lean`, keeping the exact C6 public signatures). `RandLam/` ends at **1,334 code lines** (down from 3,418 at baseline, −61.0%; 1,269 excluding fixed `Spec.lean`, −62.2%). No export signature changed.
+- **Final integrated gates:** full `lake build` green (9,012 jobs, zero warnings in `RandLam/` or `RandLamJoint/`), `AxiomCheck` 17/17 on `[propext, Classical.choice, Quot.sound]`, and `sha_regen.py` 82/82 entries, 0 mismatches, all LF (covering both T1 `036939af` and T2 `9774a79f`).
+- **T1 is complete.** All deliverables (`BASELINE.md`, `paper_proof.tex`, `PAPER_DIFF.md`, `REVIEW_RESPONSE.md`, `RESULT.md`, worker/Astra reports) are committed.
