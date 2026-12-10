@@ -1,0 +1,121 @@
+# E37 (Felipe 12-10 via HQ): VS and S interior quantiles, one data seed, n = 500 and 1000; one fit of ONE method per call. Not production.
+# Usage:  Rscript --vanilla e37_run.R CODE MANIFEST OUT INDEX
+#   MANIFEST: task,method,baseline,noise,n,tau,seed,kappa   method "H" | "ONZ_HS" | "ADMM"
+# DATA (paired across methods): the cycle's own generator simulate_extreme(seed, n, baseline, noise, cfg$taus) (E31 common_cycle.R, the paper's
+#   simulate_data formulas); y is the same for every tau and method; truth = the tau column. y_sha is recorded for the pairing check.
+# H: the frozen harness sampler H via E33 air_run.R's library (air_load_H / air_fit / air_summarise, sourced, not copied), prior P2 with the
+#   per-task floor constant kappa (global KAPPA set right after loading H, as E35b; asserted ell_n = kappa n^2.5), 30k/10k, 1 chain (chain 0),
+#   sigma learned IG(0.1, 0.1), line_c 1.1. Chain seed: harness_run.R's formula (40001 + 1000 seed + 7 cellcode + 100000 chain).
+# ONZ_HS: the cycle's production horseshoe engine, BQTF.MCMC.HS.multi.banded (E31 BQTF-function_banded.R, cfg = config_cycle.R production:
+#   8000/2000, IG(1,1), aux_shape 0.5, X = 1..n), seed = seed + cfg$sampler_seed_offset; load_sampler and fit_onizuka are copied verbatim
+#   from E31 worker_onizuka_cycle.R (that file runs a task on load, so it cannot be sourced).
+# ADMM: the cycle's production engine qtf_ebic_path (PIQP, eBIC, k = 2, admm_effective_params(cfg, n)); as E35.
+options(warn = 1)
+args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) == 4L)
+code <- normalizePath(args[1], mustWork = TRUE); man <- read.csv(args[2], stringsAsFactors = FALSE); out <- args[3]; idx <- as.integer(args[4])
+stopifnot(idx >= 1L, idx <= nrow(man), !anyDuplicated(man$task)); task <- as.list(man[idx, ]); dir.create(out, showWarnings = FALSE, recursive = TRUE)
+f_out <- file.path(out, paste0(task$task, ".rds")); if (file.exists(f_out)) quit(status = 0L)
+stopifnot(task$method %in% c("H", "ONZ_HS", "ADMM"), task$baseline %in% c("VS", "S"), task$noise %in% c("Normal", "Mixed", "Beta"),
+          task$n %in% c(500L, 1000L), !nzchar(Sys.getenv("E31_CFG_OVERLAY")))
+t_start <- proc.time()[["elapsed"]]
+code_root <- file.path(code, "engineering")                                   # E31 layout: code_root/E31_Engines/...
+e31 <- file.path(code_root, "E31_Engines")
+source(file.path(e31, "config_cycle.R")); source(file.path(e31, "common_cycle.R")); validate_config(cfg, production = TRUE)
+seed <- as.integer(task$seed); NN <- as.integer(task$n); tau <- as.numeric(task$tau)
+stopifnot(any(abs(cfg$taus - tau) < 1e-12))
+dat <- simulate_extreme(seed, NN, task$baseline, task$noise, cfg$taus)
+y <- dat$y; truth <- unname(dat$truth[, tau_label(tau)]); stopifnot(length(y) == NN, length(truth) == NN)
+sha <- function(v) { f <- tempfile(); on.exit(unlink(f)); con <- file(f, "wb"); writeBin(as.numeric(v), con); close(con); unname(tools::md5sum(f)) }
+res <- list(task = task, method = task$method, n = NN, y_md5 = sha(y), truth_md5 = sha(truth), host = Sys.info()[["nodename"]],
+            R = R.version.string)
+metr <- function(est, lo = NULL, hi = NULL) c(MSE = mean((est - truth)^2), MAD = mean(abs(est - truth)),
+  coverage = if (!is.null(lo)) mean(truth >= lo & truth <= hi) else NA_real_, MCIW = if (!is.null(lo)) mean(hi - lo) else NA_real_)
+
+if (task$method == "H") {
+  ar <- file.path(code, "engineering", "E33_Air_Sampler", "air_run.R"); lines <- readLines(ar); main_at <- grep("^# ---- Main", lines)
+  stopifnot(length(main_at) == 1L); eval(parse(text = lines[seq_len(main_at - 1L)]), envir = globalenv())
+  md5 <- air_load_H(code); instrument_H(); t_load <- proc.time()[["elapsed"]] - t_start
+  kap <- as.numeric(task$kappa); stopifnot(length(kap) == 1L, is.finite(kap), kap > 0)
+  assign("KAPPA", kap, envir = globalenv()); n <- NN                          # loading H resets the global n
+  stopifnot(isTRUE(all.equal(ell_n(NN, 2L), kap * NN^2.5)), isTRUE(all.equal(air_prior_args("P2", NN, 2L)$floor_kappa, kap)))
+  cellcode <- match(task$baseline, c("VS", "S")) * 100L + match(NN, c(500L, 1000L, 2000L, 4000L)) * 10L + match(round(tau, 2), c(.05, .25, .5, .75, .95, .1, .9))
+  chain_seed <- 40001L + 1000L * seed + 7L * cellcode + 100000L * 0L          # harness_run.R:79, chain 0
+  run <- air_fit(y, tau, "P2", 0L, 30000L, 10000L, chain_seed, 1.1)
+  res <- c(res, list(kappa = kap, chain_seed = chain_seed, ell = run$ell, lambda_start = run$lambda_start, prior_args = run$prior_args,
+                     md5 = md5, load_seconds = t_load, timing = run$timing, fit_seconds = run$timing$call_seconds))
+  if (inherits(run$fit, "error")) res$error <- conditionMessage(run$fit) else {
+    S <- tryCatch(air_summarise(run, y, tau, "sim", 30000L, 10000L), error = function(e) e)
+    if (inherits(S, "error")) res$error <- paste("post-processing:", conditionMessage(S)) else {
+      res <- c(res, list(error = NA_character_, metrics = metr(S$est, S$lo, S$hi), acc_post = S$acc_post, ess_theta_full_med = S$ess_theta_full_med,
+        ess_log_lambda = S$ess_log_lambda, lambda_median = S$lambda_median, lambda_median_over_ell = S$lambda_median_over_ell,
+        floor_share = S$floor_share, line_q = S$line_q, sigma_median = S$sigma_median, n_sigma_guard = S$n_sigma_guard))
+    }
+  }
+} else if (task$method == "ONZ_HS") {
+  row <- data.frame(method = "onizuka_hs", n = NN, tau = tau, seed = seed, stringsAsFactors = FALSE)
+  # ---- verbatim from E31 worker_onizuka_cycle.R (load_sampler, fit_onizuka) ----
+  load_sampler <- function(path) {
+    env <- new.env(parent = globalenv())
+    env$library <- function(package, ...) {
+      pkg <- as.character(substitute(package))
+      if (pkg == "Bessel" && !requireNamespace(pkg, quietly = TRUE)) return(invisible(NULL))
+      suppressPackageStartupMessages(base::library(pkg, character.only = TRUE))
+    }
+    sys.source(path, envir = env)
+    env
+  }
+  fit_onizuka <- function(dat, row) {
+    n <- row$n
+    stopifnot(length(dat$y) == n)
+    fname <- c(onizuka_lap = "BQTF.MCMC.Lap.multi", onizuka_hs = "BQTF.MCMC.HS.multi")[[row$method]]
+    Xloc <- if (identical(cfg$onizuka$x_mode, "unit")) seq_len(n) / n else seq_len(n)
+    banded <- identical(cfg$onizuka_impl, "banded")
+    sampler_file <- if (banded) file.path(code_root, "E31_Engines", "BQTF-function_banded.R") else
+      file.path(code_root, "Extreme_Onizuka", "source", "BQTF-function.R")
+    env <- load_sampler(sampler_file)
+    set.seed(row$seed + cfg$sampler_seed_offset)
+    rng_before <- .Random.seed
+    extra <- NULL
+    if (banded) {
+      res <- env[[paste0(fname, ".banded")]](X = Xloc, Y = dat$y, TForder = cfg$order, pp = row$tau,
+               mc = cfg$mcmc_iter, sparse = cfg$onizuka$sparse, sig.init = cfg$onizuka$sig.init,
+               aux_shape = cfg$onizuka$aux_shape, draw = cfg$onizuka$banded_draw, extras = TRUE)
+      th <- res$theta; extra <- res
+    } else {
+      th <- env[[fname]](X = Xloc, Y = dat$y, TForder = cfg$order, pp = row$tau,
+                         mc = cfg$mcmc_iter, sparse = cfg$onizuka$sparse, sig.init = cfg$onizuka$sig.init)
+    }
+    stopifnot(is.matrix(th), identical(dim(th), c(cfg$mcmc_iter, n)))
+    keep <- seq.int(cfg$mcmc_burn + 1L, cfg$mcmc_iter)
+    post <- th[keep, , drop = FALSE]
+    stopifnot(all(is.finite(post)))
+    q <- apply(post, 2, stats::quantile, probs = c(0.025, 0.975))
+    ess_idx <- unique(as.integer(round(seq(1, n, length.out = cfg$onizuka$n_ess_coords))))
+    ess <- as.numeric(coda::effectiveSize(coda::mcmc(post[, ess_idx, drop = FALSE])))
+    d <- list(sampler = fname, impl = cfg$onizuka_impl, ess = ess, n_retained = nrow(post))
+    if (banded && !is.null(extra$tau2)) { d$tau2_floor_share <- mean(extra$tau2[keep] <= 1e-5 * (1 + 1e-9)); d$tau2_ceil_share <- mean(extra$tau2[keep] >= 1e5 * (1 - 1e-9)) }
+    if (banded) { d$w_floor_mean <- mean(extra$w_floor[keep]); d$sigma2_mean <- mean(extra$sigma2[keep]) }
+    list(est = colMeans(post), lo = q[1, ], hi = q[2, ], diag = d)
+  }
+  # ---- end verbatim ----
+  stopifnot(identical(cfg$onizuka_impl, "banded"))
+  t0 <- proc.time()[["elapsed"]]; f <- tryCatch(fit_onizuka(dat, row), error = function(e) e); secs <- proc.time()[["elapsed"]] - t0
+  res$fit_seconds <- secs
+  if (inherits(f, "error")) res$error <- conditionMessage(f) else
+    res <- c(res, list(error = NA_character_, metrics = metr(f$est, f$lo, f$hi), onz_diag = f$diag, ess_theta_med = median(f$diag$ess)))
+} else {
+  source(file.path(e31, "qtf_lp_ebic_cycle.R")); stopifnot(requireNamespace("piqp", quietly = TRUE))
+  p <- admm_effective_params(cfg, NN)
+  t0 <- proc.time()[["elapsed"]]; f <- tryCatch(qtf_ebic_path(y, tau, cfg$order, p), error = function(e) e); secs <- proc.time()[["elapsed"]] - t0
+  res <- c(res, list(fit_seconds = secs, admm_log_grid = p$lambda_log_grid))
+  if (inherits(f, "error")) res$error <- conditionMessage(f)
+  else if (isTRUE(f$discarded)) { res$error <- "discarded"; res$admm <- f[setdiff(names(f), "est")] }
+  else res <- c(res, list(error = NA_character_, metrics = metr(f$est), admm = f[setdiff(names(f), "est")]))
+}
+res$total_seconds <- proc.time()[["elapsed"]] - t_start
+saveRDS(res, paste0(f_out, ".tmp")); file.rename(paste0(f_out, ".tmp"), f_out)
+m <- res$metrics
+cat(sprintf("%s | %s %s %s n %d tau %.2f | %s\n", task$task, task$method, task$baseline, task$noise, NN, tau,
+  if (!is.na(res$error)) paste("ERROR:", res$error) else sprintf("MSE %.4g cov %s | fit %.0f s%s", m[["MSE"]], format(round(m[["coverage"]], 3)),
+    res$fit_seconds, if (task$method == "H") sprintf(" | acc %.3f lam/ell %.3g floor %.3f ESS th %.0f loglam %.0f", res$acc_post,
+    res$lambda_median_over_ell, res$floor_share, res$ess_theta_full_med, res$ess_log_lambda) else "")))
