@@ -1,0 +1,4 @@
+E35 parity, air_run.R vs e35_run.R (task e35par_airrun_n500_t05_s1 / e35par_H_n500_t05_s1): PASS
+y = TRUE; truth = TRUE; chain_seed = TRUE; lambda_start = TRUE; ell = TRUE; prior_args = TRUE; est = TRUE; median = TRUE; lo = TRUE; hi = TRUE; qgrid = TRUE; theta_thin = TRUE; theta_trace = TRUE; lambda_post = TRUE; sigma_post = TRUE; U_post = TRUE; loglik_post = TRUE; lambda_burn = TRUE; sigma_burn = TRUE; line_q = TRUE; line_q_burn = TRUE; line_lambda_tilde = TRUE; line_sigma_tilde = TRUE; acc_post = TRUE; delta_final = TRUE; ess_theta_full = TRUE; ess_theta_t30 = TRUE; floor_share = TRUE; metrics = TRUE; md5 = TRUE
+iter 600, burn 300; theta_thin 30 x 500; MSE 0.0457501; acc 0.3033; line_q 26; lambda~ 9484.1; hosts DESKTOP-955G53S / DESKTOP-955G53S; R version 4.6.1 (2026-06-24 ucrt)
+gen_check: y_identical=0 baseline_identical=0 signal_identical=1 y_maxabs=4.441e-16 baseline_maxabs=4.441e-16 signal_maxabs=0
