@@ -36,15 +36,19 @@ if (task$method == "H") {
   stopifnot(length(main_at) == 1L); eval(parse(text = lines[seq_len(main_at - 1L)]), envir = globalenv())
   md5 <- air_load_H(code); instrument_H(); t_load <- proc.time()[["elapsed"]] - t_start
   kap <- as.numeric(task$kappa); stopifnot(length(kap) == 1L, is.finite(kap), kap > 0)
-  assign("KAPPA", kap, envir = globalenv()); n <- NN                          # loading H resets the global n
+  assign("KAPPA", kap, envir = globalenv())
+  # FIX 12-10 (E37 bug): loading H overwrites the globals n, tau, seed, order with its config defaults (500, 0.5, 1, 2L); restore
+  # every task value used below and pass task$tau explicitly. The first E37 H rows (job 3177964) all ran at tau = 0.5.
+  n <- NN; tau <- as.numeric(task$tau); seed <- as.integer(task$seed); order <- 2L
+  stopifnot(identical(tau, as.numeric(task$tau)), identical(n, NN), identical(seed, as.integer(task$seed)))
   stopifnot(isTRUE(all.equal(ell_n(NN, 2L), kap * NN^2.5)), isTRUE(all.equal(air_prior_args("P2", NN, 2L)$floor_kappa, kap)))
   cellcode <- match(task$baseline, c("VS", "S")) * 100L + match(NN, c(500L, 1000L, 2000L, 4000L)) * 10L + match(round(tau, 2), c(.05, .25, .5, .75, .95, .1, .9))
   chain_seed <- 40001L + 1000L * seed + 7L * cellcode + 100000L * 0L          # harness_run.R:79, chain 0
-  run <- air_fit(y, tau, "P2", 0L, 30000L, 10000L, chain_seed, 1.1)
-  res <- c(res, list(kappa = kap, chain_seed = chain_seed, ell = run$ell, lambda_start = run$lambda_start, prior_args = run$prior_args,
+  run <- air_fit(y, as.numeric(task$tau), "P2", 0L, 30000L, 10000L, chain_seed, 1.1)
+  res <- c(res, list(kappa = kap, tau_fitted = as.numeric(task$tau), chain_seed = chain_seed, ell = run$ell, lambda_start = run$lambda_start, prior_args = run$prior_args,
                      md5 = md5, load_seconds = t_load, timing = run$timing, fit_seconds = run$timing$call_seconds))
   if (inherits(run$fit, "error")) res$error <- conditionMessage(run$fit) else {
-    S <- tryCatch(air_summarise(run, y, tau, "sim", 30000L, 10000L), error = function(e) e)
+    S <- tryCatch(air_summarise(run, y, as.numeric(task$tau), "sim", 30000L, 10000L), error = function(e) e)
     if (inherits(S, "error")) res$error <- paste("post-processing:", conditionMessage(S)) else {
       res <- c(res, list(error = NA_character_, metrics = metr(S$est, S$lo, S$hi), acc_post = S$acc_post, ess_theta_full_med = S$ess_theta_full_med,
         ess_log_lambda = S$ess_log_lambda, lambda_median = S$lambda_median, lambda_median_over_ell = S$lambda_median_over_ell,
