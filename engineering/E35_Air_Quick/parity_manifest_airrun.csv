@@ -1,0 +1,2 @@
+task,data,prior,tau,seed,chain,iter,burn,line_c
+e35par_airrun_n500_t05_s1,sim,P2,0.05,1,0,600,300,1.1

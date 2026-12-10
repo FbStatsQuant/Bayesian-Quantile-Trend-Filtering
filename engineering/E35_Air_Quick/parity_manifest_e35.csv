@@ -1,0 +1,2 @@
+task,method,data,n,prior,tau,seed,chain,iter,burn,line_c
+e35par_H_n500_t05_s1,H,sim,500,P2,0.05,1,0,600,300,1.1
