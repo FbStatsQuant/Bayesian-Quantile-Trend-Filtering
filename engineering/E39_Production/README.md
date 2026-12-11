@@ -28,3 +28,16 @@ Order:
 - In the smoke run (job 3192482), S Beta n = 500 τ = .95 seed 1 gave MSE 0.003684, against E37c's 0.003452. The inputs were identical: y and truth md5, chain seed, κ, ℓ_n, λ start, prior arguments, sampler and kernel md5.
 - The cause is CPU-dependent floating-point rounding, on which the chain diverges. VS Normal n = 500 τ = .5 and the air fits reproduced earlier runs exactly.
 - From commit (this one) on, each E39 runner result records `slurm_nodelist` and `cpu_model`. The 6 smoke fits predate that field; their host is recorded.
+
+## Code restages of the E39 runner (run folder `code/`)
+
+| when (CT, 12-11) | snapshot commit | what changed | how | record of the previous code |
+|---|---|---|---|---|
+| 08:38 | ae972e40 | first staging | staged before any E39 runner task | none |
+| about 08:52 | 33043b69 | `e39_run.R` records `slurm_nodelist` and `cpu_model` | `mv code code_pre_cpu_20261211`, then the new `code/` (no runner task was queued) | `code_pre_cpu_20261211/` |
+| **10:56** | **e2ced038** | `e39_run.R` also stores `est`, `lo`, `hi` (for the air check loss and CAA) | **atomic per-file swap** (HQ 12-11, consultant review): `cp -a code code_pre_est_1056`; `.new` files, then `mv -f` for `e39_run.R`, SNAPSHOT and SHA256SUMS; `sha256sum -c` OK. Only `e39_run.R` and SNAPSHOT differ from the previous snapshot. | `code_pre_est_1056/` (verified) |
+
+- After the 10:56 swap, `e39_run.R` sha256 is `69c358d287ba351873765abc6488bd86457849652f2ca83ac18998cd784c3265`, equal to the e2ced038 blob, and SHA256SUMS is `de5e4afe…`.
+- **No air (`p2a_*`) chunk had been submitted at the swap.** So every air fit stores `est`.
+- 5 chunks of ours (`p1o_c000`–`c004`) had been submitted before it. Tasks of ours that had started by 10:56 ran the 33043b69 runner and lack `est`; this is harmless for the VS/S tables, and the E39 reader flags `has_est`.
+- NOTS was reached through Owls (`ssh -J owls nots`), because direct ssh from the PC timed out.
