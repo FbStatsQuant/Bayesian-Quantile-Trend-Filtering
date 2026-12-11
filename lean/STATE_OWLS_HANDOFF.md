@@ -1,6 +1,6 @@
 # Lean department: handoff to Owls (2026-12-11)
 
-Desktop 955 is off for about a month. The Lean toolchain **is present on Owls** (checked by LD Owls 2026-12-11): `~/.elan` (9.6 GB) has elan 4.2.4 and our pinned `leanprover/lean4:v4.35.0-rc2`, and `~/.cache/mathlib` holds cache files, probably from other Lean work on this account. There is **no BQTF build folder** (`~/lean-build/` does not exist), so no Lean file has been built or checked on Owls. A check build needs HQ's OK; on 12-11 HQ said none for now, and HQ (Owls) decides later.
+Desktop 955 is off for about a month. The Lean toolchain **is present on Owls** (checked by LD Owls 2026-12-11): `~/.elan` (9.6 GB) has elan 4.2.4 and our pinned `leanprover/lean4:v4.35.0-rc2`, and `~/.cache/mathlib` holds cache files, probably from other Lean work on this account. There is **no BQTF build folder**, so no Lean file has been built or checked on Owls. **P18 (Felipe 12-11):** every BQTF file on Owls lives under `~/BQTF-owls`. If a build is approved, its folders go in the gitignored `~/BQTF-owls/_local/lean-build/`. They never go in `~/lean-build/` or in the tracked `lean/` tree. `~/.elan` stays shared and untouched. A check build needs HQ's OK; on 12-11 HQ said none for now, and HQ (Owls) decides later.
 
 ## Role and rules
 
@@ -32,7 +32,7 @@ The last full build (W21, PC, 2026-12-09) printed "Build completed successfully 
 - **Toolchain.** Already present: elan with `leanprover/lean4:v4.35.0-rc2` (`lean-toolchain`). Do not reinstall it or change `~/.elan`.
 - **Mathlib.** Rev `065356127b1dc0016f66b7283ce0ce2c4055aa55` (`lake-manifest.json`). Fetch it with `lake exe cache get`. `.lake/packages` is about 6.9 GB: mathlib 6.3, batteries 0.46, aesop 0.12, the rest under 0.1. Budget about 11 GB of disk, plus about 0.3 GB of BQTF build output per build folder.
 - **Build.** A clean `lake build` of the BQTF modules took 22 min on the PC (8 cores, 32 GB, shared); an incremental one about 3 min. `lake` has no `-j`. A single-file check is `lake env lean <file>`, about 40 s warm.
-- **PC layout, to mirror under `~/lean-build/` on Owls.** All of it is outside the repo; never put `.lake` in the checkout.
+- **PC layout, to mirror under `~/BQTF-owls/_local/lean-build/` on Owls (P18).** It is gitignored and outside the tracked `lean/` tree; never put `.lake` in `lean/`.
   - `bqtf-882ec27/lean/`: the main build folder. A copy of the repo's `lean/` tree, with the shared `.lake/packages`.
   - `rl/<prover>/lean/` (Theorem 1) and `rj/<prover>/lean/` (Theorem 2): one folder per prover, each with its own `.lake/build` and `.lake/packages` linked to the shared packages (a junction on Windows, a symlink on Linux).
   - `w21/T{1,2}/...`: the W21 working folders.
