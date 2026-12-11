@@ -52,15 +52,20 @@ hr "Repo checks"
 n=$(git -C "$REPO" worktree list | wc -l)
 if [ "$n" -eq 1 ]; then pass "git worktree list of ~/BQTF-owls has 1 line"; else warn "~/BQTF-owls has $n worktrees:"; git -C "$REPO" worktree list; fi
 if git -C "$REPO" check-ignore -q _local/x; then pass "_local/ is gitignored"; else bad "_local/ not ignored"; fi
-s=$(git -C "$REPO" status --porcelain | grep -c '^?? _local' || true)
-[ "$s" -eq 0 ] && pass "git status shows no _local/ entries" || bad "git status lists _local/"
+s=$(git -C "$REPO" ls-files -- _local | wc -l)
+[ "$s" -eq 0 ] && pass "no file under _local/ is tracked by git" || bad "$s files under _local/ are tracked"
 
-hr "Archive integrity (_local/old_clone_20261211)"
+hr "Archive integrity (_local/outside_20261211, _local/old_clone_20261211)"
 for M in "$REPO/_local/outside_20261211"; do
   if [ -f "$M/SHA256SUMS" ] && (cd "$M" && sha256sum -c --quiet SHA256SUMS >/dev/null 2>&1); then
     pass "sha256sum -c $M/SHA256SUMS ($(wc -l < "$M/SHA256SUMS") files)"
   else bad "sha256 check failed or manifest missing in $M"; fi
+  # its 47 symlinks are faithful copies of tool links (some absolute or broken at the source); count only
+  printf 'INFO  %s symlinks in %s (not data; see OUTSIDE_TRACES.md)\n' "$(find "$M" -type l | wc -l)" "$M"
 done
+[ -d "$REPO/.git" ] && pass "$REPO exists" || bad "$REPO missing"
+nfs=$(find "$H" "$H/.t3/worktrees" -maxdepth 1 -name '.nfs*' 2>/dev/null)
+[ -z "$nfs" ] && pass "no .nfs* residue in ~ or ~/.t3/worktrees" || { bad ".nfs* residue:"; echo "$nfs"; }
 A=$REPO/_local/old_clone_20261211
 x=$(find "$A" -xtype l 2>/dev/null)
 [ -z "$x" ] && pass "no broken symlinks in $A" || { bad "broken symlinks:"; echo "$x"; }

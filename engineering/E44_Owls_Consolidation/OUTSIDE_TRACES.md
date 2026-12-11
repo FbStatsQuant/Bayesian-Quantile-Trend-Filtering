@@ -3,7 +3,7 @@
 - **Date:** 2026-12-11. **Survey:** Sonnet worker, read-only; **decisions, copies and checks:** E44 lead.
 - **Rule:** P18 (`hq/OWNER_RULES.md`). Felipe 12-11: "there cannot be more than 1 bqtf folder when done". For BQTF content, "when in doubt, keep" means keep it inside `~/BQTF-owls/_local/`, copied and sha-verified, with the original on the removal list.
 - **Classes:** (a) BQTF content: copied under `_local/outside_20261211/` now, original on the removal list; (b) tool-fixed exception, pointer only; (c) another project or unclear owner: listed, left alone.
-- **Copy:** `~/BQTF-owls/_local/outside_20261211/` mirrors each origin path without the leading `/` (e.g. `/tmp/RtmpAL0C6C` → `_local/outside_20261211/tmp/RtmpAL0C6C`). 713 M, 1,760 files, 47 symlinks kept as symlinks. `SHA256SUMS` there: 1,760 lines, `sha256sum -c` OK. Source sha of the 41 items: 1,758 / 1,758 OK against the copy (the 2 extra files are the extracts below).
+- **Copy:** `~/BQTF-owls/_local/outside_20261211/` mirrors each origin path without the leading `/` (e.g. `/tmp/RtmpAL0C6C` → `_local/outside_20261211/tmp/RtmpAL0C6C`). 713 M, 1,761 files (1,758 copied + 2 extracts + README.md), 47 symlinks kept as symlinks (not hashed). `SHA256SUMS` there: 1,761 lines, `sha256sum -c` OK. Source sha of the 41 items: 1,758 / 1,758 OK against the copy.
 
 ## 1. Result in one table
 

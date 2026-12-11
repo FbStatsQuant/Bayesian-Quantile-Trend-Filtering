@@ -37,3 +37,5 @@ One line per action. "lead" = E44 lead (Opus 5.5). Children: S1 = Sonnet repo au
 | 12:27 | lead | `outside_20261211/README.md` and `SHA256SUMS` (1,761 lines, OK) | — |
 | 12:28 | lead | root `old_clone_20261211/SHA256SUMS`: 30,675 lines = every file; full `sha256sum -c` rc 0 | 8.6 GB read |
 | 12:31 | lead | started S3 (independent re-verification of all manifests, bundle, worktrees, literature; dry run of `check_single_folder.sh`) | — |
+| 12:40 | S3 | independent re-verification: all PASS (17 manifests rc 0, coverage exact, 30,194/30,194 source hashes, 46/46, 69/69, bundle 552 refs identical, literature 18/18); check script dry run: expected 12 FAIL pre-removal, no bug | 8.6 GB read |
+| 12:45 | lead | fixed outside count (1,761) in docs; check script: tracked-file test for `_local/`, `.nfs*` and repo-exists checks, outside symlink count | — |

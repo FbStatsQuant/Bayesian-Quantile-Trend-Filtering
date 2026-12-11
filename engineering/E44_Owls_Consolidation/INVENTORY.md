@@ -103,6 +103,7 @@
 - Worktree copies: 69 / 69 files byte-identical to the live worktrees (`cmp`); 3 ED patches match ED's sha list.
 - Root manifest `_local/old_clone_20261211/SHA256SUMS`: 30,675 lines = every file on disk there (`comm` shows no gap); full `sha256sum -c` rc 0 (12:28–12:31).
 - Outside copy `_local/outside_20261211/SHA256SUMS`: 1,761 lines, `-c` OK.
+- Independent re-check by a second worker (S3, 12:31–12:40): all 17 manifests rc 0; root coverage exact (30,675 on disk = 30,675 listed); ED's 30,194 source hashes all match at the mapped paths; 46/46 LaTeX files equal the source; 69/69 worktree files `cmp`-equal and no `git status --ignored` path missed; bundle 552 refs identical; literature 18/18 equal in 3 places. Report: `_local/tmp/e44_lead/verify_report.md`.
 
 ## 8. Cron, timers, T3
 
@@ -113,7 +114,7 @@
 ## 9. Traces outside `~/BQTF-owls`
 
 - Full list and classes (a) to move, (b) tool-fixed pointer, (c) other or unclear owner: `OUTSIDE_TRACES.md`.
-- **(a):** 41 `/tmp` items (2 Claude session-scratch dirs with content, 9 empty Claude session dirs of old worktrees, 24 `/tmp/bqtf-*`, 6 `/tmp/Rtmp*` BQTF Rcpp caches). Copied to `_local/outside_20261211/` (713 M, 1,760 files + 2 extracts; sha256 1,758/1,758 OK against the sources). Originals on the removal list below (A1–A41).
+- **(a):** 41 `/tmp` items (2 Claude session-scratch dirs with content, 9 empty Claude session dirs of old worktrees, 24 `/tmp/bqtf-*`, 6 `/tmp/Rtmp*` BQTF Rcpp caches). Copied to `_local/outside_20261211/` (713 M; 1,758 files + 2 extracts + README = 1,761 in its `SHA256SUMS`; sha256 1,758/1,758 OK against the sources). Originals on the removal list below (A1–A41).
 - **(a) extract:** BQTF lines of the BVS-HQ guard logs `~/.config/bvs-hq/owls/{jobs.log,guard.log.1}`; the logs stay with BVS.
 - **(c) for Felipe:** `~/fbstatsquant.github.io` (public website, holds a BQTF paper PDF and 3 code files), `~/SMC_private/JRSSB_style_refs/Quantile_Trend_Filtering_Bayesian_P_MALA.pdf` (SMC), `~/R` (glmgen), `~/texmf`, `~/.config/bvs-hq/owls/`. Left in place.
 - **Not found:** `~/lean-build`, `/tmp/e39code*`; no BQTF in `~/_hq_leancheck`, `~/lean`, `~/repo_backups`, `~/data`, `~/tools`, `~/envs`.
