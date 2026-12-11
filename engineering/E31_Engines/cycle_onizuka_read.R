@@ -17,7 +17,7 @@ code_root <- file.path(run_root, "code")
 source(file.path(code_root, "E31_Engines", "config_cycle.R")); source(file.path(code_root, "E31_Engines", "common_cycle.R"))
 # E32 / HQ ruling 12-07 (config enforcement): production tables refuse any overlay and require the sealed production config file.
 if (nzchar(Sys.getenv("E31_CFG_OVERLAY"))) stop("refused: E31_CFG_OVERLAY is set; the reader uses the production config only (HQ 12-07)")
-PRODUCTION_CONFIG_SHA256 <- "d108d2973b472f27da6a16d176cb3d32bb4109681dbf2e19f2ece547524ee671"   # config_cycle.R as staged in both cycle runs
+PRODUCTION_CONFIG_SHA256 <- "f6684a01e70e79f72cca49c8bbda77e5579c3e136d5636f09ace0c8c95c42bc9"   # config_cycle.R with the E42 ADMM fix (HQ 12-11); was d108d297... (pinned engine), both cycle runs restaged
 cfg_file_sha <- unname(tools::sha256sum(file.path(code_root, "E31_Engines", "config_cycle.R")))
 if (!identical(cfg_file_sha, PRODUCTION_CONFIG_SHA256)) stop(sprintf("refused: config_cycle.R sha256 %s is not the production config %s", cfg_file_sha, PRODUCTION_CONFIG_SHA256))
 validate_config(cfg, production = TRUE)
