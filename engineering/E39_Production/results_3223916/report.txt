@@ -1,0 +1,15 @@
+E39 reader | RUN /scratch/fb31/BQTF/runs/E39-prod-k1e3-20261211 | out /scratch/fb31/BQTF/runs/E39-prod-k1e3-20261211/out | parts part1 | 2026-12-11 18:36:53 UTC
+code SNAPSHOT: # E39 snapshot of e2ced038a765f4a996e5fe80fbb177d67cd5b404
+e39_part1_ours.csv: 9000 manifest rows
+rows 9000 | read 3120 | OK 3120 | ERROR 0 | MISSING 5880 | UNREADABLE 0
+pairing freeze_sha_ok   3120 / 3120 read results TRUE
+pairing freeze_file_ok  3120 / 3120 read results TRUE
+pairing y_md5_ok        3120 / 3120 read results TRUE
+pairing truth_md5_ok    3120 / 3120 read results TRUE
+y identity across tau/methods per (baseline, noise, n, seed): 700 groups, 0 with more than one y_md5
+has_est: 2620 of 3120 OK fits (500 OK without est: VS H)
+H kappa: 0.001 | ell/(1e-3 n^2.5) range 1 to 1
+VS/S freeze vs cycle (/scratch/fb31/BQTF/runs/E-T21-CYCLE-20261206/data_freeze): 7 / 7 files sha-identical
+cells 90 | cells with n_success < n_planned: 61
+retry e39_part1_ours.csv: 5880 rows
+retry_chunks.txt: 59 chunk lines (<= 100 tasks each) for RUN/refill/chunks/40_retry.txt; before a retry, move any old rds of those rows to out_failed/
