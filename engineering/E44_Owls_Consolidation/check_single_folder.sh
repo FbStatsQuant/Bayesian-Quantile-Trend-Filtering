@@ -26,7 +26,8 @@ if [ -z "$hits" ]; then pass "no BQTF entry under ~/.t3/worktrees"; else bad "BQ
 
 hr "Removed paths (E44 INVENTORY removal list)"
 for p in "$H/Bayesian-Quantile-Trend-Filtering" "$H/bqtf-wt-e21" \
-         "$H/.t3/worktrees/Bayesian-Quantile-Trend-Filtering" "$H/lean-build"; do
+         "$H/.t3/worktrees/Bayesian-Quantile-Trend-Filtering" "$H/lean-build" \
+         /tmp/RtmpAL0C6C /tmp/Rtmpf4zsZI /tmp/RtmpoNZlqW /tmp/RtmpTgZsTa /tmp/Rtmpys8YMM /tmp/RtmpzZXDco; do
   if [ -e "$p" ] || [ -L "$p" ]; then bad "still exists: $p"; else pass "absent: $p"; fi
 done
 
@@ -55,6 +56,11 @@ s=$(git -C "$REPO" status --porcelain | grep -c '^?? _local' || true)
 [ "$s" -eq 0 ] && pass "git status shows no _local/ entries" || bad "git status lists _local/"
 
 hr "Archive integrity (_local/old_clone_20261211)"
+for M in "$REPO/_local/outside_20261211"; do
+  if [ -f "$M/SHA256SUMS" ] && (cd "$M" && sha256sum -c --quiet SHA256SUMS >/dev/null 2>&1); then
+    pass "sha256sum -c $M/SHA256SUMS ($(wc -l < "$M/SHA256SUMS") files)"
+  else bad "sha256 check failed or manifest missing in $M"; fi
+done
 A=$REPO/_local/old_clone_20261211
 x=$(find "$A" -xtype l 2>/dev/null)
 [ -z "$x" ] && pass "no broken symlinks in $A" || { bad "broken symlinks:"; echo "$x"; }
