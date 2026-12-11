@@ -68,12 +68,14 @@ if (mode == "part") {
   }
 } else if (mode == "merge") {
   et <- a[4]; se <- function(v) sd(v) / sqrt(length(v))
-  P <- do.call(rbind, lapply(K, function(k) read.csv(file.path(sdir, sprintf("ind_tasks_k%s.csv", k)), stringsAsFactors = FALSE)))
-  CR <- do.call(rbind, lapply(K, function(k) read.csv(file.path(sdir, sprintf("ind_cross_k%s.csv", k)), stringsAsFactors = FALSE)))
-  JF <- do.call(rbind, lapply(list.files(sdir, "^joint_fits_k", full.names = TRUE), read.csv, stringsAsFactors = FALSE))
-  JC <- do.call(rbind, lapply(list.files(sdir, "^joint_chains_k", full.names = TRUE), read.csv, stringsAsFactors = FALSE))
+  rk <- function(f) read.csv(f, stringsAsFactors = FALSE, colClasses = c(kappa = "character"))   # "1e3"/"1e4" would otherwise parse as 1000/10000 (HQ 12-11)
+  P <- do.call(rbind, lapply(K, function(k) rk(file.path(sdir, sprintf("ind_tasks_k%s.csv", k)))))
+  CR <- do.call(rbind, lapply(K, function(k) rk(file.path(sdir, sprintf("ind_cross_k%s.csv", k)))))
+  JF <- do.call(rbind, lapply(list.files(sdir, "^joint_fits_k", full.names = TRUE), rk))
+  JC <- do.call(rbind, lapply(list.files(sdir, "^joint_chains_k", full.names = TRUE), rk))
   stopifnot(nrow(JF) == 2 * 6 * 100 * 6, nrow(JC) == 2400L, nrow(P) == 7200L)
-  P$kappa <- as.character(P$kappa); JF$kappa <- as.character(JF$kappa); CR$kappa <- as.character(CR$kappa)
+  stopifnot("kappa labels" = setequal(unique(P$kappa), K), all(table(P$kappa)[K] == 3600L), setequal(unique(JF$kappa), K), all(table(JF$kappa)[K] == 3600L),
+            setequal(unique(JC$kappa), K), all(table(JC$kappa)[K] == 1200L), all(unique(CR$kappa) %in% K))
   # ---- per (kappa, design, tau) summaries ----
   ind <- do.call(rbind, lapply(split(P, list(P$kappa, P$baseline, P$noise, P$tau), drop = TRUE), function(g) { o <- g[g$status == "ok", ]
     cr <- CR[CR$kappa == g$kappa[1] & CR$baseline == g$baseline[1] & CR$noise == g$noise[1] & abs(CR$tau - g$tau[1]) < 1e-9, ]
