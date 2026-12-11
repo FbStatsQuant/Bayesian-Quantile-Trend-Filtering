@@ -40,7 +40,7 @@ printf '%s\n' "$tmp_hits" | grep . | sed -n '1,200p'
 if [ -z "$other" ]; then pass "no BQTF files in /tmp outside Claude session scratch dirs"
 else bad "BQTF items in /tmp:"; printf '%s\n' "$other" | sed -n '1,50p'; fi
 if [ -n "$claude_live" ]; then
-  warn "Claude session scratch dirs for ~/BQTF-owls exist (recreated by every running session; clear after all BQTF sessions end):"
+  printf 'INFO  %s\n' "tool-fixed exception (HQ ruling 12-11): Claude harness scratch for ~/BQTF-owls (live sessions; not removed; no BQTF content may be kept there):"
   printf '%s\n' "$claude_live"
 fi
 # content check: small text files of fb31 directly in /tmp (depth 1-2), outside claude dirs

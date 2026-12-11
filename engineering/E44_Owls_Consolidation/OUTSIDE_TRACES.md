@@ -18,11 +18,11 @@
 
 ## 2. Removal list (class a), for the "go E44 removal" gate
 
-Remove only after HQ's go, after `cd ~/BQTF-owls/_local/outside_20261211 && sha256sum -c --quiet SHA256SUMS` exits 0, and (for A1) after every Claude session with cwd `~/BQTF-owls` has ended.
+Remove only after HQ's go, after `cd ~/BQTF-owls/_local/outside_20261211 && sha256sum -c --quiet SHA256SUMS` exits 0, A1 is not removed (HQ ruling 12-11: tool-fixed exception, see §4).
 
 | # | Path | Size (B) | Files | Note |
 |---|---|---|---|---|
-| A1 | `/tmp/claude-71711/-home-fb31-BQTF-owls` | 72375651 | 169 | IN USE by live sessions; snapshot copied 12-11; recreated by the Claude harness for each new session (see §5 Q1) |
+| A1 | `/tmp/claude-71711/-home-fb31-BQTF-owls` | 72375651 | 169 | **NOT REMOVED** (HQ ruling 12-11): live harness scratch, tool-fixed exception (class b, §4); snapshot copied 12-11 |
 | A2 | `/tmp/claude-71711/-home-fb31-Bayesian-Quantile-Trend-Filtering` | 573822192 | 1476 | copied |
 | A3 | `/tmp/claude-71711/-home-fb31--t3-worktrees-Bayesian-Quantile-Trend-Filtering-t3-2c33514b-20126978170fcaf4` | 4986 | 0 | empty dirs only |
 | A4 | `/tmp/claude-71711/-home-fb31--t3-worktrees-Bayesian-Quantile-Trend-Filtering-t3-2c836f33-b16c041b33b9c68c` | 254 | 0 | empty dirs only |
@@ -65,12 +65,11 @@ Remove only after HQ's go, after `cd ~/BQTF-owls/_local/outside_20261211 && sha2
 | A41 | `/tmp/RtmpzZXDco` | 23010011 | 22 | copied |
 
 ```bash
-# after the go; A1 last, when no Claude session runs from ~/BQTF-owls
+# after the go (A1 is not removed: HQ ruling 12-11)
 rm -rf /tmp/claude-71711/-home-fb31-Bayesian-Quantile-Trend-Filtering \
        /tmp/claude-71711/-home-fb31--t3-worktrees-Bayesian-Quantile-Trend-Filtering-t3-* \
        /tmp/bqtf-* \
        /tmp/RtmpAL0C6C /tmp/Rtmpf4zsZI /tmp/RtmpoNZlqW /tmp/RtmpTgZsTa /tmp/Rtmpys8YMM /tmp/RtmpzZXDco
-rm -rf /tmp/claude-71711/-home-fb31-BQTF-owls     # A1, last
 ```
 
 - `/tmp/bqtf-*` matches exactly the 24 dirs A12–A35 today (22 `*.<random>` + `bqtf-owls-measure.*` + `bqtf-review`). Re-list before removing.
@@ -97,6 +96,8 @@ rm -rf /tmp/claude-71711/-home-fb31-BQTF-owls     # A1, last
 | `~/.claude-third/projects/-home-fb31-Bayesian-Quantile-Trend-Filtering/`, `…-BQTF-ops/` | 154 M, 0.5 M | old session history (`~/BQTF-ops` no longer exists) |
 | `~/.cache/claude-cli-nodejs/-home-fb31-{Bayesian-Quantile-Trend-Filtering,BQTF-ops,BQTF-owls}`, 9 `…-t3-worktrees-…` | ~22 M | Claude CLI logs |
 | `~/.t3/` (`state-persist` 52 G, `userdata`, `ssh-launch` logs, `scratch`, `runtime`) | — | T3 state; `runtime` never touched. T3 project "BQTF" `64b2c562…` points at the old clone (see `INVENTORY.md` §8, §10 flag) |
+| `/tmp/claude-71711/-home-fb31-BQTF-owls/` (A1) | 72 M (12-11) | **tool-fixed exception (HQ ruling 12-11):** live Claude harness scratch (tool results, task outputs) of every session run from `~/BQTF-owls`; the harness recreates it. Not removed. Under P18 no BQTF content may be kept there; durable files go in `_local/tmp/<task>/`. `check_single_folder.sh` reports it as INFO, not FAIL |
+| T3 project "BQTF" `64b2c562-abed-43cf-b2eb-7ec189b5ba57` (T3 metadata, not a folder) | — | **HQ ruling 12-11:** archive in T3, do not delete; threads stay as a read-only record; HQ archives it after removal. Its scheduled tasks (incl. watchdog `5ba6ed1d…`) stay paused/disabled |
 | `~/.elan` | — | shared Lean toolchain, not ours |
 | `~/.ssh/config`, `~/.gitconfig`, `~/.config/gh/` | — | 0 BQTF matches |
 
@@ -104,7 +105,7 @@ rm -rf /tmp/claude-71711/-home-fb31-BQTF-owls     # A1, last
 
 ## 5. Open questions
 
-1. **Claude session scratch in `/tmp`.** Every Claude session started from `~/BQTF-owls` gets `/tmp/claude-71711/-home-fb31-BQTF-owls/<session>/`, made by the harness. It returns after any cleanup. `check_single_folder.sh` reports it as WARN, not FAIL. Agents must keep durable files out of it (`_local/tmp/<task>/`). HQ to accept it as a tool-fixed (b) item or find a harness setting that moves it.
+1. **Claude session scratch in `/tmp`.** Every Claude session started from `~/BQTF-owls` gets `/tmp/claude-71711/-home-fb31-BQTF-owls/<session>/`, made by the harness. It returns after any cleanup. `check_single_folder.sh` reports it as WARN, not FAIL. Agents must keep durable files out of it (`_local/tmp/<task>/`). **Resolved (HQ 12-11): accepted as a tool-fixed (b) exception; not removed.**
 2. **Not exhaustive:** content greps of `~/.codex` sessions (3.3 G) and `~/.cache/claude-cli-nodejs` timed out; `~/.t3/state-persist` (52 G) was not inspected. All three are tool state (b).
 3. **`/tmp/claude-71711/bash-edit-diff/`** is harness temp; 2 of its git dirs use `~/BQTF-owls/.git/objects` as alternates. Not BQTF data; left (b).
 
@@ -262,6 +263,6 @@ These are compile caches (.o, .so). The sources are likely already in the repo (
 1. `glmgen` is a third-party package in `~/R/library` and the 4.6 user library. BQTF scripts depend on it. Not BQTF content, so left. If the lead wants the BQTF folder to be self-contained, it would need a project-local R library under `_local/`.
 2. `~/texmf` supplies algorithmicx, bbm, bbold, apacite that `paper/main.tex` uses. Generic and shared; left. A copy under `_local/` would be 1.7 MB if wanted.
 3. `~/fbstatsquant.github.io` is Felipe's public website repo. It contains BQTF paper PDF and three BQTF code files (Nov 5). Not on Owls-only storage (public GitHub). Needs Felipe's decision; I would leave it.
-4. `/tmp/claude-71711/-home-fb31-BQTF-owls` is created by the Claude Code harness for every session started from `~/BQTF-owls`, so it comes back after cleanup. A new BQTF session will always recreate it. Treat as class (b) in steady state. I did not check whether `CLAUDE_CODE_TMPDIR` can move it. Unsure.
+4. `/tmp/claude-71711/-home-fb31-BQTF-owls` is created by the Claude Code harness for every session started from `~/BQTF-owls`, so it comes back after cleanup. A new BQTF session will always recreate it. Treat as class (b) in steady state. **Resolved (HQ 12-11): tool-fixed exception, not removed.**
 5. `~/.config/bvs-hq/owls/jobs.log` and `guard.log.1` hold BQTF job history (E02 runs, Nov 22). They belong to the shared BVS HQ guard. Left. If wanted, a filtered extract (grep BQTF) could be copied into `_local/`.
 6. `~/.t3/state-persist` is 52G of tool state; not inspected.

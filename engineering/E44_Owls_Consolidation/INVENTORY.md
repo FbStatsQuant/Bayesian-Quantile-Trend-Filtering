@@ -152,8 +152,7 @@ rm -rf /tmp/claude-71711/-home-fb31-Bayesian-Quantile-Trend-Filtering \
        /tmp/claude-71711/-home-fb31--t3-worktrees-Bayesian-Quantile-Trend-Filtering-t3-* \
        /tmp/bqtf-* \
        /tmp/RtmpAL0C6C /tmp/Rtmpf4zsZI /tmp/RtmpoNZlqW /tmp/RtmpTgZsTa /tmp/Rtmpys8YMM /tmp/RtmpzZXDco
-# 6. A1 last, only when no Claude session runs from ~/BQTF-owls (the harness recreates it per session)
-rm -rf /tmp/claude-71711/-home-fb31-BQTF-owls
+# (A1 /tmp/claude-71711/-home-fb31-BQTF-owls is NOT removed: tool-fixed exception, HQ ruling 12-11)
 ```
 
 | # | Path | Size | How |
@@ -166,12 +165,15 @@ rm -rf /tmp/claude-71711/-home-fb31-BQTF-owls
 | R16 | `/tmp/claude-71711/-home-fb31--t3-worktrees-Bayesian-Quantile-Trend-Filtering-t3-*` (A3–A11, 9 empty dirs) | 7 K | `rm -rf` |
 | R17 | `/tmp/bqtf-*` (A12–A35, 24 dirs; 1 file in total) | 6 K | `rm -rf` |
 | R18 | `/tmp/Rtmp{AL0C6C,f4zsZI,oNZlqW,TgZsTa,ys8YMM,zZXDco}` (A36–A41) | 92 M | `rm -rf` |
-| R19 | `/tmp/claude-71711/-home-fb31-BQTF-owls` (A1; last, after all BQTF sessions end) | 72 M | `rm -rf` |
 
 **After removal:**
 - `bash ~/BQTF-owls/engineering/E44_Owls_Consolidation/check_single_folder.sh` must end with `ITEM ZERO: PASS` (it re-runs `sha256sum -c` and the symlink checks).
 - `find /home/fb31 -maxdepth 1 -name '.nfs*'` and the same in `~/.t3/worktrees` print nothing.
 
-**Flag for HQ (decision needed):**
+**Rulings (HQ 12-11):**
+- R19 dropped: `/tmp/claude-71711/-home-fb31-BQTF-owls` is the live harness scratch of running sessions; it stays as a tool-fixed exception (class b), like `~/.t3/`. No BQTF content may be kept there (P18). The removal list is R1–R18.
+- Old T3 project `64b2c562`: archive in T3, do not delete. Its threads stay as a read-only record. HQ archives it after the removal. Its scheduled tasks stay paused/disabled and are listed in `OUTSIDE_TRACES.md` as T3 metadata, not folders.
+
+**Original flags (now ruled, kept for the record):**
 - Removing the `~/.t3/worktrees` entries and the old clone orphans the superseded T3 project **"BQTF"** (`64b2c562-abed-43cf-b2eb-7ec189b5ba57`) and its threads: they can no longer resume or check out. HQ should decide whether to delete that T3 project. Its one scheduled task (the paused E-01 watchdog `5ba6ed1d…`) goes with it; E44 does not touch it.
 - Claude memory folders named after the old paths (e.g. `~/.claude-personal/projects/-home-fb31-Bayesian-Quantile-Trend-Filtering/`, and 8 `…-t3-worktrees-Bayesian-Quantile-Trend-Filtering-…`) are class (b): tool-fixed, not removed by E44. HQ decides.
