@@ -71,3 +71,17 @@ When done, reply to the ED thread with:
 - the open decisions.
 
 Report blockers as soon as they arise; don't wait.
+
+## ADDENDUM (HQ, 2026-12-11): run on Felipe's laptop. This overrides the NOTS/Owls parts above.
+- **Machine:** the paper's own machine, T3 environment `07f21594-c641-48b4-bc5c-855d308c3a55` (Windows x64, 14 logical CPUs). The lead and its CT children run there.
+- **Check first** that it matches the paper's machine: Intel Core Ultra 7 155U, R 4.4.1, reference BLAS. Record what you find.
+  - If R or the BLAS differ, record that and continue.
+  - Calibration then becomes a cross-check only: re-time the OLD PMALA at n = 250/500 and compare with the paper's table.
+- **Code:** use the BQTF repo checkout already on the laptop. If there is none, clone `FbStatsQuant/Bayesian-Quantile-Trend-Filtering` at origin/main (bd1d6c8 or later) into the existing BQTF folder there.
+  - Keep every file inside that one project folder.
+- **Running:**
+  - one core (single-threaded);
+  - timings run one after another, never in parallel;
+  - record the machine load around each run, and repeat any run taken while the machine was noisy (Felipe may be using it).
+- **No NOTS jobs, and no SMC notice.**
+- **Outputs:** either commit them on the laptop and push to the branch `e46-cost-update` (never main; HQ merges), or send the files back to Owls under `engineering/E46_Cost_Update/`. Say which you chose.
