@@ -139,6 +139,8 @@ The rules live in `hq/OWNER_RULES.md`. The ones that matter most day to day:
   - It is moving to Owls (project "SMC - BVS", `/home/fb31/Bayesian-Variable-Selection`); BQTF HQ sent it a transition memo 12-11.
   - On startup, BQTF HQ (Owls) finds SMC's current HQ thread and sends it the new BQTF HQ thread id. It keeps the E28 notices going, using the E28 fallback in §3 if needed.
   - Desktop 955 also ran two Windows tasks that now stop: "SMC Engineering offload pull" (daily 04:20) and "BNP Owls nightly backup" (02:30). SMC was told about the first.
+  - **12-11 ~11:15 CT (BQTF HQ (Owls)):** no SMC HQ thread on Owls yet. Asked SMC BVS HQ v2 (PC, `mcp:4f1a2e12-7ac4-4619-9128-1469ea92eb2e`, env `1fde6176-4453-43b0-82cc-70fda5110037`) for its new Owls HQ thread id; also asked about `/scratch/fb31/{transcribe,.claude-science}`. SMC Owls HQ thread id: *(pending)*.
+- **Weekly brief:** registered 12-11 as `scheduled-task:ddb7a17d-d595-40af-b186-9c9a801439fa` (Mon 08:00 CT, bound to the HQ (Owls) thread; first run 12-14, which leads with "renew the laptop link by 12-16").
 - **NOTS ownership:** fb31 is shared with SMC. SMC's paths (`~/SMC-BVS`, `/scratch/fb31/SMC-BVS`, `/scratch/fb31/smc_lean`, `/projects/ml75/fb31/BVS`) are never touched.
 
 ## 7. Startup checklist for each new Owls thread
