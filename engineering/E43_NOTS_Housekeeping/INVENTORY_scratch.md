@@ -151,3 +151,13 @@ STOPPED AT: NOTS unreachable (ssh timeout); no run size scan; repo evidence and 
     - `venv/` 2.6 GB, a Python venv, regenerable.
   - `/scratch/fb31/.claude-science/`: **0 bytes** (5 empty directories). `jobs/` holds 3 empty uuid directories (`d6e68834…` and `dd50bb82…`, both 11-25 17:58; `9c4118e8…`, 12-07 00:35). The top-level mtime is 09-15.
 - **Scale:** BQTF's share of `/scratch/fb31` is about 33 GB, of which E-T21-H `out_sel` is 21 GB. The 85% /scratch fill is not ours.
+
+## 7. For Felipe (KEEP; decision on his return)
+HQ 12-11: SMC confirms these are not theirs, and they are not BQTF's. Both stay **KEEP**; nothing is deleted.
+
+| path | size | dates | contents |
+|---|---|---|---|
+| `/scratch/fb31/transcribe/` | 5.97 GB (5,483 files) | all 12-02 16:05–16:17 (purge age about 01-31) | `rec.m4a` (186,792,235 B, an audio recording, the only irreplaceable item); transcripts (about 0.38 MB); `tx*.py`/`tx*.sbatch` and logs of jobs 3042704/3042724; `hf/` faster-whisper-large-v3 cache 3.0 GB; `venv/` 2.6 GB |
+| `/scratch/fb31/.claude-science/` | 0 B (5 empty dirs) | top 09-15; `jobs/` 09-25; job dirs 11-25 (2) and 12-07 (1) | 3 empty uuid dirs under `jobs/` |
+
+If `rec.m4a` and the transcripts matter, copy them off /scratch before about 01-31.
