@@ -142,7 +142,7 @@ The rules live in `hq/OWNER_RULES.md`. The ones that matter most day to day:
 
 **HQ (Owls) only, on startup:**
 1. Register the Monday 08:00 CT brief (§4).
-2. Record the six thread ids and provider/model ids in §9, then commit and push.
+2. Check the thread ids in §9 (filled in by HQ (PC)).
 3. Send SMC HQ the new thread id.
 4. Check the URGENT 1 result with Engineering.
 
@@ -157,5 +157,14 @@ The rules live in `hq/OWNER_RULES.md`. The ones that matter most day to day:
 5. Re-enable the Desktop Windows tasks if SMC/BNP still need them.
 6. Felipe reviews the held items: Overleaf pushes of the month's `paper/` commits, publication items, and the `legacy-quant-reg-20261122` archive.
 
-## 9. Owls thread ids (filled in by HQ)
-(to be filled)
+## 9. Owls thread ids (created 12-11 by HQ (PC); environment `b18966a3-98dd-4510-a488-d5dfb1650daa`, project "BQTF (Owls)" `mcp:cfecef7b-40e6-4509-842f-fe8a0909e1f9`)
+| Thread | Thread id | Provider / model |
+|---|---|---|
+| BQTF HQ (Owls) | `mcp:launch:4b6c3cd2cab16cb58e98e1995665c7b025d8591f36855f1a8977a9aaa5a81a53` | claudeAgent_personal / claude-opus-5-5 |
+| Engineering (Owls) | `mcp:launch:07212a72e291c3ebac996964f477e190a939912c3a33e9fac7c9a99abe2e7ac5` | claudeAgent_personal / claude-opus-5-5 |
+| Theory (Owls) | `mcp:launch:e3f1f89a9e36cd302e22d57a8d78d44430b3f117aa645d08ff8067040dd0730b` | claudeAgent_personal / claude-opus-5-5 |
+| Writing (Owls) | `mcp:launch:995c08b48ab0527853de02e3005e81511a536bc6256569ee95d15977ef247cdb` | claudeAgent_personal / claude-opus-5-5 |
+| Lean (Owls) | `mcp:launch:993bdcd6abb2ce86c1d4be9261a0e298e86a6cdde28c29609524b9d08fd990c3` | claudeAgent_personal / claude-opus-5-5 |
+| Communications (Owls) | `mcp:launch:5c3fae5b012787467ad4bb58c4c984d4641ec7e1ef98a853392bf2bd70940d29` | antigravity / gemini-pro-orchestrator-neon (O14) |
+
+Other Owls ids: Codex `codex` (gpt-6.2-astra, gpt-6.2-sol); Claude Third `claudeAgent_claude_third`; Claude Work `claudeAgent`.
