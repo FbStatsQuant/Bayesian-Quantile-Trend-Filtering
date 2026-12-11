@@ -86,6 +86,13 @@ for (i in seq_len(nrow(grid))) {
                paper_discard = if (adm) disc || isTRUE(x$diag$paper_discard) else NA, admm_failed_points = if (adm) fval(x$diag$n_failed_points) else NA_real_,
                admm_margin = if (adm) fval(x$diag$margin) else NA_real_, admm_margin_lt2 = if (adm) isTRUE(x$diag$margin_lt2) else NA,
                admm_margin_lt10 = if (adm) isTRUE(x$diag$margin_lt10) else NA, admm_top_df_pos = if (adm) isTRUE(x$diag$at_grid_top_df_pos) else NA,
+               # E42 fix fields (ADMM_FIX_RULE.md R1-R3, A2; HQ 12-11 footnote order): grid extension steps and stop reason, points rescued by
+               # the cost-scaled attempt, residual failure next to the pick, pick still at the boundary after the fix. NA if the fit predates the fix.
+               admm_ext_up = if (adm) fval(x$diag$grid_ext$steps_up) else NA_real_, admm_ext_down = if (adm) fval(x$diag$grid_ext$steps_down) else NA_real_,
+               admm_ext_stop = if (adm && !is.null(x$diag$grid_ext$stop)) as.character(x$diag$grid_ext$stop) else NA_character_,
+               admm_n_rescued = if (adm) fval(x$diag$n_rescued) else NA_real_,
+               admm_failed_adjacent = if (adm && !is.null(x$diag$failed_adjacent_to_pick)) isTRUE(x$diag$failed_adjacent_to_pick) else NA,
+               admm_boundary_fix = if (adm && !is.null(x$diag$boundary_fix)) isTRUE(x$diag$boundary_fix) else NA,
                stringsAsFactors = FALSE)
   }, error = function(e) { fail[i] <<- conditionMessage(e); NULL }))
   if (i %% 1000L == 0L) cat("READ", i, "of", nrow(grid), utc(), "\n")
@@ -184,11 +191,23 @@ grid_txt <- function(n) if (n == 500L) "$\\log\\lambda=0,0.5,\\dots,12$" else "$
 admm_fits <- function(sig, n) if (is.null(per)) per else per[per$method == "admm" & per$baseline == sig & per$n == n & per$status == "ok", , drop = FALSE]
 admm_footnote <- function(sig, n, rules_lab) {
   a <- admm_fits(sig, n); if (is.null(a) || !nrow(a)) return(character(0))
-  pc <- function(z) sprintf("%.0f\\%%", 100 * mean(z))
-  c("\\par\\smallskip", paste0("\\parbox{\\linewidth}{\\footnotesize ADMM: $\\lambda$ is chosen by extended BIC over the 25-point grid ", grid_txt(n),
-    " among the grid points at which the linear-programming solver converged; grid points that did not converge are excluded and every replication is kept. ",
-    sprintf("In these fits %s of the ADMM fits excluded at least one $\\lambda$; in %s an excluded $\\lambda$ was within 10 eBIC units of the selected one (%s within 2); ",
-            pc(a$admm_failed_points > 0), pc(a$admm_margin_lt10), pc(a$admm_margin_lt2)),
+  # HQ 12-11 (E39 handoff): the grid is no longer a fixed 25-point grid. The footnote states the E42 rule (ADMM_FIX_RULE.md: R1 cost-scaled
+  # rescue, R2 upward extension, A2 stop after 2 failed extension points) and the counts in THESE fits. Production fits all carry the fields.
+  stopifnot("ADMM fits lack the E42 fix fields (grid_ext, n_rescued, failed_adjacent_to_pick)" =
+    !anyNA(a$admm_ext_up), !anyNA(a$admm_ext_down), !anyNA(a$admm_n_rescued), !anyNA(a$admm_failed_adjacent))
+  N <- nrow(a); cnt <- function(z) sprintf("%d of %d", sum(z), N)
+  pc <- function(z) { v <- 100 * mean(z); sprintf(if (v > 0 && v < 1) "%.1f\\%%" else "%.0f\\%%", v) }   # a nonzero share under 1% is not printed as 0%
+  ext <- a$admm_ext_up > 0 | a$admm_ext_down > 0; fl <- a$admm_failed_points > 0
+  c("\\par\\smallskip", paste0("\\parbox{\\linewidth}{\\footnotesize ADMM: $\\lambda$ is chosen by extended BIC over the solved points of a grid ",
+    "that starts at the 25 points ", grid_txt(n), " and is extended upward in steps of 0.5 in $\\log\\lambda$ while the selected point is the highest ",
+    "solved one and has nonzero degrees of freedom", if (any(a$admm_ext_down > 0)) " (downward, likewise, while it is the lowest)" else "",
+    "; the extension stops after two consecutive extension points at which the solver failed. A grid point at which the linear-programming ",
+    "solver does not converge is retried with cost-scaled preconditioning; points still unsolved are excluded from the selection, and every ",
+    "replication is kept. ",
+    sprintf("In these fits the grid was extended in %s ADMM fits; the cost-scaled retry rescued %d grid points; %s fits (%s) had at least one unsolved $\\lambda$, ",
+            cnt(ext), as.integer(sum(a$admm_n_rescued)), cnt(fl), pc(fl)),
+    sprintf("in %s an unsolved $\\lambda$ was next to the selected one, and in %s within 10 eBIC units of it (%s within 2); ",
+            cnt(a$admm_failed_adjacent), pc(a$admm_margin_lt10), pc(a$admm_margin_lt2)),
     sprintf("%s of the selected $\\lambda$ were at the top of the grid with nonzero degrees of freedom. ", pc(a$admm_top_df_pos)),
     sprintf("Table~\\ref{%s} applies the paper's rule instead (a replication is discarded if the solver failed at any grid point).}", rules_lab)))
 }
@@ -205,7 +224,7 @@ admmtab <- function(sub, n, cap, lab) {
     rw(z, "admm_share_top_df_pos", 2, "Top-of-grid pick, df $>0$")) }))
   foot <- c("\\par\\smallskip", paste0("\\parbox{\\linewidth}{\\footnotesize Sensitivity of ADMM to the treatment of non-converged grid points, from the same fits. ",
     "Primary rule (main tables): extended BIC over the converged grid points, every replication kept. Paper's rule: a replication is discarded if the ",
-    "solver failed at any grid point of ", grid_txt(n), ", and the means are over the remaining replications. Shares are over all replications of the cell.}"))
+    "solver failed at any point of its grid (the base grid ", grid_txt(n), " and any extension points), and the means are over the remaining replications. Shares are over all replications of the cell.}"))
   c(header_lines(sub, lab), "\\begin{table}[htbp]", "\\centering", "\\small", sprintf("\\caption{%s}", cap), sprintf("\\label{%s}", lab),
     sprintf("\\begin{tabular}{@{}l%s@{}}", strrep("r", length(taus))), "\\toprule", sprintf("ADMM & %s \\\\", taus_hdr), "\\midrule", body,
     "\\bottomrule", "\\end{tabular}", foot, "\\end{table}")
