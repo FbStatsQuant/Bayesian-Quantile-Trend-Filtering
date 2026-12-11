@@ -1,0 +1,21 @@
+cycle tables, 2026-12-11T18:35:54Z; run roots: /scratch/fb31/BQTF/runs/E-T21-CYCLE-20261206, /scratch/fb31/BQTF/runs/E-T21-CYCLE-ADMM-20261207
+tasks in the grid 27000, read 27000 (ok 27000, discarded 0), missing or failed 0 (retry_indices.txt)
+
+VS n = 500 ADMM: fits 1500; >= 1 excluded lambda 0.001; margin < 10 0.000, < 2 0.000; top df > 0 0.000; paper's rule discards 0.001
+VS n = 500: cells 45, valid fits per cell 100 to 100, discarded 0, missing or failed 0
+  clamp shares (retained sweeps, mean over fits): HS tau^2 floor 0.358 (max 0.487), w^2 floor Laplace 0.030, HS 0.079
+VS n = 1000 ADMM: fits 1500; >= 1 excluded lambda 0.032; margin < 10 0.000, < 2 0.000; top df > 0 0.000; paper's rule discards 0.032
+VS n = 1000: cells 45, valid fits per cell 100 to 100, discarded 0, missing or failed 0
+  clamp shares (retained sweeps, mean over fits): HS tau^2 floor 0.567 (max 0.706), w^2 floor Laplace 0.073, HS 0.080
+VS n = 2000 ADMM: fits 1500; >= 1 excluded lambda 0.105; margin < 10 0.000, < 2 0.000; top df > 0 0.000; paper's rule discards 0.105
+VS n = 2000: cells 45, valid fits per cell 100 to 100, discarded 0, missing or failed 0
+  clamp shares (retained sweeps, mean over fits): HS tau^2 floor 0.730 (max 0.862), w^2 floor Laplace 0.081, HS 0.080
+S n = 500 ADMM: fits 1500; >= 1 excluded lambda 0.001; margin < 10 0.000, < 2 0.000; top df > 0 0.000; paper's rule discards 0.001
+S n = 500: cells 45, valid fits per cell 100 to 100, discarded 0, missing or failed 0
+  clamp shares (retained sweeps, mean over fits): HS tau^2 floor 0.457 (max 0.609), w^2 floor Laplace 0.072, HS 0.080
+S n = 1000 ADMM: fits 1500; >= 1 excluded lambda 0.024; margin < 10 0.001, < 2 0.000; top df > 0 0.000; paper's rule discards 0.024
+S n = 1000: cells 45, valid fits per cell 100 to 100, discarded 0, missing or failed 0
+  clamp shares (retained sweeps, mean over fits): HS tau^2 floor 0.592 (max 0.755), w^2 floor Laplace 0.078, HS 0.080
+S n = 2000 ADMM: fits 1500; >= 1 excluded lambda 0.152; margin < 10 0.121, < 2 0.087; top df > 0 0.000; paper's rule discards 0.152
+S n = 2000: cells 45, valid fits per cell 100 to 100, discarded 0, missing or failed 0
+  clamp shares (retained sweeps, mean over fits): HS tau^2 floor 0.732 (max 0.862), w^2 floor Laplace 0.081, HS 0.080
