@@ -71,3 +71,23 @@
   - `n_failed_points`;
   - `margin`;
   - `failed_adjacent_to_pick`, a new field (TRUE when a failed point neighbours the pick).
+
+## Amendment A2 (HQ ruling 12-11, option (i); written before the code commit)
+
+**Why.** At n = 4000, in 6 of the 36 fits (5 on seed 1, 1 on seed 2), every grid point above the pick failed in PIQP. R2 counts the pick as "the highest *solved* point", so it extended through failing points to the cap, log λ = 20.
+- The cost was 13–16 failed points per fit, and 3.2–3.8 h per fit.
+- In one fit (S Beta τ .05, seed 1), a lone solved point at log λ 15.0 became the pick.
+
+In the cycle (E39), such a runaway would hit the batch time limit (60 min at n = 2000), and the 12-07 rules make that a non-reseedable failure.
+
+**Change.** The extension stops after **2 consecutive failed extension points**:
+- `stop = "ext_failed"`;
+- the cap is the engine constant `A2_MAX_FAILED_EXT = 2L` in `qtf_lp_ebic_cycle.R`; the config is unchanged;
+- `boundary_fix` is TRUE when the pick is still the highest solved point.
+
+**Basis.** Solver behaviour only: extension-point status and cost. Never MSE.
+
+**Replay on the stored E42 paths** (diag job 3189847): 126 ADMM fits.
+- 6 fits stop earlier.
+- **1 pick changes:** S Beta 4000 .05 s1, from log λ 15.0 to 13.0, the base-grid pick.
+- n ≤ 2000: no change, because no extension point failed there.
