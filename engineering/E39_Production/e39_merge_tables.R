@@ -43,3 +43,27 @@ for (i in seq_len(nrow(w))) { r <- w[i, ]
             f2(r$ratio_ours_ADMM), f2(r$ratio_ours_LAP), f2(r$ratio_ours_HS), f2(r$ours_coverage), f2(r$LAP_coverage), f2(r$HS_coverage),
             f2(r$ours_MCIW), f2(r$LAP_MCIW), f2(r$HS_MCIW))) }
 writeLines(L, file.path(od, "compare_vs_s.md")); cat(length(L) - 4L, "rows written to", od, "\n")
+
+# AIR (wave 3): if OURS_CELL_SUMMARY has AIR rows (all 4 methods, from e39_read.R with part2), write compare_air.csv/.md:
+# per n x tau, each method's MSE, CL, CAA_h, coverage, MCIW (ADMM has no interval), and ours/method ratios of MSE and CL.
+if (!is.null(ours) && any(ours$baseline == "AIR")) {
+  a2 <- ours[ours$baseline == "AIR", ]; mm <- c(H = "ours", ONZ_LAP = "LAP", ONZ_HS = "HS", ADMM = "ADMM")
+  stopifnot(all(a2$method %in% names(mm)))
+  cols <- intersect(c("n_success", "n_planned", "n_has_est", "MSE", "MSE_se", "CL", "CL_se", "CAA_0.5", "CAA_0.75", "CAA_1", "CAA_1.2",
+                      "coverage", "MCIW"), names(a2))
+  ak <- c("n", "tau")
+  aw <- Reduce(function(x, y) merge(x, y, by = ak, all = TRUE), lapply(names(mm), function(m) {
+    d <- a2[a2$method == m, c(ak, cols)]; names(d)[-(1:2)] <- paste0(mm[[m]], "_", cols); d }))
+  for (m in c("ADMM", "LAP", "HS")) { aw[[paste0("ratio_MSE_ours_", m)]] <- aw$ours_MSE / aw[[paste0(m, "_MSE")]]
+                                     aw[[paste0("ratio_CL_ours_", m)]] <- aw$ours_CL / aw[[paste0(m, "_CL")]] }
+  aw <- aw[order(aw$n, aw$tau), ]; write.csv(aw, file.path(od, "compare_air.csv"), row.names = FALSE)
+  g <- function(m, v) { x <- aw[[paste0(m, "_", v)]]; if (is.null(x)) rep(NA, nrow(aw)) else x }
+  A <- c("AIR: MSE x 1e3 | CL | CAA_1 | coverage | MCIW, per method (ours = H+P2); ratios ours/method of MSE", "",
+         "| n | tau | method | done/plan | MSE x1e3 | CL | CAA_.5 | CAA_1 | CAA_1.2 | cov | MCIW | MSE ours/this |", "|---|---|---|---|---|---|---|---|---|---|---|---|")
+  for (i in seq_len(nrow(aw))) for (m in c("ours", "LAP", "HS", "ADMM")) {
+    rr <- if (m == "ours") "--" else f2(aw[[paste0("ratio_MSE_ours_", m)]][i])
+    A <- c(A, sprintf("| %d | %.2f | %s | %s/%s | %s | %s | %s | %s | %s | %s | %s | %s |", as.integer(aw$n[i]), aw$tau[i], m,
+                      g(m, "n_success")[i], g(m, "n_planned")[i], f3(g(m, "MSE")[i]), sprintf("%.4f", g(m, "CL")[i]), f2(g(m, "CAA_0.5")[i]),
+                      f2(g(m, "CAA_1")[i]), f2(g(m, "CAA_1.2")[i]), f2(g(m, "coverage")[i]), f2(g(m, "MCIW")[i]), rr)) }
+  writeLines(A, file.path(od, "compare_air.md")); cat(nrow(aw), "AIR n x tau rows written to", od, "\n")
+}

@@ -1,0 +1,21 @@
+E39 reader | RUN /scratch/fb31/BQTF/runs/E39-prod-k1e3-20261211 | out /scratch/fb31/BQTF/runs/E39-prod-k1e3-20261211/out | parts part1,part2 | 2026-12-11 21:55:16 UTC
+code SNAPSHOT: # E39 snapshot of e2ced038a765f4a996e5fe80fbb177d67cd5b404
+e39_part1_ours.csv: 9000 manifest rows
+e39_part2_air.csv: 3600 manifest rows
+AIR n=2000: regenerated y identical() to the freeze for 100/100 seeds; truth identical() to for 300/300 (seed, tau)
+AIR n=1000: regenerated y identical() to the freeze for 100/100 seeds; truth identical() to for 300/300 (seed, tau)
+AIR n=500: regenerated y identical() to the freeze for 100/100 seeds; truth identical() to for 300/300 (seed, tau)
+rows 12600 | read 12600 | OK 12600 | ERROR 0 | MISSING 0 | UNREADABLE 0
+pairing freeze_sha_ok   12600 / 12600 read results TRUE
+pairing freeze_file_ok  12600 / 12600 read results TRUE
+pairing y_md5_ok        12600 / 12600 read results TRUE
+pairing truth_md5_ok    12600 / 12600 read results TRUE
+y identity across tau/methods per (baseline, noise, n, seed): 2100 groups, 0 with more than one y_md5
+has_est: 12100 of 12600 OK fits (500 OK without est: VS H)
+H kappa: 0.001 | ell/(1e-3 n^2.5) range 1 to 1
+VS/S freeze vs cycle (/scratch/fb31/BQTF/runs/E-T21-CYCLE-20261206/data_freeze): 18 / 18 files sha-identical
+cells 126 | cells with n_success < n_planned: 0
+ADMM (900 fits): grid extended 0 | residual failed points in 167 fits (adjacent to pick 0) | paper-rule discards 167 | rescued points 356
+retry e39_part1_ours.csv: 0 rows
+retry e39_part2_air.csv: 0 rows
+retry_chunks.txt: 0 chunk lines (<= 100 tasks each) for RUN/refill/chunks/40_retry.txt; before a retry, move any old rds of those rows to out_failed/
