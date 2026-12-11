@@ -1,0 +1,24 @@
+diff --git a/engineering/E21_Hier_Lambda/FIT_DESIGN.md b/engineering/E21_Hier_Lambda/FIT_DESIGN.md
+index d5b6084..2cb3a09 100644
+--- a/engineering/E21_Hier_Lambda/FIT_DESIGN.md
++++ b/engineering/E21_Hier_Lambda/FIT_DESIGN.md
+@@ -186,3 +186,19 @@ Nothing is running. The Owls jobs (units run, Fable's last fits) were killed by
+    - a σ-runaway counter;
+    - **even spacing only** (Felipe decided; drop the "uses order only" path in fit()).
+ 7. **Pass rule:** still to come from HQ.
++
++## 8. Progress 2026-12-02 (resumed on Claude Third, 10:15 CT)
++
++- §7 item 1 DONE (73dd7d4). The cap fix compiles, test 10 (a)–(j) passes (`capfix_tests.log`), and with the switches off the output is byte-identical to fb63809.
++- §7 item 2 DONE: Astra audit in `advisers/astra_capfix_audit.md`.
++  - Finding 1 (blocking, line_core lost the modal masses with far breakpoints) was confirmed and fixed by anchoring the log density at the mode.
++  - Findings 3–5 were fixed.
++  - Finding 2 (z clamp to [1e-8, 1e4] in draw_z) is pre-existing in the paper sampler and is open.
++- §7 items 3–5 SUBMITTED on NOTS from snapshot 73dd7d4:
++  - job 3036905 `bqtf-e21-cf`: grid `nots_cf`, 8 fits — quick look fixed/p4eff × sine/VS (Normal), hier_def/hier_alt at zero truth, pilot p4eff VS n = 500/2000; run dir `~/BQTF/runs/E21-cf-20261202`.
++  - job 3036906 `bqtf-e21-units`: fit() units check, rescale 0/1 × y/1000y; run dir `~/BQTF/runs/E21-units-20261202`.
++- Settings changed in fit():
++  - metric_sqrt = TRUE;
++  - line_q = 40 (directions: null(D) basis, then the smoothest eigenvectors of DᵀD; dense eigen, run once per n);
++  - null_gibbs = FALSE;
++  - unevenly spaced X → error.
