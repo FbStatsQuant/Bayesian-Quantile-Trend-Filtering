@@ -46,7 +46,14 @@ cfg <- list(
     # cycle_tables_read.R derives both rules from the same fits: primary (i+B) all replications kept; secondary (i+D) the paper's discard.
     discard_on_failure = FALSE,                 # FALSE in production: the paper's discard is applied reader-side only (diag$paper_discard)
     ebic_gamma = 1,
-    piqp_tol = 1e-9, piqp_max_iter = 5000L, piqp_retry_max_iter = 300000L),
+    piqp_tol = 1e-9, piqp_max_iter = 5000L, piqp_retry_max_iter = 300000L,
+    # HQ 12-11 (E42, Felipe "fix admm if it needs fixing"; supersedes the O17/E34 pin "no cost scaling"): the fix of
+    # engineering/E42_n4000_confirm/ADMM_FIX_RULE.md (Amendment A1, step 4, tested and not adopted: it rescued 0 of 3). R1: a grid point failing both
+    # attempts above gets a third, PIQP preconditioner_scale_cost = TRUE at eps 1e-9, 50,000 iterations (points the two attempts solve are unchanged). R2: the per-n grid above
+    # is extended by 0.5 in log lambda upward while the eBIC pick is the highest solved point with df > 0 (cap 20), downward while it is the
+    # lowest (cap -6). Residual failures are recorded per fit (n_failed_points, margin, failed_adjacent_to_pick); the paper's discard stays reader-side.
+    rescue_scale_cost = TRUE, piqp_rescue_max_iter = 50000L,
+    grid_extend = TRUE, grid_extend_max_log = 20, grid_extend_min_log = -6),
   # Frozen data (HQ O17): "required" = run_cycle_task takes y and truth from RUN_DIR/data_freeze/<baseline>/<noise>/n_NNNN.rds (data_freeze.R),
   # asserts they equal the regenerated values, records the file's sha256, and STOPS if the file is absent (no silent regeneration).
   # "off" = regenerate only (pilots run before the freeze exists): config_overlay_nofreeze.R. Production requires "required".
@@ -91,9 +98,11 @@ validate_config <- function(x, production = FALSE) {
       isTRUE(all.equal(x$admm$lambda_log_grid_by_n[["2000"]], seq(1, 13, by = 0.5))),
     "production ADMM df_tol is 1e-6 (500/n)^2" = isTRUE(x$admm$df_tol_scaled) && x$admm$df_tol_base == 1e-6,
     "production ADMM never discards at run time (HQ O17/E34; the paper's discard is reader-side)" = identical(x$admm$discard_on_failure, FALSE),
-    "production ADMM solver is variant (i): eps 1e-9, first cap 5,000, retry cap 300,000, no cost scaling (HQ O17/E34)" =
+    "production ADMM solver (HQ 12-11, E42 fix; supersedes O17/E34 'no cost scaling'): eps 1e-9, caps 5,000 / 300,000, then a cost-scaled rescue at 50,000" =
       x$admm$piqp_tol == 1e-9 && x$admm$piqp_max_iter == 5000L && x$admm$piqp_retry_max_iter == 300000L &&
-      !any(grepl("scale_cost|precond", names(x$admm))),
+      isTRUE(x$admm$rescue_scale_cost) && identical(x$admm$piqp_rescue_max_iter, 50000L),
+    "production ADMM grid extension (HQ 12-11, E42 fix R2): on, caps log lambda 20 (top) and -6 (bottom)" =
+      isTRUE(x$admm$grid_extend) && identical(x$admm$grid_extend_max_log, 20) && identical(x$admm$grid_extend_min_log, -6),
     "production seeds are 1:100" = identical(x$seeds, 1:100),
     "production Onizuka sweeps are 8000 with 2000 burn-in (paper)" = x$mcmc_iter == 8000L && x$mcmc_burn == 2000L,
     "production Onizuka keeps the published shape 1/2 (HQ P7b: no shape-1 production runs)" = x$onizuka$aux_shape == 0.5,

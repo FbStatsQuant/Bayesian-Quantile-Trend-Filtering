@@ -130,7 +130,8 @@ qtf_ebic_path <- function(y, tau, order, p) {
   }, numeric(1))) - path$ebic[sel]
   e42 <- if (rescue || !is.null(grid_ext)) list(                               # E42 fields, only when a switch is on (R3 of ADMM_FIX_RULE.md)
     n_rescued = if (rescue) sum(path$rescued & path$status == "solved") else NA_integer_, grid_ext = grid_ext,
-    boundary_fix = (sel == max(solved) && path$df[sel] > 0) || sel == min(solved)) else NULL
+    boundary_fix = (sel == max(solved) && path$df[sel] > 0) || sel == min(solved),
+    failed_adjacent_to_pick = any(abs(failed - sel) == 1L)) else NULL                     # HQ 12-11: residual failure next to the pick
   c(list(est = fits[[sel]], n_failed_points = length(failed), paper_discard = length(failed) > 0L,
        margin = margin, margin_lt2 = isTRUE(margin < 2), margin_lt10 = isTRUE(margin < 10),
        pick_converged = list(k = sel, lambda = path$lambda[sel], log_lambda = log(path$lambda[sel]), df = path$df[sel], ebic = path$ebic[sel]), path = path, selected = sel, lambda = path$lambda[sel],

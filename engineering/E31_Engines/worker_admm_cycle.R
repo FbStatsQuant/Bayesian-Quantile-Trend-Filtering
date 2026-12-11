@@ -29,13 +29,16 @@ fit_admm <- function(dat, row) {
   settings <- list(df_tol = p$df_tol, df_tol_scaled = isTRUE(p$df_tol_scaled), lambda_min = min(p$lambda_grid),
                    lambda_max = max(p$lambda_grid), n_grid = length(p$lambda_grid),
                    discard_on_failure = isTRUE(p$discard_on_failure), piqp_tol = p$piqp_tol, piqp_max_iter = p$piqp_max_iter,
-                   piqp_retry_max_iter = p$piqp_retry_max_iter)
+                   piqp_retry_max_iter = p$piqp_retry_max_iter,
+                   rescue_scale_cost = isTRUE(p$rescue_scale_cost), piqp_rescue_max_iter = p$piqp_rescue_max_iter %||% NA_integer_,   # HQ 12-11 (E42 fix)
+                   grid_extend = isTRUE(p$grid_extend), grid_extend_max_log = p$grid_extend_max_log %||% NA_real_, grid_extend_min_log = p$grid_extend_min_log %||% NA_real_)
   if (isTRUE(f$discarded))
     return(list(discarded = TRUE, diag = c(f[c("path", "n_failed", "n_retried", "piqp_version")], settings)))
   list(est = f$est,
        diag = c(f[c("path", "selected", "lambda", "boundary", "n_failed", "n_retried", "piqp_version", "df_selected",
                     "n_failed_points", "paper_discard", "margin", "margin_lt2", "margin_lt10", "pick_converged",
-                    "at_grid_top", "at_grid_top_df_pos", "df_tol_sensitivity")], settings))
+                    "at_grid_top", "at_grid_top_df_pos", "df_tol_sensitivity",
+                    "n_rescued", "grid_ext", "boundary_fix", "failed_adjacent_to_pick")], settings))   # HQ 12-11 (E42 fix) fields
 }
 
 run_cycle_task(run_root, code_root, row, task_root_of(run_root, row), cfg, cfg$taus, fit_admm, "admm")
