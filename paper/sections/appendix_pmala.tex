@@ -182,7 +182,7 @@ An earlier comparison of priors specified four chains starting at $\mu_c\,\ell_n
 
 The joint sampler uses the same starting multiple at each level of a chain. Varying it across chains permits the same check at every level. A separate joint fit at $n=500$ and $\kappa=10^{-3}$ used two chains starting at $1.01\,\ell_n$ and $10\,\ell_n$. Each had $30{,}000$ sweeps including $10{,}000$ for burn-in.
 
-In Table~\ref{tab:pmala_settings} the interior fits use the rate $b_0 n^{-(k+1)}$ and lower bound $\ell_n$ of \eqref{eq:hyperpriors}. Several settings differ across rows, so the table does not isolate the effect of any one change. For the extreme joint fits, ``on'' denotes interweaving with the null space of $D$ held fixed (Appendix~\ref{app:pmala:interior}).
+Table~\ref{tab:pmala_settings} gives the sampler settings for the simulations of Section~\ref{sec:numerical} and the applications of Section~\ref{sec:applications}. The interior fits use the rate $b_0 n^{-(k+1)}$ and lower bound $\ell_n$ of \eqref{eq:hyperpriors}. Several settings differ across rows, so the table does not isolate the effect of any one change. For the extreme joint fits, ``on'' denotes interweaving with the null space of $D$ held fixed (Appendix~\ref{app:pmala:interior}).
 
 % W19b (HQ ruling 4): the three extreme rows were labelled "Sec. 2"; they were run with the old prior and the old kernel
 % (LAMBDA_SPEC_FOR_PAPER.md Section 4 item 9). Only the label changed; no number in the table changed.

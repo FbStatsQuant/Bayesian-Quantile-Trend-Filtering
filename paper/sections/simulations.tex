@@ -1,8 +1,8 @@
 % !TeX root = ../main.tex
-\subsection{Simulations on two benchmark signals}
+\subsection{Two benchmark signals}
 \label{sec:simulations}
 
-We compare Bayesian-PMALA with Bayesian and optimization-based quantile trend filtering on two benchmark signals: the varying-smoothness signal (VS) of \citet{onizuka2024fast}, which adds a localized bump to gradual variation, and the smooth sinusoid (S) of \citet{brantley2020baseline}. Section~\ref{sec:sim:individual} considers interior quantile levels at $n=500$, $1{,}000$ and $2{,}000$. Section~\ref{sec:sim:extreme} considers the joint estimation of extreme upper quantiles at $n=500$. Additional tables are in Appendix~\ref{app:simulation_results}.
+We compare Bayesian-PMALA with Bayesian and optimization-based quantile trend filtering on two benchmark signals: the varying-smoothness signal (VS) of \citet{onizuka2024fast}, which adds a localized bump to gradual variation, and the smooth sinusoid (S) of \citet{brantley2020baseline}. Section~\ref{sec:sim:individual} considers interior quantile levels at $n=500$, $1{,}000$ and $2{,}000$. Section~\ref{sec:sim:extreme} considers the joint estimation of extreme upper quantiles only at the smallest sample size.
 
 For $u_i=i/n$, $i=1,\ldots,n$, the observations are generated as $y_i=f(u_i)+\varepsilon_i$ with
 \begin{align}
@@ -70,6 +70,8 @@ At the three central levels Bayesian-PMALA gives narrower intervals than the hor
 \FloatBarrier
 \subsubsection{Joint estimation of extreme upper quantiles}
 \label{sec:sim:extreme}
+
+We report only the most challenging case, $n=500$, where on average the fewest observations exceed each upper quantile. The complementary air-quality simulation in Section~\ref{sec:air_simulation} considers the lower tail at $n=500$, $1{,}000$ and $2{,}000$.
 
 An earlier version of the joint sampler of Section~\ref{subsec:joint}, in which the Gamma prior of each penalty is not truncated (Appendix~\ref{app:pmala:interior}), fits $\tau\in\{0.90,0.93,0.96,0.97,0.98,0.99\}$ together. These runs do not illustrate Theorem~\ref{thm:joint}, which requires the support condition and fixed scales; neither holds in these runs. The earlier individual sampler, the two samplers of \citet{onizuka2024fast}, and ADMM are fitted one level at a time to the same data, in $100$ replications of each configuration, all of which are used for every method. At these six levels the estimator labeled ADMM, the quantile trend filtering estimator of \citet{brantley2020baseline} with the penalty selected by extended BIC, is computed by solving its linear program exactly with the interior-point solver PIQP \citep{schwan2023piqp} rather than by ADMM. Tables~\ref{tab:vs_ext_upper_mse} and \ref{tab:s_ext_upper_mse} report the MSE at all six levels, and Appendix~\ref{app:sim:joint_extreme} counts crossings among the four levels from $0.96$ to $0.99$.
 

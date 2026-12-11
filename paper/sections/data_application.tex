@@ -1,10 +1,10 @@
 % !TeX root = ../main.tex
-\subsection{Data applications}
+\section{Data applications}
 \label{sec:applications}
 
-We apply earlier versions of the individual sampler of Section~\ref{subsec:individual} to two real data sets, each with a frequentist benchmark. The first is one day of readings from a low-cost air-quality sensor, aggregated to $n = 8{,}640$ observations, where the target is a low quantile of the series that serves as its baseline. The second is the height of 4{,}817 boys and 5{,}190 girls aged 0 to 22 years from the Fifth Dutch Growth Study, where the target is a family of five quantile curves in age.
+We apply earlier versions of the individual sampler of Section~\ref{subsec:individual} with an untruncated Gamma prior on the penalty. In the first application a low quantile gives the baseline of one day of readings from an air-quality sensor, aggregated to $n = 8{,}640$ observations. In the second we estimate five height centiles as functions of age for 4{,}817 boys and 5{,}190 girls aged 0 to 22 years in the Fifth Dutch Growth Study. Each application has a frequentist benchmark. Additional figures are in Appendix~\ref{app:data_plots}.
 
-\subsubsection{Air-quality sensor data}
+\subsection{Air-quality sensor data}
 \label{sec:app:spod}
 
 The first application is the fenceline monitoring problem for which \citet{brantley2020baseline} developed quantile trend filtering. The U.S.\ Environmental Protection Agency places low-cost SPod sensors on the perimeter of industrial facilities to detect fugitive emissions of volatile organic compounds. Each sensor records, once per second, the signal of a photoionization detector (PID) in uncalibrated counts. Emission plumes produce one-sided spikes lasting seconds to a few minutes, on a baseline that drifts over hours with temperature, humidity, and lamp condition. The baseline is therefore a low conditional quantile of the series, and it must be removed before events can be flagged or compared across sensors.
@@ -42,7 +42,7 @@ The detrended series and the three detection thresholds are shown in Figure~\ref
 
 Each chain of $30{,}000$ sweeps at $n = 8{,}640$ took between $37$ and $49$ minutes on one core of a Linux compute cluster. The ADMM fit with its grid search took roughly four minutes; it was not timed on the same machine, so the two times are not directly comparable.
 
-\subsubsection{Growth centiles for Dutch children}
+\subsection{Growth centiles for Dutch children}
 \label{sec:app:growth}
 
 The second application is the growth chart: a child's height is read against the population centiles at the same age, so the chart is a family of quantile curves indexed by age. We use the Fifth Dutch Growth Study \citep{schonbeck2013tallest}, a nationwide cross-sectional sample collected in 2009 and distributed with the \texttt{mice} package \citep{vanbuuren2011mice}. After removing records without a height measurement, the data contain 4{,}817 boys and 5{,}190 girls aged 0 to 22 years, each measured once. Boys and girls are analyzed separately.
