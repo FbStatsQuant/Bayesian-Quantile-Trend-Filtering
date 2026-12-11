@@ -8,6 +8,8 @@
 #   - Onizuka: ONZ_HS and ONZ_LAP (fit_onizuka verbatim from worker_onizuka_cycle.R; the banded engine; also on AIR).
 #   - ADMM: the production config as staged (config f6684a01: R1 + R2 + A2 in the engine), admm_effective_params(cfg, n); no overlay.
 #   - Manifest: task,method,baseline,noise,n,tau,seed (no kappa column).
+#   - (12-11, before any air task ran) every result also stores est (and lo, hi for the Bayesian methods), so the reader can compute the air
+#     check loss and peak-detection CAA (e18_metrics; the peak signal is regenerated reader-side and its y asserted equal to the freeze).
 # Usage:  Rscript --vanilla e39_run.R CODE MANIFEST OUT INDEX FREEZE
 # (the e42_run.R header follows)
 # E42 (Felipe 12-10 via HQ): n = 4000 confirmation (seed 2; seed-1 ADMM refit; n <= 2000 seed-1 ADMM check). = E38's e38_run.R (258ab31c) with ONE
@@ -88,7 +90,7 @@ if (task$method == "H") {
   if (inherits(run$fit, "error")) res$error <- conditionMessage(run$fit) else {
     S <- tryCatch(air_summarise(run, y, as.numeric(task$tau), "sim", 30000L, 10000L), error = function(e) e)
     if (inherits(S, "error")) res$error <- paste("post-processing:", conditionMessage(S)) else {
-      res <- c(res, list(error = NA_character_, metrics = metr(S$est, S$lo, S$hi), acc_post = S$acc_post, ess_theta_full_med = S$ess_theta_full_med,
+      res <- c(res, list(error = NA_character_, metrics = metr(S$est, S$lo, S$hi), est = S$est, lo = S$lo, hi = S$hi, acc_post = S$acc_post, ess_theta_full_med = S$ess_theta_full_med,
         ess_log_lambda = S$ess_log_lambda, lambda_median = S$lambda_median, lambda_median_over_ell = S$lambda_median_over_ell,
         floor_share = S$floor_share, line_q = S$line_q, sigma_median = S$sigma_median, n_sigma_guard = S$n_sigma_guard))
     }
@@ -144,7 +146,7 @@ if (task$method == "H") {
   t0 <- proc.time()[["elapsed"]]; f <- tryCatch(fit_onizuka(dat, row), error = function(e) e); secs <- proc.time()[["elapsed"]] - t0
   res$fit_seconds <- secs
   if (inherits(f, "error")) res$error <- conditionMessage(f) else
-    res <- c(res, list(error = NA_character_, metrics = metr(f$est, f$lo, f$hi), onz_diag = f$diag, ess_theta_med = median(f$diag$ess)))
+    res <- c(res, list(error = NA_character_, metrics = metr(f$est, f$lo, f$hi), est = f$est, lo = f$lo, hi = f$hi, onz_diag = f$diag, ess_theta_med = median(f$diag$ess)))
 } else {
   source(file.path(e31, "qtf_lp_ebic_cycle.R")); stopifnot(requireNamespace("piqp", quietly = TRUE))
   # E39: the production ADMM as staged (config f6684a01: R1 cost-scaled rescue + R2 grid extension + A2 in the engine); no overlay.
@@ -154,7 +156,7 @@ if (task$method == "H") {
   res <- c(res, list(fit_seconds = secs, admm_log_grid = p$lambda_log_grid, admm_grid_extrapolated = grid_ext, admm_df_tol = p$df_tol))
   if (inherits(f, "error")) res$error <- conditionMessage(f)
   else if (isTRUE(f$discarded)) { res$error <- "discarded"; res$admm <- f[setdiff(names(f), "est")] }
-  else res <- c(res, list(error = NA_character_, metrics = metr(f$est), admm = f[setdiff(names(f), "est")]))
+  else res <- c(res, list(error = NA_character_, metrics = metr(f$est), est = f$est, admm = f[setdiff(names(f), "est")]))
 }
 res$total_seconds <- proc.time()[["elapsed"]] - t_start
 saveRDS(res, paste0(f_out, ".tmp")); file.rename(paste0(f_out, ".tmp"), f_out)
