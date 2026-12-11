@@ -60,6 +60,8 @@ stopifnot(length(y) == NN, length(truth) == NN)
 sha <- function(v) { f <- tempfile(); on.exit(unlink(f)); con <- file(f, "wb"); writeBin(as.numeric(v), con); close(con); unname(tools::md5sum(f)) }
 res <- list(task = task, method = task$method, n = NN, y_md5 = sha(y), truth_md5 = sha(truth), host = Sys.info()[["nodename"]],
             freeze = list(file = fz_rel, sha256 = fz_sha),
+            # HQ 12-11: node and CPU model per fit (H is reproducible in distribution, not bitwise, across node types)
+            slurm_nodelist = Sys.getenv("SLURM_JOB_NODELIST"), cpu_model = tryCatch(sub("^[^:]*:[[:space:]]*", "", grep("^model name", readLines("/proc/cpuinfo"), value = TRUE)[1]), error = function(e) NA_character_),
             R = R.version.string)
 metr <- function(est, lo = NULL, hi = NULL) c(MSE = mean((est - truth)^2), MAD = mean(abs(est - truth)),
   coverage = if (!is.null(lo)) mean(truth >= lo & truth <= hi) else NA_real_, MCIW = if (!is.null(lo)) mean(hi - lo) else NA_real_)
