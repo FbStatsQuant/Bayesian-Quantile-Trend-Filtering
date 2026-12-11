@@ -4,10 +4,17 @@
 # Seed 1 at n = 4000 also uses E38 (H kappa 1e-3, ONZ_HS, old ADMM) and E40 (H kappa 1e-4); the old n <= 2000 ADMM rows come from E37 (500/1000)
 # and E38 (2000). Old ADMM rows are S only (E37/E38 ran no VS ADMM).
 a <- commandArgs(trailingOnly = TRUE); R <- a[1]
+# Optional (A2 addendum): a[2] = override CSV of ADMM fit rows (task + the per_task columns to replace) applied to summary_A and summary_B,
+# a[3] = output subfolder of R (default: R itself).
+OVR <- if (length(a) >= 2L) read.csv(a[2], stringsAsFactors = FALSE) else NULL; OD <- if (length(a) >= 3L) file.path(R, a[3]) else R
+dir.create(OD, showWarnings = FALSE, recursive = TRUE)
 rd <- function(f) read.csv(f, stringsAsFactors = FALSE)
 A <- rd(file.path(R, "summary_A/per_task.csv")); B <- rd(file.path(R, "summary_B/per_task.csv"))
 E38 <- rd("engineering/E38_Scaling_k1e3/results_3182823_3182824/per_task.csv"); E40 <- rd("engineering/E40_n4000_k1e4/results_3184285/per_task.csv")
 E37 <- rd("engineering/E37_VS_S_k1e2/results_3177964/per_task.csv")
+if (!is.null(OVR)) for (i in seq_len(nrow(OVR))) for (nm in setdiff(names(OVR), "task")) {
+  if (OVR$task[i] %in% A$task) A[A$task == OVR$task[i], nm] <- OVR[i, nm]
+  if (OVR$task[i] %in% B$task) B[B$task == OVR$task[i], nm] <- OVR[i, nm] }
 stopifnot(all(A$status == "OK"), all(B$status == "OK"), nrow(A) == 108L, nrow(B) == 99L)  # kappa is read as numeric
 k <- function(d) paste(d$baseline, d$noise, d$n, sprintf("%.2f", d$tau)); for (nm in c("A", "B", "E38", "E40", "E37")) { x <- get(nm); x$key <- k(x); assign(nm, x) }
 gm <- function(x) exp(mean(log(x)))
@@ -20,7 +27,7 @@ F1 <- data.frame(baseline = A$baseline, noise = A$noise, n = A$n, tau = A$tau, s
   failed_old = oo$admm_failed_points, failed_new = A$admm_failed_points, rescued_new = A$admm_n_rescued,
   ext_up = A$admm_ext_up, ext_down = A$admm_ext_down, ext_stop = A$admm_ext_stop, grid_points = A$admm_grid_points, fit_s_old = oo$fit_seconds, fit_s_new = A$fit_seconds)
 stopifnot(all(F1$same_y))
-write.csv(F1, file.path(R, "e42_admm_fix_seed1.csv"), row.names = FALSE)
+write.csv(F1, file.path(OD, "e42_admm_fix_seed1.csv"), row.names = FALSE)
 cnt <- function(d) data.frame(cells = nrow(d), old_cells = sum(!is.na(d$mse_old)),
   boundary_old = sum(d$boundary_old == 1, na.rm = TRUE), boundary_fix_new = sum(d$boundary_fix_new), stop_df0 = sum(d$ext_stop == "df0"),
   stop_cap = sum(grepl("cap", d$ext_stop)), extended = sum(d$ext_up > 0 | d$ext_down > 0),
@@ -28,7 +35,7 @@ cnt <- function(d) data.frame(cells = nrow(d), old_cells = sum(!is.na(d$mse_old)
   failed_pts_new = sum(d$failed_new), rescued_pts_new = sum(d$rescued_new), pick_changed = sum(abs(d$loglam_old - d$loglam_new) > 1e-9, na.rm = TRUE),
   gm_mse_new_over_old = if (any(!is.na(d$mse_old))) gm(d$mse_new[!is.na(d$mse_old)] / d$mse_old[!is.na(d$mse_old)]) else NA)
 S1 <- do.call(rbind, lapply(split(F1, paste(F1$baseline, F1$n)), function(d) cbind(group = paste(d$baseline[1], d$n[1]), cnt(d))))
-write.csv(S1, file.path(R, "e42_admm_fix_counts.csv"), row.names = FALSE)
+write.csv(S1, file.path(OD, "e42_admm_fix_counts.csv"), row.names = FALSE)
 # ---- 2. seed-2 cells (n = 4000) and seed-1 cells with the fixed ADMM ----
 cell <- function(H4, H3, CP) {
   h3 <- H3[match(H4$key, H3$key), ]; cp <- CP[match(H4$key, CP$key), ]
@@ -47,13 +54,13 @@ s1comp <- ub(E38[E38$method == "ONZ_HS" & E38$n == 4000, ], A[A$n == 4000, ])   
 C1 <- cbind(seed = 1L, cell(E40, E38[E38$method == "H" & E38$n == 4000, ], s1comp))
 CC <- rbind(C1, C2); CC <- CC[order(CC$seed, CC$baseline, CC$noise, CC$tau), ]
 stopifnot(all(CC$same_y), nrow(CC) == 66L)
-write.csv(CC, file.path(R, "e42_cells_seed1_seed2.csv"), row.names = FALSE)
+write.csv(CC, file.path(OD, "e42_cells_seed1_seed2.csv"), row.names = FALSE)
 bench <- function(d) data.frame(cells = nrow(d), gm_k1e4_comp = gm(d$r_k1e4_comp), wins_k1e4 = sum(d$r_k1e4_comp < 1), gm_k1e3_comp = gm(d$r_k1e3_comp),
   wins_k1e3 = sum(d$r_k1e3_comp < 1), gm_k1e4_k1e3 = gm(d$r_k1e4_k1e3), k1e4_better = sum(d$r_k1e4_k1e3 < 1))
 SB <- rbind(do.call(rbind, lapply(split(C2, C2$baseline), function(d) cbind(scope = "seed 2", benchmark = d$baseline[1], bench(d)))),
             do.call(rbind, lapply(split(C1, C1$baseline), function(d) cbind(scope = "seed 1 (fixed ADMM)", benchmark = d$baseline[1], bench(d)))),
             do.call(rbind, lapply(split(CC, CC$baseline), function(d) cbind(scope = "seeds 1+2", benchmark = d$baseline[1], bench(d)))))
-write.csv(SB, file.path(R, "e42_summary.csv"), row.names = FALSE)
+write.csv(SB, file.path(OD, "e42_summary.csv"), row.names = FALSE)
 options(width = 250)
 cat("=== ADMM fix counts (seed 1) ===\n"); print(S1, row.names = FALSE, digits = 3)
 cat("=== ADMM fix, cells with any change or problem ===\n")

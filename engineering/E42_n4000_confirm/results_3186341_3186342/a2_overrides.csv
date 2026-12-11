@@ -1,0 +1,7 @@
+"task","admm_failed_points","admm_ext_up","admm_ext_stop","admm_grid_points","admm_boundary_fix","MSE","MAD","admm_log_lambda","admm_df"
+"e42_S_ADMM_Beta_n4000_t05_s1",2,2,"ext_failed",27,TRUE,0.000132155955099637,0.00654942723994418,13,9
+"e42_S_ADMM_Beta_n4000_t95_s1",3,2,"ext_failed",27,TRUE,0.000436365043414286,0.0156791526043169,12.5,3
+"e42_S_ADMM_Mixed_n4000_t05_s1",4,2,"ext_failed",27,TRUE,0.00318703664115923,0.0442779078522021,12,1
+"e42_S_ADMM_Mixed_n4000_t95_s1",2,2,"ext_failed",27,TRUE,0.00595999458153025,0.0670629994542902,13,2
+"e42_S_ADMM_Normal_n4000_t95_s1",4,2,"ext_failed",27,TRUE,0.00211733071664706,0.0342962509697498,12,5
+"e42_S_ADMM_Normal_n4000_t95_s2",3,2,"ext_failed",27,TRUE,0.00105192952598889,0.0254210781516415,13,2

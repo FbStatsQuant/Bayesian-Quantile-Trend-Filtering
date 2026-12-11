@@ -76,3 +76,24 @@ In every cell all methods fit the same y; md5 verified.
 
 - HS takes 222–229 s per fit.
 - Fixed ADMM at n = 4000 takes 243–4014 s, except the cap cells, which take 3.2–3.8 h (see §1).
+
+## Addendum: Amendment A2 (HQ 12-11), adopted for E39
+
+The R2 extension now stops after 2 consecutive failed extension points (`ADMM_FIX_RULE.md`).
+
+**Replay on the stored paths** (diag job 3189847): 6 of the 126 ADMM fits stop earlier, and 1 pick changes (S Beta 4000 .05 s1, log λ 15.0 → 13.0).
+
+**Smoke check of that fit** with the restaged engine (job 3189861): the fit stopped at `ext_failed` after 2 failed points, with pick 13.0, df 9 and MSE 1.322·10⁻⁴. That equals E38's pinned fit at the same λ. The fit took 37 min, against 3.4 h before.
+
+**Re-run summary:** `a2_addendum/` (from `../e42_a2_overrides.R` → `a2_overrides.csv` → `../e42_compare.R` with the override).
+
+| | before A2 | after A2 |
+|---|---|---|
+| S 4000 seed 1, failed points (pinned: 16) | 74 | 15 |
+| S 4000 seed 1, MSE fixed/pinned (gm) | 1.039 | 1.000 |
+| boundary-flagged fits | 5 (cap) | 5 (ext_failed) |
+| S, seed 1: κ 10⁻⁴ / ADMM | 0.896 | **0.932** (7/15) |
+| S, seeds 1 + 2: κ 10⁻⁴ / ADMM | 0.900 | **0.918** (18/30) |
+
+- The S ratios move up because ADMM's MSE in the changed cell goes **down**.
+- VS and air are unchanged.
