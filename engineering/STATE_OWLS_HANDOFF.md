@@ -64,19 +64,26 @@ These were the PC ED's private memories. They are not in the repo elsewhere, so 
 - ETA given to HQ: the cycle done about 10:45; ours VS/S about 13:30; air about 14:00–14:30; tails to about 15:30 CT 12-11.
 - Progress check from Owls: `bash engineering/E39_Production/e39_progress.sh` (read-only; the `find` takes 1–3 min).
 
-### ⚠ URGENT 1: restage the E39 runner before any AIR task starts
-- **Commit e2ced038** makes `e39_run.R` also store `est` (and `lo`/`hi`) in every result. Without it, **the air check loss and peak-detection CAA cannot be computed**, because the results then hold only MSE/MAD/coverage/MCIW.
-- The PC could not restage because NOTS ssh was down. **Do this as soon as NOTS answers, before the `p2a_*` chunks are submitted:**
-  1. Check: `grep -c '^p2a_' RUN/refill/submitted.tsv`. If it is > 0, air tasks already ran with the old runner; see step 4.
-  2. Build the snapshot from the commit:
-     `bash engineering/E39_Production/e39_stage.sh <repo> /tmp/e39code3 e2ced038a765f4a996e5fe80fbb177d67cd5b404`
-     (or a later commit that keeps `e39_run.R` identical), then copy it to NOTS.
-     - On NOTS: `cd RUN && mv code code_pre_est_<time> && mv <new> code && (cd code && sha256sum -c SHA256SUMS --quiet)`.
-     - The previous code dirs `code_pre_cpu_20261211/` and the earlier one stay as records.
-     - **Only `e39_run.R` (and SNAPSHOT) may differ** from the current `code/`. Diff the SHA256SUMS to confirm.
-  3. Ours VS/S tasks that already ran with the older runner lack `est`; that is acceptable, because the VS/S tables need only MSE/MAD/MCIW/coverage. Record which tasks lack `est`, by `is.null(r$est)`, in the reader output.
-  4. If some air tasks already ran without `est`: after the campaign, rerun those **same manifest rows** (same seed; deterministic data) once with the new runner, into `out/` after moving the old rds to `out_noest/`. Tell HQ. This is not a reseed.
-- An even safer option, if NOTS is reachable and air has not started: `touch RUN/refill/PAUSE` while restaging, then `rm RUN/refill/PAUSE`.
+### ✅ URGENT 1: DONE at 10:56 CT 12-11 (runner restage; no air chunk before it)
+- `RUN/code/` now holds the e2ced038 runner, which stores `est`, `lo` and `hi`.
+  - `e39_run.R` sha256 is `69c358d287ba351873765abc6488bd86457849652f2ca83ac18998cd784c3265` (= the committed blob).
+  - SHA256SUMS is `de5e4afe…`; `sha256sum -c` OK; SNAPSHOT = e2ced038.
+- **Method: atomic per-file swap** (HQ / consultant ruling).
+  - The old code was recorded with `cp -a code code_pre_est_1056` (verified).
+  - Then `.new` files, then `mv -f` for `e39_run.R`, SNAPSHOT and SHA256SUMS.
+  - **Do NOT use a two-step `mv code …`; a running array task would find no `code/`.**
+- At the swap: `p2a_` = 0 chunks submitted, so **every air fit stores est**.
+- `p1o_c000`–`c004` had been submitted; tasks of ours that had started by 10:56 lack `est` (harmless for VS/S; the E39 reader must flag `has_est`).
+- Log: `engineering/E39_Production/README.md`, "Code restages" (commit 658f5dd2).
+- Route: NOTS was reached via `ssh -J owls nots`, because direct ssh from the PC timed out.
+
+### Progress at handover (11:02 CT 12-11)
+- **Part 1 cycle COMPLETE:** all 54 cycle arrays = **27,000 tasks** (ADMM 9,000, Onizuka 18,000) are `COMPLETED` in sacct, **with no FAILED, TIMEOUT or OUT_OF_MEMORY state** (`sacct -u fb31 -S 2026-12-11T08:30`). The readers still have to verify every task (hashes, data identity).
+- **Ours (Part 1 H):** chunks `p1o_c000`–`c004` submitted, 500 tasks RUNNING, 0 outputs yet (n=2000 fits take about 15 min). 276/397 chunks submitted.
+- **Air:** not started (0 of 36 chunks).
+- **Driver:** `3205078` RUNNING (since 10:10, 24 h limit, so it ends at about **Sat 12-12 10:10 CT**).
+  - At the measured rate, the remaining 121 chunks (85 ours, 36 air; about 12,100 tasks, about 1,600 core-h at about 500 concurrent) are all submitted by **about 14:00 CT 12-11**, far before the limit.
+  - If it still dies early: `cd RUN && sbatch --export=ALL,POLL=20 e39_refill.slurm` (it resumes from `refill/submitted.tsv`).
 
 ### URGENT 2: E43 agents and deletions
 See §2 below.
@@ -132,6 +139,13 @@ See §2 below.
   - `.vscode-server` (2.4 GiB) is a separate decision.
 - **`/scratch/fb31` and `/projects` agents:** were mid-scan when NOTS ssh dropped. They were told to write `INVENTORY_scratch.md` / `INVENTORY_projects.md` with whatever they had, marking unfinished parts "NOT SCANNED". Whatever they wrote before the PC went off is committed with this file, or follows in a later commit if they finished in time.
   - Their raw scans: `/scratch/fb31/BQTF/tmp/e43/{scratch,projects}/`. Redo the missing scans from Owls as small Slurm jobs, one at a time, with fb31 at ≤ 590 tasks.
+- **E43 scan outputs on NOTS** (both jobs COMPLETED; harvest from Owls; both inventories were written before these outputs could be read):
+  - `/scratch/fb31/BQTF/tmp/e43/projects/` (job 3212883, 13 s): `du_d3.txt`, `agg_items.tsv`, `big_files.tsv`, `find_all.tsv` (5.5 MB), `runs_seal.txt`, `runs_stat.txt` and related files.
+    - Use them to fill the NOT SCANNED parts of `INVENTORY_projects.md`.
+  - `/scratch/fb31/BQTF/tmp/e43/scratch/` (job 3212884, 8 min): `du_runs_d2.txt`, `du_misc.txt`, `du_tmp_total.txt`, `loose_files.txt`.
+    - ⚠ This scan descended into the excluded E39 and cycle roots (metadata only, no opens or writes: an agent slip). **Discard every row for `E39-prod-k1e3-20261211`, `E-T21-CYCLE-20261206` and `E-T21-CYCLE-ADMM-20261207`.**
+- **/scratch agent:** cancelled at handover (task_cancel). Its inventory is partial: no measured sizes, repo-evidence classification only. See `INVENTORY_scratch.md`; fill it from the outputs above.
+  - Owner unclear (ask HQ, who asks SMC): `/scratch/fb31/transcribe`, `/scratch/fb31/.claude-science`.
 - **/projects agent: partial** (`INVENTORY_projects.md`; sizes from the 12-03 E27 snapshot; newer folders, `ops/`, `tmp/`, `.git` marked NOT SCANNED).
 - Its scan job **3212883** (`bqtf-e43-proj`, 2 h limit) is in an unknown state. Check `sacct -j 3212883`; its outputs, if any, are in `/scratch/fb31/BQTF/tmp/e43/projects/`.
 - **Findings:**
