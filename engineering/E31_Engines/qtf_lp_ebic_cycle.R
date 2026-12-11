@@ -56,7 +56,8 @@ qtf_ebic_path <- function(y, tau, order, p) {
   sig <- (1 - abs(1 - 2 * tau)) / 2
   # E42 (engineering/E42_n4000_confirm/ADMM_FIX_RULE.md): two switches, both absent/FALSE in the pinned config = the pinned behaviour:
   #   p$rescue_scale_cost  R1: a point failing both production attempts gets a third, PIQP preconditioner_scale_cost = TRUE (E33 variant iii);
-  #   p$grid_extend        R2: while the eBIC pick is the highest solved point with df > 0, add log lambda + 0.5 (cap grid_extend_max_log);
+  #   p$grid_extend        R2: while the eBIC pick is the highest solved point with df > 0, add log lambda + 0.5 (cap grid_extend_max_log;
+  #                        A2: stop after A2_MAX_FAILED_EXT = 2 consecutive failed extension points, stop = "ext_failed");
   #                        while it is the lowest solved point, add log lambda - 0.5 (cap grid_extend_min_log).
   rescue <- isTRUE(p$rescue_scale_cost)
   solve_point <- function(lam) {
@@ -86,7 +87,11 @@ qtf_ebic_path <- function(y, tau, order, p) {
   grid_ext <- NULL
   if (isTRUE(p$grid_extend)) {
     up <- 0L; dn <- 0L; why <- "interior"; step <- 0.5
+    A2_MAX_FAILED_EXT <- 2L   # Amendment A2 (ADMM_FIX_RULE.md, HQ 12-11): stop after this many consecutive failed extension points
+    streak <- 0L
     repeat {
+      if (up + dn > 0L) streak <- if (sp[[length(sp)]]$row$status == "solved") 0L else streak + 1L
+      if (streak >= A2_MAX_FAILED_EXT) { why <- "ext_failed"; break }
       pt <- do.call(rbind, lapply(sp, `[[`, "row")); sv <- which(pt$status == "solved")
       if (!length(sv)) { why <- "none_solved"; break }
       k <- sv[which.min(pt$ebic[sv])]; lam_sv <- pt$lambda[sv]
