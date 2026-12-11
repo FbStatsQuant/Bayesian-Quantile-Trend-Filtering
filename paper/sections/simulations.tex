@@ -2,9 +2,9 @@
 \subsection{Simulations on two benchmark signals}
 \label{sec:simulations}
 
-We compare Bayesian-PMALA with Bayesian and optimization-based quantile trend filtering on two benchmark signals: the varying-smoothness signal (VS) of \citet{onizuka2024fast}, which adds a localized bump to gradual variation, and the smooth sinusoid (S) of \citet{brantley2020baseline}. Section~\ref{sec:sim:individual} considers interior quantile levels, and Section~\ref{sec:sim:extreme} the joint estimation of extreme upper quantiles. Additional tables are in Appendix~\ref{app:simulation_results}.
+We compare Bayesian-PMALA with Bayesian and optimization-based quantile trend filtering on two benchmark signals: the varying-smoothness signal (VS) of \citet{onizuka2024fast}, which adds a localized bump to gradual variation, and the smooth sinusoid (S) of \citet{brantley2020baseline}. Section~\ref{sec:sim:individual} considers interior quantile levels at $n=500$, $1{,}000$ and $2{,}000$. Section~\ref{sec:sim:extreme} considers the joint estimation of extreme upper quantiles at $n=500$. Additional tables are in Appendix~\ref{app:simulation_results}.
 
-For $u_i=i/n$, $i=1,\ldots,n$, and $n=500$, the observations are generated as $y_i=f(u_i)+\varepsilon_i$ with
+For $u_i=i/n$, $i=1,\ldots,n$, the observations are generated as $y_i=f(u_i)+\varepsilon_i$ with
 \begin{align}
  f_{\mathrm{VS}}(u)&=2+\sin(4u-2)+2\exp\{-30(4u-2)^2\},
  \label{eq:sim_vs}\\
@@ -16,76 +16,58 @@ The errors follow the three noise families of \citet{onizuka2024fast}. The first
 \subsubsection{Interior quantiles}
 \label{sec:sim:individual}
 
-The competitors are the Laplace and horseshoe Gibbs samplers of \citet{onizuka2024fast} and the ADMM estimator of \citet{brantley2020baseline}. The levels are $\tau=0.05$, $0.25$, $0.50$, $0.75$, and $0.95$, and all methods are fitted to the same data in each replication; each configuration has $100$ replications, all of which are used for Bayesian-PMALA. Bayesian-PMALA uses $\sigma\sim\mathrm{IG}(0.1,0.1)$, the untruncated priors $\lambda\sim\mathrm{Gamma}(1,10^{-3})$ for the VS signal and $\lambda\sim\mathrm{Gamma}(1,5\times10^{-4})$ for the S signal, and one chain of $30{,}000$ sweeps per fit, of which the first $10{,}000$ are discarded. These fits were run with an earlier version of the individual sampler (Appendix~\ref{app:pmala:interior}). It has the pilot-fit start, the warm-up and the spline interweaving step of Section~\ref{subsec:individual}; it differs from that sampler in the prior of $\lambda$, which has no lower bound, in the start $\lambda^{(0)}=m$, in a capped metric, in having no line draws, and in a step size that is adapted over the whole run. Table~\ref{tab:pmala_settings} in Appendix~\ref{app:pmala:settings} lists the sampler settings of every experiment in the paper. The samplers of \citet{onizuka2024fast} use $8{,}000$ sweeps with $2{,}000$ burn-in and an $\mathrm{IG}(1,1)$ prior on $\sigma^2$. The Bayesian point estimates are posterior means. ADMM selects $\lambda$ by extended BIC over a $25$-point logarithmic grid, and a replication is discarded when any candidate on the grid fails to converge.
+The competitors are the Laplace and horseshoe Gibbs samplers of \citet{onizuka2024fast} and the ADMM estimator of \citet{brantley2020baseline}. All four methods fit the same data at $\tau=0.05$, $0.25$, $0.50$, $0.75$ and $0.95$ in each of $100$ replications. Bayesian-PMALA uses the priors in \eqref{eq:hyperpriors} with $a_0=b_0=1$ and $a_\sigma=b_\sigma=0.1$ on both signals. Each fit uses one chain of $30{,}000$ sweeps, including $10{,}000$ for burn-in. The samplers of \citet{onizuka2024fast} use $8{,}000$ sweeps with $2{,}000$ for burn-in and an $\mathrm{IG}(1,1)$ prior on $\sigma^2$. The Bayesian point estimates are posterior means.
 
-For each fit we compute $\mathrm{MSE}=n^{-1}\sum_i(\widehat\theta_{\tau,i}-Q_\tau(u_i))^2$, $\mathrm{MAD}=n^{-1}\sum_i|\widehat\theta_{\tau,i}-Q_\tau(u_i)|$, and, for the samplers, the mean width MCIW of the pointwise $95\%$ intervals. All three are averaged over valid replications.
+For each fit the mean squared error is $\mathrm{MSE}=n^{-1}\sum_i(\widehat\theta_{\tau,i}-Q_\tau(u_i))^2$. Table~\ref{tab:interior_normal} gives its average over replications under Gaussian noise. Figure~\ref{fig:interior_ratios} compares the four methods under all three noise distributions. Appendix~\ref{app:sim:individual} gives the full results with Monte Carlo standard errors.
 
-Table~\ref{tab:vs_int_mse} reports the MSE for the VS signal; MAD and MCIW are in Appendix~\ref{app:sim:individual:vs}. In every configuration the MSE values of the three Bayesian samplers are within a factor of $1.22$ of one another, and the horseshoe has the smallest at all five levels under Beta noise. A single global penalty therefore gives nearly the same error as local shrinkage on this signal. ADMM has the largest MSE in $14$ of the $15$ configurations; the exception is mixed-normal noise at $\tau=0.95$. This is consistent with extended BIC selecting a penalty too large for the localized bump, whereas the samplers estimate a smaller one.
-
-\begin{table}[!htbp]
+\begin{table}[!htb]
 \centering
-\small
-\caption{Mean squared error (MSE) for the varying-smoothness (VS) signal ($k=2$), $n=500$, at interior quantile levels.}
-\label{tab:vs_int_mse}
-\begin{tabular}{lrrrrr}
+\caption{Mean squared error ($\times 10^3$) under Gaussian noise for the varying-smoothness (VS) and sinusoidal (S) signals, $k=2$. Each group gives the means over 100 matched replications for Bayesian-PMALA (PM), Laplace (LAP), horseshoe (HS) and ADMM. The smallest mean before rounding is in bold.}
+\label{tab:interior_normal}
+\footnotesize
+\setlength{\tabcolsep}{0pt}
+\renewcommand{\arraystretch}{1.16}
+\smallskip
+\begin{tabular}{@{}l@{\hspace{12pt}}*{3}{r@{\hspace{1.8pt}/\hspace{1.8pt}}}r@{\hspace{24pt}}*{3}{r@{\hspace{1.8pt}/\hspace{1.8pt}}}r@{\hspace{24pt}}*{3}{r@{\hspace{1.8pt}/\hspace{1.8pt}}}r@{}}
 \toprule
-Beta & $0.05$ & $0.25$ & $0.50$ & $0.75$ & $0.95$ \\
+$\tau$ & \multicolumn{4}{c@{\hspace{24pt}}}{$n=500$} & \multicolumn{4}{c@{\hspace{24pt}}}{$n=1{,}000$} & \multicolumn{4}{c}{$n=2{,}000$} \\
+\cmidrule(r{24pt}){2-5}\cmidrule(r{24pt}){6-9}\cmidrule{10-13}
+ & \multicolumn{4}{c@{\hspace{24pt}}}{PM / LAP / HS / ADMM} & \multicolumn{4}{c@{\hspace{24pt}}}{PM / LAP / HS / ADMM} & \multicolumn{4}{c}{PM / LAP / HS / ADMM} \\
 \midrule
-Onizuka (Laplace) & 0.000513 & 0.001024 & 0.001942 & 0.002994 & 0.007269 \\
-Onizuka (Horseshoe) & 0.000512 & 0.000943 & 0.001802 & 0.002778 & 0.006493 \\
-Bayesian-PMALA & 0.000547 & 0.001048 & 0.001937 & 0.003022 & 0.007913 \\
-ADMM & 0.008055 & 0.004120 & 0.006632 & 0.007613 & 0.014649 \\
+\multicolumn{13}{@{}l}{VS} \\
+0.05 & 22.57 & 20.89 & \textbf{16.75} & 83.89 & \textbf{11.88} & 14.84 & 14.30 & 16.28 & \textbf{5.96} & 13.11 & 12.86 & 6.77 \\
+0.25 & 11.89 & 8.28 & \textbf{7.01} & 79.92 & 6.43 & 6.54 & \textbf{5.96} & 13.08 & \textbf{3.20} & 6.05 & 5.40 & 6.49 \\
+0.50 & 10.11 & 6.93 & \textbf{5.85} & 88.98 & 5.63 & 5.51 & \textbf{4.91} & 16.83 & \textbf{2.90} & 5.16 & 4.56 & 8.27 \\
+0.75 & 10.93 & 7.58 & \textbf{6.41} & 20.33 & 5.96 & 6.07 & \textbf{5.49} & 12.05 & \textbf{3.16} & 5.77 & 5.16 & 6.21 \\
+0.95 & 18.67 & 18.12 & \textbf{14.40} & 24.30 & \textbf{10.26} & 13.11 & 12.67 & 12.13 & \textbf{5.51} & 12.22 & 12.10 & 6.41 \\
 \midrule
-Mixed normal & $0.05$ & $0.25$ & $0.50$ & $0.75$ & $0.95$ \\
-\midrule
-Onizuka (Laplace) & 0.075391 & 0.031684 & 0.027303 & 0.031800 & 0.077075 \\
-Onizuka (Horseshoe) & 0.073529 & 0.031743 & 0.028090 & 0.033608 & 0.079668 \\
-Bayesian-PMALA & 0.076616 & 0.033198 & 0.026759 & 0.030907 & 0.071427 \\
-ADMM & 0.096462 & 0.092891 & 0.071678 & 0.049944 & 0.068415 \\
-\midrule
-Gaussian & $0.05$ & $0.25$ & $0.50$ & $0.75$ & $0.95$ \\
-\midrule
-Onizuka (Laplace) & 0.020916 & 0.008284 & 0.006932 & 0.007558 & 0.018128 \\
-Onizuka (Horseshoe) & 0.019990 & 0.008067 & 0.006651 & 0.007358 & 0.017762 \\
-Bayesian-PMALA & 0.019209 & 0.007958 & 0.006811 & 0.007528 & 0.018597 \\
-ADMM & 0.088108 & 0.025091 & 0.020181 & 0.014800 & 0.022334 \\
+\multicolumn{13}{@{}l}{S} \\
+0.05 & 7.19 & 14.99 & 13.50 & \textbf{7.16} & 4.43 & 13.83 & 13.36 & \textbf{4.06} & 2.48 & 12.79 & 12.50 & \textbf{2.08} \\
+0.25 & \textbf{2.63} & 6.47 & 5.87 & 4.37 & \textbf{1.44} & 6.33 & 5.67 & 3.12 & \textbf{0.72} & 5.96 & 5.31 & 0.84 \\
+0.50 & \textbf{2.10} & 5.57 & 5.00 & 5.88 & \textbf{1.17} & 5.37 & 4.72 & 2.81 & \textbf{0.66} & 5.09 & 4.50 & 0.80 \\
+0.75 & \textbf{2.43} & 6.12 & 5.57 & 4.53 & \textbf{1.38} & 5.97 & 5.33 & 3.02 & \textbf{0.74} & 5.74 & 5.12 & 0.88 \\
+0.95 & 7.02 & 14.27 & 12.77 & \textbf{6.29} & \textbf{3.82} & 12.98 & 12.51 & 3.88 & 2.16 & 12.28 & 12.11 & \textbf{1.93} \\
 \bottomrule
 \end{tabular}
+\par\smallskip
+\parbox{\linewidth}{\footnotesize ADMM selects $\lambda$ by extended BIC over the solved grid points. The grid can extend beyond its initial $25$ points. The final retry at a failed point uses cost-scaled preconditioning. Unsolved points are omitted and all replications are retained. Across the three noise distributions, an unsolved point was adjacent to the selected one only for S at $n=2{,}000$ (112 of 1,500 fits). Table~\ref{tab:interior_sensitivity} in Appendix~\ref{app:sim:individual} gives the comparison restricted to complete grids.}
 \end{table}
+\FloatBarrier
 
-Table~\ref{tab:s_int_mse} reports the MSE for the S signal; MAD and MCIW are in Appendix~\ref{app:sim:individual:smooth}. ADMM has the smallest MSE in every configuration; the MSE of Bayesian-PMALA is between $1.3$ and $2.0$ times as large. This is the smooth-baseline setting for which ADMM was developed. Bayesian-PMALA has a smaller MSE than both samplers of \citet{onizuka2024fast} in every configuration. Relative to the better of the two, its MSE is $25\%$ to $43\%$ lower at $\tau=0.25$, $0.50$, and $0.75$, and $4\%$ to $33\%$ lower at $\tau=0.05$ and $0.95$. This signal has no localized feature to which local shrinkage scales could adapt.
+On VS the horseshoe gives the smallest mean squared error at $n=500$. As $n$ increases, the error decreases more slowly for the two Gibbs samplers than for Bayesian-PMALA. By $n=2{,}000$ Bayesian-PMALA has smaller error than either sampler at every level under all three noise distributions. On S Bayesian-PMALA has substantially smaller error than both Gibbs samplers at all three sample sizes.
 
-\begin{table}[!htbp]
+At the two outer levels ADMM often gives the smallest error on S under Gaussian and mixed normal noise. With few observations in either tail, fitting a single quadratic over a long stretch of the signal can reduce the variability of the estimate. On VS such a fit can smooth away the bump.
+
+\begin{figure}[!htb]
 \centering
-\small
-\caption{Mean squared error (MSE) for the smooth (S) signal ($k=2$), $n=500$, at interior quantile levels.}
-\label{tab:s_int_mse}
-\begin{tabular}{lrrrrr}
-\toprule
-Beta & $0.05$ & $0.25$ & $0.50$ & $0.75$ & $0.95$ \\
-\midrule
-Onizuka (Laplace) & 0.000295 & 0.000794 & 0.001592 & 0.002311 & 0.005225 \\
-Onizuka (Horseshoe) & 0.000423 & 0.000812 & 0.001554 & 0.002270 & 0.005342 \\
-Bayesian-PMALA & 0.000235 & 0.000592 & 0.001142 & 0.001536 & 0.004993 \\
-ADMM & 0.000183 & 0.000425 & 0.000789 & 0.001078 & 0.002464 \\
-\midrule
-Mixed normal & $0.05$ & $0.25$ & $0.50$ & $0.75$ & $0.95$ \\
-\midrule
-Onizuka (Laplace) & 0.071456 & 0.026312 & 0.021974 & 0.027079 & 0.067077 \\
-Onizuka (Horseshoe) & 0.074248 & 0.026449 & 0.021783 & 0.027401 & 0.072335 \\
-Bayesian-PMALA & 0.050918 & 0.016844 & 0.012309 & 0.015983 & 0.044910 \\
-ADMM & 0.030277 & 0.010993 & 0.008228 & 0.010769 & 0.023342 \\
-\midrule
-Gaussian & $0.05$ & $0.25$ & $0.50$ & $0.75$ & $0.95$ \\
-\midrule
-Onizuka (Laplace) & 0.014933 & 0.006463 & 0.005581 & 0.006136 & 0.014457 \\
-Onizuka (Horseshoe) & 0.016242 & 0.006414 & 0.005364 & 0.006003 & 0.014982 \\
-Bayesian-PMALA & 0.012051 & 0.004259 & 0.003436 & 0.003974 & 0.011448 \\
-ADMM & 0.006561 & 0.003129 & 0.002456 & 0.002843 & 0.005929 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=\linewidth]{figures/interior_ratios.pdf}
+\caption{Ratio of the mean squared error of Bayesian-PMALA to that of each competitor over $100$ matched replications. The vertical scale is logarithmic. Ratios below one favor Bayesian-PMALA. The arrows give the four ratios below $0.09$, all for ADMM under Beta noise.}
+\label{fig:interior_ratios}
+\end{figure}
 
+At the three central levels Bayesian-PMALA gives narrower intervals than the horseshoe on both signals. On S the two have similar coverage. On VS the intervals of Bayesian-PMALA fall well short of their nominal $95\%$ coverage even at the largest sample size. At the median under Gaussian noise, for example, coverage stays near $82\%$ for Bayesian-PMALA and $93\%$ for the horseshoe as $n$ increases. At the two outer levels coverage is low for all three samplers except at $\tau=0.05$ under Beta noise.
+
+\FloatBarrier
 \subsubsection{Joint estimation of extreme upper quantiles}
 \label{sec:sim:extreme}
 
