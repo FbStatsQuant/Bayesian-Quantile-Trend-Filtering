@@ -16,7 +16,7 @@ The errors follow the three noise families of \citet{onizuka2024fast}. The first
 \subsubsection{Interior quantiles}
 \label{sec:sim:individual}
 
-The competitors are the Laplace and horseshoe Gibbs samplers of \citet{onizuka2024fast} and the ADMM estimator of \citet{brantley2020baseline}. All four methods fit the same data at $\tau=0.05$, $0.25$, $0.50$, $0.75$ and $0.95$ in each of $100$ replications. Bayesian-PMALA uses the priors in \eqref{eq:hyperpriors} with $a_0=b_0=1$ and $a_\sigma=b_\sigma=0.1$ on both signals. Each fit uses one chain of $30{,}000$ sweeps, including $10{,}000$ for burn-in. The samplers of \citet{onizuka2024fast} use $8{,}000$ sweeps with $2{,}000$ for burn-in and an $\mathrm{IG}(1,1)$ prior on $\sigma^2$. The Bayesian point estimates are posterior means.
+The competitors are the Laplace and horseshoe Gibbs samplers of \citet{onizuka2024fast} and the ADMM estimator of \citet{brantley2020baseline}. All four methods fit the same data at $\tau=0.05$, $0.25$, $0.50$, $0.75$ and $0.95$ in each of $100$ replications. Bayesian-PMALA uses the priors in \eqref{eq:hyperpriors} with $a_0=b_0=1$ and $a_\sigma=b_\sigma=0.1$ on both signals. Each fit uses one chain of $30{,}000$ sweeps, including $10{,}000$ for burn-in.
 
 For each fit the mean squared error is $\mathrm{MSE}=n^{-1}\sum_i(\widehat\theta_{\tau,i}-Q_\tau(u_i))^2$. Table~\ref{tab:interior_normal} gives its average over replications under Gaussian noise. Figure~\ref{fig:interior_ratios} compares the four methods under all three noise distributions. Appendix~\ref{app:sim:individual} gives the full results with Monte Carlo standard errors.
 
