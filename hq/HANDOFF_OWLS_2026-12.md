@@ -50,6 +50,7 @@ Every task goes to a department. HQ does not run department work through its own
 
 ## 3. Rules in force
 The rules live in `hq/OWNER_RULES.md`. The ones that matter most day to day:
+- **P18, one folder (Felipe 12-11):** every BQTF file on Owls lives under `~/BQTF-owls`; local-only or large content goes in the gitignored `~/BQTF-owls/_local/` (Lean build folders: `_local/lean-build/`; temp/staging: `_local/tmp/`). Nothing in `~`, `/tmp` or another project's folder. Tool-fixed exceptions (Claude memory dir, `~/.t3/`, `~/.elan`, ssh/gh config) hold pointers only.
 - **Delegations:**
   - O17 (HQ acts as CEO on operational matters);
   - P9 (HQ is in charge of the final paper and the joint sampler);
