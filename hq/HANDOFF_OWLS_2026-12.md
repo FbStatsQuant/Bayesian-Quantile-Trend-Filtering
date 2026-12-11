@@ -62,7 +62,7 @@ The rules live in `hq/OWNER_RULES.md`. The ones that matter most day to day:
   - Never put the token in a URL, in `.git/config` or in a task.
 - **NOTS:**
   - no compute on the login node, not even read-only Rscript;
-  - batches ≤ 500 tasks per array; fb31's queued + running ≤ 600, counting SMC's tasks;
+  - batches ≤ 500 tasks per array; fb31's queued + running ≤ 600, counting SMC's tasks. Several arrays may be in flight for E39 (P17 override of E29);
   - E28/E28a: before a large BQTF workload, get SMC BVS HQ's go. Afterwards, tell it when NOTS is released. No per-batch FYIs (E28a).
     - Fallback: if no live SMC HQ thread answers within a few hours, check `squeue -u fb31` first. Submit only if SMC has no large workload in flight, and stay ≤ 600 in total. Then record that in the weekly brief.
   - never touch files on /scratch to dodge the purge.
@@ -81,7 +81,7 @@ The rules live in `hq/OWNER_RULES.md`. The ones that matter most day to day:
     - Deletions follow the approved rules in `engineering/STATE_OWLS_HANDOFF.md` §2. Anything else needs HQ's written go.
     - Never delete `~/.t3/runtime/versions/*` without proof, from loginx2 itself, that no live process uses that version.
     - Never touch `.vscode-server`, `/projects/ml75/fb31/BVS`, or any run output that has no copy elsewhere.
-  - **P17 overrides** older rules that assume the PC: O1 ("Owls threads are superseded") now refers to the pre-12-02 Owls threads only, and the new Owls threads are current. Standing agents (R0) are replaced by the threads in §2. Any scribe or helper runs on CP (P8).
+  - **P17 overrides** older rules that assume the PC: O1 ("Owls threads are superseded") now refers to the pre-12-02 Owls threads only, and the new Owls threads are current. Standing agents (R0) are replaced by the threads in §2. Any scribe or helper runs on CP (P8 of 12-06; there are two rows numbered P8, and the other, of 12-03, is "HQ takes all engineering decisions"). The full override list is in the P17 row of OWNER_RULES.
 - **Held until Felipe returns:**
   - Overleaf pushes;
   - theorem statement changes;
@@ -126,6 +126,10 @@ The rules live in `hq/OWNER_RULES.md`. The ones that matter most day to day:
 6. **Lean:** Theorems 1 and 2 are proved and shortened (W21). No open work.
 7. **Older open items** (in `hq/STATUS.md`): the J6 coverage, the $HOME cleanup (now E43), the publication items (title, keywords, licence, provenance strip before arXiv), and BIB_CHECK's 3 doubtful entries.
 8. **The per-seed archive `legacy-quant-reg-20261122`** was not found on the PC; ask Felipe on his return.
+9. **T34:** the c = 2.2 air pilot arm waits on HQ approval (`theory/STATE_OWLS_HANDOFF.md`). It is parked, and HQ (Owls) decides after E39.
+10. **E30 Validation B:** its state on NOTS is unknown, and reader fixes (1)–(5) are not done. ED (Owls) checks it after E39.
+11. **CD's `communications/TODO.md`** is stale for R01 and R03. CD updates it.
+12. **URGENT 1 is done** (10:56 CT 12-11, atomic swap to e2ced038, before any air chunk ran; log in `engineering/E39_Production/README.md`, commit 658f5dd2).
 
 ## 6. Contacts
 - **SMC BVS HQ:** its threads were hosted on Desktop 955 too and stop with it.
@@ -151,7 +155,7 @@ The rules live in `hq/OWNER_RULES.md`. The ones that matter most day to day:
 2. Push everything from `~/BQTF-owls` and confirm 0 unpushed commits (`git status -sb`).
 3. On Desktop:
    - run `git pull --ff-only`;
-   - clear the old untracked clutter (W17/W18 drafts, T32 FINAL.aux/log/out; TH1_B_ref.rds after checking);
+   - clear the old untracked clutter (W17/W18 drafts, T32 FINAL.aux/log/out; TH1_B_ref.rds after checking; that 31 MB file also sits untracked in `~/BQTF-owls`, kept out of git under E5);
    - confirm that Lean builds.
 4. Start the Desktop threads from an updated pack. Send the new HQ thread id to SMC HQ. Stand down the Owls threads.
 5. Re-enable the Desktop Windows tasks if SMC/BNP still need them.
