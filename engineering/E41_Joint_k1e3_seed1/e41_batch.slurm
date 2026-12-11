@@ -17,5 +17,5 @@ module purge >/dev/null 2>&1; module load GCC/14.3.0 R/4.5.2
 export R_LIBS_USER=$HOME/BQTF/ops/Rlib:$HOME/R/library
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 FLEXIBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MAKEFLAGS=-j1
 echo "[$(date -Is)] host=$(hostname) job=${SLURM_ARRAY_JOB_ID}_$i manifest=$MAN"
-/usr/bin/time -v Rscript --vanilla $R/joint_run.R $R/code $R/$MAN $R/$OUT $i 2> >(grep -E "Maximum resident|Elapsed" >&2)
+Rscript --vanilla $R/joint_run.R $R/code $R/$MAN $R/$OUT $i          # peak memory: sacct MaxRSS (no /usr/bin/time on NOTS nodes)
 rc=$?; echo "[$(date -Is)] exit=$rc"; exit $rc
