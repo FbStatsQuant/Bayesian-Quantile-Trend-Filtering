@@ -16,7 +16,10 @@
   - NOTS via the ssh alias `nots` (key `~/.ssh/id_ed25519_nots`, ServerAliveInterval 60); read-only checks pass. If ssh times out, retry with `-o ConnectTimeout=15` for a few minutes. NOTS port 22 dropped for about 15 min on 12-11.
   - GitHub via `gh` (FbStatsQuant); pushing works;
   - R 4.6.0 and latexmk; the paper builds (80 pp).
-  - **Lean is not installed** (see `lean/STATE_OWLS_HANDOFF.md`).
+  - **Lean toolchain present** (LD Owls, 12-11): `~/.elan` with elan 4.2.4 and `leanprover/lean4:v4.35.0-rc2` (BQTF's pin), plus a `~/.cache/mathlib`.
+    - There is no `~/lean-build/` yet, so no BQTF packages and no build output.
+    - A check build needs HQ's OK: about 7 GB, `lake exe cache get`, then `lake build` and AxiomCheck.
+    - Never touch `~/.elan`; it is shared with other projects.
 - **Providers on Owls:**
   - Claude Personal is `claudeAgent_personal`. "CP" in every rule means this instance.
   - Codex: Astra and Sol.
