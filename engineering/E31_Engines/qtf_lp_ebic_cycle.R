@@ -35,12 +35,14 @@ qtf_D <- function(n, order) {
                        x = rep((-1)^(d:0) * choose(d, 0:d), each = m), dims = c(m, n))
 }
 
-qtf_lp_solve <- function(y, tau, lambda, D, A, b, tol, max_iter) {
+qtf_lp_solve <- function(y, tau, lambda, D, A, b, tol, max_iter, scale_cost = FALSE) {   # scale_cost: E42 rescue (default FALSE = pinned call)
   n <- length(y); m <- nrow(D); N <- 2L * n + 2L * m
+  st <- list(verbose = FALSE, eps_abs = tol, eps_rel = tol,
+             eps_duality_gap_abs = tol, eps_duality_gap_rel = tol, max_iter = max_iter)
+  if (isTRUE(scale_cost)) st$preconditioner_scale_cost <- TRUE
   mdl <- piqp::piqp(P = Matrix::Diagonal(N, 0), c = c(rep(tau, n), rep(1 - tau, n), rep(lambda, 2L * m)),
                     A = A, b = b, x_l = rep(0, N),
-                    settings = list(verbose = FALSE, eps_abs = tol, eps_rel = tol,
-                                    eps_duality_gap_abs = tol, eps_duality_gap_rel = tol, max_iter = max_iter),
+                    settings = st,
                     backend = "sparse")
   f <- solve(mdl)
   x <- f$x
@@ -52,24 +54,60 @@ qtf_ebic_path <- function(y, tau, order, p) {
   n <- length(y); D <- qtf_D(n, order); m <- nrow(D)
   A <- cbind(D, -D, Matrix::Diagonal(m), -Matrix::Diagonal(m)); b <- as.numeric(D %*% y)
   sig <- (1 - abs(1 - 2 * tau)) / 2
-  fits <- vector("list", length(p$lambda_grid))
-  rows <- lapply(seq_along(p$lambda_grid), function(i) {
-    lam <- p$lambda_grid[i]
+  # E42 (engineering/E42_n4000_confirm/ADMM_FIX_RULE.md): two switches, both absent/FALSE in the pinned config = the pinned behaviour:
+  #   p$rescue_scale_cost  R1: a point failing both production attempts gets a third, PIQP preconditioner_scale_cost = TRUE (E33 variant iii);
+  #   p$grid_extend        R2: while the eBIC pick is the highest solved point with df > 0, add log lambda + 0.5 (cap grid_extend_max_log);
+  #                        while it is the lowest solved point, add log lambda - 0.5 (cap grid_extend_min_log).
+  rescue <- isTRUE(p$rescue_scale_cost)
+  solve_point <- function(lam) {
     s <- qtf_lp_solve(y, tau, lam, D, A, b, p$piqp_tol, p$piqp_max_iter); retried <- FALSE; it_total <- s$iterations
     if (s$status != "solved" || is.null(s$theta)) {
       s <- qtf_lp_solve(y, tau, lam, D, A, b, p$piqp_tol, p$piqp_retry_max_iter); retried <- TRUE; it_total <- it_total + s$iterations
     }
+    rescued <- FALSE
+    if (rescue && (s$status != "solved" || is.null(s$theta))) {
+      s <- qtf_lp_solve(y, tau, lam, D, A, b, p$piqp_tol, p$piqp_rescue_max_iter, scale_cost = TRUE); rescued <- TRUE
+      it_total <- it_total + s$iterations
+    }
     ok <- s$status == "solved" && !is.null(s$theta)
-    if (!ok) return(data.frame(lambda = lam, status = s$status, retried = retried, iterations = s$iterations, iterations_total = it_total,
-                               check_loss = NA_real_, objective = NA_real_, df = NA_integer_, ebic = NA_real_))
-    fits[[i]] <<- s$theta
+    if (!ok) { row <- data.frame(lambda = lam, status = s$status, retried = retried, iterations = s$iterations, iterations_total = it_total,
+                                 check_loss = NA_real_, objective = NA_real_, df = NA_integer_, ebic = NA_real_)
+               if (rescue) row$rescued <- rescued
+               return(list(row = row, theta = NULL)) }
     r <- y - s$theta; loss <- sum(r * (tau - (r < 0))); dth <- as.numeric(D %*% s$theta)
     df <- sum(abs(dth) > p$df_tol)
-    data.frame(lambda = lam, status = s$status, retried = retried, iterations = s$iterations, iterations_total = it_total,
-               check_loss = loss, objective = loss + lam * sum(abs(dth)), df = df,
-               ebic = 2 * loss / sig + log(n) * df + 2 * p$ebic_gamma * lchoose(m, df))
-  })
-  path <- do.call(rbind, rows)
+    row <- data.frame(lambda = lam, status = s$status, retried = retried, iterations = s$iterations, iterations_total = it_total,
+                      check_loss = loss, objective = loss + lam * sum(abs(dth)), df = df,
+                      ebic = 2 * loss / sig + log(n) * df + 2 * p$ebic_gamma * lchoose(m, df))
+    if (rescue) row$rescued <- rescued
+    list(row = row, theta = s$theta)
+  }
+  sp <- lapply(p$lambda_grid, solve_point)
+  grid_ext <- NULL
+  if (isTRUE(p$grid_extend)) {
+    up <- 0L; dn <- 0L; why <- "interior"; step <- 0.5
+    repeat {
+      pt <- do.call(rbind, lapply(sp, `[[`, "row")); sv <- which(pt$status == "solved")
+      if (!length(sv)) { why <- "none_solved"; break }
+      k <- sv[which.min(pt$ebic[sv])]; lam_sv <- pt$lambda[sv]
+      if (pt$lambda[k] == max(lam_sv)) {
+        if (pt$df[k] == 0L) { why <- "df0"; break }
+        nl <- log(max(pt$lambda)) + step
+        if (nl > p$grid_extend_max_log + 1e-9) { why <- "cap_top"; break }
+        sp[[length(sp) + 1L]] <- solve_point(exp(nl)); up <- up + 1L; next
+      }
+      if (pt$lambda[k] == min(lam_sv)) {
+        nl <- log(min(pt$lambda)) - step
+        if (nl < p$grid_extend_min_log - 1e-9) { why <- "cap_bottom"; break }
+        sp[[length(sp) + 1L]] <- solve_point(exp(nl)); dn <- dn + 1L; next
+      }
+      break
+    }
+    grid_ext <- list(steps_up = up, steps_down = dn, stop = why)
+  }
+  ord <- order(vapply(sp, function(z) z$row$lambda, 0))                       # pinned grid is increasing: identity unless extended downward
+  fits <- lapply(sp[ord], `[[`, "theta")
+  path <- do.call(rbind, lapply(sp[ord], `[[`, "row"))
   solved <- which(path$status == "solved")
   # ---- E31 discard block (HQ 12-04 (c), the paper: "a replication is discarded when any candidate on the grid fails to converge").
   # Off (p$discard_on_failure not TRUE): the pinned behaviour below, unchanged. On: a failed grid point after the retry discards the fit.
@@ -90,11 +128,14 @@ qtf_ebic_path <- function(y, tau, order, p) {
     lo <- solved[solved < k]; hi <- solved[solved > k]
     min(c(if (length(lo)) path$ebic[max(lo)], if (length(hi)) path$ebic[min(hi)], Inf))
   }, numeric(1))) - path$ebic[sel]
-  list(est = fits[[sel]], n_failed_points = length(failed), paper_discard = length(failed) > 0L,
+  e42 <- if (rescue || !is.null(grid_ext)) list(                               # E42 fields, only when a switch is on (R3 of ADMM_FIX_RULE.md)
+    n_rescued = if (rescue) sum(path$rescued & path$status == "solved") else NA_integer_, grid_ext = grid_ext,
+    boundary_fix = (sel == max(solved) && path$df[sel] > 0) || sel == min(solved)) else NULL
+  c(list(est = fits[[sel]], n_failed_points = length(failed), paper_discard = length(failed) > 0L,
        margin = margin, margin_lt2 = isTRUE(margin < 2), margin_lt10 = isTRUE(margin < 10),
        pick_converged = list(k = sel, lambda = path$lambda[sel], log_lambda = log(path$lambda[sel]), df = path$df[sel], ebic = path$ebic[sel]), path = path, selected = sel, lambda = path$lambda[sel],
        boundary = sel %in% c(1L, nrow(path)), n_failed = sum(path$status != "solved"),
        n_retried = sum(path$retried), piqp_version = as.character(utils::packageVersion("piqp")),
        df_selected = path$df[sel], at_grid_top = sel == nrow(path), at_grid_top_df_pos = sel == nrow(path) && path$df[sel] > 0,
-       df_tol_sensitivity = c(quarter = sum(dth_sel > p$df_tol / 4), tol = sum(dth_sel > p$df_tol), four = sum(dth_sel > 4 * p$df_tol)))
+       df_tol_sensitivity = c(quarter = sum(dth_sel > p$df_tol / 4), tol = sum(dth_sel > p$df_tol), four = sum(dth_sel > 4 * p$df_tol))), e42)
 }
