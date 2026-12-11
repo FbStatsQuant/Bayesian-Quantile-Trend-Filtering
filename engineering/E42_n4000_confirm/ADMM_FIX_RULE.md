@@ -48,3 +48,17 @@
 - The switches are turned on by `engineering/E31_Engines/config_overlay_admm_fix.R`, which also adds the explicit n = 4000 grid entry.
 - E42 loads that overlay for its ADMM tasks.
 - For E39 (n ≤ 2000), turning the fix on means exporting this overlay, or setting the same fields in `config_cycle.R`. HQ is told exactly what changes.
+
+## Amendment A1 (HQ ruling 12-11, option (c); written before the test)
+
+**Why.** In batch A (job 3186342), 3 grid points at n ≤ 2000 stayed unsolved after R1. Each stopped at `max iterations reached` at the 50,000-iteration cap of attempt 3, the cost-scaled solve.
+
+**Change: R1 step 4.** The cost-scaled attempt's iteration cap becomes **300,000**, the same as the production retry cap. Its settings are otherwise unchanged: eps 10⁻⁹ and `preconditioner_scale_cost = TRUE`. The config field is `piqp_rescue_max_iter = 300000L`.
+- PIQP is deterministic and has no warm start, so a point that attempt 3 solved within 50,000 iterations follows the same trajectory under the higher cap and gives an identical result.
+- Only points that hit the 50,000 cap can change.
+
+**Basis.** Solver behaviour only: the status and iteration count of the cost-scaled solve. Never MSE.
+
+**Test:** `e42_step4_test.R`. It re-solves exactly the residual failed points of E42 (seed 1, n ≤ 2000; plus any residual points at n = 4000) under step 4. For each it reports status, iterations, df and eBIC, and whether the eBIC pick of that fit would change.
+
+**E42's own fits ran under the pre-amendment R1 (50,000).** Residual failures in them are reported as such.
