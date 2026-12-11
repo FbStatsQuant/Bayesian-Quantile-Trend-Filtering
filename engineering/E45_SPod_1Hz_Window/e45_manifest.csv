@@ -1,0 +1,7 @@
+task,method,tau
+e45_H_d_t01,H,0.01
+e45_H_d_t05,H,0.05
+e45_H_d_t10,H,0.10
+e45_ADMM_d_t01,ADMM,0.01
+e45_ADMM_d_t05,ADMM,0.05
+e45_ADMM_d_t10,ADMM,0.10
