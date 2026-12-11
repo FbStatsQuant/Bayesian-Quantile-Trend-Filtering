@@ -16,7 +16,7 @@
 | (c) left, for Felipe | 5 | see §3 |
 | not found | — | no `~/lean-build`, no `/tmp/e39code*`, nothing in crontab or user timers, nothing BQTF in `~/_hq_leancheck` (BVS worktree), `~/lean` (BNP), `~/repo_backups` (BNP), `~/data` (literature pilot), `~/tools`, `~/envs` |
 
-## 2. Removal list (class a), for the "go E44 removal" gate
+## 2. Removal list (class a) — **removed 12-11 13:02 CT (A2–A41); A1 kept. See `REMOVAL_LOG.md`.**
 
 Remove only after HQ's go, after `cd ~/BQTF-owls/_local/outside_20261211 && sha256sum -c --quiet SHA256SUMS` exits 0, A1 is not removed (HQ ruling 12-11: tool-fixed exception, see §4).
 
@@ -101,7 +101,8 @@ rm -rf /tmp/claude-71711/-home-fb31-Bayesian-Quantile-Trend-Filtering \
 | `~/.elan` | — | shared Lean toolchain, not ours |
 | `~/.ssh/config`, `~/.gitconfig`, `~/.config/gh/` | — | 0 BQTF matches |
 
-- HQ decides on the old-path Claude dirs. They are not BQTF data folders, but their names keep the old path alive.
+- **Done 12-11 (R20):** the old-path Claude `projects/` dirs were copied to `_local/claude_state_oldpaths_20261211/` and removed, together with their `.cache/claude-cli-nodejs` entries (see `REMOVAL_LOG.md`). Still present and outside the R20 patterns: `-home-fb31-BQTF-ops` in `.claude-third/projects` and `.cache/claude-cli-nodejs` (HQ to rule).
+- (Old note) HQ decides on the old-path Claude dirs. They are not BQTF data folders, but their names keep the old path alive.
 
 ## 5. Open questions
 

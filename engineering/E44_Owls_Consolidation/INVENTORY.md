@@ -119,7 +119,7 @@
 - **(c) for Felipe:** `~/fbstatsquant.github.io` (public website, holds a BQTF paper PDF and 3 code files), `~/SMC_private/JRSSB_style_refs/Quantile_Trend_Filtering_Bayesian_P_MALA.pdf` (SMC), `~/R` (glmgen), `~/texmf`, `~/.config/bvs-hq/owls/`. Left in place.
 - **Not found:** `~/lean-build`, `/tmp/e39code*`; no BQTF in `~/_hq_leancheck`, `~/lean`, `~/repo_backups`, `~/data`, `~/tools`, `~/envs`.
 
-## 10. Removal list (for HQ's "go E44 removal"; nothing here is removed yet)
+## 10. Removal list — **DONE 12-11 13:00–13:04 CT (R1–R18 + R20; R19 kept). See `REMOVAL_LOG.md`.**
 
 **Pre-checks (all must pass, log in `REMOVAL_LOG.md`):**
 1. HQ's "go E44 removal" recorded with time.

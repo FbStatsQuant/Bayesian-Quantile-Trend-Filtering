@@ -39,3 +39,7 @@ One line per action. "lead" = E44 lead (Opus 5.5). Children: S1 = Sonnet repo au
 | 12:31 | lead | started S3 (independent re-verification of all manifests, bundle, worktrees, literature; dry run of `check_single_folder.sh`) | — |
 | 12:40 | S3 | independent re-verification: all PASS (17 manifests rc 0, coverage exact, 30,194/30,194 source hashes, 46/46, 69/69, bundle 552 refs identical, literature 18/18); check script dry run: expected 12 FAIL pre-removal, no bug | 8.6 GB read |
 | 12:45 | lead | fixed outside count (1,761) in docs; check script: tracked-file test for `_local/`, `.nfs*` and repo-exists checks, outside symlink count | — |
+| 12:56 | ED | pre-checks for removal: no procs/fds in old paths; 24 `/tmp/bqtf-*`; both archive `sha256sum -c` rc 0 | — |
+| 13:00–13:02 | ED | **removal R1–R18** (HQ go after Neon gate 1); all rc 0; see `REMOVAL_LOG.md` | −22.0 G |
+| 13:04 | ED | **R20**: 12 old-path Claude `projects/` dirs copied to `_local/claude_state_oldpaths_20261211/` (12/12 SAME, `-c` OK), then removed with 10 cache dirs | −616 M (575 M kept in `_local`) |
+| 13:05 | ED | `check_single_folder.sh`: **ITEM ZERO: PASS**, 0 FAIL | — |
