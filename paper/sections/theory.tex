@@ -77,8 +77,6 @@ Let $y_1,\dots,y_n$ be independent and satisfy Assumptions~\ref{ass:A} and~\ref{
 The constants $M$ and $C$ depend only on $k$, $L$, $\fl$, $\fu$, $\Vb$, $\sigma_0$, $\kappa$, $\kappa'$, and $B_1$; $n_0$ depends only on these constants and on $n_1$. None of $M$, $C$ and $n_0$ depends on $\tau$. The bound is uniform over all laws of $\by$ that satisfy Assumptions~\ref{ass:A} and~\ref{ass:B} with the given constants and $V^{*}\le\Vb$.
 \end{theorem}
 
-The posterior \eqref{eq:post-random} thus concentrates around $\thetas$ at the rate $n^{-(2k+1)/(2k+2)}$: apart from posterior mass that vanishes in expectation, posterior draws lie within $M\,n^{-(2k+1)/(2k+2)}$ of $\thetas$ in the loss $\Delta_n^2$. The rate has no logarithmic factor, and for the default $k=2$ it is $n^{-5/6}$. The statement concerns the marginal posterior of the trend: the penalty is integrated against its own posterior and is not selected.
-
 The proof, in Appendix~\ref{app:proofs}, writes the posterior as a ratio of two integrals over $\lambda$ and treats them separately. The denominator is bounded below through the prior mass of the window of ($\Lambda1$) and, for each $\lambda$ in the window, the prior mass of a ball centered at a smoothed version of $\thetas$. The numerator is bounded above on shells around $\thetas$, by bounds that hold for every $\lambda\ge\ell_n$; under the support condition these are all the penalties that the prior allows. A localization step first confines the posterior to a set on which $\|\theta-\thetas\|_\infty\to0$, so that Assumptions~\ref{ass:A} and~\ref{ass:B} apply to every coordinate. This step is where $k\ge1$ is needed.
 
 \begin{remark}[Comparison with the rate of the estimator]
