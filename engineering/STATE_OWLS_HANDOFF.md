@@ -192,3 +192,15 @@ See §2 below.
 - New ED thread(s) (HQ creates them); this file is the briefing.
 - Background watchers for E39: on Owls, use plain `ssh nots` polling or Slurm `--dependency` jobs. The PC watchers are gone.
 - Nothing else: the NOTS state is self-contained (driver job, run folders, freeze, staged code).
+
+## 6. ED (Owls) log
+- **HQ (Owls) thread:** `mcp:launch:4b6c3cd2cab16cb58e98e1995665c7b025d8591f36855f1a8977a9aaa5a81a53`. ED (Owls) owns NOTS from about 11:10 CT 12-11.
+- **12-11 ~11:05: URGENT 1 verified from Owls.**
+  - `code/SNAPSHOT` = e2ced038; SHA256SUMS = de5e4afe…; `-c` OK; `e39_run.R` matches the blob.
+  - `submitted.tsv` has 276 lines with `p2a_` = 0. Driver 3205078 started about 10:10, so it ends about 10:10 CT 12-12.
+- **E43 harvest:** both scans COMPLETED. See INVENTORY_scratch.md §6 and INVENTORY_projects.md §5. Raw outputs are in `scans_20261211/`. The Quant_Reg provenance scripts are in git (`provenance_scratch_20261211/`).
+  - `transcribe` (5.97 GB) and `.claude-science` (empty) are listed for HQ/SMC. Do not delete them.
+- **E39 reader:** `engineering/E39_Production/e39_read.R` + `e39_read.slurm` (commit 4e664609). Staged at `RUN/reader/`, with its own SHA256SUMS from the blobs. **Never stage it into `RUN/code/`.**
+  - Run it from RUN: `sbatch reader/e39_read.slurm summary_<tag> /scratch/fb31/BQTF/runs/E-T21-CYCLE-20261206/data_freeze`.
+  - The air y/truth identity is checked with `identical()` on NOTS. Owls R 4.6 regenerates the air y within 4.4e-16 (1 ulp), not bitwise, so off-NOTS tests need `E39_READ_YTOL=1e-12`.
+  - The reader's `retry_chunks.txt` gives refill lines for `refill/chunks/40_retry.txt`. Before a retry, move the old error rds of those rows to `out_failed/` (the runner skips any task whose rds exists).
