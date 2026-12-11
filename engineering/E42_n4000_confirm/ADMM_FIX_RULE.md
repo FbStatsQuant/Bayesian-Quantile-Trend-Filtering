@@ -62,3 +62,12 @@
 **Test:** `e42_step4_test.R`. It re-solves exactly the residual failed points of E42 (seed 1, n ≤ 2000; plus any residual points at n = 4000) under step 4. For each it reports status, iterations, df and eBIC, and whether the eBIC pick of that fit would change.
 
 **E42's own fits ran under the pre-amendment R1 (50,000).** Residual failures in them are reported as such.
+
+**A1 result (job 3189263, 12-11): NOT ADOPTED.**
+- Step 4 rescued **0 of the 3** residual points. All three again hit the cap: `max iterations reached` at 300,000 iterations, about 195 s each.
+- No pick would change.
+- Per HQ's ruling ("with step 4 if it rescues anything"), R1 stays as first written: the cost-scaled attempt has a 50,000 cap.
+- Residual failures are recorded per fit:
+  - `n_failed_points`;
+  - `margin`;
+  - `failed_adjacent_to_pick`, a new field (TRUE when a failed point neighbours the pick).
