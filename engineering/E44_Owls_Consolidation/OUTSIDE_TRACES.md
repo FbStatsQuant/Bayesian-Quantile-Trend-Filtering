@@ -101,7 +101,7 @@ rm -rf /tmp/claude-71711/-home-fb31-Bayesian-Quantile-Trend-Filtering \
 | `~/.elan` | — | shared Lean toolchain, not ours |
 | `~/.ssh/config`, `~/.gitconfig`, `~/.config/gh/` | — | 0 BQTF matches |
 
-- **Done 12-11 (R20):** the old-path Claude `projects/` dirs were copied to `_local/claude_state_oldpaths_20261211/` and removed, together with their `.cache/claude-cli-nodejs` entries (see `REMOVAL_LOG.md`). Still present and outside the R20 patterns: `-home-fb31-BQTF-ops` in `.claude-third/projects` and `.cache/claude-cli-nodejs` (HQ to rule).
+- **Done 12-11 (R20):** the old-path Claude `projects/` dirs were copied to `_local/claude_state_oldpaths_20261211/` and removed, together with their `.cache/claude-cli-nodejs` entries (see `REMOVAL_LOG.md`). The `-home-fb31-BQTF-ops` dirs in `.claude-third/projects` and `.cache/claude-cli-nodejs` followed as R21 (same way). Only `-home-fb31-BQTF-owls*` remains.
 - (Old note) HQ decides on the old-path Claude dirs. They are not BQTF data folders, but their names keep the old path alive.
 
 ## 5. Open questions

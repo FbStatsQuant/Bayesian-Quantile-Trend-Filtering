@@ -67,13 +67,24 @@ Sizes are `du -sb` taken just before removal.
 | `.cache/claude-cli-nodejs/-home-fb31--t3-worktrees-…-t3-{2c33514b,2c836f33,2f03b5af,66a030ad,b3b73c7a,b6a12cf9,ba3f1680,da0b68b4,f6098f88}-…` (9) | 362,233 total | no (logs) |
 
 - **Protected, untouched:** `~/.claude-personal/projects/-home-fb31-BQTF-owls` (listing identical before and after).
-- **Left, outside the R20 patterns (HQ to rule):** `~/.claude-third/projects/-home-fb31-BQTF-ops` (about 0.5 M) and `~/.cache/claude-cli-nodejs/-home-fb31-BQTF-ops`. Both are named after the retired `~/BQTF-ops`. `~/.cache/claude-cli-nodejs/-home-fb31-BQTF-owls` is the live CLI log of the current path.
+- `~/.cache/claude-cli-nodejs/-home-fb31-BQTF-owls` is the live CLI log of the current path; kept.
+
+### R21: `-home-fb31-BQTF-ops` dirs (HQ ruling 12-11)
+
+Both dirs are named after the retired `~/BQTF-ops`. Before removal, no process had an fd or cwd in them.
+
+| Path (under `~`) | Size (B) | Copied | Removed (CT) |
+|---|---|---|---|
+| `.claude-third/projects/-home-fb31-BQTF-ops` | 541,594 | yes, to `_local/claude_state_oldpaths_20261211/.claude-third/projects/` (3/3 entries; sha256 list equal; `SHA256SUMS` regenerated, now 481 files, `-c` OK) | 13:06:16, rc 0 |
+| `.cache/claude-cli-nodejs/-home-fb31-BQTF-ops` | 23,000 (7 files) | no (logs; listing in `_local/tmp/e44_ed/removal/r21_cache_listing.txt`) | 13:06:16, rc 0 |
+
+`check_single_folder.sh` now also scans `~/.claude*/projects` and `~/.cache/claude-cli-nodejs`; only `-home-fb31-BQTF-owls*` may match (Evidence 2b).
 - **Left in place, for Felipe:** `~/fbstatsquant.github.io` (his website) and `~/.config/bvs-hq/owls/` (SMC's).
 
 **Total removed:** 22,636,003,418 B (R1–R18 22,019,650,664 B; R20 616,352,754 B, of which 601,242,538 B is kept as a copy in `_local`).
 
 ## After removal
 
-`check_single_folder.sh` (output in `_local/tmp/e44_ed/removal/check_after.txt`): **ITEM ZERO: PASS**, 0 FAIL. The archive sha256 checks were re-run inside it: old clone 30,675 files and outside 1,761 entries, both OK.
+`check_single_folder.sh` (output in `_local/tmp/e44_ed/removal/check_after.txt`; after R21 and the widened script: `check_after_r21.txt`): **ITEM ZERO: PASS**, 0 FAIL both times. The archive sha256 checks were re-run inside it: old clone 30,675 files and outside 1,761 entries, both OK.
 
 `ls -d ~/*` (13:05 CT): `Bayesian_Lin_Reg_GH_Owls Bayesian-Nonparametric-Lean-Library bnp bnp_analysis bnp_backups bnp_evidence bnp_gold bnp-graph-data bnp_quality bnp_stage1 bnp_tmp bnp_usage bnp_worktrees BQTF-owls C-Learning-and-Study CNN data envs fbstatsquant.github.io Feedforward-Neural-Networks Large-Prior-Official-Repo Large_Prior_Unofficial lean Linear-Algebra Linear-Regression Misc Open_Project Pandas phaseB_inbox Python-General R repo_backups scikit_learn_data Skills_and_Agents SMC-owls Stats-Learning- texmf tools Topology variety_inbox variety_transfer`. The only BQTF folder is `BQTF-owls`. `~/.t3/worktrees` holds `Bayesian-Nonparametric-Lean-Library` and `SMC-owls` only.

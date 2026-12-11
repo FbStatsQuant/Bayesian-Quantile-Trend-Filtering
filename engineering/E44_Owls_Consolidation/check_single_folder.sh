@@ -24,6 +24,14 @@ ls "$H/.t3/worktrees"
 hits=$(ls "$H/.t3/worktrees" 2>/dev/null | grep -iE "$PAT")
 if [ -z "$hits" ]; then pass "no BQTF entry under ~/.t3/worktrees"; else bad "BQTF worktrees remain: $hits"; fi
 
+hr "Evidence 2b: Claude CLI state (~/.claude*/projects, ~/.cache/claude-cli-nodejs)"
+# HQ R21 (12-11): only the live -home-fb31-BQTF-owls* entries may match.
+cl=$(ls -d "$H"/.claude*/projects/* "$H"/.cache/claude-cli-nodejs/* 2>/dev/null | grep -iE "$PAT")
+printf '%s\n' "$cl" | grep .
+cl_bad=$(printf '%s\n' "$cl" | grep . | grep -vE '/-home-fb31-BQTF-owls[^/]*$' || true)
+if [ -z "$cl_bad" ]; then pass "Claude CLI state: only -home-fb31-BQTF-owls* entries match"
+else bad "old-path Claude CLI state remains:"; printf '%s\n' "$cl_bad"; fi
+
 hr "Removed paths (E44 INVENTORY removal list)"
 for p in "$H/Bayesian-Quantile-Trend-Filtering" "$H/bqtf-wt-e21" \
          "$H/.t3/worktrees/Bayesian-Quantile-Trend-Filtering" "$H/lean-build" \

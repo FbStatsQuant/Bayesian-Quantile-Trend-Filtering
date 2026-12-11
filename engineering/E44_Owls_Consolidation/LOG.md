@@ -43,3 +43,5 @@ One line per action. "lead" = E44 lead (Opus 5.5). Children: S1 = Sonnet repo au
 | 13:00–13:02 | ED | **removal R1–R18** (HQ go after Neon gate 1); all rc 0; see `REMOVAL_LOG.md` | −22.0 G |
 | 13:04 | ED | **R20**: 12 old-path Claude `projects/` dirs copied to `_local/claude_state_oldpaths_20261211/` (12/12 SAME, `-c` OK), then removed with 10 cache dirs | −616 M (575 M kept in `_local`) |
 | 13:05 | ED | `check_single_folder.sh`: **ITEM ZERO: PASS**, 0 FAIL | — |
+| 13:06 | ED | **R21** (HQ ruling): `.claude-third/projects/-home-fb31-BQTF-ops` copied to `_local/claude_state_oldpaths_20261211/` (sha equal, `-c` OK, 481 files) and removed; its `.cache/claude-cli-nodejs` log dir removed (listed, not copied) | −0.56 M |
+| 13:08 | ED | `check_single_folder.sh` widened (Evidence 2b: Claude CLI state, only `-home-fb31-BQTF-owls*` allowed); rerun: **ITEM ZERO: PASS**, 0 FAIL | — |
