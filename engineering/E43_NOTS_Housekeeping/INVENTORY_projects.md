@@ -179,3 +179,18 @@ squeue -u fb31 -h -r | wc -l      # 291 at submit time
 **Slurm job:** `sbatch -p commons -c 1 --mem=2G -t 02:00:00 -J bqtf-e43-proj -o /scratch/fb31/BQTF/tmp/e43/projects/scan_%j.out --wrap "bash /scratch/fb31/BQTF/tmp/e43/projects/scan.sh"` gave **job 3212883**, 10:35 CST. `scan.sh` runs `nice -n 19 ionice -c3 du -x -k -d 3 --exclude=.git --exclude=E-T21-CYCLE-20261206 --exclude=E-T21-CYCLE-ADMM-20261207 .`, `du -x -sk` of `.git` and the two cycle copies, one `find -printf` pass, an `awk` aggregation, and top-level `stat` and seal tests of each non-cycle run folder; nothing is run inside `BVS`, any other user's folder, or any file of the cycle copies beyond `du -sk`. No R or Python.
 
 **State of the job when I stopped:** unknown (SSH down from 10:36 CST, last retry 10:53 CST). I could not `scancel` it. It cannot run beyond 2 h and uses 1 CPU.
+
+## 5. Harvest of scan 3212883 (ED Owls, 12-11 ~11:05 CT)
+- **Job 3212883 COMPLETED** in 13 s (10:35:46 to 10:35:59). All its steps finished (`scan_3212883.out`: 53,991 find lines, 107 aggregate items). Raw outputs are in `scans_20261211/projects/`; `find_all.tsv` is gzipped for the 5 MB hook.
+- **`/projects/ml75/fb31/BQTF` total: 9.67 GB** (`du`), excluding `.git` (277 MB) and the two cycle copies (17.7 and 18.0 MB, size only). BQTF is therefore about 10 GB of the ml75 group's about 91.4 GB. Most of the group quota is not ours.
+- **Largest items** (disk bytes):
+  - `runs/archive-owls-runs-E18-20261130`: **4.13 GB** (3,229 files; `E18-diag-20261126` 2.66 GB of 21 rds of 70–240 MB; `E18-prime-real` 1.19 GB). KEEP; possibly the only copy.
+  - `runs/E18-prime-real-20261126`: 1.22 GB.
+  - `runs/E33-pilot-20261207`: 735 MB. Not in the 12-03 index; the E33 pilot was never read, so KEEP.
+  - `_to_delete/`: **480 MB** (`tmp` 479.7 MB + `runs` 0.4 MB). Felipe's DELETE approval covers it: the quick win.
+  - `runs/E10-lambdamix` 436 MB, `E-T21-P2` 413 MB, `E13-joint-b0` 294 MB, `E-T21-H-20261204` 252 MB, `E13b` 238 MB.
+  - Every other run folder is ≤ 165 MB.
+  - `tmp/`: `e19-*` 3 × about 22.5 MB, `e18-code-*` 3 × about 3 MB, `e17-code` 0.2 MB, `e14-replay` 0.3 MB, `e33_admm_paths.rds` 0.2 MB. This is about 77 MB in all, so not a meaningful saving.
+- **Seals:** 21 run folders carry `MANIFEST.sha256` and 37 carry none (`runs_seal.txt`); the 2 cycle roots are excluded.
+- **The later folders NOT SCANNED in §2c now have sizes** in `scans_20261211/projects/agg_items.tsv`. Classification is unchanged; when in doubt, KEEP.
+- **Realistic /projects headroom gain from BQTF DELETE-class items:** about 0.5 GB (`_to_delete`), or about 0.6 GB if the `tmp/` snapshots go too. To make room for ARCHIVE from /scratch, budget against about 8.6 GB free.

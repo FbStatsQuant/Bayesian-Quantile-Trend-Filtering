@@ -1,0 +1,22 @@
+# started Fri Dec 11 10:35:47 AM CST 2026 host=bb3u14c1 now=1797006947
+# path	nfiles	ndirs	nlinks	bytes	newest_mtime_days	oldest_mtime_days	newest_atime_days	oldest_atime_days
+/scratch/fb31/BQTF/logs	3	1	0	1113	6.48	6.65	6.48	6.65
+/scratch/fb31/BQTF/state	3	1	0	341	3.55	6.48	3.55	6.48
+/scratch/fb31/qr_data	0	1858	0	0	0.00	0.00	0.00	0.00
+/scratch/fb31/transcribe	5483	665	12	5972808491	8.76	8.77	8.76	8.77
+/scratch/fb31/.claude-science	0	5	0	0	0.00	0.00	0.00	0.00
+/scratch/fb31/BQTF/runs/E30-b3final-20261207	13	11	0	487906	3.91	3.92	3.91	3.92
+/scratch/fb31/BQTF/runs/E30-tests-20261207	13	11	0	442843	3.97	3.98	3.97	3.98
+/scratch/fb31/BQTF/runs/E30-val-20261207	1222	14	0	7650257875	3.77	3.92	3.77	3.92
+/scratch/fb31/BQTF/runs/E35-air-quick-20261210	58	19	0	9075586	1.04	1.06	1.04	1.06
+/scratch/fb31/BQTF/runs/E35b-air-kappa-20261210	77	20	0	20680749	1.01	1.02	1.01	1.02
+/scratch/fb31/BQTF/runs/E37b-vss-k1e3-20261210	114	13	0	420469	0.97	0.98	0.97	0.98
+/scratch/fb31/BQTF/runs/E37c-vss-H-fix-20261210	257	13	0	553710	0.91	0.98	0.91	0.98
+/scratch/fb31/BQTF/runs/E37-vss-k1e2-20261210	257	13	0	565003	0.98	0.99	0.98	0.99
+/scratch/fb31/BQTF/runs/E38-scaling-k1e3-20261210	274	17	0	651684	0.67	0.72	0.67	0.72
+/scratch/fb31/BQTF/runs/E40-n4000-k1e4-20261210	87	17	0	467065	0.53	0.59	0.53	0.59
+/scratch/fb31/BQTF/runs/E41-joint-k1e3-s1-20261210	66	15	0	310519755	0.56	0.58	0.56	0.58
+/scratch/fb31/BQTF/runs/E42-n4000-confirm-20261210	768	115	0	9556789	0.32	6.79	0.32	6.65
+/scratch/fb31/BQTF/runs/E-T21-H-20261204	15449	24	0	22493804482	3.61	6.93	3.61	6.65
+/scratch/fb31/BQTF/runs/E-T21-J1J2	5	4	0	28647	6.03	6.03	6.03	6.03
+# done Fri Dec 11 10:44:08 AM CST 2026

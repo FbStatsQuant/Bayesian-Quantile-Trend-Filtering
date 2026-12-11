@@ -123,3 +123,31 @@ Repo: read E27 (NOTS_LAYOUT, RUNS_INDEX, TO_DELETE_MANIFEST, EXECUTED_LOG), E09 
 E27 (12-03) catalogued `~/BQTF/runs` on /projects (49 folders) and said nothing active is on /scratch. Since 12-04 (HQ O17, the /projects group quota full at 99,998 of 100,000 MB), the cycle and everything from E30 on run on **/scratch**. `/projects/ml75/fb31/BQTF/runs` (checked with `ls`, light) holds E02..E22, `E33-pilot-20261207`, `E-T21-*` and `archive-owls-runs-E18-20261130`, but **not** E30 to E42, which are only on scratch. The raw fits and chains of those runs are NOT in the repo; only the summaries are.
 
 STOPPED AT: NOTS unreachable (ssh timeout); no run size scan; repo evidence and classifications written; job 3212884 not confirmed cancelled.
+
+## 6. Harvest of scan 3212884 (ED Owls, 12-11 ~11:05 CT)
+- **Job 3212884 COMPLETED** (10:35:46 to 10:44:08, sacct). No cancel was needed. Raw outputs are in `scans_20261211/scratch/`.
+- **Excluded roots dropped:** only the aggregate row `/scratch/fb31/BQTF/runs` (33.0 GB, 169,113 files) included E39-prod and both CYCLE roots. It is removed; the cleaned file is `scan_summary_clean.tsv`. The per-folder rows and `du_runs_d2.txt` skipped the three roots in the scan itself.
+- **Sizes of the run folders that were NOT SCANNED in §3** (bytes from `find`; the big subfolders come from `du_runs_d2`):
+
+| folder | size | files | newest mtime | big part |
+|---|---|---|---|---|
+| `E-T21-H-20261204` | 22.5 GB | 15,449 | 3.6 d | `out_sel` 20.9 GB, `out_sel_truncated` 275 MB, `out_smoke` 115 MB, `out_dry2` 83 MB |
+| `E30-val-20261207` | 7.65 GB | 1,222 | 3.8 d | `out` 7.3 GB (KEEP: validation A/B never read) |
+| `E41-joint-k1e3-s1-20261210` | 311 MB | 66 | 0.6 d | `out` 296 MB |
+| `E35b-air-kappa-20261210` | 20.7 MB | 77 | 1.0 d | |
+| `E42-n4000-confirm-20261210` | 9.6 MB | 768 | 0.3 d | |
+| `E35-air-quick-20261210` | 9.1 MB | 58 | 1.1 d | |
+| `E38`, `E37`, `E37b`, `E37c`, `E40`, `E30-b3final`, `E30-tests`, `E-T21-J1J2` | < 0.7 MB each | | | |
+
+- **`tmp/`:** 5.6 MB in all. The 215 scanned entries are empty job folders (0 files). 2 `e39_*` entries and 297 job folders dated today were skipped by rule.
+- **`qr_data/`:** 1,858 directories and **0 files**. It is safe to remove with `find qr_data -type f` (expect empty), then `find qr_data -depth -type d -empty -delete`.
+- **Provenance scripts (purge date about 12-20):** the 4 `*.sh` and 3 `*_MOVED.md` files are copied into git as `provenance_scratch_20261211/`. Their sha256 was verified against NOTS. The /scratch originals are untouched.
+- **OWNER UNCLEAR (HQ raises these with SMC; not to be deleted):**
+  - `/scratch/fb31/transcribe/`: **5.97 GB** (5,483 files), all files dated 12-02 16:05–16:17.
+    - `rec.m4a` 186,792,235 B, an audio recording and the only irreplaceable item;
+    - `transcript_{raw,seq}.{txt,json}` (about 0.38 MB);
+    - `tx.py`, `tx2.py`, `tx*.sbatch` and logs of jobs 3042704 and 3042724;
+    - `hf/` 3.0 GB, the HuggingFace cache of `Systran/faster-whisper-large-v3`, regenerable;
+    - `venv/` 2.6 GB, a Python venv, regenerable.
+  - `/scratch/fb31/.claude-science/`: **0 bytes** (5 empty directories). `jobs/` holds 3 empty uuid directories (`d6e68834…` and `dd50bb82…`, both 11-25 17:58; `9c4118e8…`, 12-07 00:35). The top-level mtime is 09-15.
+- **Scale:** BQTF's share of `/scratch/fb31` is about 33 GB, of which E-T21-H `out_sel` is 21 GB. The 85% /scratch fill is not ours.
