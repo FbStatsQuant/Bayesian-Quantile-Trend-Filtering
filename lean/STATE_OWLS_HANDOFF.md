@@ -1,6 +1,6 @@
 # Lean department: handoff to Owls (2026-12-11)
 
-Desktop 955 is off for about a month. Lean (elan/lake) is **not installed on Owls**, so no Lean file can be built or checked there until HQ approves an install (below).
+Desktop 955 is off for about a month. The Lean toolchain **is present on Owls** (checked by LD Owls 2026-12-11): `~/.elan` (9.6 GB) has elan 4.2.4 and our pinned `leanprover/lean4:v4.35.0-rc2`, and `~/.cache/mathlib` holds cache files, probably from other Lean work on this account. There is **no BQTF build folder** (`~/lean-build/` does not exist), so no Lean file has been built or checked on Owls. A check build needs HQ's OK; on 12-11 HQ said none for now, and HQ (Owls) decides later.
 
 ## Role and rules
 
@@ -27,9 +27,9 @@ The last full build (W21, PC, 2026-12-09) printed "Build completed successfully 
 - `docs/PAPER_PARAGRAPH_DRAFT.md` (the paper paragraph and footnote on the Lean check) waits for Felipe's decision. It is a draft only.
 - `notes/PAPER_CORRECTIONS.md`: no new discrepancy from Theorems 1 or 2.
 
-## What an Owls install would need (HQ OK required)
+## What an Owls build setup would need (HQ OK required)
 
-- **Toolchain.** elan with `leanprover/lean4:v4.35.0-rc2` (`lean-toolchain`), about 3.1 GB.
+- **Toolchain.** Already present: elan with `leanprover/lean4:v4.35.0-rc2` (`lean-toolchain`). Do not reinstall it or change `~/.elan`.
 - **Mathlib.** Rev `065356127b1dc0016f66b7283ce0ce2c4055aa55` (`lake-manifest.json`). Fetch it with `lake exe cache get`. `.lake/packages` is about 6.9 GB: mathlib 6.3, batteries 0.46, aesop 0.12, the rest under 0.1. Budget about 11 GB of disk, plus about 0.3 GB of BQTF build output per build folder.
 - **Build.** A clean `lake build` of the BQTF modules took 22 min on the PC (8 cores, 32 GB, shared); an incremental one about 3 min. `lake` has no `-j`. A single-file check is `lake env lean <file>`, about 40 s warm.
 - **PC layout, to mirror under `~/lean-build/` on Owls.** All of it is outside the repo; never put `.lake` in the checkout.
