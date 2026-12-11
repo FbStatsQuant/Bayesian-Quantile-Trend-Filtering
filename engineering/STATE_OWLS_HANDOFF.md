@@ -132,7 +132,13 @@ See §2 below.
   - `.vscode-server` (2.4 GiB) is a separate decision.
 - **`/scratch/fb31` and `/projects` agents:** were mid-scan when NOTS ssh dropped. They were told to write `INVENTORY_scratch.md` / `INVENTORY_projects.md` with whatever they had, marking unfinished parts "NOT SCANNED". Whatever they wrote before the PC went off is committed with this file, or follows in a later commit if they finished in time.
   - Their raw scans: `/scratch/fb31/BQTF/tmp/e43/{scratch,projects}/`. Redo the missing scans from Owls as small Slurm jobs, one at a time, with fb31 at ≤ 590 tasks.
-- **Open question from the /projects area:** `quota -s` lists `data191:/rhf/allocations/ea14` at 16384G of 16384G with `*`. Identify whether it is ours or a group allocation (read-only).
+- **/projects agent: partial** (`INVENTORY_projects.md`; sizes from the 12-03 E27 snapshot; newer folders, `ops/`, `tmp/`, `.git` marked NOT SCANNED).
+- Its scan job **3212883** (`bqtf-e43-proj`, 2 h limit) is in an unknown state. Check `sacct -j 3212883`; its outputs, if any, are in `/scratch/fb31/BQTF/tmp/e43/projects/`.
+- **Findings:**
+  - **The binding limit is the ml75 GROUP quota on /projects: about 91.4 GB of 100 GB used (8.6 GB free).** It was at 99,998 MB on 12-04. Anything ARCHIVEd from /scratch to /projects must fit in it.
+  - The `ea14` 16384G* quota line is **another group's RHF allocation**: not ours, a reporting artifact, as E09 also found. Ignore it.
+  - Quick win: `~/BQTF/_to_delete/` (448 MiB, the E27 staging) is now covered by Felipe's DELETE approval.
+  - `archive-owls-runs-E18-20261130` (3.9 GB) may be the only copy of the Owls E18 runs: KEEP or ARCHIVE, never DELETE.
 
 **Phase 2 (deletion): APPROVED by Felipe for DELETE-class items** (HQ 12-11), with these rules:
 - **Never touch:** SMC paths (`~/SMC-BVS`, `/scratch/fb31/SMC-BVS`, `/scratch/fb31/smc_lean`, `/projects/ml75/fb31/BVS`, `~/projects/BVS`); the E39 run folder, both cycle roots (scratch and /projects) and the refill state; sealed packages (folders with `MANIFEST.sha256`) and frozen data; anything a commit, paper table or `engineering/E27_NOTS_Cleanup/RUNS_INDEX.md` references; `.ssh`, credentials, `.git`; and the live T3 runtime.

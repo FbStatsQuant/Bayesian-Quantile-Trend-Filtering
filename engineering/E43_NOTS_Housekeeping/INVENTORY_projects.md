@@ -4,7 +4,7 @@ Written by the E43 research sub-agent for `/projects`. **Inventory only. Nothing
 
 ## STATUS: the Slurm scan did not come back (NOT SCANNED)
 
-- NOTS SSH went down at about 10:36 CST on 2026-12-11, right after I submitted the scan: `ssh: connect to host nots.rice.edu port 22: Connection timed out`. I retried about 8 times over about 30 minutes (including a background poller, since stopped) and could not get in again.
+- NOTS SSH went down at about 10:36 CST on 2026-12-11, right after I submitted the scan: `ssh: connect to host nots.rice.edu port 22: Connection timed out`. I retried about 10 times over about 15 minutes (including a background poller, since stopped) and could not get in again.
 - **The scan job is Slurm job `3212883`** (`bqtf-e43-proj`, partition commons, 1 CPU, 2 GB, 2 h limit), submitted 10:35 CST, queue was 291 (limit 590). **I could not check or cancel it.** Its state is unknown: it may have finished, be running or be pending. Whoever has SSH next should run `squeue -u fb31 -n bqtf-e43-proj` and `scancel 3212883` if it is still pending, and `sacct -j 3212883`. It ends by itself after 2 h at the latest, and it uses nice and ionice idle class.
 - Outputs, if it finished, are in `/scratch/fb31/BQTF/tmp/e43/projects/`:
   - `scan_3212883.out`: the job log.
@@ -178,4 +178,4 @@ squeue -u fb31 -h -r | wc -l      # 291 at submit time
 ```
 **Slurm job:** `sbatch -p commons -c 1 --mem=2G -t 02:00:00 -J bqtf-e43-proj -o /scratch/fb31/BQTF/tmp/e43/projects/scan_%j.out --wrap "bash /scratch/fb31/BQTF/tmp/e43/projects/scan.sh"` gave **job 3212883**, 10:35 CST. `scan.sh` runs `nice -n 19 ionice -c3 du -x -k -d 3 --exclude=.git --exclude=E-T21-CYCLE-20261206 --exclude=E-T21-CYCLE-ADMM-20261207 .`, `du -x -sk` of `.git` and the two cycle copies, one `find -printf` pass, an `awk` aggregation, and top-level `stat` and seal tests of each non-cycle run folder; nothing is run inside `BVS`, any other user's folder, or any file of the cycle copies beyond `du -sk`. No R or Python.
 
-**State of the job when I stopped:** unknown (SSH down from 10:36 CST, last retry about 11:10 CST). I could not `scancel` it. It cannot run beyond 2 h and uses 1 CPU.
+**State of the job when I stopped:** unknown (SSH down from 10:36 CST, last retry 10:53 CST). I could not `scancel` it. It cannot run beyond 2 h and uses 1 CPU.
