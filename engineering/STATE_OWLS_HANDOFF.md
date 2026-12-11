@@ -204,3 +204,12 @@ See §2 below.
   - Run it from RUN: `sbatch reader/e39_read.slurm summary_<tag> /scratch/fb31/BQTF/runs/E-T21-CYCLE-20261206/data_freeze`.
   - The air y/truth identity is checked with `identical()` on NOTS. Owls R 4.6 regenerates the air y within 4.4e-16 (1 ulp), not bitwise, so off-NOTS tests need `E39_READ_YTOL=1e-12`.
   - The reader's `retry_chunks.txt` gives refill lines for `refill/chunks/40_retry.txt`. Before a retry, move the old error rds of those rows to `out_failed/` (the runner skips any task whose rds exists).
+- **E39 ENDED 12-11 (ED Owls):**
+  - All 12,600 tasks are done: 9,000 ours VS/S and 3,600 AIR.
+  - Final reader 3242470: all OK, 0 retry. Results are in `engineering/E39_Production/results_3242470/` (c09158c).
+  - Waves: wave 1 is `results_3220550` and wave 2 (PARTIAL) is `results_3223916`.
+  - NOTS: 0 fb31 tasks at 16:30 CT. HQ was told, so it can release NOTS to SMC.
+  - Still open: the ADMM footnote generator change in `engineering/E31_Engines/cycle_tables_read.R:183-208`.
+- **E44 done 12-11 (ED Owls):**
+  - Removed R1–R18, R20 and R21; R19 was kept as a tool-fixed exception.
+  - `check_single_folder.sh` gives ITEM ZERO: PASS. Details in `engineering/E44_Owls_Consolidation/REMOVAL_LOG.md` (7c56caf, 8fa2e6d).
