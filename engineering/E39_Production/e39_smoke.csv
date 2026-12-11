@@ -1,0 +1,7 @@
+task,method,baseline,noise,n,tau,seed
+e39_VS_H_Normal_n0500_t50_s001,H,VS,Normal,500,0.50,1
+e39_S_H_Beta_n0500_t95_s001,H,S,Beta,500,0.95,1
+e39_AIR_H_air_n0500_t05_s001,H,AIR,air,500,0.05,1
+e39_AIR_ONZ_HS_air_n0500_t05_s001,ONZ_HS,AIR,air,500,0.05,1
+e39_AIR_ONZ_LAP_air_n0500_t05_s001,ONZ_LAP,AIR,air,500,0.05,1
+e39_AIR_ADMM_air_n0500_t05_s001,ADMM,AIR,air,500,0.05,1
