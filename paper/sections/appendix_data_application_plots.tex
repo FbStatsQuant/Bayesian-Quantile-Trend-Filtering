@@ -93,6 +93,10 @@ Each fit used one core of the same Linux cluster. Including setup, Bayesian-PMAL
 \subsection{Growth centiles}
 \label{app:growth}
 
+Rounding age to the nearest tenth of a year gives $G=220$ grid points for boys and $G=221$ for girls. For both sexes we use $k=2$ and $\lambda\sim\mathrm{Gamma}(1,\sqrt{G})$. With some twenty children per grid point the likelihood is more concentrated than in the simulations. Each level is fitted independently for $6{,}000$ sweeps including $1{,}000$ for burn-in. We report the posterior mean.
+
+Figure~\ref{fig:growth_appendix} gives the Bayesian-PMALA fit for girls and the LMS fits for both sexes. The Bayesian-PMALA fit for boys is in Figure~\ref{fig:growth_boys}.
+
 \begin{figure}[!htbp]
 	\centering
 	\begin{subfigure}[b]{0.31\textwidth}
@@ -117,5 +121,3 @@ Each fit used one core of the same Linux cluster. Including setup, Bayesian-PMAL
 	\caption{Additional growth-chart fits for the $5{,}190$ girls and $4{,}817$ boys of the Fifth Dutch Growth Study \citep{schonbeck2013tallest} at $\tau \in \{0.1, 0.3, 0.5, 0.7, 0.9\}$. Curves are Bayesian-PMALA posterior means and fitted LMS centiles; gray circles are measurements.}
 	\label{fig:growth_appendix}
 \end{figure}
-
-For both sexes, Bayesian-PMALA and the LMS centiles \citep{cole1992smoothing} agree through childhood and adolescence and diverge near the ends of the age range. The girls' Bayesian-PMALA fit in Figure~\ref{fig:growth_appendix}, omitted from Section~\ref{sec:app:growth}, uses the same settings.

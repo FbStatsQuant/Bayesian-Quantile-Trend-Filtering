@@ -51,23 +51,17 @@ Over the full two hours the smoother Bayesian baseline preserves more of the plu
 \subsection{Growth centiles for Dutch children}
 \label{sec:app:growth}
 
-The second application is the growth chart: a child's height is read against the population centiles at the same age, so the chart is a family of quantile curves indexed by age. We use the Fifth Dutch Growth Study \citep{schonbeck2013tallest}, a nationwide cross-sectional sample collected in 2009 and distributed with the \texttt{mice} package \citep{vanbuuren2011mice}. After removing records without a height measurement, the data contain 4{,}817 boys and 5{,}190 girls aged 0 to 22 years, each measured once. Boys and girls are analyzed separately.
+A growth chart compares a child's height with the height distribution of children of the same age. The Fifth Dutch Growth Study \citep{schonbeck2013tallest}, distributed with the \texttt{mice} package \citep{vanbuuren2011mice}, is a nationwide cross-sectional survey conducted in 2009. Height is available for 4{,}817 boys and 5{,}190 girls aged 0 to 22 years, each measured once.
 
-In contrast with the simulation designs, many children share a covariate value. We round age to the nearest tenth of a year, which gives a grid of $G = 220$ equally spaced ages for boys and $G = 221$ for girls, and index the trend $\theta \in \R^{G}$ by grid point. The ALD likelihood sums the check loss over all children at a grid point, so that each $\theta_g$ is informed by every height recorded at grid point $g$. In the augmented sampler each child keeps its own latent variable $z_i$, and the scale update \eqref{eq:sigmaupdate} runs over all children. In the trend target \eqref{eq:Utheta}, the Gaussian terms of the children at grid point $g$ combine into a single term in $\theta_g$, whose weight is the sum of their $w_i$ and whose center is the $w$-weighted mean of their $r_i$. Because the grid is equally spaced, the difference operator is the usual one, and the samplers apply without other changes.
+For each sex we fit five centiles separately by Bayesian-PMALA and compare them with the LMS centiles of \citet{cole1992smoothing}. LMS estimates all centiles from a single distribution at each age, so its curves cannot cross. Appendix~\ref{app:growth} gives the settings and the remaining fits.
 
-We use $k = 2$ and $\lambda \sim \mathrm{Gamma}(1, \sqrt{G})$. Each level $\tau \in \{0.1, 0.3, 0.5, 0.7, 0.9\}$ is fitted by an independent run of 6{,}000 sweeps with 1{,}000 burn-in, and we report the posterior mean. This rate differs from those of the simulations, which have one observation per design point, because with some twenty children per grid point the likelihood is much more concentrated.
+For boys the fractions below the fitted curves are close to the nominal levels (Figure~\ref{fig:growth_boys}). At $\tau=0.1$, $0.3$, $0.5$, $0.7$ and $0.9$ they are $0.098$, $0.300$, $0.498$, $0.699$ and $0.903$, respectively. The posterior means cross in only one of $880$ adjacent comparisons. At age $0.1$ years the median lies $0.6$~cm above the $70$th centile. The curves for girls do not cross.
 
-As a benchmark we fit the LMS method \citep{cole1992smoothing}, the standard tool for growth references. At each age, height is assumed to follow a Box--Cox Cole--Green distribution whose median, coefficient of variation, and Box--Cox power are smooth functions of age. All centiles are read off this one fitted distribution, so they cannot cross; the method assumes a parametric shape at every age. We use the \texttt{lms} function of the \texttt{gamlss} package \citep{rigby2005generalized}.
-
-Figure~\ref{fig:growth_boys} shows the five fitted quantile curves for boys. The curves follow the fast growth in infancy, the near-linear childhood phase, the pubertal spurt, and the adult plateau, and they fan out with age as the height distribution widens. In-sample calibration is close to nominal: the fraction of boys below the fitted curve is $0.098$, $0.300$, $0.498$, $0.699$, and $0.903$ at $\tau = 0.1, 0.3, 0.5, 0.7, 0.9$.
-
-The five fits are independent, so non-crossing is not enforced. The posterior-mean curves for girls do not cross. Those for boys cross in one of $880$ adjacent comparisons: at age $0.1$ years the $0.5$ curve lies $0.6$~cm above the $0.7$ curve.
-
-The girls' fit and the LMS centiles for both sexes are in Appendix~\ref{app:growth} (Figures~\ref{fig:growth_girls}--\ref{fig:growth_lms_girls}). The two methods agree between about one and eighteen years of age and differ at the ends of the age range, where few children are observed. The LMS centiles follow the local data more closely. The trend filtering curves extrapolate the piecewise-quadratic trend: they lie slightly above the newborn measurements and bend at the oldest ages.
+For both sexes the two methods agree closely from about one to eighteen years of age. Near the ends of the age range, where observations are sparse, the LMS centiles follow the local data more closely. The Bayesian fits lie slightly above the newborn measurements and bend at the oldest ages.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.75\textwidth]{figures/growth_pmala_boys}
-\caption{Bayesian-PMALA fits for the height of 4{,}817 Dutch boys from the Fifth Dutch Growth Study \citep{schonbeck2013tallest} at $\tau \in \{0.1, 0.3, 0.5, 0.7, 0.9\}$, $k = 2$. Curves are posterior means on the 0.1-year age grid; gray circles are the individual measurements. Each level is fitted independently.}
+\caption{Height centiles for boys in the Fifth Dutch Growth Study. The curves are posterior means on the $0.1$-year age grid. Gray circles are individual measurements.}
 \label{fig:growth_boys}
 \end{figure}
