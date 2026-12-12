@@ -6,35 +6,33 @@ In the peak-detection design of \citet[Section~4.2]{brantley2020baseline}, short
 
 For each $n=500$, $1{,}000$ and $2{,}000$ we generate $100$ series of the form $y_i=b_i+s_i+e_i$, with $e_i\stackrel{\mathrm{iid}}{\sim}\mathcal{N}(0,0.25^2)$. The baseline $b_i$ is a natural cubic spline evaluated at $(i-0.5)/n$. The number of basis functions is one plus a $\operatorname{Poisson}(n/100)$ draw and their coefficients are independent $\operatorname{Exp}(1)$ draws. The signal $s_i$ is a sum of Gaussian peaks. The number of peaks has a $\operatorname{Binomial}(n,0.005)$ distribution. Their centers are drawn uniformly on $[1,n-1]$ and rounded to the nearest index. Their standard deviations and areas are drawn independently from $\operatorname{Unif}(2,12)$ and $\mathcal{N}(20,4^2)$, respectively.
 
-All four methods fit each series separately at $\tau=0.01$, $0.05$ and $0.10$. Bayesian-PMALA (PM) uses the same truncated Gamma prior and run length as in Section~\ref{sec:sim:individual}. In \eqref{eq:hyperpriors} we take $a_0=b_0=1$, $\kappa=10^{-3}$ and $a_\sigma=b_\sigma=0.1$. The competitors are the Laplace (LAP) and horseshoe (HS) samplers of \citet{onizuka2024fast} and ADMM with the penalty selected by extended~BIC. We measure mean squared error (MSE) against the quantile of the peak-free series, $q_{\tau,i}=b_i+0.25\,\Phi^{-1}(\tau)$, and mean check loss (CL) on the observations.
+All four methods fit each series separately at $\tau=0.01$, $0.05$ and $0.10$. Bayesian-PMALA (PM) uses the same truncated Gamma prior and run length as in Section~\ref{sec:sim:individual}. In \eqref{eq:hyperpriors} we take $a_0=b_0=1$, $\kappa=10^{-3}$ and $a_\sigma=b_\sigma=0.1$. The competitors are the Laplace (LAP) and horseshoe (HS) samplers of \citet{onizuka2024fast} and ADMM with the penalty selected by extended~BIC. We measure mean squared error (MSE) against the quantile of the peak-free series, $q_{\tau,i}=b_i+0.25\,\Phi^{-1}(\tau)$.
 
 A point is flagged if $y_i-\widehat\theta_{\tau,i}>h$ and is a true signal point if $s_i>0.5$. Class-averaged accuracy (CAA) is the mean of sensitivity and specificity. It is defined only when both classes occur. At $n=500$ nine series have no signal points.
 
 \begin{table}[!htbp]
 \centering
-\caption{Simulated air-quality data. Mean squared error against the peak-free quantile and mean check loss on the observations, both multiplied by $10^3$. Each entry averages $100$ matched replications. The smallest mean before rounding in each group is in bold.}
+\caption{Simulated air-quality data. Mean squared error ($\times 10^3$) against the peak-free quantile, averaged over $100$ matched replications. The smallest mean in each row before rounding is in bold.}
 \label{tab:air_mse}
 \footnotesize
 \setlength{\tabcolsep}{6pt}
 \renewcommand{\arraystretch}{1.12}
 \smallskip
-\begin{tabular}{@{}rr*{8}{r}@{}}
+\begin{tabular}{@{}rrrrrr@{}}
 \toprule
- & & \multicolumn{4}{c}{Mean squared error} & \multicolumn{4}{c}{Mean check loss} \\
-\cmidrule(lr){3-6}\cmidrule(l){7-10}
-$n$ & $\tau$ & PM & LAP & HS & ADMM & PM & LAP & HS & ADMM \\
+$n$ & $\tau$ & PM & LAP & HS & ADMM \\
 \midrule
-$500$ & 0.01 & 40.63 & 96.03 & 80.74 & \textbf{26.78} & 5.76 & \textbf{5.09} & 5.43 & 6.46 \\
- & 0.05 & 23.31 & 85.69 & 104.10 & \textbf{13.05} & 27.10 & \textbf{22.59} & 23.63 & 29.34 \\
- & 0.10 & 22.06 & 64.26 & 106.99 & \textbf{12.95} & 47.75 & 42.85 & \textbf{41.57} & 51.69 \\
+$500$ & 0.01 & 40.63 & 96.03 & 80.74 & \textbf{26.78} \\
+ & 0.05 & 23.31 & 85.69 & 104.10 & \textbf{13.05} \\
+ & 0.10 & 22.06 & 64.26 & 106.99 & \textbf{12.95} \\
 \addlinespace[4pt]
-$1{,}000$ & 0.01 & \textbf{19.56} & 104.13 & 94.46 & 19.72 & 6.41 & \textbf{4.86} & 5.26 & 6.63 \\
- & 0.05 & 10.64 & 69.92 & 104.01 & \textbf{9.94} & 28.20 & \textbf{23.10} & 23.56 & 29.17 \\
- & 0.10 & \textbf{9.97} & 51.68 & 103.26 & 10.21 & 49.53 & 43.52 & \textbf{41.67} & 51.56 \\
+$1{,}000$ & 0.01 & \textbf{19.56} & 104.13 & 94.46 & 19.72 \\
+ & 0.05 & 10.64 & 69.92 & 104.01 & \textbf{9.94} \\
+ & 0.10 & \textbf{9.97} & 51.68 & 103.26 & 10.21 \\
 \addlinespace[4pt]
-$2{,}000$ & 0.01 & 21.57 & 111.77 & 96.90 & \textbf{14.28} & 7.12 & \textbf{4.71} & 5.20 & 6.75 \\
- & 0.05 & 14.95 & 65.06 & 105.83 & \textbf{8.69} & 29.82 & \textbf{23.30} & 23.50 & 29.35 \\
- & 0.10 & 13.12 & 47.48 & 103.81 & \textbf{8.58} & 52.09 & 43.80 & \textbf{41.50} & 51.56 \\
+$2{,}000$ & 0.01 & 21.57 & 111.77 & 96.90 & \textbf{14.28} \\
+ & 0.05 & 14.95 & 65.06 & 105.83 & \textbf{8.69} \\
+ & 0.10 & 13.12 & 47.48 & 103.81 & \textbf{8.58} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -78,4 +76,4 @@ ADMM has the smallest mean squared error at $n=500$ and $2{,}000$ (Table~\ref{ta
 
 The two methods detect peaks with nearly the same accuracy at $n=2{,}000$ despite the difference in MSE (Table~\ref{tab:air_caa}). At $n=500$ ADMM has a clear advantage at $h=1$ and $1.2$, with smaller differences at $h=0.5$. Detection with Bayesian-PMALA improves at the higher thresholds as $n$ increases. At $\tau=0.01$ and $h=1$, for instance, its accuracy rises from $0.77$ to $0.86$ and then to $0.89$. The largest difference in mean accuracy over the levels and thresholds falls from $0.079$ at $n=500$ to $0.030$ at $n=1{,}000$ and $0.013$ at $n=2{,}000$.
 
-The two Gibbs samplers of \citet{onizuka2024fast} give the smallest check losses on the observations. Their mean squared errors are roughly two to ten times those of Bayesian-PMALA. Both are less accurate at detecting peaks than Bayesian-PMALA and ADMM at every threshold. Appendix~\ref{app:sim:air} gives paired comparisons, Monte Carlo standard errors and interval coverage.
+The mean squared errors of the two Gibbs samplers of \citet{onizuka2024fast} are roughly two to ten times those of Bayesian-PMALA. Both are less accurate at detecting peaks than Bayesian-PMALA and ADMM at every threshold. Appendix~\ref{app:sim:air} gives paired comparisons, Monte Carlo standard errors and interval coverage.
