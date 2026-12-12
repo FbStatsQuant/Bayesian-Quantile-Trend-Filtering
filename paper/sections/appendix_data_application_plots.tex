@@ -1,29 +1,94 @@
 % !TeX root = ../main.tex
-\section{Additional real-data figures}
+\FloatBarrier
+\section{Additional results for the data applications}
 \label{app:data_plots}
 
-\subsection{Air-quality data: ADMM benchmark fits}
+\subsection{Air-quality sensor data}
 \label{app:spod_admm}
 
-Figure~\ref{fig:spod_admm} shows the ADMM benchmark fits \citep{brantley2020baseline} and detrended series for Section~\ref{sec:app:spod}; its panels correspond to those of Figure~\ref{fig:spod_pmala}.
+\paragraph{Data and window.}
+The EPA Rubbertown series for sensor \texttt{d} at site S08 has $86{,}179$ observed seconds on June 15, 2018. All $3{,}000$ readings from 13:20:00 to 14:09:59 are available at the original resolution. To compare the excerpt of Section~\ref{sec:app:spod} with the full day, we subtract from each reading the local tenth percentile. This is the smallest value at or below which at least $10\%$ of the readings within $150$ seconds of that time fall. The largest excess is $473$ counts in the excerpt and $477$ over the day. The excess is greater than $100$ counts for $3.03\%$ of the observed seconds in the excerpt and $2.85\%$ over the day.
 
-\begin{figure}[htbp]
-	\centering
-	\begin{subfigure}[b]{0.48\textwidth}
-		\centering
-		\includegraphics[width=\textwidth]{figures/spod_detrended_admm}
-		\caption{Detrended series $\by - \widehat{\theta}$.}
-		\label{fig:spod_detrended_admm}
-	\end{subfigure}
-	\hfill
-	\begin{subfigure}[b]{0.48\textwidth}
-		\centering
-		\includegraphics[width=\textwidth]{figures/spod_quantiles_admm}
-		\caption{Baseline trends.}
-	\end{subfigure}
-	\caption{Air-quality data: ADMM benchmark fits on the 10-second means ($n = 8{,}640$) of SPod \texttt{d}, June 15, 2018 ($\lambda = 54.6$ at $\tau = 0.01$; $\lambda = 1096.6$ at $\tau \in \{0.05, 0.1\}$). Horizontal lines in (a) mark the 90th (dashed), 95th (solid), and 99th (dotted) empirical percentiles.}
-	\label{fig:spod_admm}
+\paragraph{Settings.}
+For each window we subtract the sample mean and divide by the sample standard deviation. Both methods fit the standardized series with $k=2$. The fits and intervals are transformed back to counts. In \eqref{eq:hyperpriors} we take $a_0=b_0=1$, $a_\sigma=b_\sigma=0.1$ and $\kappa=10^{-4}$, so the Gamma prior has rate $n^{-3}$ and lower bound $\ell_n=10^{-4}n^{5/2}$. At each level one chain starts at $1.01\,\ell_n$ and runs for $30{,}000$ sweeps including $10{,}000$ for burn-in. All retained draws enter the posterior mean and the pointwise equal-tailed $95\%$ intervals.
+
+For ADMM we use the linear program and extended BIC of Appendix~\ref{app:sim:individual} with the grid for $n=2{,}000$, $\log\lambda=1,1.5,\ldots,13$. One grid point remained unsolved at $\tau=0.10$ in the excerpt and one at $\tau=0.01$ in the two hours. Neither was adjacent to the selected penalty. We omit the unsolved points and retain both fits. At the selected penalty the degrees of freedom count the third differences exceeding $10^{-6}(500/n)^2$ in absolute value.
+
+\newpage
+\paragraph{Results at the three levels.}
+The prior sets a minimum amount of smoothing for the baseline. At each level about $97.5\%$ of the retained draws of $\lambda$ lie within $1\%$ of $\ell_n$ (Table~\ref{tab:spod_details}). The pointwise $95\%$ intervals have mean widths of $3.3$ to $3.7$ counts. At $\tau=0.10$ the posterior mean at the largest peak is $10$ counts above the ADMM fit (Figure~\ref{fig:spod_t10}).
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{SPod fits over $50$ minutes. The fraction below and the mean check loss use all $3{,}000$ readings. Interval widths are in counts. Acceptance rates and effective sample sizes (ESS) use the $20{,}000$ sweeps after burn-in.}
+\label{tab:spod_details}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Quantile level $\tau$ & $0.01$ & $0.05$ & $0.10$ \\
+\midrule
+\multicolumn{4}{l}{Bayesian-PMALA} \\
+Fraction below & 0.0067 & 0.0437 & 0.0927 \\
+Mean check loss & 0.1663 & 0.7755 & 1.4418 \\
+Mean width of the $95\%$ intervals & 3.31 & 3.63 & 3.70 \\
+Posterior median of $\lambda/\ell_n$ & 1.00186 & 1.00188 & 1.00189 \\
+Draws within $1\%$ of $\ell_n$ & $97.42\%$ & $97.49\%$ & $97.64\%$ \\
+P-MALA acceptance rate & 0.5041 & 0.5026 & 0.5060 \\
+ESS of $\log\lambda$ & 7,232 & 12,415 & 15,737 \\
+\midrule
+\multicolumn{4}{l}{ADMM} \\
+Fraction below & 0.0037 & 0.0500 & 0.0933 \\
+Mean check loss & 0.1791 & 0.9108 & 1.6310 \\
+Selected $\lambda$ & 148.4 & 1808.0 & 1808.0 \\
+Degrees of freedom & 43 & 27 & 33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/spod_window_t10}
+\caption{SPod readings and fitted baselines at $\tau=0.10$ for the $50$ minutes of Figure~\ref{fig:spod_pmala}. The right panel enlarges the fits around the largest peak.}
+\label{fig:spod_t10}
 \end{figure}
+\FloatBarrier
+
+\newpage
+\paragraph{Two-hour comparison.}
+The series from 13:10 to 15:10 has $n=7{,}200$ seconds. We linearly interpolate $120$ missing readings before standardization and exclude them from all comparisons. With the same $\kappa$, the lower bound on the penalty increases from $49{,}295$ to $439{,}877$.
+
+At $\tau=0.05$ the ADMM baseline rises to about $1{,}540$ counts near 13:40 and $1{,}500$ near 14:13 (Figure~\ref{fig:spod_admm}). At the highest reading in each plume the posterior mean lies about $93$ counts below ADMM. Subtracting the smoother baseline therefore preserves more of both plumes.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/spod_two_hours}
+\caption{Two-hour SPod fits at $\tau=0.05$. Marks below the series indicate missing readings. The right panels enlarge the fits from 13:38 to 13:42 and from 14:11 to 14:15.}
+\label{fig:spod_admm}
+\end{figure}
+
+ADMM has lower check loss over the two hours and also when the two-hour fits are evaluated on the original $50$ minutes (Table~\ref{tab:spod_long}). For a reading above both curves, raising the baseline by one count reduces the loss by $\tau$ as long as the fit stays below the reading. At $\tau=0.05$ the two four-minute intervals in Figure~\ref{fig:spod_admm} account for $36\%$ of the difference in total check loss over the two hours.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Two-hour SPod fits. The first two pairs of columns use all $7{,}080$ observed seconds. The last pair gives mean check loss on the same $3{,}000$ seconds as Table~\ref{tab:spod_window}, without refitting. PM denotes Bayesian-PMALA.}
+\label{tab:spod_long}
+\begin{tabular}{@{}crrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Fraction below} & \multicolumn{2}{c}{Check loss, 2 hours} & \multicolumn{2}{c}{Check loss, 50 min} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+$\tau$ & PM & ADMM & PM & ADMM & PM & ADMM \\
+\midrule
+$0.01$ & 0.0095 & 0.0099 & 0.2059 & 0.1389 & 0.2387 & 0.1559 \\
+$0.05$ & 0.0497 & 0.0400 & 0.9529 & 0.6602 & 1.0997 & 0.7417 \\
+$0.10$ & 0.0979 & 0.0934 & 1.7832 & 1.4959 & 2.0558 & 1.6342 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\paragraph{Run times.}
+Each fit used one core of the same Linux cluster. Including setup, Bayesian-PMALA took $49$--$52$ minutes per level on the excerpt and $118$--$132$ minutes on the two hours. ADMM, including the grid search, took $7$--$29$ and $62$--$98$ minutes, respectively.
 
 \subsection{Growth centiles}
 \label{app:growth}
