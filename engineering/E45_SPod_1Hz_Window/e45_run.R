@@ -17,16 +17,22 @@ f_out <- file.path(out, paste0(task$task, ".rds")); if (file.exists(f_out)) quit
 stopifnot(task$method %in% c("H", "ADMM"), any(abs(c(.01, .05, .10) - task$tau) < 1e-12))
 E45_KAPPA <- if (!is.null(task$kappa)) as.numeric(task$kappa) else 1e-4   # E45b (Felipe 12-11): optional manifest column kappa; E45 default 1e-4
 stopifnot(E45_KAPPA %in% c(1e-4, 1e-5), task$method == "H" || is.null(task$kappa))
-DATA_SHA256 <- "73279b96f9f4fdb012ae0de655d95b006dae88989364fa64fe9f14956b713239"
+# windows (E45c, Felipe 12-11): optional manifest column win; the data file sits beside DATA_CSV (the E45 file), sha256 asserted.
+#   "1310-1510": the E45 2 h window (n = 7,200, 120 missing seconds, interpolated). "1320-1410": E45c, rows sec 600-3599 of the E45 file
+#   (n = 3,000, 0 missing), written by e45c_subset.R; its sec column keeps the E45 numbering.
+WIN <- list(`1310-1510` = list(file = "spod_s08_2018-06-15_1310-1510_1hz.csv", sha = "73279b96f9f4fdb012ae0de655d95b006dae88989364fa64fe9f14956b713239", sec = 0:7199, nmiss = 120L),
+            `1320-1410` = list(file = "spod_s08_2018-06-15_1320-1410_1hz.csv", sha = "e76174e592207314eb0074cc1473c708ededc877aa6d415ef1207f1251080d82", sec = 600:3599, nmiss = 0L))
+win <- if (!is.null(task$win)) as.character(task$win) else "1310-1510"; stopifnot(win %in% names(WIN)); W <- WIN[[win]]
+csv <- file.path(dirname(csv), W$file); DATA_SHA256 <- W$sha
 t_start <- proc.time()[["elapsed"]]
 stopifnot("data csv sha256 differs from the E45 record" = identical(unname(tools::sha256sum(csv)), DATA_SHA256))
 x <- read.csv(csv)
-stopifnot(nrow(x) == 7200L, identical(x$sec, 0:7199), identical(as.integer(is.na(x$d_pid)), as.integer(x$missing_d)), sum(x$missing_d) == 120L)
-NN <- 7200L; TAU <- as.numeric(task$tau); obs <- x$missing_d == 0L
-y_cnt <- as.numeric(x$d_pid); y_cnt[!obs] <- approx(which(obs), y_cnt[obs], xout = which(!obs))$y
+stopifnot(nrow(x) == length(W$sec), identical(x$sec, W$sec), identical(as.integer(is.na(x$d_pid)), as.integer(x$missing_d)), sum(x$missing_d) == W$nmiss)
+NN <- nrow(x); TAU <- as.numeric(task$tau); obs <- x$missing_d == 0L
+y_cnt <- as.numeric(x$d_pid); if (any(!obs)) y_cnt[!obs] <- approx(which(obs), y_cnt[obs], xout = which(!obs))$y
 stopifnot(all(is.finite(y_cnt)))
 center <- mean(y_cnt); scale <- sd(y_cnt); ys <- (y_cnt - center) / scale
-res <- list(task = task, method = task$method, n = NN, tau = TAU, data_sha256 = DATA_SHA256, observed = obs, y_counts = y_cnt,
+res <- list(task = task, method = task$method, n = NN, tau = TAU, window = win, sec = x$sec, data_sha256 = DATA_SHA256, observed = obs, y_counts = y_cnt,
             center = center, scale = scale, host = Sys.info()[["nodename"]], slurm_job = Sys.getenv("SLURM_JOB_ID"),
             cpu_model = tryCatch(sub("^[^:]*:[[:space:]]*", "", grep("^model name", readLines("/proc/cpuinfo"), value = TRUE)[1]), error = function(e) NA_character_),
             R = R.version.string, snapshot = readLines(file.path(code, "SNAPSHOT"))[1])

@@ -13,3 +13,4 @@
   - `fits.csv.gz`: the fitted baselines and our 95% band;
   - `fig_tau01.png`, `fig_tau05.png`, `fig_tau10.png`;
   - `report.txt`.
+- **E45b** (κ = 1e-5, job 3264901, run folder E45b-spod1hz-k1e5-20261211, snapshot 45ac68f) was held, then cancelled before any task started (Felipe 12-11: "let's roll only for this window and k=10^-4"); the folder is kept for the record.

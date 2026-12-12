@@ -1,5 +1,5 @@
 # E45 reader: the 6 fits (H = ours, ADMM; tau .01/.05/.10; sensor d) -> summary.csv, fits.csv.gz, one figure per tau, report.txt.
-# Metrics are in counts, on the 7,080 OBSERVED seconds (the 120 interpolated seconds are excluded):
+# Metrics are in counts, on the OBSERVED seconds (E45: 7,080; the 120 interpolated seconds are excluded. E45c: all 3,000):
 #   frac_below  = share of observations below the fit (target ~ tau);  check_loss = mean rho_tau(y - fit);
 #   ours: posterior-mean fit (as E39), lambda posterior median and 95% interval, MCIW = mean(hi - lo); sampler health;
 #   ADMM: the eBIC-selected lambda, df, convergence (failed / rescued points, grid extension), the paper's discard flag.
@@ -35,12 +35,21 @@ allc <- unique(unlist(lapply(rows, names)))
 S <- do.call(rbind, lapply(rows, function(d) { d[setdiff(allc, names(d))] <- NA; d[allc] })); S <- S[order(S$tau, S$method), ]
 write.csv(S, file.path(sd, "summary.csv"), row.names = FALSE)
 # per-second fits (counts)
-Fd <- data.frame(sec = seq_along(y) - 1L, y = y, observed = obs)
+secv <- if (!is.null(R[[1]]$sec)) R[[1]]$sec else seq_along(y) - 1L                          # E45c: sec keeps the E45 numbering (13:10:00 = 0)
+Fd <- data.frame(sec = secv, y = y, observed = obs)
 for (r in R) if (is.na(r$error)) { k <- sprintf("%s_t%02d", r$method, round(100 * r$tau)); Fd[[paste0(k, "_fit")]] <- r$est
   if (r$method == "H") { Fd[[paste0(k, "_lo")]] <- r$lo; Fd[[paste0(k, "_hi")]] <- r$hi } }
 write.csv(Fd, gzfile(file.path(sd, "fits.csv.gz")), row.names = FALSE)
+# plume probes (HQ 12-11): baseline height at the highest observation in each window (13:38-13:42, 14:11-14:15) and the mean over 13:49:30-13:50:30
+hh <- 13 + 10 / 60 + Fd$sec / 3600; tsec <- function(hm) round((hm - (13 + 10 / 60)) * 3600)
+probes <- list(peak_1340 = c(13 + 38 / 60, 13 + 42 / 60), peak_1413 = c(14 + 11 / 60, 14 + 15 / 60), mean_1350 = c(13 + 49.5 / 60, 13 + 50.5 / 60))
+PR <- do.call(rbind, lapply(names(probes), function(pn) { w <- which(Fd$sec >= tsec(probes[[pn]][1]) & Fd$sec <= tsec(probes[[pn]][2]) & obs); if (!length(w)) return(NULL)
+  i <- if (startsWith(pn, "peak")) w[which.max(Fd$y[w])] else w
+  do.call(rbind, lapply(grep("_fit$", names(Fd), value = TRUE), function(k) data.frame(probe = pn, at = if (length(i) == 1L) sprintf("%02d:%02d:%02d", 13 + (Fd$sec[i] + 600) %/% 3600, ((Fd$sec[i] + 600) %% 3600) %/% 60, Fd$sec[i] %% 60) else "mean",
+    y = mean(Fd$y[i]), fit = sub("_fit$", "", k), baseline = mean(Fd[[k]][i]), stringsAsFactors = FALSE))) }))
+if (!is.null(PR)) write.csv(PR, file.path(sd, "probes.csv"), row.names = FALSE)
 # figures: data in grey, ours (posterior mean, 95% band) and ADMM baselines, one per tau
-h <- 13 + 10 / 60 + Fd$sec / 3600
+h <- hh; wl <- if (!is.null(R[[1]]$window)) R[[1]]$window else "1310-1510"; kap <- g(R[[which(vapply(R, function(r) r$method == "H", TRUE))[1]]]$kappa)
 for (tau in sort(unique(S$tau))) {
   # headless compute node (no X11, job 3264225): cairo PNG, else ragg, else PDF
   ff <- file.path(sd, sprintf("fig_tau%02d", round(100 * tau)))
@@ -49,15 +58,16 @@ for (tau in sort(unique(S$tau))) {
   par(mar = c(4.2, 4.5, 2.5, 1))
   yl <- range(y, na.rm = TRUE); yl[2] <- min(yl[2], quantile(y, .999)); yl[1] <- yl[1] - 0.02 * diff(yl)
   plot(h, ifelse(obs, y, NA), type = "l", col = "grey65", lwd = 0.5, ylim = yl, xlab = "hour (June 15, 2018)", ylab = "PID counts (sensor d)",
-       main = sprintf("SPod S08 sensor d, 1 Hz, 13:10-15:10 (n = 7,200; 120 s interpolated, red rug); baselines at tau = %.2f", tau))
-  rug(h[!obs], col = "red", ticksize = 0.02)
+       main = sprintf("SPod S08 sensor d, 1 Hz, %s:%s-%s:%s (n = %s%s); baselines at tau = %.2f", substr(wl, 1, 2), substr(wl, 3, 4), substr(wl, 6, 7), substr(wl, 8, 9),
+         format(length(y), big.mark = ","), if (any(!obs)) sprintf("; %d s interpolated, red rug", sum(!obs)) else "; no missing seconds", tau))
+  if (any(!obs)) rug(h[!obs], col = "red", ticksize = 0.02)
   kH <- sprintf("H_t%02d", round(100 * tau)); kA <- sprintf("ADMM_t%02d", round(100 * tau))
   if (!is.null(Fd[[paste0(kH, "_lo")]])) polygon(c(h, rev(h)), c(Fd[[paste0(kH, "_lo")]], rev(Fd[[paste0(kH, "_hi")]])), col = adjustcolor("steelblue", 0.25), border = NA)
   if (!is.null(Fd[[paste0(kH, "_fit")]])) lines(h, Fd[[paste0(kH, "_fit")]], col = "steelblue4", lwd = 1.6)
   if (!is.null(Fd[[paste0(kA, "_fit")]])) lines(h, Fd[[paste0(kA, "_fit")]], col = "firebrick", lwd = 1.4, lty = 1)
   sH <- S[S$method == "H" & S$tau == tau, ]; sA <- S[S$method == "ADMM" & S$tau == tau, ]
   legend("topright", bty = "n", cex = 0.85, lwd = c(0.8, 1.6, 8, 1.4), col = c("grey65", "steelblue4", adjustcolor("steelblue", 0.25), "firebrick"),
-         legend = c("data (counts)", sprintf("ours, H+P2 kappa 1e-4 (below: %.3f)", sH$frac_below), "ours 95% band",
+         legend = c("data (counts)", sprintf("ours, H+P2 kappa %s (below: %.3f)", format(kap, scientific = TRUE), sH$frac_below), "ours 95% band",
                     sprintf("ADMM, eBIC (below: %.3f)", sA$frac_below)))
   dev.off()
 }
@@ -65,4 +75,5 @@ L <- c(sprintf("E45 reader | %d fits read from %s", length(R), od), sprintf("err
 L <- c(L, capture.output(print(S[, intersect(c("task", "error", "frac_below", "check_loss", "lambda_med", "lambda_lo95", "lambda_hi95", "MCIW",
   "acc_post", "ess_log_lambda", "floor_share", "n_sigma_guard", "lambda_ebic", "df_selected", "n_failed_points", "paper_discard", "ext_stop",
   "fit_hours"), names(S))], row.names = FALSE, digits = 4)))
+if (!is.null(PR)) L <- c(L, "", "Plume probes (counts): baseline at the peak second / mean over 13:49:30-13:50:30", capture.output(print(PR, row.names = FALSE, digits = 5)))
 writeLines(L, file.path(sd, "report.txt")); cat(L, sep = "\n")
