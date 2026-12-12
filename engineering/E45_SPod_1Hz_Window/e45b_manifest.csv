@@ -1,0 +1,4 @@
+task,method,tau,kappa
+e45b_H_d_t01_k1e5,H,0.01,1e-05
+e45b_H_d_t05_k1e5,H,0.05,1e-05
+e45b_H_d_t10_k1e5,H,0.10,1e-05

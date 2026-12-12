@@ -15,7 +15,8 @@ man <- read.csv(args[3], stringsAsFactors = FALSE); out <- args[4]; idx <- as.in
 stopifnot(idx >= 1L, idx <= nrow(man), !anyDuplicated(man$task)); task <- as.list(man[idx, ]); dir.create(out, showWarnings = FALSE, recursive = TRUE)
 f_out <- file.path(out, paste0(task$task, ".rds")); if (file.exists(f_out)) quit(status = 0L)
 stopifnot(task$method %in% c("H", "ADMM"), any(abs(c(.01, .05, .10) - task$tau) < 1e-12))
-E45_KAPPA <- 1e-4
+E45_KAPPA <- if (!is.null(task$kappa)) as.numeric(task$kappa) else 1e-4   # E45b (Felipe 12-11): optional manifest column kappa; E45 default 1e-4
+stopifnot(E45_KAPPA %in% c(1e-4, 1e-5), task$method == "H" || is.null(task$kappa))
 DATA_SHA256 <- "73279b96f9f4fdb012ae0de655d95b006dae88989364fa64fe9f14956b713239"
 t_start <- proc.time()[["elapsed"]]
 stopifnot("data csv sha256 differs from the E45 record" = identical(unname(tools::sha256sum(csv)), DATA_SHA256))
@@ -41,7 +42,7 @@ if (task$method == "H") {
   stopifnot(isTRUE(all.equal(ell_n(NN, 2L), E45_KAPPA * NN^2.5)), isTRUE(all.equal(air_prior_args("P2", NN, 2L)$floor_kappa, E45_KAPPA)))
   chain_seed <- air_chain_seed("spod", 0L, TAU, 0L)                            # E33's SPod formula, chain 0
   run <- air_fit(ys, TAU, "P2", 0L, 30000L, 10000L, chain_seed, 1.1)
-  stopifnot("fit's ell_n is not 1e-4 n^2.5" = isTRUE(all.equal(run$ell, E45_KAPPA * NN^2.5)))
+  stopifnot("fit's ell_n is not kappa n^2.5" = isTRUE(all.equal(run$ell, E45_KAPPA * NN^2.5)))
   res <- c(res, list(kappa = E45_KAPPA, chain_seed = chain_seed, ell = run$ell, lambda_start = run$lambda_start, prior_args = run$prior_args,
                      md5 = md5, load_seconds = t_load, timing = run$timing, fit_seconds = run$timing$call_seconds))
   if (inherits(run$fit, "error")) res$error <- conditionMessage(run$fit) else {
