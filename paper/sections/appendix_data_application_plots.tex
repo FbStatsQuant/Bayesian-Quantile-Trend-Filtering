@@ -3,75 +3,62 @@
 \section{Additional results for the data applications}
 \label{app:data_plots}
 
+\begingroup
+\small
+\captionsetup{font=footnotesize,skip=4pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
 \subsection{Air-quality sensor data}
 \label{app:spod_admm}
 
-\paragraph{Data and window.}
-The EPA Rubbertown series for sensor \texttt{d} at site S08 has $86{,}179$ observed seconds on June 15, 2018. All $3{,}000$ readings from 13:20:00 to 14:09:59 are available at the original resolution. To compare the excerpt of Section~\ref{sec:app:spod} with the full day, we subtract from each reading the local tenth percentile. This is the smallest value at or below which at least $10\%$ of the readings within $150$ seconds of that time fall. The largest excess is $473$ counts in the excerpt and $477$ over the day. The excess is greater than $100$ counts for $3.03\%$ of the observed seconds in the excerpt and $2.85\%$ over the day.
+\paragraph{Window.} The $86{,}179$ readings on June 15 include every second of the excerpt in Section~\ref{sec:app:spod}. The local tenth percentile is the smallest count at or below which at least $10\%$ of readings within $150$ seconds fall. The largest excursion above it is $473$ counts in the excerpt and $477$ over the day. Excursions above $100$ counts occupy $3.03\%$ and $2.85\%$ of observed seconds, respectively.
 
-\paragraph{Settings.}
-For each window we subtract the sample mean and divide by the sample standard deviation. Both methods fit the standardized series with $k=2$. The fits and intervals are transformed back to counts. In \eqref{eq:hyperpriors} we take $a_0=b_0=1$, $a_\sigma=b_\sigma=0.1$ and $\kappa=10^{-4}$, so the Gamma prior has rate $n^{-3}$ and lower bound $\ell_n=10^{-4}n^{5/2}$. At each level one chain starts at $1.01\,\ell_n$ and runs for $30{,}000$ sweeps including $10{,}000$ for burn-in. All retained draws enter the posterior mean and the pointwise equal-tailed $95\%$ intervals.
+\paragraph{Settings.} Both methods standardize each window by its sample mean and standard deviation. We report fits and intervals in counts. The settings of Appendix~\ref{app:pmala:settings} give rate $n^{-3}$ and lower bound $\ell_n=10^{-4}n^{5/2}$ for the penalty.
 
-For ADMM we use the linear program and extended BIC of Appendix~\ref{app:sim:individual} with the grid for $n=2{,}000$, $\log\lambda=1,1.5,\ldots,13$. One grid point remained unsolved at $\tau=0.10$ in the excerpt and one at $\tau=0.01$ in the two hours. Neither was adjacent to the selected penalty. We omit the unsolved points and retain both fits. At the selected penalty the degrees of freedom count the third differences exceeding $10^{-6}(500/n)^2$ in absolute value.
-
-\newpage
-\paragraph{Results at the three levels.}
-The prior sets a minimum amount of smoothing for the baseline. At each level about $97.5\%$ of the retained draws of $\lambda$ lie within $1\%$ of $\ell_n$ (Table~\ref{tab:spod_details}). The pointwise $95\%$ intervals have mean widths of $3.3$ to $3.7$ counts. At $\tau=0.10$ the posterior mean at the largest peak is $10$ counts above the ADMM fit (Figure~\ref{fig:spod_t10}).
+ADMM uses the $n=2{,}000$ grid of Appendix~\ref{app:sim:individual}. One point remained unsolved at $\tau=0.10$ in the excerpt and one at $\tau=0.01$ over two hours. Neither adjoined the selected penalty. Degrees of freedom count absolute third differences above $10^{-6}(500/n)^2$.
 
 \begin{table}[!htbp]
 \centering
-\small
-\caption{SPod fits over $50$ minutes. The fraction below and the mean check loss use all $3{,}000$ readings. Interval widths are in counts. Acceptance rates and effective sample sizes (ESS) use the $20{,}000$ sweeps after burn-in.}
+\footnotesize
+\caption{SPod diagnostics for the $50$ minutes in Table~\ref{tab:spod_window}. MCIW is in counts for the $95\%$ intervals. Effective sample size (ESS) and acceptance exclude burn-in.}
 \label{tab:spod_details}
-\begin{tabular}{@{}lrrr@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}r*{7}{r}@{}}
 \toprule
-Quantile level $\tau$ & $0.01$ & $0.05$ & $0.10$ \\
+ & \multicolumn{5}{c}{Bayesian-PMALA} & \multicolumn{2}{c}{ADMM} \\
+\cmidrule(lr){2-6}\cmidrule(l){7-8}
+$\tau$ & MCIW & Median $\lambda/\ell_n$ & Within $1\%$ of $\ell_n$ & Acceptance & ESS ($\log\lambda$) & $\lambda$ & df \\
 \midrule
-\multicolumn{4}{l}{Bayesian-PMALA} \\
-Fraction below & 0.0067 & 0.0437 & 0.0927 \\
-Mean check loss & 0.1663 & 0.7755 & 1.4418 \\
-Mean width of the $95\%$ intervals & 3.31 & 3.63 & 3.70 \\
-Posterior median of $\lambda/\ell_n$ & 1.00186 & 1.00188 & 1.00189 \\
-Draws within $1\%$ of $\ell_n$ & $97.42\%$ & $97.49\%$ & $97.64\%$ \\
-P-MALA acceptance rate & 0.5041 & 0.5026 & 0.5060 \\
-ESS of $\log\lambda$ & 7,232 & 12,415 & 15,737 \\
-\midrule
-\multicolumn{4}{l}{ADMM} \\
-Fraction below & 0.0037 & 0.0500 & 0.0933 \\
-Mean check loss & 0.1791 & 0.9108 & 1.6310 \\
-Selected $\lambda$ & 148.4 & 1808.0 & 1808.0 \\
-Degrees of freedom & 43 & 27 & 33 \\
+$0.01$ & 3.31 & 1.00186 & $97.42\%$ & 0.5041 & 7,232 & 148.4 & 43 \\
+$0.05$ & 3.63 & 1.00188 & $97.49\%$ & 0.5026 & 12,415 & 1808.0 & 27 \\
+$0.10$ & 3.70 & 1.00189 & $97.64\%$ & 0.5060 & 15,737 & 1808.0 & 33 \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/spod_window_t10}
-\caption{SPod readings and fitted baselines at $\tau=0.10$ for the $50$ minutes of Figure~\ref{fig:spod_pmala}. The right panel enlarges the fits around the largest peak.}
+\caption{SPod fits at $\tau=0.10$. At the largest peak the posterior mean is $10$ counts above ADMM.}
 \label{fig:spod_t10}
 \end{figure}
 \FloatBarrier
 
-\newpage
-\paragraph{Two-hour comparison.}
-The series from 13:10 to 15:10 has $n=7{,}200$ seconds. We linearly interpolate $120$ missing readings before standardization and exclude them from all comparisons. With the same $\kappa$, the lower bound on the penalty increases from $49{,}295$ to $439{,}877$.
+\paragraph{Two-hour comparison.} From 13:10 to 15:10 we linearly interpolate $120$ missing readings before standardization and exclude them from all comparisons. Increasing $n$ from $3{,}000$ to $7{,}200$ raises $\ell_n$ from $49{,}295$ to $439{,}877$.
 
-At $\tau=0.05$ the ADMM baseline rises to about $1{,}540$ counts near 13:40 and $1{,}500$ near 14:13 (Figure~\ref{fig:spod_admm}). At the highest reading in each plume the posterior mean lies about $93$ counts below ADMM. Subtracting the smoother baseline therefore preserves more of both plumes.
+At $\tau=0.05$ ADMM reaches about $1{,}540$ counts near 13:40 and $1{,}500$ near 14:13. At the highest reading in each plume the posterior mean is about $93$ counts lower. Raising either fit by one count reduces check loss by $\tau$ while the fit remains below the reading. The two intervals in Figure~\ref{fig:spod_admm} account for $36\%$ of the total loss difference at this level.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/spod_two_hours}
-\caption{Two-hour SPod fits at $\tau=0.05$. Marks below the series indicate missing readings. The right panels enlarge the fits from 13:38 to 13:42 and from 14:11 to 14:15.}
+\caption{Two-hour SPod fits at $\tau=0.05$. Marks indicate missing readings. The enlargements cover 13:38--13:42 and 14:11--14:15.}
 \label{fig:spod_admm}
 \end{figure}
 
-ADMM has lower check loss over the two hours and also when the two-hour fits are evaluated on the original $50$ minutes (Table~\ref{tab:spod_long}). For a reading above both curves, raising the baseline by one count reduces the loss by $\tau$ as long as the fit stays below the reading. At $\tau=0.05$ the two four-minute intervals in Figure~\ref{fig:spod_admm} account for $36\%$ of the difference in total check loss over the two hours.
-
 \begin{table}[!htbp]
 \centering
-\small
-\caption{Two-hour SPod fits. The first two pairs of columns use all $7{,}080$ observed seconds. The last pair gives mean check loss on the same $3{,}000$ seconds as Table~\ref{tab:spod_window}, without refitting. PM denotes Bayesian-PMALA.}
+\footnotesize
+\caption{Two-hour fits evaluated on the $7{,}080$ observed seconds and, without refitting, on the $3{,}000$ seconds of Table~\ref{tab:spod_window}. Check losses are means.}
 \label{tab:spod_long}
 \begin{tabular}{@{}crrrrrr@{}}
 \toprule
@@ -87,15 +74,12 @@ $0.10$ & 0.0979 & 0.0934 & 1.7832 & 1.4959 & 2.0558 & 1.6342 \\
 \end{table}
 \FloatBarrier
 
-\paragraph{Run times.}
-Each fit used one core of the same Linux cluster. Including setup, Bayesian-PMALA took $49$--$52$ minutes per level on the excerpt and $118$--$132$ minutes on the two hours. ADMM, including the grid search, took $7$--$29$ and $62$--$98$ minutes, respectively.
+\paragraph{Run times.} On one core of the same Linux cluster, Bayesian-PMALA took $49$--$52$ minutes per level for the excerpt and $118$--$132$ for the two hours. ADMM took $7$--$29$ and $62$--$98$ minutes, respectively. Times include setup and the ADMM grid search.
 
 \subsection{Growth centiles}
 \label{app:growth}
 
-Rounding age to the nearest tenth of a year gives $G=220$ grid points for boys and $G=221$ for girls. For both sexes we use $k=2$ and $\lambda\sim\mathrm{Gamma}(1,\sqrt{G})$. With some twenty children per grid point the likelihood is more concentrated than in the simulations. Each level is fitted independently for $6{,}000$ sweeps including $1{,}000$ for burn-in. We report the posterior mean.
-
-Figure~\ref{fig:growth_appendix} gives the Bayesian-PMALA fit for girls and the LMS fits for both sexes. The Bayesian-PMALA fit for boys is in Figure~\ref{fig:growth_boys}.
+Rounding age to tenths of a year gives $G=220$ ages for boys and $221$ for girls. With about twenty children per grid point the likelihood is more concentrated than in the simulations. We use $k=2$ and $\lambda\sim\mathrm{Gamma}(1,\sqrt{G})$ with the run lengths in Table~\ref{tab:pmala_settings}.
 
 \begin{figure}[!htbp]
 	\centering
@@ -118,6 +102,8 @@ Figure~\ref{fig:growth_appendix} gives the Bayesian-PMALA fit for girls and the 
 		\caption{LMS centiles, girls.}
 		\label{fig:growth_lms_girls}
 	\end{subfigure}
-	\caption{Additional growth-chart fits for the $5{,}190$ girls and $4{,}817$ boys of the Fifth Dutch Growth Study \citep{schonbeck2013tallest} at $\tau \in \{0.1, 0.3, 0.5, 0.7, 0.9\}$. Curves are Bayesian-PMALA posterior means and fitted LMS centiles; gray circles are measurements.}
-	\label{fig:growth_appendix}
+    \caption{Height centiles at $\tau=0.1,0.3,0.5,0.7,0.9$. The posterior means for girls complement those for boys in Figure~\ref{fig:growth_boys}. Gray circles are measurements.}
+    \label{fig:growth_appendix}
 \end{figure}
+\FloatBarrier
+\endgroup
