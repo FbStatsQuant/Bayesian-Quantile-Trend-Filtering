@@ -1,7 +1,7 @@
 \section{Simulations}
 \label{sec:numerical}
 
-We compare Bayesian-PMALA with three other methods on two benchmark signals (Section~\ref{sec:simulations}) and study how the time per sweep grows with the sample size (Section~\ref{sec:scalability}). The air-quality simulation of Section~\ref{sec:air_simulation} compares baseline recovery and the detection of transient peaks.
+We compare Bayesian-PMALA with three other methods on two benchmark signals (Section~\ref{sec:simulations}) and study how the time per sweep grows with the sample size (Section~\ref{sec:scalability}). In the air-quality simulation of Section~\ref{sec:air_simulation} we compare how well the four methods detect transient peaks after baseline removal.
 
 In all three experiments we set the order at 2, and $\lambda$ and $\sigma$ are sampled with the trend. For the benchmark comparisons and the air-quality simulation we use the truncated Gamma prior in \eqref{eq:hyperpriors} with $\kappa=10^{-3}$. Table~\ref{tab:pmala_settings} in Appendix~\ref{app:pmala:settings} gives the sampler settings. Additional results are in Appendix~\ref{app:simulation_results}.
 
