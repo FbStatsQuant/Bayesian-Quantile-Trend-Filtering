@@ -1,0 +1,6 @@
+T2 grp boy tau 0.1: 20000/4000, 1132 s | sigma 0.90580 (se 0.00018) | log lambda 3.3715 (se 0.0130), lambda med 29.21 | ESS loglam 553
+T2 grp boy tau 0.5: 20000/4000, 1041 s | sigma 2.11043 (se 0.00033) | log lambda 3.9850 (se 0.0137), lambda med 53.91 | ESS loglam 506
+T2 grp girl tau 0.9: 20000/4000, 947 s | sigma 0.89894 (se 0.00016) | log lambda 4.4994 (se 0.0155), lambda med 90.73 | ESS loglam 443
+T2 joint boy tau 0.1: 60000/10000, 352 s | sigma 0.90587 (se 0.00013) | log lambda 3.4173 (se 0.0281), lambda med 31.15 | ESS loglam 40
+T2 joint boy tau 0.5: 60000/10000, 352 s | sigma 2.11060 (se 0.00029) | log lambda 4.0145 (se 0.0272), lambda med 54.85 | ESS loglam 48
+T2 joint girl tau 0.9: 60000/10000, 366 s | sigma 0.89894 (se 0.00011) | log lambda 4.5295 (se 0.0372), lambda med 91.52 | ESS loglam 25
