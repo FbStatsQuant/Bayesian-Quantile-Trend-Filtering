@@ -1,0 +1,24 @@
+E45 reader | 6 fits read from /scratch/fb31/BQTF/runs/E45-spod1hz-20261211/out
+errors: 0
+
+           task error frac_below check_loss lambda_med lambda_lo95 lambda_hi95
+ e45_ADMM_d_t01         0.009887     0.1389         NA          NA          NA
+    e45_H_d_t01         0.009463     0.2059     440583      439903      443648
+ e45_ADMM_d_t05         0.039972     0.6602         NA          NA          NA
+    e45_H_d_t05         0.049718     0.9529     440549      439903      443511
+ e45_ADMM_d_t10         0.093362     1.4959         NA          NA          NA
+    e45_H_d_t10         0.097881     1.7832     440527      439901      443321
+  MCIW acc_post ess_log_lambda floor_share n_sigma_guard lambda_ebic
+    NA       NA             NA          NA            NA        54.6
+ 2.254   0.4990          10132      0.9858             0          NA
+    NA       NA             NA          NA            NA       244.7
+ 2.784   0.5049           8745      0.9890             0          NA
+    NA       NA             NA          NA            NA      1808.0
+ 2.985   0.5213          11824      0.9904             0          NA
+ df_selected n_failed_points paper_discard ext_stop fit_hours
+         152               1          TRUE interior     1.637
+          NA              NA            NA     <NA>     1.927
+         148               0         FALSE interior     1.383
+          NA              NA            NA     <NA>     1.963
+          84               0         FALSE interior     1.026
+          NA              NA            NA     <NA>     2.154
