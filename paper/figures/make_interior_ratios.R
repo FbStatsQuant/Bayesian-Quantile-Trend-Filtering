@@ -53,11 +53,6 @@ drawplot <- function() {
      yy <- y0+Y(p$value)
      ok <- p$value>=.09
      points(xx[ok],yy[ok],col=colours[p$method[ok]],pch=symbols[match(p$noise[ok],noises)],cex=.82)
-     for(k in which(!ok)) {
-       stopifnot(p$method[k]=="ADMM",p$noise[k]=="Beta")
-       arrows(xx[k],y0+7,xx[k],y0-2,length=.045,angle=30,lwd=1.2,col=colours[3])
-       lab(xx[k],y0-11,sprintf("%.4f",p$value[k]),cex=.82,col=colours[3])
-     }
    }
  }
  lab(386,22,expression(paste("Quantile level  ",tau)),col=grey,cex=1.15)
