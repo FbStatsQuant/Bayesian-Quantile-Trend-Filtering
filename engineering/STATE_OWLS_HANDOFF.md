@@ -213,3 +213,13 @@ See §2 below.
 - **E44 done 12-11 (ED Owls):**
   - Removed R1–R18, R20 and R21; R19 was kept as a tool-fixed exception.
   - `check_single_folder.sh` gives ITEM ZERO: PASS. Details in `engineering/E44_Owls_Consolidation/REMOVAL_LOG.md` (7c56caf, 8fa2e6d).
+
+## 2026-12-11 evening (ED)
+- **E45c done:** results in results_3265072 (58eaae7).
+- **E45b:** cancelled per Felipe.
+- **E47 done:** results in results_3253204 (158c724). The VS joint chains mix slowly (R-hat up to 1.96 at kappa 1e-4).
+- **E48 done:** growth rerun with grouped H+P2. Code in bbe6fa8, results in results_3273482 (df54e12).
+  - The original growth scripts (01_PMALA_Growth.R, 02_LMS_Growth.R) are lost.
+  - The published LMS likely came from that script's fallback fit, not gamlss.
+  - Open for Felipe: cm vs std scale, n = G vs number of children, the LMS benchmark, whether to build the joint fit.
+- **E46:** on hold (laptop, branch e46-cost-update at d9d824e).
