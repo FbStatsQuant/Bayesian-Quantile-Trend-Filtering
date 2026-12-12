@@ -1,0 +1,344 @@
+E47 report
+
+Status (individual tasks):
+     
+        ok
+  1e3 3600
+  1e4 3600
+
+Status (joint chains):
+     
+        ok
+  1e3 1200
+  1e4 1200
+
+Geometric-mean MSE ratio new / published, by row x kappa x signal (36 cells -> 18 per signal):
+                          row kappa baseline geo_ratio
+               Bayesian-PMALA   1e3        S     0.422
+ Joint sampler (non-crossing)   1e3        S     0.763
+               Bayesian-PMALA   1e4        S     0.560
+ Joint sampler (non-crossing)   1e4        S     0.795
+               Bayesian-PMALA   1e3       VS     0.754
+ Joint sampler (non-crossing)   1e3       VS     0.951
+               Bayesian-PMALA   1e4       VS     0.867
+ Joint sampler (non-crossing)   1e4       VS     0.925
+
+Cells (of 18 per signal) where the new row beats every published competitor row (Onizuka L/HS, ADMM):
+                          row kappa baseline beats_best_other
+               Bayesian-PMALA   1e3        S                8
+ Joint sampler (non-crossing)   1e3        S                9
+               Bayesian-PMALA   1e4        S                5
+ Joint sampler (non-crossing)   1e4        S                7
+               Bayesian-PMALA   1e3       VS               13
+ Joint sampler (non-crossing)   1e3       VS               13
+               Bayesian-PMALA   1e4       VS                7
+ Joint sampler (non-crossing)   1e4       VS               14
+
+kappa 1e-3 / 1e-4 MSE, geometric mean over the 6 levels:
+                          row baseline  noise   geo
+               Bayesian-PMALA        S   Beta 0.736
+ Joint sampler (non-crossing)        S   Beta 0.974
+               Bayesian-PMALA       VS   Beta 0.815
+ Joint sampler (non-crossing)       VS   Beta 1.001
+               Bayesian-PMALA        S  Mixed 0.734
+ Joint sampler (non-crossing)        S  Mixed 0.919
+               Bayesian-PMALA       VS  Mixed 0.870
+ Joint sampler (non-crossing)       VS  Mixed 1.000
+               Bayesian-PMALA        S Normal 0.792
+ Joint sampler (non-crossing)        S Normal 0.990
+               Bayesian-PMALA       VS Normal 0.928
+ Joint sampler (non-crossing)       VS Normal 1.086
+
+Full summary (per kappa, design, level):
+                          row kappa baseline  noise  tau n_ok      mse    mse_se coverage    mciw    acc lambda_over_ell_med floor_share cross_nb cross_all ess_loglam_med n_sigma_guard rhat_max_med n_z_guard
+               Bayesian-PMALA   1e3       VS   Beta 0.90  100 0.005247 1.642e-04   0.7231 0.14185 0.5005               1.015   3.651e-01       NA        NA       5565.683             0           NA        NA
+               Bayesian-PMALA   1e3       VS   Beta 0.93  100 0.006083 2.039e-04   0.6797 0.13985 0.5014               1.015   3.706e-01       NA        NA       5247.458             0           NA        NA
+               Bayesian-PMALA   1e3       VS   Beta 0.96  100 0.007332 2.419e-04   0.6024 0.13322 0.4991               1.014   3.884e-01     8.52     23.28       5017.165             0           NA        NA
+               Bayesian-PMALA   1e3       VS   Beta 0.97  100 0.008250 2.612e-04   0.5569 0.12903 0.4995               1.014   4.049e-01    24.40     32.82       5158.096             0           NA        NA
+               Bayesian-PMALA   1e3       VS   Beta 0.98  100 0.009935 3.013e-04   0.4583 0.11606 0.4998               1.012   4.402e-01    23.12     32.14       5455.856             0           NA        NA
+               Bayesian-PMALA   1e3       VS   Beta 0.99  100 0.013334 3.511e-04   0.3347 0.10520 0.4994               1.012   4.513e-01     7.24     21.40       4529.832             0           NA        NA
+ Joint sampler (non-crossing)   1e3       VS   Beta 0.90  100 0.005046 1.461e-04   0.5560 0.10537 0.4979               1.015   3.704e-01       NA        NA       6880.745             0        1.097         0
+ Joint sampler (non-crossing)   1e3       VS   Beta 0.93  100 0.005659 1.803e-04   0.4844 0.09105 0.4970               1.016   3.413e-01       NA        NA       2812.731             0        1.373         0
+ Joint sampler (non-crossing)   1e3       VS   Beta 0.96  100 0.007008 2.036e-04   0.3899 0.08269 0.4986               1.018   3.312e-01     0.00      0.00       1021.217             0        1.630         0
+ Joint sampler (non-crossing)   1e3       VS   Beta 0.97  100 0.007944 2.378e-04   0.3582 0.08083 0.4982               1.019   3.144e-01     0.00      0.00        262.212             0        1.796         0
+ Joint sampler (non-crossing)   1e3       VS   Beta 0.98  100 0.009420 2.886e-04   0.3279 0.08121 0.4998               1.018   3.315e-01     0.00      0.00       1402.844             0        1.639         0
+ Joint sampler (non-crossing)   1e3       VS   Beta 0.99  100 0.011218 3.147e-04   0.3758 0.10235 0.5019               1.018   3.240e-01     0.00      0.00       3511.193             0        1.261         0
+               Bayesian-PMALA   1e3       VS  Mixed 0.90  100 0.048669 1.259e-03   0.7211 0.44712 0.5009               1.107   6.727e-02       NA        NA       1613.231             0           NA        NA
+               Bayesian-PMALA   1e3       VS  Mixed 0.93  100 0.055189 1.574e-03   0.6735 0.44011 0.5010               1.099   7.663e-02       NA        NA       1689.954             0           NA        NA
+               Bayesian-PMALA   1e3       VS  Mixed 0.96  100 0.071493 2.161e-03   0.6056 0.44073 0.5004               1.074   9.751e-02     2.55      9.05       2183.501             0           NA        NA
+               Bayesian-PMALA   1e3       VS  Mixed 0.97  100 0.085369 2.916e-03   0.5626 0.43470 0.4997               1.063   1.150e-01    11.15     19.16       2426.099             0           NA        NA
+               Bayesian-PMALA   1e3       VS  Mixed 0.98  100 0.105185 3.913e-03   0.4897 0.41307 0.5012               1.049   1.441e-01    26.46     29.78       2751.835             0           NA        NA
+               Bayesian-PMALA   1e3       VS  Mixed 0.99  100 0.144468 4.748e-03   0.3472 0.33837 0.4996               1.030   2.103e-01    17.86     29.05       3377.335             0           NA        NA
+ Joint sampler (non-crossing)   1e3       VS  Mixed 0.90  100 0.049328 1.244e-03   0.5927 0.35050 0.4989               1.115   6.670e-02       NA        NA       1985.941             0        1.006         0
+ Joint sampler (non-crossing)   1e3       VS  Mixed 0.93  100 0.055207 1.546e-03   0.5072 0.30539 0.5004               1.125   6.303e-02       NA        NA       1039.347             0        1.014         0
+ Joint sampler (non-crossing)   1e3       VS  Mixed 0.96  100 0.069655 1.952e-03   0.4120 0.28362 0.4997               1.098   7.525e-02     0.00      0.00        818.161             0        1.023         0
+ Joint sampler (non-crossing)   1e3       VS  Mixed 0.97  100 0.082720 2.731e-03   0.3857 0.27812 0.4993               1.095   8.203e-02     0.00      0.00        704.050             0        1.028         0
+ Joint sampler (non-crossing)   1e3       VS  Mixed 0.98  100 0.100218 3.698e-03   0.3654 0.28668 0.5009               1.071   9.879e-02     0.00      0.00       1104.571             0        1.026         0
+ Joint sampler (non-crossing)   1e3       VS  Mixed 0.99  100 0.127657 4.625e-03   0.3430 0.30898 0.5009               1.050   1.292e-01     0.00      0.00       3213.913             0        1.016         0
+               Bayesian-PMALA   1e3       VS Normal 0.90  100 0.014347 4.267e-04   0.7342 0.23754 0.5001               1.030   2.125e-01       NA        NA       4518.885             0           NA        NA
+               Bayesian-PMALA   1e3       VS Normal 0.93  100 0.016298 5.040e-04   0.6990 0.23626 0.5005               1.028   2.211e-01       NA        NA       4546.617             0           NA        NA
+               Bayesian-PMALA   1e3       VS Normal 0.96  100 0.020506 6.546e-04   0.6131 0.22815 0.4999               1.026   2.419e-01     5.88     19.61       4397.613             0           NA        NA
+               Bayesian-PMALA   1e3       VS Normal 0.97  100 0.023214 8.398e-04   0.5652 0.22243 0.5007               1.025   2.594e-01    19.59     29.52       4372.685             0           NA        NA
+               Bayesian-PMALA   1e3       VS Normal 0.98  100 0.028749 1.063e-03   0.4772 0.20698 0.4977               1.021   2.917e-01    24.77     31.84       4173.297             0           NA        NA
+               Bayesian-PMALA   1e3       VS Normal 0.99  100 0.038826 1.198e-03   0.3485 0.17770 0.4992               1.018   3.211e-01    11.06     27.65       3809.388             0           NA        NA
+ Joint sampler (non-crossing)   1e3       VS Normal 0.90  100 0.013972 3.470e-04   0.5633 0.17757 0.4996               1.028   2.213e-01       NA        NA       5027.758             0        1.024         0
+ Joint sampler (non-crossing)   1e3       VS Normal 0.93  100 0.015506 4.478e-04   0.5018 0.15434 0.4993               1.031   2.044e-01       NA        NA       2131.109             0        1.087         0
+ Joint sampler (non-crossing)   1e3       VS Normal 0.96  100 0.019238 5.394e-04   0.4081 0.14010 0.4976               1.031   2.057e-01     0.00      0.00       1565.018             0        1.160         0
+ Joint sampler (non-crossing)   1e3       VS Normal 0.97  100 0.022305 7.543e-04   0.3685 0.13676 0.4992               1.033   1.976e-01     0.00      0.00        721.887             0        1.206         0
+ Joint sampler (non-crossing)   1e3       VS Normal 0.98  100 0.027462 9.780e-04   0.3380 0.13958 0.5004               1.030   2.106e-01     0.00      0.00       1601.879             0        1.151         0
+ Joint sampler (non-crossing)   1e3       VS Normal 0.99  100 0.034228 1.136e-03   0.3587 0.16603 0.5001               1.030   2.062e-01     0.00      0.00       2800.159             0        1.053         0
+               Bayesian-PMALA   1e3        S   Beta 0.90  100 0.001659 9.789e-05   0.7767 0.09413 0.4985              17.484   0.000e+00       NA        NA        365.624             0           NA        NA
+               Bayesian-PMALA   1e3        S   Beta 0.93  100 0.002159 1.214e-04   0.7125 0.09719 0.4994              14.972   3.965e-04       NA        NA        311.817             0           NA        NA
+               Bayesian-PMALA   1e3        S   Beta 0.96  100 0.003545 1.872e-04   0.6239 0.10282 0.4997               9.000   6.709e-03    37.46    159.21        237.361             0           NA        NA
+               Bayesian-PMALA   1e3        S   Beta 0.97  100 0.004610 2.265e-04   0.5800 0.10497 0.5002               4.430   1.682e-02   122.41    192.31        194.583             0           NA        NA
+               Bayesian-PMALA   1e3        S   Beta 0.98  100 0.007239 3.137e-04   0.4709 0.10289 0.5007               1.196   5.648e-02   120.65    186.23        305.630             0           NA        NA
+               Bayesian-PMALA   1e3        S   Beta 0.99  100 0.011341 3.813e-04   0.3242 0.09169 0.5002               1.119   7.225e-02    35.70    161.77        428.272             0           NA        NA
+ Joint sampler (non-crossing)   1e3        S   Beta 0.90  100 0.001805 1.061e-04   0.6626 0.07779 0.4996              18.395   7.000e-06       NA        NA        344.010             0        1.008         0
+ Joint sampler (non-crossing)   1e3        S   Beta 0.93  100 0.002156 1.209e-04   0.5638 0.07026 0.4971              16.943   6.750e-06       NA        NA        253.154             0        1.016         0
+ Joint sampler (non-crossing)   1e3        S   Beta 0.96  100 0.003120 1.665e-04   0.4397 0.06328 0.4963              14.593   3.865e-04     0.00      0.00        136.635             0        1.024         0
+ Joint sampler (non-crossing)   1e3        S   Beta 0.97  100 0.003579 1.947e-04   0.4070 0.06066 0.4968              13.703   8.905e-04     0.00      0.00         99.324             0        1.041         0
+ Joint sampler (non-crossing)   1e3        S   Beta 0.98  100 0.004492 2.517e-04   0.3883 0.06358 0.4979              10.264   1.862e-03     0.00      0.00         89.781             0        1.040         0
+ Joint sampler (non-crossing)   1e3        S   Beta 0.99  100 0.006408 3.123e-04   0.3485 0.07044 0.5002               5.111   1.631e-03     0.00      0.00        160.165             0        1.022         0
+               Bayesian-PMALA   1e3        S  Mixed 0.90  100 0.014820 8.358e-04   0.8174 0.31811 0.4978              16.826   8.200e-05       NA        NA        360.419             0           NA        NA
+               Bayesian-PMALA   1e3        S  Mixed 0.93  100 0.018744 1.067e-03   0.7727 0.32148 0.4998              14.652   7.690e-04       NA        NA        342.001             0           NA        NA
+               Bayesian-PMALA   1e3        S  Mixed 0.96  100 0.032492 1.901e-03   0.6777 0.35137 0.5007               9.995   5.444e-03    23.56     73.17        259.819             0           NA        NA
+               Bayesian-PMALA   1e3        S  Mixed 0.97  100 0.046109 2.571e-03   0.6169 0.36521 0.4990               5.073   1.521e-02    55.14     90.74        276.916             0           NA        NA
+               Bayesian-PMALA   1e3        S  Mixed 0.98  100 0.068687 3.314e-03   0.5265 0.36895 0.4997               1.614   3.766e-02    87.50    111.83        365.410             0           NA        NA
+               Bayesian-PMALA   1e3        S  Mixed 0.99  100 0.120323 4.560e-03   0.3435 0.30851 0.5003               1.076   9.784e-02    55.92    116.80       1099.292             0           NA        NA
+ Joint sampler (non-crossing)   1e3        S  Mixed 0.90  100 0.016116 8.943e-04   0.7197 0.26524 0.4993              17.669   2.603e-04       NA        NA        538.731             0        1.004         0
+ Joint sampler (non-crossing)   1e3        S  Mixed 0.93  100 0.018833 1.053e-03   0.6413 0.24194 0.5014              15.853   2.633e-04       NA        NA        430.154             0        1.006         0
+ Joint sampler (non-crossing)   1e3        S  Mixed 0.96  100 0.029627 1.465e-03   0.5236 0.23317 0.4998              12.621   7.378e-04     0.00      0.00        282.531             0        1.010         0
+ Joint sampler (non-crossing)   1e3        S  Mixed 0.97  100 0.037076 1.998e-03   0.4603 0.23103 0.4989              10.006   1.927e-03     0.00      0.00        200.489             0        1.015         0
+ Joint sampler (non-crossing)   1e3        S  Mixed 0.98  100 0.052309 2.863e-03   0.4249 0.25109 0.4984               5.864   6.526e-03     0.00      0.00        175.341             0        1.019         0
+ Joint sampler (non-crossing)   1e3        S  Mixed 0.99  100 0.085807 4.375e-03   0.3714 0.27703 0.4982               1.790   2.309e-02     0.00      0.00        370.619             0        1.013         0
+               Bayesian-PMALA   1e3        S Normal 0.90  100 0.004171 2.865e-04   0.8261 0.15577 0.4982              18.269   1.000e-06       NA        NA        412.213             0           NA        NA
+               Bayesian-PMALA   1e3        S Normal 0.93  100 0.005439 3.974e-04   0.7860 0.15893 0.5009              16.514   1.600e-05       NA        NA        393.858             0           NA        NA
+               Bayesian-PMALA   1e3        S Normal 0.96  100 0.008732 5.128e-04   0.6804 0.16926 0.5014              12.225   1.442e-03    34.59    122.24        249.255             0           NA        NA
+               Bayesian-PMALA   1e3        S Normal 0.97  100 0.012261 7.630e-04   0.6299 0.17747 0.5009               6.030   6.900e-03    91.89    150.42        219.677             0           NA        NA
+               Bayesian-PMALA   1e3        S Normal 0.98  100 0.018532 8.859e-04   0.5129 0.17932 0.4999               1.545   3.037e-02   113.80    157.90        280.351             0           NA        NA
+               Bayesian-PMALA   1e3        S Normal 0.99  100 0.031427 1.090e-03   0.3379 0.15465 0.5007               1.132   6.529e-02    56.50    158.58        481.340             0           NA        NA
+ Joint sampler (non-crossing)   1e3        S Normal 0.90  100 0.004511 2.631e-04   0.7109 0.12827 0.4985              18.416   0.000e+00       NA        NA        532.274             0        1.005         0
+ Joint sampler (non-crossing)   1e3        S Normal 0.93  100 0.005421 3.701e-04   0.6405 0.11700 0.5015              17.706   0.000e+00       NA        NA        362.367             0        1.011         0
+ Joint sampler (non-crossing)   1e3        S Normal 0.96  100 0.008096 4.608e-04   0.4928 0.10890 0.5005              15.236   1.850e-05     0.00      0.00        254.014             0        1.015         0
+ Joint sampler (non-crossing)   1e3        S Normal 0.97  100 0.009810 6.213e-04   0.4613 0.10837 0.5019              13.120   5.175e-05     0.00      0.00        135.485             0        1.020         0
+ Joint sampler (non-crossing)   1e3        S Normal 0.98  100 0.012589 7.785e-04   0.4291 0.11717 0.5018               7.941   2.990e-04     0.00      0.00        146.997             0        1.023         0
+ Joint sampler (non-crossing)   1e3        S Normal 0.99  100 0.020143 1.024e-03   0.3742 0.12788 0.5012               3.887   1.729e-03     0.00      0.00        213.124             0        1.016         0
+               Bayesian-PMALA   1e4       VS   Beta 0.90  100 0.004828 1.327e-04   0.7805 0.16216 0.4980               3.261   2.650e-05       NA        NA        353.599             0           NA        NA
+               Bayesian-PMALA   1e4       VS   Beta 0.93  100 0.005952 1.657e-04   0.7268 0.16115 0.5001               2.957   5.170e-04       NA        NA        315.164             0           NA        NA
+               Bayesian-PMALA   1e4       VS   Beta 0.96  100 0.009204 2.606e-04   0.5975 0.15220 0.5001               1.923   1.447e-02    47.23     80.08        248.372             0           NA        NA
+               Bayesian-PMALA   1e4       VS   Beta 0.97  100 0.011041 3.112e-04   0.5177 0.14179 0.4992               1.687   2.268e-02    65.13     66.69        264.830             0           NA        NA
+               Bayesian-PMALA   1e4       VS   Beta 0.98  100 0.013988 3.992e-04   0.4412 0.13585 0.4988               1.544   2.550e-02    26.07     50.18        222.386             0           NA        NA
+               Bayesian-PMALA   1e4       VS   Beta 0.99  100 0.021430 5.668e-04   0.3283 0.13493 0.5015               1.597   2.184e-02     8.17     18.47        147.515             0           NA        NA
+ Joint sampler (non-crossing)   1e4       VS   Beta 0.90  100 0.005333 1.538e-04   0.5657 0.11323 0.4867               3.775   0.000e+00       NA        NA         55.611             0        1.099         0
+ Joint sampler (non-crossing)   1e4       VS   Beta 0.93  100 0.005593 1.583e-04   0.4867 0.09359 0.4790               4.411   0.000e+00       NA        NA          5.801             0        1.481         0
+ Joint sampler (non-crossing)   1e4       VS   Beta 0.96  100 0.007366 2.052e-04   0.3756 0.08300 0.4767               4.572   0.000e+00     0.00      0.00          3.699             0        1.806         0
+ Joint sampler (non-crossing)   1e4       VS   Beta 0.97  100 0.008047 2.266e-04   0.3340 0.07747 0.4768               4.686   0.000e+00     0.00      0.00          3.266             0        1.961         0
+ Joint sampler (non-crossing)   1e4       VS   Beta 0.98  100 0.009043 2.554e-04   0.3285 0.08041 0.4829               4.509   0.000e+00     0.00      0.00          3.839             0        1.745         0
+ Joint sampler (non-crossing)   1e4       VS   Beta 0.99  100 0.010413 2.927e-04   0.4285 0.11464 0.4926               4.135   0.000e+00     0.00      0.00         10.672             0        1.284         0
+               Bayesian-PMALA   1e4       VS  Mixed 0.90  100 0.043234 1.399e-03   0.7872 0.50674 0.4993               5.004   1.395e-04       NA        NA        419.232             0           NA        NA
+               Bayesian-PMALA   1e4       VS  Mixed 0.93  100 0.052272 1.645e-03   0.7477 0.51279 0.4996               4.556   9.190e-04       NA        NA        388.638             0           NA        NA
+               Bayesian-PMALA   1e4       VS  Mixed 0.96  100 0.081505 2.541e-03   0.6465 0.51747 0.4982               2.694   9.272e-03    53.06    164.68        371.953             0           NA        NA
+               Bayesian-PMALA   1e4       VS  Mixed 0.97  100 0.104568 3.335e-03   0.5816 0.50946 0.5006               1.687   2.511e-02   119.76    165.59        364.574             0           NA        NA
+               Bayesian-PMALA   1e4       VS  Mixed 0.98  100 0.139886 4.034e-03   0.4734 0.46257 0.4987               1.236   4.581e-02    82.12    144.27        463.075             0           NA        NA
+               Bayesian-PMALA   1e4       VS  Mixed 0.99  100 0.213742 4.955e-03   0.3300 0.43465 0.5013               1.192   5.196e-02    15.42    110.72        438.194             0           NA        NA
+ Joint sampler (non-crossing)   1e4       VS  Mixed 0.90  100 0.048121 1.325e-03   0.6157 0.37703 0.4934               5.671   1.250e-06       NA        NA        248.550             0        1.013         0
+ Joint sampler (non-crossing)   1e4       VS  Mixed 0.93  100 0.052889 1.603e-03   0.5285 0.32321 0.4885               5.562   5.000e-07       NA        NA        111.428             0        1.034         0
+ Joint sampler (non-crossing)   1e4       VS  Mixed 0.96  100 0.072891 2.125e-03   0.4213 0.29494 0.4867               4.883   1.500e-06     0.00      0.00         65.137             0        1.058         0
+ Joint sampler (non-crossing)   1e4       VS  Mixed 0.97  100 0.084370 2.692e-03   0.3873 0.28844 0.4845               4.470   7.500e-07     0.00      0.00         29.547             0        1.111         0
+ Joint sampler (non-crossing)   1e4       VS  Mixed 0.98  100 0.103054 3.568e-03   0.3561 0.29195 0.4865               3.878   5.000e-06     0.00      0.00         57.296             0        1.078         0
+ Joint sampler (non-crossing)   1e4       VS  Mixed 0.99  100 0.124736 4.177e-03   0.3719 0.34868 0.4941               3.787   3.500e-06     0.00      0.00        203.675             0        1.036         0
+               Bayesian-PMALA   1e4       VS Normal 0.90  100 0.011458 3.705e-04   0.8247 0.27131 0.4992               3.708   3.250e-05       NA        NA        470.234             0           NA        NA
+               Bayesian-PMALA   1e4       VS Normal 0.93  100 0.014086 4.582e-04   0.7788 0.27099 0.4987               3.428   3.005e-04       NA        NA        405.781             0           NA        NA
+               Bayesian-PMALA   1e4       VS Normal 0.96  100 0.021663 6.611e-04   0.6657 0.26618 0.4983               2.341   7.526e-03    61.78    132.69        294.466             0           NA        NA
+               Bayesian-PMALA   1e4       VS Normal 0.97  100 0.027973 7.991e-04   0.5743 0.24859 0.4987               1.656   1.789e-02    87.73     95.80        320.054             0           NA        NA
+               Bayesian-PMALA   1e4       VS Normal 0.98  100 0.035392 9.116e-04   0.4734 0.23089 0.5001               1.450   2.339e-02    34.29     78.71        319.198             0           NA        NA
+               Bayesian-PMALA   1e4       VS Normal 0.99  100 0.056064 1.298e-03   0.3343 0.22362 0.5007               1.450   2.402e-02     8.34     42.90        250.160             0           NA        NA
+ Joint sampler (non-crossing)   1e4       VS Normal 0.90  100 0.013133 3.520e-04   0.5932 0.19095 0.4917               4.118   2.500e-07       NA        NA        130.098             0        1.046         0
+ Joint sampler (non-crossing)   1e4       VS Normal 0.93  100 0.013819 4.066e-04   0.5242 0.16047 0.4813               4.448   0.000e+00       NA        NA         18.134             0        1.192         0
+ Joint sampler (non-crossing)   1e4       VS Normal 0.96  100 0.018569 5.266e-04   0.4137 0.14441 0.4779               4.596   0.000e+00     0.00      0.00          8.061             0        1.400         0
+ Joint sampler (non-crossing)   1e4       VS Normal 0.97  100 0.021100 6.528e-04   0.3734 0.13788 0.4786               4.631   0.000e+00     0.00      0.00          5.534             0        1.518         0
+ Joint sampler (non-crossing)   1e4       VS Normal 0.98  100 0.025044 7.427e-04   0.3527 0.13944 0.4838               4.145   0.000e+00     0.00      0.00          8.539             0        1.377         0
+ Joint sampler (non-crossing)   1e4       VS Normal 0.99  100 0.029891 8.321e-04   0.4372 0.18774 0.4951               4.178   0.000e+00     0.00      0.00         52.036             0        1.112         0
+               Bayesian-PMALA   1e4        S   Beta 0.90  100 0.001659 9.753e-05   0.7758 0.09418 0.5007             174.947   0.000e+00       NA        NA        359.670             0           NA        NA
+               Bayesian-PMALA   1e4        S   Beta 0.93  100 0.002224 1.359e-04   0.7100 0.09717 0.5000             152.370   0.000e+00       NA        NA        294.762             0           NA        NA
+               Bayesian-PMALA   1e4        S   Beta 0.96  100 0.004904 3.273e-04   0.6171 0.11343 0.5004              55.015   4.190e-03   102.44    363.89        194.478             0           NA        NA
+               Bayesian-PMALA   1e4        S   Beta 0.97  100 0.007817 4.712e-04   0.5555 0.12280 0.4977              10.156   9.588e-03   220.71    312.71        134.487             0           NA        NA
+               Bayesian-PMALA   1e4        S   Beta 0.98  100 0.011751 4.870e-04   0.4456 0.12442 0.4984               3.003   1.267e-02   153.36    291.21        142.028             0           NA        NA
+               Bayesian-PMALA   1e4        S   Beta 0.99  100 0.018250 6.450e-04   0.3259 0.12245 0.5000               3.003   1.113e-02    35.09    250.69        111.579             0           NA        NA
+ Joint sampler (non-crossing)   1e4        S   Beta 0.90  100 0.001869 1.082e-04   0.6680 0.08096 0.5118             175.062   0.000e+00       NA        NA        312.877             0        1.010         0
+ Joint sampler (non-crossing)   1e4        S   Beta 0.93  100 0.002211 1.252e-04   0.5749 0.07418 0.5204             163.169   0.000e+00       NA        NA        194.769             0        1.019         0
+ Joint sampler (non-crossing)   1e4        S   Beta 0.96  100 0.003221 1.731e-04   0.4538 0.06847 0.5224             139.053   0.000e+00     0.00      0.00        105.370             0        1.031         0
+ Joint sampler (non-crossing)   1e4        S   Beta 0.97  100 0.003683 2.025e-04   0.4268 0.06653 0.5215             120.989   0.000e+00     0.00      0.00         81.005             0        1.043         0
+ Joint sampler (non-crossing)   1e4        S   Beta 0.98  100 0.004587 2.538e-04   0.4045 0.06926 0.5175              93.947   0.000e+00     0.00      0.00         70.811             0        1.050         0
+ Joint sampler (non-crossing)   1e4        S   Beta 0.99  100 0.006507 3.123e-04   0.3644 0.07680 0.5085              47.036   0.000e+00     0.00      0.00        149.445             0        1.026         0
+               Bayesian-PMALA   1e4        S  Mixed 0.90  100 0.014908 8.421e-04   0.8169 0.31771 0.4998             169.009   0.000e+00       NA        NA        355.124             0           NA        NA
+               Bayesian-PMALA   1e4        S  Mixed 0.93  100 0.018932 1.090e-03   0.7724 0.32369 0.4982             145.432   0.000e+00       NA        NA        323.414             0           NA        NA
+               Bayesian-PMALA   1e4        S  Mixed 0.96  100 0.041303 2.983e-03   0.6661 0.37642 0.4991              81.826   5.795e-04    72.18    313.94        290.447             0           NA        NA
+               Bayesian-PMALA   1e4        S  Mixed 0.97  100 0.072259 4.536e-03   0.5905 0.42115 0.4982              11.182   9.019e-03   194.80    311.70        271.200             0           NA        NA
+               Bayesian-PMALA   1e4        S  Mixed 0.98  100 0.127200 5.080e-03   0.4726 0.43890 0.4978               1.482   3.183e-02   174.62    295.77        391.346             0           NA        NA
+               Bayesian-PMALA   1e4        S  Mixed 0.99  100 0.205398 5.637e-03   0.3243 0.42015 0.5019               1.275   3.860e-02    52.00    289.51        316.998             0           NA        NA
+ Joint sampler (non-crossing)   1e4        S  Mixed 0.90  100 0.017358 1.019e-03   0.7127 0.27091 0.5021             170.655   0.000e+00       NA        NA        493.940             0        1.005         0
+ Joint sampler (non-crossing)   1e4        S  Mixed 0.93  100 0.020418 1.168e-03   0.6337 0.24902 0.5044             149.654   0.000e+00       NA        NA        372.408             0        1.007         0
+ Joint sampler (non-crossing)   1e4        S  Mixed 0.96  100 0.032759 1.739e-03   0.5120 0.24116 0.5063             118.279   0.000e+00     0.00      0.00        259.513             0        1.011         0
+ Joint sampler (non-crossing)   1e4        S  Mixed 0.97  100 0.041246 2.301e-03   0.4451 0.23855 0.5068              82.754   0.000e+00     0.00      0.00        189.444             0        1.019         0
+ Joint sampler (non-crossing)   1e4        S  Mixed 0.98  100 0.058075 3.446e-03   0.4119 0.25592 0.5052              52.595   0.000e+00     0.00      0.00        141.559             0        1.020         0
+ Joint sampler (non-crossing)   1e4        S  Mixed 0.99  100 0.089417 4.534e-03   0.3717 0.28961 0.5015              16.952   2.500e-07     0.00      0.00        224.678             0        1.016         0
+               Bayesian-PMALA   1e4        S Normal 0.90  100 0.004154 2.860e-04   0.8249 0.15542 0.5008             181.996   0.000e+00       NA        NA        423.951             0           NA        NA
+               Bayesian-PMALA   1e4        S Normal 0.93  100 0.005436 3.957e-04   0.7856 0.15926 0.4986             163.082   0.000e+00       NA        NA        381.408             0           NA        NA
+               Bayesian-PMALA   1e4        S Normal 0.96  100 0.009600 6.423e-04   0.6846 0.17594 0.4979             113.437   9.355e-04    87.23    361.56        247.784             0           NA        NA
+               Bayesian-PMALA   1e4        S Normal 0.97  100 0.017676 1.101e-03   0.6068 0.20224 0.5001              29.895   5.795e-03   216.59    342.91        201.349             0           NA        NA
+               Bayesian-PMALA   1e4        S Normal 0.98  100 0.030083 1.182e-03   0.4756 0.21015 0.4986               2.751   1.080e-02   188.41    326.48        226.181             0           NA        NA
+               Bayesian-PMALA   1e4        S Normal 0.99  100 0.049565 1.539e-03   0.3355 0.20938 0.5005               2.502   1.249e-02    59.05    321.63        167.744             0           NA        NA
+ Joint sampler (non-crossing)   1e4        S Normal 0.90  100 0.004541 2.665e-04   0.7140 0.12931 0.5017             183.268   0.000e+00       NA        NA        471.045             0        1.006         0
+ Joint sampler (non-crossing)   1e4        S Normal 0.93  100 0.005475 3.721e-04   0.6434 0.11809 0.5057             176.294   0.000e+00       NA        NA        363.714             0        1.009         0
+ Joint sampler (non-crossing)   1e4        S Normal 0.96  100 0.008210 4.629e-04   0.4932 0.11022 0.5102             150.888   0.000e+00     0.00      0.00        221.984             0        1.014         0
+ Joint sampler (non-crossing)   1e4        S Normal 0.97  100 0.009962 6.189e-04   0.4649 0.10983 0.5105             128.891   0.000e+00     0.00      0.00        148.597             0        1.021         0
+ Joint sampler (non-crossing)   1e4        S Normal 0.98  100 0.012707 7.758e-04   0.4287 0.11845 0.5106              79.443   0.000e+00     0.00      0.00        134.038             0        1.026         0
+ Joint sampler (non-crossing)   1e4        S Normal 0.99  100 0.020211 1.016e-03   0.3771 0.12942 0.5033              39.477   0.000e+00     0.00      0.00        214.903             0        1.015         0
+ min_gap_draws
+            NA
+            NA
+            NA
+            NA
+            NA
+            NA
+     1.107e-11
+     1.107e-11
+     1.107e-11
+     1.107e-11
+     1.107e-11
+     1.107e-11
+            NA
+            NA
+            NA
+            NA
+            NA
+            NA
+     1.654e-11
+     1.654e-11
+     1.654e-11
+     1.654e-11
+     1.654e-11
+     1.654e-11
+            NA
+            NA
+            NA
+            NA
+            NA
+            NA
+     1.577e-10
+     1.577e-10
+     1.577e-10
+     1.577e-10
+     1.577e-10
+     1.577e-10
+            NA
+            NA
+            NA
+            NA
+            NA
+            NA
+     2.490e-10
+     2.490e-10
+     2.490e-10
+     2.490e-10
+     2.490e-10
+     2.490e-10
+            NA
+            NA
+            NA
+            NA
+            NA
+            NA
+     4.028e-10
+     4.028e-10
+     4.028e-10
+     4.028e-10
+     4.028e-10
+     4.028e-10
+            NA
+            NA
+            NA
+            NA
+            NA
+            NA
+     1.100e-10
+     1.100e-10
+     1.100e-10
+     1.100e-10
+     1.100e-10
+     1.100e-10
+            NA
+            NA
+            NA
+            NA
+            NA
+            NA
+     6.405e-11
+     6.405e-11
+     6.405e-11
+     6.405e-11
+     6.405e-11
+     6.405e-11
+            NA
+            NA
+            NA
+            NA
+            NA
+            NA
+     2.353e-11
+     2.353e-11
+     2.353e-11
+     2.353e-11
+     2.353e-11
+     2.353e-11
+            NA
+            NA
+            NA
+            NA
+            NA
+            NA
+     4.494e-11
+     4.494e-11
+     4.494e-11
+     4.494e-11
+     4.494e-11
+     4.494e-11
+            NA
+            NA
+            NA
+            NA
+            NA
+            NA
+     1.196e-10
+     1.196e-10
+     1.196e-10
+     1.196e-10
+     1.196e-10
+     1.196e-10
+            NA
+            NA
+            NA
+            NA
+            NA
+            NA
+     5.841e-10
+     5.841e-10
+     5.841e-10
+     5.841e-10
+     5.841e-10
+     5.841e-10
+            NA
+            NA
+            NA
+            NA
+            NA
+            NA
+     1.144e-10
+     1.144e-10
+     1.144e-10
+     1.144e-10
+     1.144e-10
+     1.144e-10
+
+Joint: total crossings of the pooled posterior means over all 6 levels (should be 0): 0 
