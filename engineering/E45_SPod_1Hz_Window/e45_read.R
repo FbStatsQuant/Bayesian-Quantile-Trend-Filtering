@@ -6,7 +6,7 @@
 # Usage (compute node, from the E45 run folder): Rscript --vanilla e45_read.R OUTDIR SUMMARYDIR
 args <- commandArgs(trailingOnly = TRUE); stopifnot(length(args) == 2L)
 od <- args[1]; sd <- args[2]; dir.create(sd, showWarnings = FALSE, recursive = TRUE)
-fs <- sort(list.files(od, pattern = "^e45_.*\\.rds$", full.names = TRUE)); stopifnot(length(fs) >= 1L)
+fs <- sort(list.files(od, pattern = "^e45[a-z]?_.*\\.rds$", full.names = TRUE)); stopifnot(length(fs) >= 1L)
 R <- lapply(fs, readRDS); names(R) <- vapply(R, function(r) r$task$task, "")
 rho <- function(u, tau) u * (tau - (u < 0))
 g <- function(v) if (is.null(v) || !length(v)) NA else v[1]

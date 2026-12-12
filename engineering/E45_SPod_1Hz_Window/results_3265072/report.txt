@@ -1,0 +1,39 @@
+E45 reader | 6 fits read from /scratch/fb31/BQTF/runs/E45c-spod1hz-1320-20261211/out
+errors: 0
+
+            task error frac_below check_loss lambda_med lambda_lo95 lambda_hi95
+ e45c_ADMM_d_t01         0.003667     0.1791         NA          NA          NA
+    e45c_H_d_t01         0.006667     0.1663      49387       49298       49791
+ e45c_ADMM_d_t05         0.050000     0.9108         NA          NA          NA
+    e45c_H_d_t05         0.043667     0.7755      49388       49299       49788
+ e45c_ADMM_d_t10         0.093333     1.6310         NA          NA          NA
+    e45c_H_d_t10         0.092667     1.4418      49388       49298       49778
+  MCIW acc_post ess_log_lambda floor_share n_sigma_guard lambda_ebic
+    NA       NA             NA          NA            NA       148.4
+ 3.307   0.5041           7232      0.9742             0          NA
+    NA       NA             NA          NA            NA      1808.0
+ 3.626   0.5026          12415      0.9749             0          NA
+    NA       NA             NA          NA            NA      1808.0
+ 3.700   0.5060          15737      0.9764             0          NA
+ df_selected n_failed_points paper_discard ext_stop fit_hours
+          43               0         FALSE interior    0.2183
+          NA              NA            NA     <NA>    0.8549
+          27               0         FALSE interior    0.1179
+          NA              NA            NA     <NA>    0.8371
+          33               1          TRUE interior    0.4847
+          NA              NA            NA     <NA>    0.8071
+
+Plume probes (counts): baseline at the peak second / mean over 13:49:30-13:50:30
+     probe       at      y      fit baseline
+ peak_1340 13:39:13 1899.0 ADMM_t01   1521.4
+ peak_1340 13:39:13 1899.0 ADMM_t05   1511.0
+ peak_1340 13:39:13 1899.0 ADMM_t10   1523.4
+ peak_1340 13:39:13 1899.0    H_t01   1527.7
+ peak_1340 13:39:13 1899.0    H_t05   1531.7
+ peak_1340 13:39:13 1899.0    H_t10   1533.3
+ mean_1350     mean 1484.9 ADMM_t01   1462.9
+ mean_1350     mean 1484.9 ADMM_t05   1464.2
+ mean_1350     mean 1484.9 ADMM_t10   1465.5
+ mean_1350     mean 1484.9    H_t01   1462.5
+ mean_1350     mean 1484.9    H_t05   1465.2
+ mean_1350     mean 1484.9    H_t10   1467.4
