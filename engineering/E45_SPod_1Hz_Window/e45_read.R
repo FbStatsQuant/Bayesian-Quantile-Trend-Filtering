@@ -42,7 +42,10 @@ write.csv(Fd, gzfile(file.path(sd, "fits.csv.gz")), row.names = FALSE)
 # figures: data in grey, ours (posterior mean, 95% band) and ADMM baselines, one per tau
 h <- 13 + 10 / 60 + Fd$sec / 3600
 for (tau in sort(unique(S$tau))) {
-  png(file.path(sd, sprintf("fig_tau%02d.png", round(100 * tau))), width = 1800, height = 900, res = 140)
+  # headless compute node (no X11, job 3264225): cairo PNG, else ragg, else PDF
+  ff <- file.path(sd, sprintf("fig_tau%02d", round(100 * tau)))
+  if (isTRUE(capabilities("cairo"))) png(paste0(ff, ".png"), width = 1800, height = 900, res = 140, type = "cairo") else
+    if (requireNamespace("ragg", quietly = TRUE)) ragg::agg_png(paste0(ff, ".png"), width = 1800, height = 900, res = 140) else pdf(paste0(ff, ".pdf"), width = 12.9, height = 6.4)
   par(mar = c(4.2, 4.5, 2.5, 1))
   yl <- range(y, na.rm = TRUE); yl[2] <- min(yl[2], quantile(y, .999)); yl[1] <- yl[1] - 0.02 * diff(yl)
   plot(h, ifelse(obs, y, NA), type = "l", col = "grey65", lwd = 0.5, ylim = yl, xlab = "hour (June 15, 2018)", ylab = "PID counts (sensor d)",
