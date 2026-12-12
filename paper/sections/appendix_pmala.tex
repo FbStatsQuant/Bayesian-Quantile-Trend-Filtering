@@ -177,20 +177,18 @@ with empty maxima and minima equal to $-\infty$ and $+\infty$. Recompute after e
 \subsection{Settings of each experiment}
 \label{app:pmala:settings}
 
-For the interior and air simulations $\kappa=10^{-3}$ at all three sample sizes. The SPod fits use $\kappa=10^{-4}$. All use \eqref{eq:hyperpriors} with $a_0=b_0=1$ and $a_\sigma=b_\sigma=0.1$. Increasing $\kappa_M$, set to $3$, reduces proposal variance in rough directions without changing the null space metric. We use one proposal per sweep after warm-up since each additional proposal requires two more maps at the same weights.
+We use $\kappa=10^{-3}$ for both samplers on the benchmark signals and for the individual sampler in the air-quality simulation. The SPod fits use $\kappa=10^{-4}$. All use \eqref{eq:hyperpriors} with $a_0=b_0=1$ and $a_\sigma=b_\sigma=0.1$. Increasing $\kappa_M$, set to $3$, reduces proposal variance in rough directions without changing the null space metric. We use one proposal per sweep after warm-up since each additional proposal requires two more maps at the same weights.
 
-Each current individual fit uses one chain starting at $1.01\,\ell_n$. Run lengths in Table~\ref{tab:pmala_settings} are fixed independently of diagnostics. All $20{,}000$ retained draws enter the equal-tailed intervals and the posterior mean, which minimizes posterior expected squared error pointwise.
+Each individual fit in these studies uses one chain starting at $1.01\,\ell_n$. Run lengths in Table~\ref{tab:pmala_settings} are fixed independently of diagnostics. All $20{,}000$ retained draws enter the equal-tailed intervals and the posterior mean, which minimizes posterior expected squared error pointwise.
 
 An earlier prior comparison specified four starts at $\mu_c\ell_n$ with $\mu_c=1.01,10,100,1{,}000$. Within- and between-chain variation checks sensitivity to initial smoothing. Diagnostics alone, before examining errors, allowed one rerun with the same seeds for $60{,}000$ sweeps including $20{,}000$ burn-in.
 
-A separate joint fit at $n=500$ and $\kappa=10^{-3}$ used $\mu_c=1.01,10$ in two chains of $30{,}000$ sweeps including $10{,}000$ burn-in. A common starting penalty across levels within each chain permits the same check at every level.
+In Section~\ref{sec:sim:extreme} each joint fit uses two chains with $\mu_c=1.01$ and $10$. A common starting penalty across levels within each chain permits the same check at every level. The posterior means pool all $40{,}000$ retained draws. For the interval endpoints we invert the average of the two distribution functions interpolated from the chain quantiles.
 
-% W19b (HQ ruling 4): the three extreme rows were labelled "Sec. 2"; they were run with the old prior and the old kernel
-% (LAMBDA_SPEC_FOR_PAPER.md Section 4 item 9). Only the label changed; no number in the table changed.
 \begin{table}[!htbp]
 \centering
 \footnotesize
-\caption{Sampler settings. The last two columns give the acceptance target and the form of the ADMM update. Dashes mark unrecorded settings.}
+\caption{Sampler settings. Sweep counts are per chain. The last two columns give the acceptance target and the form of the ADMM update. Dashes mark unrecorded settings.}
 \label{tab:pmala_settings}
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llllllll@{}}
@@ -198,30 +196,16 @@ A separate joint fit at $n=500$ and $\kappa=10^{-3}$ used $\mu_c=1.01,10$ in two
 Result & Section & Version & $b_0$ (VS / S) & Sweeps/burn-in & Interweaving & Target & ADMM \\
 \midrule
 Interior & \ref{sec:sim:individual} & Sec.~\ref{subsec:individual} & $1$ / $1$ & $30{,}000/10{,}000$ & spline-held & $0.5$ & increment \\
-Extreme, individual$^{a}$ & \ref{sec:sim:extreme} & old$^{c}$ & $10^{-2}$ / $10^{-3}$ & $10{,}000/3{,}000$ & off & $0.55$ & increment \\
-Extreme, individual$^{b}$ & \ref{sec:sim:extreme} & old$^{c}$ & $10^{-2}$ / $10^{-3}$ & $10{,}000/3{,}000$ & off & $0.55$ & increment \\
-Extreme, joint & \ref{sec:sim:extreme} & old$^{c}$ & $10^{-2}$ / $10^{-3}$ & $30{,}000/10{,}000$ & on & $0.5$ & increment \\
+Extreme, individual & \ref{sec:sim:extreme} & Sec.~\ref{subsec:individual} & $1$ / $1$ & $30{,}000/10{,}000$ & spline-held & $0.5$ & increment \\
+Extreme, joint & \ref{sec:sim:extreme} & Sec.~\ref{subsec:joint} & $1$ / $1$ & $30{,}000/10{,}000$ & spline-held & $0.5$ & increment \\
 Air simulation & \ref{sec:air_simulation} & Sec.~\ref{subsec:individual} & $1$ & $30{,}000/10{,}000$ & spline-held & $0.5$ & increment \\
 SPod data & \ref{sec:app:spod} & Sec.~\ref{subsec:individual} & $1$ & $30{,}000/10{,}000$ & spline-held & $0.5$ & increment \\
 Growth data & \ref{sec:app:growth} & --- & $\sqrt{G}$ & $6{,}000/1{,}000$ & --- & --- & --- \\
 Timings & \ref{sec:scalability} & --- & --- & --- & --- & --- & --- \\
 \bottomrule
 \end{tabular*}
-\par\smallskip
-\parbox{\linewidth}{$^{a}$Levels $0.96$--$0.99$. $^{b}$Levels $0.90$ and $0.93$ in a second run with the same code. Settings were recovered from the archived configuration hash. $^{c}$Earlier prior and kernel (Appendix~\ref{app:pmala:interior}).}
 \end{table}
 \FloatBarrier
-
-\subsection{Earlier samplers for the extreme quantiles}
-\label{app:pmala:interior}
-
-In Section~\ref{sec:sim:extreme} both samplers used the untruncated $\mathrm{Gamma}(a_0,b_0)$ prior with $a_0=1$ and conditional $\mathrm{Gamma}(a_0+m,b_0+\norm{D\theta}_1)$. Both capped $\kappa_M\lambda^2/2$ at $10^8$ and omitted line draws. Banded Cholesky of $M$ without a ridge gave the noise. The norms used the assembled $M$, giving the acceptance ratio up to rounding in the factor. Step sizes adapted throughout by Appendix~\ref{app:pmala:adapt} with decreasing gain and the targets in Table~\ref{tab:pmala_settings}. Diminishing adaptation of the kernels and containment \citep[Theorems~1(b) and~2]{roberts2007coupling} have not been verified.
-
-% Fact check (12-07, E32 REVIEW_J N2): the earlier joint sampler clips z to [1e-8, 1e4] (frozen copy
-% experiments/extreme_quantiles/packages/Extreme_Joint_Sampler/source/Joint/Joint_Sampler_PMALA_Augmented.R:204-208).
-Both started at $\sigma^{(0)}=z_i^{(0)}=1$ and $\lambda^{(0)}=m$. Individual trends started at $\by$. For strict ordering the joint starts were $\by+s_y\{\Phi^{-1}(\tau_j)-\mathrm{median}_h\,\Phi^{-1}(\tau_h)\}\mathbf 1$, with $s_y=\max\{\mathrm{sd}(\by),0.1\}$ and $\Phi$ the standard normal distribution function. Warm-up used $300$ ADMM iterations and updated $z,\lambda,\sigma$. An infeasible iterate triggered the joint interior-point solve. Throughout the run this solve added a ridge before the first Newton factorization and returned the clipped iterate without comparing objectives.
-
-Both used the standard inverse Gaussian formula, a $10^{-10}$ residual floor and no scale reset. The joint sampler clipped $z_{ij}$ to $[10^{-8},10^4]$. Its interweaving step held the null space fixed ($q=k+1$), used rate $b_0$ and restricted $\eta$ only by \eqref{eq:joint_asis_interval}.
 
 \subsection{Exactness checks}
 \label{app:pmala:tests}

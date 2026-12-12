@@ -3,7 +3,7 @@
 
 We compare Bayesian-PMALA with three other methods on two benchmark signals (Section~\ref{sec:simulations}) and study how the time per sweep grows with the sample size (Section~\ref{sec:scalability}). The air-quality simulation of Section~\ref{sec:air_simulation} compares baseline recovery and the detection of transient peaks.
 
-In all three experiments the order is $k=2$, and $\lambda$ and $\sigma$ are sampled with the trend. The interior-quantile fits on the benchmark signals and the air-quality simulation use the individual sampler of Section~\ref{subsec:individual} with $\kappa=10^{-3}$. The extreme-quantile fits use earlier versions of the samplers with an untruncated Gamma prior on the penalty (Appendix~\ref{app:pmala:interior}). Table~\ref{tab:pmala_settings} in Appendix~\ref{app:pmala:settings} gives the sampler settings. Additional results are in Appendix~\ref{app:simulation_results}.
+In all three experiments the order is $k=2$, and $\lambda$ and $\sigma$ are sampled with the trend. For the benchmark comparisons and the air-quality simulation we use the truncated Gamma prior in \eqref{eq:hyperpriors} with $\kappa=10^{-3}$. Table~\ref{tab:pmala_settings} in Appendix~\ref{app:pmala:settings} gives the sampler settings. Additional results are in Appendix~\ref{app:simulation_results}.
 
 \input{sections/simulations}
 \input{sections/scalability}

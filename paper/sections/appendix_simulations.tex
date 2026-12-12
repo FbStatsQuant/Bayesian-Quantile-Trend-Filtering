@@ -387,11 +387,13 @@ S & G & 0.05 & 0.0371\,(0.0010) & 0.0873\,(0.0009) & 0.0846\,(0.0009) & 0.0350\,
 \subsection{Joint estimation of extreme upper quantiles}
 \label{app:sim:joint_extreme}
 
-For $\tau_a<\tau_b$ a crossing occurs at each index with $\widehat\theta_{\tau_a,i}>\widehat\theta_{\tau_b,i}$. Table~\ref{tab:vs_ext_upper_cross} compares each of the four highest levels with its neighbors or with all three others, excluding $0.90$ and $0.93$. Each pair contributes up to $n=500$ crossings, so totals can exceed $n$. The joint draws are ordered at every index, so their posterior means never cross.
+For $\tau_a<\tau_b$ a crossing occurs at each index where $\widehat\theta_{\tau_a,i}>\widehat\theta_{\tau_b,i}$. Table~\ref{tab:vs_ext_upper_cross} sums crossings with adjacent levels or with all other levels among the four highest. More than one pair can cross at the same index, so totals can exceed $n$.
+
+For the individual and joint fits, coverage of the pointwise $95\%$ intervals ranges from $0.56$ to $0.83$ at $\tau=0.90$ and from $0.32$ to $0.38$ at $\tau=0.99$. The joint chains mix more slowly on VS. Under Beta noise at $\tau=0.97$ the median over replications of the largest split $\widehat R$ across monitored quantities is $1.80$ on VS and $1.04$ on S.
 
 \begin{table}[!htbp]
 \centering
-\caption{Mean crossing counts for separate fits at the four highest levels.}
+\caption{Mean crossing counts over $100$ replications at $n=500$. All counts for the joint sampler are zero.}
 \label{tab:vs_ext_upper_cross}\label{tab:s_ext_upper_cross}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -404,32 +406,32 @@ Signal & Noise & Method & $0.96$ & $0.97$ & $0.98$ & $0.99$ & $0.96$ & $0.97$ & 
 \midrule
 VS & Beta & LAP & 20.76 & 28.53 & 19.23 & 11.46 & 25.25 & 33.47 & 22.47 & 17.65 \\
  &  & HS & 10.48 & 13.67 & 9.12 & 5.93 & 11.86 & 15.25 & 10.18 & 7.83 \\
- &  & PM & 115.04 & 248.75 & 157.53 & 23.82 & 182.35 & 262.43 & 219.35 & 42.99 \\
+ &  & PM & 8.52 & 24.40 & 23.12 & 7.24 & 23.28 & 32.82 & 32.14 & 21.40 \\
  &  & ADMM & 134.10 & 266.22 & 296.32 & 164.20 & 292.81 & 375.09 & 378.28 & 349.82 \\
 \addlinespace[3pt]
  & Mixed & LAP & 86.07 & 147.57 & 77.52 & 16.02 & 198.68 & 166.28 & 154.62 & 70.24 \\
  &  & HS & 28.14 & 39.46 & 19.36 & 8.04 & 46.11 & 41.55 & 33.72 & 13.74 \\
- &  & PM & 110.92 & 226.84 & 213.13 & 97.21 & 203.46 & 267.44 & 285.81 & 157.67 \\
+ &  & PM & 2.55 & 11.15 & 26.46 & 17.86 & 9.05 & 19.16 & 29.78 & 29.05 \\
  &  & ADMM & 151.47 & 371.21 & 463.51 & 243.77 & 508.96 & 586.47 & 642.04 & 637.99 \\
 \addlinespace[3pt]
  & Gaussian & LAP & 50.27 & 62.49 & 21.30 & 9.08 & 76.09 & 64.99 & 44.34 & 14.36 \\
  &  & HS & 16.36 & 22.42 & 11.16 & 5.10 & 22.40 & 23.89 & 16.21 & 7.56 \\
- &  & PM & 106.34 & 225.40 & 185.66 & 66.60 & 180.54 & 255.33 & 245.47 & 110.92 \\
+ &  & PM & 5.88 & 19.59 & 24.77 & 11.06 & 19.61 & 29.52 & 31.84 & 27.65 \\
  &  & ADMM & 127.07 & 265.46 & 326.80 & 188.41 & 297.93 & 392.29 & 406.37 & 406.53 \\
 \midrule
 S & Beta & LAP & 56.87 & 87.51 & 48.06 & 17.42 & 92.11 & 93.11 & 79.28 & 27.04 \\
  &  & HS & 17.55 & 21.48 & 11.04 & 7.11 & 24.38 & 23.05 & 16.95 & 9.60 \\
- &  & PM & 108.74 & 225.52 & 144.82 & 28.04 & 182.01 & 239.47 & 210.57 & 49.51 \\
+ &  & PM & 37.46 & 122.41 & 120.65 & 35.70 & 159.21 & 192.31 & 186.23 & 161.77 \\
  &  & ADMM & 83.81 & 155.36 & 144.65 & 73.10 & 130.66 & 187.29 & 174.08 & 122.45 \\
 \addlinespace[3pt]
  & Mixed & LAP & 94.90 & 170.30 & 91.76 & 16.36 & 235.26 & 194.94 & 182.79 & 90.33 \\
  &  & HS & 29.44 & 52.22 & 28.96 & 6.18 & 57.68 & 55.35 & 50.61 & 15.90 \\
- &  & PM & 110.95 & 219.25 & 205.68 & 97.38 & 199.20 & 262.16 & 274.88 & 159.34 \\
+ &  & PM & 23.56 & 55.14 & 87.50 & 55.92 & 73.17 & 90.74 & 111.83 & 116.80 \\
  &  & ADMM & 108.21 & 327.51 & 477.46 & 258.16 & 504.69 & 564.72 & 667.38 & 701.93 \\
 \addlinespace[3pt]
  & Gaussian & LAP & 69.74 & 123.19 & 67.47 & 14.02 & 147.21 & 132.76 & 128.35 & 40.18 \\
  &  & HS & 23.05 & 34.90 & 17.49 & 5.64 & 40.42 & 36.94 & 31.39 & 11.15 \\
- &  & PM & 101.28 & 214.01 & 180.43 & 67.70 & 185.09 & 243.63 & 248.22 & 113.34 \\
+ &  & PM & 34.59 & 91.89 & 113.80 & 56.50 & 122.24 & 150.42 & 157.90 & 158.58 \\
  &  & ADMM & 71.90 & 138.34 & 158.39 & 91.95 & 135.39 & 189.78 & 188.03 & 177.24 \\
 \bottomrule
 \end{tabular*}
