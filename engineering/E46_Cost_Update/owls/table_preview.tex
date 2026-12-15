@@ -1,0 +1,27 @@
+\documentclass{article}
+\usepackage{booktabs}
+\makeatletter
+\let\inputrows\@@input
+\makeatother
+\begin{document}
+\pagestyle{empty}
+\noindent\textbf{Owls timing draft for Section 4.2}\par
+\smallskip
+\noindent\small Median retained sweep times in milliseconds, with ranges across
+replications. Ratios use unrounded medians measured on the same workstation.
+\begin{center}
+\footnotesize
+\begin{tabular}{rrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Time per sweep (ms)} & \multicolumn{2}{c}{Ratio to PMALA} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+$n$ & PMALA & Laplace & Horseshoe & Laplace & Horseshoe \\
+\midrule
+\inputrows cost_scaling_body.tex
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\footnotesize PMALA uses H+P2 with $\kappa=10^{-3}$ at all sizes.
+The choice at $n=4{,}000$ lies outside P16. $^{\dagger}$One replication
+with two timed sweeps. Setup, warm-up and burn-in are excluded.
+\end{document}

@@ -1,0 +1,16 @@
+PASS 39 production fits, 15 distinct data vectors, matched data wherever methods overlap.
+PASS 93 phase means and component sums, all direction counts, medians, ranges, counts and 10 ratios.
+PASS unit swap zero in all 51 attempts.
+Maximum block error, ms 0.0
+Maximum absolute H loop residual, s 0.00203422709819279
+warm sweeps / calls / directions 3000 0 0
+burn sweeps / calls / directions 147000 147000 5880000
+retained sweeps / calls / directions 300000 300000 10560000
+Minimum production CPU/wall 0.9930187407648058
+load_min range across accepted production fits 1.04 4.78
+load_max range across accepted production fits 1.25 12.54
+unit_peak_sample_MiB range across accepted production fits 253.6953125 1941.390625
+app_max_GiB range across accepted production fits 36.8421859741211 43.9733238220215
+min_available_GiB range across accepted production fits 55.9450302124023 60.8830680847168
+app_swap_max_MiB range across accepted production fits 188.6171875 440.59375
+Excluded attempts 6

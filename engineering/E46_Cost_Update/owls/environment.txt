@@ -1,0 +1,186 @@
+Owls / E46
+Linux 5.14.0-741.28.1.el9_9.x86_64 x86_64
+model name	: Intel(R) Xeon(R) Gold 6148 CPU @ 2.40GHz
+Red Hat Enterprise Linux release 9.7 (Plow)
+R-core-4.6.0-1.el9.x86_64
+flexiblas-3.0.4-8.el9.x86_64
+openblas-openmp-0.3.29-1.el9.x86_64
+gmp-6.2.0-13.el9.x86_64
+mpfr-4.1.0-7.el9.x86_64
+CRLF October driver, laptop records (recovered by HQ)
+c3f03cf97cc848ce92256bbdad8c2a827b9e619a04bd58c1ef7b17da9cf3a5ee
+Original Onizuka
+58e073e2da8297ff6bacfcf598252c2a429cbd9e276252b4522f910185633553
+Private dependency sources and SHA-256
+e2e2bff10602f5b9fbbe2e3abff62d6890863c749ee1fb1ab03448d811fd8b9d  https://dl.rockylinux.org/pub/rocky/9/AppStream/x86_64/os/Packages/g/gmp-devel-6.2.0-13.el9.x86_64.rpm
+ff149d54827247ebf1908a524d252069460bd56fd19c55198f25a7c3bf598ea1  https://dl.rockylinux.org/pub/rocky/9/AppStream/x86_64/os/Packages/m/mpfr-devel-4.1.0-10.el9.x86_64.rpm
+2580fdbb8679e76c92b9f0c5bd9bb503c4cb6a750ef6ae96595441690ce98665  https://cloud.r-project.org/src/contrib/SparseM_1.84-2.tar.gz
+f57af9e0a35a3fea77790e46846482c6c7de0d0ea1996a995a5924f2d41cf33c  https://cloud.r-project.org/src/contrib/MatrixModels_0.5-4.tar.gz
+f42292c5ab25a15f39295b93391deafef192fe09eefde563399a64eba7e0169a  https://cloud.r-project.org/src/contrib/quantreg_6.1.tar.gz
+6a06440d4b58e8a7f122747d92046ff40da4bb58a20bf642228a648a0c826ea7  https://cloud.r-project.org/src/contrib/mcmc_0.9-8.tar.gz
+3b0b46746324197c38826cde06729f031311c3520d9d42815b7b356d29b58529  https://cloud.r-project.org/src/contrib/Archive/MCMCpack/MCMCpack_1.7-1.tar.gz
+6e56d8373fd7a4148bac4ada5d3eee96f5033b76e5aaf1689db9ce7d9e3bdb69  https://cloud.r-project.org/src/contrib/gmp_0.7-5.1.tar.gz
+d9f6caa4511afbf1465fee5edd2ae56869e496229dabd9f6e1a7e122e55ed5b4  https://cloud.r-project.org/src/contrib/Archive/Rmpfr/Rmpfr_1.1-2.tar.gz
+8e4e1f5530967d11390b70a72cd9208e64bb78ffb25a6819091cb851122fdb3b  https://cloud.r-project.org/src/contrib/Archive/Bessel/Bessel_0.7-0.tar.gz
+Probe A, 160 MiB requested. Stopped after throttling, current bytes and events below.
+Mon Dec 14 09:52:01 UTC 2026
+MemoryHigh=67108864
+MemoryMax=100663296
+MemorySwapMax=0
+70017024
+low 0
+high 9342
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+Probe B, 160 MiB at high=max=96 MiB and swap max zero
+Mon Dec 14 09:58:51 AM UTC 2026
+100663296
+100663296
+0
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+engineering/E46_Cost_Update/owls/probe.sh: line 8: 4136468 Killed                  python3 -c 'x = bytearray(160*1024*1024)'
+160 MiB allocation exit 137
+low 0
+high 0
+max 43
+oom 1
+oom_kill 1
+oom_group_kill 0
+PASS cap enforced
+Queue start checks, first reference discarded, then resumed
+2026-12-14T09:59:02Z
+20261214-035859-4137003
+e46-owls-queue.service
+MemoryHigh=3221225472
+MemoryMax=4294967296
+MemorySwapMax=0
+
+memory.high 3221225472
+memory.max 4294967296
+memory.swap.max 0
+affinity {71} nice 19 ionice idle
+fit.R 262a4058cbed7112322e70f4d9e9ebf7c8e96a134ca85943c41d48a935875228
+2026-12-14T10:00:02Z
+20261214-040000-4141897
+e46-owls-queue.service
+MemoryHigh=3221225472
+MemoryMax=4294967296
+MemorySwapMax=0
+
+memory.high 3221225472
+memory.max 4294967296
+memory.swap.max 0
+affinity {68} nice 19 ionice idle
+fit.R 262a4058cbed7112322e70f4d9e9ebf7c8e96a134ca85943c41d48a935875228
+OMP_NUM_THREADS=OPENBLAS_NUM_THREADS=MKL_NUM_THREADS=FLEXIBLAS_NUM_THREADS=1
+Kernel cold reference timing
+2026-12-14T09:59:27Z H 250 1001 2001 aa98e3d3b8cb936f95192b224cc5f029d9d7c37e0ffe8bd0488b4337df92b289 load 25.32817 kernel 24.26644
+H and Onizuka sessions
+R version 4.6.0 (2026-04-24)
+Platform: x86_64-redhat-linux-gnu
+Running under: Red Hat Enterprise Linux 9.7 (Plow)
+
+Matrix products: default
+BLAS/LAPACK: FlexiBLAS OPENBLAS-OPENMP;  LAPACK version 3.9.0
+
+locale:
+ [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C
+ [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8
+ [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8
+ [7] LC_PAPER=en_US.UTF-8       LC_NAME=C
+ [9] LC_ADDRESS=C               LC_TELEPHONE=C
+[11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C
+
+time zone: CST6CDT
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base
+
+other attached packages:
+[1] glmgen_0.0.3
+
+loaded via a namespace (and not attached):
+[1] compiler_4.6.0 Matrix_1.7-5   tools_4.6.0    Rcpp_1.1.2     grid_4.6.0
+[6] digest_0.6.39  lattice_0.22-9
+BLAS FlexiBLAS OPENBLAS-OPENMP LAPACK 3.9.0 FlexiBLAS OPENBLAS-OPENMP
+R version 4.6.0 (2026-04-24)
+Platform: x86_64-redhat-linux-gnu
+Running under: Red Hat Enterprise Linux 9.7 (Plow)
+
+Matrix products: default
+BLAS/LAPACK: FlexiBLAS OPENBLAS-OPENMP;  LAPACK version 3.9.0
+
+locale:
+ [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C
+ [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8
+ [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8
+ [7] LC_PAPER=en_US.UTF-8       LC_NAME=C
+ [9] LC_ADDRESS=C               LC_TELEPHONE=C
+[11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C
+
+time zone: CST6CDT
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base
+
+other attached packages:
+[1] MCMCpack_1.7-1 coda_0.19-4.1  Bessel_0.7-0   invgamma_1.2   GIGrvg_0.8
+[6] MASS_7.3-65
+
+loaded via a namespace (and not attached):
+ [1] digest_0.6.39      Matrix_1.7-5       lattice_0.22-9     splines_4.6.0
+ [5] gmp_0.7-5.1        grid_4.6.0         Rmpfr_1.1-2        compiler_4.6.0
+ [9] quantreg_6.1       SparseM_1.84-2     survival_3.8-6     mcmc_0.9-8
+[13] MatrixModels_0.5-4
+BLAS FlexiBLAS OPENBLAS-OPENMP LAPACK 3.9.0 FlexiBLAS OPENBLAS-OPENMP
+[1] "/usr/lib64/R/modules/lapack.so"
+[2] "/usr/lib64/libopenblaso-r0.3.29.so"
+[3] "/usr/lib64/flexiblas/libflexiblas_fallback_lapack.so"
+[4] "/usr/lib64/flexiblas/libflexiblas_netlib.so"
+[5] "/usr/lib64/libflexiblas.so.3.0"
+[6] "/usr/lib64/flexiblas/libflexiblas_openblas-openmp.so"
+2026-12-14T10:04:52Z
+20261214-040447-4152837
+e46-owls-queue.service
+MemoryHigh=3221225472
+MemoryMax=4294967296
+MemorySwapMax=0
+
+memory.high 3221225472
+memory.max 4294967296
+memory.swap.max 0
+affinity {63} nice 19 ionice idle
+fit.R 262a4058cbed7112322e70f4d9e9ebf7c8e96a134ca85943c41d48a935875228
+2026-12-14T10:17:55Z
+20261214-041752-9644
+e46-owls-queue.service
+MemoryHigh=3221225472
+MemoryMax=4294967296
+MemorySwapMax=0
+
+memory.high 3221225472
+memory.max 4294967296
+memory.swap.max 0
+affinity {67} nice 19 ionice idle
+fit.R 262a4058cbed7112322e70f4d9e9ebf7c8e96a134ca85943c41d48a935875228
+2026-12-14T14:41:51Z
+20261214-084148-370336
+e46-owls-queue.service
+MemoryHigh=3221225472
+MemoryMax=4294967296
+MemorySwapMax=0
+
+memory.high 3221225472
+memory.max 4294967296
+memory.swap.max 0
+affinity {61} nice 19 ionice idle
+fit.R 262a4058cbed7112322e70f4d9e9ebf7c8e96a134ca85943c41d48a935875228
