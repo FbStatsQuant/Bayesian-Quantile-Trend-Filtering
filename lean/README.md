@@ -1,44 +1,34 @@
-# Lean formalization
+# Posterior contraction in Lean 4
 
-*Theorem 1 · Theorem 2*
+The [paper](../paper/main.pdf) proves contraction at one quantile and simultaneously at several ordered quantiles. Both results allow random penalties and assume fixed likelihood scales. The links below lead to the statements, their proofs and comparisons with the paper.
 
-This folder contains machine-checked proofs, in Lean 4 with Mathlib, of the paper's two posterior-contraction theorems:
+| Result | Statement | Proof | Guide |
+| --- | --- | --- | --- |
+| Theorem 1 | [`RandMainStatement`](BQTF/RandLam/Spec.lean) | [`rand_main_theorem`](BQTF/RandLam/Final.lean) | [Single level](docs/RandLam_statements.md) |
+| Truncated Gamma prior | [`RandMainGammaStatement`](BQTF/RandLam/Spec.lean) | [`rand_main_gamma_theorem`](BQTF/RandLam/Final.lean) | [Prior conditions](BQTF/RandLam/GammaPrior.lean) |
+| Theorem 2 | [`RandJointStatement`](BQTF/RandLamJoint/Spec.lean) | [`rand_joint_theorem`](BQTF/RandLamJoint/Main.lean) | [Joint levels](docs/RandLamJoint_statements.md) |
 
-- **Theorem 1** (`thm:main`): posterior contraction of Bayesian quantile trend filtering at a single quantile level, at the unit scale and at any fixed scale σ₀.
-- **Theorem 2** (`thm:joint`): joint contraction of the non-crossing posterior over a grid of quantile levels, again at unit and at general scales.
+![Selected dependencies of the single-level and joint proofs](../examples/gallery/proofs.png)
 
-**Theorem 1 with a random penalty (2026-12-06).** The paper's current Theorem 1 (`thm:contraction`) puts a prior G_n on the penalty, under conditions (Λ0), (Λ1) and the support condition. It is proved as `RandLam.rand_main_theorem : RandMainStatement` in `BQTF/RandLam/`, at any fixed scale σ₀ > 0. The same folder proves the truncated Gamma prior proposition (`trunc_gamma`), Theorem 1 for that prior (`rand_main_gamma_theorem`), the identity of the Lean posterior with the paper's eq. `post-random` (`posterior_form`), and propriety (`posterior_proper`). Statements, the plain-language map and the differences R1–R18 are in [`docs/RandLam_statements.md`](docs/RandLam_statements.md). The statement audit is `notes/reviews/RandLam_StatementAudit_Fable_2026-12-06.md`, the final review (APPROVE) is `notes/reviews/RandLam_FinalReview_Astra_2026-12-06.md`, and the build record is [`notes/builds/2026-12-06_PC_randlam.md`](notes/builds/2026-12-06_PC_randlam.md). **Theorem 2 with random penalties (2026-12-07).** The paper's current Theorem 2 (`thm:joint`): joint contraction of the non-crossing posterior at J ≥ 2 levels, with independent penalties each with the prior of Theorem 1. It is proved as `RandLamJoint.rand_joint_theorem : RandJointStatement` in `BQTF/RandLamJoint/`, with the joint-posterior identity (`joint_posterior_form`) and propriety (`joint_posterior_proper`). Statements and differences J1–J14: [`docs/RandLamJoint_statements.md`](docs/RandLamJoint_statements.md); statement audit `notes/reviews/RandLamJoint_StatementAudit_Fable_2026-12-07.md`; final review (APPROVE WITH CHANGES, all findings fixed) `notes/reviews/RandLamJoint_FinalReview_Astra_2026-12-07.md`; build record [`notes/builds/2026-12-07_PC_randlamjoint.md`](notes/builds/2026-12-07_PC_randlamjoint.md).
-
-The fixed-penalty theorems below are those of the earlier paper version; the random-penalty proof reuses their lemmas.
-
-Everything is proved: there is no `sorry`, and the only axioms are Lean's standard three (`propext`, `Classical.choice`, `Quot.sound`). No classical result enters as a hypothesis. Five are proved here:
-- the one-sided Efron–Stein inequality;
-- the Rademacher contraction principle;
-- symmetrization for finite empirical processes;
-- the Eckart–Young tail bound;
-- the Prékopa–Leindler inequality, in functional form on ℝ and tensorized to the product Laplace law.
+The joint proof applies Theorem 1 at each level. It combines sup-norm control with the ordering constraint to transfer the bounds from the product posterior to the joint posterior.
 
 ## Build and check
 
-You need [elan](https://github.com/leanprover/elan). It installs the toolchain pinned in `lean-toolchain` (`leanprover/lean4:v4.35.0-rc2`). Mathlib is pinned in `lake-manifest.json`, at revision `065356127b1dc0016f66b7283ce0ce2c4055aa55` (input revision `v4.35.0-rc2`), the same as the Large Prior formalization.
-
-**Where it was last built.** On 2026-12-02, on the project PC (Windows, 8 cores): a clean full build, the axiom check and the source scan, on the sources in `SHA256SUMS.txt`. See [`notes/builds/2026-12-02_PC.md`](notes/builds/2026-12-02_PC.md) for the logs and timings. The earlier builds ran on the Owls server, which has been down since 2026-12-02.
+Install [elan](https://github.com/leanprover/elan). The [toolchain](lean-toolchain) pins Lean 4.35.0-rc2 and the [manifest](lake-manifest.json) pins Mathlib. From the repository root run
 
 ```sh
 cd lean
-lake exe cache get              # prebuilt Mathlib; without it Mathlib compiles for hours
-lake build                      # ends with "Build completed successfully"
-lake env lean AxiomCheck.lean   # prints the axioms each main theorem uses
+lake exe cache get
+lake build
+lake env lean AxiomCheck.lean
+sha256sum -c SHA256SUMS.txt
 ```
 
-[`AxiomCheck.lean`](AxiomCheck.lean) does two things:
+[AxiomCheck.lean](AxiomCheck.lean) checks the types of the declarations and lists the axioms they use. The [single-level](notes/builds/2026-12-06_PC_randlam.md) and [joint](notes/builds/2026-12-07_PC_randlamjoint.md) build records document the checks. The expected axioms are `propext`, `Classical.choice` and `Quot.sound`. The checksum command verifies the files listed in the manifest independently of the build.
 
-- Lines like `example : MainStatement := main_theorem` compile only if the theorem has exactly the stated type.
-- The `#print axioms` lines should all read `[propext, Classical.choice, Quot.sound]`.
+## Earlier fixed-penalty results
 
-`SHA256SUMS.txt` lists the hashes of the Lean sources, so you can confirm they are the ones we checked (`sha256sum -c SHA256SUMS.txt`). The hashes are of the files with LF line endings. `lean/.gitattributes` keeps LF on checkout, including on Windows with `core.autocrlf=true`. A clone made before that file was added may need a fresh checkout of `lean/` before the check passes.
-
-## Where the statements are
+The random-penalty development reuses lemmas from the earlier fixed-penalty formalization. The remaining sections describe those earlier statements. See the [single-level guide](docs/RandLam_statements.md) and [joint guide](docs/RandLamJoint_statements.md) for the differences relevant to the current paper.
 
 | Paper | Lean statement | Proved by |
 |---|---|---|
@@ -49,7 +39,7 @@ lake env lean AxiomCheck.lean   # prints the axioms each main theorem uses
 
 The statements are collected in [`BQTF/Spec.lean`](BQTF/Spec.lean). [`docs/statements.md`](docs/statements.md) explains each one in plain mathematics, so you can compare it with the paper without reading Lean.
 
-## Differences from the paper
+### Differences for the fixed-penalty proofs
 
 Both theorems have the paper's hypotheses and conclusions. [`docs/statements.md`](docs/statements.md) §4 lists every difference, D1–D12, with its direction. In short:
 
@@ -71,8 +61,8 @@ Formalizing found eleven places where the paper's proofs needed a fix: missing c
 
 ```
 lean/
-├── BQTF/                  the development (Spec.lean holds the statements; Joint/ is Theorem 2;
-│                          NonVacuity.lean checks that the hypotheses can all hold)
+├── BQTF/                  RandLam/ and RandLamJoint/ hold the current proofs
+│                          Joint/ contains the earlier fixed-penalty proof
 ├── BQTF.lean              imports every module
 ├── AxiomCheck.lean        type and axiom checks for the main results
 ├── docs/statements.md     the statements in plain mathematics, and the differences from the paper
@@ -81,3 +71,16 @@ lean/
 ├── lakefile.toml, lake-manifest.json, lean-toolchain
 └── SHA256SUMS.txt
 ```
+
+## Guide to the proof modules
+
+| Part of the argument | Modules |
+| --- | --- |
+| Penalty prior and likelihood | [Mixture](BQTF/RandLam/Mixture.lean) · [Prior window](BQTF/RandLam/PriorWindow.lean) · [Truncated Gamma prior](BQTF/RandLam/GammaPrior.lean) |
+| Single-level evidence and concentration | [Denominator](BQTF/RandLam/Denominator.lean) · [Localization](BQTF/RandLam/Localization.lean) · [Shells](BQTF/RandLam/Shells.lean) · [Scale reduction](BQTF/RandLam/Reduction.lean) |
+| Conditioning on order | [Posterior](BQTF/RandLamJoint/Posterior.lean) · [Product](BQTF/RandLamJoint/Product.lean) · [Supremum bound](BQTF/RandLamJoint/SupNorm.lean) · [Constraint](BQTF/RandLamJoint/Constraint.lean) |
+| Examples satisfying the hypotheses | [Single level](BQTF/RandLam/NonVacuity.lean) · [Joint levels](BQTF/RandLamJoint/NonVacuity.lean) |
+| Empirical process bounds | [Efron–Stein](BQTF/Prob/EfronStein.lean) · [Rademacher contraction](BQTF/Prob/Contraction.lean) · [Symmetrization](BQTF/Prob/Symmetrization.lean) |
+| Matrix approximation and prior mass | [Eckart–Young](BQTF/Lin/EckartYoung.lean) · [Gaussian small balls](BQTF/Lin/GaussianSmallBall.lean) · [Prékopa–Leindler](BQTF/Shift/PrekopaLaplace.lean) |
+
+The [correction log](notes/PAPER_CORRECTIONS.md) records the mathematical issues found while formalizing the earlier proofs.

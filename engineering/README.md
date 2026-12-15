@@ -1,4 +1,8 @@
-# Working rules
+# Numerical studies
+
+For current study scripts, inputs and outputs, use the [reproduction guide](../REPRODUCING.md). The [sampler index](../method/) links directly to the R and C++ implementations. The working rules and dated inventory below document earlier development.
+
+## Working rules
 
 These are the rules the departments follow when they work in this repository. They were on the front page until the public README replaced it (task W-08). Engineering owns this file.
 

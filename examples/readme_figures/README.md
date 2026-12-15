@@ -1,6 +1,6 @@
-# README figures (W-08)
+# Earlier README figures (W-08)
 
-`make_readme_figures.R` draws the README figures from saved fit curves. It fits nothing, takes a few seconds, and needs only R with ggplot2.
+`make_readme_figures.R` draws the original README figures from saved fit curves. It fits nothing, takes a few seconds, and needs only R with ggplot2.
 
 ## Idea
 

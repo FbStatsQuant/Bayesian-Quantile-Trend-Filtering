@@ -1,19 +1,7 @@
-# examples/
+# Examples
 
-**Status:** DONE. **Owner:** Writing (W-08); the fit curves come from Engineering (E-20). The hero image `readme_figures/reference_outputs/readme_combined.png` is shown on the root `README.md` and must not move. The map of the whole repository is `hq/REPO_MAP.md`.
+[**Run the joint sampler and redraw the gallery**](gallery/) with a reproducible simulated signal, six upper-tail comparisons, a real sensor window and a map of the two Lean proofs.
 
-The figure on the front page of the repository, with the script that draws it and the saved curves it is drawn from.
+For the older two-quantile and growth illustrations, see the [original plotting example](readme_figures/). It uses a separate set of saved fits.
 
-| Path | What |
-|---|---|
-| `readme_figures/README.md` | How the figures are drawn, the flags, the panels |
-| `readme_figures/make_readme_figures.R` | Draws the figures from saved curves. It fits nothing and runs in under 30 seconds |
-| `readme_figures/reference_outputs/` | The images only: `readme_combined`, `readme_hero_vs`, `readme_growth_boys`, `readme_growth_girls`, each as PNG and PDF. The curves they are drawn from are not in this folder: see below |
-
-## Made by
-
-W-08 (`8be4523`, first commit, to `b291029`). The curves of the hero panel are `engineering/E20_Showcase/curves.csv` (E-20). The growth panels are drawn from `applications/Growth/results_joint_k2/{boy,girl}/posterior_summary.csv` and `applications/Growth/data/fdgs.csv`. The README hero band is an in-sample fraction, not coverage (owner rule W7).
-
-## Superseded by
-
-Nothing.
+The [reproduction guide](../REPRODUCING.md) maps numerical results in the paper to scripts, inputs and summaries.

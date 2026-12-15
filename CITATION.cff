@@ -1,14 +1,14 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the paper below."
-title: "Bayesian Joint Quantile Trend Filtering via Proximal MCMC with Sequential Gibbs Sampling"
+title: "Bayesian Quantile Trend Filtering via Proximal Mappings"
 type: software
 authors:
   - family-names: Bedoya
     given-names: Felipe
-  - family-names: Li
-    given-names: Meng
   - family-names: Chi
     given-names: Eric C.
+  - family-names: Li
+    given-names: Meng
 repository-code: "https://github.com/FbStatsQuant/Bayesian-Quantile-Trend-Filtering"
 license: MIT
 license-url: "https://opensource.org/licenses/MIT"
@@ -20,13 +20,13 @@ keywords:
   - asymmetric Laplace
 preferred-citation:
   type: unpublished
-  title: "Bayesian Joint Quantile Trend Filtering via Proximal MCMC with Sequential Gibbs Sampling"
+  title: "Bayesian Quantile Trend Filtering via Proximal Mappings"
   authors:
     - family-names: Bedoya
       given-names: Felipe
-    - family-names: Li
-      given-names: Meng
     - family-names: Chi
       given-names: Eric C.
+    - family-names: Li
+      given-names: Meng
   year: 2026
-  notes: "Manuscript in preparation; the text is in paper/ of this repository."
+  notes: "Manuscript in preparation. The source is in paper/."

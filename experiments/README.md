@@ -1,10 +1,16 @@
-# experiments/
+# Experiments
 
-Everything that produced numbers in the paper. Frozen NOTS packages are kept exactly as run (their `SHA256SUMS` stay valid; remote paths such as `/home/fb31/projects/Quant_Reg/...` inside them are historical and must not be edited). Raw per-task outputs are on the PC, not here: see `archive/archived_campaigns.md`.
+The [reproduction guide](../REPRODUCING.md) maps the manuscript to scripts, saved estimates and tables. The original campaign directories below retain their historical paths and checksums.
 
-Convention: each experiment has a `results/` (or `summary/`) folder with small summaries and a README whose first section is "Feeds paper: Table X, Figure Y".
+| Study | Scripts | Summaries |
+| --- | --- | --- |
+| Interior quantiles and peak detection | [Simulation code and manifests](../engineering/E39_Production/) | [Final tables](../engineering/E39_Production/results_3242470/) |
+| Extreme upper quantiles | [Individual and joint runs](../engineering/E47_Extreme_Ours_n500/) | [Estimates, crossings and diagnostics](../engineering/E47_Extreme_Ours_n500/results_3253204/) |
+| Computational cost | [Timing and validation](../engineering/E46_Cost_Update/owls/) | [Per-sweep timings](../engineering/E46_Cost_Update/owls/cost_scaling.csv) |
 
-## Provenance index: paper item to folder
+## Historical provenance
+
+The following inventory describes earlier manuscript versions. Table labels, run settings, and missing-file notes refer to those versions. Some comparator results are still used in the current analysis. Preserve the frozen packages and their checksums when working with earlier results.
 
 | Paper item (label) | In | Produced by |
 |---|---|---|
@@ -21,7 +27,7 @@ Convention: each experiment has a `results/` (or `summary/`) folder with small s
 | Figures `spod_detrended_pmala.png`, `spod_quantiles_pmala.png` | `data_application.tex` | `../paper/figures/make_spod_pmala_figure.R`, from the E-18 curves `../engineering/E18_Air_Refit/results_a0_n/spod_curves.csv` |
 | Figures `spod_detrended_admm.png`, `spod_quantiles_admm.png`; `nile_*` (not used by the paper; now in `../archive/nile_figures/`) | `data_application.tex` | no generator in the repo, and no Nile data; see `applications/README.md` |
 
-## Folders
+### Earlier folders
 
 | Folder | Content |
 |---|---|
